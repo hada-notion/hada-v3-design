@@ -14,7 +14,7 @@
       gp[K] = G[K].ph || ''; if (K === '기타') rel = rv; if (G[K].pri) { pr = K; pp = gp[K]; } });
     const gid = C['보호자'] ? C['보호자'].v || null : null;
     return { k0: 'srv:' + x.row, sid: x.row, srv: C, st0: T('상태'), name: T('이름'), school: T('학교선택'), grade: T('학년'), reg: '', att: '', enr: [], regCount: 0, hold: h === true || h === 'true',
-      gid, gc: G, gp, rel, pr, f: { '관': T('관') }, ex: [({ 남: '남학생', 여: '여학생' })[T('성별')] || T('성별'), ds('생년월일'), T('학생번호'), pp, pr === '기타' ? rel : pr, this.srvDt(T('문의일')), T('문의경로'), ds('희망시작일'), T('주소'), ''], memo: T('메모'), cl: { on: this.srvYmd(T('문의종료일')) || '', why: T('문의종료사유') } };   /* 특이사항 = 보기 '학생목록' 열 '메모'(students.memo, 판 94 — 강사는 숨김) */
+      gid, gc: G, gp, rel, pr, f: { '관': T('관') }, ex: [({ 남: '남학생', 여: '여학생' })[T('성별')] || T('성별'), ds('생년월일'), T('학생번호'), pp, pr === '기타' ? rel : pr, this.srvDt(T('문의일')), T('문의경로'), ds('희망시작일'), T('주소'), ''], memo: T('메모'), remarks: T('메모'), cl: { on: this.srvYmd(T('문의종료일')) || '', why: T('문의종료사유') } };   /* 특이사항 = 보기 '학생목록' 열 '메모'(students.memo, 판 94 — 강사는 숨김) */
   }
   // 보호자 번호 · 우선 연락 수정 → 서버 일(차례대로). 보호자가 없으면 보호자를 만들고 학생에 이음(창구 문서 5-4)
   srvGpSteps(r, e, O0, ctx0) {
@@ -88,6 +88,30 @@
     }));
     return S;
   }
+  // 고친 칸(e ↔ O0) → 서버 일감: J = 칸 edit(srvEdits 꼴) · GS = 보호자 · 형제 차례 일 — 보조창 저장(edCommit)과 정보 줄 바로 저장(stuSaveField)이 같이 씀
+  srvStuJobs(r, e, O0) {
+    const C = r.srv || {}, J = [], put = (col, val) => J.push({ c: C[col], col, val }), nm = String(e.name || '').trim();
+    if (nm && nm !== O0.name) put('이름', nm);
+    // 관 옮기기는 서버가 칸 수정으로 하지 않음(관 관리자 동작으로 따로) — 화면에서 미리 알림, 다른 칸은 저장
+    const brMv = e.br !== O0.br;
+    if (e.bd !== O0.bd) put('생년월일', this.srvYmd(e.bd));
+    if (String(e.school || '').trim() !== String(O0.school || '').trim()) this.srvSchoolPut(e.school, e.grade).forEach((x) => put(x.col, x.val));   // 학교 고치기 = id 칸 edit(학교id · 중학교id · 고등학교id, 서버 판 70)
+    // 학년은 계산 칸 — 고른 학년이 되도록 보정만 고침(생년월일이 없으면 못 맞춤)
+    let gSay = '';
+    if (String(e.remarks || '').trim() !== String(O0.remarks || '').trim()) put('메모', String(e.remarks || '').trim() || null);   /* 정보 탭 특이사항 = 서버 '메모'(students.memo) */
+    if (e.grade && e.grade !== O0.grade) { const g = this.srvGradeJob(e.bd, e.grade); if (g && String(g.val ?? '') !== String((C[g.col] || {}).v ?? '')) put(g.col, g.val); }
+    if (e.iq !== O0.iq) put('문의일', this.srvTs(e.iq));
+    if (e.sp !== O0.sp) put('학생번호', String(e.sp || '').trim() || null);
+    if ((e.gender || '') !== (O0.gender || '')) put('성별', this.srvGender(e.gender));
+    if (String(e.addr || '').trim() !== String(O0.addr || '').trim()) put('주소', String(e.addr || '').trim() || null);
+    if (String(e.memo || '').trim() !== String(O0.memo || '').trim()) put('메모', String(e.memo || '').trim() || null);
+    if ((e.src || '') !== (O0.src || '')) put('문의경로', String(e.src || '').trim() || null);
+    if ((e.want || '') !== (O0.want || '')) put('희망시작일', this.srvYmd(e.want));
+    if (e.noEnr && !!e.hold !== !!O0.hold) put('보류', e.hold ? 'true' : 'false');
+    const ctx = { gid: r.gid }, GS = this.srvGpSteps(r, e, O0, ctx).concat(this.srvSibSteps(r, e, O0, ctx));
+    if ((O0.sib || []).some((k) => !(e.sib || []).includes(k))) gSay = ' · 형제 풀기는 아직 여기서 하지 않습니다';
+    return { J, GS, gSay, brMv, nm };
+  }
   static {
     const HIDE = [];
     this.srvWrap(Object.assign(this.srvCommon(), {
@@ -106,25 +130,7 @@
         const e = this.state.ed; if (!e) return o.call(this);
         const r = this.stuData().find((x) => this.rowKey(x) === e.key); if (!r || !r.sid) return o.call(this);
         if (!this.edDirty()) { this.setState({ ed: null, nwu: null }); this.flash('변경된 것이 없습니다'); return; }
-        const O0 = JSON.parse(e.orig || '{}'), C = r.srv || {}, J = [], put = (col, val) => J.push({ c: C[col], col, val }), nm = String(e.name || '').trim();
-        if (nm && nm !== O0.name) put('이름', nm);
-        // 관 옮기기는 서버가 칸 수정으로 하지 않음(관 관리자 동작으로 따로) — 화면에서 미리 알림, 다른 칸은 저장
-        const brMv = e.br !== O0.br;
-        if (e.bd !== O0.bd) put('생년월일', this.srvYmd(e.bd));
-        if (String(e.school || '').trim() !== String(O0.school || '').trim()) this.srvSchoolPut(e.school, e.grade).forEach((x) => put(x.col, x.val));   // 학교 고치기 = id 칸 edit(학교id · 중학교id · 고등학교id, 서버 판 70)
-        // 학년은 계산 칸 — 고른 학년이 되도록 보정만 고침(생년월일이 없으면 못 맞춤)
-        let gSay = '';
-        if (e.grade && e.grade !== O0.grade) { const g = this.srvGradeJob(e.bd, e.grade); if (g && String(g.val ?? '') !== String((C[g.col] || {}).v ?? '')) put(g.col, g.val); }
-        if (e.iq !== O0.iq) put('문의일', this.srvTs(e.iq));
-        if (e.sp !== O0.sp) put('학생번호', String(e.sp || '').trim() || null);
-        if ((e.gender || '') !== (O0.gender || '')) put('성별', this.srvGender(e.gender));
-        if (String(e.addr || '').trim() !== String(O0.addr || '').trim()) put('주소', String(e.addr || '').trim() || null);
-        if (String(e.memo || '').trim() !== String(O0.memo || '').trim()) put('메모', String(e.memo || '').trim() || null);
-        if ((e.src || '') !== (O0.src || '')) put('문의경로', String(e.src || '').trim() || null);
-        if ((e.want || '') !== (O0.want || '')) put('희망시작일', this.srvYmd(e.want));
-        if (e.noEnr && !!e.hold !== !!O0.hold) put('보류', e.hold ? 'true' : 'false');
-        const ctx = { gid: r.gid }, GS = this.srvGpSteps(r, e, O0, ctx).concat(this.srvSibSteps(r, e, O0, ctx));
-        if ((O0.sib || []).some((k) => !(e.sib || []).includes(k))) gSay = ' · 형제 풀기는 아직 여기서 하지 않습니다';
+        const O0 = JSON.parse(e.orig || '{}'), X = this.srvStuJobs(r, e, O0), J = X.J, GS = X.GS, gSay = X.gSay, brMv = X.brMv, nm = X.nm;
         // 화면 먼저: 고친 값을 원래 덧칠(lx.ed)로 바로 그리고, 서버 저장 · 다시 읽기가 끝나면 덧칠을 지움(서버 값이 원본)
         const key = e.key, clr = () => { const L = JSON.parse(JSON.stringify(this.state.lx || {})); if (L.ed) delete L.ed[key]; if (L.hold) delete L.hold[key]; if (L.sibP) L.sibP = L.sibP.filter((p) => !p.split('|').includes(key)); this.setState({ lx: L }); };
         if (J.length || GS.length) o.call(this); else this.setState({ ed: null, nwu: null });
@@ -166,19 +172,32 @@
           if (!r.ok) { this._srvBusy = 0; reopen(this.srvSay(r.why)); return; }
           const id = ((r.made || []).find((m) => m.t === 'students') || {}).id, ng = ((r.made || []).find((m) => m.t === 'guardians') || {}).id;
           const lk = !sg && ng ? SB.map((x) => this.srvCall({ op: 'edit', src: { t: 'students', id: x.sid, c: 'guardian_id' }, value: ng, expect: null })) : [];
-          let bad = 0; Promise.all(lk).then((xs) => { bad = xs.some((x) => !x.ok); return this.srvLoad(); }).then(() => { this._srvBusy = 0; const i = this.stuData().findIndex((x) => x.sid === id); if (i >= 0) this.setState({ row: i, none: false, aside: true, dtab: 0 }); this.notice(b.name + this.josa(b.name, '을', '를') + ' 추가했습니다' + (bad ? ' · 형제 일부는 다른 보호자가 있어 잇지 못했습니다' : '')); });
+          let bad = 0; Promise.all(lk).then((xs) => { bad = xs.some((x) => !x.ok); return this.srvLoad(); }).then(() => ((this.state.srvRows || []).some((q) => q.row === id) ? null : new Promise((res) => setTimeout(res, 1200)).then(() => this.srvLoad()))).then(() => {   /* 만든 줄이 막 읽은 목록에 아직 없으면 잠깐 뒤 한 번 더 읽음(추가 뒤 새로고침해야 보이던 것) */ this._srvBusy = 0; const i = this.stuData().findIndex((x) => x.sid === id); if (i >= 0) this.setState({ row: i, none: false, aside: true, dtab: 0 }); this.notice(b.name + this.josa(b.name, '을', '를') + ' 추가했습니다' + (bad ? ' · 형제 일부는 다른 보호자가 있어 잇지 못했습니다' : '')); });
         });
+      },
+      // 정보 줄 바로 저장(보조창 · 개별 페이지 정보 탭): 화면은 먼저 덧칠(lx.ed)로 그리고 서버 edit 은 뒤에서 — 거절되면 서버 글을 알림으로 보이고 덧칠을 지워 값을 되돌림(srvSeq). 새 학생(draft)은 [저장] 때 create 로 감
+      stuSaveField(o, r, patch, label, quiet) {
+        if (!r || !r.sid || r.draft) return o.call(this, r, patch, label, quiet);
+        const e = this.stuFieldEd(r, patch), O0 = JSON.parse(e.orig || '{}'), X = this.srvStuJobs(r, e, O0), key = e.key;
+        if (quiet || (!X.J.length && !X.GS.length)) { o.call(this, r, patch, label, true);   /* 빈 줄 더하기 · 빼기(학교를 아직 안 고른 줄 · 번호가 빈 보호자 줄)는 화면 덧칠만 */
+          if (!quiet && !this.stuFieldBlank(e, O0)) { const L = JSON.parse(JSON.stringify(this.state.lx || {})); if (L.ed) delete L.ed[key]; this.setState({ lx: L }); this.notice(X.gSay ? X.gSay.slice(3) : X.brMv ? '관 이동은 아직 여기서 하지 않습니다' : "'" + (label || '이') + "' 칸은 아직 서버에 저장하지 않습니다"); }
+          return; }
+        o.call(this, r, patch, label, true);
+        const clr = () => { const L = JSON.parse(JSON.stringify(this.state.lx || {})); if (L.ed) delete L.ed[key]; if (L.sibP) L.sibP = L.sibP.filter((p) => !p.split('|').includes(key)); this.setState({ lx: L }); };
+        this.srvEdits(X.J, (X.nm || r.name) + ' ' + (label || '정보') + this.josa(label || '정보', '을', '를') + ' 저장했습니다' + X.gSay, X.GS, clr);
       },
       stuEnrOpen(o, nm) { this.enrGo({ nw: nm, add: 1 }); },   /* 수강 추가 = 수강학생 화면의 같은 창(enrAddDecl)으로 건너가 서버에 저장 — 수강 탭 '+ 추가' · 단추 모두 이 길 */
       holdSet(o, r, on) { if (!r || !r.sid) return o.call(this, r, on); this.setState({ mm: null }); this.srvEdits([{ c: (r.srv || {})['보류'], col: '보류', val: on ? 'true' : 'false' }], "'" + r.name + "' · " + (on ? '등록보류로 이동했습니다' : '신규문의로 되돌렸습니다')); },
-      libAct(o, act, names) {
-        if (act === 'hold' || act === 'unhold') { const D = this.stuData(), J = [];
-          names.forEach((nm) => { const r = D.find((x) => x.name === nm && x.sid && !(x.enr || []).length); if (r) J.push({ c: (r.srv || {})['보류'], col: '보류', val: act === 'hold' ? 'true' : 'false' }); });
-          this.setState({ mm: null }); if (J.length) this.srvEdits(J, (names.length === 1 ? "'" + names[0] + "'" : names.length + '명') + (act === 'hold' ? ' · 등록보류로 이동했습니다' : ' · 신규문의로 되돌렸습니다')); return; }
-        if (act === 'del') { const D = this.stuData(), ids = names.map((nm) => (D.find((x) => x.name === nm && x.sid) || {}).sid).filter(Boolean), sel = Object.assign({}, this.state.sel || {}); names.forEach((nm) => { delete sel[nm]; });
-          this.setState({ mm: null, sel, row: -1, none: true, aside: false }); if (ids.length) this.srvTrash('students', ids, (names.length === 1 ? "'" + names[0] + "'" : names.length + '명') + ' · 휴지통으로 이동했습니다'); return; }
+      libAct(o, act, list, opt) {   /* list = 줄들(또는 줄 열쇠 · 옛 이름) — 줄로 풀어 서버 id(sid)로 보냄 */
+        const R = this.srvActRows(list), names = R.map((r) => r.name), who = (u) => (R.length === 1 ? "'" + names[0] + "'" : R.length + u);
+        if (act === 'hold' || act === 'unhold') { const J = [];
+          R.forEach((r) => { if (r.sid && !(r.enr || []).length) J.push({ c: (r.srv || {})['보류'], col: '보류', val: act === 'hold' ? 'true' : 'false' }); });
+          this.setState({ mm: null }); if (J.length) this.srvEdits(J, who('명') + (act === 'hold' ? ' · 등록보류로 이동했습니다' : ' · 신규문의로 되돌렸습니다')); return; }
+        if (act === 'del') { const ids = R.map((r) => r.sid).filter(Boolean); if (!ids.length) return o.call(this, act, list, opt);
+          const sel = Object.assign({}, this.state.sel || {}); R.forEach((r) => { delete sel[r.name]; delete sel[this.rowKey(r)]; });
+          this.setState({ mm: null, sel, row: -1, none: true, aside: false }); this.srvTrash('students', ids, who('명') + ' · 휴지통으로 이동했습니다'); return; }
         if (act === 'dup') { this.setState({ mm: null }); this.notice('학생 복제는 아직 서버에서 하지 않습니다 · 인자 확인 필요(서버 문서에 학생 복제 길 없음 — 학생 만들기는 보호자와 함께 한 번에)'); return; }
-        return o.call(this, act, names);
+        return o.call(this, act, list, opt);
       },
       bkOpen() { this.setState({ am: false }); this.notice('서버에 연결된 화면에서는 아직 한 명씩 추가합니다'); },
       // 등록 창(C2): '기본' 맨 앞에 관 줄(고르기) — 관은 새 학생을 추가할 때만 고름(대표 261208 "관은 고정")
@@ -206,10 +225,13 @@
   // 수강목록을 학생id로 묶어 등록일시(created_at) 중 가장 이른 날 — 판 79 전 빈 줄은 시작(starts_on)으로 셈. 문의현황 '이번 달 등록학생' · 월별 등록이 r.regAt을 읽음(stuRegDay).
   stuRegAtLoad() {
     return this.srvCall({ op: 'slice', name: '수강목록' }).then((r) => {
-      if (!r || !r.ok) return r; const M = {};
+      if (!r || !r.ok) return r; const M = {}, E = {}, N = this.ENR();
       (r.rows || []).forEach((x) => { const C = x.cells || {}, sid = C['학생id'] && C['학생id'].v != null ? String(C['학생id'].v) : ''; if (!sid) return;
+        /* 학생 줄 enr(수강 탭 · 표 클래스 칸 · 개요) = [클래스, 수강 시작일, 수강 종료일, false, 줄 이름, 휴원, 수강 시간 줄 수, 수강 id]. 수강목록에 수강 종료일 열이 없어 상태가 종료인 줄은 뺌(서버에 필요한 것) */
+        { const st = this.srvT(C['상태']), cn = this.srvT(C['클래스']), nt = ['true', 't'].indexOf(String((C['시간없음'] || {}).v)) >= 0, tm = C['시간'] && C['시간'].many ? (C['시간'].items || []).length : (this.srvT(C['시간']) ? 1 : 0);
+          if (cn && ((N.old && N.old[st]) || st) !== N.end) (E[sid] = E[sid] || []).push([cn, this.srvYmd(this.srvT(C['시작'])) || '', '', false, this.srvT(C['학생']) + ' · ' + cn, [], nt ? 0 : tm, String(x.row)]); }
         const d = this.srvYmd(this.srvT(C['등록일시'])) || this.srvYmd(this.srvT(C['시작'])); if (d && (!M[sid] || d < M[sid])) M[sid] = d; });
-      this.setState({ srvRegAt: M }); return r; });
+      this.setState({ srvRegAt: M, srvEnr: E }); return r; });
   }
   // ── 학적(학교 이력, 서버 판 83): 보기 '학적목록'(학생 · 학생id · 학교 · 학교id · 학교구분 · 시작달 · 끝달 — 끝달이 비면 지금 줄) → 학생id별 줄 목록 r.sch ──
   // 줄 = { id(학적 줄 id), school, schoolId, lv(학교구분), from('YYYY-MM' · 비면 모름), to('YYYY-MM' · 비면 지금) } — 지금 줄 먼저, 그다음 시작달 늦은 순(서버 문서 판 83 화면 정렬). 학교급 어긋남 = 학생목록 열 '학교급어긋남'(true → r.schMis).
@@ -228,6 +250,7 @@
       stuReInquire(o, r) { const id = r && (r.sid != null ? r.sid : r.id); if (id == null) return o.call(this, r);   /* 서버 reInquire(보류 · 문의 종료 · 퇴원 → 신규문의, 문의 일시 = 지금, 옛 기록 그대로 · 원장 · 실장 · 관리자) */
         return this.srvCall({ op: 'reInquire', student: String(id) }).then((x) => { if (x && x.ok) { this.flash("'" + (r.name || '') + "' · 다시 문의로 돌렸습니다 (문의학생)"); return this.srvLoad(); } this.flash((x && x.why) || '다시 문의로 돌리지 못함'); }); },
       srvLoad(o) { return o.call(this).then((r) => (r && r.ok ? Promise.all([this.stuRegAtLoad(), this.stuSchoolHistLoad()]).then(() => r) : r)); },
+      enrMix(o, D) { const E = this.state.srvEnr || {}; (D || []).forEach((r) => { if (r && r.sid != null) { r.enr = E[String(r.sid)] || []; r.regCount = r.enr.length; } }); return D; },   /* 수강 줄 = 서버 수강목록(브라우저 수강 저장 hada-v3-enr 은 읽지 않음) */
       stuData0(o) { const M = this.state.srvRegAt || {}, H = this.state.srvSch || {}; return o.call(this).map((r) => (r && r.sid != null ? Object.assign(r, { regAt: M[String(r.sid)] || '', sch: H[String(r.sid)] || [], schMis: !!(r.srv && r.srv['학교급어긋남'] && String(r.srv['학교급어긋남'].v) === 'true') }) : r)); },
     });
   }
