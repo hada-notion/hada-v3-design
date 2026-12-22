@@ -12,11 +12,11 @@
 //   표 끝 '+ 추가' 한 줄 = table-grid.html 의 rowAddOn 줄(아이콘 16 · 옆으로 굴려도 왼쪽에 남음) — 높이 40 은 서버 저장소 docs/기준/화면/표-기준-261220.md
 //   묶음 = tools/menus/parts/grid-lib.js 줄 세우기(묶은 열 맨 앞 · 묶음 첫 줄에만 값 · 묶음 사이 진한 선 · 보조창에 연 줄의 묶음만 줄마다 펼침) · core/01-markup.txt(data-gh 올리면 보임 · data-gx)
 // DOM 일 원본: tools/menus/parts/grid-lib.js csPtr(끌기 4 문턱 · 끈 직후 누름 무시 · 채우기 손잡이) · colResize(두 번 누르기 450ms · 내용 맞춤 폭) · colDown(열 끌어 옮기기 미리 보기 · 가장자리 굴림) · csFocus(키 받는 입력)
-import { css, esc, style } from "../core/dom.js?v=bfe001a9";
-import { menuCss, menuHtml } from "../core/menu.js?v=bfe001a9";
-import { icon } from "../icons/icon.js?v=bfe001a9";
-import { N } from "../values/values.js?v=bfe001a9";
-import * as L from "./logic.mjs?v=bfe001a9";
+import { css, esc, style } from "../core/dom.js?v=96db201d";
+import { menuCss, menuHtml } from "../core/menu.js?v=96db201d";
+import { icon } from "../icons/icon.js?v=96db201d";
+import { N } from "../values/values.js?v=96db201d";
+import * as L from "./logic.mjs?v=96db201d";
 
 export const tableCss = css`
 .tbx{position:relative;overflow:auto;box-sizing:border-box;font-family:var(--글꼴-기본);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-9);background:var(--회색-1)}
@@ -40,7 +40,8 @@ export const tableCss = css`
 .tb-rs.on>i{background:var(--강조)}
 .tb-body{position:relative;isolation:isolate}
 .tb-end{width:100%;height:var(--크기-40);box-sizing:border-box;display:flex;align-items:center;padding:0 var(--간격-틀);border:0;background:var(--회색-1);color:var(--회색-6);font:inherit}
-button.tb-end{cursor:pointer}
+.tb-add{position:sticky;left:calc(var(--간격-틀) - var(--간격-기본));height:var(--크기-32);margin:0 0 0 calc(var(--간격-기본) * -1);padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-4);background:transparent;color:inherit;display:flex;align-items:center;gap:var(--간격-기본);font:inherit;cursor:pointer}   /* 글자 자리만 눌림 — 줄의 빈 곳은 아무 일 없음(대표 261223) */
+.tb-add:hover{background:var(--회색-2)}
 .tb-end[role="status"]{height:auto}
 .tb-end[hidden]{display:none}
 .tb-end>span{position:sticky;left:var(--간격-틀);display:flex;align-items:center;gap:var(--간격-기본)}
@@ -99,7 +100,7 @@ export function table(box, o) {
   const keys = o.keys || null, rowEls = new Map();
   box.classList.add("tbx");   /* 상단바(.tb)와 이름이 겹치지 않게 */
   box.innerHTML = '<div class="tb-in"><div class="tb-hr" role="row"></div>' + (o.sum ? '<div class="tb-sum" role="row"></div>' : "") + '<div class="tb-body" role="rowgroup"></div>' + (o.none ? '<div class="tb-end" role="status" hidden><span></span></div>' : "") +
-    (o.add ? '<button type="button" class="tb-end" data-add="1"><span>' + icon("plus", 16, 2) + "추가</span></button>" : "") + "</div>";
+    (o.add ? '<div class="tb-end"><button type="button" class="tb-add" data-add="1">' + icon("plus", 16, 2) + "<span>추가</span></button></div>" : "") + "</div>";
   const inn = box.firstChild, head = inn.firstChild, body = inn.querySelector(".tb-body"), sumEl = inn.querySelector(".tb-sum"), noneEl = inn.querySelector('.tb-end[role="status"]');
   box.setAttribute("role", "grid");
 

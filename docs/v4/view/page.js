@@ -34,33 +34,33 @@
 //   일(runJob) = 정보 줄 단추 · 고른 줄 메뉴가 같이 씀: 저장 중인 칸 · 넣고 빼는 일이 끝난 뒤에 보냄(저장이 거절되면 하지 않음) · 저장 안 된 새 줄은 뺌 · 되돌리기 한 번에 전부
 //   줄 메뉴 = 표 우클릭 · 보조창 머리 ⋯ 가 rowMenu 하나: 열기 · 지우기(명세가 준 것만). 고른 줄 위에서 열면 고른 줄 모두의 메뉴. 글 원본 = tools/menus/parts/core/06-js.txt 줄 메뉴 · trashPlan
 //   빈 자리 문구 = tools/menus/parts/core/06-js.txt slotSay(불러오는 중… · 아직 …이 없습니다 · 목록을 읽지 못했습니다) · tools/srv-rows.js srvEmpty(다시 읽기) · 빈 줄 모양 = tools/parts/tpl/table-grid.html role=status 줄
-import { css, esc, style, put, on } from "../core/dom.js?v=bfe001a9";
-import { iconBtnCss } from "../core/iconbtn.js?v=bfe001a9";
-import { popMenu } from "../core/menu.js?v=bfe001a9";
-import { ask } from "../core/ask.js?v=bfe001a9";
-import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=bfe001a9";
-import { tabsCss, tabs } from "../page/tabs.js?v=bfe001a9";
-import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=bfe001a9";
-import { asideCss, asideFrame, asideGrip, asideHead } from "../page/aside.js?v=bfe001a9";
-import { loadingBox, stateBox, stateCss } from "../page/state.js?v=bfe001a9";
-import { viewPopCss, sortPop, groupPop, hidePop } from "../page/viewpop.js?v=bfe001a9";
-import { table } from "../table/draw.js?v=bfe001a9";
-import { arrange, viewValue, SORT_MAX, GROUP_MAX } from "../table/logic.mjs?v=bfe001a9";
-import { byIds, filterTest, findTest, given, kindOf, live, pinIds, renamed, sayRule, ymd } from "../table/filter.mjs?v=bfe001a9";
-import { findInput } from "../inputs/find/draw.js?v=bfe001a9";
-import { filterPop } from "./filter-pop.js?v=bfe001a9";
-import { printOut } from "./print.js?v=bfe001a9";
-import { propFind } from "./prop-find.js?v=bfe001a9";
-import { pickCell } from "../inputs/pick-board/draw.js?v=bfe001a9";
-import { infoRows } from "../info/rows.js?v=bfe001a9";
-import { groupsOf } from "../info/logic.mjs?v=bfe001a9";
-import { subList } from "./sub-list.js?v=bfe001a9";
-import { inputOf, idle } from "./inputs.js?v=bfe001a9";
-import { pickInput } from "../inputs/pick-board/draw.js?v=bfe001a9";
-import { cellAlign, cellHtml, cellOpen, cellWidth } from "./cell.js?v=bfe001a9";
-import { cellFx } from "./cell-fx.js?v=bfe001a9";
-import { EST } from "../paste/own.mjs?v=bfe001a9";
-import { isWrong, unsaved, wrong } from "./unsaved.mjs?v=bfe001a9";
+import { css, esc, style, put, on } from "../core/dom.js?v=96db201d";
+import { iconBtnCss } from "../core/iconbtn.js?v=96db201d";
+import { popMenu } from "../core/menu.js?v=96db201d";
+import { ask } from "../core/ask.js?v=96db201d";
+import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=96db201d";
+import { tabsCss, tabs } from "../page/tabs.js?v=96db201d";
+import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=96db201d";
+import { asideCss, asideFrame, asideGrip, asideHead } from "../page/aside.js?v=96db201d";
+import { loadingBox, stateBox, stateCss } from "../page/state.js?v=96db201d";
+import { viewPopCss, sortPop, groupPop, hidePop } from "../page/viewpop.js?v=96db201d";
+import { table } from "../table/draw.js?v=96db201d";
+import { arrange, viewValue, SORT_MAX, GROUP_MAX } from "../table/logic.mjs?v=96db201d";
+import { byIds, filterTest, findTest, given, kindOf, live, pinIds, renamed, sayRule, ymd } from "../table/filter.mjs?v=96db201d";
+import { findInput } from "../inputs/find/draw.js?v=96db201d";
+import { filterPop } from "./filter-pop.js?v=96db201d";
+import { printOut } from "./print.js?v=96db201d";
+import { propFind } from "./prop-find.js?v=96db201d";
+import { pickCell } from "../inputs/pick-board/draw.js?v=96db201d";
+import { infoRows } from "../info/rows.js?v=96db201d";
+import { groupsOf } from "../info/logic.mjs?v=96db201d";
+import { subList } from "./sub-list.js?v=96db201d";
+import { inputOf, idle } from "./inputs.js?v=96db201d";
+import { pickInput } from "../inputs/pick-board/draw.js?v=96db201d";
+import { cellAlign, cellHtml, cellOpen, cellWidth } from "./cell.js?v=96db201d";
+import { cellFx } from "./cell-fx.js?v=96db201d";
+import { EST } from "../paste/own.mjs?v=96db201d";
+import { isWrong, unsaved, wrong } from "./unsaved.mjs?v=96db201d";
 
 export const viewPageCss = css`
 .pv{display:contents}
@@ -108,7 +108,7 @@ export function page(box, o, hk) {
   const P = { fold: false, tools: false, aside: false, tab: o.tab || 0, pop: null, find: false, q: "", typing: false, qcol: "" };   /* pop = 설정 줄에서 열린 판(filter · sort · group · hide) · find = 찾기 칸이 펼쳐짐 · q 찾는 글 · qcol 찾을 열(빈 글 = 보이는 열 모두) */
   let A = null, dead = false, FI = null, FP = null, VP = null, FC = null;   /* FI 찾기 칸 · FP 필터 판 · VP 정렬 · 그룹화 · 보이기 숨기기 판 { vp 요소, body, find 속성 찾기 칸, at 정렬에서 열을 고르는 단계(없으면 null) } · FC 열린 필터 칩 { i, el, inp } */
   const T = o.tabs.map((tab, i) => { const box = document.createElement("div"); box.className = "pv-tab off" + (tab.list ? " list" : ""); bodyEl.appendChild(box);
-    const t = { box, st: "", tbl: null, rows: [], cols: [], colOf: {}, undo: [], redo: [], arow: null, acol: null, edit: false, info: null, wait: [], held: null, low: new Set(), late: new Set(), found: "", busy: 0, queue: Promise.resolve(), saving: Promise.resolve(true), asking: false };   /* held = 고친 뒤 제자리에 붙잡아 둔 줄 · low = 방금 만들어져 맨 아래에 남겨 둔 줄 · late = 고친 뒤 거름에서 벗어났지만 남겨 둔 줄 · found = 지금 줄에 쓴 찾기 · busy = 줄을 넣고 빼는 일의 남은 수 · queue = 그 일이 모두 끝나는 때 · saving = 보낸 칸들의 답이 모두 온 때(모두 저장됐는가) · asking = 여러 줄 지우기 · 일을 묻거나 보내는 중 */
+    const t = { box, st: "", tbl: null, rows: [], cols: [], colOf: {}, undo: [], redo: [], arow: null, acol: null, deep: null, edit: false, info: null, wait: [], held: null, low: new Set(), late: new Set(), found: "", busy: 0, queue: Promise.resolve(), saving: Promise.resolve(true), asking: false };   /* held = 고친 뒤 제자리에 붙잡아 둔 줄 · low = 방금 만들어져 맨 아래에 남겨 둔 줄 · late = 고친 뒤 거름에서 벗어났지만 남겨 둔 줄 · found = 지금 줄에 쓴 찾기 · busy = 줄을 넣고 빼는 일의 남은 수 · queue = 그 일이 모두 끝나는 때 · saving = 보낸 칸들의 답이 모두 온 때(모두 저장됐는가) · asking = 여러 줄 지우기 · 일을 묻거나 보내는 중 */
     if (tab.list) { t.U = unsaved({ value: tab.list.value, make: tab.list.make, miss: (k) => t.colOf[k].label + josa(t.colOf[k].label, "을", "를") + " 적어야 저장됩니다" }); t.L = listWith(tab.list, t.U, () => leadOf(t)); }
     /* 표의 Esc 보다 먼저: 틀린 값인 칸을 고른 채 = 원래 값으로 → 보조창이 열려 있으면 = 보조창 닫기(범위 풀기는 표가 먼저) */
     if (tab.list) box.addEventListener("keydown", (e) => { const s = t.tbl && !t.edit ? t.tbl.state() : null; if (e.key !== "Escape" || e.isComposing || !s || !s.sel || s.end) return; const red = !s.line && isWrong(t.U.get(s.sel.row, s.sel.col)); if (!red && !P.aside) return; e.preventDefault(); e.stopPropagation(); if (red) unbad(i, s.sel.row, s.sel.col); else asideClose(); }, true);
@@ -585,13 +585,17 @@ export function page(box, o, hk) {
       A.k = k; if (A.info) A.info.destroy(); A.info = null;
       const body = asideEl.querySelector(".as-body"); body.innerHTML = "";
       if (row != null) A.info = infoRows(body, { nar: true, groups: groupsOf(t.cols, L.groups, L.hide, "정보").map((g) => (t.U.isNew(row) ? Object.assign(g, { subs: [] }) : g)).filter((g) => g.rows.length || g.subs.length),
-        sub: (el, D, first) => subList(el, D, { row, first, notice: hk.notice, run: (job) => runJob(i, job, [row]), go: (to) => (t.rows.includes(to) ? hk.expand(to, null) : hk.notice("이 목록에 없는 " + L.noun + "입니다")) }), value: (c) => seen(i, row, t.colOf[c]), est: L.est && ((c) => L.est(row, c)), bad: (c) => t.U.bad(row, c), fix: (c, blank) => unbad(i, row, c, blank), acts: t.U.isNew(row) ? null : L.acts, act: (c) => runJob(i, L.acts[c], [row]), notice: hk.notice, input: infoIn, save: (c, v) => change(i, [{ row, col: c, v }]) });
+        sub: (el, D, first) => subList(el, D, { row, first, notice: hk.notice, run: (job) => runJob(i, job, [row]), goText: L.noun + " 정보 열기", go: (to) => (t.rows.includes(to) ? asideInto(to) : hk.notice("이 목록에 없는 " + L.noun + "입니다")) }), value: (c) => seen(i, row, t.colOf[c]), est: L.est && ((c) => L.est(row, c)), bad: (c) => t.U.bad(row, c), fix: (c, blank) => unbad(i, row, c, blank), acts: t.U.isNew(row) ? null : L.acts, act: (c) => runJob(i, L.acts[c], [row]), notice: hk.notice, input: infoIn, save: (c, v) => change(i, [{ row, col: c, v }]) });
     }
     const ic = (row != null && L.icon && L.icon(row)) || o;
-    put(asideEl.querySelector('[data-pslot="ahead"]'), asideHead({ title: row == null ? "" : L.title(row), state: row == null || t.U.isNew(row) ? "" : stateHtml(L.state && L.state(row)), sub: row == null ? "" : L.sub(row), icon: ic.icon, tone: ic.tone, expand: !!L.expand && row != null && !t.U.isNew(row), more: row != null }));
+    put(asideEl.querySelector('[data-pslot="ahead"]'), asideHead({ title: row == null ? "" : L.title(row), state: row == null || t.U.isNew(row) ? "" : stateHtml(L.state && L.state(row)), sub: row == null ? "" : L.sub(row), icon: ic.icon, tone: ic.tone, back: deep(t), tab: row == null ? "" : "정보", expand: !!L.expand && row != null && !t.U.isNew(row), more: row != null }));
     if (A.info && t.acol && (fresh || mark)) A.info.mark(t.acol);   /* 줄이 바뀌었거나 표에서 칸을 누른 때만 — 값만 다시 그릴 때는 고른 줄을 건드리지 않음 */
   }
-  function asideClose() { if (!P.aside) return; P.aside = false; const t = T[P.tab]; if (t.tbl) t.tbl.send({ type: "asideClosed" }); asideSync(); head(); focus(); }
+  /* 한 단계 들어감(보조창 안에서 다른 줄을 엶): deep = { row 들어온 줄, up 돌아갈 자리 }. 표에서 다른 줄을 열면 저절로 끝남 */
+  const deep = (t) => !!t.deep && t.deep.row === t.arow;
+  function asideInto(to) { const t = T[P.tab]; t.deep = { row: to, up: { row: t.arow, col: t.acol, deep: deep(t) ? t.deep : null } }; t.arow = to; t.acol = null; asideSync(); asideEl.querySelector(".as-body").scrollTop = 0; }
+  function asideBack() { const t = T[P.tab], u = t.deep.up; t.deep = u.deep; t.arow = u.row; t.acol = u.col; asideSync(true); }
+  function asideClose() { if (!P.aside) return; P.aside = false; const t = T[P.tab]; if (deep(t)) { let u = t.deep.up; while (u.deep) u = u.deep.up; t.arow = u.row; t.acol = u.col; } t.deep = null; if (t.tbl) t.tbl.send({ type: "asideClosed" }); asideSync(); head(); focus(); }
   function asideToggle() {
     if (P.aside) return asideClose();
     const t = T[P.tab]; if (!listOf(P.tab)) return;
@@ -614,7 +618,7 @@ export function page(box, o, hk) {
     view: (el) => { const k = el.dataset.k; if (k === "save") viewSave(); else if (k === "reset") viewReset(); else if (T[P.tab].tbl && (k === "filter" || k === "sort" || k === "group" || k === "hide")) popSet(P.pop === k ? null : k); },
     fchip: (el) => chipOpen(+el.dataset.i, el), unsieve,
     chipx: (el) => { const k = el.dataset.k; if (k === "filter") ruleSet(T[P.tab], (R) => R.filter((_, n) => n !== +el.dataset.i)); else tsend(k === "sort" ? { type: "sort", list: [] } : k === "group" ? { type: "group", col: el.dataset.c } : { type: "colHideAll", hide: false }); },
-    expand: () => { const t = T[P.tab]; if (t.arow != null) hk.expand(t.arow, t.acol); }, asidex: asideClose,
+    expand: () => { const t = T[P.tab]; if (t.arow != null) hk.expand(t.arow, t.acol); }, asidex: asideClose, asideback: asideBack,
     asidemore: (el) => { const t = T[P.tab]; rowMenu(P.tab, t.arow, { from: el, col: t.acol }); },
     again: () => load(P.tab),
   });
