@@ -2,14 +2,14 @@
 // 원본: tools/build-app.cjs 입구 글(원본 530~860줄: G · S · paint · srvBoot · logout · 눌림 · 입력 · 키) + tools/app/gate-branch.js(관 선택 그리기).
 // 걷은 것: 예시 길 흉내(서버 없이 들어가던 로그인 · 처음 설정 시제품 코드 · 예시 관 목록 · 화면이 세어 적던 관별 숫자) · '전체 관 보기' 안내 화면(단추만 제자리에) · 실시간 알림 · 접속자 표시 · 관 외관 사진(보기 · 올리기 · 바꾸기 창) · 배포 매뉴얼 읽기 · 옛 화면(iframe) 넘기기.
 //   입구는 서버(v4/server/server.js)만 본다.
-import { style, on, esc } from "../core/dom.js?v=fed11ccb";
-import { SRV } from "../server/server.js?v=fed11ccb";
-import { BRANCH } from "../server/branch.js?v=fed11ccb";
-import { ROLE } from "../server/role.js?v=fed11ccb";
-import { GP, gateCss } from "./gate-parts.js?v=fed11ccb";
-import { profileBtn, profileMenu, profileCss } from "../frame/profile.js?v=fed11ccb";
-import { toast } from "../frame/toast.js?v=fed11ccb";
-import { popoverCss } from "../frame/popover.js?v=fed11ccb";
+import { style, on, esc } from "../core/dom.js?v=c1000f54";
+import { SRV } from "../server/server.js?v=c1000f54";
+import { BRANCH } from "../server/branch.js?v=c1000f54";
+import { ROLE } from "../server/role.js?v=c1000f54";
+import { GP, gateCss } from "./gate-parts.js?v=c1000f54";
+import { profileBtn, profileMenu, profileCss } from "../frame/profile.js?v=c1000f54";
+import { toast } from "../frame/toast.js?v=c1000f54";
+import { popoverCss } from "../frame/popover.js?v=c1000f54";
 
 const KEY = 'hada-v3-app', INK = 'hada-v3-in';
 export let G = {}; try { G = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { G = {}; }
@@ -92,7 +92,7 @@ function srvBoot() {
       if (G.br != null && !names[G.br]) G.br = null;
       const md = s.user.user_metadata || {};
       G.user = s.user.email; G.name = md.full_name || md.name || String(s.user.email).split('@')[0]; G.role = m.role;
-      window.hadaMe = { role: m.role, admin: !!m.admin, roles: m.roles || [], branches: names, staff: m.staff, email: s.user.email, name: G.name, avatar: md.avatar_url || md.picture || '' };
+      window.hadaMe = { role: m.role, admin: !!m.admin, open: !!m.open, roles: m.roles || [], branches: names, staff: m.staff, email: s.user.email, name: G.name, avatar: md.avatar_url || md.picture || '' };
       ROLE.fire();
       if (!names.length) { S.err = '볼 수 있는 관이 없습니다. 원장님께 문의하세요.'; G.user = null; SRV.logout(); paint(); return; }
       paint(); if (inApp() && hooks.onEnter) hooks.onEnter(G.br, false);

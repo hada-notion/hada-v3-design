@@ -92,7 +92,7 @@ function srvBoot() {
       if (G.br != null && !names[G.br]) G.br = null;
       const md = s.user.user_metadata || {};
       G.user = s.user.email; G.name = md.full_name || md.name || String(s.user.email).split('@')[0]; G.role = m.role;
-      window.hadaMe = { role: m.role, admin: !!m.admin, roles: m.roles || [], branches: names, staff: m.staff, email: s.user.email, name: G.name, avatar: md.avatar_url || md.picture || '' };
+      window.hadaMe = { role: m.role, admin: !!m.admin, open: !!m.open, roles: m.roles || [], branches: names, staff: m.staff, email: s.user.email, name: G.name, avatar: md.avatar_url || md.picture || '' };
       ROLE.fire();
       if (!names.length) { S.err = '볼 수 있는 관이 없습니다. 원장님께 문의하세요.'; G.user = null; SRV.logout(); paint(); return; }
       paint(); if (inApp() && hooks.onEnter) hooks.onEnter(G.br, false);

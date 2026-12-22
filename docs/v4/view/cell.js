@@ -3,9 +3,9 @@
 //   cellHtml(열 선언, 값, { text 글로 본 값, icon 줄 아이콘 { icon, tone }(이름 열에만), est 추정 값 글(있으면 값 대신 흐린 글 '…(추정)') }) → 글(HTML) 또는 null(= 표가 글 그대로)
 // 규칙: 서버 저장소 docs/기준/화면/상태.md 2장(추정 값 = 흐린 글 '(추정)') · docs/결정/화면/줄-아이콘.md
 // 모양 원본: tools/parts/tpl/table-grid.html(이름 칸 = 아이콘 상자 + 간격-기본 + 이름) · tools/menus/parts/info-lib.js(ivDim 흐린 글 회색-5)
-import { css, esc, style } from "../core/dom.js?v=fed11ccb";
-import { rowIconCss, rowIcon } from "../icons/rowicon.js?v=fed11ccb";
-import { inputOf } from "./inputs.js?v=fed11ccb";
+import { css, esc, style } from "../core/dom.js?v=c1000f54";
+import { rowIconCss, rowIcon } from "../icons/rowicon.js?v=c1000f54";
+import { inputOf } from "./inputs.js?v=c1000f54";
 
 export const cellCss = css`
 .cl-lead{display:flex;align-items:center;gap:var(--간격-기본);min-width:0}
