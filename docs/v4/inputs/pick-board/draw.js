@@ -1,19 +1,21 @@
 // 입력기 ③ 고르기 판 — 그리기 층. 작동 층(logic.mjs)의 그릴 값을 닫힌 칸(칩 · 밑줄 글)과 열린 판(찾기 칸 · 목록)으로 그리고, DOM 일을 이벤트로 넣고, 효과를 처리한다.
 //   pickInput(host, o, cb) → { send(ev), value(), view(), el, destroy() }
 //     host = 자리가 주는 상자(position:relative). o = 작동 층 init 에 넘기는 값 그대로 + size('칸' = 표 칸에 꼭 맞춤 · 그 밖 = 줄 높이 36) · el(자리가 이미 가진 키 받는 요소 — 표 칸) · ph(빈 값 흐린 글)
-//       opts 는 목록 또는 목록을 돌려주는 함수(열 때마다 다시 읽음) · add 가 함수면 새 값을 더할 때 그 글로 부른다(목록에 넣는 일은 자리 몫)
-//     cb(효과) = 자리가 받을 것: save{v 글 — 여럿이면 ', ' 로 이은 글} · enter(고르고 닫힘) · cancel(Esc · 칸 누름으로 판만 닫힘) · next · prev · drop(고름 풀림) · notice · add · make · recent · reorder · more
+//       opts 는 목록 또는 목록을 돌려주는 함수(열 때마다 다시 읽음) · edit = 옵션을 여기서 고치는 자리(값 또는 돌려주는 함수, 없으면 고르기만): { add(글) 새 값 · order([값]) · color(값, 색 이름) · name(값, 새 이름) · remove(값) 목록에서 뺌 — add · name · remove 는 셋이 같이 있거나 없음(서버가 정한 목록 = 색 · 순서만) }
+//         모두 부르는 즉시 opts 가 바뀌고 Promise{ ok, why } 를 준다. 거절이면 opts 를 되돌려 둔 채 why
+//     cb(효과) = 자리가 받을 것: save{v 글 — 여럿이면 ', ' 로 이은 글} · enter(고르고 닫힘) · cancel(Esc · 칸 누름으로 판만 닫힘) · next · prev · drop(고름 풀림) · notice · make · recent
 //     send(ev) = 자리가 넣는 것: press(한 번 = 고름 · 한 번 더 = 엶) · focus · blur · open{text?} · compose · set{v}
 //   pickCell(o, 값) → 닫힌 모습 글(HTML) — 표 칸이 입력기를 열지 않고 그릴 때
 //   pickSay(o, 값) → 닫힌 모습의 글만
 // 닫힌 모습: 옵션 = 색 칩(고정 10색 · 색 이름은 선택지의 c · '없음' = 글만) · 이어진 값(kind 가 있는 값) = 밑줄 글. 자리가 무엇인지 모른다.
 // 모양 원본: tools/parts/tpl/pick-rows.html(줄 높이 32 · 묶음 머리 · 방향키 자리 바탕 · ✓) · tools/menus/parts/opt-lib.js optChipCss(칩 24 · 좌우 8 · 모서리 6 · 12/600) · tools/menus/parts/core/04-js.txt OPTPAL0(10색)
-//   · tools/menus/parts/title-row.html 칸 목록 상자(안쪽 4 · 모서리 큰 · 팝오버 그림자 · 폭 320까지) · 찾기 칸 = 시안 Inputs ③(높이 32 · 종이 바탕)
-import { css, esc, style } from "../../core/dom.js?v=69ff1eef";
-import { place } from "../../core/pop.js?v=69ff1eef";
-import { icon } from "../../icons/icon.js?v=69ff1eef";
-import { faceCss } from "../face.js?v=69ff1eef";
-import * as L from "./logic.mjs?v=69ff1eef";
+//   · tools/menus/parts/title-row.html 칸 목록 상자(안쪽 4 · 모서리 큰 · 팝오버 그림자 · 폭 320까지) · 찾기 칸 · 손잡이 · ✓ · ⋯ = 시안 Inputs ③(대표 261223). ⋯ 판의 색 줄 = 색 입력기와 같은 것
+import { css, esc, put, style } from "../../core/dom.js?v=76a663fd";
+import { place } from "../../core/pop.js?v=76a663fd";
+import { icon } from "../../icons/icon.js?v=76a663fd";
+import { colorCss, colorHead, colorRow } from "../color/draw.js?v=76a663fd";
+import { faceCss } from "../face.js?v=76a663fd";
+import * as L from "./logic.mjs?v=76a663fd";
 
 export const pickCss = css`
 .pk{border-radius:var(--모서리-4);box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-붙임);min-width:0;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);outline:none;cursor:pointer;font-size:var(--글자-14);color:var(--회색-9)}
@@ -34,6 +36,20 @@ export const pickCss = css`
 .pk-t{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .pk-meta{flex:none;font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-6)}
 .pk-ck{flex:none;margin-left:auto;display:inline-flex;color:var(--강조)}
+.pk-pop.ed{min-width:max(var(--pop-w),var(--크기-240))}
+.pk-grip{flex:none;display:inline-flex;margin-left:calc(var(--간격-붙임) * -1);color:var(--회색-5);cursor:grab;touch-action:none}
+.pk-more{flex:none;display:inline-flex;align-items:center;justify-content:center;width:var(--크기-24);height:var(--크기-24);margin:0 calc(var(--간격-붙임) * -1) 0 auto;padding:0;border:0;border-radius:var(--모서리-4);background:transparent;color:var(--회색-6);cursor:pointer}
+.pk-ck+.pk-more{margin-left:0}
+.pk-more:hover,.pk-more[aria-expanded="true"]{background:var(--회색-3)}
+.pk-row.mv{background:var(--강조-연한바탕)}
+.pk-row.to-b{box-shadow:0 calc(var(--선-굵게) * -1) 0 var(--강조)}
+.pk-row.to-a{box-shadow:0 var(--선-굵게) 0 var(--강조)}
+.pk-menu{box-sizing:border-box;width:var(--크기-200);display:flex;flex-direction:column;gap:var(--간격-6);padding:var(--간격-6);border-radius:var(--모서리-4);background:var(--회색-1);box-shadow:var(--그림자-팝오버)}
+.pk-name{box-sizing:border-box;width:100%;height:var(--크기-32);margin:0;padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-4);outline:none;background:var(--회색-1);box-shadow:inset 0 0 0 var(--선-1) var(--회색-3);font:inherit;color:var(--회색-9)}
+.pk-del{height:var(--크기-32);margin:0;padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-4);background:transparent;font:inherit;color:var(--회색-9);display:flex;align-items:center;gap:var(--간격-10);cursor:pointer}
+.pk-del:hover{background:var(--회색-2)}
+.pk-del+.in-c-grid{padding-top:var(--간격-6);border-top:var(--선-구분)}
+.pk-name:focus{box-shadow:inset 0 0 0 var(--선-1) var(--강조)}
 .pk-none,.pk-cnt{flex:none;padding:var(--간격-기본);font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-6)}
 `;
 /* 고정 10색 칩 = [바탕, 글자] 값 이름. 목록에 없는 색 이름 · 색 없는 값은 기본 */
@@ -41,9 +57,10 @@ const TONE = { "기본": ["회색-2", "회색-7"], "회색": ["칩-회색-바탕
   "초록": ["초록-2", "초록-6"], "파랑": ["파랑-1", "파랑-7-2"], "보라": ["칩-보라-바탕", "편집기-칩-글"], "분홍": ["칩-분홍-바탕", "고르기-분홍-글자"], "빨강": ["칩-빨강-바탕", "빨강-6"] };
 export const toneOf = (c) => TONE[c] || TONE["기본"];   /* 색 이름 → [바탕, 글자] 값 이름(줄 아이콘처럼 같은 뜻 색을 쓰는 자리가 가져다 씀) */
 const tone = (name) => (name === "없음" ? "transparent" : "var(--" + name + ")");
-const IC = 16, IC_S = 14, CK_W = 2.6;   /* 아이콘 크기 · ✓ 굵기 */
+const IC = 16, IC_S = 14, CK_W = 2.6, DOT_W = 3, PULL = 12;   /* 아이콘 크기 · ✓ 굵기 · 손잡이 점 굵기 · 끄는 줄이 목록 밖일 때 한 번에 굴리는 양 */
 const list = (o) => (typeof o.opts === "function" ? o.opts() : o.opts) || [];
-const state = (o, v) => L.init(Object.assign({}, o, { v, opts: list(o) }));
+const editOf = (o) => (typeof o.edit === "function" ? o.edit() : o.edit) || null;
+const state = (o, v) => { const E = editOf(o); return L.init(Object.assign({}, o, { v, opts: list(o), edit: !!E, named: !!(E && E.name), add: !!(E && E.add) })); };
 const join = (v) => (Array.isArray(v) ? v.join(", ") : v);
 
 /* 값 하나: 이어진 값 = 밑줄 글 · 옵션 = 색 칩(색 '없음' = 칩 없이 글 — 열 이름 · 조건처럼 옵션이 아닌 목록) */
@@ -62,7 +79,7 @@ export function pickInput(host, o, cb) {
   style(faceCss); style(pickCss);
   o = o || {};
   const own = !o.el, box = document.createElement("div"), el = o.el || box, say = (f) => { if (cb) cb(f); };
-  let val = o.v == null ? "" : o.v, s = state(o, val), sel = false, dead = false, composing = false, pop = null, findEl = null, listEl = null, tail = null;
+  let val = o.v == null ? "" : o.v, s = state(o, val), sel = false, dead = false, composing = false, pop = null, findEl = null, listEl = null, tail = null, menu = null, nameEl = null;
   box.setAttribute("role", "combobox"); box.setAttribute("aria-haspopup", "listbox");
   if (o.label) box.setAttribute("aria-label", o.label);
   if (own) box.tabIndex = 0;
@@ -73,10 +90,12 @@ export function pickInput(host, o, cb) {
     const mk = r.type === "add" || r.type === "make";
     return (r.head ? '<div class="pk-hd" role="presentation">' + esc(r.head) + "</div>" : "")
       + '<div class="pk-row' + (r.off ? " off" : "") + '" role="option" aria-selected="' + r.on + '" data-pk="' + esc(r.key) + '" title="' + esc(r.tip) + '" style="--bg:' + tone(r.bg) + ";--ink:" + tone(r.ink) + '">'
+      + (r.drag ? '<span class="pk-grip" title="끌어 순서 바꾸기">' + icon("grip", IC_S, DOT_W) + "</span>" : "")
       + (r.dot ? '<span class="pk-dot" style="--bg:' + tone(r.dot) + '"></span>' : "")
       + (mk ? icon("plus", IC_S) + '<span class="pk-t">' + esc(r.t) + "</span>" : r.type === "all" || r.off ? '<span class="pk-t">' + esc(r.t) + "</span>" : one(r))
       + (r.meta ? '<span class="pk-meta">' + esc(r.meta) + "</span>" : "") + (r.rt ? '<span class="pk-meta">' + esc(r.rt) + "</span>" : "")
-      + (r.on ? '<span class="pk-ck">' + icon("check", IC_S, CK_W) + "</span>" : "") + "</div>";
+      + (r.on ? '<span class="pk-ck">' + icon("check", IC_S, CK_W) + "</span>" : "")
+      + (r.more ? '<button type="button" class="pk-more" tabindex="-1" data-mo="' + esc(r.v) + '" aria-haspopup="dialog" aria-expanded="' + (s.menu === r.v) + '" aria-label="' + esc(r.t) + ' 이름 · 색 바꾸기">' + icon("more", IC) + "</button>" : "") + "</div>";
   }
   function paint() {
     if (dead) return;
@@ -85,24 +104,60 @@ export function pickInput(host, o, cb) {
     box.setAttribute("aria-expanded", String(v.open));
     box.innerHTML = '<span class="pk-vals">' + (v.picked.length ? many(v.picked) : '<span class="pk-ph">' + esc(o.ph || "") + "</span>") + "</span>"
       + (v.open ? '<span class="pk-ic">' + icon("down", IC) + "</span>" : sel && v.icon ? '<span class="pk-ic" title="' + esc(v.iconTitle) + '">' + icon(v.icon === "계산" ? "calc" : "lock", IC) + "</span>" : "");
-    if (!v.open) { if (pop) { pop.remove(); pop = findEl = listEl = tail = null; } return; }
+    if (!v.open) { if (pop) { pop.remove(); pop = findEl = listEl = tail = menu = nameEl = null; } return; }
     if (!pop) {
       pop = document.createElement("div"); pop.className = "pk-pop";
       pop.innerHTML = '<input class="pk-find" type="text" autocomplete="off" spellcheck="false" aria-label="찾기"><div class="pk-list" role="listbox"></div><div class="pk-cnt" role="status"></div>';
       findEl = pop.firstChild; listEl = findEl.nextSibling; tail = pop.lastChild;
       if (s.multi) listEl.setAttribute("aria-multiselectable", "true");
-      pop.addEventListener("mousedown", (e) => { if (e.target !== findEl) e.preventDefault(); });   /* 줄을 눌러도 초점이 칸 · 찾기 칸에 남게 */
-      pop.addEventListener("click", (e) => { e.stopPropagation(); const r = e.target.closest("[data-pk]"); if (r) step({ type: "pick", key: r.dataset.pk }); });   /* 자리의 누름(고름 · 다시 엶)으로 번지지 않게 */
+      pop.addEventListener("mousedown", (e) => { if (e.target !== findEl && e.target !== nameEl) e.preventDefault(); });   /* 줄을 눌러도 초점이 칸 · 찾기 칸에 남게 */
+      pop.addEventListener("click", (e) => { e.stopPropagation(); if (menu && menu.contains(e.target)) { if (e.target.closest(".pk-del")) { step({ type: "remove" }); back(); return; } const c = e.target.closest("[data-c]"); if (c) step({ type: "color", c: c.dataset.c }); return; }
+        const m = e.target.closest("[data-mo]"), r = e.target.closest("[data-pk]"); if (m || menu) menuGo(m ? m.dataset.mo : null); else if (r) step({ type: "pick", key: r.dataset.pk }); });   /* 자리의 누름(고름 · 다시 엶)으로 번지지 않게 */
       findEl.addEventListener("input", (e) => { if (!composing && !e.isComposing) step({ type: "input", text: findEl.value }); });
       findEl.addEventListener("compositionend", () => step({ type: "input", text: findEl.value }));
       findEl.addEventListener("keydown", key); findEl.addEventListener("focusout", out);
+      listEl.addEventListener("pointerdown", drag);
       host.appendChild(pop);
     }
+    pop.classList.toggle("ed", v.edit);
     findEl.hidden = !v.find.on; findEl.placeholder = v.find.ph;
     if (document.activeElement !== findEl && findEl.value !== v.find.text) findEl.value = v.find.text;   /* 찾기 칸에서 치는 동안은 다시 쓰지 않음(한글 조합) */
     listEl.innerHTML = v.rows.map(rowHtml).join("") + (v.none.on ? '<div class="pk-none">' + esc(v.none.text) + "</div>" : "");
     tail.hidden = !v.count; tail.textContent = v.count;
-    place(host, pop);
+    place(host, pop); paintMenu(v.menu);
+  }
+  /* ⋯ 판(모양 = 노션, 대표 261223): 이름 칸 · 삭제(고칠 수 있는 목록만) · 색 줄 10개, 목록 옆에 뜸. 이름은 Enter · 밖을 누름 = 저장, Esc = 버림 · 색은 누르는 즉시 */
+  function paintMenu(m) {
+    if (!m) { if (menu) { menu.remove(); menu = nameEl = null; } return; }
+    const fresh = !menu || menu.dataset.v !== m.v;
+    if (fresh) {
+      style(colorCss); if (menu) menu.remove();
+      menu = document.createElement("div"); menu.className = "pk-menu"; menu.dataset.v = m.v; menu.setAttribute("role", "dialog"); menu.setAttribute("aria-label", m.t + " 이름 · 색");
+      menu.innerHTML = (m.named ? '<input class="pk-name" type="text" autocomplete="off" spellcheck="false" aria-label="옵션 이름"><button type="button" class="pk-del" tabindex="-1">' + icon("trash", IC) + "삭제</button>" : "") + '<div class="in-c-grid" role="radiogroup" aria-label="색"></div>';
+      nameEl = menu.querySelector(".pk-name"); pop.appendChild(menu);
+      if (nameEl) { nameEl.value = m.t; nameEl.addEventListener("keydown", nameKey); nameEl.addEventListener("focusout", out); }
+    }
+    put(menu.querySelector(".in-c-grid"), colorHead + Object.keys(TONE).map((c) => colorRow(c, tone(TONE[c][0]), c === m.c, 'tabindex="-1" data-c="' + c + '"')).join(""));
+    place(pop, menu, [...listEl.querySelectorAll("[data-mo]")].find((b) => b.dataset.mo === m.v) || listEl, true);
+    if (fresh && nameEl) { nameEl.focus({ preventScroll: true }); nameEl.select(); }
+  }
+  const back = () => { if (!menu && s.open) (findEl.hidden ? el : findEl).focus({ preventScroll: true }); };   /* ⋯ 판이 닫히면 초점은 찾기 칸으로 */
+  const menuGo = (v, drop) => { const text = nameEl && !drop ? nameEl.value : null; step({ type: "menu", v, text }); back(); };
+  function nameKey(e) {
+    e.stopPropagation(); if (e.isComposing || e.keyCode === 229) return;
+    if (e.key === "Enter" || e.key === "Escape" || e.key === "Tab") { e.preventDefault(); menuGo(null, e.key === "Escape"); }
+  }
+  /* 손잡이를 끌어 순서 바꾸기: 끄는 동안은 놓일 자리에 선만 보이고, 놓을 때 한 번 저장 */
+  function drag(e) {
+    const g = e.target.closest(".pk-grip"); if (!g || e.button) return;
+    const R = [...listEl.querySelectorAll(".pk-row")].filter((x) => x.querySelector(".pk-grip")), me = g.closest(".pk-row"), i = R.indexOf(me); let at = i;
+    if (menu) menuGo(null);
+    const mark = () => R.forEach((x, n) => { x.classList.toggle("mv", x === me); x.classList.toggle("to-b", at < i && n === at); x.classList.toggle("to-a", at > i && n === at); });
+    const move = (ev) => { const b = listEl.getBoundingClientRect(); if (ev.clientY < b.top) listEl.scrollTop -= PULL; else if (ev.clientY > b.bottom) listEl.scrollTop += PULL;
+      const over = R.findIndex((x) => ev.clientY < x.getBoundingClientRect().bottom); at = over < 0 ? R.length - 1 : over; mark(); };
+    const end = (ev) => { listEl.removeEventListener("pointermove", move); listEl.removeEventListener("pointerup", end); listEl.removeEventListener("pointercancel", end);
+      if (ev && ev.type === "pointerup" && at !== i) step({ type: "move", v: me.dataset.pk.slice(2), to: R[at].dataset.pk.slice(2) }); else if (listEl) R.forEach((x) => x.classList.remove("mv", "to-b", "to-a")); };
+    listEl.setPointerCapture(e.pointerId); listEl.addEventListener("pointermove", move); listEl.addEventListener("pointerup", end); listEl.addEventListener("pointercancel", end); mark();
   }
   function see(k) { const r = listEl && [...listEl.querySelectorAll("[data-pk]")].find((x) => x.dataset.pk === k); if (r) r.scrollIntoView({ block: "nearest" }); }
   /* 효과: 저장 · 알림은 자리로 넘기고, 닫힘은 까닭에 따라 한 가지로 알린다(고르고 닫힘 enter · 판만 닫음 cancel · 옆 칸 next/prev · 칸 밖 drop) */
@@ -114,12 +169,21 @@ export function pickInput(host, o, cb) {
       else if (f.t === "focus") { if (f.to === "find") { if (findEl && !composing) findEl.focus({ preventScroll: true }); } else back = true; }
       else if (f.t === "next" || f.t === "prev") go = f.t;
       else if (f.t === "see") see(f.key);
-      else { if (f.t === "add" && typeof o.add === "function") o.add(f.text); say(f); }
+      else if (f.t === "add") send1((E) => E.add(f.text));
+      else if (f.t === "reorder") send1((E) => E.order(f.order));
+      else if (f.t === "remove") send1((E) => E.remove(f.v));
+      else if (f.t === "edit") send1((E) => (f.name ? E.name(f.v, f.name) : E.color(f.v, f.c)), f.name && f.v, f.name);
+      else say(f);
     }
     if (!shut) return;
     sel = back && !go; paint();
     if (sel && own) box.focus({ preventScroll: true });
     say({ t: go || (!back ? "drop" : (ev.type === "key" && ev.key === "Escape") || ev.type === "toggle" ? "cancel" : "enter") });
+  }
+  /* 옵션 고치기를 자리에 넘기고 바뀐 선택지를 다시 읽음. 거절이면 까닭을 알리고 되돌아온 선택지로 */
+  function send1(go, from, to) {
+    const again = (a, b) => step({ type: "opts", opts: list(o), from: a, to: b }), p = go(editOf(o)); again(from || null, to);
+    p.then((r) => { if (r.ok) return; say({ t: "notice", text: r.why }); again(to || null, from); });
   }
   function step(ev) {
     if (dead) return;
@@ -153,7 +217,7 @@ export function pickInput(host, o, cb) {
   const typed = () => { if (own) return; const t = el.value; el.value = ""; for (const c of t) step({ type: "key", key: c }); };
   const H = { keydown: key, focusout: out, input: (e) => { if (!composing && !e.isComposing) typed(); }, compositionstart: () => { composing = true; }, compositionend: () => { composing = false; typed(); } };
   Object.keys(H).forEach((k) => el.addEventListener(k, H[k]));
-  const onBox = (e) => { if (s.open) { e.stopPropagation(); step({ type: "toggle" }); } };   /* 열린 칸을 다시 누름 = 판만 닫음 */
+  const onBox = (e) => { if (s.open) { e.stopPropagation(); if (menu) menuGo(null); step({ type: "toggle" }); } };   /* 열린 칸을 다시 누름 = 판만 닫음 */
   box.addEventListener("click", onBox);
 
   function send(ev) {
@@ -164,7 +228,7 @@ export function pickInput(host, o, cb) {
     else if (T === "press") { if (s.open) return; if (!sel) { sel = true; paint(); if (own) box.focus({ preventScroll: true }); } else step({ type: "open" }); }
     else if (T === "open") step({ type: "open", text: ev.text || "" });
     else if (T === "compose") { composing = true; step({ type: "open" }); }   /* 한글 조합이 이미 시작됨: 판만 열어 두고, 조합이 끝난 글자를 찾는 글로 잇는다 */
-    else if (T === "blur") { if (s.open) step({ type: "blur" }); else if (sel) { sel = false; paint(); say({ t: "drop" }); } }
+    else if (T === "blur") { if (s.menu != null && nameEl) step({ type: "menu", text: nameEl.value }); if (s.open) step({ type: "blur" }); else if (sel) { sel = false; paint(); say({ t: "drop" }); } }
   }
   paint();
 

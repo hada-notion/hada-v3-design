@@ -5,6 +5,7 @@
 
 const str = (x) => String(x == null ? '' : x);
 const FIND_OVER = 8;          // 후보가 이 수를 넘으면 찾기 칸을 켠다
+const NAME_MAX = 30;          // 옵션 이름 길이(서버 규칙과 같음)
 const RECENT_MAX = 3;         // 최근 고른 값은 셋까지
 const T = {
   find: '찾기',
@@ -16,7 +17,8 @@ const T = {
   add: (q) => "'" + q + "' 추가",
   make: (kind) => (kind ? kind + ' ' : '') + '새로 만들기',
   fixed: '이 목록의 순서는 여기서 바꿀 수 없습니다',
-  moved: (label) => (label ? label + ' ' : '') + '순서를 바꿨습니다',
+  dup: '같은 이름이 이미 있습니다',
+  long: '이름은 30자까지 쓸 수 있습니다',
   count: (n) => n + '개 고름',
   ro: '바꿀 수 없는 값입니다',
 };
@@ -28,7 +30,7 @@ function optOf(x, kind) {
   return {
     v, t: str(o.t == null ? v : o.t), kind: str(o.kind || kind || ''),
     c: o.c || '', dot: o.dot || '', mark: o.mark || '', meta: str(o.meta), sub: str(o.sub), rt: str(o.rt),
-    off: !!o.off, tip: str(o.tip), group: str(o.group), more: !!o.more,
+    off: !!o.off, tip: str(o.tip), group: str(o.group),
   };
 }
 
@@ -47,7 +49,7 @@ function valsOf(v) {
 /* o = { v 지금 값(여럿이면 목록 또는 쉼표 글), opts 선택지, multi 여럿, kind 이어진 값 종류(줄마다 따로 주지 않을 때),
          find 'auto'(기본 — 후보 8개 넘으면 찾기 칸) | true | false, recent [최근 값…](자리가 기억해 둔 것 — 넘기면 최근 줄을 보임),
          add 목록 밖 글을 새 값으로 받음(옵션 칸), make 이어진 값 칸의 '○○ 새로 만들기' 줄(true 또는 { kind }), all 필터의 맨 위 '전체' 줄(true 또는 { t }),
-         lead [고정 첫 값…], sort 손잡이로 순서 바꾸기, label 목록 이름(알림 글), empty 후보 없음 글,
+         lead [고정 첫 값…], edit 옵션을 여기서 고침 — 손잡이(순서) · ⋯(색 · 이름) · 늘 찾기 칸, named 이름 고치기 · 삭제도 됨, label 목록 이름(알림 글), empty 후보 없음 글,
          ro true | 이유 글(못 고침), roKind '자동'(계산된 값) | '고정'(기본) } */
 export function init(o) {
   o = o || {};
@@ -59,13 +61,13 @@ export function init(o) {
     recentOn: Array.isArray(o.recent), recent: (o.recent || []).map(str).slice(0, RECENT_MAX),
     add: !!o.add, make: o.make ? { kind: str((o.make && o.make.kind) || kind) } : null,
     all: o.all ? { t: str((o.all && o.all.t) || T.all) } : null,
-    sort: !!o.sort, label: str(o.label), empty: str(o.empty),
+    edit: !!o.edit, named: !!o.named, menu: null, label: str(o.label), empty: str(o.empty),
     ro: o.ro || false, roKind: o.roKind === '자동' ? '자동' : '고정',
     open: false, q: '', act: null,
   };
 }
 
-const findOn = (s) => s.find === true || (s.find !== false && s.opts.length > FIND_OVER);
+const findOn = (s) => s.find === true || (s.find !== false && (s.edit || s.opts.length > FIND_OVER));
 const has = (s, v) => (s.multi ? s.val.includes(v) : s.val === v);
 const hit = (x, lo) => (x.t + ' ' + x.meta + ' ' + x.sub).toLowerCase().indexOf(lo) >= 0;
 
@@ -107,7 +109,7 @@ function startsAt(s, ch, fromStart) {
   return null;
 }
 
-const shut = (s) => Object.assign({}, s, { open: false, q: '', act: null });
+const shut = (s) => Object.assign({}, s, { open: false, q: '', act: null, menu: null });
 /* 못 고치는 칸: 고르기는 되고, 열려고 하면 열지 않고 이유 한 줄 */
 const why = (s) => [{ t: 'notice', text: typeof s.ro === 'string' ? s.ro : T.ro }];
 const FX_BACK = [{ t: 'close' }, { t: 'focus', to: 'trigger' }];   // 닫히면 초점은 칸으로 돌아간다
@@ -147,12 +149,30 @@ function pickRow(s, r) {
 function moveRow(s, v, to) {
   v = str(v); to = str(to);
   const i = s.opts.findIndex((x) => x.v === v), j = s.opts.findIndex((x) => x.v === to);
-  if (!s.sort || i < 0 || j < 0 || s.lead.includes(v) || s.lead.includes(to)) return { s, fx: [{ t: 'notice', text: T.fixed }] };
+  if (!s.edit || i < 0 || j < 0 || s.lead.includes(v) || s.lead.includes(to)) return { s, fx: [{ t: 'notice', text: T.fixed }] };
   if (i === j) return { s, fx: [] };
   const L = s.opts.slice(), [x] = L.splice(i, 1);
   L.splice(j, 0, x);
   const order = L.map((y) => y.v).filter((y) => !s.lead.includes(y));
-  return { s: Object.assign({}, s, { opts: L }), fx: [{ t: 'reorder', v, to, order }, { t: 'notice', text: T.moved(s.label) }] };
+  return { s: Object.assign({}, s, { opts: L }), fx: [{ t: 'reorder', v, to, order }] };
+}
+
+/* ⋯ 판(그 옵션의 이름 · 색): v = 열 줄(같은 줄이면 닫음 · 없으면 닫기만), text = 적어 둔 이름 — 달라졌으면 이름을 고치는 효과부터. 못 쓰는 이름이면 알리고 그대로 둠 */
+function menuTo(s, ev) {
+  const x = s.opts.find((y) => y.v === s.menu), t = str(ev.text).trim(), fx = [];
+  if (x && s.named && t && t !== x.t) {
+    if (s.opts.some((y) => y.t === t)) return { s, fx: [{ t: 'notice', text: T.dup }] };
+    if (t.length > NAME_MAX) return { s, fx: [{ t: 'notice', text: T.long }] };
+    fx.push({ t: 'edit', v: x.v, name: t });
+  }
+  const v = ev.v == null ? null : str(ev.v);
+  return { s: Object.assign({}, s, { menu: s.edit && v !== s.menu && s.opts.some((y) => y.v === v) ? v : null }), fx };
+}
+
+/* 선택지가 바뀜(더함 · 순서 · 색 · 이름). from → to = 이름이 바뀐 값: 고른 값 · 방향키 자리 · ⋯ 판이 새 이름을 따라감 */
+function reopt(s, ev) {
+  const to = (v) => (ev.from != null && v === ev.from ? ev.to : v);
+  return Object.assign({}, s, { opts: leadFirst((ev.opts || []).map((x) => optOf(x, s.kind)), s.lead), val: s.multi ? s.val.map(to) : to(s.val), menu: to(s.menu), act: s.act === 'o:' + ev.from ? 'o:' + ev.to : s.act });
 }
 
 /* Tab · Shift+Tab: 방향키 · 글자로 옮겨 둔 줄을 고르고 저장한 뒤 옆 칸으로. 옮긴 적이 없거나 줄이 없으면 고르지 않고 닫음.
@@ -191,7 +211,7 @@ function onKey(s, ev) {
 }
 
 /* ev = { type:'key', key, ctrl, shift, composing } | { type:'input', text }(찾기 칸 글 전체) | { type:'open', text? } | { type:'toggle' }(칸 누름)
-        | { type:'pick', v } | { type:'pick', key }(줄 누름 — view 줄의 key) | { type:'move', v, to }(끌어 놓음) | { type:'more', v }(⋯) | { type:'blur' } */
+        | { type:'pick', v } | { type:'pick', key }(줄 누름 — view 줄의 key) | { type:'move', v, to }(끌어 놓음) | { type:'menu', v, text }(⋯ 판 열기 · 닫기) | { type:'color', c }(⋯ 판에서 색 고름) | { type:'remove' }(⋯ 판의 삭제) | { type:'opts', opts, from, to }(선택지가 바뀜) | { type:'blur' } */
 export function on(s, ev) {
   ev = ev || {};
   switch (ev.type) {
@@ -210,7 +230,10 @@ export function on(s, ev) {
       return pickRow(s, key != null ? R.find((r) => r.key === key) : R.find((r) => r.type === 'opt' && !r.rec && r.x.v === str(ev.v)) || R.find((r) => r.type === 'opt' && r.x.v === str(ev.v)));
     }
     case 'move': return moveRow(s, ev.v, ev.to);
-    case 'more': { const x = s.opts.find((y) => y.v === str(ev.v)); return { s, fx: x && x.more ? [{ t: 'more', v: x.v }] : [] }; }
+    case 'menu': return menuTo(s, ev);
+    case 'color': { const x = s.opts.find((y) => y.v === s.menu); return { s, fx: x && x.c !== ev.c ? [{ t: 'edit', v: x.v, c: ev.c }] : [] }; }
+    case 'remove': return s.named && s.menu != null ? { s: Object.assign({}, s, { menu: null }), fx: [{ t: 'remove', v: s.menu }] } : { s, fx: [] };
+    case 'opts': return { s: reopt(s, ev), fx: [] };
     case 'blur': return s.open ? { s: shut(s), fx: [{ t: 'close' }] } : { s, fx: [] };   // 판 밖으로 나감 = 목록만 닫음
     default: return { s, fx: [] };
   }
@@ -221,20 +244,21 @@ export function view(s) {
   const R = s.open ? rowsOf(s) : [], at = s.open ? actOf(s, R) : null, lo = s.q.trim();
   const chip = (v) => { const x = s.opts.find((y) => y.v === v); return x ? { v, t: x.t, kind: x.kind, c: x.c, dot: x.dot, mark: x.mark } : { v, t: v, kind: s.kind, c: '', dot: '', mark: '' }; };
   const picked = s.multi ? s.val.map(chip) : (s.val === '' ? [] : [chip(s.val)]);
+  const m = s.opts.find((y) => y.v === s.menu);
   const rows = R.map((r) => {
     const x = r.x || null, off = !!(x && x.off), on = r.type === 'all' ? (s.multi ? !s.val.length : s.val === '') : !!x && has(s, x.v);
     return {
       key: r.key, type: r.type, v: x ? x.v : r.v, t: x ? x.t : r.t, head: r.head,
       kind: x ? x.kind : '', c: x ? x.c : '', dot: x ? x.dot : '', mark: x ? x.mark : '', meta: x ? x.meta : '', sub: x ? x.sub : '', rt: x ? x.rt : '',
       on, act: r.key === at, off, tip: off ? x.tip : '',
-      ink: off ? '회색-4' : '회색-9', bg: r.key === at ? '파랑-2' : '없음',
-      drag: !!(x && s.sort && !lo && !r.rec && !s.lead.includes(x.v)), more: !!(x && x.more),
+      ink: off ? '회색-4' : '회색-9', bg: r.key === at ? '회색-2' : '없음',
+      drag: !!(x && s.edit && !lo && !r.rec && !s.lead.includes(x.v)), more: !!(x && s.edit && !s.lead.includes(x.v)),
     };
   });
   return {
     open: s.open, multi: s.multi, picked, text: picked.map((p) => p.t).join(', '), empty: !picked.length,
     find: { on: s.open && findOn(s), text: s.q, ph: s.add ? T.findAdd : T.find },
-    rows, act: at,
+    rows, act: at, edit: s.edit, menu: m ? { v: m.v, t: m.t, c: m.c || '기본', named: s.named } : null,
     none: { on: s.open && !rows.length, text: s.empty || (lo ? T.noHit(lo) : T.none) },
     count: s.multi && s.val.length ? T.count(s.val.length) : '',
     readOnly: !!s.ro, icon: s.ro ? (s.roKind === '자동' ? '계산' : '자물쇠') : '', iconTitle: s.ro ? (typeof s.ro === 'string' ? s.ro : T.ro) : '',
