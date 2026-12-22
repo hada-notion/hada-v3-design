@@ -5,7 +5,7 @@
 //           place 화면 자리 글자(뒤에 '/탭 이름'을 붙여 저장 자리가 됨), prefs 보기 설정 저장 길 { get(자리) → Promise 값 또는 없음, set(자리, 값) → Promise{ ok, why } · 연결 끊김 = 거절된 Promise }(없으면 저장 안 함) }
 //       list = 표 탭: { noun 줄 이름, load() → Promise{ ok, why, rows [줄 열쇠], cols [열 선언] }, text(줄, 열) 칸 글, value(줄, 열) 저장된 값, save(줄, 열, 값), title(줄), sub(줄), expand 크게 보기 단추,
 //                        icon(줄) → 줄 아이콘 { icon, tone [바탕, 글자] }(이름 열 앞), est(줄, 열) → 추정 값 글(그 칸이 추정 값이면 — 값 대신 흐린 글 '…(추정)' + 주황 점선 테두리) }
-//       info = 정보 탭: { title 구역 제목, rows [열 선언], value(열), save(열, 값), est(열), list · row 이 줄들이 어느 목록의 어느 줄인가(저장됨 표시를 받는 값) }
+//       info = 정보 탭: { title 구역 제목, rows [열 선언], value(열), save(열, 값), est(열) }
 //       열 선언 = { key, label, input 입력기 이름(inputs.js), kind · ro · roKind … 입력기에 그대로 넘길 값, pinned · lead · w · align 표 열 값 }
 //     hk = { close(), crumb(i), expand(줄, 열), tab(i), notice(글), changed() 값이 바뀜 }
 //   값은 한 곳: 표 칸 · 보조창 정보 줄 · 정보 탭이 모두 list.value 로 읽고 change → list.save 로 고친다. 고치면 hk.changed 로 알려 다른 자리도 다시 그린다.
@@ -13,20 +13,19 @@
 //   정렬 · 그룹화 · 숨기기 = 표 작동 층의 보기 상태를 설정 줄(칩 · 판)과 잇는 일. 열 머리 메뉴와 설정 줄은 같은 상태를 쓴다(서버 저장소 docs/기준/화면/보기-어긋남-261219.md 7장). 줄 차례는 arrange(표 작동 층)로 세워 표에 넘긴다 — 원본 tools/menus/parts/grid-lib.js 줄 세우기 · core/06-js.txt 판 값
 //     고친 줄은 그 줄을 고르는 동안 그 자리, 다른 줄로 옮기면 정렬 자리로(묶음이 있으면 바로) — 보기-어긋남-261219.md 11장. [초기화] · [저장]은 저장한 꼴에서 바뀐 것이 있을 때만 보인다(원본 core/06-js.txt dAny). 저장 = o.prefs 로 건네받은 길(서버가 됐다고 답한 뒤에만 알림) · 초기화 = 마지막에 저장한 꼴로(원본 resetCfg)
 //   빈 자리 문구 = tools/menus/parts/core/06-js.txt slotSay(불러오는 중… · 아직 …이 없습니다 · 목록을 읽지 못했습니다) · tools/srv-rows.js srvEmpty(다시 읽기) · 빈 줄 모양 = tools/parts/tpl/table-grid.html role=status 줄
-import { css, esc, style, put, on } from "../core/dom.js?v=a7788542";
-import { iconBtnCss } from "../core/iconbtn.js?v=a7788542";
-import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=a7788542";
-import { tabsCss, tabs } from "../page/tabs.js?v=a7788542";
-import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=a7788542";
-import { asideCss, asideFrame, asideHead } from "../page/aside.js?v=a7788542";
-import { viewPopCss, sortPop, groupPop, hidePop } from "../page/viewpop.js?v=a7788542";
-import { table } from "../table/draw.js?v=a7788542";
-import { arrange, viewValue, SORT_MAX, GROUP_MAX } from "../table/logic.mjs?v=a7788542";
-import { infoRows } from "../info/rows.js?v=a7788542";
-import { inputOf, idle } from "./inputs.js?v=a7788542";
-import { cellAlign, cellHtml } from "./cell.js?v=a7788542";
-import { saved, watchSaved, savedHold } from "./saved.js?v=a7788542";
-import { N } from "../values/values.js?v=a7788542";
+import { css, esc, style, put, on } from "../core/dom.js?v=849d16fb";
+import { iconBtnCss } from "../core/iconbtn.js?v=849d16fb";
+import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=849d16fb";
+import { tabsCss, tabs } from "../page/tabs.js?v=849d16fb";
+import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=849d16fb";
+import { asideCss, asideFrame, asideHead } from "../page/aside.js?v=849d16fb";
+import { viewPopCss, sortPop, groupPop, hidePop } from "../page/viewpop.js?v=849d16fb";
+import { table } from "../table/draw.js?v=849d16fb";
+import { arrange, viewValue, SORT_MAX, GROUP_MAX } from "../table/logic.mjs?v=849d16fb";
+import { infoRows } from "../info/rows.js?v=849d16fb";
+import { inputOf, idle } from "./inputs.js?v=849d16fb";
+import { cellAlign, cellHtml } from "./cell.js?v=849d16fb";
+import { N } from "../values/values.js?v=849d16fb";
 
 export const viewPageCss = css`
 .pv{display:contents}
@@ -112,7 +111,7 @@ export function page(box, o, hk) {
     const t = T[i], L = listOf(i);
     const done = list.filter((x) => t.colOf[x.col] && !t.colOf[x.col].ro && L.value(x.row, x.col) !== x.v).map((x) => ({ row: x.row, col: x.col, was: L.value(x.row, x.col), now: x.v }));
     if (!done.length) return 0;
-    done.forEach((x) => L.save(x.row, x.col, x.now)); saved(L, done);
+    done.forEach((x) => L.save(x.row, x.col, x.now));
     t.undo.push(done); if (!keep) t.redo.length = 0;
     if (sorted(i)) reorder(i, done.map((x) => x.row));
     hk.changed();
@@ -120,7 +119,7 @@ export function page(box, o, hk) {
   }
   function back(i, from, to, k) {
     const L = listOf(i), b = from.pop(); if (!b) { hk.notice(k === "was" ? "되돌릴 것이 없습니다" : "다시 할 것이 없습니다"); return; }
-    b.forEach((x) => L.save(x.row, x.col, x[k])); saved(L, b); to.push(b); if (sorted(i)) reorder(i, b.map((x) => x.row)); hk.changed(); hk.notice((k === "was" ? "되돌림 · " : "다시 함 · ") + b.length + "칸");
+    b.forEach((x) => L.save(x.row, x.col, x[k])); to.push(b); if (sorted(i)) reorder(i, b.map((x) => x.row)); hk.changed(); hk.notice((k === "was" ? "되돌림 · " : "다시 함 · ") + b.length + "칸");
   }
 
   // ── 표 칸의 입력기(표는 이 함수만 안다) ──
@@ -143,17 +142,9 @@ export function page(box, o, hk) {
     else inp.send({ type: "open", text: req.text });
   }
 
-  // ── 표 칸의 닫힌 모습(view/cell.js) · 저장됨 표시(view/saved.js 가 알림 — 표 칸 · 보조창 줄 · 정보 탭 줄이 같이 뜸) ──
-  const OK = savedHold(() => { if (!dead) T.forEach((t) => { if (t.tbl) t.tbl.redraw(); }); });
+  // ── 표 칸의 닫힌 모습(view/cell.js) ──
   const cellOf = (i, row, col) => { const L = listOf(i), c = T[i].colOf[col];
-    return cellHtml(c, L.value(row, col), { text: L.text(row, col), icon: c.lead === true && L.icon ? L.icon(row) : null, est: L.est ? L.est(row, col) : "", ok: OK.has(i + "|" + row + "|" + col) }); };
-  const unSaved = watchSaved((L, cells) => {
-    const keys = [];
-    o.tabs.forEach((tab, i) => { const t = T[i];
-      if (tab.list === L && t.tbl) { cells.forEach((x) => { keys.push(i + "|" + x.row + "|" + x.col); if (A && A.info && i === P.tab && x.row === t.arow) A.info.flash(x.col); }); }
-      if (tab.info && tab.info.list === L && t.info) cells.forEach((x) => { if (x.row === tab.info.row) t.info.flash(x.col); }); });
-    if (keys.length) OK.add(keys);
-  });
+    return cellHtml(c, L.value(row, col), { text: L.text(row, col), icon: c.lead === true && L.icon ? L.icon(row) : null, est: L.est ? L.est(row, col) : "" }); };
 
   // ── 표가 내는 효과 ──
   let clip = "";
@@ -282,6 +273,6 @@ export function page(box, o, hk) {
     change, infoCur: () => { const t = T[P.tab]; return t.info ? t.info.cur() : A && A.info ? A.info.cur() : T[P.tab].acol; },
     editing: () => T.some((t) => t.edit || (t.info && t.info.editing())) || !!(A && A.info && A.info.editing()),
     refresh() { T.forEach((t) => { if (t.tbl) t.tbl.redraw(); if (t.info) t.info.refresh(); }); if (A && A.info) A.info.refresh(); head(); if (A) asideSync(); },
-    destroy() { dead = true; unSaved(); if (P.pop) { window.removeEventListener("keydown", popKey, true); window.removeEventListener("pointerdown", popAway, true); } T.forEach((t) => { if (t.tbl) t.tbl.destroy(); if (t.info) t.info.destroy(); }); if (A && A.info) A.info.destroy(); host.remove(); },
+    destroy() { dead = true; if (P.pop) { window.removeEventListener("keydown", popKey, true); window.removeEventListener("pointerdown", popAway, true); } T.forEach((t) => { if (t.tbl) t.tbl.destroy(); if (t.info) t.info.destroy(); }); if (A && A.info) A.info.destroy(); host.remove(); },
   };
 }

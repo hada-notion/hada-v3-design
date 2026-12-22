@@ -7,7 +7,7 @@
 //                        make 추가할 수 있는 표면 { need [꼭 넣는 열], add({ 열: 값 }) → 새 줄 열쇠 }(없으면 추가 입구 둘 다 없음 · 열 선언의 make: false = 등록 때 안 보이는 열),
 //                        drop 지울 수 있는 표만 { label 메뉴 글, sub 흐린 글, done 지운 뒤 알림 글, why(줄) → 못 지우는 이유 글 또는 "" },
 //                        icon(줄) → 줄 아이콘 { icon, tone [바탕, 글자] }(이름 열 앞), est(줄, 열) → 추정 값 글(그 칸이 추정 값이면 — 값 대신 흐린 글 '…(추정)' + 주황 점선 테두리) }
-//       info = 정보 탭: { title 구역 제목, rows [열 선언], value(열), save(열, 값), est(열), list · row 이 줄들이 어느 목록의 어느 줄인가(저장됨 표시를 받는 값) }
+//       info = 정보 탭: { title 구역 제목, rows [열 선언], value(열), save(열, 값), est(열) }
 //       열 선언 = { key, label, input 입력기 이름(inputs.js), kind · ro · roKind … 입력기에 그대로 넘길 값, pinned · lead · w · align 표 열 값 }
 //     hk = { close(), crumb(i), expand(줄, 열), tab(i), notice(글, 되돌리는 함수), changed() 값이 바뀜 }
 //   값은 한 곳: 표 칸 · 보조창 정보 줄 · 정보 탭이 모두 list.value 로 읽고 change → list.save 로 고친다. 고치면 hk.changed 로 알려 다른 자리도 다시 그린다.
@@ -31,7 +31,6 @@ import { arrange, viewValue, SORT_MAX, GROUP_MAX } from "../table/logic.mjs";
 import { infoRows } from "../info/rows.js";
 import { inputOf, idle } from "./inputs.js";
 import { cellAlign, cellHtml } from "./cell.js";
-import { saved, watchSaved, savedHold } from "./saved.js";
 import { N } from "../values/values.js";
 
 export const viewPageCss = css`
@@ -119,7 +118,7 @@ export function page(box, o, hk) {
     const t = T[i], L = listOf(i);
     const done = list.filter((x) => t.colOf[x.col] && !t.colOf[x.col].ro && L.value(x.row, x.col) !== x.v).map((x) => ({ row: x.row, col: x.col, was: L.value(x.row, x.col), now: x.v }));
     if (!done.length) return 0;
-    done.forEach((x) => L.save(x.row, x.col, x.now)); saved(L, done);
+    done.forEach((x) => L.save(x.row, x.col, x.now));
     t.undo.push(done); if (!keep) t.redo.length = 0;
     if (sorted(i)) reorder(i, done.map((x) => x.row));
     hk.changed();
@@ -131,7 +130,7 @@ export function page(box, o, hk) {
     if (n < 0) { if (!one) hk.notice(k === "was" ? "되돌릴 것이 없습니다" : "다시 할 것이 없습니다"); return; }
     const b = from.splice(n, 1)[0], isRow = b[0].col == null; to.push(b);
     if (isRow) b.forEach((x) => rowSet(i, x.row, x[k], x.at));
-    else { b.forEach((x) => L.save(x.row, x.col, x[k])); saved(L, b); if (sorted(i)) reorder(i, b.map((x) => x.row)); }
+    else { b.forEach((x) => L.save(x.row, x.col, x[k])); if (sorted(i)) reorder(i, b.map((x) => x.row)); }
     hk.changed(); hk.notice((k === "was" ? "되돌림 · " : "다시 함 · ") + b.length + (isRow ? "줄" : "칸")); if (isRow) t.tbl.focus();
   }
 
@@ -207,17 +206,9 @@ export function page(box, o, hk) {
     else inp.send({ type: "open", text: req.text });
   }
 
-  // ── 표 칸의 닫힌 모습(view/cell.js) · 저장됨 표시(view/saved.js 가 알림 — 표 칸 · 보조창 줄 · 정보 탭 줄이 같이 뜸) ──
-  const OK = savedHold(() => { if (!dead) T.forEach((t) => { if (t.tbl) t.tbl.redraw(); }); });
+  // ── 표 칸의 닫힌 모습(view/cell.js) ──
   const cellOf = (i, row, col) => { const L = listOf(i), c = T[i].colOf[col];
-    return cellHtml(c, L.value(row, col), { text: L.text(row, col), icon: c.lead === true && L.icon ? L.icon(row) : null, est: L.est ? L.est(row, col) : "", ok: OK.has(i + "|" + row + "|" + col) }); };
-  const unSaved = watchSaved((L, cells) => {
-    const keys = [];
-    o.tabs.forEach((tab, i) => { const t = T[i];
-      if (tab.list === L && t.tbl) { cells.forEach((x) => { keys.push(i + "|" + x.row + "|" + x.col); if (A && A.info && i === P.tab && x.row === t.arow) A.info.flash(x.col); }); }
-      if (tab.info && tab.info.list === L && t.info) cells.forEach((x) => { if (x.row === tab.info.row) t.info.flash(x.col); }); });
-    if (keys.length) OK.add(keys);
-  });
+    return cellHtml(c, L.value(row, col), { text: L.text(row, col), icon: c.lead === true && L.icon ? L.icon(row) : null, est: L.est ? L.est(row, col) : "" }); };
 
   // ── 표가 내는 효과 ──
   let clip = "";
@@ -357,6 +348,6 @@ export function page(box, o, hk) {
     change, infoCur: () => { const t = T[P.tab]; return t.info ? t.info.cur() : A && A.info ? A.info.cur() : T[P.tab].acol; },
     editing: () => T.some((t) => t.edit || (t.info && t.info.editing())) || !!(A && A.info && A.info.editing()),
     refresh() { T.forEach((t) => { if (t.tbl) t.tbl.redraw(); if (t.info) t.info.refresh(); }); if (A && A.info) A.info.refresh(); head(); if (A) asideSync(); },
-    destroy() { dead = true; unSaved(); if (P.pop) { window.removeEventListener("keydown", popKey, true); window.removeEventListener("pointerdown", popAway, true); } T.forEach((t) => { if (t.tbl) t.tbl.destroy(); if (t.info) t.info.destroy(); }); if (A && A.info) A.info.destroy(); host.remove(); },
+    destroy() { dead = true; if (P.pop) { window.removeEventListener("keydown", popKey, true); window.removeEventListener("pointerdown", popAway, true); } T.forEach((t) => { if (t.tbl) t.tbl.destroy(); if (t.info) t.info.destroy(); }); if (A && A.info) A.info.destroy(); host.remove(); },
   };
 }

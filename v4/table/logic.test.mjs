@@ -44,7 +44,7 @@ test('[1-2] 더블클릭 = 입력창 · 0.6초 안의 둘째 누름이 옆 칸�
 
 test('[1-2] Enter · F2 · 글자 치기 = 입력창(글자 = 값 덮어쓰기)', () => {
   const s = mk(['r1', 'grade']);
-  assert.deepEqual(run(s, key('Enter'), key('Enter')).fx, [{ t: 'eat' }, { t: 'open', row: 'r1', col: 'grade', how: 'enter' }]);   /* Enter 는 두 번째에(첫 번째 = 보조창) */
+  assert.deepEqual(on(s, key('Enter')).fx, [{ t: 'eat' }, { t: 'open', row: 'r1', col: 'grade', how: 'enter' }]);
   assert.deepEqual(on(s, key('F2')).fx, [{ t: 'eat' }, { t: 'open', row: 'r1', col: 'grade', how: 'f2' }]);
   assert.deepEqual(on(s, key('가')).fx, [{ t: 'eat' }, { t: 'open', row: 'r1', col: 'grade', how: 'type', text: '가' }]);
   assert.deepEqual(pick(on(s, key('A', { shift: true })).fx, 'open').text, 'A');
@@ -65,7 +65,7 @@ test('[1-2] 한글 조합 중(composing · Process)의 Enter · Esc · 글자는
 test('[1-3] 편집 중 Enter(입력창이 enter 로 닫힘) = 그 칸에 머묾(아래 칸으로 내려가지 않음 — 대표 261222)', () => {
   const r = run(mk(['r1', 'grade']), key('F2'), { type: 'closed', how: 'enter' });
   assert.deepEqual(at(r.s), ['r1', 'grade']);
-  assert.deepEqual(ts(run(r.s, key('Enter'), key('Enter')).fx), ['eat', 'open']);   /* Enter 한 번 더 = 같은 칸을 다시 엶 */
+  assert.deepEqual(ts(on(r.s, key('Enter')).fx), ['eat', 'open']);   /* Enter = 같은 칸을 다시 엶 */
 });
 
 test('[1-3] 저장 뒤 줄이 정렬로 옮겨 가도 Enter = 그 줄 그 칸을 따라감', () => {
@@ -114,7 +114,7 @@ test('[1-7] Esc 는 한 겹씩: 범위 → 고름 풀기', () => {
 test('[1-9] 못 고치는 칸: 고르기 · 복사는 됨, Enter · F2 · 글자 · 한 번 더 누름 = 이유 알림(B14 — 표 안에는 따로 그리지 않음, 대표 261222)', () => {
   const s = on(mk(), press('r1', 'total')).s;
   assert.deepEqual(at(s), ['r1', 'total']);
-  for (const ev of [key('F2'), key('5'), key('Backspace'), press('r1', 'total', { t: 9000 })]) {
+  for (const ev of [key('Enter'), key('F2'), key('5'), key('Backspace'), press('r1', 'total', { t: 9000 })]) {
     const r = on(s, ev);
     assert.equal(pick(r.fx, 'open'), undefined);
     assert.deepEqual(pick(r.fx, 'notice'), { t: 'notice', text: '자동으로 계산되는 값이에요', row: 'r1', col: 'total' });
@@ -262,22 +262,18 @@ test('[2-9] 이름 칸 누름도 다른 칸과 같음(한 번 = 고름 + 보조�
   assert.deepEqual(on(mk(), press('r1', 'name')).fx, on(mk(), press('r1', 'memo')).fx.map((x) => Object.assign({}, x, { col: 'name' })));
 });
 
-test('[2-10] Enter = 누름과 같은 차례: 한 번 = 그 줄 보조창, 한 번 더 = 입력창 · F2 = 바로 입력창(대표 261222)', () => {
-  const a = on(mk(['r1', 'memo']), key('Enter'));
-  assert.deepEqual(a.fx, [{ t: 'eat' }, { t: 'aside', row: 'r1', col: 'memo' }]);
-  assert.deepEqual(on(a.s, key('Enter')).fx, [{ t: 'eat' }, { t: 'open', row: 'r1', col: 'memo', how: 'enter' }]);
-  assert.deepEqual(ts(on(mk(['r1', 'memo']), key('F2')).fx), ['eat', 'open']);
-  assert.deepEqual(ts(on(on(mk(), press('r1', 'memo')).s, key('Enter')).fx), ['eat', 'open']);   /* 한 번 누른 칸(보조창 열림)에서 Enter = 입력창 */
-  assert.deepEqual(ts(run(mk(['r1', 'memo']), key('Enter'), key('ArrowDown'), key('Enter')).fx), ['eat', 'aside']);   /* 칸을 옮기면 다시 보조창부터 */
-  const c = run(mk(['r1', 'memo']), key('Enter'), key('Enter'), { type: 'closed', how: 'enter' });   /* 저장 뒤 그 칸에 머묾 → Enter = 다시 입력창 */
-  assert.deepEqual(ts(on(c.s, key('Enter')).fx), ['eat', 'open']);
+test('[2-10] Enter = 고른 칸에서 한 번에 입력창(방향키로 옮겨 온 칸도 · 보조창은 열지 않음) · Space = 그 줄 보조창(대표 261222)', () => {
+  const r = run(mk(['r1', 'memo']), key('ArrowDown'), key('Enter')); assert.deepEqual(r.fx, [{ t: 'eat' }, { t: 'open', row: 'r2', col: 'memo', how: 'enter' }]);
+  assert.deepEqual(ts(on(on(mk(), press('r1', 'memo')).s, key('Enter')).fx), ['eat', 'open']);
+  assert.deepEqual(ts(run(r.s, { type: 'closed', how: 'enter' }, key('ArrowDown'), key('Enter')).fx), ['eat', 'open']);   /* 저장하고 아래 칸으로 옮겨 또 입력 */
+  assert.deepEqual(on(mk(['r1', 'memo']), key(' ')).fx, [{ t: 'eat' }, { t: 'aside', row: 'r1', col: 'memo' }]);
 });
 
-test('[2-10] 이어진 값 칸: linkGo 를 켜면 Enter 한 번 더 = 그 페이지로(누름과 같음) · F2 는 켜도 늘 입력창', () => {
+test('[2-10] 이어진 값 칸: linkGo 를 켜면 Enter = 그 페이지로 · F2 는 켜도 늘 입력창', () => {
   const s = mk(['r1', 'school'], { linkGo: true });
-  assert.deepEqual(run(s, key('Enter'), key('Enter')).fx, [{ t: 'eat' }, { t: 'go', row: 'r1', col: 'school' }]);
+  assert.deepEqual(on(s, key('Enter')).fx, [{ t: 'eat' }, { t: 'go', row: 'r1', col: 'school' }]);
   assert.deepEqual(ts(on(s, key('F2')).fx), ['eat', 'open']);
-  assert.deepEqual(ts(run(mk(['r1', 'school']), key('Enter'), key('Enter')).fx), ['eat', 'open']);   /* 끄면 입력창 */
+  assert.deepEqual(ts(on(mk(['r1', 'school']), key('Enter')).fx), ['eat', 'open']);   /* 끄면 입력창 */
 });
 
 test('[2-11] 방향키 · Tab 으로 칸을 옮겨도 보조창 신호는 없음(열린 보조창은 그 줄 그대로)', () => {
@@ -407,12 +403,6 @@ test('[1-2] 한글 조합이 시작되면(compose) 덮어쓰기로 입력창 —
   assert.deepEqual(on(mk(), { type: 'compose' }).fx, []);   /* 고른 칸이 없으면 아무 일 없음 */
   const ro = COLS.find((c) => c.ro);
   if (ro) assert.equal(pick(on(mk(['r1', ro.key]), { type: 'compose' }).fx, 'notice').row, 'r1');   /* 못 고치는 칸 = 이유 한 줄 */
-});
-
-test('[1-1] 보조창을 닫은 뒤(asideClosed) 같은 칸에서 Enter = 다시 보조창부터', () => {
-  let r = on(mk(['r1', 'grade']), key('Enter')); assert.equal(pick(r.fx, 'aside').row, 'r1');
-  r = on(r.s, { type: 'asideClosed' }); assert.deepEqual(r.fx, []);
-  r = on(r.s, key('Enter')); assert.equal(pick(r.fx, 'aside').row, 'r1'); assert.equal(pick(r.fx, 'open'), undefined);
 });
 
 test('Alt+글자 키는 글자로 받지 않음(틀 · 페이지 지름길 몫)', () => {

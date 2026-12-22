@@ -4,7 +4,7 @@
 - 작동 층 `logic.mjs`: `init({ rows, cur })` · `on(s, ev)` — `mark{row}`(밖에서 고름) · `in{row}`(입력기가 고름 · 입력 상태) · `fx{row, f}`(입력기 효과) · `key{row, key}`(고른 채 ↑↓) · `rows{rows}`
 - 효과: `save{row, v}` · `focus{row, soft?}` · `unmark{row}` · `show{row}`(보이게 굴림) · `eat`. 그릴 값 `view(s)`: 줄마다 `cur` · `why`(못 고치는 이유 한 줄), 색은 값 이름
 - 그리기 층 `rows.js`: `infoRows(box, { title, nar, rows [{ key, label, …입력기에 넘길 값 }], value(key), input, save(key, v) })` → `{ mark, refresh, editing, destroy }`
-- 값 칸 테두리(`core/ring.js`): `flash(줄)` 저장됨 초록 · `est(줄)` 추정 값(흐린 글 '…(추정)' + 주황 점선 — 고르면 제 값) · `mark(줄, true)` 여기 있음(파랑 + 깜빡임 — 누르거나 키를 누르면 꺼짐)
+- 값 칸 테두리(`core/ring.js`): `est(줄)` 추정 값(흐린 글 '…(추정)' + 주황 점선 — 고르면 제 값) · `mark(줄, true)` 여기 있음(파랑 + 깜빡임 — 누르거나 키를 누르면 꺼짐)
 - 규칙: Enter = 저장하고 그 줄에 머묾 · Tab = 저장하고 다음 줄 · Esc 한 번 = 버리고 고른 채, 한 번 더 = 고름 풀기 · 틀린 꼴은 입력기가 붙잡음 · 못 고치는 줄 = 이유 한 줄
 - 규칙 출처: 서버 저장소 `docs/기준/화면/단축키.md` 1장 · `결정표-입력창-표기-261219.md` B1 · B8 · B9 · B10 · B14. 모양 원본 `tools/parts/tpl/info-rows.html`
 - 시험: `node --test "v4/info/**/*.test.mjs"`

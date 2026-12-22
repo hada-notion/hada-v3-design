@@ -8,8 +8,8 @@
 //   메뉴 페이지는 개별 페이지가 떠 있는 동안에도 그대로 있다(가려 둘 뿐) — 닫고 돌아오면 고른 줄 · 굴림 자리 · 보조창이 그대로.
 // 규칙: 표 칸 한 번 = 보조창(그 줄) · 보조창 ⤢ = 개별 페이지 · 개별 페이지 X · Esc · 경로 앞 마디 = 메뉴 페이지 · Alt+] = 보조창 · PageUp · PageDown = 앞 · 뒤 항목(표의 순서 · 보던 탭 · 보던 줄 그대로 · 처음과 끝에서 멈춤 · 입력 중이면 넘기지 않음)
 // 근거: 서버 저장소 docs/결정/화면/칸-한번-보조창-두번-입력.md · 머리접기-보조창-단추.md · 메뉴-채팅-단축키.md · 개별페이지-주인만.md · docs/기준/화면/단축키.md 3장(Esc = 가장 안쪽 겹 하나)
-import { css, style } from "../core/dom.js?v=a7788542";
-import { page } from "./page.js?v=a7788542";
+import { css, style } from "../core/dom.js?v=849d16fb";
+import { page } from "./page.js?v=849d16fb";
 
 export const viewSetCss = css`
 .vs{position:absolute;inset:0}
@@ -36,7 +36,7 @@ export function viewSet(host, spec, env) {
     item = page(itemEl, { path: [{ label: spec.group, icon: spec.icon, go: true }, { label: spec.title, go: true }, { label: () => spec.rowTitle(row) }], close: true, icon: spec.icon, tone: spec.tone,
       title: () => spec.rowTitle(row), sub: () => spec.rowSub(row), add: spec.add, tab: i, mark: carry, place: spec.group + "/" + spec.title + "/개별 페이지", prefs: env.prefs,
       tabs: T.map((t) => (t.list ? { label: t.label, icon: t.icon, keys: ITEM_LIST_KEYS, list: t.list(row) }
-        : { label: t.label, icon: t.icon, keys: ITEM_INFO_KEYS, info: { title: t.label, rows: menu.cols(0), value: (c) => spec.value(row, c), est: spec.est && ((c) => spec.est(row, c)), list, row, save: (c, v) => menu.change(0, [{ row, col: c, v }]) } })) },
+        : { label: t.label, icon: t.icon, keys: ITEM_INFO_KEYS, info: { title: t.label, rows: menu.cols(0), value: (c) => spec.value(row, c), est: spec.est && ((c) => spec.est(row, c)), save: (c, v) => menu.change(0, [{ row, col: c, v }]) } })) },
       { close: toMenu, crumb: toMenu, notice: env.notice, changed, expand() {}, tab: (k) => env.go({ row, tab: k ? T[k].label : "" }, true) });
     carry = null; menuEl.classList.add("off"); itemEl.classList.remove("off");
   }

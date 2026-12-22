@@ -64,7 +64,7 @@ function load() {
 }
 /* 줄 아이콘: 모양 = 이 메뉴 아이콘 · 색 = 상태 색(학생 줄만 상태 색 — 서버 저장소 docs/결정/화면/줄-아이콘.md · 학생-메뉴-한-곳.md 상태 색). 원본 tools/menus/parts/val-lib.js STUK · STONE */
 const STATE_TONE = { "신규문의": "노랑", "등록보류": "회색", "등록예정": "초록", "등록": "파랑", "퇴원": "빨강" };
-const rowIcon = (row) => ({ icon, tone: toneOf(REST.has(row) ? "회색" : STATE_TONE[val(row, "상태")]) });   /* 휴원 중 = 회색 · 대응에 없는 상태(다른 관에만 다니는 '‹관› 등록' — 색이 아직 정해지지 않음)는 색 없는 기본 */
+const rowIcon = (row) => { const st = val(row, "상태"); return { icon, tone: toneOf(REST.has(row) ? "회색" : STATE_TONE[st.endsWith(" 등록") ? "등록" : st]) }; };   /* 휴원 중 = 회색 · 다른 관에만 다니는 '‹관› 등록' = 등록과 같은 파랑(대표 261222) */
 /* 추정 값(서버 칸 '<칸>추정' = "true"): 생년월일은 연도만 보인다(서버는 그 해 1월 1일로 둠) */
 const est = (row, col) => (EST.has(row + "|" + col) ? (col === "생년월일" ? val(row, col).slice(0, 4) : val(row, col)) : "");
 const icon = MENU.find((g) => g[0] === GROUP)[1].find((m) => m[0] === TITLE)[1];

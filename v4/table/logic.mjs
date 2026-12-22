@@ -22,7 +22,7 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 /* o = { rows [줄 열쇠…], cols [{ key, kind 칸 종류 이름, ro 못 고침 이유 글, pinned 고정, w 너비, minW 최소 너비(열 이름 폭), maxW,
                                 link 이어진 값 칸, bulk false = 범위 한꺼번에 넣기에서 뺌, pair 짝 열 열쇠(기간 시작 · 끝),
                                 lead 이름 열(늘 보임 — 못 숨김), group 묶을 수 있는 열(자리가 정함) }],
-         sel { row, col } 처음 고른 칸, multiCol true = 범위가 여러 열에 걸침(기본 = 같은 열 안에서만), linkGo true = 이어진 값 칸의 누름 · Enter 한 번 더 = 그 페이지로(기본 끔 · F2 는 늘 입력창),
+         sel { row, col } 처음 고른 칸, multiCol true = 범위가 여러 열에 걸침(기본 = 같은 열 안에서만), linkGo true = 이어진 값 칸의 한 번 더 누름 · Enter = 그 페이지로(기본 끔 · F2 는 늘 입력창),
          rowH 줄 높이(보이는 줄 계산용 숫자) } */
 export function init(o) {
   o = o || {};
@@ -73,7 +73,7 @@ function step(p, dx, dy, wrap, nR, nC) {
   if (wrap && ci >= nC) ci = 0;
   return { ri: clamp(ri, 0, nR - 1), ci: clamp(ci, 0, nC - 1) };
 }
-/* 그 칸의 보조창이 이미 열려 있나(누름 · Enter · Space 로 연 칸) */
+/* 그 칸의 보조창이 이미 열려 있나(누름 · Space 로 연 칸) */
 const shown = (s, row, col) => !!(s.as && s.as.row === row && s.as.col === col);
 function goTo(s, row, col, eat) {
   const s2 = up(s, { sel: { row, col }, end: null, fd: null, hold: null, esc: null, as: shown(s, row, col) ? s.as : null });
@@ -131,10 +131,9 @@ function key(s, ev) {
   if (mv) return move(s, mv[0], mv[1], false);
   if (K === 'Tab') return sh ? { s, fx: [EAT] } : move(s, 1, 0, true);   /* Shift+Tab 으로 하는 일 없음 */
   if (K === 'Enter' && sh) { const A = at(s, s.sel); return { s, fx: A.ri === s.rows.length - 1 ? [EAT, { t: 'addRow', after: s.sel.row }] : [EAT] }; }   /* 마지막 줄 = 새 줄 신호, 다른 줄은 아무 일 없음 */
-  if (K === 'Enter') {   /* 누름과 같은 차례: 한 번 = 그 줄 보조창, 한 번 더 = 입력창(이어진 값 칸은 linkGo 면 그 페이지로). 범위를 잡았으면 바로 한꺼번에 넣기 */
+  if (K === 'Enter') {   /* 고른 칸에서 한 번 = 바로 입력창(대표 261222, 보조창은 Space · 누름). 이어진 값 칸은 linkGo 면 그 페이지로. 범위를 잡았으면 한꺼번에 넣기 */
     const c = s.sel;
     if (s.end) return open(s, 'enter');
-    if (!shown(s, c.row, c.col)) return { s: up(s, { as: { row: c.row, col: c.col } }), fx: [EAT, { t: 'aside', row: c.row, col: c.col }] };
     if (s.linkGo && s.cols[c.col].link) return { s, fx: [EAT, { t: 'go', row: c.row, col: c.col }] };
     return open(s, 'enter');
   }

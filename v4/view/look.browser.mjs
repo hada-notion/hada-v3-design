@@ -1,5 +1,5 @@
 // 보기 묶음 시험판에서 표 칸의 보이는 꼴 · 줄 아이콘 · 칸 테두리 색을 브라우저로 눌러 보는 시험. 돌리기: node v4/view/look.browser.mjs   (캡처도 남기려면 SHOTS=<폴더> → look-*.png)
-// 규칙: 서버 저장소 docs/기준/화면/상태.md 2 · 3장(저장됨 초록 · 추정 값 주황 점선 · 여기 있음 · 성격 색) · docs/결정/화면/줄-아이콘.md
+// 규칙: 서버 저장소 docs/기준/화면/상태.md 2 · 3장(추정 값 주황 점선 · 여기 있음 · 성격 색) · docs/결정/화면/줄-아이콘.md
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -39,7 +39,6 @@ const line = (root, label) => page.locator(root + '.if-r').filter({ has: page.lo
 const css = (loc, prop) => loc.evaluate((e, prop) => getComputedStyle(e)[prop], prop);
 /* 글이 칸 오른쪽 끝(칸 여백)에 붙었는가 */
 const right = (loc) => loc.evaluate((e) => { const c = e.getBoundingClientRect(), t = e.querySelector('.tb-t').getBoundingClientRect(); return c.right - t.right < t.left - c.left; });
-const GREEN = await (async () => { await page.goto(URL0); return page.evaluate(() => { const d = document.createElement('i'); d.style.color = 'var(--초록-6)'; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; }); })();
 
 console.log('표 칸의 보이는 꼴 · 줄 아이콘 · 칸 테두리 · ' + URL0);
 
@@ -68,12 +67,10 @@ await t('줄 아이콘: 이름 칸 앞 둥근 사각(20) · 메뉴 모양 · 색
   eq(await (await cell(0, 'name')).innerText(), await val(0, 'name'));
   yes((await css(a, 'backgroundColor')) !== (await css(b, 'backgroundColor')), '상태마다 다른 색');
 });
-await t('저장됨: 값이 바뀌면 그 칸 · 보조창 줄에 초록 테두리가 떴다 사라짐 · 되돌리기도 같음', async () => {
-  const c = await cell(1, 'fee'); await c.click(); await page.keyboard.type('250000'); await key('Enter'); await wait(60);
-  eq(await c.locator('.kr.ok').count(), 1); yes((await css(c.locator('.kr.ok'), 'boxShadow')).includes(GREEN), '초록 테두리');
-  const r = line(M + '.as ', '수강료').locator('.if-v > .kr'); yes(await r.evaluate((e) => e.classList.contains('ok')), '보조창 줄'); await shot('saved');
-  await wait(1200); eq(await c.locator('.kr').count(), 0, '사라짐'); yes(!(await r.evaluate((e) => e.classList.contains('ok'))), '보조창 줄도 사라짐');
-  await key('Control+z'); await wait(60); eq(await c.locator('.kr.ok').count(), 1, '되돌리기'); eq(await (await cell(0, 'fee')).locator('.kr').count(), 0, '다른 칸은 그대로');
+await t('정상 저장 = 아무 표시 없음(표 칸 · 보조창 줄 · 되돌리기)', async () => {
+  const c = await cell(1, 'fee'); await c.click(); await page.keyboard.type('250000'); await key('Enter'); await wait(60); eq(await val(1, 'fee'), '250000');
+  eq(await c.locator('.kr').count(), 0); eq(await css(line(M + '.as ', '수강료').locator('.if-v > .kr'), 'boxShadow'), 'none');
+  await key('Control+z'); await wait(60); eq(await c.locator('.kr').count(), 0);
 });
 await t('추정 값: 주황 점선 테두리 + 흐린 글 (추정) — 표 칸 · 보조창 줄 · 값을 넣으면 사라짐', async () => {
   const c = await cell(5, 'birth'); eq(await c.innerText(), '2008(추정)'); eq(await css(c.locator('.kr.est'), 'outlineStyle'), 'dashed'); eq(await (await cell(4, 'birth')).locator('.kr').count(), 0);

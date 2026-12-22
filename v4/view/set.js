@@ -36,7 +36,7 @@ export function viewSet(host, spec, env) {
     item = page(itemEl, { path: [{ label: spec.group, icon: spec.icon, go: true }, { label: spec.title, go: true }, { label: () => spec.rowTitle(row) }], close: true, icon: spec.icon, tone: spec.tone,
       title: () => spec.rowTitle(row), sub: () => spec.rowSub(row), tab: i, mark: carry, place: spec.group + "/" + spec.title + "/개별 페이지", prefs: env.prefs,
       tabs: T.map((t) => (t.list ? { label: t.label, icon: t.icon, keys: ITEM_LIST_KEYS, list: t.list(row) }
-        : { label: t.label, icon: t.icon, keys: ITEM_INFO_KEYS, info: { title: t.label, rows: menu.cols(0), value: (c) => spec.value(row, c), est: spec.est && ((c) => spec.est(row, c)), list, row, save: (c, v) => menu.change(0, [{ row, col: c, v }]) } })) },
+        : { label: t.label, icon: t.icon, keys: ITEM_INFO_KEYS, info: { title: t.label, rows: menu.cols(0), value: (c) => spec.value(row, c), est: spec.est && ((c) => spec.est(row, c)), save: (c, v) => menu.change(0, [{ row, col: c, v }]) } })) },
       { close: toMenu, crumb: toMenu, notice: env.notice, changed, expand() {}, tab: (k) => env.go({ row, tab: k ? T[k].label : "" }, true) });
     carry = null; menuEl.classList.add("off"); itemEl.classList.remove("off");
   }

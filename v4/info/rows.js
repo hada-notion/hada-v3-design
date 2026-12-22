@@ -1,8 +1,8 @@
 // 정보 줄 묶음 — 그리기 층. "이름 | 주 입력 | 보조 입력" 줄을 그리고, 줄마다 입력기를 값 자리에 놓는다(보조는 줄 선언에 sub 가 있을 때만 — 없으면 주 입력이 값 칸을 다 씀). 작동 층(logic.mjs)의 효과를 처리한다.
-//   infoRows(box, o) → { mark(줄 열쇠, far 다른 곳에서 이 줄로 옴 = 여기 있음 표시), enter(줄 열쇠, 검사) 그 줄을 입력 상태로(검사 = 지금 값을 바로 꼴 검사 — 꼭 넣는 줄이 비었으면 그 입력기의 오류 꼴), flash(줄 열쇠) 저장됨 표시, cur() 고른 줄, refresh(), editing(), destroy() }
+//   infoRows(box, o) → { mark(줄 열쇠, far 다른 곳에서 이 줄로 옴 = 여기 있음 표시), enter(줄 열쇠, 검사) 그 줄을 입력 상태로(검사 = 지금 값을 바로 꼴 검사 — 꼭 넣는 줄이 비었으면 그 입력기의 오류 꼴), cur() 고른 줄, refresh(), editing(), destroy() }
 //     box = 줄들이 들어갈 상자(굴림 · 여백은 자리 몫). o = { title 구역 제목, nar 좁은 꼴(보조창), rows [{ key, label, … 입력기에 그대로 넘길 값(kind · ro · roKind · req 꼭 넣는 줄 = 이름 뒤 별표 …), sub { key, label, … } 값에 딸린 보조 입력(단위 고르기 · 우선 체크처럼 서버의 다른 칸 — 대표 261222) }],
 //       value(줄 열쇠) → 저장된 값, input(값 자리, 넘길 값, 효과 받는 함수) → { send, view, el, destroy } 입력기 여는 함수, save(줄 열쇠, 값), est(줄 열쇠) → 추정 값 글(흐린 글 '…(추정)' + 주황 점선 테두리 — 빈 글이면 추정 아님) }
-//   값 칸 테두리(core/ring.js): 저장됨 = 초록이 잠깐 · 추정 값 = 주황 점선 · 여기 있음 = 파랑 + 연한 바탕 깜빡임. 입력 중 파랑 · 오류 빨강은 입력기가 그린다
+//   값 칸 테두리(core/ring.js): 추정 값 = 주황 점선 · 여기 있음 = 파랑 + 연한 바탕 깜빡임. 입력 중 파랑 · 오류 빨강은 입력기가 그린다
 //   정보 줄은 어떤 입력기인지 모른다 — input 으로 받은 것에 이벤트(press · focus · blur · set)를 넣고 효과만 받는다.
 //   mark = 밖에서 그 줄을 고른 꼴로(표 칸을 누르면 그 칸의 줄) · refresh = 밖에서 값이 바뀜(표 · 다른 자리에서 고침)
 // 모양 원본: tools/parts/tpl/info-rows.html(.ifr 줄 높이 36 · 이름 칸 108 / 좁은 꼴 88 · 값 칸 292 · 줄 고른 바탕 · 구역 제목) · tools/menus/parts/info-lib.js(빈 값 '비어 있음')
@@ -74,7 +74,7 @@ export function infoRows(box, o) {
     host.addEventListener("focusin", () => send({ type: "in", row: r.key }));
     host.addEventListener("focusout", () => setTimeout(paint, 0));
     host.addEventListener("input", paint);
-    host.insertAdjacentHTML("beforeend", ring()); x.rg = host.lastChild;   /* 값 칸 안쪽 테두리(저장됨 · 추정 값 · 여기 있음) — 입력기 위에 얹음 */
+    host.insertAdjacentHTML("beforeend", ring()); x.rg = host.lastChild;   /* 값 칸 안쪽 테두리(추정 값 · 여기 있음) — 입력기 위에 얹음 */
   }
   const hereOff = () => { if (here) { here.rg.classList.remove("here"); here = null; } };
   sec.addEventListener("pointerdown", hereOff, true); sec.addEventListener("keydown", hereOff, true);
@@ -88,10 +88,9 @@ export function infoRows(box, o) {
   return {
     mark(key, far) { if (!R.has(key)) return; hereOff(); send({ type: "mark", row: key }); if (far) { here = R.get(key); here.rg.classList.add("here"); } },
     enter(key, test) { if (!R.has(key)) return; send({ type: "mark", row: key }); const x = R.get(key); x.inp.el.focus({ preventScroll: true }); x.inp.send({ type: "open" }); if (test) x.inp.send({ type: "key", key: "Enter" }); },
-    flash(key) { const x = R.get(key); if (!x) return; x.rg.classList.add("ok"); clearTimeout(x.ok); x.ok = setTimeout(() => x.rg.classList.remove("ok"), parseFloat(getComputedStyle(x.rg).getPropertyValue("--시간-저장됨")) * 1000); },
     refresh() { R.forEach((x, key) => { const v = o.value(key); if (v !== x.v && modeOf(x) !== "edit") { x.v = v; x.inp.send({ type: "set", v }); } }); paint(); },
     cur: () => s.cur,
     editing: () => [...R.values()].some((x) => modeOf(x) === "edit"),
-    destroy() { dead = true; R.forEach((x) => { clearTimeout(x.ok); x.inp.destroy(); }); box.innerHTML = ""; },
+    destroy() { dead = true; R.forEach((x) => { x.inp.destroy(); }); box.innerHTML = ""; },
   };
 }
