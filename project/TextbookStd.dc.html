@@ -8701,6 +8701,155 @@ class Component extends DCLogic {
       if (v.spec != null && !(this.variantPlain(v.spec) || typeof v.spec === 'function')) out.push(at + ': spec은 객체 또는 함수'); });
     return out; }
 
+  // ── 서버 모드 표 줄(tools/srv-rows.js) — 학생(srv-stu.js) · 직원(menus/staff/staff-extra.js) 화면이 같이 씀 ──
+  // 입구가 서버 모드로 로그인했으면(parent.hadaSrv · parent.hadaMe) 줄을 서버 보기(slice)에서 읽고, 수정 · 추가를 edit · create로 보낸다.
+  // 읽은 줄은 state.srvRows · srvE(브라우저에 남기지 않음 — build-app TRANS). 서버 모드가 꺼져 있으면 원래 함수 그대로(srvWrap).
+  // 창구 원본: academy-management-v3 docs/화면-창구-연결.md 0 · 5-4 · 5-5
+  // 입구 창 찾기: 화면은 입구의 iframe, 개별 페이지 · 끼운 화면은 그 화면 안의 iframe(한 겹 더) — 위로 올라가며 hadaSrv 가 있는 창을 찾음(바로 위 parent 만 보면 끼운 화면은 서버를 못 찾아 빈 화면)
+  srvW() { let w = window.__hadaSrvW; if (w === undefined) { w = null; try { let p = window; for (let i = 0; i < 6 && p.parent && p.parent !== p; i++) { p = p.parent; if (p.hadaSrv) { w = p; break; } } } catch (e) { w = null; } window.__hadaSrvW = w; } return w; }
+  srvOn() { try { const w = this.srvW(); return !!(w && w.hadaMe); } catch (e) { return false; } }
+  // ── 데이터 길이 할 수 있는 것: 화면은 출처(예시 · 서버)를 묻지 않고 이것만 묻는다(대표 261213 데이터 길 한 곳) ──
+  //   undo = 표에서 바꾼 것을 브라우저에서 바로 되돌림(서버는 저장이 뒤에서 가므로 안 됨) · avEdit = 직원 사진 칸 고치기(서버 칸 없음)
+  //   이 파일이 없는 화면은 늘 예시 길 → 부르는 쪽은 `!this.dataCan || this.dataCan(k)`
+  dataCan(k) { return !this.srvOn() || !({ undo: 1, avEdit: 1 })[k]; }
+  // 서버에서 아직 읽기만 하는 화면의 권한(plPerm) — 메뉴는 srvWrap({ plPerm() { return this.srvReadOnly('클래스'); } })로만 씀
+  srvReadOnly(what) { const why = '서버에 연결된 화면은 아직 읽기만 합니다(' + what + ' 추가 · 수정은 다음 판)';
+    return { make: { v: '불가', why }, edit: { v: '불가', why }, trash: { v: '불가', why }, trashKind: 'none' }; }
+  srvMe() { try { return this.srvW().hadaMe || {}; } catch (e) { return {}; } }
+  srvBrs() { return (this.srvMe().branches || []).filter((b) => b && b.id); }
+  // 새 줄의 관 = 위 관 칸에서 고른 관, 전체 관이면 첫 관
+  srvBrDef() { const B = this.srvBrs(), c = this.state ? this.state.cur : -1; return (c != null && c >= 0 && B[c]) || B[0] || null; }
+  srvBrId(name) { const b = this.srvBrs().find((x) => x.name === name); return b ? b.id : null; }
+  srvSay(w) { return w === 'net' ? '연결에 문제가 있습니다. 잠시 뒤 다시 시도해 주세요.' : (w || '처리하지 못했습니다. 다시 시도해 주세요.'); }
+  srvCall(op) { let p = null; try { p = this.srvW().hadaSrv.call(op); } catch (e) { p = null; } return Promise.resolve(p).then((r) => r || { ok: false, why: '확인하지 못함' }, () => ({ ok: false, why: 'net' })); }
+  // 칸 글자: {v, text} 또는 여럿 {many, items}
+  srvT(c) { if (!c) return ''; if (c.many) return (c.items || []).map((x) => (x.text != null ? x.text : x.v)).filter((x) => x != null && x !== '').join(', '); return c.text != null ? String(c.text) : (c.v == null ? '' : String(c.v)); }
+  // 목록 칸 값 → 글자 목록: 여럿 {many, items} 또는 서버 배열 글자 '{a,b}'(빈 목록 '{}' — 그대로 찍으면 화면에 {} 가 보임)
+  srvArr(c) { if (c && typeof c === 'object' && c.many) return (c.items || []).map((x) => String(x.v == null ? '' : x.v)).filter(Boolean);
+    const s = String(c && typeof c === 'object' ? (c.v == null ? '' : c.v) : (c == null ? '' : c)).trim(); if (!s || s === '{}') return [];
+    const t = s[0] === '{' && s.slice(-1) === '}' ? s.slice(1, -1) : s, out = []; let cur = '', q = false;
+    for (let i = 0; i < t.length; i++) { const ch = t[i]; if (q) { if (ch === '\\') { i++; cur += t[i] || ''; } else if (ch === '"') q = false; else cur += ch; } else if (ch === '"') q = true; else if (ch === ',') { out.push(cur.trim()); cur = ''; } else cur += ch; }
+    out.push(cur.trim()); return out.filter((x) => x && x !== 'NULL'); }
+  srvYmd(s) { const d = String(s || '').replace(/\D/g, ''); return d.length >= 8 ? d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6, 8) : null; }
+  // 목록 읽기 — 마지막에 부른 것만 반영
+  srvLoad() {
+    const q = this._srvQ = (this._srvQ || 0) + 1; this._srvL = 1;
+    return this.srvCall({ op: 'slice', name: this.srvSlice() }).then((r) => {
+      if (q !== this._srvQ) return r; this._srvL = 0;
+      if (r.ok) this.setState({ srvRows: r.rows || [], srvE: '' }); else this.setState({ srvRows: this.state.srvRows || [], srvE: this.srvSay(r.why) });
+      return r;
+    });
+  }
+  // 휴지통으로(261208 대표): t = 서버 표, ids = 줄 id. 화면에서 먼저 빼고 서버는 뒤에서 — 거절되면 다시 읽어 되돌리고 그 문구. 되살리기 · 영구 삭제는 설정 > 휴지통
+  // 서버 문서 5-8 · 5-18: 부모를 휴지통에 넣으면 아래 줄도 같은 묶음으로 같이 들어감(서버가 함) · 학습 줄이 같이 들어가면 확인 없이는 안 바뀌고 { ok:false, need_confirm:true, why, rows:[{t,label,n}] } → 개수를 보여 주는 확인 창 뒤 confirm:true로 다시.
+  // 학생 · 보호자 · 교재(공유 뿌리)의 학원 전체 휴지통은 관리자만 — 서버 why(학원 전체 삭제는 관리자만 …)를 그대로 알림. 영구 삭제(purge)는 여기서 안 함(대표 몫)
+  srvTrash(t, ids, okMsg) {
+    const S = new Set(ids), items = ids.map((id) => ({ t, id })); this.setState({ srvRows: (this.state.srvRows || []).filter((x) => !S.has(x.row)) });
+    return this.srvSeq([() => this.srvCall({ op: 'trash', items }).then((r) => {
+      if (r && r.need_confirm && this.openConfirm) { this.srvTrashAsk(items, r, okMsg); return { ok: false, why: r.why || '확인이 필요합니다' }; }
+      return r; })], okMsg);
+  }
+  srvTrashAsk(items, r, okMsg) {
+    const R = r.rows || [], tot = R.reduce((a, x) => a + (Number(x.n) || 0), 0);
+    this.openConfirm(() => ({ title: '같이 휴지통으로 가는 학습 줄이 있습니다', lnT: '이 일이 일으키는 것', lines: R.map((x) => ({ t: (x.label || x.t) + ' ' + (x.n != null ? x.n + '개' : '') })).concat([{ t: r.why || '학습 줄이 같은 묶음으로 휴지통에 들어갑니다(복원하면 같이 돌아옴)' }]), okT: '휴지통으로', resultT: '휴지통으로 옮겼습니다' + (tot ? ' · 학습 줄 ' + tot + '개 포함' : ''),
+      ok: () => { this.srvSeq([() => this.srvCall({ op: 'trash', items, confirm: true })], okMsg); return { ok: 1, fail: [] }; } }));
+  }
+  srvRows0() { if (this.state.srvRows === undefined && !this._srvL) this.srvLoad(); this.srvWatchOn(); return this.state.srvRows || []; }
+  // 실시간(읽기): 입구가 받은 바뀜 알림(parent 'hada-srv-change' · 값 없음)이 이 화면 표(srvWatch 정규식)면 목록을 다시 읽음. 내 저장이 진행 중이면 건너뜀(저장 끝에 읽음). 한 번만 달고, 바쁘면 0.4초 모아서
+  srvWatchOn() {
+    const top = this.srvW(); if (this._srvW || !top || !this.srvWatch) return; this._srvW = 1;
+    const re = this.srvWatch(); top.addEventListener('hada-srv-change', (e) => { const t = String(((e && e.detail) || {}).t || '');
+      if (!re.test(t) || this._srvN) return; clearTimeout(this._srvWt); this._srvWt = setTimeout(() => { if (!this._srvN && this.srvOn()) this.srvLoad(); }, 400); });
+  }
+  // 칸 수정 여럿을 차례로: job = { c: 칸, col, val }. 화면은 먼저 바꾸고(칸 값을 바로 고쳐 그림) 서버는 뒤에서 — 거절되면 목록을 다시 읽어 되돌리고 그 문구
+  srvEdits(jobs, okMsg, more, after) {
+    jobs.forEach((j) => { if (j.c && j.c.src) { j.old = j.c.v === undefined ? null : j.c.v; j.c.v = j.val == null ? null : String(j.val); delete j.c.text; } });
+    if (jobs.length) this.setState({ srvRows: (this.state.srvRows || []).slice() });
+    const steps = jobs.map((j) => () => { if (!j.c || !j.c.src) return Promise.resolve({ ok: false, why: "'" + j.col + "' 칸은 여기서 수정할 수 없습니다" });
+      return this.srvCall({ op: 'edit', src: j.c.src, value: j.c.v, expect: j.old }); });
+    return this.srvSeq(steps.concat(more || []), okMsg, after);
+  }
+  // 서버 일 여럿을 차례로(steps = 약속을 돌려주는 함수들). 화면은 기다리지 않음: 바로 "저장했습니다", 뒤에서 차례로 보내고
+  // 앞 저장이 끝나기 전에 또 저장하면 줄을 세움(막지 않음). 거절 · 연결 문제면 목록을 다시 읽어(되돌림) 그 문구. after = 끝나면 부름(덧칠 삭제)
+  srvSeq(steps, okMsg, after) {
+    this.notice(okMsg);
+    const go = (i) => (i >= steps.length ? Promise.resolve({ ok: true }) : Promise.resolve(steps[i]()).then((r) => (r && r.ok ? go(i + 1) : r || { ok: false })));
+    const run = () => go(0).then((r) => r, () => ({ ok: false, why: 'net' })).then((r) => {
+      this._srvN = (this._srvN || 1) - 1;
+      // 줄 선 저장이 다 끝났을 때만 다시 읽음(계산 칸 · 새 id 받기) — 거절이면 바로
+      const load = !r.ok || !this._srvN ? this.srvLoad() : Promise.resolve();
+      return load.then(() => { if (after) after(r); if (!r.ok) this.notice('저장하지 못했습니다 · ' + this.srvSay(r.why)); return r; });
+    });
+    this._srvN = (this._srvN || 0) + 1;
+    this._srvChain = (this._srvChain || Promise.resolve()).then(run, run);
+    return this._srvChain;
+  }
+  // ── 서버 쓰기(표 화면 공용 · 대표 261214 "다 정리하고 한번에"): 예시 길은 추가 · 수정 · 복제 · 삭제를 이 화면 판(lx)에 얹고 알림(notice)을 부름 — 서버 길은 그 알림 때 얹힌 것을 서버로 보냄(같은 창 · 같은 줄, 데이터만 다름). 호출 = 화면 noticeHook(srvWrap)
+  //   cf = { t: 서버 표, make(r) → 약속 또는 { values } | { why }, after(r, id) → [약속 함수…](만든 뒤 칸 edit), jobs(r, x) → [{ c, col, val }](x = 서버 줄 {row, cells}) }
+  //   삭제 = 휴지통(op trash — 영구 삭제 purge는 쓰지 않음, 대표 몫). 손대지 않은 새 줄(보조창에서 채우는 중)은 보내지 않고 둠. 만들기가 거절되면 적은 줄을 새 줄로 되돌려 다시 열어 줌
+  srvPlFlush(msg, cf) {
+    if (!this.srvOn() || this._srvFl || !cf) return null;
+    const X = this.state.lx || {}, ED = X.ed || {}, DEL = X.del || {}, MV = X.mv || {}, ADD = X.add || [], DUP = X.dup || [], isS = (k) => String(k).indexOf('srv:') === 0;
+    if (!Object.keys(ED).length && !Object.keys(DEL).length && !Object.keys(MV).length && !ADD.length && !DUP.length) return null;
+    const base = {}; (this.state.srvRows || []).forEach((x) => { base['srv:' + x.row] = x; });
+    const ids = Object.keys(DEL).filter(isS).map((k) => k.slice(4)), jobs = [], mk = [];
+    this.plData().forEach((r) => { const k = this.rowKey(r);
+      if (isS(k)) { if ((ED[k] || MV[k]) && base[k]) cf.jobs.call(this, r, base[k]).forEach((j) => jobs.push(j)); return; }
+      if (String(k).indexOf('dup:') === 0 || (r.nid && ED[r.nid])) mk.push(r); });
+    const keepAdd = ADD.filter((a) => a && !ED[a.nid] && !DEL['nid:' + a.nid]), todo = jobs.length + mk.length + ids.length;
+    const lost = Object.keys(ED).some(isS) || Object.keys(MV).some(isS);
+    if (!todo && !lost && !Object.keys(DEL).length) return null;   // 새 줄만 얹힌 때(알림만) — 그대로 둠
+    const L2 = Object.assign({}, X, { ed: {}, del: {}, mv: {}, dup: [], add: keepAdd });
+    if (!todo) { this.setState({ lx: L2 }); return lost ? { t: '변경한 값은 아직 서버에 저장하지 않습니다', undo: null } : { undo: null }; }
+    const back = (r) => { const nid = r.nid || 'n-' + Date.now().toString(36) + (this._nseq = (this._nseq || 0) + 1), a = Object.assign({}, r, { nid }); delete a.k0; const L = JSON.parse(JSON.stringify(this.state.lx || {})); L.add = (L.add || []).concat([a]); this.setState({ lx: L }); };
+    const steps = [];
+    if (ids.length) { this.setState({ srvRows: (this.state.srvRows || []).filter((x) => ids.indexOf(String(x.row)) < 0) }); steps.push(() => this.srvCall({ op: 'trash', items: ids.map((id) => ({ t: cf.t, id })) })); }
+    mk.forEach((r) => steps.push(() => Promise.resolve(cf.make.call(this, r)).then((v) => {
+      if (!v || v.why) { back(r); return { ok: false, why: v && v.why }; }
+      return this.srvCall({ op: 'create', items: [{ t: cf.t, values: v.values }] }).then((res) => {
+        if (!res.ok) { back(r); return res; }
+        const id = ((res.made || []).find((m) => m.t === cf.t) || (res.made || [])[0] || {}).id, more = cf.after ? cf.after.call(this, r, id) : [];
+        return more.reduce((p, f) => p.then((q) => (q && q.ok ? f() : q)), Promise.resolve(res)); }); })));
+    this._srvFl = 1;
+    try { this.setState(Object.assign({ lx: L2 }, mk.length ? { row: -1, none: true, aside: false } : {})); this.srvEdits(jobs, msg || '서버에 저장했습니다', steps); } finally { this._srvFl = 0; }
+    return { undo: null };
+  }
+  srvCss(extra) { if (typeof document === 'undefined' || !document.head) return; let el = document.getElementById('srv-css'); if (!el) { el = document.createElement('style'); el.id = 'srv-css'; document.head.appendChild(el); }
+    const t = '[role="status"] button:empty{display:none!important}' + (extra || ''); if (el.textContent !== t) el.textContent = t; }
+  // 빈 목록 자리: 못 읽음(다시 읽기). '불러오는 중…'은 공용 상태(엔진 dataLoading → 04-js 빈 자리) — 여기는 판정만 줌
+  static { this.srvWrap({ dataLoading(o) { return this.srvLoading ? this.srvLoading() : this.state.srvRows === undefined; } }); }   /* 줄을 srvRows 가 아닌 곳에서 읽는 화면(설정 › 휴지통 trashList)은 srvLoading() 으로 자기 판정을 줌 — 안 주면 0줄일 때 '불러오는 중…'에서 안 바뀜 */
+  srvEmpty(v) {
+    const S = this.state; this.srvCss(this.srvCssX ? this.srvCssX() : '');
+    if (!v || String(v.emTitle || '').indexOf('아직') !== 0) return v;
+    if (S.srvE && S.srvRows !== undefined) Object.assign(v, { emTitle: '목록을 읽지 못했습니다', emSub: S.srvE, emBtn: '다시 읽기', emAct: () => this.srvLoad() });
+    return v;
+  }
+  // 줄 동작(libAct)이 받는 목록 = 줄들(또는 줄 열쇠 · 옛 이름, 엔진 libAct 와 같은 풀이) → 줄 목록. 서버 길은 여기서 푼 줄로 id 를 찾음(이름으로 찾으면 줄을 받았을 때 아무 일도 안 일어남)
+  srvActRows(list) { const D = this.rows(); return (list || []).map((x) => (typeof x === 'string' ? (D.find((r) => this.sk(r) === x) || D.find((r) => r.name === x)) : x)).filter(Boolean); }
+  // 서버 모드일 때만 바꿔 끼움: map[이름] = function(원래 함수, ...인자). 꺼져 있으면 원래 함수 그대로 부름
+  static srvWrap(map) {
+    const P = this.prototype;
+    Object.keys(map).forEach((k) => { const o = P[k], f = map[k]; if (typeof o !== 'function') throw new Error('srvWrap: ' + k + ' 없음');
+      P[k] = function (...a) { return this.srvOn() ? f.apply(this, [o].concat(a)) : o.apply(this, a); }; });
+  }
+  // 두 화면 공용: 관 칸 이름 = 서버 관, 복제 · 삭제는 아직 안 함, 빈 목록 자리
+  static srvCommon() {
+    return {
+      brName(o, i) { const b = this.srvBrs()[i]; return b ? b.name : undefined; },
+      // 삭제 = 서버 trash(화면이 srvTrashRows(names) → { t, ids }를 주면) · 복제 = 화면이 srvDupRows(names)로 기존 create · edit만으로 할 수 있을 때만. 서버에 없는 줄(막 만든 임시 줄)이면 예시 길 그대로
+      libAct(o, act, list, opt) {
+        const R = this.srvActRows(list), names = R.map((r) => r.name);
+        if (act === 'del') { if (!(opt && opt.cf) && this.actAsk && this.actAsk(act, list, R)) return; const sp = this.srvTrashRows ? this.srvTrashRows(names, R) : null;
+          if (!sp) { this.setState({ mm: null }); this.notice('이 화면은 아직 서버에서 휴지통으로 옮기지 않습니다 · 인자 확인 필요'); return; }
+          if (!sp.ids.length) return o.call(this, act, list, opt);
+          const sel = Object.assign({}, this.state.sel || {}); names.forEach((nm) => { delete sel[nm]; }); R.forEach((r) => { delete sel[this.rowKey(r)]; });
+          this.setState({ mm: null, sel, row: -1, none: true, aside: false }); this.srvTrash(sp.t, sp.ids, (names.length === 1 ? "'" + names[0] + "'" : names.length + '개') + ' · 휴지통으로 이동했습니다'); return; }
+        if (act === 'dup') { this.setState({ mm: null }); if (this.srvDupRows && this.srvDupRows(names, R)) return; this.notice('이 화면은 아직 서버에서 복제하지 않습니다 · 인자 확인 필요'); return; }
+        return o.call(this, act, list, opt); },
+      renderVals(o) { return this.srvEmpty(o.call(this)); },
+    };
+  }
+
   // ○라이브러리 데이터(교재 예시 + 브라우저 저장 lx) — 라이브러리 화면 · 학교 화면(보조창 교과서 탭)이 함께 씀
   // 숫자 + 진도 단위 표기(한 곳) — 단위 값의 'n'이 숫자 자리: 'n쪽'→'3쪽' · 'P.n'→'P.3'. n 없는 옛 값('단원')은 숫자 뒤에 붙임('3단원'), 끝이 '.'인 옛 값('P.')은 'P.3'
   unitText(n, u) { if (n === '' || n == null) return ''; u = String(u == null || u === '' ? 'n단원' : u).trim(); if (u.includes('n')) return u.replace('n', String(n)); return /\.$/.test(u) ? u + n : n + u; }
@@ -8844,6 +8993,52 @@ class Component extends DCLogic {
   libShape() { return this.libWhich() === 'pgm' ? 'star' : 'book'; }
   libLx() { return this.libWhich() === 'lib' ? (this.state.lx || {}) : this.tbLx(); }   /* 교과서 · 프로그램 화면은 교재 저장(lib)을 읽고 씀 — 각 덧붙임이 이 줄을 바꿈 */
   libData() { return this.libWhich() === 'lib' ? this.libDataX(this.state.lx || {}).filter((r) => (r.bk || '교재') !== '프로그램') : this.tbRows(); }   /* 데이터 = tools/std/lib-seed.js(학교 화면도 같이 씀) */
+  // ── 서버 길(입구 서버 로그인): 줄을 서버 보기 '라이브러리목록'(이름 · 종류 · 전체단원 · 단위 · 과목 · 사용 · ISBN13 · 출판사 · 유형)에서 읽고(tools/srv-rows.js), 추가 · 고치기 · 보관 · 삭제는 예시 길과 같은 창 · 같은 줄에서 알림 때 서버로 보냄(libSrvFlush).
+  //   추가 = create books(+ 단원 이름 book_units — 값은 모두 글자) · 교재비 항목은 아직 안 만듦(registerBook custom이 개발 서버에서 거절됨 — 인계 문서 '서버에 필요한 것') · 고치기 = edit(이름 · 종류 · 전체단원 · 단위 · 출판사 · ISBN13 · 유형 · 과목 · 사용) · 삭제 = trash(휴지통). 학년 · 사용 클래스 · 사용 학교 · 정가 · 표지 · 아이콘 · 목차 고치기는 서버 칸 · 길이 아직 없어 보내지 않고 알림에 적음. 서버 길이 꺼져 있으면 아래는 모두 원래 그대로 ──
+  srvSlice() { return '라이브러리목록'; }
+  srvWatch() { return /^books/; }
+  libSrvSubj() { if (this.state.libSj === undefined && !this._sjL) { this._sjL = 1; this.srvCall({ op: 'slice', name: '과목목록' }).then((r) => { this._sjL = 0; const M = {}; ((r && r.rows) || []).forEach((x) => { const n = this.srvT((x.cells || {})['이름']); if (n) M[n] = x.row; }); this.setState({ libSj: M }); }); } return this.state.libSj || {}; }
+  libSrvKind(v) { return v === '프로그램' || v === '진도 프로그램' || v === '과정' ? '프로그램' : '교재'; }
+  libSrvRows() { this.libSrvSubj(); return this.srvRows0().map((x) => { const C = x.cells || {}, T = (k) => this.srvT(C[k]), u = T('전체단원');
+    return { k0: 'srv:' + x.row, name: T('이름'), subject: T('과목'), grade: '', pub: T('출판사'), units: u === '' ? '' : Number(u), unit: T('단위') || 'n단원', cls: '', kind: T('유형'), sch: [], isbn: T('ISBN13'), br: '', bk: this.libSrvKind(T('종류')), status: T('사용') === 'false' ? '보관' : '사용 중' }; }); }
+  libSrvFlush(msg) {
+    if (!this.srvOn() || this._libFl) return null;
+    const X = this.libLx() || {}, ED = X.ed || {}, MV = X.mv || {}, DEL = X.del || {}, ADD = (X.add || []).filter((a) => a && a.nid && !DEL['nid:' + a.nid] && !DEL[a.nid]), DUP = X.dup || [], isS = (k) => String(k).indexOf('srv:') === 0;
+    if (!Object.keys(ED).length && !Object.keys(MV).length && !Object.keys(DEL).length && !ADD.length && !DUP.length) return null;   /* 표지 · 아이콘만 바뀐 때 = 원래 알림(브라우저에만) */
+    const base = {}; (this.state.srvRows || []).forEach((x) => { base['srv:' + x.row] = x; });
+    const SJ = this.libSrvSubj(), jobs = [], steps = [], skip = [], no = (t) => { if (skip.indexOf(t) < 0) skip.push(t); }, tx = (v) => String(v == null ? '' : v).trim();
+    const subj = (id, name, old) => { const sid = name ? SJ[name] : null; if (name && !sid) { no('과목(서버 과목 목록에 없는 이름)'); return; } steps.push(() => this.srvCall({ op: 'edit', src: { t: 'books', id, c: 'subject_id' }, value: sid, expect: old || null })); };
+    const extra = (e) => { if (tx(e.grade)) no('학년'); if (this.libClsIds(e.cls).length) no('사용 클래스'); if ((Array.isArray(e.sch) ? e.sch : this.libSchIds(e.sch)).length) no('사용 학교'); if (this.libBrIds(e.br).length) no('관'); if ('unitNames' in e && !e.nid) no('목차'); };
+    Object.keys(ED).concat(Object.keys(MV).filter((k) => !ED[k])).filter(isS).forEach((k) => { const x = base[k]; if (!x) return; const K = x.cells || {}, T = (c) => this.srvT(K[c]), e = ED[k] || {};
+      const put = (col, val) => { if (K[col] && K[col].src) jobs.push({ c: K[col], col, val }); else no(col); };
+      if ('name' in e && tx(e.name) && tx(e.name) !== T('이름')) put('이름', tx(e.name));
+      if ('bk' in e && this.libSrvKind(e.bk) !== this.libSrvKind(T('종류'))) put('종류', this.libSrvKind(e.bk));
+      if ('units' in e && tx(e.units) !== T('전체단원')) put('전체단원', tx(e.units) === '' ? null : tx(e.units));
+      if ('unit' in e && tx(e.unit) && tx(e.unit) !== (T('단위') || 'n단원') && tx(e.unit).replace(/^n(?=.)/, '') !== T('단위')) put('단위', tx(e.unit).replace(/^n(?=.)/, ''));
+      if ('pub' in e && tx(e.pub) !== T('출판사')) put('출판사', tx(e.pub) || null);
+      if ('isbn' in e && tx(e.isbn) !== T('ISBN13')) put('ISBN13', tx(e.isbn) || null);
+      if ('kind' in e && tx(e.kind) !== T('유형')) put('유형', tx(e.kind) || null);
+      if ('subject' in e && tx(e.subject) !== T('과목')) subj(x.row, tx(e.subject), T('과목id'));
+      if (Number(e.price) > 0) no('정가'); extra(e);
+      if (MV[k]) { const on = MV[k] !== '보관'; if (on !== (T('사용') !== 'false')) put('사용', on ? 'true' : 'false'); } });
+    const ids = Object.keys(DEL).filter(isS).map((k) => k.slice(4)); if (DUP.length) no('복제');
+    if (ids.length) { this.setState({ srvRows: (this.state.srvRows || []).filter((x) => ids.indexOf(String(x.row)) < 0) }); steps.push(() => this.srvCall({ op: 'trash', items: ids.map((id) => ({ t: 'books', id })) })); }
+    const done = {}, U = (u) => { u = tx(u); return u.indexOf('n') === 0 && u.length > 1 ? u.slice(1) : u; };   /* 단위: 화면 'n단원' · 'n쪽' → 서버 '단원' · '쪽' */
+    ADD.forEach((a0) => { const a = Object.assign({}, a0, ED[a0.nid] || {}, MV[a0.nid] ? { status: MV[a0.nid] } : {}), nm = tx(a.name); if (!nm) return; extra(a);
+      const names = (a.unitNames || []).map(tx).filter(Boolean), v = { title: nm, kind: this.libSrvKind(a.bk) }, u = U(a.unit), sj = tx(a.subject);
+      if (tx(a.isbn)) v.isbn13 = tx(a.isbn); if (tx(a.pub)) v.publisher = tx(a.pub); if (u) v.unit = u; if (!names.length && tx(a.units) !== '') v.units = tx(a.units); if (tx(a.kind)) v.book_type = tx(a.kind); if (a.status === '보관') v.in_use = 'false';
+      if (sj) { if (SJ[sj]) v.subject_id = SJ[sj]; else no('과목(서버 과목 목록에 없는 이름)'); }
+      if (Number(a.charge) > 0) no('교재비 항목'); if (Number(a.price) > 0) no('정가');
+      const items = [{ t: 'books', as: 'b', values: v }].concat((!u || u === '단원') ? names.map((n, i) => ({ t: 'book_units', values: { book_id: '$b', ord: String(i + 1), name: n.slice(0, 100) } })) : []);
+      steps.push(() => this.srvCall({ op: 'create', items }).then((r) => { if (r && r.ok) done[a0.nid] = 1; return r; })); });
+    const after = (r) => { if (r && r.ok) return; const lost = ADD.filter((x) => !done[x.nid]); if (!lost.length) return; const L = JSON.parse(JSON.stringify(this.libLx() || {})); L.add = (L.add || []).concat(lost); this.setState({ lx: L }); };   /* 만들기가 거절되면 적은 줄을 새 줄로 되돌려 둠(다음 저장 때 다시 보냄) */
+    const L2 = Object.assign({}, X, { ed: {}, mv: {}, del: {}, dup: [], add: [] }), tail = skip.length ? ' · ' + skip.join(' · ') + ' 값은 아직 서버에 저장하지 않습니다' : '';
+    if (!jobs.length && !steps.length) { this.setState({ lx: L2 }); return { t: skip.length ? skip.join(' · ') + ' 값은 아직 서버에 저장하지 않습니다' : msg, undo: null }; }
+    this._libFl = 1;
+    try { this.setState({ lx: L2 }); this.srvEdits(jobs, (msg || '서버에 저장했습니다') + tail, steps, after); } finally { this._libFl = 0; }
+    return { undo: null };
+  }
+  static { this.srvWrap({ libData0() { return this.libSrvRows(); }, libCat() { return []; }, libClsL() { return []; }, noticeHook(o, t, undo) { return (String(t || '').indexOf('저장하지 못했습니다') === 0 ? null : this.libSrvFlush(t)) || o.call(this, t, undo); }, renderVals(o) { return this.srvEmpty(o.call(this)); } }); }
   // 아이콘 고르기(공용 표 hooks.icoSet — 'book' 같은 모양 이름 · 'img' 표지 그림 · '' 처음 모양) · 되돌리기 가능
   libIco(r, k) { const S = this.state, before = JSON.parse(JSON.stringify(this.libLx())), LX = JSON.parse(JSON.stringify(this.libLx())), key = this.rowKey(r); LX.ico = Object.assign({}, LX.ico || {});
     if (k) LX.ico[key] = k; else delete LX.ico[key]; this.setState({ lx: LX }); this.notice((r.name || '교재') + ' 아이콘을 변경했습니다', before); }

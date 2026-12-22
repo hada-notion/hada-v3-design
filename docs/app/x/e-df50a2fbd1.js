@@ -9553,6 +9553,9 @@ const E=[
 
 },
 {
+  srvWatch() { return /^school/; }
+},
+{
   PS() { return {"id":"pgm","title":"프로그램","noun":"프로그램","unit":"개","tn":"교재","tabs":["사용 중","보관"],"slots":null,"tabStore":null,"tabDash":null,"tabKeys":null,"rows":[],"tabCols":null,"view":0,"stChips":null,"tabColor":null,"infoCard":null,"cardOn":null,"listOn":null,"feedOn":null,"checkOn":null,"dash":null,"cal":null,"menuLinks":null,"feed":null,"doc":null,"icon":null,"rel":null,"check":null,"cols":[{"name":"과목","key":"c0","ro":false,"type":"sel"},{"name":"학년","key":"c1","ro":false,"type":"sel"},{"name":"종류","key":"c2","ro":false,"type":"text"},{"name":"사용 클래스","key":"c3","ro":false,"type":"text"},{"name":"전체 분량","key":"c4","ro":false,"type":"num"},{"name":"교재 유형","key":"c5","ro":false,"type":"text"},{"name":"출판사","key":"c6","ro":false,"type":"text"},{"name":"사용 학교","key":"c7","ro":false,"type":"text"},{"name":"교재비","key":"c8","ro":false,"type":"text"},{"name":"정가","key":"c9","ro":false,"type":"text"},{"name":"진도 단위","key":"c10","ro":false,"type":"text"},{"name":"영역","key":"c11","ro":false,"type":"text"},{"name":"구분","key":"c12","ro":false,"type":"text"},{"name":"ISBN13","key":"c13","ro":false,"type":"text"},{"name":"표지","key":"c14","ro":false,"type":"text"}],"variant":{"과정":{"noun":"프로그램","unit":"개","newRow":{"bk":"프로그램","unit":"n강"},"cols":{"drop":["교재 유형","출판사","사용 학교","영역","구분","ISBN13"]}}},"links":{"영역":["opt","영역"]},"optDef":{"opt":{"영역":[{"n":"국어","c":"파랑","on":true},{"n":"영어","c":"파랑","on":true},{"n":"수학","c":"파랑","on":true},{"n":"과학","c":"파랑","on":true},{"n":"사회","c":"파랑","on":true},{"n":"미술","c":"초록","on":true},{"n":"음악","c":"초록","on":true},{"n":"체육","c":"초록","on":true},{"n":"코딩","c":"초록","on":true},{"n":"제2외국어","c":"파랑","on":false},{"n":"논술","c":"파랑","on":false},{"n":"정보","c":"파랑","on":false},{"n":"서예","c":"초록","on":false},{"n":"바둑","c":"초록","on":false},{"n":"로봇","c":"초록","on":false},{"n":"요리","c":"초록","on":false},{"n":"댄스","c":"초록","on":false},{"n":"연극","c":"초록","on":false},{"n":"독서토론","c":"초록","on":false}]}},"master":false}; }
 },
 {
@@ -9775,6 +9778,22 @@ const E=[
 },
 {
   libData() { return this.libWhich() === 'lib' ? this.libDataX(this.state.lx || {}).filter((r) => (r.bk || '교재') !== '프로그램') : this.tbRows(); }
+},
+{
+  srvSlice() { return '라이브러리목록'; }
+},
+{
+  srvWatch() { return /^books/; }
+},
+{
+  libSrvSubj() { if (this.state.libSj === undefined && !this._sjL) { this._sjL = 1; this.srvCall({ op: 'slice', name: '과목목록' }).then((r) => { this._sjL = 0; const M = {}; ((r && r.rows) || []).forEach((x) => { const n = this.srvT((x.cells || {})['이름']); if (n) M[n] = x.row; }); this.setState({ libSj: M }); }); } return this.state.libSj || {}; }
+},
+{
+  libSrvKind(v) { return v === '프로그램' || v === '진도 프로그램' || v === '과정' ? '프로그램' : '교재'; }
+},
+{
+  libSrvRows() { this.libSrvSubj(); return this.srvRows0().map((x) => { const C = x.cells || {}, T = (k) => this.srvT(C[k]), u = T('전체단원');
+    return { k0: 'srv:' + x.row, name: T('이름'), subject: T('과목'), grade: '', pub: T('출판사'), units: u === '' ? '' : Number(u), unit: T('단위') || 'n단원', cls: '', kind: T('유형'), sch: [], isbn: T('ISBN13'), br: '', bk: this.libSrvKind(T('종류')), status: T('사용') === 'false' ? '보관' : '사용 중' }; }); }
 },
 {
   libIco(r, k) { const S = this.state, before = JSON.parse(JSON.stringify(this.libLx())), LX = JSON.parse(JSON.stringify(this.libLx())), key = this.rowKey(r); LX.ico = Object.assign({}, LX.ico || {});

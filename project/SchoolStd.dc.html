@@ -9133,12 +9133,32 @@ class Component extends DCLogic {
   slRow(x) { const S = x.sync || null, hasCode = !!x.code, st = !hasCode ? '코드 없음' : S ? S.st : '안 함', ev = x.events || [];
     return { k0: x.id, id: x.id, name: x.name || '', level: x.level || '중학교', status: x.level || '중학교', addr: x.addr || '', url: x.url || '', office: x.office || '', code: x.code || '', codeT: hasCode ? x.office + ' · ' + x.code : '없음',
       icon: x.icon || '', img: x.img || '', inUse: x.inUse !== false, useT: x.inUse !== false ? '사용' : '사용 중지', sync: S, syncSt: st, syncT: S ? this.slWhen(S.at) : '-', syncCT: !(x.inUse !== false) ? (S ? this.slWhen(S.at) : '사용 중지') : !x.code ? '학교 코드 없음' : !S ? '＋ 가져오기' : S.st === '오류' ? '오류 · ' + this.slWhen(S.at) : this.slWhen(S.at), lastT: !S ? '안 함' : S.st === '오류' ? '오류 · ' + this.slWhen(S.at) : this.slWhen(S.at), err: S && S.st === '오류' ? S.err : '', events: ev, evT: ev.length ? ev.length + '개' : '없음' }; }
-  // ── 서버 모드(읽기 전용, 입구 ?srv=1 로그인): 줄을 서버 보기 '학교목록'(이름 · 학교구분 · 사용 · 교육청코드 · 학교코드 · 주소 · URL · 가져오기 상태 · 마지막 동기화 …)에서 읽음(tools/srv-rows.js). 학사일정은 별도 보기라 아직 비어 있음 · 만들기 · 고치기는 다음 판. 서버 모드가 꺼져 있으면 slL은 원래 그대로(저장 hada-v3-schools) ──
+  // ── 서버 길(입구 서버 로그인): 줄을 서버 보기 '학교목록'에서 읽고(tools/srv-rows.js), 학사일정은 보기 '학사일정목록'을 학교 id로 묶어 붙임. 추가 = create schools(이름 · 학교구분, 관리자만 — 거절 문구는 서버 그대로) · 고치기 = edit(이름 · 학교구분 · URL · 사용) · 가져오기 = importSchoolCalendar. 주소 · 학교 코드는 학교 검색이 채우는 값이라 여기서 안 고침. 서버 길이 꺼져 있으면 아래는 모두 원래 그대로(저장 hada-v3-schools) ──
   srvSlice() { return '학교목록'; }
-  srvWatch() { return /^schools/; }
-  slSrvL() { return this.srvRows0().map((x) => { const C = x.cells || {}, T = (k) => this.srvT(C[k]), st = T('가져오기상태');
-    return { id: 'srv:' + x.row, name: T('이름'), level: T('학교구분') || '중학교', addr: T('주소'), url: T('URL'), office: T('교육청코드'), code: T('학교코드'), inUse: T('사용') !== 'false', sync: st ? { st, at: T('마지막동기화'), from: T('가져온시작'), to: T('가져온끝'), err: T('오류') } : null, events: [] }; }); }
-  static { this.srvWrap({ slL() { return this.slSrvL(); }, renderVals(o) { return this.srvEmpty(o.call(this)); } }); }
+  srvWatch() { return /^school/; }
+  slSrvEvLoad() { this._slEvL = 1; return this.srvCall({ op: 'slice', name: '학사일정목록' }).then((r) => { this._slEvL = 0; this.setState({ slEv: r && r.ok ? r.rows || [] : [] }); return r; }); }
+  slSrvEv() { if (this.state.slEv === undefined && !this._slEvL) this.slSrvEvLoad(); const M = {};
+    (this.state.slEv || []).forEach((x) => { const C = x.cells || {}, T = (k) => this.srvT(C[k]), sid = T('학교id'), g = T('학년'); if (!sid) return;
+      (M[sid] = M[sid] || []).push({ id: 'srv:' + x.row, name: T('이름'), kind: T('구분') || '학교 행사', on: String(T('날짜')).slice(0, 10), end: String(T('끝날짜')).slice(0, 10), grade: /[{}]|[0-9a-f]{8}-/.test(g) ? '' : g, src: T('동기화키') ? '나이스' : '직접' }); });
+    return M; }
+  slSrvL() { const EV = this.slSrvEv(); return this.srvRows0().map((x) => { const C = x.cells || {}, T = (k) => this.srvT(C[k]), st = T('가져오기상태');
+    return { id: 'srv:' + x.row, name: T('이름'), level: T('학교구분') || '중학교', addr: T('주소'), url: T('URL'), office: T('교육청코드'), code: T('학교코드'), inUse: T('사용') !== 'false', sync: st ? { st, at: T('마지막동기화'), from: T('가져온시작'), to: T('가져온끝'), err: T('오류') } : null, events: EV[String(x.row)] || [] }; }); }
+  slSrvSet(r, o, t) { const x = this.srvRows0().find((y) => 'srv:' + y.row === r.id), K = (x && x.cells) || {}, J = [], no = [];
+    const put = (col, val) => { const c = K[col]; if (c && c.src && c.src.kind === '원본') J.push({ c, col, val }); else no.push(col); };
+    if ('name' in o) put('이름', o.name); if ('level' in o) put('학교구분', o.level); if ('url' in o) put('URL', String(o.url || '').trim() || null); if ('inUse' in o) put('사용', o.inUse ? 'true' : 'false'); if ('addr' in o) no.push('주소');
+    this.setState({ pop: null, mm: null });
+    if (!J.length) { this.notice(no.length ? no.join(' · ') + '는 학교 검색으로 채워지는 값이라 여기서 고치지 않습니다' : '학교를 찾지 못했습니다'); return; }
+    this.srvEdits(J, t); }
+  slSrvAdd() { const L = this.slL(), T = this.PS().tabs, tb = this.tabOf ? this.tabOf(this.state.stab || 0) : null, lv = tb && T.includes(tb.status) ? tb.status : '중학교'; let n = 1; while (L.some((x) => x.name === '새 학교 ' + n)) n++;
+    this.setState({ pop: null, mm: null }); this.srvSeq([() => this.srvCall({ op: 'create', items: [{ t: 'schools', values: { name: '새 학교 ' + n, level: lv } }] })], "'새 학교 " + n + "'을 더했습니다 — 이름을 눌러 고칩니다"); }
+  slSrvImport(r) { this.setState({ pop: null, mm: null });
+    if (!r.code) { this.notice("'" + r.name + "'은(는) 학교 코드가 없어 가져올 수 없습니다 — 관리자가 학교 검색으로 연결합니다"); return; }
+    this.notice("'" + r.name + "' 학사일정을 가져오는 중입니다");
+    this.srvCall({ op: 'importSchoolCalendar', school: String(r.id).replace(/^srv:/, '') }).then((q) => {
+      if (q && q.ok) { this.notice("'" + r.name + "' 학사일정을 가져왔습니다 · 새 줄 " + (q.created || 0) + '개 · 바뀐 줄 ' + (q.changed || 0) + '개 · 그대로 ' + (q.same || 0) + '개'); this.srvLoad(); return; }
+      if (q && q.go && q.go.menu) { this.slGoDlg(this.srvSay(q.why), q.go.label || '이동 →', q.go.menu); return; }
+      this.notice('가져오지 못했습니다 · ' + this.srvSay(q && q.why)); this.srvLoad(); }); }
+  static { this.srvWrap({ srvLoad(o) { this.slSrvEvLoad(); return o.call(this); }, slL() { return this.slSrvL(); }, slSet(o, r, v, t) { return this.slSrvSet(r, v, t); }, slAdd() { return this.slSrvAdd(); }, slImport(o, r) { return this.slSrvImport(r); }, renderVals(o) { return this.srvEmpty(o.call(this)); } }); }
   slRows() { this.slUndoIn(); return this.slL().sort((a, b) => (a.inUse === false) - (b.inUse === false) || String(a.name).localeCompare(String(b.name))).map((x) => this.slRow(x)); }
   // 아이콘 · 로고 = 관리자만 고침(대표 261211) — 원장 보기엔 hooks.icoSet · imgSet을 두지 않아 고르는 창이 안 열림. 저장된 icon · img(관리자 값)는 그대로 그려짐. 관리자 보기에서 hooks에 icoSet(r,k)·imgSet(r,u)로 slL 저장 + slPut(되돌리기)을 연결
   // 되돌리기 = 공용 꾸러미(코어 undoPut · undoTake, 열쇠 '__sl')
