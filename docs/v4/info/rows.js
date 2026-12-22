@@ -11,10 +11,10 @@
 //     키: 고른 줄에서 Tab = 단추로 · 단추에서 Tab = 다음 줄 · Shift+Tab · Esc = 값으로(입력 중 Tab 은 그대로 다음 줄)
 //   mark = 밖에서 그 줄을 고른 꼴로(표 칸을 누르면 그 칸의 줄) · refresh = 밖에서 값이 바뀜(표 · 다른 자리에서 고침)
 // 모양 원본: tools/parts/tpl/info-rows.html(.ifr 줄 높이 36 · 이름 칸 108 / 좁은 꼴 88 · 값 칸 292 · 줄 고른 바탕 · 구역 제목) · tools/menus/parts/info-lib.js(빈 값 '비어 있음')
-import { EST } from "../paste/own.mjs?v=7d3f2048";
-import { css, esc, style } from "../core/dom.js?v=7d3f2048";
-import { icon } from "../icons/icon.js?v=7d3f2048";
-import * as L from "./logic.mjs?v=7d3f2048";
+import { EST } from "../paste/own.mjs?v=014c0c28";
+import { css, esc, style } from "../core/dom.js?v=014c0c28";
+import { icon } from "../icons/icon.js?v=014c0c28";
+import * as L from "./logic.mjs?v=014c0c28";
 
 export const infoCss = css`
 .if{display:flex;flex-direction:column;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}
@@ -57,7 +57,7 @@ export function infoRows(box, o) {
 
   function paint() {
     const v = L.view(s);
-    R.forEach((x) => x.el.classList.toggle("on", modeOf(x) === "sel" || (!!x.act && x.act === document.activeElement)));
+    R.forEach((x, key) => x.el.classList.toggle("on", (modeOf(x) === "sel" && !(s.why && s.why.row === key)) || (!!x.act && x.act === document.activeElement)));   /* 못 고치는 줄에 까닭을 알리는 동안은 고른 바탕 없음(대표 261223) */
     R.forEach((x, key) => { const b = modeOf(x) === "edit" ? null : badOf(key), t = b || modeOf(x) ? "" : estOf(key); x.dim.hidden = !b && !t; x.dim.classList.toggle("bad", !!b); x.dim.textContent = b ? b.t : t ? t + EST : ""; });   /* 추정 값: 흐린 글 '…(추정)'이 값 자리를 덮음 · 고르거나 입력하는 동안은 입력기가 제 값을 보임 */
     R.forEach((x) => { x.clr.hidden = !clears(x); if (x.act) x.act.disabled = modeOf(x) !== "edit" && idle(x); });
     const b = s.cur != null && modeOf(R.get(s.cur)) !== "edit" ? badOf(s.cur) : null, w = b ? { key: s.cur, why: b.err } : v.rows.find((q) => q.why);

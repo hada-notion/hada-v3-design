@@ -7,15 +7,14 @@
 //   꼴이나 크기가 안 맞아 뺀 파일 · 올리지 못한 파일의 이유는 칸 아래 한 줄(role=alert)로 그린다(자리에 넘기지 않음).
 //   못 고치는 칸은 놓는 자리 · 단추 · × 가 없다 — 한 번 누름은 고르기만, 두 번 누름 · Enter · Space · 끌어 놓기는 이유 한 줄(notice), 자물쇠 · 계산 아이콘은 칸을 골랐을 때만 보인다.
 // 모양 원본: tools/parts/tpl/file-cell.html(아이콘 + 이름 + 크기 · 올리는 중 막대) · tools/parts/form-tpl.html 사진 줄(미리보기 · 사진 업로드/사진 바꾸기 단추) · tools/menus/parts/field-lib.js filePick(고르기 창) · 서버 저장소 시안 Inputs.dc.html ⑦(놓는 자리 · 파일 줄 · ×)
-import { css, style, esc, put, on } from "../../core/dom.js?v=7d3f2048";
-import { place } from "../../core/pop.js?v=7d3f2048";
-import { icon } from "../../icons/icon.js?v=7d3f2048";
-import * as L from "./logic.mjs?v=7d3f2048";
+import { css, style, esc, put, on } from "../../core/dom.js?v=014c0c28";
+import { place } from "../../core/pop.js?v=014c0c28";
+import { icon } from "../../icons/icon.js?v=014c0c28";
+import * as L from "./logic.mjs?v=014c0c28";
 
 export const fileCss = css`
 .in-f{position:relative;box-sizing:border-box;width:100%;min-width:0;padding:var(--간격-붙임) 0;display:flex;flex-direction:column;gap:var(--간격-8);border-radius:var(--모서리-4);outline:none;color:var(--회색-9)}
-.in-f.sz-cell{position:absolute;left:var(--pop-x,0);top:calc(100% + var(--간격-붙임));z-index:var(--층-팝오버);width:var(--크기-320);padding:var(--간격-기본);background:var(--회색-1);box-shadow:var(--그림자-팝오버);cursor:default;white-space:normal}
-.in-f.sz-cell.up{top:auto;bottom:calc(100% + var(--간격-붙임))}
+.in-f.sz-cell{width:var(--크기-320);padding:var(--간격-기본);background:var(--회색-1);box-shadow:var(--그림자-팝오버);cursor:default;white-space:normal}
 .in-f-cell{display:flex;align-items:center;gap:var(--간격-붙임);min-width:0}
 .in-f-cell>svg{flex:none;color:var(--회색-6)}
 .in-f-cell img{flex:none;width:var(--크기-32);height:var(--크기-32);object-fit:cover;border-radius:var(--모서리-4);display:block}

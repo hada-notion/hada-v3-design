@@ -10,9 +10,10 @@
  *   size="sm"(32) | "md"(36) | "lg"(44) | "cell"(자리 높이에 꼭 맞춤 — 표 칸) · step="10"(시각 분 단위, 기본 5) · min · max("YYYY-MM-DD" — 밖의 날은 못 고름) · autofocus="0" = 끔
  *   사건 range-done 의 kind 에 pick(달 판에서 달을 눌러 고름 — 판 닫힘) 더함
  * 몸짓: 입력 모드(클릭·Tab, 보드 열림) ⇄ 선택 모드(Esc, 칸만 선택) · Enter = 완료+선택 모드, 선택 모드 Enter = 다시 입력 · ↑↓←→ · Shift+방향 = 기간 · Shift+Enter = 시작↔종료 뒤집기 · 숫자 YYYYMMDD · HHmm */
-import { css } from '../../core/dom.js?v=7d3f2048';
-import { icon } from '../../icons/icon.js?v=7d3f2048';
-import { fieldErr } from './logic.mjs?v=7d3f2048';
+import { css } from '../../core/dom.js?v=014c0c28';
+import { place as float, unplace } from '../../core/pop.js?v=014c0c28';
+import { icon } from '../../icons/icon.js?v=014c0c28';
+import { fieldErr } from './logic.mjs?v=014c0c28';
 (function () {
   if (typeof customElements === 'undefined' || customElements.get('hada-range')) return;
   const CSS = css`
@@ -20,18 +21,15 @@ import { fieldErr } from './logic.mjs?v=7d3f2048';
 *{box-sizing:border-box}button{font-family:inherit;cursor:pointer}
 .rows{position:relative}
 :host([single]) .row:nth-child(2),:host([single]) .hint{display:none}
-:host([single]) .pop{top:var(--크기-48)}   /* 한 줄(날짜 하나)이면 달력이 입력줄 바로 아래(두 줄 기간 입력의 자리 아님) */
 :host([notime]:not([notime="0"])) .tm{display:none}
 :host([readonly]) .clr{display:none}
 :host([nolabel]) .lb{display:none}
 :host([nolabel]) .row{min-height:var(--크기-36)}
-:host([nolabel]) .pop{left:var(--pop-x,0)}
-.pop.up{top:auto!important;bottom:100%!important;margin:0 0 var(--간격-4)!important}
 :host([nolabel]) .hint{margin-left:0}
 .hint:empty{display:none}
 .row{display:flex;align-items:center;min-height:var(--크기-44);gap:var(--간격-12);position:relative}
 .lb{width:var(--크기-76);flex:none;font-size:var(--글자-13);color:var(--회색-6)}
-.pop{position:absolute;left:var(--간격-88);top:var(--크기-112);margin-top:0;width:var(--크기-292);background:var(--회색-1);border-radius:var(--모서리-4);box-shadow:var(--그림자-메뉴);padding:var(--간격-12);z-index:var(--층-팝오버);display:none}
+.pop{width:var(--크기-292);background:var(--회색-1);border-radius:var(--모서리-4);box-shadow:var(--그림자-메뉴);padding:var(--간격-12);display:none}
 .pop.on{display:block}
 .ph2{display:flex;align-items:center;margin-bottom:var(--간격-6)}
 .ph2 b{flex:1;text-align:center;font-size:var(--글자-14)}
@@ -76,7 +74,6 @@ import { fieldErr } from './logic.mjs?v=7d3f2048';
 :host([bare][single]) .fi:not(.tm){flex:0 0 10ch}   /* 표 칸 · 정보 줄: 날짜 글자 폭에 맞춰 시각이 바로 옆 */
 :host([bare][single]) .fi.tm{flex:0 0 7ch;padding-left:1ch}
 :host([nolabel]) .clr{display:none}   /* 지우기 ×는 틀(정보 줄 오른쪽 밖 · 표 칸 Delete) 몫 */
-:host([bare][single]) .pop{top:var(--pop-y,var(--크기-30))}   /* 표 칸 = 칸 아래 끝 + 6(고르기 목록과 같은 자리) — 틀이 --pop-y로 줌 */
 .wd{display:none}
 :host([bare]) .wd{display:block;flex:0 0 auto;line-height:var(--크기-22);white-space:nowrap}   /* 입력 중에도 요일 — 보기 상태와 같은 글 */
 :host([bare][single]) .fi:not(.tm){flex:0 0 auto;width:10ch;field-sizing:content}
@@ -108,7 +105,6 @@ import { fieldErr } from './logic.mjs?v=7d3f2048';
 /* 크기(size): sm · md · lg · cell = 자리(표 칸) 높이에 꼭 맞춤. 판은 줄 바로 아래 */
 :host([size]) .row{min-height:0}
 :host([size]) .row+.row{margin-top:var(--간격-8)}
-:host([size]) .pop{top:calc(100% + var(--간격-4))}
 :host([size="sm"]) .ig{height:var(--크기-32)}
 :host([size="sm"]) .fi{font-size:var(--글자-13)}
 :host([size="md"]) .ig{height:var(--크기-36)}
@@ -154,7 +150,7 @@ import { fieldErr } from './logic.mjs?v=7d3f2048';
       host._cur = () => ({ s: TONLY() ? '' : MONTH() ? iso(st.s).slice(0, 7) : iso(st.s), ts: st.ts || '', e: SINGLE() ? '' : iso(st.e), te: SINGLE() ? '' : (st.te || '') });
       host._apply = (v) => { loading = true; st.s = fromIso(v.s); st.e = fromIso(v.e); st.ts = v.ts || null; st.te = v.te || null; const x = st.s || st.e; if (x) { st.py = x.y; st.pm = x.m; } renderField(); if (st.open) renderPop(); loading = false; };
       const done = (k, p) => { if (loading) return; host.dispatchEvent(new CustomEvent('range-done', { detail: { value: host._cur(), kind: k, part: p || '' }, bubbles: true, composed: true })); };
-      const place = () => { const p = SR.getElementById('pop'); p.classList.remove('up'); p.style.marginLeft = ''; { let lim = innerWidth, a = host.parentElement; while (a) { const c = getComputedStyle(a); if (c.overflowX !== 'visible') { lim = Math.min(lim, a.getBoundingClientRect().right); } a = a.parentElement; } const r0 = p.getBoundingClientRect(); if (r0.right > lim - 8) p.style.marginLeft = (lim - 8 - r0.right) + 'px'; } const r = p.getBoundingClientRect(), h = host.getBoundingClientRect(); let lb = innerHeight, lt = 0; { let a = host.parentElement; while (a) { const c = getComputedStyle(a); if (c.overflowY !== 'visible') { const q = a.getBoundingClientRect(); lb = Math.min(lb, q.bottom); lt = Math.max(lt, q.top); } a = a.parentElement; } } if (r.bottom > lb - 8 && h.top - lt > r.height + 12) p.classList.add('up'); };   /* 아래가 굴림 칸 · 창 밖으로 나가고 위에 자리가 있으면 위로 엶(굴림 칸 안에서도 — 대표 261219 날짜 판 잘림) */
+      const pop = () => SR.getElementById('pop'), place = () => float(host, pop(), host.hasAttribute('nolabel') ? null : SR.querySelector('.ig'));   /* 자리 재기는 core/pop.js 한 곳 */
       const ORD = () => TONLY() ? ['t1'] : (NOTIME() ? (SINGLE() ? ['i1'] : ['i1', 'i2']) : (SINGLE() ? ['i1', 't1'] : ['i1', 't1', 'i2', 't2']));
       var W=['일','월','화','수','목','금','토'];
 function ymd(o){return o.y+'.'+('0'+o.m).slice(-2)+(MONTH()?'':'.'+('0'+o.d).slice(-2))}
@@ -191,7 +187,7 @@ function renderPop(){
     h+='<button type="button" class="'+cls.join(' ')+'"'+(dis?' disabled':'')+' data-k="'+o.y+'-'+o.m+'-'+o.d+'"><span>'+o.d+'</span></button>';
   }
   SR.getElementById('pd').innerHTML=h;
-  SR.getElementById('pi').textContent=R?(days()===1?'하루':days()+'일간'):(SINGLE()?(st.s?'선택됨 · '+lab(st.s):'날짜를 고르세요'):(st.s?'시작일만 · Shift+클릭 = 종료일':(st.e?'종료일만 · 클릭 = 시작일':'날짜를 고르세요 · Shift+클릭 = 종료일')));
+  SR.getElementById('pi').textContent=R?(days()===1?'하루':days()+'일간'):(SINGLE()?(st.s?'선택됨 · '+lab(st.s):'날짜를 고르세요'):(st.s?'Shift+클릭 = 종료일':(st.e?'클릭 = 시작일':'날짜를 고르세요')));
   renderMode();if(st.open)place();   /* 판을 다 그린 뒤 자리 잡음 — 처음 열 때 빈 판 높이로 재서 아래쪽 칸에서 위로 안 열리던 것 */
 }
 /* 시간 입력으로 넘어가면 아래 캘린더가 시간 선택 창으로 바뀜 */
@@ -209,7 +205,7 @@ function renderMode0(){
   SR.getElementById('th').classList.toggle('act',st.tpart==='h');SR.getElementById('tm').classList.toggle('act',st.tpart==='m');
   var sc=SR.querySelector('#th button.on');if(sc)SR.getElementById('th').scrollTop=sc.offsetTop-80;
   sc=SR.querySelector('#tm button.on');if(sc)SR.getElementById('tm').scrollTop=sc.offsetTop-80;
-  SR.getElementById('pi').textContent=TONLY()?'시각을 고르세요':(st.tf==='t1'?'시작':'종료')+' 시각을 고르세요 · 비우면 종일';
+  SR.getElementById('pi').textContent=TONLY()||SINGLE()?'시각을 고르세요':(st.tf==='t1'?'시작':'종료')+' 시각을 고르세요';
 }
 /* 틀린 글 붙잡기(결정표 B8): 틀린 글이 남은 칸이 있으면 닫지 않고, 판 아래 줄에 오류 글을 보이고, 초점을 그 칸에 둔다. Esc 로만 버린다 */
 function bad(){for(var i=0;i<IDS.length;i++){var el=SR.getElementById(IDS[i]);if(el.classList.contains('er'))return el}return null}
@@ -226,7 +222,7 @@ function setTime(which,v){if(which==='t1')st.ts=v;else st.te=v;
   if(!v)fillAllDay();
   if(v&&!TONLY()){var td=fromDate(new Date());if(which==='t1'&&!st.s){st.s=td;st.py=td.y;st.pm=td.m;goBody(td)}else if(which==='t2'&&!st.e){st.e=st.s||td;st.py=st.e.y;st.pm=st.e.m;goBody(st.e)}}}
 function all(){renderField();if(st.open)renderPop();emit()}
-function setOpen(v){if(v&&!st.open)st.o0={s:st.s,e:st.e,ts:st.ts,te:st.te};st.open=v;st.mode=v&&TONLY()?'t':'d';SR.getElementById('pop').className='pop'+(v?' on':'');if(v)place();if(v){var b=st.s||TODAY;st.py=b.y;st.pm=b.m;st.pick='s';renderPop()}renderField()}
+function setOpen(v){if(v&&!st.open)st.o0={s:st.s,e:st.e,ts:st.ts,te:st.te};st.open=v;st.mode=v&&TONLY()?'t':'d';SR.getElementById('pop').className='pop'+(v?' on':'');if(v)place();else unplace(pop());if(v){var b=st.s||TODAY;st.py=b.y;st.pm=b.m;st.pick='s';renderPop()}renderField()}
 function goBody(o){}
 
 ['i1','i2','t1','t2'].forEach(function(id){var el=SR.getElementById(id);el.addEventListener('input',function(){this.dataset.d=1;if(this.classList.contains('er')){this.classList.remove('er');if(st.open)renderPop()}});el.addEventListener('change',function(){delete this.dataset.d});el.addEventListener('blur',function(){delete this.dataset.d})});
