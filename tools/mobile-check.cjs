@@ -128,7 +128,7 @@ const ok = (m) => { notes.push(m); console.log("  ✓ " + m); };
   const att = await ev(`(async()=>{ ${H} await tap(document.querySelector('.m-tab button[data-v="cls"]')); await ready();
       const L=[...body().querySelectorAll('.m-row[data-a="lesson"]')]; if(!L.length) return {skip:'오늘 수업 없음'};
       let res={lessons:L.length};
-      for(const row of L){ await tap(row); await ready();
+      for(let i0=0;i0<L.length;i0++){ const row=body().querySelectorAll('.m-row[data-a="lesson"]')[i0]; if(!row) break; await tap(row); await ready();   /* 뒤로 가면 목록이 다시 그려져 처음 잡은 줄은 죽은 요소 — 차례마다 다시 찾음 */
         const btn=[...document.querySelectorAll('.m-seg button[data-a="mark"]')].find(b=>!b.disabled&&b.getAttribute('aria-pressed')==='false'&&b.dataset.v==='A');
         if(!btn){ await tap(document.querySelector('[data-a="back"]')); await ready(); continue; }
         const li=btn.dataset.li, si=btn.dataset.si, sel='.m-seg button[data-a="mark"][data-li="'+li+'"][data-si="'+si+'"][data-v="A"]';
