@@ -130,7 +130,8 @@
   //   '시간표 수정 = 앞으로만'(5-8 · 5-9)은 서버가 함 — 오늘 전 예정 수업은 옛 값으로 저장된 수업이 되고, 오늘 · 앞으로만 새 값을 따라감. 화면은 따로 하는 것 없음(보내기만). 막히면 서버 why를 그대로 알림
   srvSlice() { return '시간표목록'; }
   srvWatch() { return /^(timetables|rooms|seasons|classes)/; }   // 실시간: 시간표 · 강의실 · 시즌 · 클래스가 바뀌면 다시 읽음
-  ttSrvBr(C) { const id = String(((C || {})['클래스id'] || {}).v || ''), c = id && this.ttSrvLk('cls').find((y) => y.id === id); return (c && c.br) || ''; }   /* 시간표 줄의 관 = 그 클래스의 관(시간표목록에는 관 열이 없음) — 틀 관 거르기(brOk)와 주간 격자가 읽음 */
+  ttSrvBr(C) { if ((C || {})['관']) return this.srvT(C['관']);   /* 시간표 줄의 관 = 보기 시간표목록 '관' 열(서버 판 123) — 틀 관 거르기(brOk)와 주간 격자가 읽음. 열이 없는 옛 서버면 그 클래스의 관 */
+    const id = String(((C || {})['클래스id'] || {}).v || ''), c = id && this.ttSrvLk('cls').find((y) => y.id === id); return (c && c.br) || ''; }
   ttSrvDay(c) { const D = '월화수목금토일', n = Number(c && c.v), t = String((c && (c.text != null ? c.text : c.v)) || ''); return n >= 1 && n <= 7 ? D[n - 1] : (t.length === 1 && D.indexOf(t) >= 0 ? t : ''); }   /* 요일 칸 = { v: '1'~'7', text: '월'~'일' } — 글자(text)를 숫자로 읽으면 요일이 비어 주간 격자에 블록이 안 그려짐 */
   ttSrv() {
     const D = '월화수목금토일', cnt = {}, R = this.srvRows0().map((x) => { const C = x.cells || {}, T = (k) => this.srvT(C[k]), hm = (v) => String(v || '').slice(0, 5), cn = T('클래스'), day = this.ttSrvDay(C['요일']), base = (cn + ' ' + day).trim(); cnt[base] = (cnt[base] || 0) + 1; return { x, T, hm, cn, day, base }; }), used = {};
@@ -143,7 +144,7 @@
     const G = (n) => this.srvCall({ op: 'slice', name: n }).then((h) => (h && h.ok ? h.rows || [] : null), () => null);
     return Promise.all([G('클래스목록'), G('강의실목록'), G('시즌목록'), G('직원목록')]).then((A) => {
       const M = (rows, f) => (rows || []).map((x) => { const C = x.cells || {}, T = (k) => this.srvT(C[k]); return Object.assign({ id: String(x.row), name: T('이름'), br: T('관') }, f ? f(T) : {}); }).filter((x) => x.name);
-      this._srvLk = { cls: M(A[0]), room: M(A[1], (T) => ({ on: T('사용') !== 'false', o: Number(T('순서')) || 0 })).sort((a, b) => a.o - b.o), sea: M(A[2]), stf: M(A[3]) };
+      this._srvLk = { cls: M(A[0], (T) => ({ bid: T('관id') })),   /* 관id = 보기 클래스목록 끝 열(서버 판 123) */ room: M(A[1], (T) => ({ on: T('사용') !== 'false', o: Number(T('순서')) || 0 })).sort((a, b) => a.o - b.o), sea: M(A[2]), stf: M(A[3]) };
       this.setState({ srvRows: (this.state.srvRows || []).slice() }); });
   }
   ttSrvLk(k) { return (this._srvLk || {})[k] || []; }
@@ -207,5 +208,5 @@
     noticeHook(o, t, undo) { return this.srvPlFlush(t, this.ttSrvCf()); },
     ttSave(o, L) { return this.ttSaveSrv(L); },
     roomList(o) { return this.ttSrvLk('room').map((x) => ({ id: x.id, name: x.name, on: x.on })); }, seaList(o) { return this.ttSrvLk('sea').map((x) => ({ id: x.id, name: x.name })); },
-    clsOpts(o) { return this.ttSrvLk('cls').map((x) => x.name); }, ttTchNames(o) { return this.ttSrvLk('stf').map((x) => x.name); },
+    clsOpts(o) { const B = this.srvBrs(), c = this.state ? this.state.cur : -1, b = c != null && c >= 0 ? B[c] : null; return this.ttSrvLk('cls').filter((x) => !b || (x.bid ? x.bid === b.id : x.br === b.name)).map((x) => x.name); },   /* 줄 추가 창의 클래스 고르기 = 지금 보는 관의 클래스만(클래스목록 '관id' — 서버 판 123: 시간표의 관 = 고른 클래스의 관). 전체 관이면 모두 */ ttTchNames(o) { return this.ttSrvLk('stf').map((x) => x.name); },
     renderVals(o) { return this.srvEmpty(o.call(this)); } }); }
