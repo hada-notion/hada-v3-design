@@ -130,11 +130,13 @@
   //   '시간표 수정 = 앞으로만'(5-8 · 5-9)은 서버가 함 — 오늘 전 예정 수업은 옛 값으로 저장된 수업이 되고, 오늘 · 앞으로만 새 값을 따라감. 화면은 따로 하는 것 없음(보내기만). 막히면 서버 why를 그대로 알림
   srvSlice() { return '시간표목록'; }
   srvWatch() { return /^(timetables|rooms|seasons|classes)/; }   // 실시간: 시간표 · 강의실 · 시즌 · 클래스가 바뀌면 다시 읽음
+  ttSrvBr(C) { const id = String(((C || {})['클래스id'] || {}).v || ''), c = id && this.ttSrvLk('cls').find((y) => y.id === id); return (c && c.br) || ''; }   /* 시간표 줄의 관 = 그 클래스의 관(시간표목록에는 관 열이 없음) — 틀 관 거르기(brOk)와 주간 격자가 읽음 */
+  ttSrvDay(c) { const D = '월화수목금토일', n = Number(c && c.v), t = String((c && (c.text != null ? c.text : c.v)) || ''); return n >= 1 && n <= 7 ? D[n - 1] : (t.length === 1 && D.indexOf(t) >= 0 ? t : ''); }   /* 요일 칸 = { v: '1'~'7', text: '월'~'일' } — 글자(text)를 숫자로 읽으면 요일이 비어 주간 격자에 블록이 안 그려짐 */
   ttSrv() {
-    const D = '월화수목금토일', cnt = {}, R = this.srvRows0().map((x) => { const C = x.cells || {}, T = (k) => this.srvT(C[k]), hm = (v) => String(v || '').slice(0, 5), cn = T('클래스'), day = D[(Number(T('요일')) || 0) - 1] || '', base = (cn + ' ' + day).trim(); cnt[base] = (cnt[base] || 0) + 1; return { x, T, hm, cn, day, base }; }), used = {};
+    const D = '월화수목금토일', cnt = {}, R = this.srvRows0().map((x) => { const C = x.cells || {}, T = (k) => this.srvT(C[k]), hm = (v) => String(v || '').slice(0, 5), cn = T('클래스'), day = this.ttSrvDay(C['요일']), base = (cn + ' ' + day).trim(); cnt[base] = (cnt[base] || 0) + 1; return { x, T, hm, cn, day, base }; }), used = {};
     return R.map(({ x, T, hm, cn, day, base }) => { let nm = (cnt[base] > 1 ? base + ' ' + hm(T('시작')) : base).trim() || '시간표'; while (used[nm]) nm += ' ·'; used[nm] = 1;
       const from = this.srvYmd(T('적용시작')) || '', to = this.srvYmd(T('적용끝')) || '';
-      return { k0: 'srv:' + x.row, name: nm, status: this.ttStatus(from, to), f: { '클래스': cn, '시즌': T('시즌'), '요일': day, '시작': hm(T('시작')), '끝': hm(T('끝')), '강의실': T('강의실'), '강사': T('강사'), '적용 시작': from, '적용 끝': to } }; });
+      return { k0: 'srv:' + x.row, name: nm, status: this.ttStatus(from, to), f: { '관': this.ttSrvBr(x.cells), '클래스': cn, '시즌': T('시즌'), '요일': day, '시작': hm(T('시작')), '끝': hm(T('끝')), '강의실': T('강의실'), '강사': T('강사'), '적용 시작': from, '적용 끝': to } }; });
   }
   // 서버 이름 고르기 목록(클래스 · 강의실 · 시즌 · 직원): 목록을 읽은 뒤 이 화면 안에 받아 둠(저장 칸 아님) — 고르기 목록 · 만들기 · 칸 edit이 같이 씀. 줄 id = 보기 줄 row
   ttSrvLkLoad() {
@@ -158,7 +160,7 @@
         const put = (col, sc, val, exp) => { const c = K[col] && K[col].src ? K[col] : { src: { t: 'timetables', id: x.row, c: sc }, v: exp === undefined ? (K[col] ? K[col].v : null) : exp }; J.push({ c, col, val }); };
         const idv = (col) => { const c = K[col]; return c && c.v != null && c.v !== '' ? String(c.v) : null; };
         if (v.cls && v.cls !== tx(T('클래스'))) { const id = this.ttSrvId('cls', v.cls); if (id) put('클래스id', 'class_id', id, idv('클래스id')); }
-        const wd = D.indexOf(v.day) + 1; if (wd && wd !== (Number(T('요일')) || 0)) put('요일', 'weekday', String(wd));
+        const wd = D.indexOf(v.day) + 1; if (wd && wd !== (Number((K['요일'] || {}).v) || 0)) put('요일', 'weekday', String(wd));
         if (v.s && v.s !== hm(T('시작'))) put('시작', 'start_time', v.s);
         if (v.e && v.e !== hm(T('끝'))) put('끝', 'end_time', v.e);
         if (v.from && v.from !== (this.srvYmd(T('적용시작')) || '')) put('적용시작', 'starts_on', v.from);
@@ -198,7 +200,7 @@
   ttSrvL() {
     const D = '월화수목금토일', hm = (v) => String(v || '').slice(0, 5);
     return this.srvRows0().map((x) => { const C = x.cells || {}, T = (k) => this.srvT(C[k]);
-      return { k: 'srv:' + x.row, cls: T('클래스'), season: T('시즌'), day: D[(Number(T('요일')) || 0) - 1] || '', s: hm(T('시작')), e: hm(T('끝')), room: T('강의실'), rid: T('강의실') ? 'srv-room:' + T('강의실') : '', tch: T('강사'), from: this.srvYmd(T('적용시작')) || '', to: this.srvYmd(T('적용끝')) || '' }; });
+      return { k: 'srv:' + x.row, br: this.ttSrvBr(C), cls: T('클래스'), season: T('시즌'), day: this.ttSrvDay(C['요일']), s: hm(T('시작')), e: hm(T('끝')), room: T('강의실'), rid: T('강의실') ? 'srv-room:' + T('강의실') : '', tch: T('강사'), from: this.srvYmd(T('적용시작')) || '', to: this.srvYmd(T('적용끝')) || '' }; });
   }
   static { this.srvWrap({ srcData0(o) { return this.ttSrv(); }, ttL(o) { return this.ttSrvL(); },
     srvLoad(o) { return o.call(this).then((r) => (r && r.ok ? this.ttSrvLkLoad().then(() => r) : r)); },

@@ -235,10 +235,11 @@
   calLx(id) { try { const o = JSON.parse(localStorage.getItem('hada-v3-screen-' + id) || '{}') || {}; return (o.s || {}).lx || {}; } catch (e) { return {}; } }
   calLxRows(id) { return this.scrLxRows(id); }   /* 다른 메뉴 줄 = card-lib scrLxRows 한 길(고친 값 · 지움 포함) */
   calStaff() { return this.calLxRows('staffstd').filter((a) => a.name && a.status === '재직').map((a) => a.name); }   /* 사람 칩 = 재직 직원 */
-  calRooms() { try { const L = ((JSON.parse(localStorage.getItem('hada-v3-tt') || '{}') || {}).L) || []; return L.map((x) => String(x.room || '').trim()).filter((x, i, a) => x && a.indexOf(x) === i).sort(); } catch (e) { return []; } }   /* 시간표에 쓰인 강의실 */
+  calTT() { try { return this.srvOn && this.srvOn() && typeof this.ttSrvL === 'function' ? this.ttSrvL().filter((x) => !x.br || this.brOk({ f: { '관': x.br } })) : ((JSON.parse(localStorage.getItem('hada-v3-tt') || '{}') || {}).L) || []; } catch (e) { return []; } }   /* 시간표 줄 원본 한 곳: 예시 길 = 공용 저장(hada-v3-tt) · 서버 길의 시간표 화면 = 서버 '시간표목록' 줄(ttSrvL) — 저장을 바로 읽으면 서버 줄이 주간 격자에 안 그려짐 */
+  calRooms() { try { const L = this.calTT(); return L.map((x) => String(x.room || '').trim()).filter((x, i, a) => x && a.indexOf(x) === i).sort(); } catch (e) { return []; } }   /* 시간표에 쓰인 강의실 */
   calOvEv(who, o0, o1) { if (!who || typeof localStorage === 'undefined') return [];
     if (/^room:/.test(who)) { const room = who.slice(5), n0 = new Date(), T = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate()), hm = (t) => { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); return m ? +m[1] + (+m[2]) / 60 : null; }, f2 = (n) => (n < 10 ? '0' : '') + n, ymd = (d) => d.getFullYear() + '-' + f2(d.getMonth() + 1) + '-' + f2(d.getDate()), DW = '일월화수목금토', out = [];   /* 강의실 점유: 시간표 수업 + 장소가 이 강의실인 일정 */
-      let NM = {}, TT = []; try { NM = JSON.parse(localStorage.getItem('hada-v3-cls') || '{}') || {}; } catch (e) { NM = {}; } try { TT = ((JSON.parse(localStorage.getItem('hada-v3-tt') || '{}') || {}).L) || []; } catch (e) { TT = []; }
+      let NM = {}, TT = []; try { NM = JSON.parse(localStorage.getItem('hada-v3-cls') || '{}') || {}; } catch (e) { NM = {}; } TT = this.calTT();
       for (let o = o0; o <= o1; o++) { const d = new Date(T.getFullYear(), T.getMonth(), T.getDate() + o), k = ymd(d); TT.forEach((x) => { if (!x || String(x.room || '').trim() !== room || DW[d.getDay()] !== x.day || (x.from && k < x.from) || (x.to && k > x.to) || (x.skip || []).includes(k.replace(/-/g, '.'))) return; const s = hm(x.s), e = hm(x.e); if (s == null) return; out.push({ d, s, e: e != null && e > s ? e : s + 1, kind: '수업', t: '수업 · ' + (NM[x.cls] || x.cls), sub: room }); }); }
       const A = this.dParse(ymd(new Date(T.getFullYear(), T.getMonth(), T.getDate() + o0))), B = this.dParse(ymd(new Date(T.getFullYear(), T.getMonth(), T.getDate() + o1)));
       this.calLxRows('cal').forEach((v) => { if (String(v.place || '').trim() !== room) return; const d = this.dParse(v.date); if (!d || d < A || d > B) return; const s = hm(v.st), e = hm(v.et); out.push({ d, s, e: s != null ? (e != null && e > s ? e : s + 1) : null, kind: '일정', t: '일정 · ' + (v.name || ''), sub: room }); });
@@ -246,7 +247,7 @@
     const n0 = new Date(), T = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate()), dayOf = (o) => new Date(T.getFullYear(), T.getMonth(), T.getDate() + o), f2 = (n) => (n < 10 ? '0' : '') + n, ymd = (d) => d.getFullYear() + '-' + f2(d.getMonth() + 1) + '-' + f2(d.getDate());
     const hm = (t) => { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); return m ? +m[1] + (+m[2]) / 60 : null; }, out = [];
     let NM = {}; try { NM = JSON.parse(localStorage.getItem('hada-v3-cls') || '{}') || {}; } catch (e) { NM = {}; }
-    let TT = []; try { TT = ((JSON.parse(localStorage.getItem('hada-v3-tt') || '{}') || {}).L) || []; } catch (e) { TT = []; }
+    let TT = []; TT = this.calTT();
     const mine = {}; TT.forEach((x) => { if (x && x.cls && !(x.cls in mine)) mine[x.cls] = this.clsTch(x.cls) === who ? ((this.clsNm ? this.clsNm(x.cls) : '') || x.cls) : ''; });   /* 담당 강사 = 공용 core clsTch 하나(클래스 줄 tch → clscap) · 시간표 열쇠별로 한 번 → 지금 이름 */
     const DW = '일월화수목금토';
     for (let o = o0; o <= o1; o++) { const d = dayOf(o), k = ymd(d);
@@ -546,7 +547,7 @@
     return this.calLxRows('examstd').filter((a) => a && a.name && pd(v(a, '날짜'))).map((a) => ({ t: a.name + (a.status === '채점 중' ? ' 채점 중' : ''), d0: pd(v(a, '날짜')), d1: null, s: null, e: null, key: a.nid, who: '', scope: { 클래스: v(a, '대상 클래스') ? [v(a, '대상 클래스')] : [] }, imp: false, sb: v(a, '대상 클래스') || '테스트' })); }
   calSrc_수업() {   /* 수업 시간표(저장 hada-v3-tt의 요일 반복 줄 + hada-v3-cls 클래스 이름) — 오늘 -60일 ~ +120일을 날짜로 펼침 · 시작 일·끝 일(from·to) 안만 · 담당자 = 클래스 담당 강사 · 기본 꺼짐(원본 = 클래스 › 시간표) */
     if (typeof localStorage === 'undefined') return []; const hm = (t) => { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); return m ? +m[1] + (+m[2]) / 60 : null; }, f2 = (n) => (n < 10 ? '0' : '') + n, ymd = (d) => d.getFullYear() + '-' + f2(d.getMonth() + 1) + '-' + f2(d.getDate()), n0 = new Date(), T = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate()), DW = '일월화수목금토', out = [];
-    let NM = {}, TT = []; try { NM = JSON.parse(localStorage.getItem('hada-v3-cls') || '{}') || {}; } catch (e) { NM = {}; } try { TT = ((JSON.parse(localStorage.getItem('hada-v3-tt') || '{}') || {}).L) || []; } catch (e) { TT = []; }
+    let NM = {}, TT = []; try { NM = JSON.parse(localStorage.getItem('hada-v3-cls') || '{}') || {}; } catch (e) { NM = {}; } TT = this.calTT();
     const CP = ['파랑', '주황', '초록', '보라', '분홍', '갈색', '노랑'].map((n) => this.optClr(n)).filter(Boolean), hs = (t) => { let h = 0; String(t || '').split('').forEach((ch) => { h = (h * 31 + ch.charCodeAt(0)) >>> 0; }); return h; };   /* 클래스별 색 = 클래스 열쇠(처음 이름)로 고정 */
     const tch = {}, ccl = {}; try { this.calLxRows('clsstd').forEach((c) => { tch[c.nid || c.name] = c.tch || ''; const nm = NM[c.nid] || c.name; ccl[c.nid || c.name] = (c.colorN && this.optClr(c.colorN)) || (nm ? [this.clsFill(nm), this.valMake('dot', nm).cdot] : null); }); } catch (e) { }   /* 클래스 색 = 그 클래스가 고른 색(colorN, 비우면 클래스 자동 색) — 클래스 표지와 같은 정체성 */
     let ENR = [], SID = {}; try { ENR = this.attEnr ? this.attEnr() : []; SID = this.attStuIds ? this.attStuIds() : {}; } catch (e) { ENR = []; }   /* 수업 줄 student(판 88: 그 회차 출석 학생 id 배열 — 오늘까지 · 예정 회차는 없음) */

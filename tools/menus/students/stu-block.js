@@ -462,9 +462,15 @@
   //   원천 = 각 메뉴의 공용 읽기 길로만(수업 lsRows ← calSrc_수업 · 출결 stuAttOf · 상담 recL · 보강 저장 hada-v3-screen-att · 학사일정 slL) — 서버 모드는 그 길이 서버 줄로 바뀌어 그대로 따라감
   // ── 개별 페이지(대표 261211 학생 개별 페이지 · 틀 = 기본틀 aside.page): 보조창 요약 ↔ 페이지 전체. 탭 9 = 기본 정보 · 수강 · 출결 · 과제·테스트 · 성적 · 상담 · 청구·납부 · 보고·발송 · 메모 ──
   // 개별 페이지 정보 탭 저장 = 보조창 edCommit과 같은 저장(되돌리기 알림) — 줄 그림은 stuInfo(정보 줄 부품). 형제/자매 · 기타 보호자 · 우선 연락 · 보류는 보조창 정보 탭에서
+  /* 고친 칸을 얹은 편집 값(e) — 예시 길 · 서버 길(srv-stu.js stuSaveField)이 같은 값으로 저장 */
+  stuFieldEd(r, patch) {
+    const e = Object.assign({}, this.edBuild(r), patch); if (patch.gs || 'gsP' in patch) { const D = this.gsToGp(e.gs, e.gsP); Object.assign(e, { gp: D.gp, gpo: D.gpo, rel: D.rel, pr: D.prK, gsP: D.p }); }
+    if (patch.sch) { const c = e.sch[this.stuSchCur(e.sch)]; e.school = c ? c.school : ''; }
+    return e;
+  }
+  stuFieldBlank(e, o9) { const bl = (x) => JSON.stringify(Object.assign({}, x, { orig: '', sch: (x.sch || []).filter((q) => q.school), gs: (x.gs || []).filter((g) => g.ph) })); return bl(e) === bl(o9); }   /* 빈 줄만 더하거나 뺀 것인가 */
   stuSaveField(r, patch, label, quiet) {
-    const e = Object.assign({}, this.edBuild(r), patch), S = this.state; if (patch.gs || 'gsP' in patch) { const D = this.gsToGp(e.gs, e.gsP); Object.assign(e, { gp: D.gp, gpo: D.gpo, rel: D.rel, pr: D.prK, gsP: D.p }); }
-    if (patch.sch) { const c = e.sch[this.stuSchCur(e.sch)]; e.school = c ? c.school : ''; }   /* 학교급이 바뀌어도 학년은 비우지 않음 — 어긋나면 학년 줄 아래에서 물음(대표 261220) */   /* 묶음 → 표 · 목록이 읽는 한 값(지금 학교 · 우선 연락)으로 */
+    const e = this.stuFieldEd(r, patch), S = this.state;   /* 학교급이 바뀌어도 학년은 비우지 않음 — 어긋나면 학년 줄 아래에서 물음(대표 261220) */   /* 묶음 → 표 · 목록이 읽는 한 값(지금 학교 · 우선 연락)으로 */
     const LX = JSON.parse(JSON.stringify(S.lx || {})), before = JSON.parse(JSON.stringify(S.lx || {})), pr = this.nwPr(e), o9 = JSON.parse(e.orig || '{}');
     if (JSON.stringify(Object.assign({}, e, { orig: '' })) === JSON.stringify(Object.assign({}, o9, { orig: '' }))) return;
     const bl = (x) => JSON.stringify(Object.assign({}, x, { orig: '', sch: (x.sch || []).filter((q) => q.school), gs: (x.gs || []).filter((g) => g.ph) }));
