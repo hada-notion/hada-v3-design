@@ -79,7 +79,7 @@ function move(s, dx, dy, wrap) {
 }
 
 /* 입력창이 닫힌 뒤의 칸: 입력창을 열 때 기억한 표(저장 전) 기준으로 옮김 —
-   저장으로 줄이 정렬 자리로 옮겨 가거나 줄 열쇠가 바뀌어도 Enter = 저장 전에 바로 아래 있던 줄, Tab = 같은 줄 옆 칸 */
+   저장으로 줄이 정렬 자리로 옮겨 가거나 줄 열쇠가 바뀌어도 Enter = 그 칸 그대로(줄이 옮겨 가면 따라감), Tab = 같은 줄 옆 칸 */
 function moveFrom(s, dx, dy, wrap) {
   const H = s.hold, A = at(s, s.sel);
   const p = H || (ok(A) ? { rows: s.rows, ri: A.ri, ci: A.ci } : null); if (!p || !s.rows.length || !s.order.length) return none(up(s, { hold: null }));
@@ -182,8 +182,8 @@ export function on(s, ev) {
       const B = { ri: Math.min(R.r0 + h - 1, s.rows.length - 1), ci: Math.min(R.c0 + w - 1, s.order.length - 1) }, A = { ri: R.r0, ci: R.c0 };
       return none(up(s, { sel: cellOf(s, A.ri, A.ci), end: A.ri === B.ri && A.ci === B.ci ? null : cellOf(s, B.ri, B.ci), why: null, fd: null }));
     }
-    case 'closed': {   /* 입력창이 닫힘: Enter = 아래 칸 · Tab = 오른쪽(줄 끝이면 다음 줄 첫 칸) · Shift+Tab = 왼쪽 · Esc와 그 밖 = 고른 채 */
-      if (ev.how === 'enter') return moveFrom(s, 0, 1, false);
+    case 'closed': {   /* 입력창이 닫힘: Enter = 그 칸에 머묾 · Tab = 오른쪽(줄 끝이면 다음 줄 첫 칸) · Shift+Tab = 왼쪽 · Esc와 그 밖 = 고른 채 */
+      if (ev.how === 'enter') return moveFrom(s, 0, 0, false);
       if (ev.how === 'tab') return moveFrom(s, 1, 0, true);
       if (ev.how === 'shift-tab') return moveFrom(s, -1, 0, true);
       return none(up(s, { hold: null }));

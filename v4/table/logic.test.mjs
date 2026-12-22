@@ -62,17 +62,19 @@ test('[1-2] 한글 조합 중(composing · Process)의 Enter · Esc · 글자는
   }
 });
 
-test('[1-3] 편집 중 Enter(입력창이 enter 로 닫힘) = 표는 아래 칸으로(B10)', () => {
+test('[1-3] 편집 중 Enter(입력창이 enter 로 닫힘) = 그 칸에 머묾(아래 칸으로 내려가지 않음 — 대표 261222)', () => {
   const r = run(mk(['r1', 'grade']), key('Enter'), { type: 'closed', how: 'enter' });
-  assert.deepEqual(at(r.s), ['r2', 'grade']);
-  assert.deepEqual(r.fx, [{ t: 'scrollTo', row: 'r2', col: 'grade' }]);
+  assert.deepEqual(at(r.s), ['r1', 'grade']);
+  assert.deepEqual(ts(on(r.s, key('Enter')).fx), ['eat', 'open']);   /* Enter 한 번 더 = 같은 칸을 다시 엶 */
 });
 
-test('[1-3] 저장 뒤 줄이 정렬로 옮겨 가도 Enter = 저장 전에 바로 아래 있던 줄', () => {
+test('[1-3] 저장 뒤 줄이 정렬로 옮겨 가도 Enter = 그 줄 그 칸을 따라감', () => {
   const a = run(mk(['r1', 'grade']), key('Enter'), { type: 'rowsChanged', rows: ['r2', 'r3', 'r1', 'r4'] }, { type: 'closed', how: 'enter' });
-  assert.deepEqual(at(a.s), ['r2', 'grade']);
+  assert.deepEqual(at(a.s), ['r1', 'grade']);
   const b = run(mk(['r1', 'grade']), key('Enter'), { type: 'closed', how: 'enter' }, { type: 'rowsChanged', rows: ['r2', 'r3', 'r1', 'r4'] });   /* 닫힘이 먼저 와도 같음 */
-  assert.deepEqual(at(b.s), ['r2', 'grade']);
+  assert.deepEqual(at(b.s), ['r1', 'grade']);
+  const c = run(mk(['r2', 'name']), key('Enter'), { type: 'rowsChanged', rows: ['r1', 'r2b', 'r3', 'r4'] }, { type: 'closed', how: 'enter' });   /* 줄 열쇠가 바뀌어도 그 줄 */
+  assert.deepEqual(at(c.s), ['r2b', 'name']);
 });
 
 test('[1-3] 저장으로 줄 열쇠가 바뀌어도(이름 고침) Tab = 같은 줄 옆 칸 · 맨 아래 줄 Enter = 그 줄 그대로', () => {
@@ -182,7 +184,7 @@ test('[2-3] 범위에서 Enter · 글자 = 범위 안 그 열 칸에 한꺼번�
   const s = run(mk(['r1', 'grade']), key('ArrowDown', { shift: true }), key('ArrowDown', { shift: true })).s;
   assert.deepEqual(pick(on(s, key('Enter')).fx, 'open'), { t: 'open', row: 'r1', col: 'grade', how: 'enter', rows: ['r1', 'r2', 'r3'] });
   assert.deepEqual(pick(on(s, key('3')).fx, 'open'), { t: 'open', row: 'r1', col: 'grade', how: 'type', text: '3', rows: ['r1', 'r2', 'r3'] });
-  const r = run(s, key('Enter'), { type: 'closed', how: 'enter' }); assert.deepEqual(at(r.s), ['r2', 'grade']); assert.equal(view(r.s).range.single, true);
+  const r = run(s, key('Enter'), { type: 'closed', how: 'enter' }); assert.deepEqual(at(r.s), ['r1', 'grade']); assert.equal(view(r.s).range.single, true);
 });
 
 test('[2-3] 한꺼번에 넣기는 같은 열 범위만 · bulk false 열(이름)은 뺌', () => {
