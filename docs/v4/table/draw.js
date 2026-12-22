@@ -10,10 +10,10 @@
 //   열 머리 메뉴 = tools/parts/tpl/table-grid.html 의 열 머리 메뉴(폭 200 · 줄 36 · 아이콘 16 · 켜진 것 강조 글자 · 못 누르는 것 흐린 글자) — 필터 · 막대 줄은 아직 없음
 //   묶음 = tools/menus/parts/grid-lib.js 줄 세우기(묶은 열 맨 앞 · 묶음 첫 줄에만 값 · 묶음 사이 진한 선 · 보조창에 연 줄의 묶음만 줄마다 펼침) · core/01-markup.txt(data-gh 올리면 보임 · data-gx)
 // DOM 일 원본: tools/menus/parts/grid-lib.js csPtr(끌기 4 문턱 · 끈 직후 누름 무시 · 채우기 손잡이) · colResize(두 번 누르기 450ms · 내용 맞춤 폭) · colDown(열 끌어 옮기기 미리 보기 · 가장자리 굴림) · csFocus(키 받는 입력)
-import { css, esc, style } from "../core/dom.js?v=849d16fb";
-import { icon } from "../icons/icon.js?v=849d16fb";
-import { N } from "../values/values.js?v=849d16fb";
-import * as L from "./logic.mjs?v=849d16fb";
+import { css, esc, style } from "../core/dom.js?v=2a7642e0";
+import { icon } from "../icons/icon.js?v=2a7642e0";
+import { N } from "../values/values.js?v=2a7642e0";
+import * as L from "./logic.mjs?v=2a7642e0";
 
 export const tableCss = css`
 .tbx{position:relative;overflow:auto;box-sizing:border-box;font-family:var(--글꼴-기본);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-9);background:var(--회색-1)}
@@ -58,7 +58,6 @@ export const tableCss = css`
 .tb-c.sel,.tb-c.sel:hover,.tb-c.rg,.tb-c.rg:hover{background:var(--강조-연한바탕)}
 .tb-c.rg.rga,.tb-c.rg.rga:hover{background:var(--회색-1)}
 .tb-c.sel::before,.tb-c.rg::before{display:none}
-.tb-c.pair{box-shadow:inset 0 0 0 var(--선-굵게) var(--강조-연한바탕)}
 .tb-c.r0{z-index:var(--층-겹침-위)}
 .tb-c.pin.r0,.tb-c.ed{z-index:var(--층-고정-위)}
 .tb-c.ed .tb-fh{display:none}
@@ -118,8 +117,7 @@ export function table(box, o) {
       const c = v.cols[ci], m = meta[c.key], q = L.cellAt(v, ri, ci), many = !!q.edge, first = !!R && ri === R.r0 && ci === R.c0;
       const g = q.g, gc = !g ? "" : (g.open ? (g.act ? " ga" : " gx") : (g.first ? " gf" : " gh")) + (g.line === "row" ? "" : g.line === "thin" ? " gm gn" : " gm");   /* 묶은 열 칸: 묶음 첫 줄에만 값 · 묶음 안에는 가로선 없음 · 보조창에 연 줄의 묶음은 줄마다 펼침 */
       const cls = "tb-c" + gc + (c.pinned ? " pin" : "") + (c.lastPinned ? " pinl" : "") + (m.align === "오른쪽" ? " right" : "") + (m.lead ? " lead" : "") + (c.ro ? "" : " can")   /* can = 고칠 수 있는 칸(작동 층의 열 값 ro) — 올림 바탕은 이 칸에만 */
-        + (q.sel && !many && v.selBg ? " sel" : "") + (many ? " rg" + (q.sel ? " rga" : "") : "") + (first ? " r0" : "")
-        + (v.pair && v.pair.row === key && v.pair.col === c.key ? " pair" : "");
+        + (q.sel && !many && v.selBg ? " sel" : "") + (many ? " rg" + (q.sel ? " rga" : "") : "") + (first ? " r0" : "");
       /* 범위 테두리 · 채우기 손잡이는 범위 첫 칸에 얹은 상자 하나(그 칸과 같이 굴러가고, 고정 열이면 같이 붙음) */
       const ring = first && (many || v.handle) ? '<span class="tb-ring' + (many ? " many" : "") + '" data-ring="' + (R.r1 - R.r0) + "x" + (R.c1 - R.c0) + '">' + (v.handle ? '<span class="tb-fh" data-fh="1"></span>' : "") + "</span>" : "";
       const own = o.html ? o.html(key, c.key) : null;   /* 입력기가 그린 닫힌 모습(칩 등) — 없으면 글 */
