@@ -96,12 +96,14 @@ await t('값 지우기 ×: 값 칸 바로 밖 · 올린 줄과 고른 줄에만 
 });
 
 await t('입력 중 파랑 · 틀림 빨강 = 1px 직각, 바탕 없음(대표 261223): 표는 칸 선 위 같은 자리 · 정보 줄은 글 · 고르기 · 날짜 모두 같음', async () => {
-  const a = await cell(2, 'phone'), ring = () => a.evaluate((e) => { const s = getComputedStyle(e, '::after'); return [s.borderTopWidth, s.borderTopColor, s.borderRadius, s.left, s.top, s.right, s.bottom]; });
+  const LINE = '0px 0px 0px 1px inset', a = await cell(2, 'phone'), ring = () => a.evaluate((e) => { const s = getComputedStyle(e, '::after'); return [s.boxShadow.replace(/^.*?\) /, ''), s.boxShadow, s.borderRadius, s.left, s.top, s.right, s.bottom]; });
   await a.click(); await page.keyboard.type('010'); await wait(); const blue = await ring(); await shot('line-edit'); await key('Enter'); await wait(); const red = await ring(); await shot('line-bad'); await key('Escape'); await key('Escape');
-  eq([blue[0], ...blue.slice(2)], ['1px', '0px', '-1px', '-1px', '0px', '-1px']); eq([red[0], ...red.slice(2)], [blue[0], ...blue.slice(2)], '파랑과 빨강 같은 자리'); yes(red[1] !== blue[1], '색은 다름');
+  eq([blue[0], ...blue.slice(2)], [LINE, '0px', '-1px', '-1px', '0px', '-1px']); eq([red[0], ...red.slice(2)], [blue[0], ...blue.slice(2)], '파랑과 빨강 같은 자리'); yes(red[1] !== blue[1], '색은 다름');
+  await page.evaluate(() => hadaTable.tbl.send({ type: 'pick', row: 's3', col: 'joined' })); await wait(); const d = await cell(2, 'joined'); await d.click(); if (!(await page.locator('hada-range').count())) await d.click(); await wait(250); await shot('line-date');
+  eq(await d.locator('.ig:focus-within').evaluate((e) => { const s = getComputedStyle(e); return s.boxShadow; }), 'none', '표 칸의 날짜: 선은 표가 그린 하나뿐'); eq((await d.evaluate((e) => getComputedStyle(e, '::after').boxShadow.replace(/^.*?\) /, ''))), LINE); await key('Escape'); await key('Escape'); await key('Escape'); await scrollX(0);
   await (await cell(2, 'phone')).click(); await wait(); await page.locator(M + '.as [data-pg="expand"]').click(); await page.waitForSelector(I + '.if-r');
-  const open = async (n, q) => { await line(I, n).click(); await line(I, n).click(); await wait(300); await shot('line-' + n); const r = await line(I, n).locator(q).evaluate((e) => { const s = getComputedStyle(e); return [s.outlineStyle === 'solid' ? s.outlineWidth : s.boxShadow.replace(/^rgb\([^)]*\) 0px 0px 0px (\S+) inset$/, '$1'), s.borderRadius, e.getBoundingClientRect().height]; }); await key('Escape'); await key('Escape'); return r; };
-  const one = ['1px', '0px', 36]; eq(await open('보호자 전화', 'input'), one, '글'); eq(await open('성별', '.pk'), one, '고르기'); eq(await open('등록일', '.ig:focus-within'), one, '날짜');
+  const open = async (n, q) => { await line(I, n).click(); await line(I, n).click(); await wait(300); await shot('line-' + n); const r = await line(I, n).locator(q).evaluate((e) => { const s = getComputedStyle(e); return [s.boxShadow.replace(/^.*?\) /, ''), s.borderRadius, e.getBoundingClientRect().height]; }); await key('Escape'); await key('Escape'); return r; };
+  const one = [LINE, '0px', 36]; eq(await open('보호자 전화', 'input'), one, '글'); eq(await open('성별', '.pk'), one, '고르기'); eq(await open('등록일', '.ig:focus-within'), one, '날짜');
 });
 
 if (errs.length) { fail++; console.log('  쪽 오류: ' + errs.join(' | ')); }

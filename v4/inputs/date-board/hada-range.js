@@ -58,12 +58,12 @@ import { fieldErr } from './logic.mjs';
 .tc button.on{background:var(--강조);color:var(--회색-1);font-weight:var(--굵기-700)}
 .ig{flex:1;min-width:0;display:flex;height:var(--크기-36);background:transparent;overflow:hidden}
 .ig:hover{background:var(--바탕-종이)}
-.ig:focus-within{background:var(--회색-1);outline:var(--선-선택);outline-offset:calc(var(--선-1) * -1)}
-.ig:focus-within:has(.er){outline-color:var(--빨강-7)}
+.ig:focus-within{background:var(--회색-1);box-shadow:inset 0 0 0 var(--선-1) var(--강조)}
+.ig:focus-within:has(.er){box-shadow:inset 0 0 0 var(--선-1) var(--빨강-7)}
 .fi{flex:1;min-width:0;height:100%;border:0;border-radius:0;padding:0 var(--간격-10);font-family:inherit;font-size:var(--글자-14);color:var(--회색-9);background:transparent;outline:0}
-.fi:not(.tm){flex:0 0 var(--크기-112);padding-left:var(--간격-묶음)}   /* 날짜 칸은 글자 폭으로 고정 — 시각이 바로 옆에, 남는 폭은 오른쪽 빈칸 */
-.fi.tm{flex:0 0 var(--크기-76);text-align:left;border-left:var(--선-1) solid transparent}
-.ig:hover .fi.tm,.ig:focus-within .fi.tm{border-left-color:var(--날짜판-칸선)}
+.fi:not(.tm){flex:0 0 var(--크기-112);padding:0 0 0 var(--간격-묶음)}
+@supports (field-sizing:content){.fi:not(.tm){flex:0 0 auto;width:auto;field-sizing:content}}   /* 날짜 칸 = 글자 폭 — 시각이 보기 상태의 글과 같은 자리(바로 옆)에 */
+.fi.tm{flex:0 0 var(--크기-76);text-align:left;padding:0 0 0 var(--간격-4)}
 .ig:not(:focus-within) .fi::placeholder{color:var(--날짜판-자리글)}
 .ig:not(:focus-within) .fi{cursor:pointer}
 .ig:not(:focus-within) .fi.tm::placeholder{color:var(--회색-6);font-weight:var(--굵기-600)}   /* 시각이 비면 '종일'이 값처럼 보임 */
@@ -71,7 +71,7 @@ import { fieldErr } from './logic.mjs';
 .clr:hover{background:var(--회색-2);color:var(--회색-9)}
 /* bare(정보 줄 · 표 칸 제자리 편집): 상자 없이 글자만 — 줄 높이 그대로, 고른 줄 링이 틀 몫. 달력은 줄 바로 아래 */
 :host([bare]) .row{min-height:var(--크기-22);gap:0}
-:host([bare]) .ig,:host([bare]) .ig:hover,:host([bare]) .ig:focus-within{height:var(--크기-22);background:transparent;outline:0}
+:host([bare]) .ig,:host([bare]) .ig:hover,:host([bare]) .ig:focus-within{height:var(--크기-22);background:transparent;box-shadow:none}
 :host([bare]) .fi{padding:0;font-size:inherit;line-height:var(--크기-22)}
 :host([bare][single]) .fi:not(.tm){flex:0 0 10ch}   /* 표 칸 · 정보 줄: 날짜 글자 폭에 맞춰 시각이 바로 옆 */
 :host([bare][single]) .fi.tm{flex:0 0 7ch;padding-left:1ch}
@@ -81,11 +81,10 @@ import { fieldErr } from './logic.mjs';
 :host([bare]) .wd{display:block;flex:0 0 auto;line-height:var(--크기-22);white-space:nowrap}   /* 입력 중에도 요일 — 보기 상태와 같은 글 */
 :host([bare][single]) .fi:not(.tm){flex:0 0 auto;width:10ch;field-sizing:content}
 .row.hasv:hover .clr,.row.hasv:focus-within .clr{visibility:visible}
-.fi.fc{background:var(--날짜판-활성칸)}
-.fi.sel{background:var(--날짜판-활성칸);caret-color:transparent;cursor:default}   /* 선택 모드 = 입력 모드와 같은 틀(파란 테두리 + 고리 + 활성 칸 옅은 바탕), 깜빡이는 커서만 없음 */
-:host([notime]:not([notime="0"])) .fi{background:transparent}   /* 칸이 하나면 활성 칸 바탕이 필요 없음(날짜 + 시각일 때만 어느 칸인지 보임) */
+.fi.sel{caret-color:transparent;cursor:default}   /* 선택 모드 = 입력 모드와 같은 틀, 깜빡이는 커서만 없음 */
 .fi.er{color:var(--빨강-7)}
 .fi::placeholder{color:var(--날짜판-흐린글)}
+.fi.fc::placeholder,.fi.sel::placeholder{color:var(--회색-6)}   /* 빈 칸 둘(날짜 · 시각) 가운데 지금 칸이 진함 */
 #pi{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pi.er{color:var(--빨강-7)}   /* 틀린 글로 붙잡은 동안의 오류 글 */
 .pf{display:flex;align-items:center;margin-top:var(--간격-8);padding-top:var(--간격-8);border-top:var(--선-구분);font-size:var(--글자-12);color:var(--회색-6);gap:var(--간격-8)}
@@ -103,7 +102,7 @@ import { fieldErr } from './logic.mjs';
 :host([month]) .pw{display:none}
 /* 시각만 꼴(timeonly): 날짜 칸 · 요일 없이 시각 칸 하나 */
 :host([timeonly]) .fi:not(.tm),:host([timeonly]) .wd{display:none!important}
-:host([timeonly]) .fi.tm{flex:1 1 auto;border-left:0;padding-left:var(--간격-10)}
+:host([timeonly]) .fi.tm{flex:1 1 auto;padding-left:var(--간격-묶음)}
 :host([timeonly][bare]) .fi.tm{padding-left:0}
 :host([timeonly]) .ig:not(:focus-within) .fi.tm::placeholder{color:var(--날짜판-자리글);font-weight:var(--굵기-400)}
 /* 크기(size): sm · md · lg · cell = 자리(표 칸) 높이에 꼭 맞춤. 판은 줄 바로 아래 */
@@ -116,7 +115,7 @@ import { fieldErr } from './logic.mjs';
 :host([size="lg"]) .ig{height:var(--크기-44)}
 :host([size="cell"]){height:100%}
 :host([size="cell"][single]) .rows,:host([size="cell"][single]) .row,:host([size="cell"][single]) .ig{height:100%}
-:host([size="cell"]) .ig{border-radius:0}
+:host([size="cell"]) .ig:focus-within{box-shadow:none}   /* 표 칸의 테두리는 표가 칸 선 위에 그림 */
 `;
   class HadaRange extends HTMLElement {
     static get observedAttributes() { return ['value', 'labels', 'kind']; }

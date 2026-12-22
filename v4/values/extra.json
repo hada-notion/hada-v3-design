@@ -264,14 +264,6 @@
   "값": "#E8EEFB",
   "쓰는 곳": "날짜 판(inputs/date-board/hada-range.js)"
  },
- "날짜판-칸선": {
-  "값": "#EEECE8",
-  "쓰는 곳": "날짜 판(inputs/date-board/hada-range.js)"
- },
- "날짜판-활성칸": {
-  "값": "rgba(47,79,168,0.06)",
-  "쓰는 곳": "날짜 판(inputs/date-board/hada-range.js)"
- },
  "크기-34": {
   "값": "34px",
   "쓰는 곳": "날짜 판(inputs/date-board/hada-range.js)"

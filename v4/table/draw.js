@@ -68,12 +68,12 @@ button.tb-end{cursor:pointer}
 .tb-c.r0{z-index:var(--층-겹침-위)}
 .tb-c.pin.r0,.tb-c.ed{z-index:var(--층-고정-위)}
 .tb-c.ed .tb-fh{display:none}
-.tb-c.ed::after{content:"";position:absolute;inset:var(--칸선);z-index:var(--층-겹침);border:var(--선-선택);pointer-events:none}
-.tb-c.ed:has([aria-invalid="true"])::after{border-color:var(--빨강-7)}
+.tb-c.ed::after{content:"";position:absolute;inset:var(--칸선);z-index:var(--층-겹침);box-shadow:inset 0 0 0 var(--선-1) var(--강조);pointer-events:none}   /* 모든 입력 테두리를 같은 방법(안쪽 그림자)으로 그림 — border · outline 은 화면 배율이 100% 가 아닐 때 굵기가 다르게 나옴 */
+.tb-c.ed:has([aria-invalid="true"])::after{box-shadow:inset 0 0 0 var(--선-1) var(--빨강-7)}
 .tb-c.mv{background:var(--강조-연한바탕);z-index:var(--층-겹침-위)}
 .tb-tr{transition:transform var(--시간-빠름) var(--시간-곡선)}
 .tb-ring{position:absolute;left:0;top:0;box-sizing:border-box;pointer-events:none}
-.tb-ring.many::before{content:"";position:absolute;inset:var(--칸선);border:var(--선-선택)}
+.tb-ring.many::before{content:"";position:absolute;inset:var(--칸선);box-shadow:inset 0 0 0 var(--선-1) var(--강조)}
 .tb-fh{position:absolute;right:calc(var(--간격-6) * -1);bottom:calc(var(--간격-6) * -1);width:var(--간격-12);height:var(--간격-12);box-sizing:border-box;background:var(--강조);border:var(--선-굵게) solid var(--회색-1);border-radius:var(--모서리-둥근);cursor:crosshair;pointer-events:auto}
 `;
 const ROW_H = N["간격-칸여백"] * 2 + N["줄-21"];   /* 줄 높이(값 이름으로 셈 — 모양 글의 줄 높이와 같은 식) */
