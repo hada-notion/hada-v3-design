@@ -6,5 +6,5 @@
 - `view(s)`: `drop { text, over, bg, line }` · `rows [{ id, t, size, icon, src, upOn, up, bar, ink }]` · `pic { has, src, ini, alt, square, busy }`(사진일 때) · `empty`
 - 자리는 `upload`를 받아 올리고, 진행은 `progress`, 끝나면 `uploaded`(사진은 `file.src`), 실패는 `failed`로 돌려준다.
 - 색은 값 이름(`강조` · `강조-연한바탕` · `회색-6`)으로만 낸다.
-- 도면: 서버 저장소 `docs/기준/화면/시안/정보탭-시안-5판/Inputs.dc.html` ⑦. 계산 원본: `tools/menus/parts/prop-lib.js`(사진 · 파일) · `field-lib.js`(fileOk) · `tools/parts/tpl/file-cell.html`
-- 시험: `node --test "v4/inputs/**/*.test.mjs"`
+- 못 고치는 칸(결정표 B14): `ro`(true | 이유 글) + `roKind`('자동' | '고정', 기본 '고정') — 올리거나 빼려 하면 `notice` 이유 한 줄, 값은 그대로. `view`: `readOnly` · `icon`('계산' | '자물쇠') · `iconTitle`(아이콘은 칸을 골랐을 때만 그림). 대표 261222 확정: 하나만 받는 칸은 새 파일이 다 올라온 순간 앞 줄을 바꿈.
+- 도면: 서버 저장소 `docs/기준/화면/시안/정보탭-시안-5판/Inputs.dc.html` ⑦. 계산 원본: `tools/menus/parts/prop-lib.js`(사진 · 파일) · `field-lib.js`(fileOk) · `tools/parts/tpl/file-cell.html` 시험: `node --test "v4/inputs/**/*.test.mjs"`

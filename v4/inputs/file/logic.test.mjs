@@ -1,6 +1,7 @@
 // 파일 · 사진 입력기 작동 시험 — 브라우저 없이 돈다.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { init, on, view, files, sizeText, iconOf, sift } from './logic.mjs';
 
 const run = (s, ...evs) => { let fx = []; for (const ev of evs) { const r = on(s, ev); s = r.s; fx = r.fx; } return { s, fx }; };
@@ -72,7 +73,7 @@ test('올린 뒤 = 줄로 보이고 바로 저장(여럿이면 올라온 줄만)
   assert.deepEqual(view(a.s).rows.map((r) => r.upOn), [false, false, true]);
 });
 
-test('하나만 받는 칸: 새로 올리면 앞서 있던 줄을 바꿔 넣음', () => {
+test('하나만 받는 칸: 새로 올리면 다 올라온 순간 앞서 있던 줄을 바꿔 넣음(대표 261222)', () => {
   const a = run(init({ v: '기존.pdf' }), { type: 'drop', files: [PDF] });
   assert.equal(view(a.s).rows.length, 2);
   const b = run(a.s, { type: 'uploaded', id: 'f2' });
@@ -119,4 +120,32 @@ test('값 풀이 · 크기 글 · 아이콘 · 거르기', () => {
 test('view는 색을 값 이름으로만 냄', () => {
   const V = view(run(init({ v: '가.pdf' }), { type: 'drop', files: [PDF] }).s);
   assert.equal(/#[0-9a-fA-F]{3,6}\b|\dpx/.test(JSON.stringify(V)), false);
+});
+
+test('못 고치는 칸(B14): 올리거나 빼려 하면 이유 한 줄, 값은 그대로', () => {
+  const s0 = init({ v: [{ n: '재학증명서.pdf', s: 120000 }], ro: '확정된 서류입니다' });
+  for (const ev of [{ type: 'drop', files: [PDF] }, { type: 'choose', files: [PDF] }, { type: 'paste', files: [PDF] }, { type: 'open' }, { type: 'key', key: 'Enter' }, { type: 'key', key: ' ' }, { type: 'remove', id: 'f0' }]) {
+    const r = run(s0, ev);
+    assert.deepEqual(r.fx, [{ t: 'notice', text: '확정된 서류입니다' }]);
+    assert.equal(r.s, s0);
+  }
+  assert.deepEqual(run(s0, { type: 'dragover' }), { s: s0, fx: [] });
+  assert.deepEqual(run(init({ ro: true }), { type: 'open' }).fx, [{ t: 'notice', text: '바꿀 수 없는 값입니다' }]);
+});
+
+test('못 고치는 칸: view 아이콘 = 자동은 계산, 고정(기본)은 자물쇠', () => {
+  const a = view(init({ ro: '이유', roKind: '자동' })), b = view(init({ kind: '사진', ro: true })), c = view(init({}));
+  assert.deepEqual([a.readOnly, a.icon, a.iconTitle], [true, '계산', '이유']);
+  assert.deepEqual([b.readOnly, b.icon, b.iconTitle], [true, '자물쇠', '바꿀 수 없는 값입니다']);
+  assert.deepEqual([c.readOnly, c.icon, c.iconTitle], [false, '', '']);
+});
+
+test('view 의 색 값 이름은 값 이름표(values.json)에 있는 이름이다', () => {
+  const V = JSON.parse(readFileSync(new URL('../../../tools/parts/values/values.json', import.meta.url), 'utf8'));
+  const has = (n) => Object.keys(V).some((g) => V[g] && typeof V[g] === 'object' && n in V[g]) || n in V;
+  const s = run(init({ v: [{ n: '재학증명서.pdf', s: 1 }] }), { type: 'drop', files: [PDF] });
+  for (const v of [view(s.s), view(run(s.s, { type: 'dragover' }).s)]) {
+    for (const k of ['bg', 'line']) { if (v.drop[k] === '없음') continue; assert.ok(has(v.drop[k]), k + ' = ' + v.drop[k]); }
+    for (const r of v.rows) for (const k of ['bar', 'ink']) assert.ok(has(r[k]), k + ' = ' + r[k]);
+  }
 });

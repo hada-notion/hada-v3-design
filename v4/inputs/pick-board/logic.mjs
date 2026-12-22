@@ -18,6 +18,7 @@ const T = {
   fixed: '이 목록의 순서는 여기서 바꿀 수 없습니다',
   moved: (label) => (label ? label + ' ' : '') + '순서를 바꿨습니다',
   count: (n) => n + '개 고름',
+  ro: '바꿀 수 없는 값입니다',
 };
 
 /* 선택지 한 줄을 같은 꼴로: 글만 줘도 되고 { v, t, … }로 줘도 된다. kind = 이어진 값 종류(학교 · 학생 · 클래스 · 직원 · 교재 …) — 그대로 실어 보낸다 */
@@ -46,7 +47,8 @@ function valsOf(v) {
 /* o = { v 지금 값(여럿이면 목록 또는 쉼표 글), opts 선택지, multi 여럿, kind 이어진 값 종류(줄마다 따로 주지 않을 때),
          find 'auto'(기본 — 후보 8개 넘으면 찾기 칸) | true | false, ph 찾기 칸 흐린 글, recent [최근 값…](자리가 기억해 둔 것 — 넘기면 최근 줄을 보임),
          add 목록 밖 글을 새 값으로 받음(옵션 칸), make 이어진 값 칸의 '○○ 새로 만들기' 줄(true 또는 { kind }), all 필터의 맨 위 '전체' 줄(true 또는 { t }),
-         lead [고정 첫 값…], sort 손잡이로 순서 바꾸기, label 목록 이름(알림 글), empty 후보 없음 글 } */
+         lead [고정 첫 값…], sort 손잡이로 순서 바꾸기, label 목록 이름(알림 글), empty 후보 없음 글,
+         ro true | 이유 글(못 고침), roKind '자동'(계산된 값) | '고정'(기본) } */
 export function init(o) {
   o = o || {};
   const multi = !!o.multi, lead = (o.lead || []).map(str), kind = str(o.kind);
@@ -58,6 +60,7 @@ export function init(o) {
     add: !!o.add, make: o.make ? { kind: str((o.make && o.make.kind) || kind) } : null,
     all: o.all ? { t: str((o.all && o.all.t) || T.all) } : null,
     sort: !!o.sort, label: str(o.label), empty: str(o.empty),
+    ro: o.ro || false, roKind: o.roKind === '자동' ? '자동' : '고정',
     open: false, q: '', act: null,
   };
 }
@@ -105,9 +108,12 @@ function startsAt(s, ch, fromStart) {
 }
 
 const shut = (s) => Object.assign({}, s, { open: false, q: '', act: null });
+/* 못 고치는 칸: 고르기는 되고, 열려고 하면 열지 않고 이유 한 줄 */
+const why = (s) => [{ t: 'notice', text: typeof s.ro === 'string' ? s.ro : T.ro }];
 const FX_BACK = [{ t: 'close' }, { t: 'focus', to: 'trigger' }];   // 닫히면 초점은 칸으로 돌아간다
 
 function openUp(s, text) {
+  if (s.ro) return { s, fx: why(s) };
   const q = findOn(s) ? str(text) : '';
   let n = Object.assign({}, s, { open: true, q, act: null });
   if (text) { const k = startsAt(n, str(text), true); if (k) n = Object.assign(n, { act: k }); }   // 글자로 열면 그 글자로 시작하는 값으로
@@ -149,6 +155,16 @@ function moveRow(s, v, to) {
   return { s: Object.assign({}, s, { opts: L }), fx: [{ t: 'reorder', v, to, order }, { t: 'notice', text: T.moved(s.label) }] };
 }
 
+/* Tab · Shift+Tab: 방향키 · 글자로 옮겨 둔 줄을 고르고 저장한 뒤 옆 칸으로. 옮긴 적이 없거나 줄이 없으면 고르지 않고 닫음.
+   여럿 고르기는 넣고 빼지 않고 그대로 닫음(고를 때마다 이미 저장됨). 추가 · 새로 만들기 줄은 Enter와 같은 효과 뒤 옆 칸 */
+function tabOut(s, R, go) {
+  const r = s.act == null ? null : R.find((x) => x.key === s.act);
+  if (r && r.x && r.x.off) return pickRow(s, r);   // 흐린 줄 = 못 고름 + 이유 알림, 닫지 않음
+  if (!r || (s.multi && r.type !== 'add' && r.type !== 'make')) return { s: shut(s), fx: [{ t: 'close' }, { t: go }] };
+  const p = pickRow(s, r);
+  return { s: shut(p.s), fx: p.fx.filter((f) => f.t !== 'close' && f.t !== 'focus').concat([{ t: 'close' }, { t: go }]) };
+}
+
 function onKey(s, ev) {
   if (ev.composing) return { s, fx: [] };   // 한글 조합 중인 키는 건드리지 않음(글은 input으로 옴)
   const k = ev.key, ch = !!k && k.length === 1 && k !== ' ' && !ev.ctrl && !ev.meta && !ev.alt;
@@ -165,7 +181,7 @@ function onKey(s, ev) {
   }
   if (k === 'Enter') return pickRow(s, C.find((r) => r.key === at));
   if (k === 'Escape') return { s: shut(s), fx: FX_BACK.slice() };   // Esc = 목록만 닫음(값 · 칸 고름은 그대로)
-  if (k === 'Tab') return { s: shut(s), fx: [{ t: 'close' }, { t: ev.shift ? 'prev' : 'next' }] };
+  if (k === 'Tab') return tabOut(s, R, ev.shift ? 'prev' : 'next');
   if (ch) {   // 찾기 칸 밖에서 친 글자: 찾기가 켜져 있으면 찾는 글에 잇고, 아니면 그 글자로 시작하는 줄로
     if (findOn(s)) return { s: Object.assign({}, s, { q: s.q + k, act: null }), fx: [{ t: 'focus', to: 'find' }] };
     const key = startsAt(s, k, false);
@@ -184,6 +200,7 @@ export function on(s, ev) {
     case 'toggle': return s.open ? { s: shut(s), fx: FX_BACK.slice() } : openUp(s, '');
     case 'input': {
       const text = str(ev.text);
+      if (s.ro) return { s, fx: why(s) };
       if (!s.open) return openUp(s, text);   // 닫힌 칸에서 조합 글자가 오면 그 글로 엶
       return { s: Object.assign({}, s, { q: text, act: null }), fx: [] };
     }
@@ -210,7 +227,7 @@ export function view(s) {
       key: r.key, type: r.type, v: x ? x.v : r.v, t: x ? x.t : r.t, head: r.head,
       kind: x ? x.kind : '', c: x ? x.c : '', dot: x ? x.dot : '', mark: x ? x.mark : '', meta: x ? x.meta : '', sub: x ? x.sub : '', rt: x ? x.rt : '',
       on, act: r.key === at, off, tip: off ? x.tip : '',
-      ink: off ? '회색-4' : '회색-9', bg: r.key === at ? '파랑-2' : '투명',
+      ink: off ? '회색-4' : '회색-9', bg: r.key === at ? '파랑-2' : '없음',
       drag: !!(x && s.sort && !lo && !r.rec && !s.lead.includes(x.v)), more: !!(x && x.more),
     };
   });
@@ -220,5 +237,6 @@ export function view(s) {
     rows, act: at,
     none: { on: s.open && !rows.length, text: s.empty || (lo ? T.noHit(lo) : T.none) },
     count: s.multi && s.val.length ? T.count(s.val.length) : '',
+    readOnly: !!s.ro, icon: s.ro ? (s.roKind === '자동' ? '계산' : '자물쇠') : '', iconTitle: s.ro ? (typeof s.ro === 'string' ? s.ro : T.ro) : '',
   };
 }

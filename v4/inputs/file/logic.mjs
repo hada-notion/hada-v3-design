@@ -9,6 +9,7 @@ const T = {
   skipPhoto: (n) => '그림 파일이 아니거나 너무 큰 파일 ' + n + '개는 올리지 않았습니다',
   skipFile: (n) => '꼴이나 크기가 맞지 않는 파일 ' + n + '개는 올리지 않았습니다',
   fail: (n) => n + ' 파일을 올리지 못했습니다',
+  ro: '바꿀 수 없는 값입니다',
 };
 
 /* 파일 값 → [{ n 이름, ext 확장자, s 바이트, … }]. 값 = { n, s } 목록 또는 이름 글(쉼표 · 줄 나눔) */
@@ -34,13 +35,15 @@ export function sift(P, o) {
 }
 
 /* o = { kind '사진' | '파일'(기본), v 지금 값(사진 = 그림 주소 글 · 파일 = { n, s } 목록 또는 이름 글), accept [확장자…](파일), many 여럿(파일만), maxMB 크기 한도,
-         square 사진을 네모로 자름, name 사진 주인 이름(그림이 없을 때 첫 글자) } */
+         square 사진을 네모로 자름, name 사진 주인 이름(그림이 없을 때 첫 글자),
+         ro true | 이유 글(못 고침), roKind '자동'(계산된 값) | '고정'(기본) } */
 export function init(o) {
   o = o || {};
   const photo = o.kind === '사진';
   return {
     photo, accept: photo ? 'image/*' : (o.accept || null), many: photo ? false : !!o.many,
     maxMB: Number(o.maxMB) || (photo ? 5 : 20), square: !!o.square, name: str(o.name),
+    ro: o.ro || false, roKind: o.roKind === '자동' ? '자동' : '고정',
     rows: photo ? (str(o.v) ? [{ id: 'f0', n: '', ext: '', s: 0, src: str(o.v), up: null }] : [])
       : files(o.v).map((f, i) => Object.assign({}, f, { id: 'f' + i, up: null })),   // up = 올리는 중이면 0~100, 다 올렸으면 null
     seq: files(photo ? '' : o.v).length + 1, over: false,
@@ -71,6 +74,10 @@ function take(s, P) {
 export function on(s, ev) {
   ev = ev || {};
   const browse = { t: 'browse', accept: s.accept, multiple: s.many };
+  if (s.ro) {   // 못 고치는 칸: 고르기는 되고, 올리거나 빼려 하면 이유 한 줄(값은 그대로)
+    const ask = ['drop', 'choose', 'paste', 'open', 'remove'].includes(ev.type) || (ev.type === 'key' && !ev.composing && (ev.key === 'Enter' || ev.key === ' '));
+    return { s, fx: ask ? [{ t: 'notice', text: typeof s.ro === 'string' ? s.ro : T.ro }] : [] };
+  }
   switch (ev.type) {
     case 'drop': case 'choose': case 'paste': return take(s, ev.files);
     case 'open': return { s, fx: [browse] };
@@ -105,9 +112,10 @@ export function view(s) {
   const top = s.rows.find((r) => r.up == null && r.src), busy = s.rows.some((r) => r.up != null);
   return {
     photo: s.photo, many: s.many,
-    drop: { text: T.drop, over: s.over, bg: s.over ? '강조-연한바탕' : '투명', line: s.over ? '강조' : '회색-3' },
+    drop: { text: T.drop, over: s.over, bg: s.over ? '강조-연한바탕' : '없음', line: s.over ? '강조' : '회색-3' },
     rows: s.rows.map((r) => ({ id: r.id, t: r.n, size: sizeText(r.s), icon: iconOf(r.ext), src: str(r.src), upOn: r.up != null, up: r.up == null ? 0 : r.up, bar: '강조', ink: r.up != null ? '회색-6' : '회색-9' })),
     pic: s.photo ? { has: !!top, src: top ? top.src : '', ini: s.name.slice(0, 1), alt: s.name, square: s.square, busy } : null,
     empty: !s.rows.length,
+    readOnly: !!s.ro, icon: s.ro ? (s.roKind === '자동' ? '계산' : '자물쇠') : '', iconTitle: s.ro ? (typeof s.ro === 'string' ? s.ro : T.ro) : '',
   };
 }

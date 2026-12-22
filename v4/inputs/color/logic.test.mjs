@@ -1,6 +1,7 @@
 // 색 입력기 작동 시험 — 브라우저 없이 돈다.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { init, on, view, hex, dup, FIXED } from './logic.mjs';
 
 const run = (s, ...evs) => { let fx = []; for (const ev of evs) { const r = on(s, ev); s = r.s; fx = r.fx; } return { s, fx }; };
@@ -26,13 +27,13 @@ test('누르는 즉시 저장', () => {
   assert.equal(view(s).text, '초록');
 });
 
-test('같은 색을 다시 누르면 저장 없음, 판에 없는 색은 받지 않음', () => {
+test('같은 색을 다시 누르면 저장 없음(대표 261222), 판에 없는 색은 받지 않음', () => {
   assert.deepEqual(run(init(O), { type: 'pick', v: '주황' }).fx, []);
   const r = run(init(O), { type: 'pick', v: '없는 색' });
   assert.deepEqual([r.fx, r.s.val], [[], '주황']);
 });
 
-test('방향키로 옮기고 Enter · Space로 고름(= 바로 저장), Esc = 닫기만', () => {
+test('방향키로 옮기고 Enter · Space로 고름(= 바로 저장), Esc = 닫기만(대표 261222)', () => {
   const a = run(init(O), key('ArrowRight'));
   assert.equal(view(a.s).swatches.find((x) => x.act).v, '노랑');
   assert.equal(a.s.val, '주황');
@@ -97,4 +98,31 @@ test('view는 정해진 색을 값 이름으로만 냄(색코드는 학원이 �
   const V = view(init({ v: '파랑' }));
   assert.equal(/#[0-9a-fA-F]{6}/.test(JSON.stringify(V)), false);
   assert.deepEqual([V.swatches[6].line, V.swatches[0].line], ['회색-9', '회색-2.2']);
+});
+
+test('못 고치는 칸(B14): 색을 누르거나 더하려 하면 이유 한 줄, 값은 그대로', () => {
+  const s0 = init(Object.assign({}, O, { ro: '상태에서 정해지는 색입니다' }));
+  for (const ev of [{ type: 'pick', v: '파랑' }, key('Enter'), key(' '), { type: 'open' }]) {
+    const r = run(s0, ev);
+    assert.deepEqual(r.fx, [{ t: 'notice', text: '상태에서 정해지는 색입니다' }]);
+    assert.equal(r.s.val, '주황');
+    assert.equal(r.s.form, null);
+  }
+  assert.deepEqual(run(s0, key('ArrowRight')), { s: s0, fx: [] });
+  assert.deepEqual(run(init({ ro: true }), { type: 'pick', v: '파랑' }).fx, [{ t: 'notice', text: '바꿀 수 없는 값입니다' }]);
+});
+
+test('못 고치는 칸: view 아이콘 = 자동은 계산, 고정(기본)은 자물쇠, + 는 숨김', () => {
+  const a = view(init({ ro: '이유', roKind: '자동' })), b = view(init({ ro: true })), c = view(init({}));
+  assert.deepEqual([a.readOnly, a.icon, a.iconTitle, a.addOn], [true, '계산', '이유', false]);
+  assert.deepEqual([b.readOnly, b.icon, b.iconTitle], [true, '자물쇠', '바꿀 수 없는 값입니다']);
+  assert.deepEqual([c.readOnly, c.icon, c.iconTitle, c.addOn], [false, '', '', true]);
+});
+
+test('view 의 색 값 이름은 값 이름표(values.json)에 있는 이름이다', () => {
+  const V = JSON.parse(readFileSync(new URL('../../../tools/parts/values/values.json', import.meta.url), 'utf8'));
+  const has = (n) => Object.keys(V).some((g) => V[g] && typeof V[g] === 'object' && n in V[g]) || n in V;
+  const v = view(run(init(O), { type: 'open' }).s);
+  for (const x of v.swatches) assert.ok(has(x.line), 'line = ' + x.line);
+  assert.ok(has(v.form.errInk), 'errInk = ' + v.form.errInk);
 });

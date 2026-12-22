@@ -1,6 +1,7 @@
 // 고르기 판 작동 시험 — 도면의 키 규칙 한 줄 = 시험 한 개 이상. 브라우저 없이 돈다.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { init, on, view } from './logic.mjs';
 
 const run = (s, ...evs) => { let fx = []; for (const ev of evs) { const r = on(s, ev); s = r.s; fx = r.fx; } return { s, fx }; };
@@ -64,12 +65,99 @@ test('Esc = 목록만 닫음(값은 그대로, 저장 · 취소 효과 없음)',
   assert.deepEqual(ts(fx), ['close', 'focus']);
 });
 
-test('Tab = 목록을 닫고 다음 칸, Shift+Tab = 앞 칸(고르지 않음)', () => {
+test('Tab = 옮겨 둔 줄을 고르고 저장한 뒤 다음 칸(대표 261222)', () => {
   const a = run(init({ v: '학원', opts: FIVE }), key('Enter'), key('ArrowDown'), key('Tab'));
-  assert.deepEqual(ts(a.fx), ['close', 'next']);
+  assert.deepEqual(a.fx, [{ t: 'save', v: '업무' }, { t: 'close' }, { t: 'next' }]);
+  assert.equal(a.s.val, '업무');
+  assert.equal(a.s.open, false);
+});
+
+test('Tab: 옮긴 적이 없으면(열기만 함) 고르지 않고 닫은 뒤 다음 칸', () => {
+  const a = run(init({ v: '학원', opts: FIVE }), key('Enter'), key('Tab'));
+  assert.deepEqual(a.fx, [{ t: 'close' }, { t: 'next' }]);
   assert.equal(a.s.val, '학원');
+  const b = run(init({ opts: FIVE }), key('Enter'), key('Tab'));   // 빈 값 칸도 첫 줄을 고르지 않음
+  assert.deepEqual(b.fx, [{ t: 'close' }, { t: 'next' }]);
+  assert.equal(b.s.val, '');
+});
+
+test('Tab: 찾기 결과가 0줄이면 고르지 않고 닫은 뒤 다음 칸', () => {
+  const a = run(init({ v: '가람반', opts: MANY }), key('Enter'), key('ArrowDown'), { type: 'input', text: '없는 글' }, key('Tab'));
+  assert.deepEqual(a.fx, [{ t: 'close' }, { t: 'next' }]);
+  assert.equal(a.s.val, '가람반');
+});
+
+test('Tab: 같은 값을 가리킨 채면 저장 없이 닫고 다음 칸(대표 261222 — 같은 값을 고르면 저장 없이 닫음)', () => {
+  const a = run(init({ v: '학원', opts: FIVE }), key('Enter'), key('ArrowDown'), key('ArrowUp'), key('Tab'));
+  assert.deepEqual(a.fx, [{ t: 'close' }, { t: 'next' }]);
+  const b = run(init({ v: '학원', opts: FIVE }), key('Enter'), key('ArrowDown'), key('ArrowUp'), key('Enter'));
+  assert.deepEqual(ts(b.fx), ['close', 'focus']);
+});
+
+test('Tab: 흐린 줄(못 고름)을 가리킨 채면 고르지 않고 이유 알림, 닫지 않음', () => {
+  const s0 = run(init({ v: '학원', opts: ['학원', { v: '업무', off: true, tip: '정원이 찼습니다' }] }), key('Enter')).s;
+  const a = run(Object.assign({}, s0, { act: 'o:업무' }), key('Tab'));
+  assert.deepEqual(a.fx, [{ t: 'notice', text: '정원이 찼습니다' }]);
+  assert.equal(a.s.open, true);
+  assert.equal(a.s.val, '학원');
+});
+
+test('Tab: 여럿 고르기는 가리킨 줄을 넣고 빼지 않고 그대로 닫은 뒤 다음 칸', () => {
+  const a = run(init({ v: ['학원'], opts: FIVE, multi: true }), key('Enter'), key('ArrowDown'), key('Tab'));
+  assert.deepEqual(a.fx, [{ t: 'close' }, { t: 'next' }]);
+  assert.deepEqual(a.s.val, ['학원']);
+});
+
+test('Tab: 추가 · 새로 만들기 줄을 가리킨 채면 Enter와 같은 효과 뒤 다음 칸', () => {
+  const a = run(init({ opts: FIVE, add: true, find: true }), key('Enter'), { type: 'input', text: '새 값' }, key('ArrowDown'), key('Tab'));
+  assert.deepEqual(a.fx, [{ t: 'add', text: '새 값' }, { t: 'save', v: '새 값' }, { t: 'close' }, { t: 'next' }]);
+  const m = run(init({ v: ['학원'], opts: FIVE, add: true, find: true, multi: true }), key('Enter'), { type: 'input', text: '새 값' }, key('ArrowDown'), key('Tab'));
+  assert.deepEqual(m.fx, [{ t: 'add', text: '새 값' }, { t: 'save', v: ['학원', '새 값'] }, { t: 'close' }, { t: 'next' }]);
+  assert.equal(m.s.open, false);
+  const b = run(init({ opts: FIVE, make: { kind: '학교' }, find: true }), key('Enter'), { type: 'input', text: '하다중' }, key('ArrowDown'), key('Tab'));
+  assert.deepEqual(b.fx, [{ t: 'make', kind: '학교', text: '하다중' }, { t: 'close' }, { t: 'next' }]);
+});
+
+test('Shift+Tab = Tab과 같은 고르기 규칙, 가는 곳만 앞 칸', () => {
+  const a = run(init({ v: '학원', opts: FIVE }), key('Enter'), key('ArrowDown'), key('Tab', { shift: true }));
+  assert.deepEqual(a.fx, [{ t: 'save', v: '업무' }, { t: 'close' }, { t: 'prev' }]);
   const b = run(init({ opts: FIVE }), key('Enter'), key('Tab', { shift: true }));
   assert.deepEqual(ts(b.fx), ['close', 'prev']);
+});
+
+test('Tab: 최근 값을 기억하는 칸은 고른 값이 최근에도 실림', () => {
+  const a = run(init({ v: '학원', opts: FIVE, recent: [] }), key('Enter'), key('ArrowDown'), key('Tab'));
+  assert.deepEqual(ts(a.fx), ['save', 'recent', 'close', 'next']);
+});
+
+test('필터: 전체 줄 = 빈 목록 저장(대표 261222)', () => {
+  const a = run(init({ v: ['학원', '업무'], opts: FIVE, multi: true, all: true }), { type: 'open' }, { type: 'pick', key: 'all' });
+  assert.deepEqual(a.fx, [{ t: 'save', v: [], all: true }]);
+  assert.deepEqual(a.s.val, []);
+});
+
+test('추가 줄 자리 = 걸러진 줄 맨 아래, 새로 만들기 줄은 그 아래(대표 261222)', () => {
+  const s = run(init({ opts: ['가람반', '가람 심화반'], add: true, make: { kind: '클래스' }, find: true }), { type: 'open' }, { type: 'input', text: '가람' }).s;
+  assert.deepEqual(view(s).rows.map((r) => r.type), ['opt', 'opt', 'add', 'make']);
+});
+
+test('못 고치는 칸(B14): 열려고 하면 열지 않고 이유 한 줄, 값은 그대로', () => {
+  const s0 = init({ v: '학원', opts: FIVE, ro: '반 배정에서 정해지는 값입니다' });
+  for (const ev of [key('Enter'), key('ArrowDown'), key('근'), { type: 'open' }, { type: 'toggle' }, { type: 'input', text: '근' }]) {
+    const r = run(s0, ev);
+    assert.deepEqual(r.fx, [{ t: 'notice', text: '반 배정에서 정해지는 값입니다' }]);
+    assert.equal(r.s.open, false);
+    assert.equal(r.s.val, '학원');
+  }
+  assert.deepEqual(run(init({ opts: FIVE, ro: true }), key('Enter')).fx, [{ t: 'notice', text: '바꿀 수 없는 값입니다' }]);
+  assert.deepEqual(run(s0, { type: 'pick', v: '업무' }).fx, []);
+});
+
+test('못 고치는 칸: view 아이콘 = 자동은 계산, 고정(기본)은 자물쇠', () => {
+  const a = view(init({ opts: FIVE, ro: '이유', roKind: '자동' })), b = view(init({ opts: FIVE, ro: true })), c = view(init({ opts: FIVE }));
+  assert.deepEqual([a.readOnly, a.icon, a.iconTitle], [true, '계산', '이유']);
+  assert.deepEqual([b.readOnly, b.icon, b.iconTitle], [true, '자물쇠', '바꿀 수 없는 값입니다']);
+  assert.deepEqual([c.readOnly, c.icon, c.iconTitle], [false, '', '']);
 });
 
 test('판 밖으로 나가면(blur) 목록만 닫음', () => {
@@ -240,5 +328,12 @@ test('칸 누름(toggle) = 여닫기, 목록에 없는 지금 값도 글로 보�
 test('view는 색을 값 이름으로만 냄(날 색 값 없음)', () => {
   const V = view(run(init({ v: '학원', opts: FIVE }), { type: 'open' }).s);
   assert.equal(/#[0-9a-fA-F]{3,6}|\dpx/.test(JSON.stringify(V)), false);
-  assert.deepEqual([V.rows[0].bg, V.rows[1].bg, V.rows[0].ink], ['파랑-2', '투명', '회색-9']);
+  assert.deepEqual([V.rows[0].bg, V.rows[1].bg, V.rows[0].ink], ['파랑-2', '없음', '회색-9']);
+});
+
+test('view 의 색 값 이름은 값 이름표(values.json)에 있는 이름이다', () => {
+  const V = JSON.parse(readFileSync(new URL('../../../tools/parts/values/values.json', import.meta.url), 'utf8'));
+  const has = (n) => Object.keys(V).some((g) => V[g] && typeof V[g] === 'object' && n in V[g]) || n in V;
+  const s = run(init({ v: '학원', opts: ['학원', { v: '업무', off: true }, '근무'] }), { type: 'open' }).s;
+  for (const r of view(s).rows) for (const k of ['ink', 'bg']) { if (r[k] === '없음') continue; assert.ok(has(r[k]), k + ' = ' + r[k]); }
 });

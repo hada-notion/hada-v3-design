@@ -15,6 +15,7 @@ const T = {
   fixHex: '고정 색과 같은 색코드는 쓸 수 없습니다',
   dupHex: '같은 색코드가 이미 있습니다',
   none: '고르지 않음',
+  ro: '바꿀 수 없는 값입니다',
 };
 
 /* 색코드 꼴 맞추기: '#RRGGBB'만 받는다(#이 빠진 6자리는 붙여 줌). 아니면 빈 글 */
@@ -33,7 +34,8 @@ export function dup(s, n, h) {
 }
 
 /* o = { v 지금 색 이름, fixed [정해진 색 이름…](없으면 고정 10색), fixedHex [정해진 색의 색코드…](겹침 판정용 — 값 원본에서 자리가 넘김),
-         more [{ n 이름, hex 색코드, off 사용 중지 }](학원이 더한 색), presets [{ n, hex }](추천 색), addable + 보임(기본 켬), hex0 색 더하기의 처음 색코드 } */
+         more [{ n 이름, hex 색코드, off 사용 중지 }](학원이 더한 색), presets [{ n, hex }](추천 색), addable + 보임(기본 켬), hex0 색 더하기의 처음 색코드,
+         ro true | 이유 글(못 고침), roKind '자동'(계산된 값) | '고정'(기본) } */
 export function init(o) {
   o = o || {};
   return {
@@ -42,6 +44,7 @@ export function init(o) {
     more: (o.more || []).map((x) => ({ n: str(x.n), hex: hex(x.hex), off: !!x.off })).filter((x) => x.n),
     presets: (o.presets || []).map((x) => ({ n: str(x.n), hex: hex(x.hex) })).filter((x) => x.n && x.hex),
     addable: o.addable !== false, hex0: hex(o.hex0),
+    ro: o.ro || false, roKind: o.roKind === '자동' ? '자동' : '고정',
     act: null, form: null,   // form = 색 더하기가 열렸을 때 { n, hex, err }
   };
 }
@@ -53,8 +56,12 @@ function listOf(s) {
 }
 const actOf = (s, L) => (s.act != null && L.some((x) => x.v === s.act) ? s.act : L.some((x) => x.v === s.val) ? s.val : (L[0] || {}).v);
 
+/* 못 고치는 칸: 고르기는 되고, 색을 누르거나 더하려 하면 이유 한 줄(값은 그대로) */
+const why = (s) => [{ t: 'notice', text: typeof s.ro === 'string' ? s.ro : T.ro }];
+
 function pick(s, v) {
   v = str(v);
+  if (s.ro) return { s, fx: why(s) };
   if (!listOf(s).some((x) => x.v === v)) return { s, fx: [] };
   const n = Object.assign({}, s, { val: v, act: v });
   return { s: n, fx: s.val === v ? [] : [{ t: 'save', v }] };   // 누르는 즉시 저장(같은 색이면 저장 없음)
@@ -74,7 +81,7 @@ export function on(s, ev) {
   const F = s.form;
   switch (ev.type) {
     case 'pick': return pick(s, ev.v);
-    case 'open': return s.addable && !F ? { s: Object.assign({}, s, { form: { n: '', hex: s.hex0, err: '' } }), fx: [{ t: 'focus', to: 'name' }] } : { s, fx: [] };
+    case 'open': return s.ro ? { s, fx: why(s) } : s.addable && !F ? { s: Object.assign({}, s, { form: { n: '', hex: s.hex0, err: '' } }), fx: [{ t: 'focus', to: 'name' }] } : { s, fx: [] };
     case 'input': return F ? { s: Object.assign({}, s, { form: Object.assign({}, F, { [ev.field === 'hex' ? 'hex' : 'n']: str(ev.text), err: '' }) }), fx: [] } : { s, fx: [] };
     case 'preset': { const p = s.presets.find((x) => x.n === str(ev.n)); return F && p ? { s: Object.assign({}, s, { form: { n: p.n, hex: p.hex, err: '' } }), fx: [] } : { s, fx: [] }; }
     case 'add': return F ? addNow(s) : { s, fx: [] };
@@ -89,7 +96,7 @@ export function on(s, ev) {
       }
       const L = listOf(s), i = L.findIndex((x) => x.v === actOf(s, L));
       if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'ArrowLeft' || k === 'ArrowUp') {
-        if (!L.length) return { s, fx: [] };
+        if (!L.length || s.ro) return { s, fx: [] };
         const j = (i + (k === 'ArrowRight' || k === 'ArrowDown' ? 1 : -1) + L.length) % L.length;
         return { s: Object.assign({}, s, { act: L[j].v }), fx: [] };
       }
@@ -108,7 +115,8 @@ export function view(s) {
   return {
     text: cur ? cur.v : (s.val || T.none), empty: !s.val,
     swatches: L.map((x) => ({ v: x.v, t: x.v, fixed: x.fixed, tone: x.fixed ? x.v : '', hex: x.hex, on: x.v === s.val, act: x.v === at, line: x.v === s.val ? '회색-9' : '회색-2.2' })),
-    addOn: s.addable && !F,
+    addOn: s.addable && !F && !s.ro,
+    readOnly: !!s.ro, icon: s.ro ? (s.roKind === '자동' ? '계산' : '자물쇠') : '', iconTitle: s.ro ? (typeof s.ro === 'string' ? s.ro : T.ro) : '',
     form: F ? {
       on: true, n: F.n, hex: F.hex, hexOk: !!hex(F.hex), err: F.err, errInk: '빨강-7',
       presets: s.presets.filter((p) => !s.more.some((x) => x.n === p.n)).map((p) => ({ n: p.n, hex: p.hex })),
