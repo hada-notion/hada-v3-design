@@ -19,6 +19,7 @@ import { sidebar, sidebarCss } from "./frame/sidebar.js";
 import { chat, chatCss } from "./frame/chat.js";
 import { bottombar, bottombarCss, BASE_KEYS } from "./frame/bottombar.js";
 import { toast } from "./frame/toast.js";
+import { ask } from "./core/ask.js";
 import { viewSet } from "./view/set.js";
 import { studentList } from "./menus/student-list.js";
 
@@ -50,8 +51,11 @@ function paint() {
 // 본문 자리의 화면: 메뉴가 바뀌면(또는 다시 들어오면) 새로 놓고, 같은 메뉴 안에서는 자리(줄 · 탭)만 알린다
 let view = null, viewKey = "";
 const hist = (h) => { if (!h.undo !== !S.hist.undo || !h.redo !== !S.hist.redo) { S.hist = h; paint(); } };   /* 상단 바의 되돌리기 · 다시 실행 단추 */
+const keyOf = (rs, ss) => MENU[rs][0] + "/" + MENU[rs][1][ss][0];
+/* 화면을 떠나기 전: 저장 안 된 줄 · 칸이 있을 때만 한 번 되물음 → Promise(떠나도 됨) */
+const leave = () => { const n = view ? view.left() : 0; return n ? ask({ title: "저장 안 된 것이 " + n + "개 있습니다", sub: "이 화면을 떠나면 사라집니다", ok: "떠나기" }) : Promise.resolve(true); };
 function screen(fresh) {
-  const key = MENU[S.rs][0] + "/" + MENU[S.rs][1][S.ss][0], spec = SCREEN[key], body = appEl.querySelector(".fr-body");
+  const key = keyOf(S.rs, S.ss), spec = SCREEN[key], body = appEl.querySelector(".fr-body");
   if (fresh || key !== viewKey) { if (view) view.destroy(); viewKey = key; hist({});
     view = spec ? viewSet(body, spec, { hist, notice: toast, prefs: PREFS, go: (loc, swap) => { const u = urlOf(S.rs, S.ss, loc.row, loc.tab); if (swap) { history.replaceState(null, "", u); fromHash(); } else location.hash = u; } }) : null; }
   if (view) view.show({ row: S.row, tab: S.tab });
@@ -71,11 +75,14 @@ on(appEl, "click", "data-act", {
   rail: (t) => { const i = +t.dataset.i, f = fit(S); if (!S.wide || f.side) { S.wide = true; S.suser = true; } go(i, firstSub(i)); },
   sub: (t) => go(S.rs, +t.dataset.j),
   aca: () => { S.aca = !S.aca; S.prof = false; paint(); }, acax: () => { S.aca = false; paint(); },
-  br: (t) => { S.aca = false; S.drawer = false; switchBr(+t.dataset.v); },
+  br: (t) => { S.aca = false; S.drawer = false; leave().then((ok) => { if (ok) switchBr(+t.dataset.v); else paint(); }); },
   prof: () => { S.prof = !S.prof; S.aca = false; paint(); }, profx: () => { S.prof = false; paint(); },
-  logout: () => { S.prof = false; logout(); },
+  logout: () => { S.prof = false; leave().then((ok) => { if (ok) logout(); else paint(); }); },
 });
-window.addEventListener("hashchange", () => { if (inApp()) fromHash(); });
+window.addEventListener("hashchange", () => {
+  if (!inApp()) return; const R = routeOf(location.hash), was = urlOf(S.rs, S.ss, S.row, S.tab); if (!view || !view.left() || (R && keyOf(R.rs, R.ss) === viewKey)) return fromHash();
+  leave().then((ok) => { if (ok) fromHash(); else history.pushState(null, "", was); });
+});
 window.addEventListener("resize", () => { vwTag(); S.vw = window.innerWidth; if (S.vw > N["폭-폰-끝"]) S.drawer = false; paint(); });
 window.addEventListener("hada-branch", paint); window.addEventListener("hada-role", () => { if (inApp()) fromHash(); });
 // Alt+[ 사이드 메뉴 · Alt+\ 채팅 · Esc = 열린 메뉴 · 서랍 닫기

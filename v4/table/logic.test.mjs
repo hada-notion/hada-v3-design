@@ -119,7 +119,7 @@ test('[1-9] 못 고치는 칸: 고르기 · 복사는 됨, Enter · F2 · 글자
     assert.equal(pick(r.fx, 'open'), undefined);
     assert.deepEqual(pick(r.fx, 'notice'), { t: 'notice', text: '자동으로 계산되는 값이에요', row: 'r1', col: 'total' });
   }
-  assert.equal(pick(on(s, key('c', { ctrl: true })).fx, 'copy').n, 1);
+  assert.equal(pick(on(s, { type: 'copy' }).fx, 'copy').n, 1);
 });
 
 test('[1-11] Ctrl+Z · Ctrl+Y(Ctrl+Shift+Z) = 되돌리기 · 다시 신호(맥 ⌘ 같음)', () => {
@@ -189,15 +189,15 @@ test('[2-3] 한꺼번에 넣기는 같은 열 범위만 · bulk false 열(이름
 });
 
 test('[2-4] Ctrl+C = 복사 신호(범위의 줄 · 열 — 값은 자리가 채움)', () => {
-  const one = on(mk(['r2', 'memo']), key('c', { ctrl: true }));
+  const one = on(mk(['r2', 'memo']), { type: 'copy' });
   assert.deepEqual(one.fx, [{ t: 'eat' }, { t: 'copy', n: 1, rows: ['r2'], cols: ['memo'] }]);
   const s = run(mk(['r1', 'grade'], { multiCol: true }), key('ArrowDown', { shift: true }), key('ArrowRight', { shift: true })).s;
-  assert.deepEqual(pick(on(s, key('C', { meta: true })).fx, 'copy'), { t: 'copy', n: 4, rows: ['r1', 'r2'], cols: ['grade', 'school'] });
+  assert.deepEqual(pick(on(s, { type: 'copy' }).fx, 'copy'), { t: 'copy', n: 4, rows: ['r1', 'r2'], cols: ['grade', 'school'] });
 });
 
 test('[2-4] Ctrl+V = 붙여넣기 신호(범위 왼쪽 위부터) · 여러 칸을 붙여넣은 뒤에는 그 자리가 범위(표 밖은 버림)', () => {
   const s = mk(['r3', 'school'], { multiCol: true });
-  let r = on(s, key('v', { ctrl: true }));
+  let r = on(s, { type: 'paste' });
   assert.deepEqual(r.fx, [{ t: 'eat' }, { t: 'paste', row: 'r3', col: 'school', rows: ['r3'], cols: ['school'] }]);
   r = on(r.s, { type: 'pasted', rows: 5, cols: 2 });
   const v = view(r.s); assert.deepEqual([v.range.r0, v.range.r1, v.range.c0, v.range.c1], [2, 3, 2, 3]);
@@ -500,7 +500,7 @@ test('열 숨기기: 이름 열 · 묶은 열은 못 숨김 · 숨긴 열은 키
   r = on(r.s, { type: 'colHide', col: 'day' });
   assert.deepEqual(r.s.order, ['name', 'step', 'fee', 'memo']); assert.deepEqual(pick(r.fx, 'view').hidden, ['day']); assert.deepEqual(at(r.s), ['a', 'fee']);
   r = on(r.s, key('ArrowRight')); assert.deepEqual(at(r.s), ['a', 'memo']);   /* 숨긴 day 를 건너뜀 */
-  r = on(r.s, key('ArrowLeft')); r = on(r.s, key('c', { ctrl: true })); assert.deepEqual(pick(r.fx, 'copy').cols, ['fee']);
+  r = on(r.s, key('ArrowLeft')); r = on(r.s, { type: 'copy' }); assert.deepEqual(pick(r.fx, 'copy').cols, ['fee']);
   const m = init({ rows: VROWS, cols: VCOLS, sel: { row: 'a', col: 'fee' }, multiCol: true });
   let q = on(m, { type: 'colHide', col: 'day' }); q = on(q.s, { type: 'drag', from: { row: 'a', col: 'fee' }, to: { row: 'b', col: 'memo' } });
   assert.deepEqual(pick(on(q.s, key('Delete')).fx, 'clear').cols, ['fee', 'memo']);
@@ -599,3 +599,7 @@ test('고르기만(pick): 보조창 신호 없음 · 고른 범위 안이면 범
   assert.equal(view(on(s, { type: 'pick', row: 'r4', col: 'grade' }).s).range.single, true);
   assert.equal(on(s, { type: 'pick', row: 'zz', col: 'grade' }).s, s);
 });
+test('줄 열쇠가 바뀜(새 줄이 저장됨): 고른 칸 · 범위 · 입력 중인 자리가 그대로 이어짐', () => {
+  const s0 = on(run(mk(['r1', 'grade']), key('F2')).s, { type: 'rowsChanged', rows: ['z1'].concat(mk().rows.slice(1)), was: { r1: 'z1' } }).s; assert.deepEqual(s0.sel, { row: 'z1', col: 'grade' }); assert.equal(on(s0, { type: 'closed', how: 'enter' }).s.sel.row, 'z1');
+});
+test('고른 칸이 없어도 Ctrl+V 는 붙여넣기 신호(줄이 없는 표)', () => { assert.deepEqual(on(mk(), { type: 'paste' }).fx.filter((f) => f.t === 'paste'), [{ t: 'paste', rows: [], cols: [] }]); });

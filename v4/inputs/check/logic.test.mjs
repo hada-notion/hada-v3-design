@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { init, on, view, check } from './logic.mjs';
+import { init, on, view } from './logic.mjs';
 
 const key = (k, m = {}) => Object.assign({ type: 'key', key: k }, m);
 const ATT = [{ v: '출석', bg: '초록-2', ink: '초록-6' }, { v: '지각', bg: '주황-2', ink: '주황-7' }, { v: '결석', bg: '빨강-2', ink: '빨강-7' }];
@@ -108,11 +108,4 @@ test('표 칸에서 글자를 침 = 값이 아니라 버림 · 못 고치는 칸
   assert.equal(r.s.v, false); assert.deepEqual(r.fx, [{ t: 'cancel' }]);
   r = on(init({ v: true, ro: '수강료 설정에서 바꿉니다' }), { type: 'open' });
   assert.equal(r.s.v, true); assert.deepEqual(r.fx, [{ t: 'notice', text: '수강료 설정에서 바꿉니다' }, { t: 'cancel' }]);
-});
-test('붙여 넣은 글 검사: 예/아니오 = true · false · 예 · 아니오 · 빈 글 / 상태 = 옵션 값 · 보이는 글', () => {
-  assert.deepEqual(check({}, 'true'), { v: true, err: '' }); assert.deepEqual(check({}, ' 예 '), { v: true, err: '' });
-  assert.deepEqual(check({}, 'false'), { v: false, err: '' }); assert.deepEqual(check({}, ''), { v: false, err: '' });
-  assert.ok(check({}, '모름').err);
-  assert.deepEqual(check({ opts: [{ v: 'on', t: '재원' }, { v: 'off', t: '퇴원' }] }, '퇴원'), { v: 'off', err: '' });
-  assert.deepEqual(check({ opts: ATT }, '지각'), { v: '지각', err: '' }); assert.ok(check({ opts: ATT }, '조퇴').err);
 });

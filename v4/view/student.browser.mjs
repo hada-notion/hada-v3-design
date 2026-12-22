@@ -84,16 +84,16 @@ await t('느린 답: 이어 고친 값이 앞 답에 덮이지 않음 · 정렬 
   await page.evaluate(() => { F.wait = 120; }); await type(0, '이름', '가 이름'); await page.evaluate(() => F.tbl.send({ type: 'pick', row: 'srv:s1', col: '이름' })); await page.keyboard.type('나 이름'); await key('Enter'); eq(await text(0, '이름'), '나 이름'); await wait(170); eq(await text(0, '이름'), '나 이름'); await wait(600); eq(await text(0, '이름'), '나 이름'); eq(await db('s1', 'name'), '나 이름');
   await page.evaluate(() => { F.wait = 0; F.tbl.send({ type: 'sort', list: [['이름', 'asc']] }); }); await wait(); const n0 = await names(); await how({ edits: '안 됩니다' }); await type(0, '이름', '하하'); await wait(); await (await cell(3, '이름')).click(); await wait(); eq(await names(), n0, '거절된 줄은 옛 자리로');
 });
-await t('추가: 답을 기다리는 동안 단추 막힘 · 서버 id 로 줄 · 처음 값은 서버 것 · 되돌리기 = 휴지통 · 다시 하기 = 되살림', async () => {
-  await page.evaluate(() => { F.wait = 250; }); await clear(); await page.locator(M + 'button.tb-end').click(); await wait(); await page.keyboard.type('예시 새학생'); await key('Control+Enter'); await wait(60);
-  eq(await page.locator(M + '.as-f.save').isDisabled(), true); await key('Control+Enter'); await key('Escape'); await key('Escape'); eq((await names()).length, 5); await wait(700); eq((await sent('create')).map((q) => q.items), [[{ t: 'students', values: { branch_id: 'b1', name: '예시 새학생' } }]]);
-  eq((await names())[5], '예시 새학생'); eq(await text(5, '상태'), '신규문의'); yes((await note()).startsWith('예시 새학생을 추가했습니다'), await note()); await page.evaluate(() => { F.wait = 0; }); await shot('2-added');
+await t('추가: 이름을 적으면 저절로 저장 · 답을 안 기다리고 이어 적음 · 보내는 동안 적은 칸도 저장 · 처음 값은 서버 것 · 되돌리기 = 휴지통 · 다시 하기 = 되살림', async () => {
+  await page.evaluate(() => { F.wait = 250; }); await clear(); await page.locator(M + 'button.tb-end').click(); await wait(); eq((await names()).length, 6); eq((await sent('create')).length, 0); await page.keyboard.type('예시 새학생'); await key('Enter'); await wait(60);
+  await page.evaluate(() => { const T = F.tbl(); T.send({ type: 'pick', row: T.state().rows[5], col: '주소' }); T.focus(); }); await page.keyboard.type('예시 주소'); await key('Enter'); await wait(1200); eq((await sent('create')).map((q) => q.items), [[{ t: 'students', values: { branch_id: 'b1', name: '예시 새학생' } }]]);
+  eq((await names())[5], '예시 새학생'); eq(await text(5, '상태'), '신규문의'); eq(await text(5, '주소'), '예시 주소'); eq((await sent('edits')).length, 1); await page.evaluate(() => { F.wait = 0; }); await shot('2-added');
   await key('Control+z'); await wait(); eq((await names()).length, 5); eq((await sent('trash'))[0].items, [{ t: 'students', id: 's6' }]); await key('Control+y'); await wait(); eq((await names()).length, 6); eq((await sent('restore')).length, 1);
 });
-await t('추가 거절 = 적은 것 그대로 · 이유 / 전체 관이면 열지 않고 알림', async () => {
-  await how({ create: '실장 이상만 추가할 수 있습니다' }); await page.locator(M + 'button.tb-end').click(); await wait(); await page.keyboard.type('예시 새학생'); await key('Control+Enter'); await wait(); eq(await note(), '실장 이상만 추가할 수 있습니다'); eq((await names()).length, 5); eq(await page.locator(M + '.as .if-v input').first().inputValue(), '예시 새학생'); eq(await page.locator(M + '.as-f.save').isDisabled(), false);
-  await how(null); await page.locator(M + '.as-f.save').click(); await wait(); eq((await names()).length, 6);
-  await page.evaluate(() => F.BRANCH.set(-1)); await page.locator(M + 'button.tb-end').click(); await wait(); yes((await note()).startsWith('전체 관에서는'), await note()); eq(await page.locator(M + '.as-foot').count(), 0); await page.evaluate(() => F.BRANCH.set(0));
+await t('추가 거절 = 적은 것 그대로 · 이유 · 고치면 다시 보냄 / 전체 관이면 줄을 만들지 않고 알림', async () => {
+  await how({ create: '값이 맞지 않습니다' }); await page.locator(M + 'button.tb-end').click(); await wait(); await page.keyboard.type('예시 새학생'); await key('Enter'); await wait(); yes((await note()).startsWith('값이 맞지 않습니다'), await note()); eq((await names()).length, 6); eq(await page.locator(M + '.cl-bad .in-t-err').innerText(), '값이 맞지 않습니다');
+  await how(null); await clear(); await page.keyboard.type('예시 고침'); await key('Enter'); await wait(); eq((await sent('create')).length, 1); eq((await names())[5], '예시 고침'); eq(await page.locator(M + '.cl-bad').count(), 0);
+  await page.evaluate(() => F.BRANCH.set(-1)); await page.locator(M + 'button.tb-end').click(); await wait(); yes((await note()).startsWith('전체 관에서는'), await note()); eq((await names()).length, 6); await page.evaluate(() => F.BRANCH.set(0));
 });
 await t('삭제: 바로 · 알림 띠 되돌리기 · 거절 = 줄 그대로 · 끊긴 되돌리기는 목록에 남아 다시 됨', async () => {
   await drop(1); eq(await names(), ['예시 하나', '예시 셋', '예시 넷', '예시 다섯']); await page.locator('.toast-b').click(); await wait(); eq((await names())[1], '예시 둘');
@@ -122,7 +122,7 @@ await t('아이콘: 표 줄 = 보조창 머리 = 개별 페이지 머리(상태 
   await (await cell(1, '이름')).click(); await wait(); eq(await as(), a); await (await cell(2, '이름')).click(); await wait(); eq(await as(), b); eq(await tone(page.locator(M + '.pg-ic')), menu); await shot('4-icon');
   await (await cell(1, '이름')).click(); await wait(); await page.evaluate(() => F.tbl.send({ type: 'pick', row: 'srv:s2', col: '보류' })); await page.locator(M + '.as .if-r', { hasText: '등록 보류' }).locator('.in-k-b').click(); await wait(300); const c = await ri(1); yes(c !== a, '상태가 바뀌면 다른 색'); eq(await as(), c);
   await page.evaluate(() => { location.hash = '#/' + encodeURIComponent('srv:s2'); }); await wait(300); eq(await tone(page.locator(I + '.pg-ic')), c); await page.locator(I + '.if-r', { hasText: '등록 보류' }).locator('.in-k-b').click(); await wait(300); eq(await tone(page.locator(I + '.pg-ic')), a, '개별 페이지에서 바꿔도'); await shot('5-item');
-  await page.evaluate(() => { location.hash = '#/'; }); await wait(300); eq(await ri(1), a); await page.locator(M + 'button.tb-end').click(); await wait(); eq(await as(), menu, '새 줄');
+  await page.evaluate(() => { location.hash = '#/'; }); await wait(300); eq(await ri(1), a); await page.locator(M + 'button.tb-end').click(); await wait(); await page.locator(M + '.tb-row').last().locator('[data-ci="0"]').click(); await wait(); eq(await as(), menu, '새 줄');
 });
 
 eq(errs, [], '쪽 오류');

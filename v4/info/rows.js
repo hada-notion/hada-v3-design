@@ -1,11 +1,13 @@
 // 정보 줄 묶음 — 그리기 층. "이름 | 주 입력 | 보조 입력" 줄을 그리고, 줄마다 입력기를 값 자리에 놓는다(보조는 줄 선언에 sub 가 있을 때만 — 없으면 주 입력이 값 칸을 다 씀). 작동 층(logic.mjs)의 효과를 처리한다.
 //   infoRows(box, o) → { mark(줄 열쇠), enter(줄 열쇠, 검사) 그 줄을 입력 상태로(검사 = 지금 값을 바로 꼴 검사 — 꼭 넣는 줄이 비었으면 그 입력기의 오류 꼴), cur() 고른 줄, refresh(), editing(), destroy() }
 //     box = 줄들이 들어갈 상자(굴림 · 여백은 자리 몫). o = { title 구역 제목, nar 좁은 꼴(보조창), rows [{ key, label, … 입력기에 그대로 넘길 값(kind · ro · roKind · req 꼭 넣는 줄 = 이름 뒤 별표 …), sub { key, label, … } 값에 딸린 보조 입력(단위 고르기 · 우선 체크처럼 서버의 다른 칸 — 대표 261222) }],
-//       value(줄 열쇠) → 저장된 값, input(값 자리, 넘길 값, 효과 받는 함수) → { send, view, el, destroy } 입력기 여는 함수, save(줄 열쇠, 값), est(줄 열쇠) → 추정 값 글(흐린 글 '…(추정)' — 빈 글이면 추정 아님) }
+//       value(줄 열쇠) → 저장된 값, input(값 자리, 넘길 값, 효과 받는 함수) → { send, view, el, destroy } 입력기 여는 함수, save(줄 열쇠, 값), est(줄 열쇠) → 추정 값 글(흐린 글 '…(추정)' — 빈 글이면 추정 아님),
+//       bad(줄 열쇠) → 저장 못 한 틀린 값 { t 적힌 글, err 까닭 } 또는 null(적힌 글 그대로 + 빨간 테두리 · 고르면 아래에 까닭), fix(줄 열쇠, 비움) = 그 칸을 고른 채 Delete(비움) · Esc(원래 값으로) }
 //   값 칸 테두리는 입력 중 파랑 · 오류 빨강 둘뿐이고 입력기가 그린다(대표 261222)
 //   정보 줄은 어떤 입력기인지 모른다 — input 으로 받은 것에 이벤트(press · focus · blur · set)를 넣고 효과만 받는다.
 //   mark = 밖에서 그 줄을 고른 꼴로(표 칸을 누르면 그 칸의 줄) · refresh = 밖에서 값이 바뀜(표 · 다른 자리에서 고침)
 // 모양 원본: tools/parts/tpl/info-rows.html(.ifr 줄 높이 36 · 이름 칸 108 / 좁은 꼴 88 · 값 칸 292 · 줄 고른 바탕 · 구역 제목) · tools/menus/parts/info-lib.js(빈 값 '비어 있음')
+import { EST } from "../paste/own.mjs";
 import { css, esc, style } from "../core/dom.js";
 import * as L from "./logic.mjs";
 
@@ -13,7 +15,9 @@ export const infoCss = css`
 .if{display:flex;flex-direction:column;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}
 .if-h{padding:var(--간격-붙임) 0 var(--간격-기본);font-weight:var(--굵기-600);color:var(--강조)}
 .if-r{display:flex;align-items:flex-start;column-gap:var(--간격-붙임);box-sizing:content-box;min-height:var(--크기-36);max-width:calc(var(--정보-이름-폭) + var(--간격-칸여백) + var(--정보-값-폭) + var(--간격-틀));padding:0 var(--간격-기본);margin:0 calc(var(--간격-기본) * -1);border-radius:var(--모서리-6);cursor:pointer}
-.if-est:empty{display:none}
+.if-est[hidden]{display:none}
+.if-est.bad{color:var(--회색-9);box-shadow:inset 0 0 0 var(--선-굵게) var(--빨강-7)}
+.if-why.bad{color:var(--빨강-7)}
 .if-r.on{background:var(--강조-연한바탕)}
 .if-l{width:var(--정보-이름-폭);flex:none;min-height:var(--크기-36);display:flex;align-items:center;color:var(--회색-6);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .if-req{color:var(--빨강-7)}
@@ -32,7 +36,7 @@ export const infoCss = css`
 export function infoRows(box, o) {
   style(infoCss);
   const R = new Map();   /* 줄 열쇠 → { el, inp, v, dim 추정 값의 흐린 글 } */
-  const EST = "(추정)", estOf = (key) => (o.est && o.est(key)) || "";
+  const estOf = (key) => (o.est && o.est(key)) || "", badOf = (key) => (o.bad && o.bad(key)) || null;
   let s = L.init({ rows: o.rows.flatMap((r) => (r.sub ? [r.key, r.sub.key] : [r.key])) }), whyEl = null, dead = false;
   box.innerHTML = '<section class="if' + (o.nar ? " nar" : "") + '" aria-label="' + esc(o.title || "") + '">' + (o.title ? '<div class="if-h">' + esc(o.title) + "</div>" : "") +
     o.rows.map((r, i) => '<div class="if-r' + (r.sub ? " two" : "") + '" data-if="' + i + '"><span class="if-l" title="' + esc(r.label) + '">' + esc(r.label) + (r.req ? '<span class="if-req" role="img" aria-label="필수">*</span>' : "") + '</span><div class="if-v"></div>' + (r.sub ? '<div class="if-s"></div>' : "") + "</div>").join("") + "</section>";
@@ -43,9 +47,9 @@ export function infoRows(box, o) {
     const v = L.view(s);
     const lit = new Map(); v.rows.forEach((q) => { const x = R.get(q.key); lit.set(x.el, lit.get(x.el) || !!modeOf(x)); });   /* 주 · 보조 어느 쪽을 골라도 그 줄이 고른 바탕 */
     lit.forEach((on, el) => el.classList.toggle("on", on));
-    R.forEach((x, key) => { const t = modeOf(x) ? "" : estOf(key); x.dim.textContent = t ? t + EST : ""; });   /* 추정 값: 흐린 글 '…(추정)'이 값 자리를 덮음 · 고르거나 입력하는 동안은 입력기가 제 값을 보임 */
-    const w = v.rows.find((q) => q.why);
-    if (w) { if (!whyEl) { whyEl = document.createElement("div"); whyEl.className = "if-why"; whyEl.setAttribute("role", "status"); } whyEl.textContent = w.why; R.get(w.key).el.after(whyEl); }
+    R.forEach((x, key) => { const b = modeOf(x) === "edit" ? null : badOf(key), t = b || modeOf(x) ? "" : estOf(key); x.dim.hidden = !b && !t; x.dim.classList.toggle("bad", !!b); x.dim.textContent = b ? b.t : t ? t + EST : ""; });   /* 추정 값: 흐린 글 '…(추정)'이 값 자리를 덮음 · 고르거나 입력하는 동안은 입력기가 제 값을 보임 */
+    const b = s.cur != null && modeOf(R.get(s.cur)) !== "edit" ? badOf(s.cur) : null, w = b ? { key: s.cur, why: b.err } : v.rows.find((q) => q.why);
+    if (w) { if (!whyEl) { whyEl = document.createElement("div"); whyEl.className = "if-why"; whyEl.setAttribute("role", "status"); } whyEl.classList.toggle("bad", !!b); whyEl.textContent = w.why; R.get(w.key).el.after(whyEl); }
     else if (whyEl) { whyEl.remove(); whyEl = null; }
   }
   function apply(fx, e) {
@@ -70,6 +74,7 @@ export function infoRows(box, o) {
     (main ? el : host).addEventListener("mousedown", (e) => { if (mine(e) && e.button === 0 && modeOf(x) !== "edit") e.preventDefault(); });
     (main ? el : host).addEventListener("click", (e) => { if (!mine(e) || modeOf(x) === "edit") return; x.inp.send({ type: "press" }); if (modeOf(x)) send({ type: "in", row: r.key }); });
     host.addEventListener("keydown", (e) => { if (modeOf(x) === "sel" && !e.defaultPrevented && !e.isComposing) send({ type: "key", row: r.key, key: e.key }, e); else paint(); });
+    host.addEventListener("keydown", (e) => { if (modeOf(x) !== "sel" || !/^(Delete|Backspace|Escape)$/.test(e.key) || !badOf(r.key)) return; e.preventDefault(); e.stopPropagation(); o.fix(r.key, e.key !== "Escape"); }, true);
     host.addEventListener("focusin", () => send({ type: "in", row: r.key }));
     host.addEventListener("focusout", () => setTimeout(paint, 0));
     host.addEventListener("input", paint);

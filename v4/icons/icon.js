@@ -37,7 +37,6 @@ export const PATH = {
   docBold: "M6 4h8a4 4 0 0 1 0 8H6zM6 12h9a4 4 0 0 1 0 8H6z", docItalic: "M19 4h-9M14 20H5M15 4 9 20", docUnder: "M6 3v7a6 6 0 0 0 12 0V3M4 21h16", docStrike: "M16 4H9a3 3 0 0 0-2.8 4M14 12a4 4 0 0 1 0 8H6M4 12h16",
   docLink: "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7", docColor: "M6 16 12 4l6 12M8.5 11h7", docColorBar: "M5.25 20.25h13.5",
   docGrip: "M8.25 4.5h.01M15.75 4.5h.01M8.25 12h.01M15.75 12h.01M8.25 19.5h.01M15.75 19.5h.01",   /* 점 여섯(굵기 4.2 로 그림 — 16 크기에서 지름 2.8 점) */
-  clipboard: "M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z",
   upload: "M12 16V5M7 10l5-5 5 5M5 19h14", image: "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM7 8.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0M21 15l-5-5L5 21", file: "M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM13 2v7h7",   /* 파일 · 사진 입력기(v4/inputs/file): 올리기 · 그림 파일 · 그 밖 파일 */
 };
 export function icon(d, size, stroke, cls) {

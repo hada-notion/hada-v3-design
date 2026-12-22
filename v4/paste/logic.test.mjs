@@ -1,53 +1,44 @@
-// 여러 줄 붙여넣기 작동 층 시험 — 메뉴와 무관한 예시 칸 셋, 보내기는 가짜
+// 표에 붙여넣기 작동 층 시험 — 메뉴와 무관한 예시 칸
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX, pasteModel } from './logic.mjs';
+import { MAX, plan } from './logic.mjs';
+import { cellFor, pack, take, unpack } from './own.mjs';
 
-const COLS = [{ key: 'name', label: '이름', names: ['성명'] }, { key: 'phone', label: '연락처', kind: '전화' }, { key: 'memo', label: '메모' }];
-function mk(o = {}) {
-  const F = { sent: [], have: [], calls: 0 };
-  F.m = pasteModel(Object.assign({ cols: COLS, need: ['name'], check: (c, t) => { F.calls++; return c.kind === '전화' && !/^\d{3}-?\d{4}-?\d{4}$/.test(t) ? { v: '', err: '번호 꼴이 틀림' } : { v: t, err: '' }; }, keys: (v) => (v.name && v.phone ? [{ k: v.name + v.phone, t: '이름 · 번호' }] : []), have: () => F.have,
-    send: async (v) => { F.sent.push(v.name); await new Promise((ok) => setTimeout(ok, 1)); return F.how ? F.how(v) : { ok: true, row: 'r-' + v.name }; } }, o)); return F;
-}
-const kinds = (m) => m.rows().map((r) => m.line(r).kind), ph = (n) => '010-0000-000' + n;
-const run = (F) => F.m.run(() => {});
+const COLS = [{ key: 'name', label: '이름', names: ['성명', '번호표'] }, { key: 'no', label: '번호표', ro: '자동' }, { key: 'phone', label: '연락처', kind: '전화' }, { key: 'memo', label: '메모' }];
+const DB = { r1: { name: '예시 하나', phone: '010-0000-0001' }, r2: { name: '예시 둘' } }, bad = { t: '틀림', err: '꼴' };
+const go = (text, o = {}) => plan(text.split('\n').map((l) => l.split('|')), Object.assign({ cols: COLS, order: ['name', 'no', 'phone', 'memo'], rows: ['r1', 'r2'], at: { row: 'r1', col: 'name' }, need: ['name'], value: (r, c) => DB[r][c] || '',
+  check: (c, t) => (t === '틀림' ? { v: '', err: '꼴' } : { v: t, err: '' }), keys: (v) => (v.name && v.phone ? [v.name + v.phone] : []), have: ['예시 하나010-0000-0001'] }, o));
 
-test('첫 줄이 머리글이면 짝 지음(같은 이름 · 비슷한 이름) · 빈 열 · 빈 줄은 뺌 · 짝이 없는 열은 넣지 않음', () => {
-  const { m } = mk(); assert.equal(m.take([['성 명', '', '연락처', '학년'], ['', '', '', ''], ['예시 하나', '', ph(1), '중1']]), ''); const v = m.view();
-  assert.equal(v.head, true); assert.deepEqual(v.fields.map((f) => [f.name, f.key, f.how, f.first]), [['성 명', 'name', '비슷한 이름', '예시 하나'], ['연락처', 'phone', '이름이 같음', ph(1)], ['학년', '', '', '중1']]); assert.equal(v.total, 1); assert.deepEqual(m.lost(), []);
+test('겹치는 줄 = 고치기(빈 칸도 그대로) · 넘친 줄 = 새 줄(빈 칸은 뺌) · 틀린 값은 까닭과 함께 남김 · 못 고치는 칸은 셈만', () => {
+  const p = go('틀림|\n가|3\n나|틀림\n|', { at: { row: 'r2', col: 'phone' } }); assert.deepEqual(p.set, [{ row: 'r2', col: 'phone', v: bad }, { row: 'r2', col: 'memo', v: '' }]); assert.deepEqual(p.add, [{ phone: '가', memo: '3' }, { phone: '나', memo: bad }]);
+  const q = go('|5\n|', { at: { row: 'r1', col: 'name' } }); assert.equal(q.ro, 1); assert.equal(q.clash, 0);
 });
-test('머리글이 없으면 사람이 고름 · 이미 쓰인 칸을 고르면 옮겨 감 · 머리글 켜고 끄기', () => {
-  const { m } = mk(); m.take([['예시 하나', ph(1)], ['예시 둘', ph(2)]]); assert.equal(m.view().head, false); assert.deepEqual(m.lost(), ['name']); m.pair(1, 'name'); m.pair(0, 'name'); assert.deepEqual(m.view().fields.map((f) => f.key), ['name', '']); assert.equal(m.view().total, 2); m.head(true); assert.equal(m.view().total, 1); assert.deepEqual(m.lost(), ['name']);
+test('머리글까지 복사 = 이름으로 맞춤 · 모두 새 줄(고른 칸과 상관없음) · 모르는 · 못 고치는 · 겹친 열은 뺀 이름으로 · 이름표가 다른 이름보다 먼저', () => {
+  const p = go('메모|성명|비고|번호표|이름\n하나|예시 셋|x|7|y'); assert.deepEqual([p.set, p.add], [[], [{ memo: '하나', name: '예시 셋' }]]); assert.deepEqual(p.skip, ['비고', '번호표', '이름']);
+  assert.deepEqual(go('성명\n예시 셋').add, [{ name: '예시 셋' }]); assert.equal(go('메모|그 밖\n가|나').skip.length, 0, '한 칸만 우연히 같은 것은 머리글이 아님'); assert.ok(go('이름|메모').why); assert.equal(go('메모').why, '');
 });
-test('받을 수 없는 것: 빈 글 · 머리글뿐 · 너무 많은 줄', () => {
-  const { m } = mk(); assert.ok(m.take([['', '']])); assert.ok(m.take([['이름', '연락처']])); assert.ok(m.take(Array.from({ length: MAX + 1 }, () => ['가']))); assert.equal(m.take([['이름']].concat(Array.from({ length: MAX }, () => ['가']))), ''); assert.ok(m.fill(Array.from({ length: MAX + 1 }, () => ['가']), ['name']));
+test('고른 칸이 없음 · 줄이 없음 = 모두 새 줄 · 첫 보이는 열부터 / fresh = 고른 열부터 새 줄', () => {
+  assert.deepEqual(go('가|1|틀림\n나', { at: null, rows: [] }).add, [{ name: '가', phone: bad }, { name: '나' }]); assert.deepEqual(go('메모글', { at: { row: 'r1', col: 'memo' }, fresh: true }).add, [{ memo: '메모글' }]);
 });
-test('살피기: 빈 꼭 칸 · 틀린 꼴 = 고칠 칸 · 이미 있음과 위 줄과 같음 = 기본으로 뺌, 다시 넣을 수 있음 · 고치면 다시 살핌', () => {
-  const F = mk({ rule: (v) => (v.memo === '금지' ? { memo: '안 되는 말' } : {}) }), { m } = F; F.have = ['예시 셋' + ph(3)]; m.fill([['예시 하나', ph(1), ''], ['', '12', '금지'], ['예시 셋', ph(3), ''], ['예시 하나', ph(1), '']], ['name', 'phone', 'memo']); const R = m.rows();
-  assert.deepEqual(kinds(m), ['ok', 'bad', 'same', 'same']); assert.deepEqual(m.line(R[1]).bad, { name: '비어 있음', phone: '번호 꼴이 틀림', memo: '안 되는 말' }); assert.equal(m.value(R[1], 'phone'), '12'); assert.ok(m.line(R[3]).say.startsWith('위 줄과')); assert.equal(m.count().on, 1);
-  assert.ok(m.pick(R[1], true)); assert.equal(m.pick(R[2], true), ''); assert.equal(m.count().on, 2); m.pick(R[0], false); assert.deepEqual(kinds(m), ['off', 'bad', 'same', 'ok'], '앞 줄을 빼면 뒤 줄이 넣을 줄'); m.pick(R[0], true); assert.equal(m.line(R[3]).kind, 'same');
-  assert.equal(m.set([{ row: R[1], col: 'name', v: '예시 둘' }, { row: R[1], col: 'phone', v: ph(2) }, { row: R[1], col: 'memo', v: '' }, { row: R[0], col: 'name', v: '예시 하나' }]), 3); assert.equal(m.line(R[1]).kind, 'ok'); m.undo(); assert.equal(m.line(R[1]).kind, 'bad'); m.redo(); assert.equal(m.line(R[1]).kind, 'ok');
+test('이름이 달라지는 줄 수: 두 줄 넘게 붙일 때만 · 같은 이름 · 빈 이름은 세지 않음 · 값 하나를 범위에 넣는 것도 아님', () => {
+  assert.equal(go('예시 하나\n예시 다름').clash, 1); assert.equal(go('다름').clash, 0); assert.equal(go('가\n가', { one: true }).clash, 0); assert.equal(go('예시 하나\n').clash, 0);
 });
-test('같은 글은 한 번만 살핌', () => { const F = mk(); F.m.fill(Array.from({ length: 300 }, () => ['예시', '', '같은 메모']), ['name', 'phone', 'memo']); F.m.count(); assert.equal(F.calls, 2); });
-test('보내기: 한 줄의 거절이 다른 줄을 막지 않음 · 동시에 넷까지 · 못 넣은 줄만 남고 고쳐서 다시', async () => {
-  const F = mk(); let now = 0, top = 0; F.m.fill(Array.from({ length: 30 }, (_, i) => ['예시 ' + i, i === 7 ? '틀림' : '', '']), ['name', 'phone', 'memo']);
-  F.how = (v) => (v.name === '예시 3' ? { ok: false, why: '권한 없음' } : { ok: true, row: v.name }); const ticks = [];
-  const m2 = pasteModel({ cols: COLS, need: ['name'], check: (c, t) => ({ v: t, err: '' }), keys: () => [], have: () => [], send: async () => { top = Math.max(top, ++now); await new Promise((ok) => setTimeout(ok, 1)); now--; return { ok: true, row: 'x' }; } }); m2.fill(Array.from({ length: 20 }, () => ['가']), ['name']); await m2.run(() => {}); assert.equal(top, 4);
-  const r = await F.m.run((a, b) => ticks.push([a, b])); assert.equal(r.added.length, 28); assert.equal(r.halt, ''); assert.deepEqual(ticks.at(-1), [29, 29]); assert.deepEqual(kinds(F.m), ['refused', 'bad']); const s = F.m.sum(r); assert.equal(s.left, 2); assert.deepEqual(s.groups.map((g) => g.why).sort(), ['권한 없음', '연락처 번호 꼴이 틀림']);
-  F.how = null; F.sent = []; F.m.set([{ row: F.m.rows()[1], col: 'phone', v: '' }]); const r2 = await run(F); assert.deepEqual(F.sent, ['예시 3', '예시 7']); assert.equal(r2.added.length, 2); assert.deepEqual(F.m.rows(), []);
+test('이미 있는 줄 · 붙인 줄끼리 같은 줄은 뺌 · 너무 많으면 까닭', () => {
+  const p = go('예시 하나||010-0000-0001\n가||1\n가||1\n가||2', { at: null }); assert.equal(p.dup, 2); assert.deepEqual(p.add.map((x) => x.phone), ['1', '2']); assert.ok(go(Array(MAX + 2).fill('가').join('\n')).why.startsWith('한 번에'));
 });
-test('끊김: 들어간 줄 · 알 수 없는 줄 · 보내지 않은 줄을 가름 · 알 수 없는 줄은 다음에도 저절로 가지 않음', async () => {
-  const F = mk(); F.m.fill(Array.from({ length: 12 }, (_, i) => ['예시 ' + i]), ['name']); F.how = (v) => (+v.name.slice(3) >= 5 ? { ok: false, unsure: true, net: true, why: '끊김' } : { ok: true, row: v.name });
-  const r = await run(F); assert.equal(r.halt, 'net'); assert.equal(r.added.length, 5); const c = F.m.count(); assert.equal(c.unsure, F.sent.length - 5); assert.equal(c.unsure + c.ok, 7); assert.ok(c.ok >= 3); const s = F.m.sum(r); assert.deepEqual(s.groups.map((g) => g.why).sort(), ['들어갔는지 확인 필요', '아직 보내지 않음']); assert.equal(s.left, 7);
-  F.how = null; const was = new Set(F.sent); F.sent = []; const r2 = await run(F); assert.equal(r2.added.length, c.ok); assert.ok(F.sent.every((n) => !was.has(n)), '보냈던 줄은 다시 보내지 않음'); assert.deepEqual([...new Set(kinds(F.m))], ['unsure']);
-  F.m.set([{ row: F.m.rows()[0], col: 'memo', v: '고침' }]); assert.equal(F.m.line(F.m.rows()[0]).kind, 'unsure', '고쳐도 알 수 없는 줄'); F.m.pick(F.m.rows()[0], true); F.sent = []; await run(F); assert.equal(F.sent.length, 1);
+
+const SEX = { key: 'sex', label: '성별', input: '고르기', opts: () => [{ v: '남' }, { v: '여' }] }, ID = { 하나중: 'sc1', 둘중: 'sc2' }, SCH = { key: 'sch', label: '학교', input: '고르기', opts: [{ v: '하나중' }], id: (t) => ID[t] || '' }, HOLD = { key: 'hold', label: '보류', input: '체크' }, BIRTH = { key: 'birth', label: '생일', input: '날짜', kind: '날짜', also: '추정' }, MEMO = { key: 'memo', label: '메모' };
+const ALL = [SEX, SCH, HOLD, BIRTH, MEMO], own = (...L) => [unpack(pack([L]))[0]], put = (cells, col, order = ALL.map((c) => c.key)) => plan(cells, { cols: ALL, order, rows: ['r1'], at: { row: 'r1', col }, need: [], value: () => '', check: (c, t) => ({ v: t, err: '' }), have: [] });
+test('밖에서 온 글: 고르는 칸 · 체크는 받지 않고 뺀 값 수만(빈 칸은 세지 않음)', () => { const p = put([['남', '하나중', 'true', '2012-05-20', '글']], 'sex'); assert.deepEqual(p.set.map((x) => x.col), ['birth', 'memo']); assert.equal(p.set[0].v, '2012.05.20'); assert.equal(p.pick, 3); assert.equal(put([['', '']], 'sex').pick, 0); });
+test('우리 표에서 복사한 것: 같은 종류의 칸끼리 받음 · 빈 값은 비움 · 다른 종류는 뺌 · 글 칸에는 이름 글자로', () => {
+  const p = put(own(cellFor(SEX, '여', '여'), cellFor(SCH, '하나중', '하나중'), cellFor(HOLD, true, true), cellFor(BIRTH, '2012.05.20', '2012.05.20', '')), 'sex'); assert.deepEqual(p.set.map((x) => x.v), ['여', '하나중', true, '2012.05.20']); assert.equal(p.pick, 0);
+  assert.deepEqual(put(own(cellFor(SEX, '', ''), cellFor(SCH, '', ''), cellFor(HOLD, false, false)), 'sex').set.map((x) => x.v), ['', '', false]); const q = put(own(cellFor(SEX, '여', '여')), 'sch'); assert.deepEqual([q.set.length, q.pick], [0, 1]);
+  assert.equal(put(own(cellFor(SCH, '하나중', '하나중')), 'memo').set[0].v, '하나중'); assert.deepEqual([put(own(cellFor(HOLD, true, true)), 'memo').pick, put(own(cellFor(HOLD, false, false)), 'memo').pick], [1, 0]);
 });
-test('보내기 전에 막힌 것(net · unsure 아님) = 보내지 않은 줄 · 멈춤 = 보낸 것만 끝내고 나머지는 그대로', async () => {
-  const F = mk(); F.m.fill([['예시 하나'], ['예시 둘']], ['name']); F.how = () => ({ ok: false, net: true, why: '끊김' }); await run(F); assert.deepEqual(kinds(F.m), ['ok', 'ok']);
-  const G = mk(); G.m.fill(Array.from({ length: 20 }, (_, i) => ['예시 ' + i]), ['name']); const p = run(G); G.m.stop(); const r = await p; assert.equal(r.halt, 'stop'); assert.equal(r.added.length, 4); assert.equal(G.m.count().ok, 16);
+test('표시를 믿지 않음: 지금 목록에 없는 값 · 가릴 수 없는 값 · 꼴이 틀린 표시', () => {
+  assert.equal(take(SCH, { t: '하나중', k: '고르기:sch', v: 'other' }), undefined); assert.equal(take(SCH, cellFor(SCH, '둘중', '둘중')), undefined); assert.equal(take(SCH, cellFor(SCH, '모름중', '모름중')), undefined); assert.equal(put(own(cellFor(SCH, '모름중', '모름중')), 'sch').pick, 1);
+  ['', 'x', '{}', '{"rows":[]}', '{"rows":[[1]]}', '{"rows":[[{"t":1,"k":"","v":""}]]}', 'null'].forEach((t) => assert.equal(unpack(t), null, t));
 });
-test('보내기 직전 한 번 더 찾기: 있으면 보내지 않고 뺌 · 알고도 넣으면 다시 묻지 않음 · 못 물으면 보내지 않음', async () => {
-  let asked = 0; const F = mk({ find: async (v) => { asked++; return v.name === '예시 둘' ? { ok: true, hit: '예시 2관에 이미 있음' } : { ok: true, hit: '' }; } }); F.m.fill([['예시 하나'], ['예시 둘']], ['name']); let r = await run(F); assert.deepEqual(F.sent, ['예시 하나']); assert.deepEqual(kinds(F.m), ['same']); assert.equal(F.m.sum(r).groups[0].why, '예시 2관에 이미 있음');
-  F.m.pick(F.m.rows()[0], true); asked = 0; r = await run(F); assert.equal(asked, 0); assert.equal(r.added.length, 1);
-  const G = mk({ find: async () => ({ ok: false, net: true }) }); G.m.fill([['예시 하나']], ['name']); r = await run(G); assert.equal(r.halt, 'net'); assert.deepEqual(G.sent, []); assert.deepEqual(kinds(G.m), ['ok']);
+test('추정 날짜: 추정인 채로 · 글 칸에는 보이는 글로 · 추정 표시가 없는 날짜 칸은 뺌', () => {
+  const c = cellFor(BIRTH, '2012.01.01', '2012.01.01', '2012'); assert.equal(put(own(c), 'birth').set[0].v, '2012(추정)'); assert.equal(put(own(c), 'memo').set[0].v, '2012(추정)'); assert.equal(take({ key: 'd', input: '날짜' }, c), undefined);
 });

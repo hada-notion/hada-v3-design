@@ -5,7 +5,6 @@
 //     cb(효과) = 자리가 받을 것: save{v 글 — 여럿이면 ', ' 로 이은 글} · enter(고르고 닫힘) · cancel(Esc · 칸 누름으로 판만 닫힘) · next · prev · drop(고름 풀림) · notice · add · make · recent · reorder · more
 //     send(ev) = 자리가 넣는 것: press(한 번 = 고름 · 한 번 더 = 엶) · focus · blur · open{text?} · compose · set{v}
 //   pickCell(o, 값) → 닫힌 모습 글(HTML) — 표 칸이 입력기를 열지 않고 그릴 때
-//   pickCheck(o, 글) → { v, err } — 붙여넣은 글이 고를 수 있는 값인지
 // 닫힌 모습: 옵션 = 색 칩(고정 10색 · 색 이름은 선택지의 c) · 이어진 값(kind 가 있는 값) = 밑줄 글. 자리가 무엇인지 모른다.
 // 모양 원본: tools/parts/tpl/pick-rows.html(줄 높이 32 · 묶음 머리 · 방향키 자리 바탕 · ✓) · tools/menus/parts/opt-lib.js optChipCss(칩 24 · 좌우 8 · 모서리 6 · 12/600) · tools/menus/parts/core/04-js.txt OPTPAL0(10색)
 //   · tools/menus/parts/title-row.html 칸 목록 상자(안쪽 4 · 모서리 큰 · 팝오버 그림자 · 폭 320까지) · 찾기 칸 = 시안 Inputs ③(높이 32 · 종이 바탕)
@@ -56,12 +55,6 @@ function one(p) {
 }
 const many = (picked) => picked.map(one).join("");
 export function pickCell(o, v) { style(faceCss); style(pickCss); return many(L.view(state(o || {}, v)).picked); }
-export function pickCheck(o, text) {
-  const s = state(o || {}, ""), hit = (t) => s.opts.find((x) => x.v === t) || s.opts.find((x) => x.t === t);
-  const parts = s.multi ? String(text == null ? "" : text).split(/\s*,\s*/).map((t) => t.trim()).filter(Boolean) : [String(text == null ? "" : text).trim()].filter(Boolean);
-  const out = parts.map((t) => { const x = hit(t); return x ? (x.off ? null : x.v) : s.add ? t : null; });
-  return out.includes(null) ? { v: "", err: "고를 수 없는 값입니다" } : { v: out.join(", "), err: "" };
-}
 
 export function pickInput(host, o, cb) {
   style(faceCss); style(pickCss);

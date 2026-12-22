@@ -1,4 +1,4 @@
-// 여러 줄 붙여넣기 창(paste/)을 학생 목록 명세에 붙여 브라우저로 눌러 보는 시험 — 서버를 부르지 않는다(SRV.call 을 바꿔 끼움). 돌리기: node v4/view/paste.browser.mjs   (캡처도 남기려면 SHOTS=<폴더>)
+// 표에 바로 붙여넣기 · 저장 안 된 줄(paste/ · view/unsaved.mjs)을 학생 목록 명세에 붙여 브라우저로 눌러 보는 시험 — 서버를 부르지 않는다(SRV.call 을 바꿔 끼움). 돌리기: node v4/view/paste.browser.mjs   (캡처도 남기려면 SHOTS=<폴더>)
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -11,23 +11,22 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.
 const HTML = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="/v4/values/values.css"><style>html,body{height:100%;margin:0}#set{position:fixed;inset:0}</style></head><body><div id="set"></div><script type="module">
 import { SRV } from "/v4/server/server.js"; import { viewSet } from "/v4/view/set.js"; import { toast } from "/v4/frame/toast.js"; import { studentList } from "/v4/menus/student-list.js"; import { BRANCH } from "/v4/server/branch.js";
 window.hadaMe = { branches: [{ id: "b1", name: "예시 1관" }, { id: "b2", name: "예시 2관" }] };
-const F = window.F = { DB: {}, G: {}, OUT: new Set(), sent: [], notes: [], how: null, wait: 5, away: [], live: 0, top: 0, spec: studentList }; let made = 0;
-const NM = { sc1: "하다중학교", sc2: "하다고등학교" }, COL = { "이름": "name", "생년월일": "birth", "문의일": "inquired_at", "학생번호": "phone", "학교id": "school_id", "성별": "gender", "주소": "address", "문의경로": "inquiry_source" };
+const F = window.F = { DB: {}, OUT: new Set(), sent: [], notes: [], how: null, wait: 5, away: [], live: 0, top: 0, spec: studentList }; let made = 0;
+const NM = { sc1: "하다중학교", sc2: "하다고등학교" }, COL = { "이름": "name", "생년월일": "birth", "문의일": "inquired_at", "학생번호": "phone", "학교id": "school_id", "성별": "gender", "주소": "address", "문의경로": "inquiry_source", "보류": "hold", "생년추정": "birth_estimated" };
 [["예시 하나", 1], ["예시 둘", 2]].forEach((x) => { F.DB["s" + ++made] = { name: x[0], phone: "010-0000-000" + x[1], birth: "2013-05-0" + x[1] }; });
-const row = (id) => { const d = F.DB[id], g = F.G[d.guardian_id] || {}, C = { "학생id": { v: id }, "상태": { v: "신규문의" }, "학교": { v: NM[d.school_id] || null }, "보호자관계": { v: g.relation || null }, "보호자이름": { v: g.name || null }, "보호자번호": { v: g.phone || null }, "생년추정": { v: "false" } }; Object.keys(COL).forEach((k) => { C[k] = { v: d[COL[k]] || null, src: { t: "students", id, c: COL[k] } }; }); return { row: id, cells: C }; };
-const put = (q) => { const id = "s" + ++made; let s; q.items.forEach((x) => { if (x.t === "guardian_contacts") F.G["g" + id] = x.values; if (x.t === "students") s = Object.assign({}, x.values); }); if (s.guardian_id) s.guardian_id = "g" + id; F.DB[id] = s; return { ok: true, made: q.items.map((x) => ({ t: x.t, id: x.t === "students" ? id : x.t[0] + id, as: x.as })) }; };
+const row = (id) => { const d = F.DB[id], g = {}, C = { "학생id": { v: id }, "상태": { v: "신규문의" }, "학교": { v: NM[d.school_id] || null }, "보호자관계": { v: g.relation || null }, "보호자이름": { v: g.name || null }, "보호자번호": { v: g.phone || null } }; Object.keys(COL).forEach((k) => { C[k] = { v: d[COL[k]] || (/^(보류|생년추정)$/.test(k) ? "false" : null), src: { t: "students", id, c: COL[k] } }; }); return { row: id, cells: C }; };
+const put = (q) => ({ ok: true, made: q.items.map((x) => { const id = "s" + ++made; F.DB[id] = Object.assign({}, x.values); return { t: x.t, id }; }) });
 const ans = (q) => {
   if (q.op === "slice") return { ok: true, rows: q.name === "학생목록" ? Object.keys(F.DB).filter((id) => !F.OUT.has(id) && (!q.eq || q.eq["학생id"] === id)).map(row)
     : q.name === "학교목록" ? Object.keys(NM).map((id) => ({ row: id, cells: { "이름": { v: NM[id] }, "학교구분": { v: "중등" }, "사용": { v: "true" } } }))
     : [["gender", "남"], ["gender", "여"], ["inquiry_source", "소개"]].map((v, i) => ({ row: "o" + i, cells: { "목록": { v: v[0] }, "값": { v: v[1] }, "순서": { v: String(i) }, "색": { v: "파랑" }, "사용": { v: "true" } } })) };
   if (q.op === "findSame") return F.off ? null : { ok: true, rows: F.away.filter((x) => x.p === q.q).map((x) => ({ name: x.name, linked: false, branches: ["예시 2관"] })) };
-  if (q.op === "create") { const n = q.items.at(-1).values.name, f = F.how && F.how[n]; if (f === "lost") { put(q); return null; } if (f === "net") return null; if (f) return { ok: false, why: f }; return put(q); }
+  if (q.op === "create") { if (q.items.length > 10) return { ok: false, why: "생성할 줄 목록(1~10개)" }; const f = F.how && q.items.map((x) => F.how[x.values.name]).find(Boolean); if (f === "lost") { put(q); return null; } if (f === "net") return null; if (f) return { ok: false, why: f }; return put(q); }
   if (q.op === "trash") { q.items.forEach((x) => F.OUT.add(x.id)); return { ok: true }; }
   if (q.op === "restore") { q.items.forEach((x) => F.OUT.delete(x.id)); return { ok: true }; }
-  if (q.op === "edits") { q.items.forEach((x) => { F.DB[x.src.id][x.src.c] = x.value; }); return { ok: true, results: [] }; } };
+  if (q.op === "edits") { if (q.items.length > 20) return { ok: false, why: "많음" }; if (F.how && q.items.some((x) => F.how[x.value])) return { ok: false, why: F.how[q.items.find((x) => F.how[x.value]).value] }; q.items.forEach((x) => { F.DB[x.src.id][x.src.c] = x.value; }); return { ok: true, results: [] }; } };
 SRV.call = (q) => { F.sent.push(JSON.parse(JSON.stringify(q))); if (q.op === "create") F.top = Math.max(F.top, ++F.live); return new Promise((ok) => setTimeout(ok, F.wait)).then(() => { if (q.op === "create") F.live--; const r = ans(q); if (!r) throw new Error("끊김"); return r; }); };
-const set = viewSet(document.getElementById("set"), studentList, { hist() {}, notice: (m, u) => { F.notes.push(m); toast(m, u); }, go: () => {} }); set.show({}); set.menu.ready(0).then(() => { F.tbl = () => set.menu.table(0); F.set = set; });
-F.drop = (text) => { const d = new DataTransfer(); d.setData("text/plain", text); document.activeElement.dispatchEvent(new ClipboardEvent("paste", { clipboardData: d, bubbles: true, cancelable: true })); };
+F.BR = BRANCH; F.boot = () => { const set = viewSet(document.getElementById("set"), studentList, { hist() {}, notice: (m, u, l) => { const k = l && l.text(); F.notes.push([m, k].filter(Boolean).join(' · ')); return toast(m, u, l); }, go: () => {} }); set.show({}); set.menu.ready(0).then(() => { F.tbl = () => set.menu.table(0); F.set = set; }); }; F.boot();
 </script></body></html>`;
 const server = http.createServer(async (q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]); if (u === '/try') { r.writeHead(200, { 'content-type': MIME['.html'] }); r.end(HTML); return; }
@@ -36,74 +35,111 @@ const server = http.createServer(async (q, r) => {
 });
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
 const base = 'http://127.0.0.1:' + server.address().port, URL0 = base + '/try', SHOTS = process.env.SHOTS || '';
-const browser = await chromium.launch(), ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 }); await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base });
+const browser = await chromium.launch(), ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 });   /* 클립보드 권한을 주지 않음 */
 const page = await ctx.newPage(), errs = []; page.on('pageerror', (e) => { errs.push(String(e)); console.log('  쪽 오류 ' + e); });
 
 page.setDefaultTimeout(5000);
 let pass = 0, fail = 0; const bad = [];
 const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error((what || '값') + ': ' + JSON.stringify(a) + ' ≠ ' + JSON.stringify(b)); };
+const same = (a, b) => eq(Object.entries(a).sort(), Object.entries(b).sort());
 const yes = (v, what) => { if (!v) throw new Error(what + ' 가 아님'); };
 async function t(name, fn) {
   await page.goto('about:blank'); await page.goto(URL0); await page.waitForFunction(() => window.F && F.tbl); await page.waitForSelector('.tb-row');
   try { await fn(); pass++; console.log('  통과  ' + name); } catch (e) { fail++; bad.push(name); if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'fail-' + fail + '.png') }); console.log('  실패  ' + name + '\n        ' + String(e.message).split('\n')[0]); }
 }
-const shot = async (n) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'paste-' + n + '.png') }); };
+const shot = async (n) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'tpaste-' + n + '.png') }); };
 const M = '[data-part="메뉴 페이지"] ', wait = (ms = 150) => page.waitForTimeout(ms), key = (k) => page.keyboard.press(k);
 const sent = (op) => page.evaluate((op) => F.sent.filter((q) => q.op === op), op), clear = () => page.evaluate(() => { F.sent.length = 0; }), how = (h) => page.evaluate((h) => { F.how = h; }, h);
 const names = () => page.evaluate(() => F.tbl().state().rows.map((r) => F.spec.rowTitle(r))), note = () => page.evaluate(() => F.notes.at(-1) || '없음');
-const open = async () => { await page.locator(M + '[aria-label="학생 추가"]').first().click(); await page.locator('.mn-pop .mn-b', { hasText: '여러 줄 붙여넣기' }).click(); await page.waitForSelector('.pw'); };
-const drop = (rows) => page.evaluate((x) => F.drop(x), rows.map((r) => r.join('\t')).join('\n'));
-const press = (text) => page.locator('.pw-f button', { hasText: text }).click();
-const chips = () => page.locator('.pw-b>.pw-chips .pw-chip').allInnerTexts(), band = () => page.locator('.pw-band b').innerText(), groups = () => page.locator('.pw-band .pw-chip').allInnerTexts();
-const pcell = (ri, ci) => page.locator('.pw .tb-row[data-ri="' + ri + '"] [data-ci="' + ci + '"]');   /* 창의 열: 0 넣기 · 1 살핌 · 2 이름 · 3 생년월일 … 값이 들어온 열이 앞 */
-const gone = () => page.waitForSelector('.pw', { state: 'detached' }), ph = (n) => '010-0000-000' + n, bare = (n) => '1000000' + '00' + n;
-const look = async (rows) => { await open(); await drop(rows); await press('확인하기'); };
-const kid = (q) => q.items.at(-1).values;
+const ph = (n) => '010-0000-000' + n, bare = (n) => '1000000' + '00' + n, packs = async () => (await sent('create')).map((q) => q.items.map((x) => x.values.name)), made = async () => (await packs()).flat(), kid = (q) => q.items[0].values;
+/* 밖(엑셀 등)에서 복사한 것: 다른 글 칸에서 글만 복사해 둠 */
+const outside = async (x) => { await page.evaluate((x) => { const e = document.createElement('textarea'); e.id = 'out'; e.value = x; document.body.appendChild(e); e.focus(); e.select(); }, x); await key('Control+c'); await page.evaluate(() => { document.getElementById('out').remove(); }); };
+const pick = (row, col = '이름') => page.evaluate(([row, col]) => { const T = F.tbl(); T.send({ type: 'pressOut' }); T.send({ type: 'pick', row: T.state().rows[row], col }); T.focus(); }, [row, col]);
+const drop = async (rows, ms = 200) => { await outside(rows.map((r) => r.join('\t')).join('\n')); await key('Control+v'); await wait(ms); };
+const asks = () => page.locator('.ak-t').innerText(), asked = () => page.locator('.ak').count(), press = async (text, ms = 300) => { await page.locator('.ak-b', { hasText: text }).click(); await wait(ms); };
+const cell = (ri, col) => page.evaluate((col) => F.tbl().state().order.indexOf(col), col).then((ci) => page.locator(M + '.tb-row[data-ri="' + ri + '"] [data-ci="' + ci + '"]'));
+const reds = () => page.locator(M + '.cl-bad').count(), whyOn = () => page.locator(M + '.cl-bad .in-t-err').allInnerTexts(), tip = async () => (await note()).split(' · ');
+const undo = async () => { await key('Control+z'); await wait(300); };
 
-console.log('여러 줄 붙여넣기 창 + 가짜 창구');
+console.log('표에 바로 붙여넣기 + 가짜 창구');
 
-await t('입구: 추가 단추 = 메뉴 둘 · 한 명 추가 = 보조창 · 표 끝 + 추가는 바로 한 명 · 창은 붙여넣는 자리에 포커스', async () => {
-  await page.locator(M + '[aria-label="학생 추가"]').first().click(); eq((await page.locator('.mn-pop .mn-b').allInnerTexts()).map((x) => x.trim()), ['한 명 추가', '여러 줄 붙여넣기']); await page.locator('.mn-pop .mn-b').first().click(); await wait(); yes(await page.locator(M + '.as-f.save').count(), '보조창 저장'); await key('Escape'); await wait();
-  await page.locator(M + 'button.tb-end').click(); await wait(); yes(await page.locator(M + '.as-f.save').count(), '바로 한 명'); await key('Escape'); await key('Escape'); await wait();
-  await open(); eq(await page.evaluate(() => document.activeElement.className), 'pw-in'); await shot('1-input'); await key('Escape'); await gone();
+await t('빈 표 · 고른 칸 없음: 첫 보이는 열부터 새 줄 · 묻기 전에는 보내지 않음 · 취소하면 그대로', async () => {
+  await page.evaluate(() => { F.DB = {}; F.set.destroy(); document.getElementById('set').innerHTML = ''; }); await page.evaluate(() => F.boot()); await wait(300); eq((await names()).length, 0); await clear();
+  await drop([['예시 하나', '', '2013.05.01'], ['예시 둘', '', '']]); eq(await asks(), '2명 새로 추가할까요?'); eq((await page.evaluate(() => F.sent.length)), 0); await key('Escape'); await wait(); eq((await names()).length, 0);
+  await drop([['예시 하나', '', '2013.05.01'], ['예시 둘', '', '']]); await key('Enter'); await wait(300); eq(await names(), ['예시 하나', '예시 둘']); eq(await made(), ['예시 하나', '예시 둘']); eq(await note(), '2명 추가');
 });
-await t('붙여넣기 → 저절로 짝 → 확인 → 추가: [추가] 전에는 보내지 않음 · 값 다듬기 · 보호자까지 한 묶음 · 한 번만 다시 읽음 · 되돌리기 한 번', async () => {
-  await clear(); await open(); await drop([['성명', '생일', '학생 휴대폰', '학교명', '성별', '보호자 관계', '학부모 연락처', '비고'], ['예시 셋', '2012-3-4', bare(3), '하다중학교', '여자', '엄마', ph(4), '없는 칸'], ['예시 넷', '40972', '', '', '', '', '', '']]);
-  eq(await page.locator('.pw-m .pk').allInnerTexts(), ['이름', '생년월일', '학생 연락처', '학교', '성별', '보호자 관계', '보호자 연락처', '넣지 않음']); await shot('2-map'); await press('확인하기'); eq(await chips(), ['넣을 줄 2']); eq((await pcell(0, 3).innerText()).trim(), '2012.03.04'); eq((await pcell(1, 3).innerText()).trim(), '2012.03.04');
-  eq(await page.evaluate(() => F.sent.length), 0, '[추가] 전 보낸 말'); await press('2명 추가'); await gone(); await wait();
-  const C = await sent('create'); eq(C.length, 2); eq(C.find((q) => q.items.length === 3).items, [{ t: 'guardians', as: 'g', values: { branch_id: 'b1' } }, { t: 'guardian_contacts', values: { guardian_id: '$g', relation: '어머니', is_primary: 'true', phone: ph(4) } }, { t: 'students', values: { branch_id: 'b1', name: '예시 셋', birth: '2012-03-04', phone: ph(3), school_id: 'sc1', gender: '여', guardian_id: '$g' } }]);
-  eq(C.find((q) => q.items.length === 1).items[0].values, { branch_id: 'b1', name: '예시 넷', birth: '2012-03-04' }); eq((await sent('slice')).filter((q) => q.name === '학생목록').length, 1); eq(await note(), '2명 추가'); eq((await names()).length, 4);
-  await page.locator('.toast-b').click(); await wait(); eq((await sent('trash')).map((q) => q.items.length), [2]); eq(await names(), ['예시 하나', '예시 둘']); await page.locator(M + '.tbx').click({ position: { x: 300, y: 70 } }); await key('Control+y'); await wait(300); eq((await names()).length, 4);
+await t('머리글까지 복사: 열 이름으로 맞춤 · 고른 칸과 상관없이 새 줄 · 값 다듬기 · 뺀 열 알림 · 목록 다시 읽기는 끝에 한 번 · Ctrl+Z 한 번 · Ctrl+Y', async () => {
+  await pick(0, '주소'); await clear(); await drop([['성명', '생일', '학생 휴대폰', '학교명', '성별', '보호자 연락처', '비고'], ['예시 셋', '2012-3-4', bare(3), '하다중학교', '여', ph(4), '가'], ['예시 넷', '20120304', '', '', '', '', '']]);
+  eq(await asks(), '2명 새로 추가할까요?'); yes((await page.locator('.ak-l').innerText()).includes('비고'), '뺀 열을 물음에도'); await shot('1-ask'); await press('추가');
+  eq((await sent('create')).map((q) => q.items), [[{ t: 'students', values: { branch_id: 'b1', name: '예시 셋', birth: '2012-03-04', phone: ph(3) } }, { t: 'students', values: { branch_id: 'b1', name: '예시 넷', birth: '2012-03-04' } }]]);
+  eq((await sent('slice')).filter((q) => q.name === '학생목록').length <= 2, true); eq(await note(), '2명 추가 · 고르는 칸이라 뺀 값 2개 · 넣지 않은 열: 보호자 연락처, 비고'); await shot('2-done'); eq(await names(), ['예시 하나', '예시 둘', '예시 셋', '예시 넷']);
+  await undo(); eq(await names(), ['예시 하나', '예시 둘']); eq((await sent('trash')).map((q) => q.items.length), [2]); await key('Control+y'); await wait(300); eq((await names()).length, 4);
 });
-await t('확인: 틀린 값 · 빈 이름 = 빨강 · 이미 있는 학생은 기본으로 뺌 · 다시 넣기 · 칸에서 바로 고침 · 되돌리기', async () => {
-  await look([['이름', '생년월일', '학생 연락처', '학교'], ['예시 하나', '', ph(1), ''], ['', '201206', '', ''], ['예시 다섯', '2012.05.06', ph(5), '없는학교'], ['예시 둘', '2013.05.02', '', ''], ['예시 여섯', '', '', '']]);
-  eq(await chips(), ['넣을 줄 1', '고칠 줄 2', '겹치는 줄 2']); eq(await page.locator('.pw .cl-bad').count() >= 3, true); yes((await pcell(0, 1).innerText()).includes('이름 · 번호 같음'), '겹친 까닭'); await shot('3-check');
-  await pcell(0, 0).click(); await wait(); await press('2명'); await wait(300); eq((await sent('create')).map((q) => kid(q).name).sort(), ['예시 여섯', '예시 하나']); eq(await band(), '2명 추가 · 2줄 못 넣음 · 1줄 뺌'); await shot('4-result');
-  const g = await groups(); yes(g.some((x) => x.startsWith('이름 비어 있음')), '까닭 묶음 ' + g); await page.locator('.pw-band .pw-chip', { hasText: '이름 비어 있음' }).click(); await page.keyboard.type('예시 일곱'); await key('Tab'); await wait(); await page.keyboard.type('2012.06.01'); await key('Enter'); await wait();
-  eq(await chips(), ['넣을 줄 1', '고칠 줄 1', '겹치는 줄 1']); await key('Control+z'); await wait(); eq((await chips())[0], '고칠 줄 2'); await key('Control+y'); await wait(); await clear(); await press('1명 추가'); await wait(300); eq(kid((await sent('create'))[0]), { branch_id: 'b1', name: '예시 일곱', birth: '2012-06-01' }); eq((await sent('create')).length, 1);
+await t('넘친 줄: 겹친 줄은 고치고 넘친 줄은 물은 뒤 맨 아래에 · 되돌리기 한 번에 둘 다', async () => {
+  await pick(1, '주소'); await drop([['가 주소'], ['나 주소']]); eq(await asks(), '1명 새로 추가할까요?'); await press('추가'); eq(await made(), [], '이름이 없으면 보내지 않음'); eq((await names()).length, 3); eq(await page.evaluate(() => F.DB.s2.address), '가 주소'); eq(await tip(), ['1칸 고침', '고칠 칸 1개']);
+  await undo(); eq((await names()).length, 2); eq(await page.evaluate(() => F.DB.s2.address || ''), '');
 });
-await t('거절 · 다른 관 학생: 까닭과 함께 남음 · 나머지는 들어감 · 띠의 되돌리기 = 들어간 줄만', async () => {
-  await how({ '예시 셋': '권한이 없습니다' }); await page.evaluate((p) => { F.away = [{ name: '예시 넷', p }]; }, ph(4).replace(/-/g, '')); await look([['이름', '학생 연락처'], ['예시 셋', ph(3)], ['예시 넷', ph(4)], ['예시 다섯', ph(5)]]); await press('3명'); await wait(300);
-  eq(await band(), '1명 추가 · 2줄 못 넣음'); const g = await groups(); yes(g.includes('권한이 없습니다 1') && g.some((x) => x.includes('예시 2관에 이미 있는 학생')), g.join()); eq((await sent('create')).length, 2); await page.locator('.pw-band button', { hasText: '되돌리기' }).click(); await wait(); eq(await names(), ['예시 하나', '예시 둘']); yes(await page.locator('.pw').count(), '창은 그대로');
+await t('이름이 바뀌는 자리: [새로 추가] · [이 자리에 덮어쓰기] · 취소', async () => {
+  const L = [['예시 셋'], ['예시 넷'], ['예시 다섯']], go = async () => { await pick(0); await drop(L); eq(await asks(), '2명의 학생 이름이 바뀝니다'); }; await go(); await shot('3-clash'); await press('취소'); eq(await names(), ['예시 하나', '예시 둘']);
+  await go(); await press('덮어쓰기'); eq(await asked(), 0, '한 번만 물음'); eq(await names(), ['예시 셋', '예시 넷', '예시 다섯']); eq(await note(), '1명 추가 · 2칸 고침'); await undo(); eq(await names(), ['예시 하나', '예시 둘']); eq(await page.evaluate(() => F.DB.s1.name), '예시 하나');
+  await go(); await press('새로 추가'); eq(await names(), ['예시 하나', '예시 둘', '예시 셋', '예시 넷', '예시 다섯']);
 });
-await t('연결 끊김: 멈춤 · 들어간 줄 / 확인 필요 / 남은 줄 · 다시 추가해도 확인 필요 줄은 안 감 · 실제로 들어간 줄은 목록에서 찾아 알림', async () => {
-  await how({ '예시 03': 'lost', '예시 04': 'net' }); await look([['이름', '학생 연락처']].concat(Array.from({ length: 12 }, (_, i) => ['예시 ' + String(i + 1).padStart(2, '0'), i === 2 ? ph(3) : '']))); await press('12명'); await wait(400);
-  const C = await sent('create'), n = (await names()).length; yes(C.length < 12, '새로 보내지 않음'); yes((await band()).startsWith('연결이 끊겨 멈췄습니다 · '), await band()); const g = await groups(); yes(g.some((x) => x.startsWith('들어갔는지 확인 필요')) && g.some((x) => x.startsWith('아직 보내지 않음')) && g.some((x) => x.startsWith('목록에 있음')), g.join()); await shot('5-net');
-  await how(null); await clear(); await press('명 추가'); await wait(400); const N = (await sent('create')).map((q) => kid(q).name); yes(!N.includes('예시 03') && !N.includes('예시 04'), '다시 보내지 않음'); eq((await names()).length, n + N.length); eq(new Set(await names()).size, (await names()).length, '두 번 들어간 줄 없음');
+await t('틀린 값: 적힌 글 그대로 빨간 칸 · 고르면 까닭 · 맞는 칸은 저장 · 고치면 저장 · Esc = 원래 값 · Delete = 비움', async () => {
+  await pick(0, '생년월일'); await drop([['201206', '', '없는글'], ['2012.05.06', '', ph(5)]]); eq(await asked(), 0); eq(await reds(), 2); eq(await tip(), ['2칸 고침', '고칠 칸 2개']); eq(await page.evaluate(() => [F.DB.s1.birth, F.DB.s2.birth, F.DB.s2.phone]), ['2013-05-01', '2012-05-06', ph(5)]);
+  await pick(0, '생년월일'); await wait(); eq((await (await cell(0, '생년월일')).innerText()).startsWith('201206'), true); eq((await whyOn()).length, 1, '까닭'); await shot('4-red'); await key('Escape'); await wait(); eq((await (await cell(0, '생년월일')).innerText()).trim(), '2013.05.01'); eq(await reds(), 1, 'Esc');
+  await pick(0, '학생번호'); await wait(); await key('Delete'); await wait(); eq(await reds(), 0, '비움'); eq((await (await cell(0, '학생번호')).innerText()).trim(), ''); await undo(); eq(await reds(), 1, '되돌림'); await pick(0, '학생번호'); await page.keyboard.type(ph(7)); await key('Enter'); await wait(); eq(await reds(), 0); eq(await page.evaluate(() => F.DB.s1.phone), ph(7));
 });
-await t('수백 줄: 동시에 넷 · 진행 수 · 멈춤 · 이어서 · 목록은 끝에 한 번', async () => {
-  await page.evaluate(() => { F.wait = 8; }); await look([['이름']].concat(Array.from({ length: 300 }, (_, i) => ['예시 학생 ' + i]))); await clear(); await press('300명'); await wait(200); yes(/^\d+ \/ 300$/.test(await page.locator('.pw-f>span').innerText()), '진행 수'); await press('멈춤'); await wait(300); const a = (await sent('create')).length; yes(a > 4 && a < 300, '멈춤 ' + a); eq(await band(), a + '명 추가 · ' + (300 - a) + '줄 못 넣음');
-  eq((await sent('slice')).filter((q) => q.name === '학생목록').length, 1); await press('명 추가'); await gone(); eq((await sent('create')).length, 300); eq((await names()).length, 302); eq(await page.evaluate(() => F.top), 4); await page.locator('.toast-b').click(); await wait(300); eq((await names()).length, 2 + a);
+await t('이름 빈 새 줄: 빨간 이름 칸으로 남고 보내지 않음 · 이름을 적으면 그때 추가 · 저장 안 된 줄은 우클릭 삭제(서버 안 감) · 떠날 때 남은 수', async () => {
+  await drop([['이름', '생년월일', '주소'], ['', '2012.06.01', '가 주소'], ['', '201206', ''], ['예시 셋', '2012.02.02', '']]); await press('추가'); eq(await made(), ['예시 셋']); eq(await tip(), ['1명 추가', '고칠 칸 3개']); eq(await page.evaluate(() => F.set.left()), 2);
+  await pick(2); await wait(); eq(await whyOn(), ['이름을 적어야 저장됩니다']); await page.keyboard.type('예시 넷'); await key('Enter'); await wait(300); same(kid((await sent('create'))[1]), { branch_id: 'b1', name: '예시 넷', birth: '2012-06-01', address: '가 주소' }); eq(await page.evaluate(() => F.set.left()), 1);
+  const n = (await names()).length, ri = await page.evaluate(() => F.tbl().state().rows.findIndex((r) => r.startsWith('new:'))); await clear(); await (await cell(ri, '이름')).click({ button: 'right' }); await page.locator('.mn-pop .mn-b', { hasText: '삭제' }).click(); await wait(); eq((await names()).length, n - 1); eq(await page.evaluate(() => [F.sent.length, F.set.left()]), [0, 0]); await undo(); eq((await names()).length, n);
 });
-await t('표에 붙여 넣다 넘친 줄: 물음 → 그 줄만 담아 확인 단계 · 있는 줄은 고침 · 취소하면 그대로', async () => {
-  const put = async () => { await page.evaluate(() => navigator.clipboard.writeText('예시 둘째\n예시 새하나\n예시 새둘')); await page.evaluate(() => F.tbl().send({ type: 'pick', row: 'srv:s2', col: '이름' })); await page.evaluate(() => F.tbl().focus()); await key('Control+v'); await wait(300); };
-  await put(); eq(await page.locator('.ak-t').innerText(), '2줄 새로 추가?'); await key('Escape'); await wait(); eq(await page.locator('.pw').count(), 0); eq(await names(), ['예시 하나', '예시 둘째']); await put(); await key('Enter'); await page.waitForSelector('.pw'); eq(await chips(), ['넣을 줄 2']); eq((await sent('create')).length, 0); await press('2명'); await gone(); await wait(); eq(await names(), ['예시 하나', '예시 둘째', '예시 새하나', '예시 새둘']);
+await t('이미 있는 학생: 이름 + 번호 · 이름 + 생년월일 · 붙인 줄끼리도 뺌 · 다른 관 학생은 남기고 알림 · 그래도 추가', async () => {
+  await page.evaluate((p) => { F.away = [{ name: '예시 넷', p }]; }, ph(4).replace(/-/g, '')); await drop([['이름', '생년월일', '학생 연락처'], ['예시 하나', '', ph(1)], ['예시 둘', '2013.05.02', ''], ['예시 셋', '', ph(3)], ['예시 셋', '', ph(3)], ['예시 넷', '', ph(4)]]);
+  eq(await asks(), '2명 새로 추가할까요?'); yes((await page.locator('.ak-l').innerText()).includes('이미 있는 학생 3명 뺌'), '겹침 수'); await press('추가'); eq(await made(), ['예시 셋']); yes((await note()).startsWith('1명 추가 · ') && (await note()).includes('이미 있는 학생 3명 뺌'), await note()); eq(await reds(), 1);
+  const ri = (await names()).length - 1; await (await cell(ri, '이름')).click({ button: 'right' }); await page.locator('.mn-pop .mn-b', { hasText: '그래도 추가' }).click(); await wait(300); eq(await made(), ['예시 셋', '예시 넷']); eq(await reds(), 0);
+  await clear(); await drop([['이름', '학생 연락처'], ['예시 하나', ph(1)]]); eq(await asked(), 0); yes((await note()).includes('이미 있는 학생 1명 뺌'), await note()); eq((await sent('create')).length, 0);
 });
-await t('파일: 고르기 · 머리글 켜고 끄기 · 칸 바꾸기 · 못 읽는 파일은 까닭 · 닫을 때 되물음', async () => {
-  await open(); const set = (name, text) => page.locator('.pw input[type=file]').setInputFiles({ name, mimeType: 'text/plain', buffer: Buffer.from(text) }); await set('a.xlsx', '아님'); await wait(); yes((await page.locator('.pw-err').innerText()).startsWith('파일을 읽지 못했습니다'), '까닭'); await set('a.csv', '원생,메모\n예시 셋,하다시'); await page.waitForSelector('.pw-map');
-  eq(await page.locator('.pw-f .ak-b.ok').isDisabled(), true); yes((await page.locator('.pw-f .pw-d').innerText()).startsWith('이름'), '꼭 넣는 칸'); await page.locator('.pw-ck button').click(); await wait(); eq(await page.locator('.pw-m .tb-t').first().innerText(), '원생');
-  await page.locator('.pw-pick .pk').first().click(); await wait(); await page.locator('.pk-pop [role=option]', { hasText: '이름' }).first().click(); await wait(); eq(await page.locator('.pk-pop').count(), 0); eq(await page.locator('.pw-m .pk').first().innerText(), '이름'); await press('확인하기'); eq(await chips(), ['넣을 줄 1']);
-  await page.locator('.pw [aria-label="닫기"]').click(); eq(await page.locator('.ak-t').innerText(), '창을 닫을까요?'); await key('Escape'); await wait(); eq(await page.locator('.pw').count(), 1); await page.locator('.pw [aria-label="닫기"]').click(); await key('Enter'); await gone(); eq(await page.evaluate(() => F.sent.filter((q) => q.op === 'create').length), 0);
+await t('거절: 까닭과 함께 빨강으로 남고 나머지는 들어감 · 고치면 다시 보냄', async () => {
+  await how({ '예시 셋': '값이 맞지 않습니다' }); await drop([['이름', '주소'], ['예시 셋', '가'], ['예시 넷', '나']]); await press('추가'); eq(await packs(), [['예시 셋', '예시 넷'], ['예시 셋'], ['예시 넷']], '묶음 거절 → 한 줄씩'); yes((await note()).startsWith('1명 추가 · ') && (await note()).includes('값이 맞지 않습니다 1줄'), await note()); eq(await reds(), 1);
+  await pick(2); await wait(); eq(await whyOn(), ['값이 맞지 않습니다']); await page.keyboard.type('예시 다섯'); await key('Enter'); await wait(300); eq((await made()).at(-1), '예시 다섯'); eq(await reds(), 0);
+});
+await t('끊김: 들어가 있던 묶음은 목록에서 찾음 · 뒤의 줄은 보내지 않고 남음 · 다시 저장 · 모르는 줄은 확인 필요', async () => {
+  const L = Array.from({ length: 12 }, (_, i) => '예시 ' + String(i + 3).padStart(2, '0')); await how({ '예시 04': 'lost' }); await drop([['이름', '주소']].concat(L.map((n) => [n, '가 ' + n]))); await press('추가', 500); eq(await packs(), [L.slice(0, 10)]); yes((await note()).startsWith('10명 추가 · '), await note()); eq(await reds(), 2); await how(null);
+  await (await cell(12, '이름')).click({ button: 'right' }); await page.locator('.mn-pop .mn-b', { hasText: '다시 저장' }).click(); await wait(400); eq(await packs(), [L.slice(0, 10), L.slice(10)]); eq(await reds(), 0); eq((await names()).length, 14);
+  await how({ '예시 20': 'net' }); await drop([['이름', '주소'], ['예시 20', '나']]); await press('추가', 500); yes((await note()).includes('들어갔는지 확인 필요 1줄'), await note()); await pick(14); await wait(); eq(await whyOn(), ['들어갔는지 확인이 필요합니다']);
+});
+await t('우리 표에서 복사: 성별 · 학교 · 체크도 같은 종류끼리 받음 · 성별 → 학교 안 받음 · 이름 글자로 · 값 하나를 범위에 · 권한 물음 없음', async () => {
+  await page.evaluate(() => { Object.assign(F.DB.s1, { gender: '여', school_id: 'sc1', hold: 'true' }); F.set.destroy(); document.getElementById('set').innerHTML = ''; F.boot(); }); await wait(300); await clear(); const D = (id, k) => page.evaluate(([id, k]) => F.DB[id][k] || '', [id, k]);
+  const copy = async (row, col, n = 0) => { await pick(row, col); for (let i = 0; i < n; i++) await key('Shift+ArrowRight'); await key('Control+c'); };
+  await copy(0, '성별'); await pick(1, '성별'); await key('Control+v'); await wait(); eq(await D('s2', 'gender'), '여'); eq(await note(), '1칸 고침'); await copy(0, '학교'); await pick(1, '학교'); await key('Control+v'); await wait(); eq(await D('s2', 'school_id'), 'sc1'); await copy(0, '보류'); await pick(1, '보류'); await key('Control+v'); await wait(); eq(await D('s2', 'hold'), 'true');
+  await copy(0, '성별'); await pick(1, '학교'); await key('Control+v'); await wait(); eq(await D('s2', 'school_id'), 'sc1'); eq(await note(), '바뀐 칸이 없습니다 · 고르는 칸이라 뺀 값 1개'); await copy(0, '학교'); await pick(0, '주소'); await key('Shift+ArrowDown'); await key('Control+v'); await wait(); eq([await D('s1', 'address'), await D('s2', 'address')], ['하다중학교', '하다중학교']);
+  await undo(); await undo(); await pick(1, '성별'); await outside('남'); await key('Control+v'); await wait(); eq(await D('s2', 'gender'), '여', '밖에서 온 같은 글은 안 받음'); eq(await note(), '바뀐 칸이 없습니다 · 고르는 칸이라 뺀 값 1개');
+});
+await t('추정 생년월일을 복사하면 추정인 채로 옮겨짐', async () => {
+  await page.evaluate(() => { Object.assign(F.DB.s1, { birth: '2012-01-01', birth_estimated: 'true' }); F.set.destroy(); document.getElementById('set').innerHTML = ''; F.boot(); }); await wait(300); await pick(0, '생년월일'); await key('Control+c'); await pick(1, '생년월일'); await key('Control+v'); await wait(); eq(await page.evaluate(() => [F.DB.s2.birth, F.DB.s2.birth_estimated]), ['2012-01-01', 'true']); eq((await (await cell(1, '생년월일')).innerText()).trim(), '2012(추정)');
+});
+await t('고칠 칸 n개: 누를 때마다 빨간 칸으로 차례로 · 맨 끝 다음은 처음 · 저절로 사라지지 않음 · 고치면 줄고 다 고치면 사라짐 · 닫기', async () => {
+  const L = Array.from({ length: 40 }, (_, i) => ['예시 줄' + i, i === 5 || i === 38 ? '120520' : '2012-05-20', '']); await drop([['이름', '생년월일', '주소']].concat(L)); await press('추가', 500); const link = page.locator('.toast-l'), at = () => page.evaluate(() => { const S = F.tbl().state(); return [S.rows.indexOf(S.sel.row), S.sel.col]; }); eq(await link.innerText(), '고칠 칸 2개'); await shot('6-result');
+  await link.click(); await wait(); eq(await at(), [7, '생년월일']); eq(await whyOn(), ['2012-05-20처럼 적어 주세요']); await link.click(); await wait(); eq(await at(), [40, '생년월일']); yes(await page.locator(M + '.tb-row[data-ri="40"]').isVisible(), '보이게 굴림'); await shot('7-next'); await link.click(); await wait(); eq((await at())[0], 7); await wait(5600); yes(await link.isVisible(), '남아 있음');
+  await page.keyboard.type('2012.05.21'); await key('Enter'); await wait(); eq(await link.innerText(), '고칠 칸 1개'); await key('Control+c'); await wait(); eq(await link.count(), 0); await wait(3300); eq(await link.count(), 1, '다른 알림 뒤 다시 보임'); await link.click(); await wait(); eq((await at())[0], 40); await key('Escape'); await wait(300); eq(await page.locator('.toast.on').count(), 0);
+  await pick(0, '생년월일'); await drop([['5월 20일']]); await page.locator('.toast-x').click(); await wait(300); eq(await page.locator('.toast.on').count(), 0); eq(await reds(), 1);
+});
+await t('칸 고치기도 20칸씩 · 거절된 묶음은 한 줄씩 다시 → 틀린 줄만 옛 값', async () => {
+  await drop([['이름']].concat(Array.from({ length: 28 }, (_, i) => ['예시 줄' + i]))); await press('추가', 500); await clear(); await how({ '주소 7': '값이 맞지 않습니다' }); await pick(0, '주소'); await drop(Array.from({ length: 30 }, (_, i) => ['주소 ' + i]), 600); eq((await sent('edits')).map((q) => q.items.length), [20].concat(Array(20).fill(1), 10)); eq(await note(), '29칸 고침 · 값이 맞지 않습니다 1칸');
+});
+await t('저장 중 Ctrl+Z = 다 끝난 뒤 한 번에 되돌림 · 300줄도 열 줄씩 차례대로 · 같은 때 한 묶음', async () => {
+  await drop([['이름']].concat(Array.from({ length: 300 }, (_, i) => ['예시 학생 ' + i])), 400); await clear(); await press('추가', 100); eq((await names()).length, 302, '바로 보임'); yes((await sent('create')).length < 30, '뒤에서 저장'); await key('Control+z'); await page.waitForFunction(() => F.tbl().state().rows.length === 2, null, { timeout: 30000 });
+  const N = await made(); eq(N, Array.from({ length: 300 }, (_, i) => '예시 학생 ' + i)); eq(await page.evaluate(() => F.top), 1); eq((await packs()).every((x) => x.length === 10), true); eq((await sent('trash')).map((q) => q.items.length).reduce((a, b) => a + b, 0), 300); yes((await sent('trash')).every((q) => q.items.length <= 200), '한 번에 200줄까지');
+});
+await t('전체 관: 넘친 줄은 까닭을 알리고 넣지 않음 · 겹친 칸은 고침', async () => {
+  await page.evaluate(() => F.BR.set(-1)); await pick(1, '주소'); await drop([['가'], ['나']], 300); eq(await asked(), 0); eq((await names()).length, 2); yes((await note()).startsWith('1칸 고침 · 1명은 추가하지 못함 · 전체 관에서는'), await note());
+});
+await page.evaluate(() => F.BR.set(0));
+await t('추가 세 번 = 빈 줄 셋(빨강 아님 · 보내지 않음) · 바로 치면 적힘 · 저장돼도 맨 아래에 있다가 옮기면 제자리 · 보조창에서도 적음', async () => {
+  await page.evaluate(() => F.tbl().send({ type: 'sort', list: [['이름', 'asc']] })); const add = page.locator(M + '[aria-label="학생 추가"]').first(); for (let i = 0; i < 3; i++) await add.click(); await wait(); eq((await names()).length, 5); eq([await reds(), (await sent('create')).length, await page.evaluate(() => F.set.left())], [0, 0, 0]); await shot('5-add'); if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'tpaste-add.png') });
+  await page.keyboard.type('가 예시'); await key('Enter'); await wait(300); eq(await made(), ['가 예시']); eq(await names(), ['예시 둘', '예시 하나', '', '', '가 예시'], '맨 아래'); await pick(0); await wait(); eq(await names(), ['가 예시', '예시 둘', '예시 하나', '', ''], '제자리'); eq(await page.evaluate(() => F.notes.length), 0, '저장 알림 없음');
+  await (await cell(4, '이름')).click(); await wait(); const box = page.locator(M + '.as .if-v').filter({ has: page.locator('input') }).first(); yes(await box.count(), '보조창 칸'); await page.evaluate(() => F.tbl().send({ type: 'pick', row: F.tbl().state().rows[4], col: '주소' })); await pick(4, '주소'); await page.keyboard.type('다 주소'); await key('Tab'); await wait(); eq(await reds(), 1); eq((await sent('create')).length, 1); eq(await page.evaluate(() => F.set.left()), 1);
 });
 
 eq(errs, [], '쪽 오류');
