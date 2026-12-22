@@ -84,6 +84,16 @@ await t('개별 페이지로 가면 보던 줄을 고른 채(테두리 없음) �
   const open = async (n) => { await line(I, n).click(); await line(I, n).click(); await wait(300); const c = await css(page.locator(I + '.pk.on'), 'boxShadow'); await key('Escape'); return c; };
   const a = await open('다니는 학교'); yes(a !== 'none', '파랑'); eq(a, await open('성별'));
 });
+await t('값 지우기 ×: 값 칸 바로 밖 · 올린 줄과 고른 줄에만 · 누르면 비워지고 되돌리기 됨 · 빈 값 · 꼭 넣는 줄 · 체크 줄 · 입력 중에는 없음', async () => {
+  await (await cell(2, 'grade')).click(); await wait(); const A = M + '.as ', x = (n) => line(A, n).locator('.if-x');
+  const p = line(A, '전화'); yes(!(await x('전화').isVisible()), '올리기 전 없음'); await p.hover(); yes(await x('전화').isVisible(), '올리면 보임');
+  const v = await p.locator('.if-v').boundingBox(), b = await x('전화').boundingBox(), r = await p.boundingBox(); yes(b.x >= v.x + v.width && b.x + b.width <= r.x + r.width, '값 칸 밖 · 줄 안'); yes(Math.abs(b.y + b.height / 2 - (v.y + v.height / 2)) <= 1, '세로 가운데'); await shot('clear');
+  const was = await val(2, 'phone'); yes(was !== '', '값 있음'); await x('전화').click(); await wait(); eq(await val(2, 'phone'), ''); yes(!(await x('전화').isVisible()), '비면 없음');
+  await key('Control+z'); await wait(); eq(await val(2, 'phone'), was, '되돌리기');
+  await line(A, '성별').hover(); await x('성별').click(); await wait(); eq(await val(2, 'gender'), '', '고르기 줄');
+  for (const n of ['이름', '등록 보류']) { await line(A, n).hover(); yes(!(await x(n).isVisible()), n + ' 없음'); }
+  await p.click(); await p.click(); await wait(); yes(!(await x('전화').isVisible()), '입력 중 없음'); await key('Escape'); await wait(); yes(await x('전화').isVisible(), '고른 줄에 보임');
+});
 
 if (errs.length) { fail++; console.log('  쪽 오류: ' + errs.join(' | ')); }
 console.log('\n통과 ' + pass + ' · 실패 ' + fail + (bad.length ? '\n실패: ' + bad.join(' / ') : ''));

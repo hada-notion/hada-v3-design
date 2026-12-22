@@ -89,6 +89,11 @@ await t('틀린 값: 적힌 글 그대로 빨간 칸 · 고르면 까닭 · 맞�
   await pick(0, '생년월일'); await wait(); eq((await (await cell(0, '생년월일')).innerText()).startsWith('201206'), true); eq((await whyOn()).length, 1, '까닭'); await shot('4-red'); await key('Escape'); await wait(); eq((await (await cell(0, '생년월일')).innerText()).trim(), '2013.05.01'); eq(await reds(), 1, 'Esc');
   await pick(0, '학생번호'); await wait(); await key('Delete'); await wait(); eq(await reds(), 0, '비움'); eq((await (await cell(0, '학생번호')).innerText()).trim(), ''); await undo(); eq(await reds(), 1, '되돌림'); await pick(0, '학생번호'); await page.keyboard.type(ph(7)); await key('Enter'); await wait(); eq(await reds(), 0); eq(await page.evaluate(() => F.DB.s1.phone), ph(7));
 });
+await t('보조창의 빨간 칸: 값 지우기 × = 틀린 값 비움', async () => {
+  await pick(0, '생년월일'); await drop([['120520']]); eq(await reds(), 1); if (!(await page.locator('.as .if-r').count())) await key('Alt+]'); await wait();
+  const r = page.locator('.as .if-r', { hasText: '생년월일' }); eq(await r.locator('.if-est.bad').innerText(), '120520'); await r.hover(); await r.locator('.if-x').click(); await wait(300);
+  eq(await reds(), 0); eq(await page.locator('.if-est.bad').count(), 0); eq(await page.evaluate(() => F.DB.s1.birth || ''), '');
+});
 await t('이름 빈 새 줄: 빨간 이름 칸으로 남고 보내지 않음 · 이름을 적으면 그때 추가 · 저장 안 된 줄은 우클릭 삭제(서버 안 감) · 떠날 때 남은 수', async () => {
   await drop([['이름', '생년월일', '주소'], ['', '2012.06.01', '가 주소'], ['', '201206', ''], ['예시 셋', '2012.02.02', '']]); await press('추가'); eq(await made(), ['예시 셋']); eq(await tip(), ['1명 추가', '고칠 칸 3개']); eq(await page.evaluate(() => F.set.left()), 2);
   await pick(2); await wait(); eq(await whyOn(), ['이름을 적어야 저장됩니다']); await page.keyboard.type('예시 넷'); await key('Enter'); await wait(300); same(kid((await sent('create'))[1]), { branch_id: 'b1', name: '예시 넷', birth: '2012-06-01', address: '가 주소' }); eq(await page.evaluate(() => F.set.left()), 1);

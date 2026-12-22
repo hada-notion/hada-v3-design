@@ -46,7 +46,7 @@ export function on(s, ev) {
 /* 그릴 값. 색 · 모서리는 값 이름 */
 export function view(s) {
   const ro = !!s.ro;
-  const lock = { readOnly: ro, roKind: ro ? s.roKind : '', icon: ro ? (s.roKind === '자동' ? '계산' : '자물쇠') : '', iconTitle: ro ? (typeof s.ro === 'string' ? s.ro : '바꿀 수 없는 값') : '' };   /* 못 고치는 칸의 표지(B14): 자동 = 계산 · 고정 = 자물쇠 */
+  const lock = { clearOn: false, readOnly: ro, roKind: ro ? s.roKind : '', icon: ro ? (s.roKind === '자동' ? '계산' : '자물쇠') : '', iconTitle: ro ? (typeof s.ro === 'string' ? s.ro : '바꿀 수 없는 값') : '' };   /* clearOn = 정보 줄의 값 지우기 × 를 두지 않음(누르면 바로 바뀌는 칸) · 못 고치는 칸의 표지(B14): 자동 = 계산 · 고정 = 자물쇠 */
   if (!s.opts) return { shape: '상자', on: !!s.v, label: s.label, ...lock, mark: s.v ? '체크' : '', bg: s.v ? '강조' : '없음', border: s.v ? '강조' : '회색-4', ink: '강조-위글자', corner: '모서리-5' };
   const chip = (x) => ({ v: x.v, t: x.t, on: x.v === s.v, bg: x.v === s.v ? x.bg : '없음', ink: x.v === s.v ? x.ink : '회색-5', border: x.v === s.v ? '없음' : '회색-3', corner: '모서리-6' });
   const cur = s.opts.find((x) => x.v === s.v);

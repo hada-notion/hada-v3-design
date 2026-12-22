@@ -5,10 +5,12 @@
 //       bad(줄 열쇠) → 저장 못 한 틀린 값 { t 적힌 글, err 까닭 } 또는 null(적힌 글 그대로 + 빨간 테두리 · 고르면 아래에 까닭), fix(줄 열쇠, 비움) = 그 칸을 고른 채 Delete(비움) · Esc(원래 값으로) }
 //   값 칸 테두리는 입력 중 파랑 · 오류 빨강 둘뿐이고 입력기가 그린다(대표 261222)
 //   정보 줄은 어떤 입력기인지 모른다 — input 으로 받은 것에 이벤트(press · focus · blur · set)를 넣고 효과만 받는다.
+//   값 지우기 × = 값 칸 바로 밖, 마우스를 올린 줄 · 고른 줄에만(대표 261223). 고른 채 Delete 와 같은 일(틀린 값도 비움). 빈 값 · 못 고치는 줄 · 꼭 넣는 줄 · 제목 줄(lead — 이름은 비우지 않음) · 추정 값 · 입력 중 · 비울 것이 없는 입력기(view().clearOn === false)에는 없음
 //   mark = 밖에서 그 줄을 고른 꼴로(표 칸을 누르면 그 칸의 줄) · refresh = 밖에서 값이 바뀜(표 · 다른 자리에서 고침)
 // 모양 원본: tools/parts/tpl/info-rows.html(.ifr 줄 높이 36 · 이름 칸 108 / 좁은 꼴 88 · 값 칸 292 · 줄 고른 바탕 · 구역 제목) · tools/menus/parts/info-lib.js(빈 값 '비어 있음')
 import { EST } from "../paste/own.mjs";
 import { css, esc, style } from "../core/dom.js";
+import { icon } from "../icons/icon.js";
 import * as L from "./logic.mjs";
 
 export const infoCss = css`
@@ -22,6 +24,9 @@ export const infoCss = css`
 .if-l{width:var(--정보-이름-폭);flex:none;min-height:var(--크기-36);display:flex;align-items:center;color:var(--회색-6);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .if-v{position:relative;flex:0 1 calc(var(--정보-값-폭) + var(--간격-기본));min-width:0;border-radius:var(--모서리-8)}
 .if-est{position:absolute;inset:0;box-sizing:border-box;border-radius:inherit;pointer-events:none;display:flex;align-items:center;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);background:var(--회색-1);color:var(--회색-5);white-space:nowrap;overflow:hidden}
+.if-x{position:absolute;left:100%;top:var(--간격-기본);margin-left:var(--간격-붙임);width:var(--크기-20);height:var(--크기-20);padding:0;border:0;border-radius:var(--모서리-원);background:transparent;color:var(--회색-7);display:none;align-items:center;justify-content:center;cursor:pointer}
+.if-r:hover .if-x:not([hidden]),.if-r.on .if-x:not([hidden]){display:flex}
+.if-x:hover{background:var(--회색-2);color:var(--회색-9)}
 .if.nar .if-r{max-width:none}
 .if.nar .if-l{width:var(--정보-이름-폭-좁은)}
 .if.nar .if-v{flex:1 1 0;margin-right:var(--간격-틀)}
@@ -31,18 +36,20 @@ export const infoCss = css`
 
 export function infoRows(box, o) {
   style(infoCss);
-  const R = new Map();   /* 줄 열쇠 → { el, inp, v, dim 추정 값의 흐린 글 } */
+  const R = new Map();   /* 줄 열쇠 → { r 줄 선언, el, inp, v, dim 추정 값의 흐린 글, clr 값 지우기 × } */
   const estOf = (key) => (o.est && o.est(key)) || "", badOf = (key) => (o.bad && o.bad(key)) || null;
   let s = L.init({ rows: o.rows.map((r) => r.key) }), whyEl = null, dead = false;
   box.innerHTML = '<section class="if' + (o.nar ? " nar" : "") + '" aria-label="' + esc(o.title || "") + '">' + (o.title ? '<div class="if-h">' + esc(o.title) + "</div>" : "") +
     o.rows.map((r, i) => '<div class="if-r" data-if="' + i + '"><span class="if-l" title="' + esc(r.label) + '">' + esc(r.label) + '</span><div class="if-v"></div></div>').join("") + "</section>";
   const sec = box.firstChild;
   const modeOf = (x) => x.inp.view().mode;
+  const clears = (x) => !x.r.ro && !x.r.req && !x.r.lead && modeOf(x) !== "edit" && (!!badOf(x.r.key) || (x.v != null && String(x.v) !== "" && x.inp.view().clearOn !== false));
 
   function paint() {
     const v = L.view(s);
     R.forEach((x) => x.el.classList.toggle("on", !!modeOf(x)));
     R.forEach((x, key) => { const b = modeOf(x) === "edit" ? null : badOf(key), t = b || modeOf(x) ? "" : estOf(key); x.dim.hidden = !b && !t; x.dim.classList.toggle("bad", !!b); x.dim.textContent = b ? b.t : t ? t + EST : ""; });   /* 추정 값: 흐린 글 '…(추정)'이 값 자리를 덮음 · 고르거나 입력하는 동안은 입력기가 제 값을 보임 */
+    R.forEach((x) => { x.clr.hidden = !clears(x); });
     const b = s.cur != null && modeOf(R.get(s.cur)) !== "edit" ? badOf(s.cur) : null, w = b ? { key: s.cur, why: b.err } : v.rows.find((q) => q.why);
     if (w) { if (!whyEl) { whyEl = document.createElement("div"); whyEl.className = "if-why"; whyEl.setAttribute("role", "status"); } whyEl.classList.toggle("bad", !!b); whyEl.textContent = w.why; R.get(w.key).el.after(whyEl); }
     else if (whyEl) { whyEl.remove(); whyEl = null; }
@@ -60,7 +67,7 @@ export function infoRows(box, o) {
   function send(ev, e) { if (dead) return; const r = L.on(s, ev); s = r.s; apply(r.fx, e); paint(); }
 
   o.rows.forEach((r, i) => {
-    const el = sec.querySelector('[data-if="' + i + '"]'), host = el.querySelector(".if-v"), v0 = o.value(r.key), x = { el, v: v0, inp: null, dim: null };
+    const el = sec.querySelector('[data-if="' + i + '"]'), host = el.querySelector(".if-v"), v0 = o.value(r.key), x = { r, el, v: v0, inp: null, dim: null, clr: null };
     R.set(r.key, x);
     x.inp = o.input(host, Object.assign({}, r, { v: v0, label: r.label, ph: "비어 있음", size: "기본" }), (f) => send({ type: "fx", row: r.key, f }));
     /* 누름: 한 번 = 고름 · 고른 줄을 한 번 더 = 입력. 입력 중이 아니면 브라우저가 먼저 포커스를 주지 않게(포커스 = 고름이라 첫 누름이 바로 입력이 됨) */
@@ -72,6 +79,8 @@ export function infoRows(box, o) {
     host.addEventListener("focusout", () => setTimeout(paint, 0));
     host.addEventListener("input", paint);
     x.dim = document.createElement("span"); x.dim.className = "if-est"; host.append(x.dim);
+    host.insertAdjacentHTML("beforeend", '<button type="button" class="if-x" tabindex="-1" aria-label="' + esc(r.label) + ' 지우기" title="값 지우기" hidden>' + icon("x", 12, 2) + "</button>"); x.clr = host.lastElementChild;
+    x.clr.addEventListener("click", (e) => { e.stopPropagation(); send({ type: "mark", row: r.key }); x.inp.el.focus({ preventScroll: true }); x.inp.el.dispatchEvent(new KeyboardEvent("keydown", { key: "Delete", bubbles: true, cancelable: true })); });
   });
   paint();
 
