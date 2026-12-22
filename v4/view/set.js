@@ -1,6 +1,6 @@
 // 보기 묶음 — 메뉴 페이지 ↔ 보조창 ↔ 개별 페이지를 한 벌로 엮는 조립 규칙. 명세 하나를 받아 두 페이지(같은 페이지 틀)와 그 사이의 이동을 모두 맡는다. 어느 메뉴인지 모른다.
 //   viewSet(host, spec, env) → { show(자리), back("was" 되돌리기 | "now" 다시 하기), asideToggle(), left() 저장 안 된 줄 · 칸 수(0 이 아니면 떠나기 전에 되물을 것), menu, destroy() }
-//     spec(명세) = { key 메뉴 열쇠(보기 설정 자리 — 없으면 '큰 메뉴/메뉴'), group 큰 메뉴 이름, title 메뉴 이름, cuts 나눔 탭(page.js — 있으면 tabs 는 하나), icon, tone [바탕, 글자], noun 줄 이름, tabs [{ label, icon }] 보기 탭,
+//     spec(명세) = { key 메뉴 열쇠(보기 설정 자리 — 없으면 '큰 메뉴/메뉴'), group 큰 메뉴 이름, title 메뉴 이름, cuts 나눔 탭(page.js — 있으면 tabs 는 하나), span 기간 전환(page.js — 탭 대신), expand false = 개별 페이지가 없는 메뉴(⤢ 없음), icon, tone [바탕, 글자], noun 줄 이름, tabs [{ label, icon }] 보기 탭,
 //                   load() → Promise{ ok, why, rows [줄 열쇠], cols [열 선언] }, text(줄, 열), value(줄, 열), save(묶음), rowTitle(줄), rowSub(줄), rowIcon(줄) → 줄 아이콘 { icon, tone [바탕, 글자] }, rowState(줄) → 이름 옆 상태 배지 { t 글, c 색 이름 } | null(없음 — 보조창 · 개별 페이지 머리, 읽기만), est(줄, 열) → 추정 값 글, make 추가할 수 있으면 { need, add, why } · drop 지울 수 있으면 · trash · restore · watch · renamed · sum · jobs(모두 page.js list),
 //                   aside { groups, hide, acts } 보조창의 정보 줄(없으면 item 것), item { tabs [{ key, label, icon, list(줄) → 표 탭 명세(page.js list) }] } — 첫 탭은 늘 정보(list 없음 = 그 줄의 모든 칸을 정보 줄로), groups [{ title, cols [열 열쇠] | subs [딸린 목록 선언 — sub-list.js] }] 정보 줄의 묶음과 차례 · hide [거기에 정보 줄로 두지 않는 열], acts { 열: 일 } 정보 줄의 단추(page.js 의 일 + tip 풍선말) — 개별 페이지 · 보조창(표 칸에는 없음) }
 //     env = { hist({ undo, redo }) 되돌릴 것 · 다시 할 것이 있는지 알림, go({ row, tab }, 바꿔치기) 주소를 바꿔 달라는 부탁, sign() 인쇄물 머리글(page.js hk), notice(글, 되돌리는 함수), prefs 보기 설정 저장 길(page.js prefs — 화면 자리 = 메뉴 key/탭 key) }. 자리(loc) = { row 줄 열쇠 또는 없음, tab 개별 페이지 탭 key · 줄이 없으면 나눔 탭 key }
@@ -32,9 +32,9 @@ export function viewSet(host, spec, env) {
   const back = (k) => { const [pg, i] = owner(); pg.back(k, i); };
   const place = spec.key || spec.group + "/" + spec.title, AS = spec.aside || spec.item, CUT = spec.cuts || [], tabKey = (t) => t.key || t.label;
   const toMenu = (swap) => env.go({ row: null, tab: CUT.length && menu.cut() ? CUT[menu.cut()].key : "" }, swap);
-  const list = { noun: spec.noun, load: spec.load, text: spec.text, value: spec.value, save: spec.save, title: spec.rowTitle, sub: spec.rowSub, icon: spec.rowIcon, est: spec.est, make: spec.make, drop: spec.drop, jobs: spec.jobs, preview: spec.preview, trash: spec.trash, restore: spec.restore, watch: spec.watch, renamed: spec.renamed, sum: spec.sum, expand: true, groups: AS.groups, hide: AS.hide, acts: AS.acts, state: spec.rowState };
+  const list = { noun: spec.noun, load: spec.load, text: spec.text, value: spec.value, save: spec.save, title: spec.rowTitle, sub: spec.rowSub, icon: spec.rowIcon, est: spec.est, make: spec.make, drop: spec.drop, jobs: spec.jobs, preview: spec.preview, trash: spec.trash, restore: spec.restore, watch: spec.watch, renamed: spec.renamed, sum: spec.sum, expand: spec.expand !== false, groups: AS.groups, hide: AS.hide, acts: AS.acts, state: spec.rowState };
   const menu = page(menuEl, { path: [{ label: spec.group, icon: spec.icon }, { label: spec.title }], close: false, icon: spec.icon, tone: spec.tone, title: spec.title,
-    place, prefs: env.prefs, cuts: CUT, tabs: spec.tabs.map((t) => ({ key: t.key, label: t.label, icon: t.icon, keys: MENU_KEYS, list })) },
+    place, prefs: env.prefs, cuts: CUT, span: spec.span, tabs: spec.tabs.map((t) => ({ key: t.key, label: t.label, icon: t.icon, keys: MENU_KEYS, list })) },
     { close() {}, crumb() {}, front: () => { if (item) toMenu(); }, tab: (k) => { hist(); if (CUT.length) env.go({ row: null, tab: CUT[k].key }, true); }, hist: () => hist(), sign: env.sign, notice: env.notice, changed, expand: (row, col) => { carry = col; env.go({ row, tab: "" }); } });
 
   function closeItem() { if (item) { item.destroy(); item = null; } itemEl.classList.add("off"); menuEl.classList.remove("off"); }
@@ -55,7 +55,7 @@ export function viewSet(host, spec, env) {
     if (row == null) { at = { row: null, tab: "" }; closeItem(); const n = CUT.findIndex((t) => t.key === tab); if (n >= 0) menu.setCut(n); hist(); menu.focus(); return; }
     menu.ready(0).then(() => {
       if (dead) return;
-      if (!menu.has(0, row)) { toMenu(true); return; }
+      if (spec.expand === false || !menu.has(0, row)) { toMenu(true); return; }
       if (item && at.row === row) { if (at.tab !== tab) { at.tab = tab; item.setTab(Math.max(0, spec.item.tabs.findIndex((t) => tabKey(t) === tab))); hist(); } return; }
       at = { row, tab }; openItem(row, tab); hist();
     });

@@ -68,6 +68,20 @@ await t('구성이 바뀌면 새로 고침만으로: 먼저 기기에 둔 것으
   let go; F.wait.menuSpec = new Promise((ok) => { go = ok; }); await page.reload(); await ready(); eq((await heads())[4], '학생 연락처'); eq(await subs(), ['학생 목록']);
   go(); await page.waitForFunction(() => document.querySelector('.sd-sub [data-act="sub"]').textContent.trim() === '원생 목록'); await ready(); await wait(); eq((await heads())[4], '학생 전화'); assert.ok(!(await heads()).includes('주소')); eq((await tabs())[0], '퇴원'); assert.equal(decodeURIComponent(new URL(page.url()).hash), '#/학생/학생 목록');
 });
+/* 날짜 메뉴 하나 · 아직 그릴 수 없는 메뉴 하나를 더한 구성 */
+const more = () => { const AUTO = '자동으로 정해지는 값이라 여기서 바꿀 수 없습니다', f = (key, name, o) => Object.assign({ key, name, section: '기본', seq: 1, input: '글' }, o), iso = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString('sv-SE'); };
+  F.spec.push({ key: '수업', name: '수업', icon: 'book', menus: [{ key: '수업/출결', name: '출결', icon: 'check', nav: 'day', view: '출석목록', views: ['표', '목록'], table: 'attendances', noun: '출결', title: '학생', date: '날짜', go: { menu: '수업/수업일정', by: '수업id', tab: '출결' }, tabs: [], pages: [], sections: [{ key: '기본', name: '기본' }, { key: '루틴', name: '루틴', part: ['루틴체크'] }],
+    fields: [f('학생', '학생', { ro: AUTO }), f('날짜', '날짜', { kind: '날짜', ro: AUTO }), f('시작', '시작', { input: '시각', c: 'start_time' }), f('사유', '사유', { c: 'reason' })] }, { key: '수업/현황', name: '수업 현황', icon: 'chart', nav: 'month', views: ['요약'], wait: '달마다의 숫자', fields: [], tabs: [], pages: [], sections: [] }] });
+  const row = (id, 학생, n) => ({ row: id, 학생, 날짜: iso(n), 시작: '16:00:00', 사유: null }); F.DB['출석목록'] = [row('a1', '예시 하나', 0), row('a2', '예시 둘', 0), row('a3', '예시 셋', -1)]; };
+await t('?menus=all = 켜지 않은 메뉴도 보임 · 없으면 켠 것만 · 그릴 수 없는 메뉴는 준비 중', async () => {
+  more(); await enter(at('수업', '출결')); await ready(); eq(await subs(), ['학생 목록']); await enter('?menus=all' + at('수업', '현황')); await page.waitForSelector('.soon .st'); eq(await subs(), ['출결', '수업 현황']); eq((await page.innerText('.soon .st')).split('\n'), ['준비 중입니다', '달마다의 숫자']); await page.click('[data-pg="fold"]'); eq(await page.locator('.pg-title').count(), 0);
+});
+await t('날짜 메뉴: 탭 자리에 기간 · 그 기간의 줄만 · 넘기면 새로 읽고 보던 꼴은 그대로 · 시각은 보기만 · 없는 부품은 준비 중 · ⤢ 없음', async () => {
+  more(); await enter('?menus=all' + at('수업', '출결')); await ready(); await wait(); eq(await tabs(), []); eq(await names(), ['예시 하나', '예시 둘']); eq(await cell('예시 하나', '시작'), '16:00'); const d0 = await page.innerText(M + '.pd-t');
+  await page.locator(M + '.tb-row [data-ci="0"]').first().click(); await wait(); assert.match(await page.innerText('.as-body'), /루틴체크 · 준비 중/); eq(await page.locator('.as [data-pg="expand"]').count(), 0); await shot('day');
+  await page.click(M + '[data-pg="span"][data-d="-1"]'); await ready(); await wait(); eq(await names(), ['예시 셋']); assert.notEqual(await page.innerText(M + '.pd-t'), d0); eq(await page.locator('.as-body').count(), 0); const q = F.sent.filter((x) => x.name === '출석목록').pop(); eq(q.range.from, q.range.to);
+  await page.click(M + '[data-pg="span"][data-d="-1"]'); await page.click(M + '[data-pg="span"][data-d="-1"]'); await wait(400); assert.match(await page.innerText(M + '.st'), /출결이 없습니다/); await page.click(M + '[data-pg="span"][data-d="0"]'); await ready(); await wait(); eq(await names(), ['예시 하나', '예시 둘']); eq(await page.innerText(M + '.pd-t'), d0);
+});
 await t('적는 중이면 갈아엎지 않음 · 못 받으면 마지막 것으로', async () => {
   await enter(); await ready(); field('학생/학생 목록', '학생번호').name = '학생 전화'; let go; F.wait.menuSpec = new Promise((ok) => { go = ok; }); await page.reload(); await ready(); await page.click(M + '[data-pg="tool"][data-k="add"]'); await wait(); await page.keyboard.type('적는 중');
   go(); await wait(500); eq((await heads())[4], '학생 연락처'); eq(await page.evaluate(() => document.activeElement.value), '적는 중'); F.no.menuSpec = '서버 오류'; await enter(); await page.waitForSelector('.app-wait .st'); eq((await page.innerText('.app-wait .st')).split('\n').slice(0, 2), ['메뉴를 읽지 못했습니다', '서버 오류']); await shot('miss');

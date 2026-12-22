@@ -15,7 +15,7 @@ test('클래스 목록의 열: 단위 · 여럿 · 처음 숨김', () => { const
 test('모르는 입력기 · 종류 · 부품과 hide 는 그것만 빠짐', () => {
   const m = at('학생/학생 목록'), f = (k) => m.fields.find((x) => x.key === k); f('주소').input = '지도'; f('학생번호').kind = '무전'; f('문의일').kind = '분기'; f('성별').hide = true; m.sections[2].part.push('없는 것'); m.sections[3].hide = true; m.tabs[0].hide = true;
   const C = make(m); assert.deepEqual(['주소', '학생번호', '문의일', '성별'].map((k) => k in C), [false, false, false, false]); assert.equal(Object.keys(C).length, 14); assert.equal(cuts(m).length, 4);
-  const g = groups(m, 'page', { 학적: 'a', 보호자: 'b', 형제자매: 'c' }); assert.deepEqual(g.groups.map((x) => x.subs), [[], ['a'], ['b', 'c']]); assert.ok(g.hide.includes('메모'));
+  const g = groups(m, 'page', { 학적: 'a', 보호자: 'b', 형제자매: 'c' }); assert.deepEqual(g.groups.map((x) => x.subs), [[], ['a'], ['b', 'c', { key: '없는 것', wait: '없는 것' }]]); assert.ok(g.hide.includes('메모'));
 });
 test('정보 묶음: seq 차례 · 묶음 없는 항목은 안 보임 · 자리마다', () => {
   const m = at('학생/학생 목록'); assert.deepEqual(groups(m, 'panel', {}).groups.map((g) => [g.title, g.cols.length]), [['기본', 9], ['학적', 0], ['가족', 0], ['문의', 4]]); assert.deepEqual(groups(m, 'panel', {}).groups[0].cols.slice(0, 3), ['이름', '수강생번호', '학교']);

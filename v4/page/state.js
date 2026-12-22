@@ -17,5 +17,6 @@ export const stateCss = css`
 .st-r>i{height:var(--간격-12);flex:2;border-radius:var(--모서리-4);background:var(--회색-2)}
 .st-r>i:first-child{flex:1}
 `;
+export const SOON = "준비 중";   /* 서버 구성에는 있는데 아직 그릴 수 없는 메뉴 · 부품의 자리 */
 export const stateBox = (o) => '<div class="st"><span class="st-i">' + icon(o.icon, 20, 2) + '</span><div><div class="st-t">' + esc(o.title) + "</div>" + (o.sub ? '<div class="st-s">' + esc(o.sub) + "</div>" : "") + "</div>" + (o.act ? '<button type="button" class="st-b" data-pg="' + esc(o.act.do) + '">' + esc(o.act.label) + "</button>" : "") + "</div>";
 export const loadingBox = () => '<div class="st-l" role="status" aria-label="불러오는 중">' + ('<div class="st-r">' + "<i></i>".repeat(4) + "</div>").repeat(8) + "</div>";
