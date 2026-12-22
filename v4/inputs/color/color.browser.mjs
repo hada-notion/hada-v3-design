@@ -77,6 +77,8 @@ await T('색 영역 · 막대를 끎 = 색코드 · R G B 가 따라감, 직접 
   await at('.ca-h', 0, 0.5); await at('.ca-sv', 1.2, -0.2); eq(await hex(), '#FF0000'); eq(await p.locator('#direct .ca-n input').first().inputValue(), '255'); await at('.ca-sv', 0.5, 1.5); eq(await hex(), '#000000');
   await p.locator('#direct [data-in="hex"]').fill('#12'); await p.locator('#direct [data-act="add"]').click(); eq(await h.pop(), 1); eq(await h.log(), ''); await p.locator('#direct [data-in="hex"]').fill('#8db83a'); await K(p, 'Enter'); eq(await h.log(), 'save:#8DB83A,enter'); eq(await h.text(), '#8DB83A'); eq(await h.pop(), 0);
   await K(p, 'Enter', 'Escape'); eq(await h.pop(), 0); eq(await h.log(), 'save:#8DB83A,enter,cancel'); });
+await T('직접 고르기에 이름 적기: 코드로 저장 · 이름으로 보임 · 다시 열면 이름이 들어 있음', async (p) => { const h = H(p, 'direct'), n = p.locator('#direct [data-in="n"]'); await h.cell.click(); eq(await n.evaluate((e) => e === document.activeElement), true); await p.locator('#direct [data-in="hex"]').fill('#0E9AA7'); await n.fill('청록'); await K(p, 'Enter');
+  eq(await h.log(), 'addColor:청록 #0E9AA7,save:#0E9AA7,enter'); eq(await h.text(), '청록'); eq(await h.val(), '#0E9AA7'); });
 
 await browser.close();
 let bad = 0; for (const r of results) { console.log((r[0] ? 'ok   ' : 'FAIL ') + r[1]); if (!r[0]) { bad++; console.log('     ' + String(r[2] && r[2].message).split('\n').slice(0, 6).join('\n     ')); } }

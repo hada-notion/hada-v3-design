@@ -149,3 +149,11 @@ test('색코드 ↔ 색 영역이 서로 되돌아옴 · 더한 색의 바탕 ·
   assert.equal(toHsv('#FFFFFF', 200)[0], 200);
   assert.deepEqual(soft('#3CBFA0'), { bg: '#E2F5F1', ink: '#186251' });
 });
+
+test('직접 고르기의 이름: 저장은 색코드 · 보이기는 이름, 아는 이름을 적으면 그 색 · 새 이름은 학원 추가 색으로 · 겹치면 붙잡음(대표 261223)', () => {
+  const O2 = { kind: '직접', v: '#3cbfa0', fixed: ['빨강'], fixedHex: ['#D23F31'], more: [{ n: '민트', hex: '#3CBFA0' }] }, s0 = init(O2), n = (text) => ({ type: 'input', field: 'n', text }), h = (text) => ({ type: 'input', field: 'hex', text });
+  assert.deepEqual([view(s0).text, s0.val, view(init(Object.assign({}, O2, { v: '#111111' }))).text], ['민트', '#3CBFA0', '#111111']);
+  const a = on(s0, { type: 'open' }).s; assert.equal(view(a).form.n, '민트'); assert.deepEqual([view(run(a, n('빨강')).s).form.hex, view(run(a, h('#D23F31')).s).form.n, view(run(a, h('#111111')).s).form.n], ['#D23F31', '빨강', '']);
+  const b = run(a, h('#0E9AA7'), n('청록'), { type: 'add' }); assert.deepEqual(b.fx, [{ t: 'addColor', n: '청록', hex: '#0E9AA7' }, { t: 'save', v: '#0E9AA7' }, { t: 'done' }]); assert.deepEqual([view(b.s).text, b.s.val], ['청록', '#0E9AA7']);
+  assert.equal(view(run(a, h('#0E9AA7'), n('청록'), h('#0E9AA8')).s).form.n, '청록'); assert.match(view(run(a, n('청록'), { type: 'add' }).s).form.err, /같은 색코드/); assert.deepEqual(run(a, n('빨강'), { type: 'add' }).fx, [{ t: 'save', v: '#D23F31' }, { t: 'done' }]);
+});

@@ -1,6 +1,6 @@
 # 입력기 ⑥ 색 (color) — 작동 층
 
-- 받는 것 `init(o)`: `v`(색 이름) · `fixed [정해진 색 이름…]`(없으면 고정 10색) · `fixedHex [색코드…]`(겹침 판정용) · `more [{ n, hex, off }]`(학원이 더한 색) · `presets [{ n, hex }]`(추천 색) · `addable`(+ 보임) · `hex0` · `kind: '직접'`(값 = 색코드 — 열면 바로 색 영역, [선택]으로 저장)
+- 받는 것 `init(o)`: `v`(색 이름) · `fixed [정해진 색 이름…]`(없으면 고정 10색) · `fixedHex [색코드…]`(겹침 판정용) · `more [{ n, hex, off }]`(학원이 더한 색) · `presets [{ n, hex }]`(추천 색) · `addable`(+ 보임) · `hex0` · `kind: '직접'`(값 = 색코드 — 열면 바로 색 영역, [선택]으로 저장. 이름이 있는 색이면 닫힌 칸에 이름으로 보임. 색 이름 칸에 아는 이름을 적으면 그 색이 되고, 새 이름을 적으면 `addColor`로 학원 추가 색이 되며 값은 그대로 색코드 — 대표 261223)
 - 이벤트 `on(s, ev)`: `pick { v }` · `key`(←→↑↓ 옮김 · Enter/Space 고름 · Esc) · `close`(판이 닫힘 — 옮겨 둔 자리 · 색 추가를 걷음) · `open`(+ = 색 추가) · `input { field: 'n' | 'hex', text }` · `preset { n }` · `add` · `cancel`
 - 효과 `fx`: `save { v }`(누르는 즉시) · `addColor { n, hex }`(색 추가 — 저장은 자리) · `focus { to: 'name' }` · `close` · `done`(직접 고르기가 끝남)
 - `view(s)`: `text` · `swatches [{ v, t, fixed, tone, hex, on, act, line }]` · `addOn` · `form { on, n, hex, hexOk, err, errInk, presets }`

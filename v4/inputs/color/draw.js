@@ -109,7 +109,7 @@ export function colorInput(host, o, cb) {
     if (!form) {
       form = document.createElement("div"); form.className = "in-c-form";
       form.innerHTML = (F.direct ? "" : '<div class="in-c-h">' + T.head + '</div><div class="in-c-pre" aria-label="' + T.pre + '"></div>') + "<div></div>"
-        + '<div class="in-c-row">' + (F.direct ? "" : '<input class="in-c-in" data-in="n" type="text" autocomplete="off" spellcheck="false" placeholder="' + T.name + '" aria-label="' + T.name + '">')
+        + '<div class="in-c-row">' + '<input class="in-c-in" data-in="n" type="text" autocomplete="off" spellcheck="false" placeholder="' + T.name + '" aria-label="' + T.name + '">'
         + '<input class="in-c-in" data-in="hex" type="text" autocomplete="off" spellcheck="false" maxlength="7" placeholder="' + T.hex + '" aria-label="' + T.hexL + '"></div>'
         + (F.direct ? "" : '<div class="in-c-see">' + T.see + '<span class="in-c-chip"></span></div>')
         + '<div class="in-c-err" role="alert"></div><div class="in-c-row end"><button type="button" class="in-c-do" data-act="cancel">' + T.no + '</button><button type="button" class="in-c-do go" data-act="add">' + (F.direct ? T.pick : T.ok) + "</button></div>";
@@ -117,9 +117,9 @@ export function colorInput(host, o, cb) {
       pop.appendChild(form); place(host, pop);
     }
     const q = (sel) => form.querySelector(sel), n = q('[data-in="n"]'), h = q('[data-in="hex"]'), err = q(".in-c-err");
-    if (n) {
+    if (n.value !== F.n) n.value = F.n;
+    if (!F.direct) {
       put(q(".in-c-pre"), F.presets.map((p) => '<button type="button"' + (p.hex === L.hex(F.hex) ? ' class="on"' : "") + ' data-act="preset" data-v="' + esc(p.n) + '" title="' + esc(p.n) + '" aria-label="' + esc(p.n) + '" style="--bg:' + esc(p.hex) + '"></button>').join(""));
-      if (n.value !== F.n) n.value = F.n;
       const see = q(".in-c-see"), chip = q(".in-c-chip"); see.hidden = !F.soft; chip.textContent = F.n || T.name; if (F.soft) { chip.style.setProperty("--bg", F.soft.bg); chip.style.setProperty("--ink", F.soft.ink); }
     }
     if (h.value !== F.hex) h.value = F.hex;

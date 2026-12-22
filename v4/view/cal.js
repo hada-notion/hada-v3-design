@@ -76,7 +76,7 @@ export function calView(host, spec, env) {
     subs = sift().subs; head(); popOff();
     if (why) { box.innerHTML = '<div role="status">' + stateBox({ icon: "info", title: "일정을 읽지 못했습니다", sub: why, act: { do: "again", label: "다시 읽기" } }) + "</div>"; return; }
     const r = range(), has = (L) => L.some((e) => e.to >= r.from && e.from <= r.to), t = new Date(), o = { day: now.day, today: today(), now: t.getHours() * HOUR + t.getMinutes(), E: shown, none: !got[m.view] || has(shown) ? "" : has(E) ? "조건에 맞는 일정이 없습니다 · 필터를 바꿔 보세요" : span(unit(), now.day).label + " 일정이 없습니다", join: (e) => whole(m) && e.top === "수업", name: "수업" };
-    if (now.cal === WEEK) { const was = box.querySelector(".ca.week"), y = was && seenY ? was.scrollTop : null, first = Math.min(...shown.filter((e) => e.s != null).map((e) => e.s)); put(box, weekHtml(Object.assign(o, { max: 5 })));
+    if (now.cal === WEEK) { const was = box.querySelector(".cx.week"), y = was && seenY ? was.scrollTop : null, first = Math.min(...shown.filter((e) => e.s != null).map((e) => e.s)); put(box, weekHtml(Object.assign(o, { max: 5 })));
       const w = box.firstChild; seenY = E.length > 0; w.scrollTop = y ?? (first < Infinity ? (first / DAY) * w.lastChild.offsetHeight - N["크기-20"] : 0); }   /* 처음에는 첫 일정이 보이게 */
     else { put(box, monthHtml(Object.assign(o, { max: fit() }))); }
     mark();
@@ -84,10 +84,10 @@ export function calView(host, spec, env) {
   /* 한 칸에 들어가는 줄 수 = 실제로 놓인 한 주의 높이로 */
   function fit() {
     if (!box.querySelector('[data-part="월간"]')) box.innerHTML = monthHtml({ day: now.day, today: "", E: [], max: 1 });
-    const w = box.querySelector(".ca-w"), c = getComputedStyle(w), px = (s) => parseFloat(s), one = N["크기-20"] + N["간격-2"], n = box.querySelectorAll(".ca-w").length, all = box.clientHeight - px(getComputedStyle(w.parentElement).paddingBottom) - w.parentElement.firstChild.offsetHeight;
+    const w = box.querySelector(".cx-w"), c = getComputedStyle(w), px = (s) => parseFloat(s), one = N["크기-20"] + N["간격-2"], n = box.querySelectorAll(".cx-w").length, all = box.clientHeight - px(getComputedStyle(w.parentElement).paddingBottom) - w.parentElement.firstChild.offsetHeight;
     return Math.max(2, Math.floor((Math.max(all / n, px(c.minHeight)) - N["크기-32"]) / one));
   }
-  const mark = () => box.querySelectorAll(".ca-ev").forEach((b) => b.classList.toggle("on", !!cur && b.dataset.id.split(",").includes(cur.id)));
+  const mark = () => box.querySelectorAll(".cx-ev").forEach((b) => b.classList.toggle("on", !!cur && b.dataset.id.split(",").includes(cur.id)));
 
   // ── 공통 일정 보조창 ──
   const asideOn = () => !!asideEl.firstChild;
@@ -110,7 +110,7 @@ export function calView(host, spec, env) {
 
   // ── 더보기 · 묶음 판, 필터 칩 ──
   function popOff() { if (!pop) return; unplace(pop); pop.remove(); pop = null; }
-  function popOn(from, title, L) { const again = pop && pop.from === from; popOff(); if (again) return; pop = document.createElement("div"); pop.from = from; pop.className = "ca-p"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", title); pop.innerHTML = listHtml(title, L); calEl.appendChild(pop); place(from, pop); mark(); }
+  function popOn(from, title, L) { const again = pop && pop.from === from; popOff(); if (again) return; pop = document.createElement("div"); pop.from = from; pop.className = "cx-p"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", title); pop.innerHTML = listHtml(title, L); calEl.appendChild(pop); place(from, pop); mark(); }
   function over(el, to) { const b = to.getBoundingClientRect(), L = flEl.getBoundingClientRect(); el.style.setProperty("--pop-x", L.right - b.right + "px"); el.style.setProperty("--pop-y", b.top - L.top + "px"); el.style.setProperty("--w", b.width + "px"); }
   function chipOff() { const c = FC; if (!c) return; FC = null; c.inp.destroy(); c.el.remove(); }
   function chipOn(i, from) {
@@ -133,7 +133,7 @@ export function calView(host, spec, env) {
     if (!list) { if (was) { table.show({ row: null }); listEl.hidden = true; env.hist({}); load(); } return; }
     listEl.hidden = false; spec.span.seg = { list: V.concat(TABLE), cur: TABLE, pick: mode }; if (!table) { spec.span.go(now.day); table = viewSet(listEl, spec, env); } table.show(loc);
   }
-  function move(n) { now.day = typeof n === "string" ? n : n ? step(unit(), now.day, n) : today(); asideOff(); box.querySelectorAll(".ca-ev,.ca-m").forEach((e) => e.remove()); E = []; draw(); load(); }
+  function move(n) { now.day = typeof n === "string" ? n : n ? step(unit(), now.day, n) : today(); asideOff(); box.querySelectorAll(".cx-ev,.cx-m").forEach((e) => e.remove()); E = []; draw(); load(); }
 
   on(calEl, "click", "data-pg", {
     fold: () => { fold = !fold; head(); }, span: (el) => move(+el.dataset.d), seg: (el) => mode(el.dataset.k), fchip: (el) => chipOn(+el.dataset.i, el), again: load,

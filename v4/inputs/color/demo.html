@@ -5,10 +5,11 @@
 import { kinds } from '../kinds.js';
 import { colorInput } from './draw.js';
 const hex = (n) => getComputedStyle(document.documentElement).getPropertyValue('--고르기-' + n).trim(), of = (...L) => L.map((n) => ({ n, hex: hex(n) }));
+const mine = of('하늘', '민트');
 kinds(colorInput, [
   ['정해진 색', '주황', { addable: false }],
   ['색 추가', '하늘', { more: of('하늘', '민트'), presets: of('연두', '라벤더', '자주', '살구', '베이지') }],
-  ['색 직접 고르기', hex('민트'), { kind: '직접' }],
+  ['색 직접 고르기', hex('민트'), { kind: '직접', more: () => mine, add: (x) => mine.push(x) }],
 ]);
 </script>
 </body></html>
