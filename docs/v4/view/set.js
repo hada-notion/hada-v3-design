@@ -1,0 +1,74 @@
+// 보기 묶음 — 메뉴 페이지 ↔ 보조창 ↔ 개별 페이지를 한 벌로 엮는 조립 규칙. 명세 하나를 받아 두 페이지(같은 페이지 틀)와 그 사이의 이동을 모두 맡는다. 어느 메뉴인지 모른다.
+//   viewSet(host, spec, env) → { show(자리), asideToggle(), menu, destroy() }
+//     spec(명세) = { group 큰 메뉴 이름, title 메뉴 이름, icon, tone [바탕, 글자], add 추가 단추 이름표, noun 줄 이름, tabs [{ label, icon }] 보기 탭,
+//                   load() → Promise{ ok, why, rows [줄 열쇠], cols [열 선언] }, text(줄, 열), value(줄, 열), save(줄, 열, 값), rowTitle(줄), rowSub(줄),
+//                   item { tabs [{ label, icon, list(줄) → 표 탭 명세(page.js list) }] } — 첫 탭은 늘 정보(list 없음 = 그 줄의 모든 칸을 정보 줄로) }
+//     env = { go({ row, tab }, 바꿔치기) 주소를 바꿔 달라는 부탁, notice(글) }. 자리(loc) = { row 줄 열쇠 또는 없음, tab 개별 페이지 탭 이름 }
+//   이동은 한 방향: 묶음은 env.go 로 주소만 바꾸고, 부르는 쪽이 주소가 바뀔 때마다 show(자리)를 부른다 — 그래서 뒤로 · 앞으로가 그대로 돈다.
+//   메뉴 페이지는 개별 페이지가 떠 있는 동안에도 그대로 있다(가려 둘 뿐) — 닫고 돌아오면 고른 줄 · 굴림 자리 · 보조창이 그대로.
+// 규칙: 표 칸 한 번 = 보조창(그 줄) · 보조창 ⤢ = 개별 페이지 · 개별 페이지 X · Esc · 경로 앞 마디 = 메뉴 페이지 · Alt+] = 보조창 · PageUp · PageDown = 앞 · 뒤 항목(표의 순서 · 보던 탭 · 보던 줄 그대로 · 처음과 끝에서 멈춤 · 입력 중이면 넘기지 않음)
+// 근거: 서버 저장소 docs/결정/화면/칸-한번-보조창-두번-입력.md · 머리접기-보조창-단추.md · 메뉴-채팅-단축키.md · 개별페이지-주인만.md · docs/기준/화면/단축키.md 3장(Esc = 가장 안쪽 겹 하나)
+import { css, style } from "../core/dom.js";
+import { page } from "./page.js";
+
+export const viewSetCss = css`
+.vs{position:absolute;inset:0}
+.vs-pg{position:absolute;inset:0}
+.vs-pg.off{visibility:hidden}
+`;
+const MENU_KEYS = ["search", "settings", "print", "add", "aside"], ITEM_INFO_KEYS = ["print", "more"], ITEM_LIST_KEYS = ["search", "settings", "print", "add", "more", "aside"];
+
+export function viewSet(host, spec, env) {
+  style(viewSetCss);
+  host.innerHTML = '<div class="vs"><div class="vs-pg" data-part="메뉴 페이지"></div><div class="vs-pg off" data-part="개별 페이지"></div></div>';
+  const menuEl = host.firstChild.firstChild, itemEl = host.firstChild.lastChild;
+  let item = null, at = { row: null, tab: "" }, carry = null, dead = false;
+  const changed = () => { menu.refresh(); if (item) item.refresh(); };
+  const list = { noun: spec.noun, load: spec.load, text: spec.text, value: spec.value, save: spec.save, title: spec.rowTitle, sub: spec.rowSub, expand: true };
+  const menu = page(menuEl, { path: [{ label: spec.group, icon: spec.icon }, { label: spec.title }], close: false, icon: spec.icon, tone: spec.tone, title: spec.title, add: spec.add,
+    tabs: spec.tabs.map((t) => ({ label: t.label, icon: t.icon, keys: MENU_KEYS, list })) },
+    { close() {}, crumb() {}, tab() {}, notice: env.notice, changed, expand: (row, col) => { carry = col; env.go({ row, tab: "" }); } });
+
+  function closeItem() { if (item) { item.destroy(); item = null; } itemEl.classList.add("off"); menuEl.classList.remove("off"); }
+  function openItem(row, tab) {
+    if (item) item.destroy();
+    const T = spec.item.tabs, i = Math.max(0, T.findIndex((t) => t.label === tab)), toMenu = () => env.go({ row: null, tab: "" });
+    item = page(itemEl, { path: [{ label: spec.group, icon: spec.icon, go: true }, { label: spec.title, go: true }, { label: () => spec.rowTitle(row) }], close: true, icon: spec.icon, tone: spec.tone,
+      title: () => spec.rowTitle(row), sub: () => spec.rowSub(row), add: spec.add, tab: i, mark: carry,
+      tabs: T.map((t) => (t.list ? { label: t.label, icon: t.icon, keys: ITEM_LIST_KEYS, list: t.list(row) }
+        : { label: t.label, icon: t.icon, keys: ITEM_INFO_KEYS, info: { title: t.label, rows: menu.cols(0), value: (c) => spec.value(row, c), save: (c, v) => menu.change(0, [{ row, col: c, v }]) } })) },
+      { close: toMenu, crumb: toMenu, notice: env.notice, changed, expand() {}, tab: (k) => env.go({ row, tab: k ? T[k].label : "" }, true) });
+    carry = null; menuEl.classList.add("off"); itemEl.classList.remove("off");
+  }
+  /* 주소가 가리키는 자리를 보여 줌. 줄 목록을 읽은 뒤에 그 줄을 찾고, 없는 줄이면 메뉴 페이지로 */
+  function show(loc) {
+    const row = loc && loc.row != null ? loc.row : null, tab = (loc && loc.tab) || "";
+    if (row == null) { at = { row: null, tab: "" }; closeItem(); menu.focus(); return; }
+    menu.ready(0).then(() => {
+      if (dead) return;
+      if (!menu.rows(0).includes(row)) { env.go({ row: null, tab: "" }, true); return; }
+      if (item && at.row === row) { if (at.tab !== tab) { at.tab = tab; item.setTab(Math.max(0, spec.item.tabs.findIndex((t) => t.label === tab))); } return; }
+      at = { row, tab }; openItem(row, tab);
+    });
+  }
+  /* 개별 페이지를 표의 순서대로 앞 · 뒤 항목으로(보던 탭 · 보던 정보 줄 그대로) */
+  function stepItem(d) {
+    const R = menu.rows(0), n = R.indexOf(at.row) + d; if (n < 0 || n >= R.length) return;
+    carry = item.infoCur(); env.go({ row: R[n], tab: at.tab }, true);
+  }
+  function key(e) {
+    if (e.defaultPrevented || e.isComposing || !host.getClientRects().length) return;
+    const pg = item || menu, plain = !e.ctrlKey && !e.metaKey && !e.shiftKey;
+    if (e.altKey && plain && e.code === "BracketRight") { e.preventDefault(); pg.asideToggle(); return; }
+    if (e.altKey || !plain) return;
+    if (e.key === "PageDown" || e.key === "PageUp") {
+      if (pg.editing()) return; const d = e.key === "PageDown" ? 1 : -1;
+      if (pg.asideOpen()) { e.preventDefault(); pg.asideStep(d); } else if (item) { e.preventDefault(); stepItem(d); }
+    } else if (e.key === "Escape") {
+      if (pg.editing()) return;
+      if (pg.asideOpen()) { e.preventDefault(); pg.asideClose(); } else if (item) { e.preventDefault(); env.go({ row: null, tab: "" }); }
+    }
+  }
+  window.addEventListener("keydown", key);
+  return { show, menu, asideToggle: () => (item || menu).asideToggle(), destroy() { dead = true; window.removeEventListener("keydown", key); if (item) item.destroy(); menu.destroy(); host.innerHTML = ""; } };
+}

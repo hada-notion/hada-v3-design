@@ -147,6 +147,8 @@ export function startGate(el, h) {
   document.addEventListener('keydown', (e) => { if (gEl.hidden) return; if (e.key === 'Escape' && S.prof) { e.preventDefault(); S.prof = false; paint(); const b = gEl.querySelector('[data-part="프로필 단추"]'); if (b) b.focus(); } });
   // 쓰는 중 로그인이 끊기면(세션 만료 · 다른 탭 로그아웃 · 서버 401) 로그인 화면으로 — 들어가 있을 때만
   window.addEventListener('hada-srv-lost', () => { if (!G.user) return; try { sessionStorage.removeItem(INK); } catch (x) {} G.br = null; S.prof = false; G.user = null; window.hadaMe = null; S.busy = false; S.err = '로그인이 끝났습니다. 다시 로그인해 주세요.'; save(); SRV.logout(); paint(); });
+  // 구글로 갔다가 뒤로 돌아옴(쪽이 그대로 되살아남) → '로그인하는 중…'을 풀어 다시 누를 수 있게
+  window.addEventListener('pageshow', (e) => { if (e.persisted && S.busy && !G.user) { S.busy = false; paint(); } });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && G.user) SRV.check(); });
   gEl.innerHTML = GP.loading('불러오는 중…', 1);
   srvBoot();

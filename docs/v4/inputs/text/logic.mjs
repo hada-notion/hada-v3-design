@@ -130,7 +130,7 @@ export function on(s, ev) {
   }
   if (!sel) return none;
   if (K === 'Escape') return { s: up(s, { mode: '' }), fx: [{ t: 'eat' }, { t: 'drop' }] };
-  if (K === 'Enter' && !mod && !ev.shift) { if (s.ro) return { s, fx: [{ t: 'eat' }].concat(why(s)) }; const r = open(s); return { s: r.s, fx: [{ t: 'eat' }].concat(r.fx) }; }
+  if ((K === 'Enter' || K === 'F2') && !mod && !ev.shift) { if (s.ro) return { s, fx: [{ t: 'eat' }].concat(why(s)) }; const r = open(s); return { s: r.s, fx: [{ t: 'eat' }].concat(r.fx) }; }
   if (K === 'Tab' && !mod) return { s: up(s, { mode: '' }), fx: [{ t: 'eat' }, { t: ev.shift ? 'prev' : 'next' }] };
   if ((K === 'Delete' || K === 'Backspace') && !mod && !ev.shift && !ev.alt) {   /* 고른 채 지우기 = 값 비우기(대표 261222). 비울 수 없는 칸이면 꼴 검사가 붙잡는다 */
     if (s.ro) return { s, fx: [{ t: 'eat' }].concat(why(s)) };
