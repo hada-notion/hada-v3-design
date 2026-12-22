@@ -28,7 +28,10 @@
   }
   function isAll() { return cur() === -1; }
   var lsRaw = null, lsOut = [];   /* 관 목록 해석 기억(다이어트 A 261219) — 저장 글이 같으면 다시 해석하지 않음(칸마다 불려 그리기 한 번에 수만 번) */
+  /* 서버 길(입구 로그인 hadaMe.branches): 관 목록 = 서버가 준 관 순서 그대로 — 입구 관 카드 번호(build-app BRS) · 화면 틀 관 이름(frBrNames0) · 표 관 거르기(brOk)가 모두 이 한 목록. 입구는 이 창, 화면은 위 창(끼운 화면은 한 겹 더) */
+  function srvList() { try { var m = window.hadaMe, p = window; for (var i = 0; i < 6 && !m && p.parent && p.parent !== p; i++) { p = p.parent; m = p.hadaMe; } var B = m && m.branches; if (!B || !B.length) return null; return B.map(function (b, i) { return { i: i, name: String(b.name), closed: false }; }); } catch (e) { return null; } }
   function list() {
+    var sv = srvList(); if (sv) return sv;
     var raw = null; try { raw = localStorage.getItem('hada-v3-screen-brhomestd'); } catch (e) { raw = null; }
     if (raw !== lsRaw) {
       var out = [];

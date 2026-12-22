@@ -6,6 +6,7 @@ const trNames = require('./menu-names.cjs');
 module.exports = () => `  // ── 설정 › 휴지통 덧붙임(tools/menus/settings/trash-extra.cjs) ──
   trSrv() { return this.meSrv(); }   // 서버 길 판정 = me-extra meSrv 한 곳
   trCall(op) { return this.srvCall(op); }
+  srvLoading() { return this.state.srvTr === undefined; }   // 서버 길 '불러오는 중…' 판정 = 휴지통 줄(srvTr)을 아직 못 읽었을 때만 — 0줄이면 빈 자리 글로
   trSay(w) { return w === 'net' ? '연결에 문제가 있습니다. 잠시 뒤 다시 시도해 주세요.' : (w || '처리하지 못했습니다.'); }
   trLoad() { this._trQ = 1; return this.trCall({ op: 'trashList' }).then((r) => { this._trQ = 0; this._trAt = Date.now(); this.setState({ srvTr: r.ok ? r.rows || [] : [], srvTrE: r.ok ? '' : this.trSay(r.why) }); }); }
   trGone() { try { return JSON.parse(localStorage.getItem('hada-v3-trash-gone') || '{}') || {}; } catch (e) { return {}; } }
@@ -14,7 +15,7 @@ module.exports = () => `  // ── 설정 › 휴지통 덧붙임(tools/menus/s
   srcData0() {
     const out = [], mk = (k0, what, tb, at, left, x) => out.push({ k0, name: what, status: '휴지통', school: '', grade: '', reg: '', att: '', enr: [], ex: [], regCount: 0, x: Object.assign({ trLeft: left }, x), f: { '표': tb, '삭제일': at, '남은 날': left + '일' } });
     if (this.trSrv()) {
-      const st = this.state || {}; if (!this._trQ && (st.srvTr === undefined || Date.now() - (this._trAt || 0) > 4000)) setTimeout(() => this.trLoad(), 0);
+      const st = this.state || {}; if (!this._trQ && (st.srvTr === undefined || Date.now() - (this._trAt || 0) > 4000)) { this._trQ = 1; setTimeout(() => this.trLoad(), 0); }   /* 읽기를 잡아 둔 동안 다시 잡지 않음(한 번 그릴 때 여러 번 불려 같은 요청이 겹쳐 나가던 것) */
       const SL = st.srvTr || [], under = {}; SL.forEach((r) => { if (r.batch && r.top === false) under[r.batch] = (under[r.batch] || 0) + 1; });   /* 묶음 = 맨 위 줄 하나 + '아래 n줄'(3-06) */
       SL.filter((r) => !(r.batch && r.top === false)).forEach((r) => mk('sv|' + r.t + '|' + r.id, r.title + (r.batch && under[r.batch] ? ' · 아래 ' + under[r.batch] + '줄' : ''), r.label, String(r.at || '').slice(0, 10).split('-').join('.'), r.left, { trK: 'sv', trT: r.t, trId: r.id, trLabel: r.label, trB: r.batch || '' }));
       return out; }

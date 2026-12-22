@@ -7,7 +7,7 @@
 (function () {
   if (window.hadaRole) return;
   var KEY = 'hada-v3-role', PERM = 'hada-v3-perm', ROLES = ['원장', '실장', '강사', '조교'];
-  function me() { try { var m = (window.parent && window.parent.hadaMe) || window.hadaMe; return m && m.role ? String(m.role) : ''; } catch (e) { return ''; } }
+  function me() { try { var m = window.hadaMe, p = window; for (var i = 0; i < 6 && !m && p.parent && p.parent !== p; i++) { p = p.parent; m = p.hadaMe; } return m && m.role ? String(m.role) : ''; } catch (e) { return ''; } }   /* 끼운 화면(한 겹 더 안쪽)도 입구를 찾게 위로 올라감 */
   var rMemo = null;   /* 역할 = 한 작업 안에서 한 번(다이어트 A 261219 — 칸마다 불림, 작업이 끝나면 다시 읽음) */
   function role() { if (rMemo != null) return rMemo; rMemo = role0(); Promise.resolve().then(function () { rMemo = null; }); return rMemo; }
   function role0() { var r = me(); if (!r) { try { r = (localStorage.getItem(KEY) || '').trim(); } catch (e) { r = ''; } } return ROLES.indexOf(r) >= 0 ? r : '원장'; }
