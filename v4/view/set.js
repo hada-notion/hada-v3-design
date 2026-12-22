@@ -3,7 +3,7 @@
 //     spec(명세) = { group 큰 메뉴 이름, title 메뉴 이름, icon, tone [바탕, 글자], noun 줄 이름, tabs [{ label, icon }] 보기 탭,
 //                   load() → Promise{ ok, why, rows [줄 열쇠], cols [열 선언] }, text(줄, 열), value(줄, 열), save(묶음), rowTitle(줄), rowSub(줄), rowIcon(줄) → 줄 아이콘 { icon, tone [바탕, 글자] }, est(줄, 열) → 추정 값 글, make 추가할 수 있으면 { need, add, why } · drop 지울 수 있으면 · trash · restore · watch · renamed · sum · jobs(모두 page.js list),
 //                   item { tabs [{ label, icon, list(줄) → 표 탭 명세(page.js list) }] } — 첫 탭은 늘 정보(list 없음 = 그 줄의 모든 칸을 정보 줄로), groups [{ title, cols [열 열쇠] | subs [딸린 목록 선언 — sub-list.js] }] 정보 줄의 묶음과 차례(개별 페이지 · 보조창 같음) · hide [거기에 정보 줄로 두지 않는 열], acts { 열: 일 } 정보 줄의 단추(page.js 의 일 + tip 풍선말) — 개별 페이지에만 있고 보조창 · 표 칸에는 없음 }
-//     env = { hist({ undo, redo }) 되돌릴 것 · 다시 할 것이 있는지 알림, go({ row, tab }, 바꿔치기) 주소를 바꿔 달라는 부탁, notice(글, 되돌리는 함수), prefs 보기 설정 저장 길(page.js prefs — 화면 자리 = '큰 메뉴/메뉴/탭', 개별 페이지 탭은 '큰 메뉴/메뉴/개별 페이지/탭') }. 자리(loc) = { row 줄 열쇠 또는 없음, tab 개별 페이지 탭 이름 }
+//     env = { hist({ undo, redo }) 되돌릴 것 · 다시 할 것이 있는지 알림, go({ row, tab }, 바꿔치기) 주소를 바꿔 달라는 부탁, sign() 인쇄물 머리글(page.js hk), notice(글, 되돌리는 함수), prefs 보기 설정 저장 길(page.js prefs — 화면 자리 = '큰 메뉴/메뉴/탭', 개별 페이지 탭은 '큰 메뉴/메뉴/개별 페이지/탭') }. 자리(loc) = { row 줄 열쇠 또는 없음, tab 개별 페이지 탭 이름 }
 //   이동은 한 방향: 묶음은 env.go 로 주소만 바꾸고, 부르는 쪽이 주소가 바뀔 때마다 show(자리)를 부른다 — 그래서 뒤로 · 앞으로가 그대로 돈다.
 //   메뉴 페이지는 개별 페이지가 떠 있는 동안에도 그대로 있다(가려 둘 뿐) — 닫고 돌아오면 고른 줄 · 굴림 자리 · 보조창이 그대로.
 // 규칙: 표 칸 한 번 = 보조창(그 줄) · 보조창 ⤢ = 개별 페이지 · 개별 페이지 X · Esc · 경로 앞 마디 = 메뉴 페이지 · Alt+] = 보조창 · Ctrl+F = 찾기 칸 · PageUp · PageDown = 앞 · 뒤 항목(표의 순서 · 보던 탭 · 보던 줄 그대로 · 처음과 끝에서 멈춤 · 입력 중이면 넘기지 않음)
@@ -33,7 +33,7 @@ export function viewSet(host, spec, env) {
   const list = { noun: spec.noun, load: spec.load, text: spec.text, value: spec.value, save: spec.save, title: spec.rowTitle, sub: spec.rowSub, icon: spec.rowIcon, est: spec.est, make: spec.make, drop: spec.drop, jobs: spec.jobs, preview: spec.preview, trash: spec.trash, restore: spec.restore, watch: spec.watch, renamed: spec.renamed, sum: spec.sum, expand: true, groups: spec.item.groups, hide: spec.item.hide };
   const menu = page(menuEl, { path: [{ label: spec.group, icon: spec.icon }, { label: spec.title }], close: false, icon: spec.icon, tone: spec.tone, title: spec.title,
     place: spec.group + "/" + spec.title, prefs: env.prefs, tabs: spec.tabs.map((t) => ({ label: t.label, icon: t.icon, keys: MENU_KEYS, list })) },
-    { close() {}, crumb() {}, front: () => { if (item) env.go({ row: null, tab: "" }); }, tab: () => hist(), hist: () => hist(), notice: env.notice, changed, expand: (row, col) => { carry = col; env.go({ row, tab: "" }); } });
+    { close() {}, crumb() {}, front: () => { if (item) env.go({ row: null, tab: "" }); }, tab: () => hist(), hist: () => hist(), sign: env.sign, notice: env.notice, changed, expand: (row, col) => { carry = col; env.go({ row, tab: "" }); } });
 
   function closeItem() { if (item) { item.destroy(); item = null; } itemEl.classList.add("off"); menuEl.classList.remove("off"); }
   function openItem(row, tab) {
@@ -42,9 +42,9 @@ export function viewSet(host, spec, env) {
     item = page(itemEl, { path: [{ label: spec.group, icon: spec.icon, go: true }, { label: spec.title, go: true }, { label: () => spec.rowTitle(row) }], close: true, icon: spec.icon, tone: spec.tone, badge: spec.rowIcon && (() => spec.rowIcon(row)),
       title: () => spec.rowTitle(row), sub: () => spec.rowSub(row), tab: i, mark: carry, place: spec.group + "/" + spec.title + "/개별 페이지", prefs: env.prefs,
       tabs: T.map((t) => (t.list ? { label: t.label, icon: t.icon, keys: ITEM_LIST_KEYS, list: t.list(row) }
-        : { label: t.label, icon: t.icon, keys: ITEM_INFO_KEYS, info: { groups: groupsOf(menu.cols(0), spec.item.groups, spec.item.hide, t.label),
+        : { label: t.label, icon: t.icon, keys: ITEM_INFO_KEYS, info: { row, groups: groupsOf(menu.cols(0), spec.item.groups, spec.item.hide, t.label),
           sub: (el, D, first) => subList(el, D, { row, first, notice: env.notice, run: (job) => menu.runJob(0, job, [row]), go: (to) => (menu.has(0, to) ? env.go({ row: to, tab: "" }) : env.notice("이 목록에 없는 " + spec.noun + "입니다")) }), value: (c) => menu.value(0, row, c), bad: (c) => menu.bad(0, row, c), fix: (c, blank) => menu.fix(0, row, c, blank), est: spec.est && ((c) => spec.est(row, c)), save: (c, v) => menu.change(0, [{ row, col: c, v }]), acts: spec.item.acts, act: (c) => menu.runJob(0, spec.item.acts[c], [row]) } })) },
-      { close: toMenu, crumb: toMenu, front() {}, hist: () => hist(), notice: env.notice, changed, expand() {}, tab: (k) => env.go({ row, tab: k ? T[k].label : "" }, true) });
+      { close: toMenu, crumb: toMenu, front() {}, hist: () => hist(), sign: env.sign, notice: env.notice, changed, expand() {}, tab: (k) => env.go({ row, tab: k ? T[k].label : "" }, true) });
     carry = null; menuEl.classList.add("off"); itemEl.classList.remove("off");
   }
   /* 주소가 가리키는 자리를 보여 줌. 줄 목록을 읽은 뒤에 그 줄을 찾고, 없는 줄이면 메뉴 페이지로 */

@@ -60,7 +60,7 @@ const ans = (q) => { const f = F.how && F.how[q.op];
 SRV.call = (q) => { F.sent.push(JSON.parse(JSON.stringify(q))); return new Promise((ok) => setTimeout(ok, F.wait)).then(() => ans(q)); };
 let set; const here = () => { const p = location.hash.split("/"); return { row: p[1] ? decodeURIComponent(p[1]) : null, tab: "" }; };
 F.kept = {}; const prefs = { get: async (k) => F.kept[k], set: async (k, v) => { F.kept[k] = JSON.parse(JSON.stringify(v)); return { ok: true }; } };
-F.open = () => { if (set) set.destroy(); set = viewSet(document.getElementById("set"), studentList, { hist: (h) => { F.hist = h; }, notice: toast, prefs: F.keep ? prefs : undefined, go: (l) => { location.hash = "#/" + (l.row ? encodeURIComponent(l.row) : ""); } }); F.set = set; set.show(here()); return set.menu.ready(0).then(() => { F.tbl = set.menu.table(0); F.spec = studentList; }); };
+F.open = () => { if (set) set.destroy(); set = viewSet(document.getElementById("set"), studentList, { hist: (h) => { F.hist = h; }, sign: () => ({ place: "예시 1관", name: "예시 사용자" }), notice: toast, prefs: F.keep ? prefs : undefined, go: (l) => { location.hash = "#/" + (l.row ? encodeURIComponent(l.row) : ""); } }); F.set = set; set.show(here()); return set.menu.ready(0).then(() => { F.tbl = set.menu.table(0); F.spec = studentList; }); };
 window.addEventListener("hashchange", () => set.show(here())); F.open();
 </script></body></html>`;
 const server = http.createServer(async (q, r) => {
@@ -260,6 +260,10 @@ await t('아이콘: 표 줄 = 보조창 머리 = 개별 페이지 머리(상태 
   await page.evaluate(() => { location.hash = '#/'; }); await wait(300); eq(await ri(1), a); await page.locator(M + 'button.tb-end').click(); await wait(); await page.locator(M + '.tb-row').last().locator('[data-ci="0"]').click(); await wait(); eq(await as(), menu, '새 줄');
 });
 
+await t('인쇄: 학생 한 명 = 정보 줄과 학적 · 보호자까지 한 장', async () => {
+  await page.evaluate(() => { F.G.g9 = [{ id: 'c9', relation: '어머니', name: '예시 보호자', phone: '010-0000-0009', memo: null, is_primary: true }]; F.DB.s1.guardian = 'g9'; F.HI.s1 = [{ id: 'h9', level: '중학교', school_id: 'sc1', starts_on: '2026-03-01', ends_on: null }]; return F.open().then(() => { location.hash = '#/' + encodeURIComponent('srv:s1'); }); }); await page.waitForSelector('[data-part="개별 페이지"] .if-r'); await page.click('[data-part="개별 페이지"] [data-k="print"]');
+  await page.waitForSelector('.pr-p.card'); const x = await page.innerText('.pr-p'); for (const w of ['예시 하나', '010-0000-0009', '하다중학교', '예시 1관 ', '예시 사용자'].map((w) => w.trim())) yes(x.includes(w), w); await shot('print');
+});
 await t('자리 상태: 늦게 오면 불러오는 중 · 못 읽으면 까닭과 다시 읽기 · 비면 안내', async () => {
   await how({ slice: '권한이 없습니다' }); await page.evaluate(() => { F.wait = 700; F.open(); }); await wait(50); eq(await page.locator('.st-l').getAttribute('aria-label'), '불러오는 중'); await wait(500); await shot('loading');
   await page.waitForSelector('.st'); eq(await page.locator(M + '.st').innerText(), '목록을 읽지 못했습니다\n권한이 없습니다\n다시 읽기'); await shot('error'); await how(null); await page.evaluate(() => { F.wait = 0; Object.keys(F.DB).forEach((id) => F.OUT.add(id)); });

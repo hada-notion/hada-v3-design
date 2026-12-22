@@ -110,7 +110,7 @@ const FAKE = { how: "", sent: [], kept: {} };
 const prefs = viewPrefs((q) => { q = JSON.parse(JSON.stringify(q)); FAKE.sent.push(q); if (FAKE.how) return Promise.resolve({ ok: false, why: FAKE.how }); const K = (FAKE.kept[q.branch] = FAKE.kept[q.branch] || {});
   if (q.op === "viewPrefs") return Promise.resolve({ ok: true, prefs: JSON.parse(JSON.stringify(K)) }); K[q.place] = q.value; return Promise.resolve({ ok: true }); });
 let set = null;
-const open = (branch) => { if (set) set.destroy(); prefs.enter(branch); set = viewSet(document.getElementById("set"), spec, { hist: (h) => { window.HIST = h; }, notice: toast, prefs,
+const open = (branch) => { if (set) set.destroy(); prefs.enter(branch); set = viewSet(document.getElementById("set"), spec, { hist: (h) => { window.HIST = h; }, sign: () => ({ place: "예시 1관", name: "예시 사용자" }), notice: toast, prefs,
   go: (loc, swap) => { const u = BASE + (loc.row ? "/" + encodeURIComponent(loc.row) + (loc.tab ? "?tab=" + encodeURIComponent(loc.tab) : "") : ""); if (swap) { history.replaceState(null, "", u); set.show(here()); } else location.hash = u; } });
   set.show(here()); return set.menu.ready(0).then(() => { window.hadaTable = { tbl: set.menu.table(0), data, raw, FAKE, open, COLS, spec }; }); };   /* 눌러 보는 시험이 값을 읽는 자리 */
 if (!location.hash) history.replaceState(null, "", BASE);

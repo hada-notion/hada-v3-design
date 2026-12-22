@@ -5,7 +5,7 @@
 import { css, esc, style } from "./dom.js";
 import { icon } from "../icons/icon.js";
 
-const askCss = css`
+export const askCss = css`
 .ak{position:fixed;inset:0;z-index:var(--층-창);background:var(--그림자-회색9-32);display:flex;align-items:center;justify-content:center;font-family:var(--글꼴-기본);color:var(--회색-9)}
 .ak-w{width:min(var(--창폭-작은),calc(100vw - 2 * var(--간격-묶음)));box-sizing:border-box;background:var(--회색-1);border-radius:var(--모서리-4);box-shadow:var(--그림자-창);max-height:calc(100vh - 2 * var(--간격-묶음));padding:var(--간격-틀);display:flex;flex-direction:column;gap:var(--간격-묶음)}
 .ak-t{font-size:var(--글자꼴-소제목-크기);font-weight:var(--글자꼴-소제목-굵기);line-height:var(--글자꼴-소제목-줄높이)}

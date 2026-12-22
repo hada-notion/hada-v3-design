@@ -267,7 +267,7 @@ await t('올림: 고칠 수 있는 칸만 바탕이 바뀜(테두리 없음 · �
   await scrollX(0); await cell(2, 1).click(); const s0 = await bg(2, 1); await cell(3, 1).hover(); await cell(2, 1).hover(); eq(await bg(2, 1), s0, '고른 칸'); await shot('7-hover');
 });
 await t('머리: 높이 44 · 글자 12 · 굵기 500 · 위아래 선 · 열 구분 세로선이 머리 높이 전체 · 줄 높이 45 · 줄 아래 가로선', async () => {
-  eq(await page.locator('.tb-hr').evaluate((e) => { const c = getComputedStyle(e); return [e.getBoundingClientRect().height, c.borderTopWidth, c.borderBottomWidth]; }), [44, '1px', '1px']);
+  eq(await page.locator('.tb-hr').evaluate((e) => { const c = getComputedStyle(e); return [e.getBoundingClientRect().height, c.borderTopWidth, c.borderBottomWidth, c.borderTopColor === getComputedStyle(document.querySelector('.tb-row')).borderBottomColor, c.borderBottomColor === getComputedStyle(document.querySelector('.tb-row')).borderBottomColor]; }), [44, '1px', '1px', false, true], '위 선이 더 진함 · 아래 선 = 줄 선');
   eq(await page.locator('.tb-hc[data-ci="2"]').evaluate((e) => { const c = getComputedStyle(e), b = getComputedStyle(e, '::before'); return [c.fontSize, c.fontWeight, e.getBoundingClientRect().height, b.height, b.width]; }), ['12px', '500', 42, '42px', '1px']);
   eq(await page.locator('.tb-row[data-ri="3"]').evaluate((e) => { const c = getComputedStyle(e); return [e.getBoundingClientRect().height, c.borderBottomWidth, c.borderTopWidth, e.offsetTop]; }), [45, '1px', '0px', 135]);
   eq(await cell(3, 2).evaluate((e) => getComputedStyle(e).fontSize), '14px');
@@ -283,6 +283,15 @@ const lineEdit = (scope, label) => line(scope, label).locator('input.on').count(
 const h1 = () => page.locator(I + '.pg-h1').innerText();
 const wait = (ms = 120) => page.waitForTimeout(ms);
 
+await t('인쇄: 보이는 열 · 줄 그대로 · 열 끄고 켬 · 연락처 알림 · 종이만 남음 · Esc = 닫힘 · 개별 페이지 = 한 장', async () => {
+  await page.evaluate(() => { window.print = () => { window.PRINTED = (window.PRINTED || 0) + 1; }; hadaTable.tbl.send({ type: 'filter', value: { any: false, rules: [['grade', 'is', '초4']] } }); }); await wait();
+  const n = await page.evaluate(() => hadaTable.tbl.state().rows.length), heads = () => page.locator('.pr-p th').allInnerTexts(), box = (k) => page.locator('.pr-c', { hasText: new RegExp('^' + k) });
+  await page.click(M + '[data-pg="tool"][data-k="print"]'); eq(await page.locator('.pr-p tbody tr:not(.s)').count(), n); eq((await heads())[0], '이름'); yes((await page.innerText('.pr-t')).includes(n + '줄'), '몇 줄'); eq(await page.locator('.pr-n').isVisible(), true); yes(await page.evaluate(() => { const r = (q) => document.querySelector(q).getBoundingClientRect(); return r('.pr-p table').right <= r('.pr-t').right + 1 && r('.pr-p').right <= r('.pr-v').right; }), '종이 안'); if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'print.png') });
+  await box('전화').click(); await box('보호자 전화').click(); eq((await heads()).includes('전화'), false); eq(await page.locator('.pr-n').isVisible(), false); await box('머리글').focus(); await key('Space'); eq(await page.locator('.pr-g').count(), 0);
+  if (SHOTS) await page.pdf({ path: path.join(SHOTS, 'print.pdf'), preferCSSPageSize: true }); await page.emulateMedia({ media: 'print' }); eq(await page.evaluate(() => [...document.body.children].filter((e) => e.getClientRects().length).map((e) => e.className)), ['ak pr']); eq(await page.locator('.pr-o').isVisible(), false); await page.emulateMedia({ media: null });
+  await page.locator('.pr .ak-b.ok').click(); eq(await page.evaluate(() => window.PRINTED), 1); await key('Escape'); eq(await page.locator('.pr').count(), 0); eq(hash.call ? (await hash()).split('/').length : 0, 3, '창만 닫힘');
+  await page.evaluate(() => { location.hash += '/s1'; }); await page.waitForSelector(I + '.if-r'); await page.click(I + '[data-pg="tool"][data-k="print"]'); await page.waitForSelector('.pr-p.card'); yes((await page.innerText('.pr-p')).includes('수강료'), '정보'); await key('Escape');
+});
 await t('묶음: 처음 = 메뉴 페이지(경로 줄 · 제목 · 탭 · 도구 단추 5 · 닫기 없음 · 제목 둘째 줄 없음)', async () => {
   eq((await page.locator(M + '.pg-nav').innerText()).replace(/\s+/g, ' '), '학생 › 학생 목록'); eq(await page.locator(M + '.pg-h1').innerText(), '학생 목록');
   eq(await page.locator(M + '.pl button').evaluateAll((a) => a.map((b) => b.dataset.k)), ['search', 'settings', 'print', 'add', 'aside']);
