@@ -100,7 +100,7 @@
       { name: '구분', type: 'sel', get: (r) => r.gu, key: 'gu', opts: ['등록상담', '정규상담'], opt: '상담 구분', note: '고정 둘(대표 261217) — 바꾸면 세부가 그 구분의 첫 값으로' },
       { name: '세부', type: 'sel', get: (r) => r.kd, key: 'kdv', opt: ['상담 단계', '정규상담 세부'], opts: () => this.cnStepL().concat(this.cnRegL()), note: '입력 옵션 — 등록상담 세부 = 옵션 › 상담 단계 · 정규상담 세부 = 옵션 › 정규상담 세부(서버 판 107)' },
       { name: '내용', type: 'text', get: (r) => r.mdC, act: (r) => this.cnRecOpen(r) },   // 비면 ＋ 내용 작성 · 있으면 첫 줄 — 두 번 누르면 이 화면 보조창 '기록' 탭(261210 대표)
-      { name: '담당자', type: 'sel', get: (r) => r.by, key: 'by', opts: () => { const L = this.calStaff ? this.calStaff() : []; return L.length ? L : ['강하다']; }, ph: '직원 고르기' }   // 담당자 = 상담 맡은 직원(캘린더 강사 겹침의 강사와 같은 칸, 대표 261211 ⑥ — 저장 이름 by 그대로)
+      { name: '담당자', type: 'sel', get: (r) => r.by, key: 'by', opts: () => { const SN = this.recSrvNames ? this.recSrvNames('staff') : null; if (SN) return SN;   /* 서버 길 = 서버 직원 이름(rec-store.js) */ const L = this.calStaff ? this.calStaff() : []; return L.length ? L : ['강하다']; }, ph: '직원 고르기' }   // 담당자 = 상담 맡은 직원(캘린더 강사 겹침의 강사와 같은 칸, 대표 261211 ⑥ — 저장 이름 by 그대로)
   ]); }
   // 학생 보조창 하위 페이지 명세(판2): 학생 보조창의 상담 줄 선언 page{kind:'P-상담', key:(x)=>상담 기록 id}를 누르면 같은 보조창 몸통을 이것으로 바꿈(aside.pages['P-상담'] = this.cnPage()) — 정보 · 기록 · 이전 상담 n, 상담 메뉴 보조창과 같은 블록(cnBlocks · cnDocBlock · cnEm)
   cnPage() { return { label: '상담 상세', row: (key) => { const x = this.recL().find((y) => y.id === key && this.recIsC(y)); return x ? this.cnRow(x) : null; },

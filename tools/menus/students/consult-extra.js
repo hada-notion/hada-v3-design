@@ -1,5 +1,6 @@
   // ○상담 — 표준 표 페이지(261209 공통틀표 · 메뉴명세 상담.md, 대표 "추천순서로 진행해"): 공용 표 + 상담 명세. 데이터 = 공용 기록 저장(tools/rec-store.js)의 상담 줄
   //   학생 보조창 기록 탭 · 일정과 같은 줄 — 여기서 고치면 저장에 바로 씀(되돌리기 = 바꾸기 전 줄 목록을 알림에 실음, lx.__rec). 진행 상태는 두지 않음(대표 261221)
+  //   서버 길(?srv=1): 같은 줄을 서버 보기 '학생기록'에서 읽고 고치면 창구로 저장(tools/rec-store.js 서버 길 — recL · recSave 한 곳, 화면 코드는 그대로)
   //   칸 이름 = 서버 이름(일시 · 구분 · 상대 · 쓴 사람 — 방식 칸은 화면에서 뺌, 대표 261222), 쓴 사람은 서버가 넣음(읽기만, 대표 261209 "추천대로")
   SPEC() { return this._spec || (this._spec = {
     noun: '상담', unit: '건', tn: '상담', add: { ways: '한 개' }, nmAuto: true,   // 제목 = '<학생> 상담' · '<학생> 학부모 상담' 자동(cnName) — 사람이 고치지 않음, 같은 제목 줄은 열쇠(k0 = 기록 id)로 구분(대표 261210)
@@ -36,7 +37,7 @@
   cnInfoSpec(r) { const me = this, id = r.id, gC = (c) => (o) => me.optChip(c, o, null) || me.optGrey(), K = me.cnK(), SL = me.cnStepL(), RL = me.cnRegL();
     const set = (what, f) => (v) => { const L = me.recL(), x = L.find((y) => y.id === id); if (!x) return '상담을 찾지 못했습니다'; const m = f(x, v); if (m) return m; me.recTouch(x); me.cnPut(L, what + me.josa(what, '을', '를') + ' 바꿨습니다'); return ''; };
     const kd = (x, k) => { if (SL.includes(k)) { x.step = k; x.sub = ''; } else if (RL.includes(k)) { x.sub = k; x.step = ''; } };   /* 세부 = 등록상담이면 step · 정규상담이면 sub(서버 판 107, cnEdCommit과 같은 규칙) */
-    const meta = r.stuT && me.stuMeta ? me.stuMeta(r.stuT) : '', staff = (() => { const L = me.calStaff ? me.calStaff() : []; return L.length ? L : ['강하다']; })();
+    const meta = r.stuT && me.stuMeta ? me.stuMeta(r.stuT) : '', staff = (() => { const SN = me.recSrvNames ? me.recSrvNames('staff') : null; if (SN) return SN;   /* 서버 길 = 서버 직원 이름(rec-store.js) */ const L = me.calStaff ? me.calStaff() : []; return L.length ? L : ['강하다']; })();
     return { title: '상담 정보', row: me.rowKey(r), menu: ['학생', '상담'], secs: [
       { t: '기본', rows: [
         { id: 'gu', label: '구분', v: me.ivChip(r.gu, gC('구분')(r.gu)), edit: { type: 'sel', value: r.gu || '', options: ['등록상담', '정규상담'], chip: gC('구분'), save: set('구분', (x, v) => { kd(x, (v === '등록상담' ? SL : RL)[0]); }) } },
