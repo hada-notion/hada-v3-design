@@ -6,10 +6,10 @@
 //     env = { hist({ undo, redo }) 되돌릴 것 · 다시 할 것이 있는지 알림, go({ row, tab }, 바꿔치기) 주소를 바꿔 달라는 부탁, notice(글, 되돌리는 함수), prefs 보기 설정 저장 길(page.js prefs — 화면 자리 = '큰 메뉴/메뉴/탭', 개별 페이지 탭은 '큰 메뉴/메뉴/개별 페이지/탭') }. 자리(loc) = { row 줄 열쇠 또는 없음, tab 개별 페이지 탭 이름 }
 //   이동은 한 방향: 묶음은 env.go 로 주소만 바꾸고, 부르는 쪽이 주소가 바뀔 때마다 show(자리)를 부른다 — 그래서 뒤로 · 앞으로가 그대로 돈다.
 //   메뉴 페이지는 개별 페이지가 떠 있는 동안에도 그대로 있다(가려 둘 뿐) — 닫고 돌아오면 고른 줄 · 굴림 자리 · 보조창이 그대로.
-// 규칙: 표 칸 한 번 = 보조창(그 줄) · 보조창 ⤢ = 개별 페이지 · 개별 페이지 X · Esc · 경로 앞 마디 = 메뉴 페이지 · Alt+] = 보조창 · PageUp · PageDown = 앞 · 뒤 항목(표의 순서 · 보던 탭 · 보던 줄 그대로 · 처음과 끝에서 멈춤 · 입력 중이면 넘기지 않음)
+// 규칙: 표 칸 한 번 = 보조창(그 줄) · 보조창 ⤢ = 개별 페이지 · 개별 페이지 X · Esc · 경로 앞 마디 = 메뉴 페이지 · Alt+] = 보조창 · Ctrl+F = 찾기 칸 · PageUp · PageDown = 앞 · 뒤 항목(표의 순서 · 보던 탭 · 보던 줄 그대로 · 처음과 끝에서 멈춤 · 입력 중이면 넘기지 않음)
 // 근거: 서버 저장소 docs/결정/화면/칸-한번-보조창-두번-입력.md · 머리접기-보조창-단추.md · 메뉴-채팅-단축키.md · 개별페이지-주인만.md · docs/기준/화면/단축키.md 3장(Esc = 가장 안쪽 겹 하나)
-import { css, style } from "../core/dom.js?v=c0062c9e";
-import { page } from "./page.js?v=c0062c9e";
+import { css, style } from "../core/dom.js?v=8fbe23f6";
+import { page } from "./page.js?v=8fbe23f6";
 
 export const viewSetCss = css`
 .vs{position:absolute;inset:0}
@@ -50,20 +50,21 @@ export function viewSet(host, spec, env) {
     if (row == null) { at = { row: null, tab: "" }; closeItem(); hist(); menu.focus(); return; }
     menu.ready(0).then(() => {
       if (dead) return;
-      if (!menu.rows(0).includes(row)) { env.go({ row: null, tab: "" }, true); return; }
+      if (!menu.has(0, row)) { env.go({ row: null, tab: "" }, true); return; }
       if (item && at.row === row) { if (at.tab !== tab) { at.tab = tab; item.setTab(Math.max(0, spec.item.tabs.findIndex((t) => t.label === tab))); hist(); } return; }
       at = { row, tab }; openItem(row, tab); hist();
     });
   }
   /* 개별 페이지를 표의 순서대로 앞 · 뒤 항목으로(보던 탭 · 보던 정보 줄 그대로) */
   function stepItem(d) {
-    const R = menu.rows(0), n = R.indexOf(at.row) + d; if (n < 0 || n >= R.length) return;
+    const R = menu.rows(0), i = R.indexOf(at.row), n = i < 0 ? 0 : i + d;   /* 보던 줄이 걸러졌으면 첫 줄로 */ if (n < 0 || n >= R.length) return;
     carry = item.infoCur(); env.go({ row: R[n], tab: at.tab }, true);
   }
   function key(e) {
     if (e.defaultPrevented || e.isComposing || !host.getClientRects().length) return;
     const pg = item || menu, plain = !e.ctrlKey && !e.metaKey && !e.shiftKey;
     if (e.altKey && plain && e.code === "BracketRight") { e.preventDefault(); pg.asideToggle(); return; }
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === "KeyF" && pg.find()) { e.preventDefault(); return; }
     if (e.altKey || !plain) return;
     if (e.key === "PageDown" || e.key === "PageUp") {
       if (pg.editing()) return; const d = e.key === "PageDown" ? 1 : -1;

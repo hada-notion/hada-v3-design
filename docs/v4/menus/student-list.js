@@ -2,15 +2,15 @@
 //   줄 = 서버가 준 학생 줄 전부(탭 구분 없이 전체) · 열 = 아래 COLS 에 적힌 칸만(서버 차례 그대로). 적히지 않은 칸(숨김 · 안 씀 · 서버 내부 값)은 열에 없다 — 대표 261222
 //   읽기: SRV.call slice 넷 — '학생목록'(줄) · '옵션항목'(성별 gender · 문의 경로 inquiry_source · 상태 student_status 의 값 · 색 · 순서 · 사용) · '학교목록'(학교 고르기) · '학년목록'(학년 고르기). 고치기 · 추가 · 삭제는 server/rows.mjs(학생목록 · students)가 보낸다.
 // 원본: tools/srv-stu.js(학생목록 조각 · 이름 칸 = '이름' · 문의일 = 이 기기 시각으로) · tools/menus/stu.js(열 이름표)
-import { BRANCH } from "../server/branch.js?v=c0062c9e";
-import { rowTone, tableRules } from "../server/row-tone.mjs?v=c0062c9e";
-import { cellText, serverRows } from "../server/rows.mjs?v=c0062c9e";
-import { SRV } from "../server/server.js?v=c0062c9e";
-import { EST } from "../paste/own.mjs?v=c0062c9e";
-import { bare, findStudents } from "../server/students.mjs?v=c0062c9e";
-import "../server/hada-preview.js?v=c0062c9e";   /* 서버 설계에서 만든 계산(window.hadaPreview) — 서버 저장소 test/screen/hada-preview.js 를 그대로 가져옴. 손으로 고치지 않음 */
-import { MENU } from "../values/menu.js?v=c0062c9e";
-import { toneOf } from "../inputs/pick-board/draw.js?v=c0062c9e";
+import { BRANCH } from "../server/branch.js?v=8fbe23f6";
+import { rowTone, tableRules } from "../server/row-tone.mjs?v=8fbe23f6";
+import { cellText, serverRows } from "../server/rows.mjs?v=8fbe23f6";
+import { SRV } from "../server/server.js?v=8fbe23f6";
+import { EST } from "../paste/own.mjs?v=8fbe23f6";
+import { bare, findStudents } from "../server/students.mjs?v=8fbe23f6";
+import "../server/hada-preview.js?v=8fbe23f6";   /* 서버 설계에서 만든 계산(window.hadaPreview) — 서버 저장소 test/screen/hada-preview.js 를 그대로 가져옴. 손으로 고치지 않음 */
+import { MENU } from "../values/menu.js?v=8fbe23f6";
+import { toneOf } from "../inputs/pick-board/draw.js?v=8fbe23f6";
 
 const GROUP = "학생", TITLE = "학생 목록", NAME = "이름", TEL = "학생번호", BIRTH = "생년월일", GRADE = "학년";
 const AUTO = "자동으로 정해지는 값이라 여기서 바꿀 수 없습니다", GUARD = "보호자 정보는 여기서 바꿀 수 없습니다", LOCK = "바꿀 권한이 없는 칸입니다";
@@ -27,7 +27,7 @@ const auto = (label) => ({ label, ro: AUTO, roKind: "자동" }), guard = (label)
    표에 붙여 넣을 때만 보는 값: names 머리글로 볼 다른 이름(원본 = tools/menus/students/stu-block.js SYN) · past 오늘 뒤 날짜는 틀린 값 · id(값) 우리 표에서 복사해 올 때 견줄 열쇠(paste/own.mjs) */
 const COLS = {
   "이름": { label: "이름", names: ["학생 이름", "학생명", "성명", "원생명"], c: "name", lead: true, pinned: true },
-  "상태": auto("상태"),
+  "상태": Object.assign(auto("상태"), { opts: () => OPT.student_status }),   /* 글로 보이지만 필터에서는 이 선택지로 고름 */
   "생년월일": { label: "생년월일", names: ["생일", "출생일", "생년월"], input: "날짜", kind: "날짜", past: true, as: "day", c: "birth", also: "생년추정", alsoC: "birth_estimated" },
   "문의일": { label: "문의 일시", names: ["문의일", "문의 날짜", "문의일자", "상담 신청일"], input: "날짜", kind: "날짜시각", as: "stamp", c: "inquired_at", w: 180 },
   "학생번호": { label: "학생 연락처", names: ["학생 전화", "학생 핸드폰", "학생 휴대폰", "휴대폰", "핸드폰"], kind: "전화", c: "phone" },

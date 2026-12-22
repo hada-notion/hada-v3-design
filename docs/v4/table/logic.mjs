@@ -4,6 +4,8 @@
 // 규칙 원본: 서버 저장소 docs/기준/화면/단축키.md 1 · 2장 · docs/결정/화면/칸-한번-보조창-두번-입력.md · 결정표 B6 · B7 · B10 · B14
 // 작동 원리 원본: tools/menus/parts/grid-lib.js(cs* · col* · cellFit) · core/05-js.txt(cellPick) · core/06-js.txt(ghKey · vWin · cWin) · tools/parts/win-rows-lib.js(range)
 
+import { clean, live, sayRule } from './filter.mjs?v=8fbe23f6';
+
 const MAX_W = 420;      // 열 너비 상한(약 30자)
 const MIN_W = 80;       // 열 너비 하한의 바닥(열 이름 폭은 자리가 minW 로 넘김)
 const NARROW = 600;     // 표 상자가 이보다 좁으면 고정 열을 잠시 풂(설정은 그대로)
@@ -15,13 +17,14 @@ export const GROUP_MAX = 2;  // 표 그룹화는 고른 순서대로 2단계까�
 export const SORT_MAX = 2;   // 정렬은 고른 순서대로 2단계까지
 
 const up = (s, p) => Object.assign({}, s, p);
+const NO_FILTER = { any: false, rules: [] };
 const EAT = { t: 'eat' };   // 표가 이 키를 썼음(자리가 브라우저 기본 동작을 막음)
 const none = (s) => ({ s, fx: [] });
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
 /* o = { rows [줄 열쇠…], cols [{ key, kind 칸 종류 이름, ro 못 고침 이유 글, pinned 고정, w 너비, minW 최소 너비(열 이름 폭), maxW,
                                 link 이어진 값 칸, bulk false = 범위 한꺼번에 넣기에서 뺌,
-                                lead 이름 열(늘 보임 — 못 숨김), group 묶을 수 있는 열(자리가 정함) }],
+                                lead 이름 열(늘 보임 — 못 숨김), group 묶을 수 있는 열(자리가 정함), filter 거를 때의 열 성격(filter.mjs kindOf — 없으면 거를 수 없음) }],
          sel { row, col } 처음 고른 칸, multiCol true = 범위가 여러 열에 걸침(기본 = 같은 열 안에서만), linkGo true = 이어진 값 칸의 한 번 더 누름 · Enter = 그 페이지로(기본 끔 · F2 는 늘 입력창),
          rowH 줄 높이(보이는 줄 계산용 숫자) } */
 export function init(o) {
@@ -30,15 +33,15 @@ export function init(o) {
   (o.cols || []).forEach((c) => {
     const maxW = c.maxW || MAX_W, minW = Math.min(maxW, Math.max(MIN_W, c.minW || 0));
     cols[c.key] = { key: c.key, kind: c.kind || '글', ro: typeof c.ro === 'string' ? c.ro : (c.ro ? '여기서는 고칠 수 없는 값이에요' : ''), pinned: !!c.pinned,
-      w: clamp(Math.round(c.w || minW), minW, maxW), minW, maxW, link: !!c.link, bulk: c.bulk !== false, lead: !!c.lead, group: !!c.group, hidden: false };
+      w: clamp(Math.round(c.w || minW), minW, maxW), minW, maxW, link: !!c.link, bulk: c.bulk !== false, lead: !!c.lead, group: !!c.group, filter: c.filter || '', hidden: false };
     order.push(c.key);
   });
   /* 고정 열은 늘 왼쪽에 모임(고정 = 왼쪽부터 어느 열까지) */
   const ord = order.filter((k) => cols[k].pinned).concat(order.filter((k) => !cols[k].pinned));
   const rows = (o.rows || []).slice();
   const sel = o.sel && rows.includes(o.sel.row) && cols[o.sel.col] ? { row: o.sel.row, col: o.sel.col } : null;
-  /* all = 사람이 정한 열 차례(숨긴 열 포함) · order = 보이는 열 차례(묶은 열이 맨 앞) · sort [[열, asc | desc]] · group [묶은 열 — 고른 순서대로 1 · 2단계] · heads [단계마다 묶음 첫 줄(줄 열쇠)] — 자리가 rowsChanged 로 넘김 · base = 선언한 처음 꼴(열 · 차례 — 저장한 보기 읽기 · 초기화가 여기서 시작) */
-  return { rows, cols, base: { cols, all: ord }, all: ord, order: ord, sort: [], group: [], heads: null, sel, end: null, fd: null, cp: null, as: null, hold: null, line: null, vp: null,
+  /* all = 사람이 정한 열 차례(숨긴 열 포함) · order = 보이는 열 차례(묶은 열이 맨 앞) · sort [[열, asc | desc]] · filter 필터 값(filter.mjs) · dim 거름에서 벗어났지만 잠시 남겨 둔 줄(흐리게) · group [묶은 열 — 고른 순서대로 1 · 2단계] · heads [단계마다 묶음 첫 줄(줄 열쇠)] — 자리가 rowsChanged 로 넘김 · base = 선언한 처음 꼴(열 · 차례 — 저장한 보기 읽기 · 초기화가 여기서 시작) */
+  return { rows, cols, base: { cols, all: ord }, all: ord, order: ord, sort: [], filter: NO_FILTER, dim: null, group: [], heads: null, sel, end: null, fd: null, cp: null, as: null, hold: null, line: null, vp: null,
     multiCol: !!o.multiCol, linkGo: !!o.linkGo, rowH: o.rowH || 0 };
 }
 
@@ -207,10 +210,10 @@ function sortList(C, L) {
   list(L).forEach((x) => { if (Array.isArray(x) && isCol(C, x[0]) && !seen.has(x[0])) { seen.add(x[0]); out.push([x[0], x[1] === 'desc' ? 'desc' : 'asc']); } });
   return out.slice(0, SORT_MAX);
 }
-/* 저장할 보기 값: { sort [[열, asc | desc]], group [열], hidden [열], order [열 — 숨긴 열까지], pinned 고정한 끝 열(없으면 null), width { 열: 폭 — 선언한 폭에서 바꾼 열만 } } */
+/* 저장할 보기 값: { sort [[열, asc | desc]], filter 필터 값, group [열], hidden [열], order [열 — 숨긴 열까지], pinned 고정한 끝 열(없으면 null), width { 열: 폭 — 선언한 폭에서 바꾼 열만 } } */
 export function viewValue(s) {
   const width = {}; s.all.forEach((k) => { if (s.cols[k].w !== s.base.cols[k].w) width[k] = s.cols[k].w; });
-  return { sort: s.sort.map((x) => x.slice()), group: s.group.slice(), hidden: s.all.filter((k) => s.cols[k].hidden), order: s.all.slice(), pinned: s.all.filter((k) => s.cols[k].pinned).pop() || null, width };
+  return { sort: s.sort.map((x) => x.slice()), filter: s.filter, group: s.group.slice(), hidden: s.all.filter((k) => s.cols[k].hidden), order: s.all.slice(), pinned: s.all.filter((k) => s.cols[k].pinned).pop() || null, width };
 }
 /* 저장한 보기 값 → 보기 상태. 늘 선언한 꼴에서 시작: 지금 없는 열은 버리고, 값에 없는 열(새로 생긴 열)은 선언에서 앞에 있던 열 바로 뒤에 보이게, 모르는 칸 · 망가진 칸은 선언한 꼴 그대로 */
 function loadView(s, v) {
@@ -219,12 +222,13 @@ function loadView(s, v) {
   const order = own(v.order, () => true); all.forEach((k, i) => { if (!order.includes(k)) order.splice(order.indexOf(all[i - 1]) + 1, 0, k); });
   const group = own(v.group, (c) => c.group).slice(0, GROUP_MAX), hidden = own(v.hidden, (c) => !c.lead && !group.includes(c.key)), end = order.indexOf(v.pinned), cols = {};
   order.forEach((k, i) => { const c = C[k]; cols[k] = Object.assign({}, c, { hidden: hidden.includes(k), pinned: end >= 0 ? i <= end : v.pinned !== null && c.pinned, w: Number.isFinite(W[k]) ? clamp(Math.round(W[k]), c.minW, c.maxW) : c.w }); });
-  return review(s, { sort: sortList(C, v.sort), group, cols, all: order });
+  return review(s, { sort: sortList(C, v.sort), filter: filterOf(C, v.filter), group, cols, all: order });
 }
+const filterOf = (C, v) => clean(v, (k) => (isCol(C, k) ? C[k].filter : ''));
 const canHide = (s, k) => !s.cols[k].lead && !s.group.includes(k);   /* 이름 열 · 묶은 열은 늘 보임 */
 
 /* ev.type: key · copy · paste · press · pick · compose · asideClosed · pressOut · drag · fillDrag · fillDrop · pasted · closed · rowsChanged · colResize · colAutoFit · colMove · colPin · viewport
-            · sortCol · sort · group · colHide · colHideAll · viewLoad */
+            · sortCol · sort · filter · group · colHide · colHideAll · viewLoad */
 export function on(s, ev) {
   if (!ev) return none(s);
   switch (ev.type) {
@@ -260,9 +264,9 @@ export function on(s, ev) {
       if (ev.how === 'tab') return moveFrom(s, 1, 0, true);
       return none(up(s, { hold: null }));
     }
-    case 'rowsChanged': {   /* 줄이 바뀜(정렬 · 필터 · 추가 · 삭제). 고른 칸은 줄 열쇠로 따라감. 입력 중(hold)이면 닫힐 때 자리를 정함. was { 옛 열쇠: 새 열쇠 } = 같은 줄인데 열쇠가 바뀜(고른 칸 · 범위 · 입력 중인 자리가 그대로 이어짐) · near = 줄이 지워진 것 — 고름은 옆 줄(다음 줄, 없으면 앞 줄)로 */
+    case 'rowsChanged': {   /* 줄이 바뀜(정렬 · 필터 · 추가 · 삭제). 고른 칸은 줄 열쇠로 따라감. 입력 중(hold)이면 닫힐 때 자리를 정함. was { 옛 열쇠: 새 열쇠 } = 같은 줄인데 열쇠가 바뀜(고른 칸 · 범위 · 입력 중인 자리가 그대로 이어짐) · near = 줄이 지워진 것 — 고름은 옆 줄(다음 줄, 없으면 앞 줄)로 · dim = 흐리게 보일 줄들 */
       if (ev.was) s = rename(s, ev.was);
-      const rows = (ev.rows || []).slice(), s2 = up(s, { rows, fd: null, heads: ev.heads ? ev.heads.map((h) => h.slice()) : null });
+      const rows = (ev.rows || []).slice(), s2 = up(s, { rows, fd: null, dim: ev.dim || null, heads: ev.heads ? ev.heads.map((h) => h.slice()) : null });
       if (s.end && !rows.includes(s.end.row)) s2.end = null;
       if (s.sel && !rows.includes(s.sel.row) && !s.hold) {
         const i = s.rows.indexOf(s.sel.row), row = ev.near ? s.rows.slice(i).concat(s.rows.slice(0, i).reverse()).find((r) => rows.includes(r)) : undefined;
@@ -296,6 +300,7 @@ export function on(s, ev) {
       return review(s, { sort: (!cur ? [[ev.col, 'asc']].concat(rest) : cur[1] === 'asc' ? [[ev.col, 'desc']].concat(rest) : rest).slice(0, SORT_MAX) });
     }
     case 'sort': return review(s, { sort: sortList(s.cols, ev.list) });   /* 정렬 판이 넘긴 목록 그대로(없는 열 · 겹친 열은 뺌) */
+    case 'filter': return review(s, { filter: filterOf(s.cols, ev.value) });   /* 필터 판 · 필터 칩이 넘긴 값 그대로(없는 열 · 모르는 조건은 뺌) */
     case 'group': {   /* 고른 순서대로 2단계까지: 묶은 열을 다시 고르면 풂(첫 기준을 풀면 둘째가 첫째로) · 셋째는 안 됨 · col 없음 = 묶음 없음. 묶은 열은 맨 앞으로 오고 늘 보임 */
       const k = ev.col == null ? null : ev.col;
       if (k === null) return s.group.length ? review(s, { group: [] }) : none(s);
@@ -359,6 +364,7 @@ export function view(s) {
     cols, width: widths.reduce((a, b) => a + b, 0), pinnedOn: np > 0, pinnedLine: '회색-2.2', pinnedLayer: '층-고정',
     sel: s.sel, range: R, anchor: ok(A) ? A : null, group, groupLine: '회색-3', groupOuterLine: '회색-4',   /* 묶음 사이 선 > 줄 가로선 · 2단계의 바깥 묶음 선 > 안쪽 묶음 선 */
     lines: s.line ? new Set(s.line.rows) : null,   /* 고른 줄 = 줄 전체가 연한 강조 바탕(테두리 없음) */
+    dim: s.dim,
     selBg: R && R.single ? '강조-연한바탕' : '',   /* 고른 칸 하나 = 연한 강조 바탕(테두리 없음). 범위는 바깥 테두리 */
     rangeLine: R && !R.single ? '선-초점' : '',
     handle: R && hc && !hc.ro ? { ri: R.r1, ci: R.c1 } : null,   /* 채우기 손잡이 = 범위 오른쪽 아래 끝 칸(못 고치는 열에는 없음) */
@@ -423,10 +429,11 @@ export function headMenu(s, col) {
   if (c.group) out.push({ k: 'group', label: '그룹화', sub: s.group.includes(col) ? (s.group.indexOf(col) + 1) + '단계' : '', on: s.group.includes(col) });
   return out;
 }
-/* 켜진 것 칩(원본 core/05-js.txt onChips): 정렬 → 그룹화 → 숨김 차례. name(열) = 열 이름. 숨긴 열에 건 정렬은 '(숨김)' */
+/* 켜진 것 칩(원본 core/05-js.txt onChips): 정렬 → 필터(조건마다 하나 — i = 몇째 조건) → 그룹화 → 숨김 차례. name(열) = 열 이름. 숨긴 열에 건 정렬 · 필터는 '(숨김)' */
 export function chips(s, name) {
   const out = [], hid = s.all.filter((k) => s.cols[k].hidden);
   if (s.sort.length) out.push({ k: 'sort', t: '정렬 · ' + s.sort.map((x) => name(x[0]) + ' ' + (x[1] === 'asc' ? '↑' : '↓') + (s.cols[x[0]].hidden ? ' (숨김)' : '')).join(' › ') });
+  s.filter.rules.forEach((r, i) => { if (live(r)) out.push({ k: 'filter', i, t: '필터 · ' + sayRule(r, s.cols[r[0]].filter, name(r[0])) + (s.cols[r[0]].hidden ? ' (숨김)' : '') }); });
   s.group.forEach((g) => out.push({ k: 'group', col: g, t: '그룹화 · ' + name(g) }));   /* 기준마다 칩 하나 */
   if (hid.length) out.push({ k: 'hide', t: '숨김 열 ' + hid.length });
   return out;

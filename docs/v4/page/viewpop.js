@@ -1,51 +1,54 @@
-// 보기 설정 줄의 판 셋 — 정렬 · 그룹화 · 숨기기. 설정 줄의 그 단추를 누르면 단추 아래(오른쪽 끝 맞춤)에 뜬다. 값을 받아 글만 돌려준다(어느 표인지 모른다).
+// 보기 설정 줄의 판 — 정렬 · 그룹화 · 숨기기(필터 판은 값을 적는 칸이 있어 view/filter-pop.js — 판 모양 .vp 와 vpPick 은 여기 것). 설정 줄의 그 단추를 누르면 단추 아래(오른쪽 끝 맞춤)에 뜬다. 값을 받아 글만 돌려준다(어느 표인지 모른다).
 //   sortPop({ rows [{ label 열 이름, dir asc | desc }], cols [{ key, label }] 고를 수 있는 열, max 단계 수 }) → 글
 //   groupPop({ cur [묶은 열 — 단계 차례], max 단계 수, cols [{ key, label }] 묶을 수 있는 열 }) → 글
 //   hidePop({ rows [{ key, label, on 보임, fixed 늘 보임 }] }) → 글
+//   vpPick(목록 이름, 안내 글, [{ key, label, note 흐린 글 }], 눌림 이름) → 빈 판의 열 고르기 목록 글
 //   자리 값(부르는 쪽이 넣음): --pop-x 오른쪽에서 뗄 거리 · --pop-y 판 위쪽 자리(창 기준 — 창 아래로 넘치지 않게 높이를 자름)
 //   눌림 이름(data-vp): sortcol(data-i 그 단계의 열을 다음 열로) · sortdir(data-i) · sortdel(data-i) · sortpick(data-k 열) · sortadd · sortclear · group(data-k 열 · 빈 값 = 그룹화 없음) · eye(data-k 열) · showall · hideall
 // 원본: tools/parts/tpl/tool-sort.html(폭 320 · 단계 줄 32 · 차례 단추 72 · 빈 정렬 = 바로 칸 고르기 · + 정렬 추가 · 초기화) · tool-group.html(폭 280 · 줄 36 · 동그라미 16 · 줄 끝 'n단계') · tool-eye.html(폭 300 · 줄 32 · 눈 단추 28 · 모두 보이기 · 모두 숨기기) · 값 = tools/menus/parts/core/06-js.txt(sRows · sPick · gOpts · eRows)
 //   원본과 다르게 한 곳: 숨기기 판의 끄는 손잡이(순서 바꾸기)와 판 안 속성 찾기 칸은 아직 없음 — 열 순서는 표의 열 머리를 끌어 바꾼다
-import { css, esc } from "../core/dom.js?v=c0062c9e";
-import { icon } from "../icons/icon.js?v=c0062c9e";
+import { css, esc } from "../core/dom.js?v=8fbe23f6";
+import { icon } from "../icons/icon.js?v=8fbe23f6";
 export const viewPopCss = css`
-.vp{position:absolute;z-index:var(--층-팝오버);right:var(--pop-x);top:100%;max-height:calc(100vh - var(--pop-y) - var(--간격-12));overflow-y:auto;margin-top:var(--간격-1);overscroll-behavior:contain;box-sizing:border-box;background:var(--회색-1);border-radius:var(--모서리-12);box-shadow:var(--그림자-메뉴);padding:var(--간격-묶음);display:flex;flex-direction:column;gap:var(--간격-칸여백);color:var(--회색-9)}
+.vp{position:absolute;z-index:var(--층-팝오버);right:var(--pop-x);top:100%;max-height:calc(100vh - var(--pop-y) - var(--간격-12));overflow-y:auto;margin-top:var(--간격-1);overscroll-behavior:contain;box-sizing:border-box;background:var(--회색-1);border-radius:var(--모서리-4);box-shadow:var(--그림자-메뉴);padding:var(--간격-묶음);display:flex;flex-direction:column;gap:var(--간격-칸여백);color:var(--회색-9)}
 .vp.sort{width:var(--크기-320)}
 .vp.group{width:var(--크기-280);gap:var(--간격-기본)}
 .vp.hide{width:var(--크기-300);gap:var(--간격-기본)}
 .vp-h{font-size:var(--글자-13);font-weight:var(--굵기-700)}
 .vp-sr{display:flex;align-items:center;gap:var(--간격-기본)}
 .vp-n{width:var(--크기-16);font-size:var(--글자-11);color:var(--회색-6);text-align:center}
-.vp-sb{height:var(--크기-32);flex:none;min-width:0;box-sizing:border-box;padding:0 var(--간격-칸여백);border:var(--선-테두리);border-radius:var(--모서리-단추);background:var(--회색-1);display:flex;align-items:center;justify-content:space-between;gap:var(--간격-기본);font-family:inherit;font-size:var(--글자-13);color:var(--회색-9);cursor:pointer}
+.vp-sb{height:var(--크기-32);flex:none;min-width:0;box-sizing:border-box;padding:0 var(--간격-칸여백);border:var(--선-테두리);border-radius:var(--모서리-4);background:var(--회색-1);display:flex;align-items:center;justify-content:space-between;gap:var(--간격-기본);font-family:inherit;font-size:var(--글자-13);color:var(--회색-9);cursor:pointer}
 .vp-sb>svg{flex:none;color:var(--회색-6)}
 .vp-sb.dir{width:var(--크기-72);padding:0;justify-content:center;white-space:nowrap}
 .vp-el{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vp-del{width:var(--크기-28);height:var(--크기-28);flex:none;padding:0;border:0;background:transparent;color:var(--회색-4);display:flex;align-items:center;justify-content:center;font-family:inherit;font-size:var(--글자-16);cursor:pointer}
 .vp-pick{display:flex;flex-direction:column;margin:calc(var(--간격-붙임) * -1) calc(var(--간격-기본) * -1) 0}
 .vp-say{font-size:var(--글자-12);line-height:var(--글자꼴-세부설명-줄높이);color:var(--회색-6);padding:var(--간격-붙임) var(--간격-기본) var(--간격-기본)}
-.vp-pb{width:100%;height:var(--크기-32);flex:none;box-sizing:border-box;padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-단추);background:transparent;display:flex;align-items:center;font-family:inherit;font-size:var(--글자-13);color:var(--회색-9);text-align:left;cursor:pointer}
+.vp-pb{width:100%;height:var(--크기-32);flex:none;box-sizing:border-box;padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-4);background:transparent;display:flex;align-items:center;font-family:inherit;font-size:var(--글자-13);color:var(--회색-9);text-align:left;cursor:pointer}
 .vp-foot{display:flex;align-items:center;border-top:var(--선-구분);padding-top:var(--간격-기본)}
 .vp-fb{height:var(--크기-30);padding:0 var(--간격-기본);border:0;background:transparent;font-family:inherit;font-size:var(--글자-13);font-weight:var(--굵기-500);color:var(--회색-6);cursor:pointer}
 .vp-fb.add{color:var(--강조);margin-right:auto}
 .vp-fb.clr{margin-left:auto}
-.vp-gb{width:100%;height:var(--크기-36);flex:none;display:flex;align-items:center;gap:var(--간격-칸여백);padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-8);background:transparent;font-family:inherit;font-size:var(--글자-14);color:var(--회색-9);text-align:left;cursor:pointer}
+.vp-gb{width:100%;height:var(--크기-36);flex:none;display:flex;align-items:center;gap:var(--간격-칸여백);padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-4);background:transparent;font-family:inherit;font-size:var(--글자-14);color:var(--회색-9);text-align:left;cursor:pointer}
 .vp-rd{width:var(--크기-16);height:var(--크기-16);flex:none;box-sizing:border-box;border-radius:var(--모서리-원);border:var(--선-굵게) solid var(--회색-3);background:var(--회색-1)}
 .vp-gb[aria-checked="true"]>.vp-rd{border-color:var(--강조);background:var(--강조)}
 .vp-lv{margin-left:auto;font-size:var(--글자-12);color:var(--강조)}
+.vp-lv.note{color:var(--회색-6)}
 .vp-eh{display:flex;align-items:center;gap:var(--간격-붙임);margin-bottom:var(--간격-붙임)}
 .vp-et{flex:1;font-size:var(--글자-12);color:var(--회색-6)}
-.vp-eb{height:var(--크기-28);padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-단추);background:transparent;font-family:inherit;font-size:var(--글자-12);color:var(--회색-6);cursor:pointer}
+.vp-eb{height:var(--크기-28);padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-4);background:transparent;font-family:inherit;font-size:var(--글자-12);color:var(--회색-6);cursor:pointer}
 .vp-er{display:flex;align-items:center;gap:var(--간격-칸여백);height:var(--크기-32);flex:none}
 .vp-er.off{color:var(--회색-4)}
 .vp-en{flex:1;min-width:0;font-size:var(--글자-14)}
 .vp-fix{flex:none;font-size:var(--글자-12);color:var(--회색-6)}
-.vp-eye{width:var(--크기-28);height:var(--크기-28);flex:none;padding:0;border:0;border-radius:var(--모서리-단추);background:transparent;color:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.vp-eye{width:var(--크기-28);height:var(--크기-28);flex:none;padding:0;border:0;border-radius:var(--모서리-4);background:transparent;color:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer}
 `;
+export const vpPick = (label, say, cols, act) => '<div class="vp-pick" role="listbox" aria-label="' + label + '"><div class="vp-say">' + say + "</div>" + cols.map((c) => '<button type="button" class="vp-pb" data-vp="' + act + '" data-k="' + esc(c.key) + '"><span class="vp-el">' + esc(c.label) + "</span>" + (c.note ? '<span class="vp-lv note">' + esc(c.note) + "</span>" : "") + "</button>").join("") + "</div>";
 const DIR = { asc: "오름차순", desc: "내림차순" };
 export const sortPop = (o) => '<div class="vp sort" role="dialog" aria-label="정렬"><div class="vp-h">정렬 기준 (고른 순서대로 1~' + o.max + "단계)</div>" +
   o.rows.map((r, i) => '<div class="vp-sr"><span class="vp-n">' + (i + 1) + '</span><button type="button" class="vp-sb" data-vp="sortcol" data-i="' + i + '"><span class="vp-el">' + esc(r.label) + "</span>" + icon("down", 14, 2) + '</button><button type="button" class="vp-sb dir" data-vp="sortdir" data-i="' + i + '">' + DIR[r.dir] + '</button><button type="button" class="vp-del" data-vp="sortdel" data-i="' + i + '" aria-label="삭제">×</button></div>').join("") +
   (o.rows.length ? '<div class="vp-foot">' + (o.rows.length < o.max ? '<button type="button" class="vp-fb add" data-vp="sortadd">+ 정렬 추가</button>' : "") + '<button type="button" class="vp-fb clr" data-vp="sortclear">초기화</button></div>'
-    : '<div class="vp-pick" role="listbox" aria-label="정렬할 칸 고르기"><div class="vp-say">기본 순서입니다.</div>' + o.cols.map((c) => '<button type="button" class="vp-pb" data-vp="sortpick" data-k="' + esc(c.key) + '"><span class="vp-el">' + esc(c.label) + "</span></button>").join("") + "</div>") + "</div>";
+    : vpPick("정렬할 칸 고르기", "기본 순서입니다.", o.cols, "sortpick")) + "</div>";
 const radio = (k, label, on, lv) => '<button type="button" class="vp-gb" role="radio" aria-checked="' + (on ? "true" : "false") + '" data-vp="group" data-k="' + esc(k) + '"><span class="vp-rd"></span>' + esc(label) + (lv ? '<span class="vp-lv">' + lv + "단계</span>" : "") + "</button>";
 export const groupPop = (o) => '<div class="vp group" role="dialog" aria-label="그룹화"><div class="vp-h">그룹화 기준 (고른 순서대로 1~' + o.max + '단계)</div>' + radio("", "그룹화 없음", !o.cur.length) + o.cols.map((c) => radio(c.key, c.label, o.cur.includes(c.key), o.cur.indexOf(c.key) + 1)).join("") + "</div>";
 export const hidePop = (o) => '<div class="vp hide" role="dialog" aria-label="표시할 정보"><div class="vp-eh"><span class="vp-et">이 보기에만 적용</span><button type="button" class="vp-eb" data-vp="showall">모두 보이기</button><button type="button" class="vp-eb" data-vp="hideall">모두 숨기기</button></div>' +
