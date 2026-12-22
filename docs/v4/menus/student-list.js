@@ -2,16 +2,19 @@
 //   줄 = 서버가 준 학생 줄 전부(탭 구분 없이 전체) · 열 = 아래 COLS 에 적힌 칸만(서버 차례 그대로). 적히지 않은 칸(숨김 · 안 씀 · 서버 내부 값)은 열에 없다 — 대표 261222
 //   읽기: SRV.call slice 넷 — '학생목록'(줄) · '옵션항목'(성별 gender · 문의 경로 inquiry_source · 상태 student_status 의 값 · 색 · 순서 · 사용) · '학교목록'(학교 고르기) · '학년목록'(학년 고르기). 고치기 · 추가 · 삭제는 server/rows.mjs(학생목록 · students)가 보낸다.
 // 원본: tools/srv-stu.js(학생목록 조각 · 이름 칸 = '이름' · 문의일 = 이 기기 시각으로) · tools/menus/stu.js(열 이름표)
-import { BRANCH } from "../server/branch.js?v=b507c036";
-import { optionLists } from "../server/options.mjs?v=b507c036";
-import { rowTone, tableRules } from "../server/row-tone.mjs?v=b507c036";
-import { cellText, serverRows } from "../server/rows.mjs?v=b507c036";
-import { SRV } from "../server/server.js?v=b507c036";
-import { EST } from "../paste/own.mjs?v=b507c036";
-import { bare, findStudents } from "../server/students.mjs?v=b507c036";
-import "../server/hada-preview.js?v=b507c036";   /* 서버 설계에서 만든 계산(window.hadaPreview) — 서버 저장소 test/screen/hada-preview.js 를 그대로 가져옴. 손으로 고치지 않음 */
-import { MENU } from "../values/menu.js?v=b507c036";
-import { toneOf } from "../inputs/pick-board/draw.js?v=b507c036";
+import { BRANCH } from "../server/branch.js?v=51f21c8e";
+import { optionLists } from "../server/options.mjs?v=51f21c8e";
+import { rowTone, tableRules } from "../server/row-tone.mjs?v=51f21c8e";
+import { cellText, serverRows } from "../server/rows.mjs?v=51f21c8e";
+import { SRV } from "../server/server.js?v=51f21c8e";
+import { ask } from "../core/ask.js?v=51f21c8e";
+import { EST } from "../paste/own.mjs?v=51f21c8e";
+import { bare, findStudents } from "../server/students.mjs?v=51f21c8e";
+import "../server/hada-preview.js?v=51f21c8e";   /* 서버 설계에서 만든 계산(window.hadaPreview) — 서버 저장소 test/screen/hada-preview.js 를 그대로 가져옴. 손으로 고치지 않음 */
+import { MENU } from "../values/menu.js?v=51f21c8e";
+import { familySubs } from "./student-family.js?v=51f21c8e";
+import { schoolSub } from "./student-school.js?v=51f21c8e";
+import { toneOf } from "../inputs/pick-board/draw.js?v=51f21c8e";
 
 const GROUP = "학생", TITLE = "학생 목록", NAME = "이름", TEL = "학생번호", BIRTH = "생년월일", GRADE = "학년";
 const AUTO = "자동으로 정해지는 값이라 여기서 바꿀 수 없습니다", GUARD = "보호자 정보는 여기서 바꿀 수 없습니다", LOCK = "바꿀 권한이 없는 칸입니다";
@@ -91,15 +94,21 @@ const fit = (by, col) => ({
   /* 다시 하기 = 앞뒤를 바꿔 같은 말로 */
   back: (items, rows, undo) => STU.run(() => ({ op: "schoolSyncUndo", items: undo ? items : items.map((x) => ({ id: x.id, before: x.after, after: x.before })) }), rows),
 });
+const SCH = schoolSub({ call: (op) => SRV.call(op), STU, schools: () => SCHOOL }), FAM = familySubs({ call: (op) => SRV.call(op), STU, ask });
+const save = (list, back) => { const p = STU.save(list, back); list.forEach((x) => { if (x.col === "학교") SCH.school(x.row, x.v); }); return p; };   /* 학교를 고르면 열린 학적도 먼저 바뀜 */
 const icon = MENU.find((g) => g[0] === GROUP)[1].find((m) => m[0] === TITLE)[1];
 export const studentList = {
   group: GROUP, title: TITLE, icon, tone: ["파랑-1", "파랑-7-2"], noun: "학생",
   tabs: [{ label: "전체", icon: "table" }],
-  load, text: STU.val, value: STU.val, save: STU.save, preview: STU.preview, trash: STU.trash, restore: STU.restore, watch: STU.watch,
+  load, text: STU.val, value: STU.val, save, preview: STU.preview, trash: STU.trash, restore: STU.restore, watch: STU.watch,
   /* 상태 · 문의 일시의 처음 값은 서버가 정함 */
   make: { need: [NAME], unit: "명", add: STU.add, sync: STU.sync, why: noAdd, keys: (v) => sameKeys(v[NAME], [v[TEL]], String(v[BIRTH] || "").includes(EST) ? "" : v[BIRTH]), have, find: (vs) => findStudents((q) => SRV.call(q), vs.map((v) => ({ name: v[NAME], phones: [v[TEL]].filter(Boolean) }))) },
   drop: { label: "삭제", sub: "휴지통으로", done: "휴지통으로 이동했습니다" },
   jobs: [Object.assign({ label: "생년월일로 맞추기" }, fit("birth", BIRTH))],
   rowTitle: (row) => STU.val(row, NAME), rowSub: () => "", rowIcon, est,
-  item: { tabs: [{ label: "정보", icon: "doc" }], acts: { [BIRTH]: Object.assign({ tip: "생년월일 기준으로 학년 · 학적 맞추기" }, fit("birth", BIRTH)), [GRADE]: Object.assign({ tip: "학년 기준으로 생년월일 · 학적 맞추기" }, fit("grade", GRADE)) } },
+  item: { tabs: [{ label: "정보", icon: "doc" }],
+    /* 묶음과 차례(대표 261223 — 결정 정보-탭-묶음과-순서). 적히지 않은 열은 맨 끝에 */
+    groups: [{ title: "기본", cols: [NAME, "수강생번호", "상태", "학교", GRADE, "성별", BIRTH, TEL, "주소", "남은보강", "특이사항"] }, { title: "학적", subs: [SCH.D] }, { title: "가족", subs: FAM }, { title: "문의", cols: ["문의일", "문의경로", "보류"] }],
+    hide: ["형제", "보호자관계", "보호자이름", "보호자번호", "보호자메모"],
+    acts: { [BIRTH]: Object.assign({ tip: "생년월일 기준으로 학년 · 학적 맞추기" }, fit("birth", BIRTH)), [GRADE]: Object.assign({ tip: "학년 기준으로 생년월일 · 학적 맞추기" }, fit("grade", GRADE)) } },
 };

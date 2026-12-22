@@ -1,27 +1,27 @@
 // 앱 — 입구(로그인 → 관 고르기)를 띄우고, 들어오면 공용 틀을 그린다. 틀의 상태는 여기 한 곳, 부품은 값을 받아 그리기만 한다.
 // 작동 원본: project/Full.dc.html ▼틀:코드(frSide · frFit · 메뉴 누름 · 프로필 · 학원 칸 · 채팅 여닫기) · tools/build-app.cjs(주소 ↔ 메뉴 · Alt 키 · 관 바꾸기)
-import { style, put, on } from "./core/dom.js?v=b507c036";
-import { iconBtnCss } from "./core/iconbtn.js?v=b507c036";
-import { RAIL, MENU } from "./values/menu.js?v=b507c036";
-import { N } from "./values/values.js?v=b507c036";
-import { BRANCH } from "./server/branch.js?v=b507c036";
-import { SRV } from "./server/server.js?v=b507c036";
-import { viewPrefs } from "./server/view-prefs.mjs?v=b507c036";
-import { ROLE } from "./server/role.js?v=b507c036";
-import { startGate, logout, switchBr, inApp, G } from "./entry/gate.js?v=b507c036";
-import { routeOf, urlOf, home, see, subOrder, firstSub } from "./route.js?v=b507c036";
-import { layout, place, layoutCss, fit } from "./frame/layout.js?v=b507c036";
-import { academy, academyMenu, academyCss } from "./frame/academy.js?v=b507c036";
-import { topbar, topbarCss } from "./frame/topbar.js?v=b507c036";
-import { profileMenu, profileCss } from "./frame/profile.js?v=b507c036";
-import { popoverCss } from "./frame/popover.js?v=b507c036";
-import { sidebar, sidebarCss } from "./frame/sidebar.js?v=b507c036";
-import { chat, chatCss } from "./frame/chat.js?v=b507c036";
-import { bottombar, bottombarCss, BASE_KEYS } from "./frame/bottombar.js?v=b507c036";
-import { toast } from "./frame/toast.js?v=b507c036";
-import { ask } from "./core/ask.js?v=b507c036";
-import { viewSet } from "./view/set.js?v=b507c036";
-import { studentList } from "./menus/student-list.js?v=b507c036";
+import { style, put, on } from "./core/dom.js?v=51f21c8e";
+import { iconBtnCss } from "./core/iconbtn.js?v=51f21c8e";
+import { RAIL, MENU } from "./values/menu.js?v=51f21c8e";
+import { N } from "./values/values.js?v=51f21c8e";
+import { BRANCH } from "./server/branch.js?v=51f21c8e";
+import { SRV } from "./server/server.js?v=51f21c8e";
+import { viewPrefs } from "./server/view-prefs.mjs?v=51f21c8e";
+import { ROLE } from "./server/role.js?v=51f21c8e";
+import { startGate, logout, switchBr, inApp, G } from "./entry/gate.js?v=51f21c8e";
+import { routeOf, urlOf, home, see, subOrder, firstSub } from "./route.js?v=51f21c8e";
+import { layout, place, layoutCss, fit } from "./frame/layout.js?v=51f21c8e";
+import { academy, academyMenu, academyCss } from "./frame/academy.js?v=51f21c8e";
+import { topbar, topbarCss } from "./frame/topbar.js?v=51f21c8e";
+import { profileMenu, profileCss } from "./frame/profile.js?v=51f21c8e";
+import { popoverCss } from "./frame/popover.js?v=51f21c8e";
+import { sidebar, sidebarCss } from "./frame/sidebar.js?v=51f21c8e";
+import { chat, chatCss } from "./frame/chat.js?v=51f21c8e";
+import { bottombar, bottombarCss, BASE_KEYS } from "./frame/bottombar.js?v=51f21c8e";
+import { toast } from "./frame/toast.js?v=51f21c8e";
+import { ask } from "./core/ask.js?v=51f21c8e";
+import { viewSet } from "./view/set.js?v=51f21c8e";
+import { studentList } from "./menus/student-list.js?v=51f21c8e";
 
 // 메뉴 자리 → 그 화면의 명세(보기 묶음에 넘김). 화면은 메뉴가 바뀔 때 한 번 놓고, 틀이 다시 그려져도 그대로 둔다.
 const SCREEN = { "학생/학생 목록": studentList };

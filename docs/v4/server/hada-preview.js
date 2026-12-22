@@ -133,5 +133,5 @@
     if (d) return { birth: d[1] + '-' + p2(Number(d[2])) + '-' + p2(Number(d[3])), birth_estimated: false };
     return null;
   }
-  root.hadaPreview = { rule: R, schoolYear: schoolYear, gradeN: gradeN, gradeLabel: gradeLabel, currentSchool: currentSchool, student: student, school: school, history: history, sync: sync, mismatch: mismatch, pickGrade: pickGrade, parseBirth: parseBirth };
+  root.hadaPreview = { relations: ["어머니","아버지","할머니","할아버지","기타"], rule: R, schoolYear: schoolYear, gradeN: gradeN, gradeLabel: gradeLabel, currentSchool: currentSchool, student: student, school: school, history: history, sync: sync, mismatch: mismatch, pickGrade: pickGrade, parseBirth: parseBirth };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -14,7 +14,7 @@
 //                               run([줄], 답) → Promise{ ok, why, items 되돌릴 거리, n 바뀐 줄 수, say 덧붙일 글 } 또는 { ask 물을 것(core/ask.js) } — 물은 뒤 그 답(true | "alt")을 붙여 다시 부름,
 //                               back(items, [줄], 되돌림) → Promise{ ok, why, net } 되돌리기 · 다시 하기 },
 //                        icon(줄) → 줄 아이콘 { icon, tone [바탕, 글자] }(이름 열 앞 · 보조창 머리 — 없으면 메뉴 아이콘), est(줄, 열) → 추정 값 글(그 칸이 추정 값이면 — 값 대신 흐린 글 '…(추정)') }
-//       info = 정보 탭: { title 구역 제목, rows [열 선언], value(열), save(열, 값), est(열), bad(열) · fix(열, 비움) 틀린 값 · acts { 열: 일 + tip } · act(열) 줄 단추(info/rows.js) }
+//       info = 정보 탭: { groups 정보 줄의 묶음(info/logic.mjs groupsOf), value(열), save(열, 값), est(열), bad(열) · fix(열, 비움) 틀린 값 · acts { 열: 일 + tip } · act(열) 줄 단추(info/rows.js) }
 //       열 선언 = { key, label, input 입력기 이름(inputs.js), kind · ro · roKind … 입력기에 그대로 넘길 값(+ names · past · id = 붙여 넣을 때만 봄 — paste/), pinned · lead · w · align 표 열 값 }
 //     hk = { close(), crumb(i), expand(줄, 열), tab(i), front() 이 페이지가 가려져 있으면 앞으로, notice(글, 되돌리는 함수, 누르는 글) → 띠(frame/toast.js), changed() 값이 바뀜, hist() 되돌리기 목록이 바뀜 }
 //   값은 한 곳: 표 칸 · 보조창 정보 줄 · 정보 탭이 모두 list.value 로 읽고 change → list.save 로 고친다. 고치면 hk.changed 로 알려 다른 자리도 다시 그린다.
@@ -33,27 +33,29 @@
 //   일(runJob) = 정보 줄 단추 · 고른 줄 메뉴가 같이 씀: 저장 중인 칸 · 넣고 빼는 일이 끝난 뒤에 보냄(저장이 거절되면 하지 않음) · 저장 안 된 새 줄은 뺌 · 되돌리기 한 번에 전부
 //   줄 메뉴 = 표 우클릭 · 보조창 머리 ⋯ 가 rowMenu 하나: 열기 · 지우기(명세가 준 것만). 고른 줄 위에서 열면 고른 줄 모두의 메뉴. 글 원본 = tools/menus/parts/core/06-js.txt 줄 메뉴 · trashPlan
 //   빈 자리 문구 = tools/menus/parts/core/06-js.txt slotSay(불러오는 중… · 아직 …이 없습니다 · 목록을 읽지 못했습니다) · tools/srv-rows.js srvEmpty(다시 읽기) · 빈 줄 모양 = tools/parts/tpl/table-grid.html role=status 줄
-import { css, esc, style, put, on } from "../core/dom.js?v=b507c036";
-import { iconBtnCss } from "../core/iconbtn.js?v=b507c036";
-import { popMenu } from "../core/menu.js?v=b507c036";
-import { ask } from "../core/ask.js?v=b507c036";
-import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=b507c036";
-import { tabsCss, tabs } from "../page/tabs.js?v=b507c036";
-import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=b507c036";
-import { asideCss, asideFrame, asideHead } from "../page/aside.js?v=b507c036";
-import { viewPopCss, sortPop, groupPop, hidePop } from "../page/viewpop.js?v=b507c036";
-import { table } from "../table/draw.js?v=b507c036";
-import { arrange, viewValue, SORT_MAX, GROUP_MAX } from "../table/logic.mjs?v=b507c036";
-import { filterTest, findTest, kindOf, live, sayRule, ymd } from "../table/filter.mjs?v=b507c036";
-import { findInput } from "../inputs/find/draw.js?v=b507c036";
-import { filterPop } from "./filter-pop.js?v=b507c036";
-import { infoRows } from "../info/rows.js?v=b507c036";
-import { inputOf, idle } from "./inputs.js?v=b507c036";
-import { pickInput } from "../inputs/pick-board/draw.js?v=b507c036";
-import { cellAlign, cellHtml, cellOpen, cellWidth } from "./cell.js?v=b507c036";
-import { cellFx } from "./cell-fx.js?v=b507c036";
-import { EST } from "../paste/own.mjs?v=b507c036";
-import { isWrong, unsaved, wrong } from "./unsaved.mjs?v=b507c036";
+import { css, esc, style, put, on } from "../core/dom.js?v=51f21c8e";
+import { iconBtnCss } from "../core/iconbtn.js?v=51f21c8e";
+import { popMenu } from "../core/menu.js?v=51f21c8e";
+import { ask } from "../core/ask.js?v=51f21c8e";
+import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=51f21c8e";
+import { tabsCss, tabs } from "../page/tabs.js?v=51f21c8e";
+import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=51f21c8e";
+import { asideCss, asideFrame, asideHead } from "../page/aside.js?v=51f21c8e";
+import { viewPopCss, sortPop, groupPop, hidePop } from "../page/viewpop.js?v=51f21c8e";
+import { table } from "../table/draw.js?v=51f21c8e";
+import { arrange, viewValue, SORT_MAX, GROUP_MAX } from "../table/logic.mjs?v=51f21c8e";
+import { filterTest, findTest, kindOf, live, sayRule, ymd } from "../table/filter.mjs?v=51f21c8e";
+import { findInput } from "../inputs/find/draw.js?v=51f21c8e";
+import { filterPop } from "./filter-pop.js?v=51f21c8e";
+import { infoRows } from "../info/rows.js?v=51f21c8e";
+import { groupsOf } from "../info/logic.mjs?v=51f21c8e";
+import { subList } from "./sub-list.js?v=51f21c8e";
+import { inputOf, idle } from "./inputs.js?v=51f21c8e";
+import { pickInput } from "../inputs/pick-board/draw.js?v=51f21c8e";
+import { cellAlign, cellHtml, cellOpen, cellWidth } from "./cell.js?v=51f21c8e";
+import { cellFx } from "./cell-fx.js?v=51f21c8e";
+import { EST } from "../paste/own.mjs?v=51f21c8e";
+import { isWrong, unsaved, wrong } from "./unsaved.mjs?v=51f21c8e";
 
 export const viewPageCss = css`
 .pv{display:contents}
@@ -85,6 +87,7 @@ const sortInfo = (c) => ({ num: (c.input || "글") === "글" && !!NUM[c.kind], d
 const FCHIP = 2;
 /* 도구 이름 → 그 도구가 가진 저장값 조각. 여기 없는 조각(열 차례 · 고정 · 너비)은 머리의 보기 설정 단추에만 나타남 */
 const OWN = { filter: (v) => v.filter, sort: (v) => v.sort, group: (v) => v.group, hide: (v) => v.hidden.slice().sort() };
+const TURN_MS = 60;
 const RENEW_MS = 10000;   /* 창을 오갈 때마다 읽지 않게 */
 /* 받침에 따라 이 · 가, 을 · 를 */
 const josa = (w, a, b) => { const c = String(w).charCodeAt(String(w).length - 1); return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? a : b; };
@@ -385,7 +388,9 @@ export function page(box, o, hk) {
 
   // ── 일: 고른 줄들을 한 번에 바꾸는 명세의 일(되돌리기 묶음 = { job, items, rows, n } 하나) ──
   function runJob(i, job, picked) {
-    const t = T[i], U = t.U, L = listOf(i), unit = (L.make && L.make.unit) || "줄"; if (t.asking) return; t.asking = true;
+    const t = T[i], U = t.U, L = listOf(i), unit = (L.make && L.make.unit) || "줄"; if (dead) return Promise.resolve();
+    if (t.asking) return job.turn ? new Promise((ok) => setTimeout(ok, TURN_MS)).then(() => runJob(i, job, picked)) : Promise.resolve();   /* turn = 버리지 않고 차례를 기다리는 일(이미 화면에 그린 것) */
+    t.asking = true;
     const one = { job }, b = [one]; t.undo.push(b);   /* 자리를 먼저 잡음: 답을 기다리는 동안 고친 칸이 이보다 뒤에 놓이게 */
     const go = async () => {
       if (!(await t.saving) || dead) return;
@@ -393,7 +398,7 @@ export function page(box, o, hk) {
       let r = await job.run(rows); if (r.ask) { const a = !dead && (await ask(r.ask)); if (!a) return; r = await job.run(rows, a); }
       if (dead) return; if (!r.ok) return hk.notice(r.why);
       Object.assign(one, { items: r.items, rows, n: r.n }); if (r.n) { t.redo.length = 0; hk.hist(); }
-      hk.notice([r.n && (all.length > 1 ? r.n + unit : "'" + L.title(rows[0]) + "'"), r.n ? job.done : !r.say && job.none, r.say, rows.length < all.length && "저장 안 된 " + (all.length - rows.length) + unit + "은 그대로"].filter(Boolean).join(" · "), r.n ? () => back(i, t.undo, t.redo, "was", b) : null);
+      if (!job.quiet || r.say) hk.notice([r.n && (all.length > 1 ? r.n + unit : "'" + L.title(rows[0]) + "'"), r.n ? job.done : !r.say && job.none, r.say, rows.length < all.length && "저장 안 된 " + (all.length - rows.length) + unit + "은 그대로"].filter(Boolean).join(" · "), r.n ? () => back(i, t.undo, t.redo, "was", b) : null);
     };
     return hold(t, t.queue.then(go).finally(() => { t.asking = false; if (!one.n) forget(t, (x) => x === one); }));
   }
@@ -517,7 +522,7 @@ export function page(box, o, hk) {
     const t = T[i], tab = o.tabs[i]; if (t.st) return;
     if (tab.list) return load(i);
     t.st = "ok"; t.box.innerHTML = '<div class="pv-info"></div>';
-    t.info = infoRows(t.box.firstChild, { title: tab.info.title, nar: false, rows: tab.info.rows, value: tab.info.value, est: tab.info.est, bad: tab.info.bad, fix: tab.info.fix, acts: tab.info.acts, act: tab.info.act, input: infoIn, save: tab.info.save });
+    t.info = infoRows(t.box.firstChild, { nar: false, groups: tab.info.groups, value: tab.info.value, est: tab.info.est, bad: tab.info.bad, fix: tab.info.fix, acts: tab.info.acts, act: tab.info.act, input: infoIn, save: tab.info.save });
     if (o.mark) t.info.mark(o.mark);   /* 다른 곳(보조창 · 앞 항목)에서 보던 줄을 고른 채로 엶 */
   }
   function setTab(i) {
@@ -536,7 +541,8 @@ export function page(box, o, hk) {
     if (fresh) {
       A.k = k; if (A.info) A.info.destroy(); A.info = null;
       const body = asideEl.querySelector(".as-body"); body.innerHTML = "";
-      if (row != null) A.info = infoRows(body, { title: "정보", nar: true, rows: t.cols, value: (c) => seen(i, row, t.colOf[c]), est: L.est && ((c) => L.est(row, c)), bad: (c) => t.U.bad(row, c), fix: (c, blank) => unbad(i, row, c, blank), input: infoIn, save: (c, v) => change(i, [{ row, col: c, v }]) });
+      if (row != null) A.info = infoRows(body, { nar: true, groups: groupsOf(t.cols, L.groups, L.hide, "정보").map((g) => (t.U.isNew(row) ? Object.assign(g, { subs: [] }) : g)).filter((g) => g.rows.length || g.subs.length),
+        sub: (el, D, first) => subList(el, D, { row, first, notice: hk.notice, run: (job) => runJob(i, job, [row]), go: (to) => (t.rows.includes(to) ? hk.expand(to, null) : hk.notice("이 목록에 없는 " + L.noun + "입니다")) }), value: (c) => seen(i, row, t.colOf[c]), est: L.est && ((c) => L.est(row, c)), bad: (c) => t.U.bad(row, c), fix: (c, blank) => unbad(i, row, c, blank), input: infoIn, save: (c, v) => change(i, [{ row, col: c, v }]) });
     }
     const ic = (row != null && L.icon && L.icon(row)) || o;
     put(asideEl.querySelector('[data-pslot="ahead"]'), asideHead({ title: row == null ? "" : L.title(row), sub: row == null ? "" : L.sub(row), icon: ic.icon, tone: ic.tone, expand: !!L.expand && row != null && !t.U.isNew(row), more: row != null }));

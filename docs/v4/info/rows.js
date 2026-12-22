@@ -1,6 +1,7 @@
 // 정보 줄 묶음 — 그리기 층. "이름 | 값" 줄을 그리고, 줄마다 입력기 하나를 값 자리에 놓는다(대표 261223). 작동 층(logic.mjs)의 효과를 처리한다.
 //   infoRows(box, o) → { mark(줄 열쇠), cur() 고른 줄, refresh(), editing(), destroy() }
-//     box = 줄들이 들어갈 상자(굴림 · 여백은 자리 몫). o = { title 구역 제목, nar 좁은 꼴(보조창), rows [{ key, label, … 입력기에 그대로 넘길 값(kind · ro · roKind …) }],
+//     box = 줄들이 들어갈 상자(굴림 · 여백은 자리 몫). o = { nar 좁은 꼴(보조창),
+//       groups [{ title 묶음 제목(빈 글이면 없음), rows [{ key, label, … 입력기에 그대로 넘길 값(kind · ro · roKind …) }], subs [딸린 목록 선언] }](logic.mjs groupsOf), sub(놓을 자리, 딸린 목록 선언, 묶음의 첫 것인가) → { editing(), destroy() } 딸린 목록을 놓는 함수,
 //       value(줄 열쇠) → 저장된 값, input(값 자리, 넘길 값, 효과 받는 함수) → { send, view, el, destroy } 입력기 여는 함수, save(줄 열쇠, 값), est(줄 열쇠) → 추정 값 글(흐린 글 '…(추정)' — 빈 글이면 추정 아님),
 //       bad(줄 열쇠) → 저장 못 한 틀린 값 { t 적힌 글, err 까닭 } 또는 null(적힌 글 그대로 + 빨간 테두리 · 고르면 아래에 까닭), fix(줄 열쇠, 비움) = 그 칸을 고른 채 Delete(비움) · Esc(원래 값으로),
 //       acts { 줄 열쇠: { icon, tip 풍선말 = 이름 } } 그 줄의 단추, act(줄 열쇠) = 눌림 }
@@ -11,14 +12,15 @@
 //     키: 고른 줄에서 Tab = 단추로 · 단추에서 Tab = 다음 줄 · Shift+Tab · Esc = 값으로(입력 중 Tab 은 그대로 다음 줄)
 //   mark = 밖에서 그 줄을 고른 꼴로(표 칸을 누르면 그 칸의 줄) · refresh = 밖에서 값이 바뀜(표 · 다른 자리에서 고침)
 // 모양 원본: tools/parts/tpl/info-rows.html(.ifr 줄 높이 36 · 이름 칸 108 / 좁은 꼴 88 · 값 칸 292 · 줄 고른 바탕 · 구역 제목) · tools/menus/parts/info-lib.js(빈 값 '비어 있음')
-import { EST } from "../paste/own.mjs?v=b507c036";
-import { css, esc, style } from "../core/dom.js?v=b507c036";
-import { icon } from "../icons/icon.js?v=b507c036";
-import * as L from "./logic.mjs?v=b507c036";
+import { EST } from "../paste/own.mjs?v=51f21c8e";
+import { css, esc, style } from "../core/dom.js?v=51f21c8e";
+import { icon } from "../icons/icon.js?v=51f21c8e";
+import * as L from "./logic.mjs?v=51f21c8e";
 
 export const infoCss = css`
 .if{display:flex;flex-direction:column;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}
 .if-h{padding:var(--간격-붙임) 0 var(--간격-기본);font-weight:var(--굵기-600);color:var(--강조)}
+.if-g+.if-g{padding-top:var(--간격-틀)}
 .if-r{display:flex;align-items:flex-start;column-gap:var(--간격-붙임);box-sizing:content-box;min-height:var(--크기-36);max-width:calc(var(--정보-이름-폭) + var(--간격-칸여백) + var(--정보-값-폭) + var(--간격-틀));padding:0 var(--간격-기본);margin:0 calc(var(--간격-기본) * -1);border-radius:var(--모서리-4);cursor:pointer}
 .if-est[hidden]{display:none}
 .if-est.bad{color:var(--회색-9);box-shadow:inset 0 0 0 var(--선-1) var(--빨강-7)}
@@ -46,9 +48,10 @@ export function infoRows(box, o) {
   style(infoCss);
   const R = new Map();   /* 줄 열쇠 → { r 줄 선언, el, inp, v, dim 추정 값의 흐린 글, clr 값 지우기 ×, act 단추(없으면 null) } */
   const estOf = (key) => (o.est && o.est(key)) || "", badOf = (key) => (o.bad && o.bad(key)) || null;
-  let s = L.init({ rows: o.rows.map((r) => r.key) }), whyEl = null, dead = false;
-  box.innerHTML = '<section class="if' + (o.nar ? " nar" : "") + (o.acts ? " act" : "") + '" aria-label="' + esc(o.title || "") + '">' + (o.title ? '<div class="if-h">' + esc(o.title) + "</div>" : "") +
-    o.rows.map((r, i) => '<div class="if-r" data-if="' + i + '"><span class="if-l" title="' + esc(r.label) + '">' + esc(r.label) + '</span><div class="if-v"></div></div>').join("") + "</section>";
+  const rows = o.groups.flatMap((g) => g.rows), subs = [];   /* subs = 놓은 딸린 목록 */
+  let s = L.init({ rows: rows.map((r) => r.key) }), whyEl = null, dead = false;
+  box.innerHTML = '<section class="if' + (o.nar ? " nar" : "") + (o.acts ? " act" : "") + '" aria-label="정보">' + o.groups.map((g) => '<div class="if-g">' + (g.title ? '<div class="if-h">' + esc(g.title) + "</div>" : "") +
+    g.rows.map((r) => '<div class="if-r" data-if="' + rows.indexOf(r) + '"><span class="if-l" title="' + esc(r.label) + '">' + esc(r.label) + '</span><div class="if-v"></div></div>').join("") + g.subs.map((D) => '<div data-sub="' + esc(D.key) + '"></div>').join("") + "</div>").join("") + "</section>";
   const sec = box.firstChild;
   const modeOf = (x) => x.inp.view().mode;
   const clears = (x) => !x.r.ro && !x.r.req && !x.r.lead && modeOf(x) !== "edit" && (!!badOf(x.r.key) || (x.v != null && String(x.v) !== "" && x.inp.view().clearOn !== false));
@@ -91,7 +94,7 @@ export function infoRows(box, o) {
     return b;
   }
 
-  o.rows.forEach((r, i) => {
+  rows.forEach((r, i) => {
     const el = sec.querySelector('[data-if="' + i + '"]'), host = el.querySelector(".if-v"), v0 = o.value(r.key), x = { r, el, v: v0, inp: null, dim: null, clr: null, act: null };
     R.set(r.key, x);
     x.inp = o.input(host, Object.assign({}, r, { v: v0, label: r.label, ph: "비어 있음", size: "기본" }), (f) => send({ type: "fx", row: r.key, f }));
@@ -110,12 +113,13 @@ export function infoRows(box, o) {
     if (o.acts && o.acts[r.key]) x.act = actBtn(x, o.acts[r.key]);
   });
   paint();
+  o.groups.forEach((g) => g.subs.forEach((D, i) => subs.push(o.sub(sec.querySelector('[data-sub="' + D.key + '"]'), D, i === 0 && !g.rows.length))));
 
   return {
     mark(key) { if (R.has(key)) send({ type: "mark", row: key }); },
     refresh() { R.forEach((x, key) => { const v = o.value(key); if (v !== x.v && modeOf(x) !== "edit") { x.v = v; x.inp.send({ type: "set", v }); } }); paint(); },
     cur: () => s.cur,
-    editing: () => [...R.values()].some((x) => modeOf(x) === "edit"),
-    destroy() { dead = true; R.forEach((x) => x.inp.destroy()); box.innerHTML = ""; },
+    editing: () => [...R.values()].some((x) => modeOf(x) === "edit") || subs.some((x) => x.editing()),
+    destroy() { dead = true; subs.forEach((x) => x.destroy()); R.forEach((x) => x.inp.destroy()); box.innerHTML = ""; },
   };
 }
