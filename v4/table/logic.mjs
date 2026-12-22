@@ -1,0 +1,285 @@
+// 빈 표 — 작동 층(그리기 없음 · 입력창 없음). 표는 칸을 고르고 옮기는 일만 한다.
+//   값을 넣는 일은 입력기 몫: 입력창을 열어야 할 때 효과 open 만 낸다. 값을 바꾸는 일(지우기 · 붙여넣기 · 채우기 · 되돌리기)도 효과로만 알린다.
+//   표는 자기가 어느 메뉴의 표인지 모른다. 메뉴마다 다른 것은 o(cols 선언)로만 받는다.
+// 규칙 원본: 서버 저장소 docs/기준/화면/단축키.md 1 · 2장 · docs/결정/화면/칸-한번-보조창-두번-입력.md · 결정표 B6 · B7 · B10 · B14
+// 작동 원리 원본: tools/menus/parts/grid-lib.js(cs* · col* · cellFit) · core/05-js.txt(cellPick) · core/06-js.txt(ghKey · vWin · cWin) · tools/parts/win-rows-lib.js(range)
+
+const MAX_W = 420;      // 열 너비 상한(약 30자)
+const MIN_W = 80;       // 열 너비 하한의 바닥(열 이름 폭은 자리가 minW 로 넘김)
+const NARROW = 600;     // 표 상자가 이보다 좁으면 고정 열을 잠시 풂(설정은 그대로)
+const AGAIN_MS = 600;   // 이 안의 둘째 누름(더블클릭)은 첫 누름의 칸으로 봄 — 첫 누름에 보조창이 열려 표가 밀려도 같은 칸
+const WIN_ROWS = 100;   // 줄이 이 수 이상이면 보이는 줄만 그림
+const WIN_BUF = 12;     // 보이는 줄 위아래 여유 줄
+const WIN_COLS = 12;    // 열이 이 수를 넘으면 보이는 열만 그림(좌우 2칸 여유)
+
+const up = (s, p) => Object.assign({}, s, p);
+const EAT = { t: 'eat' };   // 표가 이 키를 썼음(자리가 브라우저 기본 동작을 막음)
+const none = (s) => ({ s, fx: [] });
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+
+/* o = { rows [줄 열쇠…], cols [{ key, kind 칸 종류 이름, ro 못 고침 이유 글, pinned 고정, w 너비, minW 최소 너비(열 이름 폭), maxW,
+                                link 이어진 값 칸, bulk false = 범위 한꺼번에 넣기에서 뺌, pair 짝 열 열쇠(기간 시작 · 끝) }],
+         sel { row, col } 처음 고른 칸, multiCol true = 범위가 여러 열에 걸침(기본 = 같은 열 안에서만), linkGo true = 이어진 값 칸의 '한 번 더' = 그 페이지로(기본 끔),
+         rowH 줄 높이(보이는 줄 계산용 숫자) } */
+export function init(o) {
+  o = o || {};
+  const cols = {}, order = [];
+  (o.cols || []).forEach((c) => {
+    const maxW = c.maxW || MAX_W, minW = Math.min(maxW, Math.max(MIN_W, c.minW || 0));
+    cols[c.key] = { key: c.key, kind: c.kind || '글', ro: typeof c.ro === 'string' ? c.ro : (c.ro ? '여기서는 고칠 수 없는 값이에요' : ''), pinned: !!c.pinned,
+      w: clamp(Math.round(c.w || minW), minW, maxW), minW, maxW, link: !!c.link, bulk: c.bulk !== false, pair: c.pair || '' };
+    order.push(c.key);
+  });
+  /* 고정 열은 늘 왼쪽에 모임(고정 = 왼쪽부터 어느 열까지) */
+  const ord = order.filter((k) => cols[k].pinned).concat(order.filter((k) => !cols[k].pinned));
+  const rows = (o.rows || []).slice();
+  const sel = o.sel && rows.includes(o.sel.row) && cols[o.sel.col] ? { row: o.sel.row, col: o.sel.col } : null;
+  return { rows, cols, order: ord, sel, end: null, why: null, fd: null, cp: null, hold: null, esc: null, vp: null,
+    multiCol: !!o.multiCol, linkGo: !!o.linkGo, rowH: o.rowH || 0 };
+}
+
+// ── 자리 계산 ──
+const at = (s, c) => (c ? { ri: s.rows.indexOf(c.row), ci: s.order.indexOf(c.col) } : { ri: -1, ci: -1 });
+const cellOf = (s, ri, ci) => ({ row: s.rows[ri], col: s.order[ci] });
+const ok = (p) => p.ri >= 0 && p.ci >= 0;
+
+/* 고른 범위(줄 · 열 번호). 끌어 채우는 중이면 미리 보기 범위 */
+function baseRect(s) {
+  const A = at(s, s.sel); if (!ok(A)) return null;
+  let B = s.end ? at(s, s.end) : A; if (!ok(B)) B = A;
+  const R = { r0: Math.min(A.ri, B.ri), r1: Math.max(A.ri, B.ri), c0: Math.min(A.ci, B.ci), c1: Math.max(A.ci, B.ci) };
+  R.single = R.r0 === R.r1 && R.c0 === R.c1; return R;
+}
+function rect(s) { const R = baseRect(s); return R && s.fd ? Object.assign({ single: false }, s.fd) : R; }
+const rowsOf = (s, a, b) => s.rows.slice(a, b + 1);
+const colsOf = (s, a, b) => s.order.slice(a, b + 1);
+const area = (s, R) => ({ rows: rowsOf(s, R.r0, R.r1), cols: colsOf(s, R.c0, R.c1) });
+
+/* 시작 칸 A(기준) · 끝 칸 B 로 범위를 잡음. 여러 열을 켜지 않았으면 끝 칸의 열은 시작 열에 묶임 */
+function setRange(s, A, B) {
+  if (!s.multiCol) B = { ri: B.ri, ci: A.ci };
+  const sel = cellOf(s, A.ri, A.ci), same = A.ri === B.ri && A.ci === B.ci;
+  return up(s, { sel, end: same ? null : cellOf(s, B.ri, B.ci), why: null, fd: null });
+}
+
+/* 한 칸 옮김. wrap = Tab: 줄 끝이면 다음 줄 첫 칸 · 줄 처음이면 앞 줄 끝 칸. 표 가장자리에서는 그 자리 */
+function step(p, dx, dy, wrap, nR, nC) {
+  let ci = p.ci + dx, ri = p.ri + dy;
+  if (wrap) { if (ci >= nC) { ci = 0; ri++; } else if (ci < 0) { ci = nC - 1; ri--; } }
+  return { ri: clamp(ri, 0, nR - 1), ci: clamp(ci, 0, nC - 1) };
+}
+function goTo(s, row, col, eat) {
+  const s2 = up(s, { sel: { row, col }, end: null, why: null, fd: null, hold: null, esc: null });
+  return { s: s2, fx: (eat ? [EAT] : []).concat([{ t: 'scrollTo', row, col }]) };
+}
+function move(s, dx, dy, wrap) {
+  const A = at(s, s.sel); if (!ok(A)) return none(s);
+  const B = step(A, dx, dy, wrap, s.rows.length, s.order.length);
+  return goTo(s, s.rows[B.ri], s.order[B.ci], true);
+}
+
+/* 입력창이 닫힌 뒤의 칸: 입력창을 열 때 기억한 표(저장 전) 기준으로 옮김 —
+   저장으로 줄이 정렬 자리로 옮겨 가거나 줄 열쇠가 바뀌어도 Enter = 저장 전에 바로 아래 있던 줄, Tab = 같은 줄 옆 칸 */
+function moveFrom(s, dx, dy, wrap) {
+  const H = s.hold, A = at(s, s.sel);
+  const p = H || (ok(A) ? { rows: s.rows, ri: A.ri, ci: A.ci } : null); if (!p || !s.rows.length || !s.order.length) return none(up(s, { hold: null }));
+  const B = step(p, dx, dy, wrap, p.rows.length, s.order.length), key = p.rows[B.ri];
+  let row = s.rows.includes(key) ? key : undefined;
+  if (row === undefined && B.ri === p.ri) row = s.rows.find((x) => !p.rows.includes(x));   /* 같은 줄인데 열쇠가 바뀜 = 새로 생긴 열쇠가 그 줄 */
+  if (row === undefined) row = s.rows[Math.min(s.rows.length - 1, B.ri)];
+  return goTo(s, row, s.order[B.ci], false);
+}
+
+/* 입력창을 열라는 신호. 못 고치는 칸이면 이유 한 줄(고르기는 그대로) */
+function open(s, how, text) {
+  const c = s.sel, col = c && s.cols[c.col], A = at(s, c); if (!col || !ok(A)) return none(s);
+  if (col.ro) return { s: up(s, { why: { row: c.row, col: c.col } }), fx: [EAT, { t: 'notice', text: col.ro, row: c.row, col: c.col }] };
+  const f = { t: 'open', row: c.row, col: c.col, how }; if (text !== undefined) f.text = text;
+  const R = baseRect(s); if (R && !R.single && R.c0 === R.c1 && col.bulk) f.rows = rowsOf(s, R.r0, R.r1);   /* 같은 열 범위 = 범위 안 그 열 칸에 한꺼번에 넣기 */
+  return { s: up(s, { why: null, hold: { rows: s.rows, ri: A.ri, ci: A.ci } }), fx: [EAT, f] };
+}
+
+/* Ctrl+D = 위 칸 값을 아래로 · Ctrl+R = 왼쪽 칸 값을 오른쪽으로(한 줄 · 한 열만 골랐으면 바로 위 · 왼쪽 칸에서, 범위면 첫 줄 · 첫 열에서) */
+function fillKey(s, down) {
+  const R = baseRect(s); if (!R) return none(s);
+  let from, to;
+  if (down) {
+    if (R.r0 === R.r1) { if (R.r0 === 0) return { s, fx: [EAT] }; from = { r0: R.r0 - 1, r1: R.r0 - 1, c0: R.c0, c1: R.c1 }; to = R; }
+    else { from = { r0: R.r0, r1: R.r0, c0: R.c0, c1: R.c1 }; to = { r0: R.r0 + 1, r1: R.r1, c0: R.c0, c1: R.c1 }; }
+  } else {
+    if (R.c0 === R.c1) { if (R.c0 === 0) return { s, fx: [EAT] }; from = { r0: R.r0, r1: R.r1, c0: R.c0 - 1, c1: R.c0 - 1 }; to = R; }
+    else { from = { r0: R.r0, r1: R.r1, c0: R.c0, c1: R.c0 }; to = { r0: R.r0, r1: R.r1, c0: R.c0 + 1, c1: R.c1 }; }
+  }
+  return { s, fx: [EAT, { t: 'fill', dir: down ? 'down' : 'right', from: area(s, from), to: area(s, to) }] };
+}
+
+const ARROW = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+
+function key(s, ev) {
+  const K = ev.key, mod = !!(ev.ctrl || ev.meta), sh = !!ev.shift, alt = !!ev.alt;
+  if (ev.composing || K === 'Process' || !K) return none(s);   /* 한글 조합 중의 키는 키로 보지 않음 */
+  if (!s.sel) {   /* 고른 칸 없음: Esc 로 고름을 푼 바로 다음 Delete = 그 줄 지우기 신호. 다른 키가 끼면 풀림 */
+    if (s.esc && K === 'Delete' && !mod && !alt && s.rows.includes(s.esc.row)) return { s: up(s, { esc: null }), fx: [EAT, { t: 'rowDelete', row: s.esc.row }] };
+    return none(s.esc ? up(s, { esc: null }) : s);
+  }
+  if (mod && /^[zZyY]$/.test(K)) return { s, fx: [EAT, { t: K === 'y' || K === 'Y' || sh ? 'redo' : 'undo' }] };
+  if (mod && !alt && !sh && /^[dDrR]$/.test(K)) return fillKey(s, /^[dD]$/.test(K));
+  if (mod && !alt && !sh && /^[cC]$/.test(K)) { const R = baseRect(s); if (!R) return none(s); const a = area(s, R); return { s, fx: [EAT, Object.assign({ t: 'copy', n: a.rows.length * a.cols.length }, a)] }; }
+  if (mod && !alt && !sh && /^[vV]$/.test(K)) { const R = baseRect(s); if (!R) return none(s); return { s, fx: [EAT, Object.assign({ t: 'paste', row: s.rows[R.r0], col: s.order[R.c0] }, area(s, R))] }; }
+  if (mod || alt) return none(s);   /* Ctrl+F(검색) 등 나머지 조합은 표의 키가 아님 */
+  if (K === 'Delete') { const R = baseRect(s); if (!R) return none(s); return { s, fx: [EAT, Object.assign({ t: 'clear' }, area(s, R))] }; }
+  if (K === 'Backspace') return open(s, 'type', '');   /* 비우고 입력 */
+  if (K === ' ') return sh ? none(s) : { s, fx: [EAT, { t: 'aside', row: s.sel.row, col: s.sel.col }] };   /* 그 줄 보조창(칸 고름은 그대로) */
+  const mv = ARROW[K];
+  if (mv && sh) {   /* 고른 칸(기준)은 두고 끝 칸만 한 칸씩 옮겨 범위를 넓히거나 줄임 */
+    const A = at(s, s.sel); if (!ok(A)) return none(s); let B = s.end ? at(s, s.end) : A; if (!ok(B)) B = A;
+    B = { ri: clamp(B.ri + mv[1], 0, s.rows.length - 1), ci: clamp(B.ci + mv[0], 0, s.order.length - 1) };
+    const s2 = setRange(s, A, B), e = s2.end || s2.sel; return { s: s2, fx: [EAT, { t: 'scrollTo', row: e.row, col: e.col }] };
+  }
+  if (mv) return move(s, mv[0], mv[1], false);
+  if (K === 'Tab') return move(s, sh ? -1 : 1, 0, true);
+  if (K === 'Enter' && sh) { const A = at(s, s.sel); return { s, fx: A.ri === s.rows.length - 1 ? [EAT, { t: 'addRow', after: s.sel.row }] : [EAT] }; }   /* 마지막 줄 = 새 줄 신호, 다른 줄은 아무 일 없음 */
+  if (K === 'Enter') return open(s, 'enter');
+  if (K === 'F2') return sh ? none(s) : open(s, 'f2');
+  if (K === 'Escape') {   /* 한 겹씩: 이유 줄 → 범위 → 고름 풀기(고름 풀기는 겹이 아니라 다음 겹으로 이어 감 = 먹지 않음) */
+    if (s.why) return { s: up(s, { why: null }), fx: [EAT] };
+    if (s.end) return { s: up(s, { end: null, fd: null }), fx: [EAT] };
+    return { s: up(s, { sel: null, end: null, fd: null, hold: null, esc: { row: s.sel.row } }), fx: [{ t: 'deselect', row: s.sel.row }] };
+  }
+  if (K.length === 1) return open(s, 'type', K);   /* 글자 = 값 덮어쓰기로 입력 */
+  return none(s);
+}
+
+function press(s, ev) {
+  if (ev.shift || ev.ctrl || ev.meta) return none(s);   /* Shift · Ctrl 누름으로 하는 일 없음(이동 지름길도 없음) */
+  let row = ev.row, col = ev.col; const t = ev.t || 0, lp = s.cp;
+  if ((ev.detail || 1) >= 2 && lp && t - lp.t < AGAIN_MS && (lp.row !== row || lp.col !== col) && s.rows.includes(lp.row) && s.cols[lp.col]) { row = lp.row; col = lp.col; }
+  if (!s.rows.includes(row) || !s.cols[col]) return none(s);
+  const was = !!(s.sel && s.sel.row === row && s.sel.col === col);
+  const s2 = up(s, { sel: { row, col }, end: null, fd: null, why: was ? s.why : null, cp: { row, col, t }, esc: null, hold: null });
+  const fx = [{ t: 'aside', row, col }];   /* 어느 칸이든 한 번 = 고름 + 그 줄 보조창 */
+  if (!((ev.detail || 1) >= 2 || was || ev.touch)) return { s: s2, fx };   /* 터치는 첫 탭에 바로 입력 */
+  if (s.linkGo && s.cols[col].link) return { s: s2, fx: fx.concat([{ t: 'go', row, col }]) };
+  const r = open(s2, 'again'); return { s: r.s, fx: fx.concat(r.fx.filter((x) => x !== EAT)) };
+}
+
+/* 열 너비: 하한 = 최소 너비(열 이름)와 내용 맞춤 폭(fit — 자리가 재서 넘김) 중 큰 쪽, 상한 = maxW */
+function widthOf(c, w, fit) { const lo = Math.min(c.maxW, Math.max(c.minW, Math.ceil(fit || 0))); return Math.max(lo, Math.min(c.maxW, Math.round(w))); }
+function setW(s, key, w) {
+  const c = s.cols[key]; if (w === c.w) return none(s);
+  return { s: up(s, { cols: Object.assign({}, s.cols, { [key]: Object.assign({}, c, { w }) }) }), fx: [{ t: 'colWidth', col: key, w }] };
+}
+const pinN = (s) => s.order.filter((k) => s.cols[k].pinned).length;
+
+/* ev.type: key · press · pressOut · drag · fillDrag · fillDrop · pasted · closed · rowsChanged · colResize · colAutoFit · colMove · colPin · viewport */
+export function on(s, ev) {
+  if (!ev) return none(s);
+  switch (ev.type) {
+    case 'key': return key(s, ev);
+    case 'press': return press(s, ev);
+    case 'pressOut': return none(s.end ? up(s, { end: null, fd: null }) : s);   /* 범위 상태에서 빈 곳을 누르면 시작 칸 하나로 풀림 */
+    case 'drag': { const A = at(s, ev.from), B = at(s, ev.to); return ok(A) && ok(B) ? none(up(setRange(s, A, B), { esc: null, hold: null })) : none(s); }
+    case 'fillDrag': {   /* 채우기 손잡이는 위 · 아래로만. 범위 안쪽으로 끌면 범위를 줄임 */
+      const R = baseRect(s), ri = s.rows.indexOf(ev.row); if (!R || ri < 0) return none(s);
+      const d = { r0: R.r0, r1: R.r1, c0: R.c0, c1: R.c1 }; if (ri < R.r0) d.r0 = ri; else d.r1 = ri;
+      return none(up(s, { fd: d }));
+    }
+    case 'fillDrop': {
+      const R = baseRect(s), d = s.fd; if (!R || !d) return none(up(s, { fd: null }));
+      const sel = up(s, { fd: null, why: null, sel: cellOf(s, d.r0, d.c0), end: d.r0 === d.r1 && d.c0 === d.c1 ? null : cellOf(s, d.r1, d.c1) });   /* 끝난 뒤 고를 범위 */
+      if (d.r1 < R.r1) return none(sel);   /* 줄이기 = 고름만 줄임(값은 안 건드림) */
+      if (d.r1 > R.r1) return { s: sel, fx: [{ t: 'fill', dir: 'down', from: area(s, R), to: area(s, { r0: R.r1 + 1, r1: d.r1, c0: R.c0, c1: R.c1 }) }] };
+      if (d.r0 < R.r0) return { s: sel, fx: [{ t: 'fill', dir: 'up', from: area(s, R), to: area(s, { r0: d.r0, r1: R.r0 - 1, c0: R.c0, c1: R.c1 }) }] };
+      return none(sel);
+    }
+    case 'pasted': {   /* 자리가 붙여넣은 뒤 알려 줌: 여러 칸이면 붙여넣은 자리를 범위로 고름(표 밖으로 넘치는 것은 버림) */
+      const R = baseRect(s), h = ev.rows || 1, w = ev.cols || 1; if (!R || (h < 2 && w < 2)) return none(s);
+      const B = { ri: Math.min(R.r0 + h - 1, s.rows.length - 1), ci: Math.min(R.c0 + w - 1, s.order.length - 1) }, A = { ri: R.r0, ci: R.c0 };
+      return none(up(s, { sel: cellOf(s, A.ri, A.ci), end: A.ri === B.ri && A.ci === B.ci ? null : cellOf(s, B.ri, B.ci), why: null, fd: null }));
+    }
+    case 'closed': {   /* 입력창이 닫힘: Enter = 아래 칸 · Tab = 오른쪽(줄 끝이면 다음 줄 첫 칸) · Shift+Tab = 왼쪽 · Esc와 그 밖 = 고른 채 */
+      if (ev.how === 'enter') return moveFrom(s, 0, 1, false);
+      if (ev.how === 'tab') return moveFrom(s, 1, 0, true);
+      if (ev.how === 'shift-tab') return moveFrom(s, -1, 0, true);
+      return none(up(s, { hold: null }));
+    }
+    case 'rowsChanged': {   /* 줄이 바뀜(정렬 · 필터 · 추가 · 삭제). 고른 칸은 줄 열쇠로 따라감. 입력 중(hold)이면 닫힐 때 자리를 정함 */
+      const rows = (ev.rows || []).slice(), s2 = up(s, { rows, fd: null });
+      if (s.end && !rows.includes(s.end.row)) s2.end = null;
+      if (s.sel && !rows.includes(s.sel.row) && !s.hold) { s2.sel = null; s2.end = null; s2.why = null; }
+      if (s.why && !rows.includes(s.why.row)) s2.why = null;
+      return none(s2);
+    }
+    case 'colResize': { const c = s.cols[ev.col]; return c ? setW(s, ev.col, widthOf(c, ev.w, ev.fit)) : none(s); }
+    case 'colAutoFit': { const c = s.cols[ev.col]; return c ? setW(s, ev.col, widthOf(c, 0, ev.fit)) : none(s); }   /* 구분선 두 번 누르기 = 내용에 맞춤(최소 너비보다 좁지 않게 · 상한에서 끊음) */
+    case 'colMove': {   /* 고정 열은 끌어 옮기지 않음 · 다른 열도 고정 구역 안으로 못 들어감 */
+      const a = s.order.indexOf(ev.col); if (a < 0 || s.cols[ev.col].pinned) return none(s);
+      const b = clamp(ev.to, pinN(s), s.order.length - 1); if (b === a) return none(s);
+      const order = s.order.slice(); order.splice(a, 1); order.splice(b, 0, ev.col);
+      return { s: up(s, { order }), fx: [{ t: 'colOrder', order }] };
+    }
+    case 'colPin': {   /* 여기까지 고정(col) · 고정 풀기(col 없음) */
+      const k = ev.col == null ? -1 : s.order.indexOf(ev.col); if (ev.col != null && k < 0) return none(s);
+      const cols = {}; s.order.forEach((key, i) => { cols[key] = Object.assign({}, s.cols[key], { pinned: i <= k }); });
+      return { s: up(s, { cols }), fx: [{ t: 'colPin', cols: s.order.slice(0, k + 1) }] };
+    }
+    case 'viewport': return none(up(s, { vp: { top: ev.top || 0, left: ev.left || 0, h: ev.h || 0, w: ev.w || 0, hh: ev.hh || 0 } }));   /* 표 상자의 굴림 · 크기(hh = 머리 줄 높이) */
+    default: return none(s);
+  }
+}
+
+// ── 보이는 줄 · 열(나눠 그리기) · 굴리기 계산 — 순수 계산 ──
+/* 보이는 줄 범위: 줄이 문턱(100) 미만이면 전부. top = 위 빈 칸 높이, bottom = 아래 빈 칸 높이 */
+export function rowWindow(n, rowH, vp, min = WIN_ROWS, buf = WIN_BUF) {
+  if (!vp || !rowH || n < min) return { on: false, from: 0, to: n, top: 0, bottom: 0 };
+  const y = Math.max(0, vp.top - (vp.hh || 0));
+  const from = Math.max(0, Math.floor(y / rowH) - buf), to = Math.max(from + 1, Math.min(n, Math.ceil((y + vp.h) / rowH) + buf));
+  return { on: true, from, to, top: from * rowH, bottom: Math.max(0, (n - to) * rowH) };
+}
+/* 보이는 열 범위: 열이 12개를 넘을 때만. 좌우 2칸 여유 */
+export function colWindow(widths, vp, max = WIN_COLS) {
+  const n = widths.length; if (!vp || n <= max) return { on: false, a: 0, b: n };
+  let x = 0, a = -1, b = n;
+  for (let i = 0; i < n; i++) { if (a < 0 && x + widths[i] > vp.left) a = i; if (x >= vp.left + vp.w) { b = i; break; } x += widths[i]; }
+  if (a < 0) a = n - 1; a = Math.max(0, a - 2); b = Math.min(n, Math.max(a + 1, b + 2));
+  return { on: true, a, b };
+}
+/* 고른 칸이 표 오른쪽 끝(흐림 · 보조창)에 가려지면 표를 옆으로 밀 거리. cell · box = { left, right }(화면 좌표), minW = 칸 옆에 더 보여야 할 폭 */
+export function cellFit(cell, box, minW = 0) {
+  const need = Math.max(cell.right - cell.left, minW), over = cell.left + need - (box.right - 16); if (over <= 0) return 0;
+  return Math.max(0, Math.min(over, Math.max(0, cell.left - (box.left + 140))));
+}
+/* 아직 안 그린 줄(나눠 그리기)을 보이게 할 굴림 값. 이미 보이면 null */
+export function rowScroll(i, rowH, vp) {
+  const hh = vp.hh || 0, y = hh + i * rowH;
+  if (y < vp.top + hh) return y - hh;
+  if (y + rowH > vp.top + vp.h) return y + rowH - vp.h;
+  return null;
+}
+
+/* 그릴 값. 색 · 선 · 층은 값 이름 */
+export function view(s) {
+  const narrow = !!(s.vp && s.vp.w && s.vp.w < NARROW); let x = 0;
+  const cols = s.order.map((k) => { const c = s.cols[k], pinned = c.pinned && !narrow, o = { key: k, kind: c.kind, w: c.w, ro: !!c.ro, pinned, left: pinned ? x : null, movable: !c.pinned }; if (pinned) x += c.w; return o; });
+  const np = cols.filter((c) => c.pinned).length; cols.forEach((c, i) => { c.lastPinned = c.pinned && i === np - 1; });
+  const R = rect(s), A = at(s, s.sel), widths = cols.map((c) => c.w);
+  const hc = R ? s.cols[s.order[R.c1]] : null, pc = s.sel && s.cols[s.sel.col] && s.cols[s.sel.col].pair;
+  return {
+    cols, width: widths.reduce((a, b) => a + b, 0), pinnedOn: np > 0, pinnedLine: '회색-2.2', pinnedLayer: '층-고정',
+    sel: s.sel, range: R, anchor: ok(A) ? A : null,
+    selBg: R && R.single ? '강조-연한바탕' : '',   /* 고른 칸 하나 = 연한 강조 바탕(테두리 없음). 범위는 바깥 테두리 */
+    rangeLine: R && !R.single ? '선-초점' : '',
+    handle: R && hc && !hc.ro ? { ri: R.r1, ci: R.c1 } : null,   /* 채우기 손잡이 = 범위 오른쪽 아래 끝 칸(못 고치는 열에는 없음) */
+    filling: !!s.fd,
+    pair: pc && s.cols[pc] ? { row: s.sel.row, col: pc } : null,   /* 짝 열(기간 시작 · 끝): 한쪽을 고르면 같은 줄의 짝 칸에 약한 테두리 */
+    why: s.why ? { row: s.why.row, col: s.why.col, text: s.cols[s.why.col].ro } : null,
+    win: { rows: rowWindow(s.rows.length, s.rowH, s.vp), cols: colWindow(widths, s.vp) },
+  };
+}
+/* 칸 하나의 그릴 값(v = view(s), 줄 · 열 번호) */
+export function cellAt(v, ri, ci) {
+  const R = v.range, inR = !!R && ri >= R.r0 && ri <= R.r1 && ci >= R.c0 && ci <= R.c1, many = inR && !R.single;
+  return { sel: !!v.anchor && v.anchor.ri === ri && v.anchor.ci === ci, inRange: inR,
+    edge: many ? { t: ri === R.r0, b: ri === R.r1, l: ci === R.c0, r: ci === R.c1 } : null,
+    handle: !!v.handle && v.handle.ri === ri && v.handle.ci === ci };
+}
