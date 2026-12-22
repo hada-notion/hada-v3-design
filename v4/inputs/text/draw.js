@@ -7,6 +7,7 @@
 //   blank(이름) → 쉬는 입력 요소(보이지 않게 키만 받는 꼴). 자리가 받아 두었다가 el 로 넘기면 포커스 · 한글 조합이 끊기지 않고 그대로 입력으로 이어진다
 // 자리가 무엇인지 모른다. 자리마다 다른 것은 넘겨받는 값(size · el · 상자)뿐이다.
 // 모양 원본: tools/menus/parts/grid-lib.js ceCellE(칸 안 입력 — 안쪽 2 굵기 테두리 · 흰 바탕 · 왼쪽 16 · 오른쪽 12) · tools/parts/tpl/table-grid.html 오류 한 줄(role=alert)
+import { place } from "../../core/pop.js";
 import { css, esc, style } from "../../core/dom.js";
 import * as L from "./logic.mjs";
 
@@ -68,7 +69,7 @@ export function textInput(host, o, cb) {
     if (v.max) el.maxLength = v.max; else el.removeAttribute("maxlength");
     if (v.label) el.setAttribute("aria-label", v.label);
     if (v.invalid) el.setAttribute("aria-invalid", "true"); else el.removeAttribute("aria-invalid");
-    if (v.errOn) { if (!errEl) { host.insertAdjacentHTML("beforeend", errNote("")); errEl = host.lastElementChild; } errEl.textContent = v.err; }
+    if (v.errOn) { if (!errEl) { host.insertAdjacentHTML("beforeend", errNote("")); errEl = host.lastElementChild; } errEl.textContent = v.err; place(host, errEl); }
     else if (errEl) { errEl.remove(); errEl = null; }
     if (unitEl) { unitEl.remove(); unitEl = null; el.style.removeProperty("padding-left"); el.style.removeProperty("padding-right"); }
     if (v.unitOn && edit) {   /* 앞 글 · (숨은 친 글) · 뒤 글을 한 줄로 겹쳐 놓아 보일 때와 같은 자리에 서게 하고, 정렬 쪽 글 폭만큼 입력칸 안쪽을 민다 */

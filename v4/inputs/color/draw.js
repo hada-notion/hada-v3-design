@@ -24,8 +24,7 @@ export const colorCss = css`
 .in-c-dot.none{background:transparent;box-shadow:none;border:var(--선-점선)}
 .in-c-ro{flex:none;display:none;color:var(--회색-6)}
 .in-c:focus .in-c-ro{display:flex}
-.in-c-pop{position:absolute;left:var(--pop-x,0);top:calc(100% + var(--간격-6));z-index:var(--층-팝오버);box-sizing:border-box;width:100%;min-width:var(--크기-240);max-width:var(--크기-300);padding:var(--간격-10);border-radius:var(--모서리-4);background:var(--회색-1);box-shadow:var(--그림자-팝오버);display:flex;flex-direction:column;gap:var(--간격-10);cursor:default}
-.in-c-pop.up{top:auto;bottom:calc(100% + var(--간격-6))}
+.in-c-pop{box-sizing:border-box;width:var(--pop-w);min-width:var(--크기-240);max-width:var(--크기-300);padding:var(--간격-10);border-radius:var(--모서리-4);background:var(--회색-1);box-shadow:var(--그림자-팝오버);display:flex;flex-direction:column;gap:var(--간격-10);cursor:default}
 .in-c-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--간격-8)}
 .in-c-sw{box-sizing:border-box;height:var(--크기-30);margin:0;padding:0;border:0;border-radius:var(--모서리-4);background:var(--bg);box-shadow:inset 0 0 0 var(--선-1) var(--그림자-검정-08);color:var(--회색-6);display:flex;align-items:center;justify-content:center;cursor:pointer;outline:none}
 .in-c-sw.on,.in-c-pre button.on{box-shadow:inset 0 0 0 var(--선-1) var(--그림자-검정-08),0 0 0 var(--선-굵게) var(--회색-1),0 0 0 calc(var(--선-굵게) * 2) var(--강조)}

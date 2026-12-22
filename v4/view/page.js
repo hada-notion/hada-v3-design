@@ -68,7 +68,7 @@ export const viewPageCss = css`
 .pv-find::after,.pv-fc::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 var(--선-1) var(--회색-3);pointer-events:none}
 .pv-find:focus-within::after,.pv-fc::after{box-shadow:inset 0 0 0 var(--선-1) var(--강조)}
 .pv-find[hidden]{display:none}
-.pv-fcol,.pv-fp{--pop-x:0;position:relative}   /* 층의 자리 값이 그 안에서 열리는 목록까지 이어지지 않게 */
+.pv-fcol,.pv-fp{position:relative}
 .pv-fcol{flex:none;width:var(--크기-120);height:100%;border-right:var(--선-구분)}
 .pv-fc{position:absolute;right:var(--pop-x);top:var(--pop-y);width:var(--w);border-radius:var(--모서리-4);background:var(--회색-1)}
 .pv-fcol,.pv-fp,.pv-fcol>.pk,.pv-fp>.pk{border-radius:inherit}   /* 바깥 상자의 둥근 모서리를 안쪽 바탕이 덮지 않게 */

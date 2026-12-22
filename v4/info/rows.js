@@ -57,7 +57,7 @@ export function infoRows(box, o) {
 
   function paint() {
     const v = L.view(s);
-    R.forEach((x) => x.el.classList.toggle("on", modeOf(x) === "sel" || (!!x.act && x.act === document.activeElement)));
+    R.forEach((x, key) => x.el.classList.toggle("on", (modeOf(x) === "sel" && !(s.why && s.why.row === key)) || (!!x.act && x.act === document.activeElement)));   /* 못 고치는 줄에 까닭을 알리는 동안은 고른 바탕 없음(대표 261223) */
     R.forEach((x, key) => { const b = modeOf(x) === "edit" ? null : badOf(key), t = b || modeOf(x) ? "" : estOf(key); x.dim.hidden = !b && !t; x.dim.classList.toggle("bad", !!b); x.dim.textContent = b ? b.t : t ? t + EST : ""; });   /* 추정 값: 흐린 글 '…(추정)'이 값 자리를 덮음 · 고르거나 입력하는 동안은 입력기가 제 값을 보임 */
     R.forEach((x) => { x.clr.hidden = !clears(x); if (x.act) x.act.disabled = modeOf(x) !== "edit" && idle(x); });
     const b = s.cur != null && modeOf(R.get(s.cur)) !== "edit" ? badOf(s.cur) : null, w = b ? { key: s.cur, why: b.err } : v.rows.find((q) => q.why);

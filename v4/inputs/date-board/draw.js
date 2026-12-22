@@ -5,8 +5,6 @@
 //     send(ev) = 자리가 넣는 것: press(한 번 = 고름 · 한 번 더 = 판) · focus · blur · open{text? — 숫자면 글로 넣기} · compose · set{v}
 // 닫힌 모습 = 값 글 + 요일. 판 · 달력 · 시각 목록은 부품이 그린다. 글로 넣는 칸은 글 입력기의 입력칸 모양(text/draw.js)을 그대로 쓴다.
 import { css, esc, style } from "../../core/dom.js";
-import { clipOf } from "../../core/pop.js";
-import { N } from "../../values/values.js";
 import { textCss } from "../text/draw.js";
 import * as L from "./logic.mjs";
 import "./hada-range.js";
@@ -17,7 +15,7 @@ export const dateCss = css`
 .dt-wd{color:var(--회색-6)}
 .dt-r.cell{position:absolute;left:0;top:0;width:100%;height:100%;background:var(--회색-1)}
 `;
-const TAB_MS = 60, POP_W = N["크기-292"], EDGE = 8;   /* 판 안에서 Tab 으로 나간 것인지 가리는 틈 */
+const TAB_MS = 60;   /* 판 안에서 Tab 으로 나간 것인지 가리는 틈 */
 const lockOf = (ro) => (ro ? (typeof ro === "string" ? ro : "바꿀 수 없는 값입니다") : "");
 const state = (o, v) => L.init({ kind: o.kind, v, time: o.time, min: o.min, max: o.max, step: o.step, lock: lockOf(o.ro) });
 
@@ -41,8 +39,6 @@ export function dateInput(host, o, cb) {
     me.addEventListener("range-done", (e) => { if (rng === me) step({ type: "done", kind: e.detail.kind, part: e.detail.part, value: e.detail.value }); });
     me.addEventListener("range-hold", (e) => { if (rng === me) step({ type: "hold", text: e.detail.text }); });
     me.addEventListener("keydown", (e) => { last = { key: e.key, shift: e.shiftKey, at: Date.now() }; }, true);
-    const over = host.getBoundingClientRect().left + POP_W + EDGE - clipOf(host).right;   /* 판이 오른쪽으로 넘치면 그만큼 왼쪽으로 */
-    if (over > 0) me.style.setProperty("--pop-x", -Math.round(over) + "px");
     host.appendChild(me); me.value = JSON.parse(a.value);
   }
   function paint() {

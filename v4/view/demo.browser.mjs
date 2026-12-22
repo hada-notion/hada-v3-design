@@ -693,7 +693,7 @@ await t('색 칸: 복사한 색은 붙고 파일은 옮겨지지 않음 · Delet
 });
 await t('파일 칸: 이름을 한 줄로 · Enter = 칸 아래 판 · 고른 파일이 올라감 · 판을 닫은 뒤에 끝나도 들어감 · Esc = 판만 닫음', async () => {
   const at = await lastCols(), n = at('doc'), pop = page.locator('.tb-c .in-f-drop'), names = (r) => page.evaluate((r) => hadaTable.data['s' + r].doc.map((f) => f.n).join(), r + 1), file = (n) => ({ name: n, mimeType: 'application/pdf', buffer: Buffer.alloc(2000) });
-  yes((await cell(1, n).innerText()).includes('재학증명서.pdf'), '이름'); await cell(1, n).click(); eq(await page.locator('.as .if-r.on').getAttribute('data-if'), String(n), '보조창도 그 줄'); yes(await page.evaluate(() => !document.activeElement.closest('.as')), '키는 표에 그대로'); await key('Enter'); eq(await pop.count(), 1); await shot('9-file'); yes(await page.evaluate(() => document.querySelector('.in-f.sz-cell').getBoundingClientRect().right <= document.querySelector('.tbx').getBoundingClientRect().right), '판이 안 잘림'); await key('Escape'); eq(await pop.count(), 0); eq(await sel(), [1, n]);
+  yes((await cell(1, n).innerText()).includes('재학증명서.pdf'), '이름'); await cell(1, n).click(); eq(await page.locator('.as .if-r.on').getAttribute('data-if'), String(n), '보조창도 그 줄'); yes(await page.evaluate(() => !document.activeElement.closest('.as')), '키는 표에 그대로'); await key('Enter'); eq(await pop.count(), 1); await shot('9-file'); await key('Escape'); eq(await pop.count(), 0); eq(await sel(), [1, n]);
   await key('Enter'); let [fc] = await Promise.all([page.waitForEvent('filechooser'), pop.click()]); await fc.setFiles(file('새글.pdf')); await page.waitForFunction(() => hadaTable.data.s2.doc.length === 3); eq(await names(1), '재학증명서.pdf,상담기록.hwp,새글.pdf');
   [fc] = await Promise.all([page.waitForEvent('filechooser'), pop.click()]); await fc.setFiles(file('늦은글.pdf')); await key('Escape'); eq(await pop.count(), 0); await page.waitForFunction(() => hadaTable.data.s2.doc.length === 4); await cell(0, n).click(); yes((await cell(1, n).innerText()).includes('재학증명서'), '다시 그려짐');
 });
@@ -701,6 +701,20 @@ await t('사진 칸: 고른 그림이 칸에 보임 · Delete = 비움', async (
   const at = await lastCols(), n = at('pic'); await cell(0, n).click(); await key('Enter'); const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('.tb-c .in-f-btn').first().click()]);
   await fc.setFiles({ name: '새사진.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64') }); await page.waitForFunction(() => !!hadaTable.data.s1.pic); await shot('9-photo');
   await key('Escape'); eq(await cell(0, n).locator('img').count(), 1); eq(await sel(), [0, n]); await key('Delete'); eq(await val(0, 'pic'), '');
+});
+
+await t('판 자리: 표 · 보조창 · 낮은 창 어디서 열어도 창 끝에서 떨어져 다 보이고 맨 위에 있음 · 굴리면 따라감', async () => {
+  const see = (q) => page.evaluate((q) => { const find = (r) => { for (const e of r.querySelectorAll('*')) { if (e.matches(q)) return e; const x = e.shadowRoot && find(e.shadowRoot); if (x) return x; } return null; }, e = find(document), b = e.getBoundingClientRect(), W = innerWidth, H = innerHeight;
+    const top = [[b.left + 3, b.top + 3], [b.right - 3, b.top + 3], [b.left + 3, b.bottom - 3], [b.right - 3, b.bottom - 3]].every(([x, y]) => { const h = e.getRootNode().elementFromPoint(x, y); return !!h && e.contains(h); }); return [b.left >= 11.5 && b.right <= W - 11.5, b.top >= 11.5 && b.bottom <= H - 11.5, top, Math.round(b.top)]; }, q);
+  const all = async (q, what) => { await page.waitForTimeout(120); const r = await see(q); eq(r.slice(0, 3), [true, true, true], what + ' ' + JSON.stringify(r)); return r[3]; };
+  try { for (const h of [720, 460]) { await page.setViewportSize({ width: 1280, height: h }); await page.reload(); await page.waitForSelector('.tb-row'); await page.waitForFunction(() => !!window.hadaTable); await scrollX(9999); const o = (await order()).split(',');
+    for (const [k, q] of [['joined', '.pop.on'], ['tag', '.in-c-pop'], ['doc', '.in-f.sz-cell']]) for (const r of [0, h > 500 ? 7 : 2]) { await cell(r, o.indexOf(k)).click(); await key('Enter'); await all(q, h + ' 표 ' + k + ' ' + r); if (h > 500 && k === 'joined') await shot('10-pop-' + r); await key('Escape'); await key('Escape'); }
+    for (const [k, q] of [['joined', '.pop.on'], ['tag', '.in-c-pop'], ['gender', '.pk-pop']]) { await cell(0, o.indexOf('left')).click(); const row = page.locator('.as .if-r[data-if="' + o.indexOf(k) + '"]'); await row.scrollIntoViewIfNeeded(); await row.click(); await page.waitForTimeout(700); if (!(await page.locator('.as hada-range, .as .in-c-pop, .as .pk-pop').count())) await row.click(); await all(q, h + ' 보조창 ' + k); await shot('10-aside-' + k + '-' + h); await key('Escape'); await key('Escape'); } }
+  } finally { await page.setViewportSize({ width: 1280, height: 720 }); }
+});
+await t('정보 줄: 못 고치는 줄에 까닭을 알리는 동안 고른 바탕 없음', async () => {
+  await cell(2, 1).click(); const row = page.locator('.as .if-r[data-if="' + (await order()).split(',').indexOf('total') + '"]'); await row.click(); await page.waitForTimeout(700); if (!(await page.locator('.as .if-why').count())) await row.click(); eq(await page.locator('.as .if-why').count(), 1);
+  eq(await row.evaluate((e) => [e, ...e.querySelectorAll('*')].filter((x) => x.offsetWidth).map((x) => getComputedStyle(x).backgroundColor).filter((c) => c !== 'rgba(0, 0, 0, 0)')), []); await shot('10-why');
 });
 
 eq(errs, [], '쪽 오류');

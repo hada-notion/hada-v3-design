@@ -9,7 +9,7 @@
 // 자리가 무엇인지 모른다. 자리마다 다른 것은 넘겨받는 값(size · 상자)뿐이다.
 // 모양 원본: tools/parts/tpl/long-text.html(보기 = 줄 바꿈 그대로 · 더 보기 단추 / 입력칸) · tools/menus/parts/prop-lib.js propLongCss(흰 바탕 · 세로 손잡이)
 //   · propLongFit(글 높이와 기억한 높이 중 큰 쪽) · propLongBind(손잡이를 끈 뒤 높이 기억) · tools/parts/gen-p23.cjs(채움 칸 자리 표시 · 글자 수 '24/50')
-import { place } from "../../core/pop.js";
+import { nudge, place } from "../../core/pop.js";
 import { css, esc, style } from "../../core/dom.js";
 import { rest, textCss } from "../text/draw.js";   /* 오류 한 줄(.in-t-err)은 ① 글의 모양을 같이 쓴다 */
 import * as L from "./logic.mjs";
@@ -28,7 +28,7 @@ export const longCss = css`
 .in-lt.ed .in-lt-e{position:relative;height:auto;pointer-events:auto}
 .in-lt.ed .in-lt-a{height:auto;padding:0 var(--간격-칸여백);box-shadow:inset 0 0 0 var(--선-1) var(--강조);background:var(--회색-1);color:var(--회색-9);caret-color:var(--강조);line-height:var(--줄높이-긴글);word-break:break-all;resize:vertical}
 .in-lt.ed.err .in-lt-a{box-shadow:inset 0 0 0 var(--선-1) var(--빨강-7)}
-.in-lt-a.cell{position:absolute;margin:0 0 0 var(--pop-x,0);left:var(--칸선-왼);top:var(--칸선-위);z-index:var(--층-팝오버);width:calc(100% - var(--칸선-왼));min-width:var(--크기-240);height:auto;padding:calc((var(--간격-칸여백) * 2 + var(--줄-21) - 1lh) / 2 - var(--칸선-위)) var(--간격-칸여백) calc((var(--간격-칸여백) * 2 + var(--줄-21) - 1lh) / 2) calc(var(--간격-묶음) - var(--칸선-왼));border-radius:0;box-shadow:inset 0 0 0 var(--선-1) var(--강조),var(--그림자-팝오버);background:var(--회색-1);color:var(--회색-9);caret-color:var(--강조);line-height:var(--줄높이-긴글);white-space:pre-wrap;word-break:break-all;resize:vertical}
+.in-lt-a.cell{position:absolute;margin:var(--pop-y,0) 0 0 var(--pop-x,0);left:var(--칸선-왼);top:var(--칸선-위);z-index:var(--층-팝오버);width:calc(100% - var(--칸선-왼));min-width:var(--크기-240);height:auto;padding:calc((var(--간격-칸여백) * 2 + var(--줄-21) - 1lh) / 2 - var(--칸선-위)) var(--간격-칸여백) calc((var(--간격-칸여백) * 2 + var(--줄-21) - 1lh) / 2) calc(var(--간격-묶음) - var(--칸선-왼));border-radius:0;box-shadow:inset 0 0 0 var(--선-1) var(--강조),var(--그림자-팝오버);background:var(--회색-1);color:var(--회색-9);caret-color:var(--강조);line-height:var(--줄높이-긴글);white-space:pre-wrap;word-break:break-all;resize:vertical}
 .in-lt-a.cell.err{box-shadow:inset 0 0 0 var(--선-1) var(--빨강-7),var(--그림자-팝오버)}
 .in-lt-under{position:absolute;left:var(--칸선-왼);z-index:var(--층-팝오버);width:100%;min-width:var(--크기-240)}
 .in-lt-under .in-lt-foot.on{display:flex;margin-top:var(--간격-붙임);padding:var(--간격-붙임) var(--간격-기본);border-radius:var(--모서리-4);background:var(--회색-1);box-shadow:var(--그림자-팝오버)}
@@ -77,12 +77,12 @@ export function longText(host, o, cb) {
     if (v.label) el.setAttribute("aria-label", v.label);
     if (v.invalid) el.setAttribute("aria-invalid", "true"); else el.removeAttribute("aria-invalid");
     if (at) { const b = ed.getBoundingClientRect(), y = at.top - b.top + "px"; el.style.paddingTop = el.style.paddingBottom = y; el.style.paddingLeft = at.left - b.left + "px"; }   /* 글이 그 자리에서 열린다 — 여백을 따로 정하지 않고 보기 글 자리에 맞춤(대표 261223) */
-    if (edit) fit(); if (!own) place(host, el); else if (!edit && was) el.style.cssText = "";
+    if (edit) fit(); if (!own) nudge(host, el); else if (!edit && was) el.style.cssText = "";
     was = edit;
     const sig = v.fills.map((f) => f.k + "\n" + f.t).join("\n");
     if (sig !== fillSig) { fillSig = sig; fs.innerHTML = v.fills.map((f) => '<button type="button" class="in-lt-f" tabindex="-1" data-k="' + esc(f.k) + '" title="#{' + esc(f.k) + '} 넣기">' + esc(f.t) + "</button>").join(""); }
     foot.className = "in-lt-foot" + (v.fillOn || v.countOn ? " on" : ""); cnt.textContent = v.countT;
-    if (v.errOn) { if (!errEl) { errEl = document.createElement("div"); errEl.className = "in-t-err"; errEl.setAttribute("role", "alert"); (own ? ed : box).appendChild(errEl); } errEl.textContent = v.err; }
+    if (v.errOn) { if (!errEl) { errEl = document.createElement("div"); errEl.className = "in-t-err"; errEl.setAttribute("role", "alert"); (own ? ed : box).appendChild(errEl); } errEl.textContent = v.err; place(el, errEl); }
     else if (errEl) { errEl.remove(); errEl = null; }
   }
   const focus = () => { if (!dead && document.activeElement !== el) el.focus({ preventScroll: true }); };
