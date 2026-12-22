@@ -15,6 +15,7 @@
 import { EST } from "../paste/own.mjs";
 import { css, esc, style } from "../core/dom.js";
 import { icon } from "../icons/icon.js";
+import { mateOf } from "../inputs/date-board/logic.mjs";
 import * as L from "./logic.mjs";
 
 export const infoCss = css`
@@ -99,7 +100,7 @@ export function infoRows(box, o) {
   rows.forEach((r, i) => {
     const el = sec.querySelector('[data-if="' + i + '"]'), host = el.querySelector(".if-v"), v0 = o.value(r.key), x = { r, el, v: v0, inp: null, dim: null, clr: null, act: null };
     R.set(r.key, x);
-    x.inp = o.input(host, Object.assign({}, r, { v: v0, label: r.label, ph: "비어 있음", size: "기본" }), (f) => send({ type: "fx", row: r.key, f }));
+    x.inp = o.input(host, Object.assign({}, r, mateOf(r, o.value), { v: v0, label: r.label, ph: "비어 있음", size: "기본" }), (f) => send({ type: "fx", row: r.key, f }));
     /* 누름: 한 번 = 고름 · 고른 줄을 한 번 더 = 입력. 입력 중이 아니면 브라우저가 먼저 포커스를 주지 않게(포커스 = 고름이라 첫 누름이 바로 입력이 됨) */
     el.addEventListener("mousedown", (e) => { if (e.button === 0 && modeOf(x) !== "edit") e.preventDefault(); });
     el.addEventListener("click", () => { if (modeOf(x) === "edit") return; x.inp.send({ type: "press" }); if (modeOf(x)) send({ type: "in", row: r.key }); });

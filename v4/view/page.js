@@ -471,7 +471,7 @@ export function page(box, o, hk) {
   function openCell(i, req) {
     const t = T[i], c = t.colOf[req.col];
     t.edit = true;
-    cellOpen(c, req, { value: seen(i, req.row, c), notice: hk.notice, over: () => { t.edit = false; }, esc: () => { if (isWrong(t.U.get(req.row, req.col))) unbad(i, req.row, req.col); }, put: (v) => change(i, (req.rows || [req.row]).map((row) => ({ row, col: req.col, v }))) });
+    cellOpen(c, req, { value: seen(i, req.row, c), of: (k) => seen(i, req.row, t.colOf[k]), notice: hk.notice, over: () => { t.edit = false; }, esc: () => { if (isWrong(t.U.get(req.row, req.col))) unbad(i, req.row, req.col); }, put: (v) => change(i, (req.rows || [req.row]).map((row) => ({ row, col: req.col, v }))) });
   }
 
   // ── 표 칸의 닫힌 모습(view/cell.js) ──

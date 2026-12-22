@@ -12,8 +12,8 @@ const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seo
 const isDay = (c) => c === "starts_on" || c === "ends_on", ym = (t) => (t ? t.slice(0, 7).replace("-", ".") : ""), day = (t) => (t ? t.replace(".", "-").slice(0, 7) + "-01" : null);
 const COLS = [
   { key: "school_id", label: "학교", input: "고르기", kind: "학교" },
-  { key: "starts_on", label: "입학 달", input: "날짜", kind: "달" },
-  { key: "ends_on", label: "졸업 달", input: "날짜", kind: "달" },
+  { key: "starts_on", label: "입학 달", input: "날짜", kind: "달", pair: { side: "시작", key: "ends_on" } },
+  { key: "ends_on", label: "졸업 달", input: "날짜", kind: "달", pair: { side: "종료", key: "starts_on" } },
 ];
 let made = 0;   /* 새 줄의 임시 열쇠 */
 export function schoolSub({ call, STU, schools }) {

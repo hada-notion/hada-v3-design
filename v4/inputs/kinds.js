@@ -20,7 +20,7 @@ export function kinds(input, list, skip) {
   const put = (title, rows) => {
     const el = document.createElement("div"); box.appendChild(el);
     rows.forEach(([label, v]) => { saved[title + label] = v; });
-    infoRows(el, { groups: [{ title, subs: [], rows: rows.map(([label, , o]) => Object.assign({ key: title + label, label }, o)) }], value: (k) => saved[k], save: (k, v) => { saved[k] = v; }, input });
+    infoRows(el, { groups: [{ title, subs: [], rows: rows.map(([label, , o]) => Object.assign({ key: title + label, label }, o, o && o.pair ? { pair: { side: o.pair.side, key: title + o.pair.key } } : {})) }], value: (k) => saved[k], save: (k, v) => { saved[k] = v; }, input });
   };
   put("값이 있을 때", list);
   put("비어 있을 때", list.filter((x) => !(skip || []).includes(x[0])).map(([label, , o]) => [label, "", o]));

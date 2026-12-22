@@ -1,11 +1,9 @@
 # ④ 날짜 판 (date-board)
-- 꼴 다섯: `date` 날짜 · `datetime` 날짜+시각 · `range` 기간 · `month` 달 · `time` 시각. 판은 웹 부품 `<hada-range>`(`hada-range.js`)가 그리고, `logic.mjs`는 그 앞뒤(속성 · 효과 · 글 풀이)만 맡는다. 모양: 색 · 크기는 값 이름(`var(--이름)`, `v4/values/values.css`)만 · 아이콘은 `v4/icons/icon.js`. 판 자리는 자리가 `--pop-x` · `--pop-y` 로 건넬 수 있다.
-- 받는 것 `init(o)`: `kind` · `v`(글 '2027.01.04' 또는 묶음 `{s,ts,e,te}`) · `time`(기간에 시각 칸) · `min` · `max` · `step`(분 단위, 기본 5) · `lock`(못 고치는 까닭).
-- 이벤트 `on(s, ev)`: `open` · `key` · `input` · `blur`(글로 넣기) · `change`(부품 range-change) · `done`(부품 range-done: enter | blur | pick | cancel + part) · `hold {text}`(부품 range-hold) · `clear`(✕, row 1|2).
-- 효과: `save {v 글, value 묶음}` · `cancel` · `close` · `next` · `prev` · `focus` · `clear {row}` · `live {v, value}` · `notice {text}` · `hold {text}`(틀린 글 — 자리는 그 누름을 삼키고 닫지 않음). `close`를 받으면 자리가 부품을 걷는다.
-- `view(s)`: `open` · `typing` · `text` · `wd`(요일) · `input` · `ph` · `err` · `ring` · `ink`(값 이름) · `clearOn` · `attrs`(부품 속성 한 벌: kind · notime · step · min · max · value). 순수 계산: `fieldErr` · `dayNorm` · `dayErr` · `monthNorm` · `monthTyping` · `timeNorm` · `rngParse` · `rngJoin` · `rngCheck` · `toValue` · `toText` · `attrs`.
-- 키(부품): Enter = 다 넣었으면 저장(날짜 + 시각은 날짜 칸 Enter = 시각 칸으로, 시각 칸 Enter = 저장) · Esc 한 번 = 판만 닫고 값 유지(칸은 고른 채, 틀린 글은 버림) · 두 번 = 버리고 나감 · 달 꼴 ←→ 한 달 · ↑↓ 석 달(판 한 줄) · 판 머리 ‹ › 는 눌러도 초점이 입력 칸에 남음. 틀린 글인 채 Enter · Tab · 밖 누름 · [확인] = 닫지 않고 판 아래 줄에 오류 글 + 초점 붙잡음(`range-hold`), Esc 로만 버림.
-- 부품 원본 = `tools/range/hada-range.js`. 바꾼 것: `kind` 속성 하나로 꼴을 정함 · 달 꼴(연도 머리 + 달 12개, 숫자 점 자동, PgUp · PgDn 한 해, T 이번 달 — `tools/range/hada-month.js`의 작동) · 시각만 꼴 · `step` · `min` · `max` · `size` · 사건 kind `pick` · 판(날 · 달)을 눌러도 입력 칸 포커스 유지 · 날짜 하나 꼴은 날을 누르면 고름 + 닫힘 · 틀린 글 = 붙잡음(Enter · Tab · 밖 누름) · 판에서 시 · 분을 눌러도 값 바뀜을 알림 · 판을 다 그린 뒤 위 · 아래 자리를 잡음.
-- 시험: `node --test v4/inputs/date-board/logic.test.mjs`(풀이 · 효과) · `node v4/inputs/date-board/board.browser.mjs`(`demo.html`을 v4 폴더 뿌리로 열어 꼴 다섯을 눌러 봄).
-- 도면: 시안 `정보탭-시안-5판/Inputs.dc.html` ④ · `Dates.dc.html` · 결정표 B1 · B4 · B5 · B8 · B9 · B10 · B14.
-- 그리기 층 `draw.js`: `dateInput(host, o, cb)` → `{ send, value, view, el, destroy }` — 작동 층과 부품을 표 칸 · 정보 줄이 쓰는 입력기 꼴로 이음(o = `v` · `kind` 날짜 | 날짜시각 | 기간 | 달 | 시각 · `ro` · `size` · `el`). 닫힘은 `enter` · `cancel` · `next` · `prev` · `drop` 한 가지로 알림(판에서 Enter = 그 칸에 머묾). 숫자로 열면 글로 넣기(입력칸 모양은 글 입력기 것).
+- 칸은 값을 줄여 보여 주기만 하고, 넣는 것은 판 맨 위 입력 줄에서 한다(대표 261223). 자리(표 칸 · 정보 줄 · 작은 창 · 필터)마다 같은 부품.
+- 꼴 넷: 날짜 · 날짜시각 · 달 · 시각. 날짜 · 날짜시각에 `end: true` = 한 칸에 종료일까지: 처음은 한 줄, 판 아래 [종료일 추가] = 시작 · 종료 두 줄, 줄 끝 × = 다시 한 줄. 생년월일처럼 기간이 될 수 없는 칸은 켜지 않는다.
+- 짝 `pair: { side, key 다른 칸의 열 }` = 떨어져 있는 두 칸: `시작` ↔ `종료`(끝을 나중에 아는 긴 기간 — 짝의 날과 사이가 달력에 보이고, 앞뒤가 뒤바뀌는 날은 못 고름) · `날짜` ↔ `시각`(한쪽이 먼저 정해지는 일시 — 판 아래 줄에 합친 일시, 없는 쪽은 '날짜 미정' · '시각 미정').
+- 값 글: `2027.01.04` · `2027.01.04 14:30` · `2027.01.04-01.08`(같은 해면 끝 해를 뺌) · `2027.01.04 14:00-15:00`(같은 날이면 끝 날짜를 뺌) · `2027.01` · `14:30`. 표 열의 최소 너비 = 그 꼴의 가장 긴 글이 다 보이는 폭(`textMax`, `view/inputs.js` minW).
+- 키: 숫자를 바로 침 = 판이 열리고 첫 칸에 이어 들어감 · Enter = 다 넣었으면 저장(시각 칸이 있으면 시각 칸으로, 종료 줄이 비었으면 종료 줄로) · Esc · [취소] = 열기 전 값으로 닫고 칸은 고른 채 · Tab = 다음 입력 칸, 마지막이면 저장하고 옆 칸 · Shift+방향 · Shift+누름 = 종료일 · Shift+Delete = 그 줄 비움 · 달 꼴 ←→ 한 달 · ↑↓ 석 달 · PgUp · PgDn 한 해 · T 이번 달.
+- 틀린 글인 채 Enter · Tab · 밖 누름 · [확인] = 닫지 않고 판 아래 줄에 오류 글(빨강), Esc 로만 버림.
+- 파일: `logic.mjs` 글 풀이 · 여닫음 · 효과 / `hada-range.js` 판(웹 부품) / `draw.js` `dateInput(host, o, cb)` = 자리가 쓰는 입력기 / `demo.html` 시험판 / `keys/demo.html` 눌러 보는 시험 쪽.
+- 시험: `node --test v4/inputs/date-board/logic.test.mjs` · `node v4/inputs/date-board/board.browser.mjs`.

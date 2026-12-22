@@ -11,6 +11,7 @@ import { textInput, blank, textCell, textSay, textAlign } from "../inputs/text/d
 import { pickInput, pickCell, pickSay } from "../inputs/pick-board/draw.js";
 import { checkInput, checkCell } from "../inputs/check/draw.js";
 import { dateInput } from "../inputs/date-board/draw.js";
+import { textMax } from "../inputs/date-board/logic.mjs";
 import { longText, longCell } from "../inputs/long-text/draw.js";
 import { colorInput, colorCell } from "../inputs/color/draw.js";
 import { fileInput, fileCell, fileSay } from "../inputs/file/draw.js";
@@ -30,7 +31,7 @@ export const INPUTS = {
   "글": { open: textInput, cell: textCell, say: textSay, align: textAlign },
   "고르기": { open: pickInput, cell: pickCell, say: pickSay },
   "체크": { open: checkInput, cell: checkCell, say: () => "", keyless: true },
-  "날짜": { open: dateInput },
+  "날짜": { open: dateInput, minW: (c) => textMax(c) * N["간격-8"] + N["간격-묶음"] * 2 },
   "긴글": { open: longText, cell: longCell, hold: true, w: N["크기-240"] },
   "색": { open: colorInput, cell: colorCell, keyless: true },
   "파일": files("파일"),

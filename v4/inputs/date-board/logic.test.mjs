@@ -1,7 +1,7 @@
 // 입력기 ④ 날짜 판 — 풀이 · 효과 시험(node --test). 판 자체(부품)는 board.browser.mjs 가 브라우저로 눌러 본다.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { init, on, view, attrs, dayNorm, dayErr, monthNorm, monthTyping, timeNorm, rngParse, rngJoin, rngCheck, toValue, toText, weekday, fieldErr } from './logic.mjs';
+import { mateOf, textMax, init, on, view, attrs, dayNorm, dayErr, monthNorm, monthTyping, timeNorm, rngParse, rngJoin, rngCheck, toValue, toText, weekday, fieldErr } from './logic.mjs';
 
 const run = (s, evs) => { let r = { s, fx: [] }; evs.forEach((e) => { r = on(r.s, e); }); return r; };
 const ts = (fx) => fx.map((f) => f.t);
@@ -31,31 +31,32 @@ test('기간 풀이: 글 → 묶음', () => {
   assert.deepEqual(rngParse('2027.01.04 10:00–11:00'), { s: '2027.01.04', ts: '10:00', e: '2027.01.04', te: '11:00' });
   assert.deepEqual(rngParse('20270104'), { s: '2027.01.04', ts: '', e: '', te: '' });
 });
-test('기간 풀이: 묶음 → 글(같은 날이면 끝 날짜 줄임)', () => {
-  assert.equal(rngJoin({ s: '2027.01.04', ts: '', e: '2027.01.08', te: '' }), '2027.01.04 ~ 2027.01.08');
-  assert.equal(rngJoin({ s: '2027.01.04', ts: '09:00', e: '2027.01.04', te: '10:00' }), '2027.01.04 09:00 ~ 10:00');
-  assert.equal(rngJoin({ s: '2027.01.04', ts: '', e: '2027.01.04', te: '' }), '2027.01.04'); assert.equal(rngJoin({ s: '2027.01.04', ts: '09:00', e: '', te: '' }), '2027.01.04 09:00');
+test('기간 풀이: 줄인 글(같은 날 · 같은 해) ↔ 묶음', () => {
+  const same = (o, t) => { assert.equal(rngJoin(o), t); assert.deepEqual(rngParse(t), o); }, R = (s, ts, e, te) => ({ s, ts, e, te });
+  same(R('2027.01.04', '', '2027.01.08', ''), '2027.01.04-01.08'); same(R('2026.12.28', '', '2027.01.08', ''), '2026.12.28-2027.01.08'); same(R('2026.12.12', '14:00', '2026.12.12', '15:00'), '2026.12.12 14:00-15:00');
+  same(R('2027.01.04', '09:00', '2027.01.06', '18:00'), '2027.01.04 09:00-01.06 18:00'); same(R('2026.12.31', '09:00', '2027.01.01', '18:00'), '2026.12.31 09:00-2027.01.01 18:00'); same(R('2027.01.04', '09:00', '', ''), '2027.01.04 09:00');
+  assert.equal(rngJoin(R('2027.01.04', '', '2027.01.04', '')), '2027.01.04'); assert.deepEqual([{ kind: '날짜' }, { kind: '날짜', end: true }, { kind: '날짜시각' }, { kind: '날짜시각', end: true }, { kind: '달' }, { kind: '시각' }].map(textMax), [10, 21, 16, 28, 7, 5]);
 });
 test('기간 확인: 시작 없음 · 끝이 앞 = 오류', () => {
   assert.deepEqual(rngCheck(''), { v: '', err: '' }); assert.equal(rngCheck('~ 2027.01.08').err, '시작 날짜를 적어 주세요 (예 2026.12.12)');
-  assert.equal(rngCheck('2027.01.08 ~ 2027.01.04').err, '끝이 시작보다 앞입니다'); assert.equal(rngCheck('2027.01.04 10:00 ~ 09:00').err, '끝이 시작보다 앞입니다');
-  assert.deepEqual(rngCheck('20270104~20270108'), { v: '2027.01.04 ~ 2027.01.08', err: '' });
+  assert.equal(rngCheck('2027.01.08-01.04').err, '끝이 시작보다 앞입니다'); assert.equal(rngCheck('2027.01.04 10:00-09:00').err, '끝이 시작보다 앞입니다');
+  assert.deepEqual(rngCheck('20270104~20270108'), { v: '2027.01.04-01.08', err: '' });
 });
-test('글 ↔ 묶음: 꼴 다섯', () => {
+test('글 ↔ 묶음: 꼴 넷 · 종료일', () => {
   assert.deepEqual(toValue('date', '2027.01.04'), { s: '2027-01-04', ts: '', e: '', te: '' }); assert.deepEqual(toValue('datetime', '2027.01.04 14:30'), { s: '2027-01-04', ts: '14:30', e: '', te: '' });
-  assert.deepEqual(toValue('range', '2027.01.04 ~ 2027.01.08'), { s: '2027-01-04', ts: '', e: '2027-01-08', te: '' }); assert.deepEqual(toValue('month', '2027.01'), { s: '2027-01', ts: '', e: '', te: '' });
+  assert.deepEqual(toValue('date', '2027.01.04-01.08', true), { s: '2027-01-04', ts: '', e: '2027-01-08', te: '' }); assert.deepEqual(toValue('month', '2027.01'), { s: '2027-01', ts: '', e: '', te: '' });
   assert.deepEqual(toValue('time', '14:30'), { s: '', ts: '14:30', e: '', te: '' }); assert.deepEqual(toValue('date', ''), { s: '', ts: '', e: '', te: '' }); assert.deepEqual(toValue('date', '엉뚱'), { s: '', ts: '', e: '', te: '' });
   assert.equal(toText('date', { s: '2027-01-04', ts: '09:00' }), '2027.01.04'); assert.equal(toText('datetime', { s: '2027-01-04', ts: '14:30' }), '2027.01.04 14:30'); assert.equal(toText('month', { s: '2027-01' }), '2027.01');
-  assert.equal(toText('time', { ts: '14:30' }), '14:30'); assert.equal(toText('range', { s: '2027-01-04', ts: '09:00', e: '2027-01-08', te: '' }, false), '2027.01.04 ~ 2027.01.08'); assert.equal(toText('range', { s: '2027-01-04', ts: '09:00', e: '2027-01-04', te: '10:00' }, true), '2027.01.04 09:00 ~ 10:00');
+  assert.equal(toText('time', { ts: '14:30' }), '14:30'); assert.equal(toText('date', { s: '2027-01-04', ts: '09:00', e: '2027-01-08', te: '' }, true), '2027.01.04-01.08'); assert.equal(toText('datetime', { s: '2027-01-04', ts: '09:00', e: '2027-01-04', te: '10:00' }, true), '2027.01.04 09:00-10:00');
   assert.equal(weekday('2027-01-04'), '(월)');
 });
 test('꼴 → 부품 속성 한 벌(한글 꼴 이름도 받음)', () => {
-  assert.deepEqual(attrs(init({ kind: 'date', v: '2027.01.04', min: '2027.01.01', max: '2027/12/31' })), { kind: 'date', notime: '1', step: '5', min: '2027-01-01', max: '2027-12-31', value: '{"s":"2027-01-04","ts":"","e":"","te":""}' });
-  assert.equal(attrs(init({ kind: '날짜시각' })).notime, '0'); assert.equal(attrs(init({ kind: '기간' })).notime, '1'); assert.equal(attrs(init({ kind: 'range', time: true })).notime, '0');
+  assert.deepEqual(attrs(init({ kind: 'date', v: '2027.01.04', min: '2027.01.01', max: '2027/12/31' })), { kind: 'date', end: '', step: '5', min: '2027-01-01', max: '2027-12-31', mate: '', side: '', value: '{"s":"2027-01-04","ts":"","e":"","te":""}' });
+  assert.equal(attrs(init({ kind: '날짜', end: true })).end, '1'); assert.equal(attrs(init({ kind: '달', end: true })).end, ''); assert.equal(attrs(init({ kind: '날짜시각' })).kind, 'datetime');
   assert.equal(attrs(init({ kind: '달' })).kind, 'month'); assert.deepEqual([attrs(init({ kind: '시각', step: 10 })).kind, attrs(init({ kind: 'time', step: 10 })).step], ['time', '10']);
 });
 test('Enter = 판 열기', () => {
-  const r = on(init({ kind: 'date', v: '2027.01.04' }), { type: 'key', key: 'Enter' }); assert.deepEqual(ts(r.fx), ['focus']); const v = view(r.s); assert.equal(v.open, true); assert.equal(v.ring, '강조'); assert.equal(v.attrs.kind, 'date');
+  const r = on(init({ kind: 'date', v: '2027.01.04' }), { type: 'key', key: 'Enter' }); assert.deepEqual(ts(r.fx), ['focus']); const v = view(r.s); assert.equal(v.open, true); assert.equal(v.attrs.kind, 'date');
   assert.equal(view(init({ kind: 'date' })).attrs, null);
 });
 test('다 넣으면 저장: 날짜 꼴은 날짜 칸 Enter = 저장 + 닫음 + 다음', () => {
@@ -80,45 +81,22 @@ test('고르는 동안(change) = 값만 따라감 · 저장 아님', () => {
   assert.deepEqual(r.fx, [{ t: 'live', v: '2027.01.09', value: { s: '2027-01-09', ts: '', e: '', te: '' } }]); assert.equal(r.s.open, true);
 });
 test('[취소] = 열기 전 값으로 닫음', () => {
-  const r = run(init({ kind: 'range', v: '2027.01.04 ~ 2027.01.08' }), [{ type: 'open' }, { type: 'change', value: { s: '2027-02-01', ts: '', e: '2027-02-03', te: '' } }, { type: 'done', kind: 'cancel', value: { s: '2027-01-04', ts: '', e: '2027-01-08', te: '' } }]);
-  assert.deepEqual(r.fx, [{ t: 'cancel' }, { t: 'close' }]); assert.equal(view(r.s).text, '2027.01.04 ~ 2027.01.08'); assert.equal(view(r.s).open, false);
+  const r = run(init({ kind: 'date', end: true, v: '2027.01.04-01.08' }), [{ type: 'open' }, { type: 'change', value: { s: '2027-02-01', ts: '', e: '2027-02-03', te: '' } }, { type: 'done', kind: 'cancel', value: { s: '2027-01-04', ts: '', e: '2027-01-08', te: '' } }]);
+  assert.deepEqual(r.fx, [{ t: 'cancel' }, { t: 'close' }]); assert.equal(view(r.s).text, '2027.01.04-01.08'); assert.equal(view(r.s).open, false);
 });
-test('✕ = 그 줄 값 비우기(판이 열려 있으면 값만, 닫혀 있으면 바로 저장)', () => {
-  let r = run(init({ kind: 'range', v: '2027.01.04 ~ 2027.01.08' }), [{ type: 'open' }, { type: 'clear', row: 2 }]); assert.deepEqual(ts(r.fx), ['clear', 'live']); assert.equal(r.fx[1].v, '2027.01.04');
-  r = on(init({ kind: 'range', v: '2027.01.04 ~ 2027.01.08' }), { type: 'clear', row: 1 }); assert.deepEqual(r.s.val, { s: '', ts: '', e: '2027-01-08', te: '' });
-  r = on(init({ kind: 'datetime', v: '2027.01.04 14:30' }), { type: 'clear', row: 1 }); assert.deepEqual(r.fx, [{ t: 'clear', row: 1 }, { t: 'save', v: '', value: { s: '', ts: '', e: '', te: '' } }]); assert.equal(view(r.s).empty, true); assert.equal(view(r.s).clearOn, false);
-});
-test('고른 채 Delete = 비우고 저장', () => { const r = on(init({ kind: 'date', v: '2027.01.04' }), { type: 'key', key: 'Delete' }); assert.deepEqual(ts(r.fx), ['clear', 'save']); assert.equal(r.fx[1].v, ''); });
+test('고른 채 Delete = 비우고 저장(기간 · 날짜 + 시각은 통째로)', () => { for (const o of [{ kind: 'date', end: true, v: '2027.01.04-01.08' }, { kind: 'datetime', v: '2027.01.04 14:30' }]) { const r = on(init(o), { type: 'key', key: 'Delete' }); assert.deepEqual(r.fx, [{ t: 'save', v: '', value: { s: '', ts: '', e: '', te: '' } }]); assert.equal(view(r.s).empty, true); assert.equal(view(r.s).clearOn, false); } });
 test('기간: 끝이 시작보다 앞이면 붙잡고 경고(저장 안 함)', () => {
-  const r = run(init({ kind: 'range', time: true, v: '2027.01.04 09:00 ~ 10:00' }), [{ type: 'open' }, { type: 'done', kind: 'blur', value: { s: '2027-01-04', ts: '11:00', e: '2027-01-04', te: '10:00' } }]);
-  assert.deepEqual(r.fx, [{ t: 'notice', text: '끝이 시작보다 앞입니다' }, { t: 'focus' }]); assert.equal(r.s.open, true); assert.equal(view(r.s).ring, '빨강-7'); assert.equal(view(r.s).errOn, true);
+  const r = run(init({ kind: 'datetime', end: true, v: '2027.01.04 09:00-10:00' }), [{ type: 'open' }, { type: 'done', kind: 'blur', value: { s: '2027-01-04', ts: '11:00', e: '2027-01-04', te: '10:00' } }]);
+  assert.deepEqual(r.fx, [{ t: 'notice', text: '끝이 시작보다 앞입니다' }, { t: 'focus' }]); assert.equal(r.s.open, true); assert.equal(view(r.s).errOn, true);
 });
-test('고른 채 숫자를 침 = 글로 넣기 → Enter = 다듬어 저장 + 다음', () => {
-  let r = on(init({ kind: 'date', v: '2027.01.04' }), { type: 'key', key: '2' }); assert.equal(view(r.s).typing, true); assert.equal(view(r.s).input, '2'); assert.equal(view(r.s).attrs, null);
-  r = run(r.s, [{ type: 'input', text: '20270111' }, { type: 'key', key: 'Enter' }]); assert.deepEqual(r.fx, [{ t: 'save', v: '2027.01.11', value: { s: '2027-01-11', ts: '', e: '', te: '' } }, { t: 'close' }, { t: 'next' }]);
+test('고른 채 숫자를 침 = 그 글로 판을 엶(입력 칸에서 이어 침)', () => {
+  const r = on(init({ kind: 'date', v: '2027.01.04' }), { type: 'key', key: '2' }); assert.deepEqual(r.fx, [{ t: 'focus', text: '2' }]); assert.equal(view(r.s).open, true); assert.equal(view(r.s).text, '2027.01.04');
+  const s = init({ kind: 'date' }); assert.equal(on(s, { type: 'key', key: 'a' }).s, s); assert.equal(on(s, { type: 'key', key: '2', ctrl: true }).s, s);
 });
-test('글로 넣기: Tab = 저장하고 다음 · Shift+Tab = 앞 · 칸 밖 = 저장만 · 글자 조합 중 Enter 는 무시', () => {
-  const t = (evs) => run(init({ kind: 'datetime' }), [{ type: 'key', key: '2' }, { type: 'input', text: '202701041430' }].concat(evs));
-  assert.deepEqual(ts(t([{ type: 'key', key: 'Tab' }]).fx), ['save', 'close', 'next']); assert.deepEqual(ts(t([{ type: 'key', key: 'Tab', shift: true }]).fx), ['save', 'close', 'prev']);
-  assert.deepEqual(ts(t([{ type: 'blur' }]).fx), ['save', 'close']); assert.equal(t([{ type: 'blur' }]).fx[0].v, '2027.01.04 14:30'); assert.deepEqual(t([{ type: 'key', key: 'Enter', composing: true }]).fx, []);
-});
-test('글로 넣기: 틀린 꼴 = 붙잡고 경고 유지(칸 밖을 눌러도), Esc 로만 버림', () => {
-  let r = run(init({ kind: 'date', v: '2027.01.04' }), [{ type: 'key', key: '2' }, { type: 'input', text: '2027' }, { type: 'key', key: 'Enter' }]);
-  assert.deepEqual(r.fx, [{ t: 'notice', text: '예: 2026.12.08 꼴로 적어 주세요' }, { t: 'focus' }]); assert.equal(view(r.s).typing, true); assert.equal(view(r.s).err, '예: 2026.12.08 꼴로 적어 주세요');
-  r = on(r.s, { type: 'blur' }); assert.equal(view(r.s).typing, true); assert.deepEqual(ts(r.fx), ['notice', 'focus']);
-  r = on(r.s, { type: 'input', text: '20270230' }); assert.equal(view(r.s).errOn, false); r = on(r.s, { type: 'key', key: 'Enter' }); assert.equal(view(r.s).err, '없는 날짜·시각이에요');
-  r = on(r.s, { type: 'key', key: 'Escape' }); assert.deepEqual(r.fx, [{ t: 'cancel' }, { t: 'close' }]); assert.equal(view(r.s).text, '2027.01.04'); assert.equal(view(r.s).typing, false);
-});
-test('글로 넣기: 달 · 시각 · 기간 꼴', () => {
-  let r = run(init({ kind: 'month' }), [{ type: 'key', key: '2' }, { type: 'input', text: '20273' }]); assert.equal(view(r.s).input, '2027.03'); r = on(r.s, { type: 'key', key: 'Enter' }); assert.equal(r.fx[0].v, '2027.03');
-  r = run(init({ kind: 'time', step: 10 }), [{ type: 'key', key: '1' }, { type: 'input', text: '1436' }, { type: 'key', key: 'Enter' }]); assert.equal(r.fx[0].v, '14:40');
-  r = run(init({ kind: 'range' }), [{ type: 'key', key: '2' }, { type: 'input', text: '20270104~20270108' }, { type: 'key', key: 'Enter' }]); assert.equal(r.fx[0].v, '2027.01.04 ~ 2027.01.08');
-  r = run(init({ kind: 'range' }), [{ type: 'key', key: '2' }, { type: 'input', text: '20270108~20270104' }, { type: 'key', key: 'Enter' }]); assert.equal(r.fx[0].text, '끝이 시작보다 앞입니다');
-  r = run(init({ kind: 'time' }), [{ type: 'key', key: '9' }, { type: 'input', text: '99' }, { type: 'key', key: 'Enter' }]); assert.equal(r.fx[0].text, '예: 14:30 꼴로 적어 주세요');
-});
-test('글로 넣기: min · max 밖의 날은 막음 · 다 지우고 Enter = 비움 저장', () => {
-  let r = run(init({ kind: 'date', min: '2027.01.01', max: '2027.12.31' }), [{ type: 'key', key: '2' }, { type: 'input', text: '20280101' }, { type: 'key', key: 'Enter' }]); assert.equal(r.fx[0].text, '고를 수 없는 날짜입니다');
-  r = run(init({ kind: 'date', v: '2027.01.04' }), [{ type: 'key', key: '2' }, { type: 'input', text: '' }, { type: 'key', key: 'Enter' }]); assert.equal(r.fx[0].v, '');
+test('짝: 시작 ↔ 종료는 다른 칸의 날(달), 날짜 ↔ 시각은 다른 칸의 시각 · 날을 부품에 건넴', () => {
+  const m = (kind, side, v) => { const a = attrs(init({ kind, mate: { side, v } })); return [a.mate, a.side]; };
+  assert.deepEqual(m('날짜', '시작', '2027.02.26'), ['2027-02-26', 's']); assert.deepEqual(m('달', '종료', '2025.03'), ['2025-03', 'e']); assert.deepEqual(m('날짜', '날짜', '14:30'), ['14:30', 'd']); assert.deepEqual(m('시각', '시각', '2027.01.04'), ['2027-01-04', 't']); assert.deepEqual(m('시각', '시각', ''), ['', 't']);
+  assert.deepEqual(mateOf({ pair: { side: '시작', key: 'b' } }, (k) => k + '값').mate(), { side: '시작', v: 'b값' }); assert.deepEqual(mateOf({}, () => ''), {});
 });
 test('못 고치는 칸(lock): Enter · 숫자 · ✕ = 까닭 한 줄만, 열리지 않음', () => {
   const s = init({ kind: 'date', v: '2027.01.04', lock: '원본에서 고칩니다' });
@@ -130,7 +108,7 @@ test('판이 열린 동안의 키는 부품 몫 — 작동 층은 아무 것도 
 // ── 틀린 글 붙잡기(결정표 B8) · 날짜 + 시각의 Enter(B9) ──
 test('부품이 틀린 글로 붙잡음(hold): 저장 · 닫기 없이 오류 글만, 자리에는 hold 효과', () => {
   let r = run(init({ kind: 'date', v: '2027.01.04' }), [{ type: 'open' }, { type: 'hold', text: '없는 날짜·시각이에요' }]);
-  assert.deepEqual(r.fx, [{ t: 'hold', text: '없는 날짜·시각이에요' }]); assert.equal(view(r.s).open, true); assert.equal(view(r.s).err, '없는 날짜·시각이에요'); assert.equal(view(r.s).ring, '빨강-7'); assert.equal(view(r.s).text, '2027.01.04');
+  assert.deepEqual(r.fx, [{ t: 'hold', text: '없는 날짜·시각이에요' }]); assert.equal(view(r.s).open, true); assert.equal(view(r.s).err, '없는 날짜·시각이에요'); assert.equal(view(r.s).text, '2027.01.04');
   r = on(r.s, { type: 'change', value: { s: '2027-01-05', ts: '', e: '', te: '' } }); assert.equal(view(r.s).err, '');   // 고쳐서 값이 바뀌면 오류 글이 걷힘
 });
 test('붙잡힌 뒤 Esc 두 번(부품 cancel) = 열기 전 값으로 닫음', () => {

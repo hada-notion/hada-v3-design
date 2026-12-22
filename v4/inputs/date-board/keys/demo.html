@@ -1,33 +1,23 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><title>입력기 ④ 날짜 판 — 꼴 다섯</title>
+<html lang="ko"><head><meta charset="utf-8"><title>입력기 ④ 날짜 판 — 눌러 보는 시험 쪽</title>
 <link rel="stylesheet" href="../../../values/values.css">
-<style>body{margin:0;font-family:var(--글꼴-기본)}.box{width:420px;padding:var(--간격-24);margin:var(--간격-24)}h3{margin:var(--간격-20) 0 var(--간격-6);font-size:var(--글자-13);font-weight:var(--굵기-600)}.cell{display:flex;align-items:center;gap:var(--간격-8);min-height:var(--크기-36);outline-offset:var(--간격-2)}.cell .v{flex:1;min-height:var(--크기-20)}.cell input.ty{flex:1;font:inherit}.cell .er{font-size:var(--글자-12)}pre{font-size:var(--글자-12);margin:var(--간격-4) 0 0;min-height:var(--크기-16);white-space:pre-wrap}hada-range{flex:1}.gap{height:260px}</style>
-<script type="module" src="../hada-range.js"></script></head><body>
-<!-- 꼴 다섯을 한 쪽에 띄우는 작은 시험 쪽(모양은 도면이 아님 — 작동만 봄). 값은 예시. 모듈 · 값 한 장(v4/values/values.css) · 아이콘 부품(v4/icons/icon.js)을 읽으므로 v4 폴더를 뿌리로 하는 작은 서버로 연다(board.browser.mjs 가 그렇게 엶).
-     자리 흉내: 칸을 누르거나 Enter = 판 열기, 숫자 = 글로 넣기, Delete · ✕ = 비우기. 저장 · 닫기는 작동 층(logic.mjs)이 낸 효과를 받아 한다. -->
+<style>body{margin:0;font-family:var(--글꼴-기본)}.box{width:420px;padding:var(--간격-24);margin:var(--간격-24)}.cell{position:relative;margin-bottom:var(--간격-20)}.gap{height:260px}</style></head><body>
+<!-- 꼴마다 한 칸(모양은 도면이 아님 — 작동만 봄). 값은 예시. v4 폴더를 뿌리로 하는 작은 서버로 연다(board.browser.mjs 가 그렇게 엶) -->
 <div class="box" id="box"></div>
 <script type="module">
-import { init, on, view } from '../logic.mjs';
-const ROWS = [['date', '날짜', { kind: 'date', v: '2027.01.04' }], ['datetime', '날짜 + 시각', { kind: 'datetime', v: '2027.01.04 14:30' }], ['range', '기간', { kind: 'range', v: '2027.01.04 ~ 2027.01.08' }], ['month', '달', { kind: 'month', v: '2027.01' }], ['time', '시각', { kind: 'time', v: '14:30', step: 10 }], ['low', '아래쪽 칸(판이 위로)', { kind: 'date', v: '2027.01.04' }]];
-window.LOG = {}; window.ST = {}; window.SAVED = {};
+import { dateInput } from '../draw.js';
+import { mateOf } from '../logic.mjs';
+const ROWS = { date: { kind: '날짜', v: '2027.01.04' }, datetime: { kind: '날짜시각', v: '2027.01.04 14:30' }, range: { kind: '날짜', end: true, v: '2027.01.04-01.08' }, one: { kind: '날짜', end: true, v: '2027.01.04' }, span: { kind: '날짜시각', end: true, v: '' },
+  from: { kind: '날짜', v: '2026.11.02', pair: { side: '시작', key: 'to' } }, to: { kind: '날짜', v: '2027.02.26', pair: { side: '종료', key: 'from' } }, day: { kind: '날짜', v: '', pair: { side: '날짜', key: 'clock' } }, clock: { kind: '시각', v: '14:30', pair: { side: '시각', key: 'day' } },
+  month: { kind: '달', v: '2027.01' }, time: { kind: '시각', v: '14:30', step: 10 }, low: { kind: '날짜', v: '2027.01.04' } };
+window.LOG = {}; window.SAVED = {}; window.INP = {};
 const box = document.getElementById('box');
-for (const [id, name, o] of ROWS) {
-  if (id === 'low') box.insertAdjacentHTML('beforeend', '<div class="gap"></div>');
-  box.insertAdjacentHTML('beforeend', '<h3>' + name + '</h3><div class="cell" id="' + id + '" tabindex="0"></div><pre id="o-' + id + '"></pre>');
-  const cell = document.getElementById(id), out = document.getElementById('o-' + id); let s = init(o), el = null; window.LOG[id] = []; window.ST[id] = () => s; window.SAVED[id] = o.v;
-  const draw = () => { const v = view(s);
-    if (v.open) { if (!el) { cell.innerHTML = ''; el = document.createElement('hada-range'); for (const k in v.attrs) if (k !== 'value') el.setAttribute(k, v.attrs[k]); if (o.kind === 'range') el.setAttribute('labels', '시작,종료'); else el.setAttribute('nolabel', ''); el.setAttribute('autofocus', ''); el.id = id + '-in';
-        const me = el; el.addEventListener('range-change', (e) => { if (el === me) step({ type: 'change', value: e.detail.value }); }); el.addEventListener('range-done', (e) => { if (el === me) step({ type: 'done', kind: e.detail.kind, part: e.detail.part, value: e.detail.value }); }); el.addEventListener('range-hold', (e) => { if (el === me) step({ type: 'hold', text: e.detail.text }); });   /* 걷어 낸 부품이 뒤늦게 내는 사건은 안 받음 */ cell.appendChild(el); el.value = JSON.parse(v.attrs.value); } return; }
-    el = null;
-    if (v.typing) { let inp = cell.querySelector('input.ty'); if (!inp) { cell.innerHTML = '<input class="ty"><span class="er"></span>'; inp = cell.querySelector('input.ty'); inp.placeholder = v.ph; inp.addEventListener('input', () => step({ type: 'input', text: inp.value })); inp.addEventListener('blur', () => { if (view(s).typing) step({ type: 'blur' }); }); inp.focus(); }
-      if (inp.value !== v.input) inp.value = v.input; cell.querySelector('.er').textContent = v.err; return; }
-    cell.innerHTML = '<span class="v"></span>' + (v.clearOn ? '<button type="button" class="x" aria-label="비우기">✕</button>' : ''); cell.querySelector('.v').textContent = v.text + (v.wd ? ' ' + v.wd : ''); };
-  const step = (ev) => { const r = on(s, ev); s = r.s; r.fx.forEach((f) => { window.LOG[id].push(f); if (f.t === 'save') window.SAVED[id] = f.v; });
-    draw(); if (r.fx.some((f) => f.t === 'close' || f.t === 'cancel')) cell.focus(); if (r.fx.some((f) => f.t === 'focus') && view(s).typing) cell.querySelector('input.ty').focus();
-    out.textContent = r.fx.map((f) => f.t + (f.v != null ? ' ' + JSON.stringify(f.v) : f.text ? ' ' + f.text : '')).join(' · '); };
-  cell.addEventListener('keydown', (e) => { if (e.target !== cell && !(view(s).typing && e.target.matches('input.ty'))) return; if (view(s).typing && !['Enter', 'Tab', 'Escape'].includes(e.key)) return; if (['Enter', 'Tab'].includes(e.key) && (view(s).typing || e.key === 'Enter')) e.preventDefault(); step({ type: 'key', key: e.key, shift: e.shiftKey, ctrl: e.ctrlKey || e.metaKey, composing: e.isComposing }); if (view(s).typing && e.key.length === 1 && e.target === cell) e.preventDefault(); });
-  cell.addEventListener('click', (e) => { if (e.composedPath().some((n) => n.tagName === 'HADA-RANGE')) return; if (e.target.closest('.x')) { step({ type: 'clear', row: 1 }); return; } if (!view(s).open && !view(s).typing) step({ type: 'open' }); });
-  draw();
+for (const id in ROWS) {
+  const o = ROWS[id], cell = document.createElement('div'); cell.className = 'cell'; cell.id = id; if (id === 'low') box.insertAdjacentHTML('beforeend', '<div class="gap"></div>'); box.appendChild(cell);
+  LOG[id] = []; SAVED[id] = o.v;
+  INP[id] = dateInput(cell, Object.assign({ ph: '비어 있음' }, o, mateOf(o, (k) => SAVED[k])), (f) => { LOG[id].push(f); if (f.t === 'save') SAVED[id] = f.v; });
+  cell.addEventListener('click', (e) => { if (!e.target.closest('hada-range')) INP[id].send({ type: 'press' }); });
 }
+window.READY = true;
 </script>
 </body></html>
