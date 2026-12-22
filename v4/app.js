@@ -19,27 +19,24 @@ import { bottombar, bottombarCss, BASE_KEYS } from "./frame/bottombar.js";
 const appEl = document.getElementById("app"), gateEl = document.getElementById("gate");
 // 틀 상태: 지금 메뉴(rs · ss) · 서브 메뉴 펼침(wide, suser = 직접 폄) · 채팅 펼침(chat, cuser) · 채팅 폭 · 창 폭 · 서랍 · 열린 메뉴
 const S = { rs: 0, ss: 0, wide: true, suser: false, chat: false, cuser: false, cw: N["틀-채팅-펼침"], vw: window.innerWidth, drawer: false, aca: false, prof: false };
-const BI = MENU.findIndex(([g]) => g === "시작하기");
-// 시작하기 칸: 이름 → [오른쪽 표시 아이콘, 표시 이름, 마우스 올림 설명]
-const BASE_MARK = { "학원정보": ["info", "정보", "학원 이름·대표자·연락처·사업자 정보를 한 번 채웁니다"], "색 설정": ["drop", "설정", "칩·클래스·차트에 쓰는 색을 등록합니다"], "옵션": ["tag", "옵션", "고르기 칸에 나오는 값(영역·과목 등)을 정합니다"], "학교": ["edit3", "등록", "다니는 학교(구분·주소·학교 URL)를 줄로 입력합니다"], "직원": ["edit3", "등록", "직원을 입력하고 근무일정까지 이어서 채웁니다"], "라이브러리": ["edit3", "등록", "쓰는 교재와 프로그램을 입력합니다"], "커리큘럼": ["edit3", "등록", "과목마다 코스 · 단계 · 교재로 커리큘럼 지도를 만듭니다"], "클래스": ["edit3", "등록", "클래스를 만듭니다"], "시간표": ["edit3", "등록", "시즌(학기·방학)과 시간표를 정합니다"], "학생": ["edit3", "등록", "학생을 줄줄이 입력합니다"] };
 function vwTag() { const w = window.innerWidth; document.documentElement.dataset.vw = w <= N["폭-폰-끝"] ? "phone" : w <= N["폭-태블릿-끝"] ? "tablet" : "pc"; }
 function who() { const m = window.hadaMe || {}, n = G.name || "사용자", rl = ROLE.role() === "강사" ? "강사" : "관리자", cur = BRANCH.cur(), b = BRANCH.list().find((x) => x.i === cur);
   return { name: n, init: n.slice(0, 1), img: m.avatar || "", mail: G.user || "", role: rl, tone: rl === "강사" ? ["초록-2", "초록-6"] : ["파랑-1", "파랑-7-2"], where: cur === -1 ? "전체 관" : b ? b.name : "", open: S.prof }; }
 function paint() {
   if (!inApp()) return;
-  const f = fit(S), wide = S.wide && !f.side, chatOn = S.chat && !f.chat, g = MENU[S.rs][0], subs = MENU[S.rs][1], inBase = S.rs === BI, me = who(), sideLabel = f.nar ? "메뉴 열기" : wide ? "사이드 메뉴 접기" : "사이드 메뉴 펴기";
+  const f = fit(S), wide = S.wide && !f.side, chatOn = S.chat && !f.chat, g = MENU[S.rs][0], subs = MENU[S.rs][1], me = who(), sideLabel = f.nar ? "메뉴 열기" : wide ? "사이드 메뉴 접기" : "사이드 메뉴 펴기";
   put(appEl, layout({ side: wide, chat: chatOn, nar: f.nar, drawer: S.drawer, chatW: chatOn ? S.cw : N["틀-채팅-접힘"], parts: {
     academy: academy({ name: me.where, open: S.aca }),
     topbar: topbar({ sideOn: f.nar ? S.drawer : wide, sideLabel, prof: me }),
-    sidebar: sidebar({ head: g, base: inBase, prog: inBase ? { now: 0, max: subs.length, text: "0 / " + subs.length } : null,
-      rail: MENU.map(([label], i) => ({ i, label, icon: RAIL[i], cur: i === S.rs, dot: i === BI })),
-      subs: subOrder(S.rs).map(({ it, j }) => { const mk = inBase ? BASE_MARK[it[0]] : null; return { j, label: it[0], icon: it[1], cur: j === S.ss, grp: it[2] && it[2].grp ? it[2].grp : "", num: inBase ? String(j + 1) : "", markIcon: mk ? mk[0] : "", mark: mk ? mk[1] : "", tip: mk ? mk[2] : "" }; }) }),
+    sidebar: sidebar({ head: g, base: false, prog: null,
+      rail: MENU.map(([label], i) => ({ i, label, icon: RAIL[i], cur: i === S.rs, dot: false })),
+      subs: subOrder(S.rs).map(({ it, j }) => ({ j, label: it[0], icon: it[1], cur: j === S.ss, grp: it[2] && it[2].grp ? it[2].grp : "", num: "", markIcon: "", mark: "", tip: "" })) }),
     chat: chat({ open: chatOn || (f.nar && S.chat), nar: f.nar, name: subs[S.ss][0], path: g + " › " + subs[S.ss][0], icon: subs[S.ss][1] }),
     bottombar: bottombar(BASE_KEYS),
     over: (S.aca ? academyMenu({ list: BRANCH.list(), cur: BRANCH.cur(), all: BRANCH.isAll() }) : "") + (S.prof ? profileMenu(me) : ""),
   } }));
 }
-// 주소 → 지금 메뉴. 잘못된 주소 · 못 보는 칸이면 첫 화면(홈 › 학원현황)
+// 주소 → 지금 메뉴. 잘못된 주소 · 못 보는 칸이면 첫 화면(첫 메뉴의 첫 칸)
 function fromHash() { let R = routeOf(location.hash); if (!R || !see(R)) { R = home(); if (!see(R)) R = { rs: R.rs, ss: firstSub(R.rs) }; history.replaceState(null, "", urlOf(R.rs, R.ss)); } S.rs = R.rs; S.ss = R.ss; paint(); }
 function go(rs, ss) { S.drawer = false; S.aca = false; S.prof = false; const u = urlOf(rs, ss); if (location.hash === u) { S.rs = rs; S.ss = ss; paint(); } else location.hash = u; }
 const sideTog = () => { const f = fit(S); if (f.nar) { S.drawer = !S.drawer; return paint(); } const wide = S.wide && !f.side; S.wide = !wide; S.suser = S.wide; paint(); };

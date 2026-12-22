@@ -20,8 +20,8 @@ export function routeOf(hash) {
   return { rs, ss };
 }
 export const urlOf = (rs, ss) => '#/' + [NAMES[rs][0], NAMES[rs][1][ss]].map(encodeURIComponent).join('/');
-// 잘못된 주소 · 첫 화면 = 홈 › 학원현황
-export function home() { const rs = Math.max(0, NAMES.findIndex((x) => x[0] === '홈')), n = NAMES[rs][1].indexOf('학원현황'); return { rs, ss: n >= 0 ? n : 0 }; }
+// 잘못된 주소 · 첫 화면 = 첫 메뉴의 첫 칸
+export function home() { return { rs: 0, ss: 0 }; }
 const allOn = () => { try { return BRANCH.isAll() && BRANCH.list().length !== 1; } catch (e) { return false; } };
 /* 관 모드별 보임: 세 번째 값 {only:'all'} = 전체 관에서만 보이는 칸. 전체 관이면 그 칸 + 설정만 / 개별 관이면 그 칸 숨김 */
 const brShow = (g, it) => { const only = !!(it[2] && it[2].only === 'all'), all = allOn(); if (only) return all; if (!all) return true; return g === '설정'; };

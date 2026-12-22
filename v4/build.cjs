@@ -32,14 +32,19 @@ const files = {
 };
 // ── 메뉴 한 장 ──
 { const M = JSON.parse(fs.readFileSync(path.join(ROOT, "tools/parts/p21-menu.json"), "utf8"));
-  files["values/menu.js"] = "// 생성물 — 손으로 고치지 않음. 원본 tools/parts/p21-menu.json, 만들기 node v4/build.cjs\nexport const RAIL = " + JSON.stringify(M.rail) + ";\nexport const MENU = " + JSON.stringify(M.menu) + ";\n"; }
+  const ON = JSON.parse(fs.readFileSync(path.join(V4, "values/menu-on.json"), "utf8")).메뉴, rail = [], menu = [];   // 붙인 메뉴만 — 원본의 순서대로
+  M.menu.forEach(([g, its], i) => { const on = ON.find((x) => x[0] === g); if (!on) return; const keep = its.filter((it) => on[1].includes(it[0]));
+    on[1].forEach((n) => { if (!its.some((it) => it[0] === n)) throw new Error("menu-on.json 의 하위 메뉴가 원본에 없음: " + g + " › " + n); });
+    rail.push(M.rail[i]); menu.push([g, keep]); });
+  ON.forEach((x) => { if (!M.menu.some((m) => m[0] === x[0])) throw new Error("menu-on.json 의 큰 메뉴가 원본에 없음: " + x[0]); });
+  files["values/menu.js"] = "// 생성물 — 손으로 고치지 않음. 원본 tools/parts/p21-menu.json 에서 v4/values/menu-on.json 에 적힌 메뉴만, 만들기 node v4/build.cjs\nexport const RAIL = " + JSON.stringify(rail) + ";\nexport const MENU = " + JSON.stringify(menu) + ";\n"; }
 
 const bad = [];
 for (const f of Object.keys(files)) { const p = path.join(V4, f), old = fs.existsSync(p) ? fs.readFileSync(p, "utf8") : null;
   if (old === files[f]) continue; if (CHECK) bad.push("v4/" + f + " 가 원본 값과 다름"); else fs.writeFileSync(p, files[f]); }
 
 // ── 배포물: v4/ → docs/v4/ 그대로(조립 도구 · 검사 · 시험 · 설명 글은 빼고) ──
-const SKIP = new Set(["build.cjs", "check.cjs", "README.md", "values/extra.json"]);
+const SKIP = new Set(["build.cjs", "check.cjs", "README.md", "values/extra.json", "values/menu-on.json"]);
 const walk = (d, base, out) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name), r = path.relative(base, f).split(path.sep).join("/");
   if (e.isDirectory()) walk(f, base, out); else out.push(r); } return out; };
 const src = walk(V4, V4, []).filter((r) => !SKIP.has(r) && !/(\.test\.mjs|\.browser\.mjs|README\.md)$/.test(r)), dst = fs.existsSync(OUT) ? walk(OUT, OUT, []) : [];
