@@ -589,10 +589,10 @@ await t('읽기 실패 · 망가진 값 = 기본 꼴로 쓸 수 있음', async (
   const v0 = await viewV(); await how('net'); await again(); eq(await viewV(), v0); await cell(0, 1).click(); await wait(); eq(await sel(), [0, 1]);
   await how(''); await page.evaluate((p) => { hadaTable.FAKE.kept[1] = { [p]: { sort: 'x', group: [1], hidden: ['name', 'gone'], order: { a: 1 }, pinned: 9, width: [] } }; }, PLACE); await again(); eq(await viewV(), v0);
 });
-await t('개별 페이지의 표 탭도 같은 길(자리 = 큰 메뉴/메뉴/개별 페이지/탭) · 어느 학생이든 같은 꼴', async () => {
+await t('개별 페이지의 표 탭도 같은 길(자리 = 메뉴 열쇠/탭 열쇠) · 어느 학생이든 같은 꼴', async () => {
   await cell(2, 3).click(); await page.locator(M + '[data-pg="expand"]').click(); await wait(); await page.locator(I + '.pt-b').nth(1).click(); await wait(); await page.locator(I + '[data-pg="tool"][data-k="settings"]').click(); await wait();
   await page.locator(I + '[data-pg="view"][data-k="hide"]').click(); await wait(); await page.locator(I + '[data-vp="eye"][data-k="memo"]').click(); await wait(); await key('Escape'); await page.locator(I + '.ps-t[data-k="save"]').click(); await says('설정 저장');
-  eq((await sent()).slice(-1), ['setViewPref 1 학생/학생 목록/개별 페이지/수강']); await key('PageDown'); await wait(); eq(await hash(), '#/학생/학생 목록/s4?tab=수강'); eq(await page.locator(I + '.tb-hc .tb-hl').allInnerTexts(), ['반', '과목', '수강료']);
+  eq((await sent()).slice(-1), ['setViewPref 1 학생/학생 목록/수강']); await key('PageDown'); await wait(); eq(await hash(), '#/학생/학생 목록/s4?tab=수강'); eq(await page.locator(I + '.tb-hc .tb-hl').allInnerTexts(), ['반', '과목', '수강료']);
 });
 
 // ── 추가: 머리 + 단추 · 표 끝 '+ 추가' · 마지막 줄 Shift+Enter → 표 맨 아래에 빈 줄 ──

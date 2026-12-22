@@ -1,0 +1,855 @@
+[
+ {
+  "key": "학생",
+  "icon": "M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",
+  "name": "학생",
+  "menus": [
+   {
+    "go": {
+     "page": true
+    },
+    "key": "학생/학생 목록",
+    "nav": "tab",
+    "sub": [
+     "학교",
+     "학년"
+    ],
+    "icon": "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M8 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0",
+    "name": "학생 목록",
+    "need": [
+     "이름"
+    ],
+    "noun": "학생",
+    "tone": [
+     "파랑-1",
+     "파랑-7-2"
+    ],
+    "unit": "명",
+    "view": "학생목록",
+    "badge": "상태",
+    "color": {
+     "by": "상태",
+     "list": "student_status"
+    },
+    "idcol": "학생id",
+    "ready": true,
+    "table": "students",
+    "title": "이름",
+    "views": [
+     "표",
+     "목록"
+    ],
+    "tabs": [
+     {
+      "col": "상태",
+      "key": "list:신규문의",
+      "name": "신규문의",
+      "is": [
+       "신규문의"
+      ]
+     },
+     {
+      "col": "상태",
+      "key": "list:등록보류",
+      "name": "등록보류",
+      "is": [
+       "등록보류"
+      ]
+     },
+     {
+      "col": "상태",
+      "key": "list:등록예정",
+      "name": "등록예정",
+      "is": [
+       "등록예정"
+      ]
+     },
+     {
+      "col": "상태",
+      "key": "list:등록",
+      "name": "등록",
+      "is": [
+       "등록"
+      ]
+     },
+     {
+      "col": "상태",
+      "key": "list:퇴원",
+      "name": "퇴원",
+      "is": [
+       "퇴원"
+      ]
+     }
+    ],
+    "pages": [
+     {
+      "key": "page:정보",
+      "lock": true,
+      "name": "정보"
+     },
+     {
+      "by": "학생id",
+      "key": "page:일정",
+      "name": "일정",
+      "open": "학생/학생일정",
+      "views": [
+       "월간",
+       "일정목록"
+      ]
+     },
+     {
+      "by": "학생id",
+      "key": "page:수강",
+      "name": "수강",
+      "open": "클래스/수강학생"
+     },
+     {
+      "by": "학생id",
+      "key": "page:진도",
+      "name": "진도",
+      "open": "라이브러리/진도"
+     },
+     {
+      "by": "학생id",
+      "key": "page:상담",
+      "name": "상담",
+      "open": "학생/상담",
+      "views": [
+       "피드",
+       "표"
+      ]
+     },
+     {
+      "by": "학생id",
+      "key": "page:메모",
+      "cols": [
+       "구분",
+       "일시",
+       "제목",
+       "본문"
+      ],
+      "name": "메모",
+      "view": "학생기록",
+      "names": {
+       "본문": "내용"
+      },
+      "views": [
+       "피드"
+      ],
+      "where": {
+       "종류": "메모"
+      }
+     },
+     {
+      "by": "학생id",
+      "key": "page:성적",
+      "name": "성적",
+      "open": "학교/시험성적"
+     },
+     {
+      "by": "학생id",
+      "key": "page:재무",
+      "name": "재무",
+      "open": "재무/수강료"
+     }
+    ],
+    "sections": [
+     {
+      "key": "기본",
+      "name": "기본"
+     },
+     {
+      "key": "학적",
+      "name": "학적",
+      "part": [
+       "학적"
+      ]
+     },
+     {
+      "key": "가족",
+      "name": "가족",
+      "part": [
+       "보호자",
+       "형제자매"
+      ]
+     },
+     {
+      "key": "문의",
+      "name": "문의"
+     }
+    ],
+    "fields": [
+     {
+      "c": "name",
+      "key": "이름",
+      "seq": 1,
+      "lock": true,
+      "name": "학생이름",
+      "input": "글",
+      "section": "기본"
+     },
+     {
+      "ro": "자동으로 정해지는 값이라 여기서 바꿀 수 없습니다",
+      "dot": true,
+      "key": "상태",
+      "list": "student_status",
+      "name": "상태",
+      "input": "고르기"
+     },
+     {
+      "c": "birth",
+      "key": "생년월일",
+      "seq": 6,
+      "name": "생년월일",
+      "part": "birth",
+      "input": "날짜",
+      "section": "기본"
+     },
+     {
+      "c": "inquired_at",
+      "key": "문의일",
+      "seq": 1,
+      "kind": "날짜시각",
+      "name": "문의 일시",
+      "input": "날짜",
+      "section": "문의"
+     },
+     {
+      "c": "phone",
+      "key": "학생번호",
+      "seq": 7,
+      "kind": "전화",
+      "name": "학생 연락처",
+      "input": "글",
+      "section": "기본"
+     },
+     {
+      "c": "on_hold",
+      "key": "보류",
+      "seq": 3,
+      "name": "등록 보류",
+      "input": "체크",
+      "section": "문의"
+     },
+     {
+      "ro": "보호자 정보는 여기서 바꿀 수 없습니다",
+      "key": "보호자관계",
+      "name": "보호자 관계",
+      "input": "글"
+     },
+     {
+      "ro": "보호자 정보는 여기서 바꿀 수 없습니다",
+      "key": "보호자이름",
+      "name": "보호자 이름",
+      "input": "글"
+     },
+     {
+      "ro": "보호자 정보는 여기서 바꿀 수 없습니다",
+      "key": "보호자번호",
+      "kind": "전화",
+      "name": "보호자 연락처",
+      "input": "글"
+     },
+     {
+      "c": "school_id",
+      "at": "학교id",
+      "key": "학교",
+      "seq": 3,
+      "name": "학교",
+      "pick": "학교목록",
+      "input": "고르기",
+      "section": "기본"
+     },
+     {
+      "c": "grade_from",
+      "at": "학년기준",
+      "key": "학년",
+      "seq": 4,
+      "name": "학년",
+      "part": "grade",
+      "pick": "학년목록",
+      "input": "고르기",
+      "section": "기본"
+     },
+     {
+      "c": "gender",
+      "key": "성별",
+      "seq": 5,
+      "list": "gender",
+      "name": "성별",
+      "input": "고르기",
+      "section": "기본"
+     },
+     {
+      "c": "address",
+      "key": "주소",
+      "seq": 8,
+      "name": "주소",
+      "input": "글",
+      "section": "기본"
+     },
+     {
+      "c": "inquiry_source",
+      "key": "문의경로",
+      "seq": 2,
+      "list": "inquiry_source",
+      "name": "문의 경로",
+      "input": "고르기",
+      "section": "문의"
+     },
+     {
+      "ro": "자동으로 정해지는 값이라 여기서 바꿀 수 없습니다",
+      "key": "수강생번호",
+      "seq": 2,
+      "name": "학생 번호",
+      "input": "글",
+      "section": "기본"
+     },
+     {
+      "ro": "자동으로 정해지는 값이라 여기서 바꿀 수 없습니다",
+      "key": "형제",
+      "name": "형제",
+      "input": "글"
+     },
+     {
+      "c": "memo",
+      "key": "메모",
+      "max": 2000,
+      "seq": 4,
+      "name": "요청사항",
+      "input": "긴글",
+      "section": "문의"
+     },
+     {
+      "c": "remarks",
+      "key": "특이사항",
+      "max": 2000,
+      "seq": 9,
+      "name": "특이사항",
+      "input": "긴글",
+      "section": "기본"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "학교",
+  "icon": "M14 22v-4a2 2 0 1 0-4 0v4M18 10l4 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8l4-2M18 5v17M4 6l8-4 8 4M6 5v17M12 7a2 2 0 1 0 0 4a2 2 0 1 0 0-4",
+  "name": "학교",
+  "menus": [
+   {
+    "go": {
+     "page": true
+    },
+    "key": "학교/학교 목록",
+    "nav": "tab",
+    "sub": [
+     "학교구분"
+    ],
+    "icon": "M14 22v-4a2 2 0 1 0-4 0v4M18 10l4 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8l4-2M18 5v17M4 6l8-4 8 4M6 5v17M12 7a2 2 0 1 0 0 4a2 2 0 1 0 0-4",
+    "name": "학교 목록",
+    "need": [
+     "이름"
+    ],
+    "noun": "학교",
+    "unit": "곳",
+    "view": "학교목록",
+    "table": "schools",
+    "title": "이름",
+    "views": [
+     "표",
+     "목록"
+    ],
+    "tabs": [
+     {
+      "is": [
+       "초등학교"
+      ],
+      "col": "학교구분",
+      "key": "list:초등학교",
+      "name": "초등학교"
+     },
+     {
+      "is": [
+       "중학교"
+      ],
+      "col": "학교구분",
+      "key": "list:중학교",
+      "name": "중학교"
+     },
+     {
+      "is": [
+       "고등학교"
+      ],
+      "col": "학교구분",
+      "key": "list:고등학교",
+      "name": "고등학교"
+     },
+     {
+      "is": [
+       "유치원/어린이집"
+      ],
+      "col": "학교구분",
+      "key": "list:유치원/어린이집",
+      "name": "유치원/어린이집"
+     }
+    ],
+    "pages": [
+     {
+      "key": "page:정보",
+      "lock": true,
+      "name": "정보"
+     },
+     {
+      "by": "학교id",
+      "key": "page:학생",
+      "name": "학생",
+      "open": "학생/학생 목록"
+     },
+     {
+      "by": "학교id",
+      "key": "page:학사일정",
+      "name": "학사일정",
+      "open": "학교/학사일정",
+      "views": [
+       "월간",
+       "일정목록"
+      ]
+     },
+     {
+      "by": "학교id",
+      "key": "page:시험성적",
+      "name": "시험성적",
+      "open": "학교/시험성적"
+     }
+    ],
+    "sections": [
+     {
+      "key": "기본",
+      "name": "기본"
+     }
+    ],
+    "fields": [
+     {
+      "c": "name",
+      "key": "이름",
+      "seq": 1,
+      "lock": true,
+      "name": "학교명",
+      "input": "글",
+      "section": "기본"
+     },
+     {
+      "c": "level",
+      "key": "학교구분",
+      "seq": 2,
+      "list": "school_level",
+      "name": "학교 구분",
+      "input": "고르기",
+      "section": "기본"
+     },
+     {
+      "c": "url",
+      "key": "URL",
+      "seq": 3,
+      "kind": "URL",
+      "name": "홈페이지",
+      "input": "글",
+      "section": "기본"
+     },
+     {
+      "c": "in_use",
+      "key": "사용",
+      "seq": 4,
+      "name": "사용",
+      "input": "체크",
+      "section": "기본"
+     }
+    ]
+   },
+   {
+    "go": {
+     "by": "학교id",
+     "tab": "학사일정",
+     "menu": "학교/학교 목록"
+    },
+    "key": "학교/학사일정",
+    "nav": "month",
+    "sub": [
+     "학교",
+     "날짜"
+    ],
+    "date": "날짜",
+    "icon": "M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM16 2v4M8 2v4M3 10h18",
+    "name": "학사일정",
+    "need": [
+     "이름",
+     "학교",
+     "날짜"
+    ],
+    "noun": "학사일정",
+    "unit": "건",
+    "view": "학사일정목록",
+    "chips": [
+     "시험",
+     "방학",
+     "학교 행사",
+     "학교 휴업"
+    ],
+    "table": "school_events",
+    "title": "이름",
+    "views": [
+     "월간",
+     "주간",
+     "연간",
+     "일정목록"
+    ],
+    "tabs": [],
+    "pages": [],
+    "sections": [
+     {
+      "key": "기본",
+      "name": "기본"
+     },
+     {
+      "key": "시험",
+      "name": "시험",
+      "part": [
+       "시험범위"
+      ]
+     },
+     {
+      "key": "가져온 내용",
+      "name": "가져온 내용"
+     }
+    ],
+    "fields": [
+     {
+      "c": "title",
+      "key": "이름",
+      "seq": 1,
+      "lock": true,
+      "name": "일정 이름",
+      "input": "글",
+      "section": "기본"
+     },
+     {
+      "c": "school_id",
+      "at": "학교id",
+      "key": "학교",
+      "seq": 2,
+      "link": "학교/학교 목록",
+      "name": "학교",
+      "pick": "학교목록",
+      "input": "고르기",
+      "section": "기본"
+     },
+     {
+      "c": "kind",
+      "key": "구분",
+      "seq": 3,
+      "list": "school_event_kind",
+      "name": "일정 종류",
+      "input": "고르기",
+      "section": "기본"
+     },
+     {
+      "c": "starts_on",
+      "key": "날짜",
+      "seq": 4,
+      "name": "시작일",
+      "input": "날짜",
+      "section": "기본"
+     },
+     {
+      "c": "ends_on",
+      "key": "끝날짜",
+      "seq": 5,
+      "name": "종료일",
+      "input": "날짜",
+      "section": "기본"
+     },
+     {
+      "c": "grade_ids",
+      "key": "학년",
+      "seq": 6,
+      "many": true,
+      "name": "학년",
+      "pick": "학년목록",
+      "input": "고르기",
+      "section": "기본"
+     },
+     {
+      "c": "hidden",
+      "key": "숨김",
+      "off": true,
+      "seq": 7,
+      "name": "숨김",
+      "input": "체크",
+      "section": "기본"
+     },
+     {
+      "c": "memo",
+      "key": "메모",
+      "off": true,
+      "seq": 8,
+      "name": "메모",
+      "input": "긴글",
+      "section": "기본"
+     },
+     {
+      "ro": "자동으로 정해지는 값이라 여기서 바꿀 수 없습니다",
+      "key": "원본내용",
+      "off": true,
+      "seq": 1,
+      "name": "학교에서 받은 글",
+      "input": "글",
+      "section": "가져온 내용"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "클래스",
+  "icon": "M12 2 2 7l10 5 10-5zM2 17l10 5 10-5M2 12l10 5 10-5",
+  "name": "클래스",
+  "menus": [
+   {
+    "go": {
+     "page": true
+    },
+    "key": "클래스/클래스 목록",
+    "nav": "tab",
+    "sub": [
+     "영역",
+     "학년ids"
+    ],
+    "icon": "M12 2 2 7l10 5 10-5zM2 17l10 5 10-5M2 12l10 5 10-5",
+    "name": "클래스 목록",
+    "need": [
+     "이름"
+    ],
+    "noun": "클래스",
+    "unit": "개",
+    "view": "클래스목록",
+    "badge": "운영상태",
+    "table": "classes",
+    "title": "이름",
+    "views": [
+     "표",
+     "목록",
+     "카드"
+    ],
+    "tabs": [
+     {
+      "is": [
+       "운영 중"
+      ],
+      "col": "운영상태",
+      "key": "list:운영 중",
+      "name": "운영 중"
+     },
+     {
+      "is": [
+       "개강 예정"
+      ],
+      "col": "운영상태",
+      "key": "list:개강 예정",
+      "name": "개강 예정"
+     },
+     {
+      "is": [
+       "종강"
+      ],
+      "col": "운영상태",
+      "key": "list:종강",
+      "name": "종강"
+     }
+    ],
+    "pages": [
+     {
+      "key": "page:정보",
+      "lock": true,
+      "name": "정보"
+     },
+     {
+      "by": "클래스id",
+      "key": "page:수강학생",
+      "name": "수강학생",
+      "open": "클래스/수강학생"
+     },
+     {
+      "by": "클래스id",
+      "key": "page:커리큘럼",
+      "cols": [
+       "순서",
+       "라이브러리",
+       "종류"
+      ],
+      "name": "커리큘럼",
+      "view": "반교재목록",
+      "names": {
+       "라이브러리": "교재"
+      }
+     },
+     {
+      "by": "클래스id",
+      "key": "page:시간표",
+      "name": "시간표",
+      "open": "클래스/시간표",
+      "views": [
+       "표",
+       "격자"
+      ]
+     }
+    ],
+    "sections": [
+     {
+      "key": "기본",
+      "name": "기본"
+     },
+     {
+      "key": "교육청 신고",
+      "name": "교육청 신고"
+     },
+     {
+      "key": "보고서 · 알림",
+      "name": "보고서 · 알림"
+     }
+    ],
+    "fields": [
+     {
+      "c": "name",
+      "key": "이름",
+      "seq": 1,
+      "lock": true,
+      "name": "클래스명",
+      "input": "글",
+      "section": "기본"
+     },
+     {
+      "ro": "자동으로 정해지는 값이라 여기서 바꿀 수 없습니다",
+      "key": "운영상태",
+      "name": "운영 상태",
+      "input": "글"
+     },
+     {
+      "c": "area_id",
+      "at": "영역id",
+      "key": "영역",
+      "seq": 2,
+      "name": "영역",
+      "pick": "영역목록",
+      "input": "고르기",
+      "section": "기본"
+     },
+     {
+      "c": "grade_ids",
+      "key": "학년ids",
+      "seq": 3,
+      "many": true,
+      "name": "학년",
+      "pick": "학년목록",
+      "input": "고르기",
+      "section": "기본"
+     },
+     {
+      "ro": "시간표에 적은 강사가 보입니다",
+      "key": "담당",
+      "seq": 4,
+      "name": "담당 강사",
+      "input": "글",
+      "section": "기본"
+     },
+     {
+      "c": "capacity",
+      "key": "정원",
+      "seq": 5,
+      "kind": "단위",
+      "name": "정원",
+      "unit": "명",
+      "input": "글",
+      "section": "기본"
+     },
+     {
+      "c": "fee",
+      "key": "수강료",
+      "seq": 6,
+      "kind": "금액",
+      "name": "수강료(월)",
+      "input": "글",
+      "section": "기본"
+     },
+     {
+      "c": "color",
+      "key": "색",
+      "seq": 7,
+      "name": "색",
+      "input": "색",
+      "section": "기본"
+     },
+     {
+      "c": "report_name",
+      "key": "신고반명",
+      "off": true,
+      "seq": 1,
+      "name": "신고 반명",
+      "input": "글",
+      "section": "교육청 신고"
+     },
+     {
+      "c": "course",
+      "key": "교습과정",
+      "off": true,
+      "seq": 2,
+      "list": "course",
+      "name": "교습과정",
+      "input": "고르기",
+      "section": "교육청 신고"
+     },
+     {
+      "c": "report_subject",
+      "key": "교습과목",
+      "off": true,
+      "seq": 3,
+      "name": "교습과목",
+      "input": "글",
+      "section": "교육청 신고"
+     },
+     {
+      "c": "notice_kind",
+      "key": "알림톡구분",
+      "off": true,
+      "seq": 1,
+      "list": "notice_kind",
+      "name": "알림톡 구분",
+      "input": "고르기",
+      "section": "보고서 · 알림"
+     },
+     {
+      "c": "report_hide",
+      "key": "리포트숨김",
+      "off": true,
+      "seq": 2,
+      "list": "report_hide",
+      "many": true,
+      "name": "리포트 숨김",
+      "input": "고르기",
+      "section": "보고서 · 알림"
+     },
+     {
+      "c": "avg_hide",
+      "key": "반평균숨김",
+      "off": true,
+      "seq": 3,
+      "name": "반 평균 숨김",
+      "input": "체크",
+      "section": "보고서 · 알림"
+     }
+    ]
+   }
+  ]
+ }
+]

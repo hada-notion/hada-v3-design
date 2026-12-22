@@ -5,11 +5,11 @@
 - 조립: `node v4/build.cjs` → `docs/v4/`(생성물 — 커밋하지 않음) · 맞는지 확인: `node v4/build.cjs --check`
 - 규칙 검사: `node v4/check.cjs` (브라우저 없이 몇 초)
 - 규칙: 부품 하나 = 파일 하나(사본 없음) · 부품은 자리를 모름(값은 부르는 쪽이 건넴) · 색 · 크기 · 선은 값 이름만(날 hex · px 금지) · 데이터 길은 서버 하나 · 바깥 묶음 도구 없음(순수 ES 모듈) · 예시 값만 · 임시 안내 없음(일이 없는 단추는 단추만)
-- 값: `values/values.css · values.js · menu.js` 는 `build.cjs` 가 만든다. `values/extra.json` = 값 표에 아직 이름이 없는 값(이름 → 값 · 쓰는 곳). 값 표에 이름이 생기면 여기서 지운다.
+- 값: `values/values.css · values.js` 는 `build.cjs` 가 만든다. `values/extra.json` = 값 표에 아직 이름이 없는 값(이름 → 값 · 쓰는 곳). 값 표에 이름이 생기면 여기서 지운다.
 
 | V4 파일 | 가져온 부품 원본 |
 |---|---|
-| `values/` | `tools/parts/values/values.json`(값) · `tools/parts/p21-menu.json`(메뉴 · 아이콘) |
+| `values/` | `tools/parts/values/values.json`(값) |
 | `server/server.js · role.js · branch.js` | `tools/server.js` · `tools/role.js` · `tools/branch.js` |
 | `server/view-prefs.mjs` | 새로 만듦(보기 설정 저장 자리 — 서버 저장소 `docs/화면-창구-연결.md` 판 128) |
 | `server/rows.mjs` | `tools/srv-rows.js`(칸 → 글 · 문구) · `tools/srv-stu.js` — 보내기는 새로 만듦(서버 저장소 `docs/화면-창구-연결.md` edits · create · trash · restore) |
@@ -27,7 +27,8 @@
 | `inputs/find/draw.js` | 새로 만듦(찾기 글칸 — Esc 한 번 = 지움 · 한 번 더 = 닫힘) |
 | `info/logic.mjs · rows.js` | `tools/parts/tpl/info-rows.html` · `tools/menus/parts/info-lib.js`(정보 줄) |
 | `view/set.js · page.js · inputs.js` | 새로 만듦(보기 묶음 = 페이지 틀 · 탭 · 도구 · 표 · 보조창 · 정보 줄의 조립 규칙). 값 묶음 바꾸기 = `tools/menus/parts/grid-lib.js` 와 같은 일 · 빈 자리 문구 = `core/06-js.txt` slotSay · `tools/srv-rows.js` srvEmpty |
-| `menus/student-list.js` | `tools/srv-stu.js` · `tools/srv-rows.js`(학생목록 조각 읽기 · 칸 → 글) — 명세만 |
+| `server/menu-spec.mjs` · `menus/fields.mjs · server-list.js · index.js` | 새로 만듦 — 메뉴 구성(메뉴 · 탭 · 묶음 · 항목)을 서버에서 받아 목록 화면을 세움(서버 저장소 `docs/화면-창구-연결.md` 판 145 · `docs/결정/화면/메뉴-구성은-서버-메뉴-DB.md`). `menus/menu-spec.sample.json` = 시험에 쓰는 서버 답(배포 안 함) |
+| `menus/student-list.js` | `tools/srv-stu.js` · `tools/srv-rows.js` — 학생 목록만 가진 부품과 계산(작은 창 · 맞추기 · 추정 생년월일) |
 | `core/iconbtn.js` | 틀 원본 ▼틀:css(.tbn 아이콘 단추 — 상단바 · 채팅창 · 페이지 도구 단추 공용) |
 | `paste/` · `server/students.mjs` · `view/cell-fx.js` · `view/unsaved.mjs` | `tools/menus/students/stu-block.js`(칸 짝 짓기 · 앞 0) · `tools/menus/parts/grid-lib.js`(복사 · 붙여넣기 · 채우기) — 받는 칸 · 날짜 읽기 · 보내기 · 끊김 가르기는 새로 만듦 |
 | `core/move.js` | 새로 만듦(밀려 나오고 들어가는 움직임 — 보조창 · 서브 메뉴 · 채팅 공용, 대표 261223) |

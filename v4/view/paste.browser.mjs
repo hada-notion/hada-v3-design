@@ -9,7 +9,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
 const HTML = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="/v4/values/values.css"><style>html,body{height:100%;margin:0}#set{position:fixed;inset:0}</style></head><body><div id="set"></div><script type="module">
-import { SRV } from "/v4/server/server.js"; import { viewSet } from "/v4/view/set.js"; import { toast } from "/v4/frame/toast.js"; import { studentList } from "/v4/menus/student-list.js"; import { BRANCH } from "/v4/server/branch.js";
+import { SRV } from "/v4/server/server.js"; import { viewSet } from "/v4/view/set.js"; import { toast } from "/v4/frame/toast.js"; import { screenOf } from "/v4/menus/index.js"; const studentList = screenOf((await (await fetch("/v4/menus/menu-spec.sample.json")).json()).flatMap((g) => g.menus).find((m) => m.key === "학생/학생 목록"), "학생"); import { BRANCH } from "/v4/server/branch.js";
 window.hadaMe = { branches: [{ id: "b1", name: "예시 1관" }, { id: "b2", name: "예시 2관" }] };
 const F = window.F = { DB: {}, OUT: new Set(), sent: [], notes: [], how: null, wait: 5, away: [], live: 0, top: 0, spec: studentList }; let made = 0;
 const NM = { sc1: "하다중학교", sc2: "하다고등학교" }, COL = { "이름": "name", "생년월일": "birth", "문의일": "inquired_at", "학생번호": "phone", "학교id": "school_id", "성별": "gender", "주소": "address", "문의경로": "inquiry_source", "보류": "hold", "생년추정": "birth_estimated" };
@@ -27,7 +27,7 @@ const ans = (q) => {
   if (q.op === "restore") { q.items.forEach((x) => F.OUT.delete(x.id)); return { ok: true }; }
   if (q.op === "edits") { if (q.items.length > 20) return { ok: false, why: "많음" }; if (F.how && q.items.some((x) => F.how[x.value])) return { ok: false, why: F.how[q.items.find((x) => F.how[x.value]).value] }; q.items.forEach((x) => { F.DB[x.src.id][x.src.c] = x.value; }); return { ok: true, results: [] }; } };
 SRV.call = (q) => { F.sent.push(JSON.parse(JSON.stringify(q))); if (q.op === "create") F.top = Math.max(F.top, ++F.live); return new Promise((ok) => setTimeout(ok, F.wait)).then(() => { if (q.op === "create") F.live--; const r = ans(q); if (!r) throw new Error("끊김"); return r; }); };
-F.BR = BRANCH; F.SRV = SRV; F.boot = () => { const set = viewSet(document.getElementById("set"), studentList, { hist() {}, notice: (m, u, l) => { const k = l && l.text(); F.notes.push([m, k].filter(Boolean).join(' · ')); return toast(m, u, l); }, go: () => {} }); set.show({}); set.menu.ready(0).then(() => { F.tbl = () => set.menu.table(0); F.set = set; }); }; F.boot();
+F.BR = BRANCH; F.SRV = SRV; F.boot = () => { const set = viewSet(document.getElementById("set"), studentList, { hist() {}, notice: (m, u, l) => { const k = l && l.text(); F.notes.push([m, k].filter(Boolean).join(' · ')); return toast(m, u, l); }, go: () => {} }); set.show({}); set.menu.ready(0).then(() => { document.querySelector(".pl-c.cut").click(); F.tbl = () => set.menu.table(0); F.set = set; }); }; F.boot();
 </script></body></html>`;
 const server = http.createServer(async (q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]); if (u === '/try') { r.writeHead(200, { 'content-type': MIME['.html'] }); r.end(HTML); return; }

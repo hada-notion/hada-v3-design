@@ -1,0 +1,90 @@
+// 앱 전체를 가짜 창구에 붙여 보는 시험 — 메뉴 구성을 서버 답으로 받아 메뉴 · 탭 · 열이 서는지, 바뀐 구성이 새로 고침만으로 보이는지, 새 화면 코드 없이 다른 목록이 열리는지. 서버를 부르지 않는다(바깥 요청은 모두 여기서 답함). 돌리기: node v4/app.browser.mjs   (캡처도 남기려면 SHOTS=<폴더>)
+import http from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const V4 = path.dirname(fileURLToPath(import.meta.url)), MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
+const srv = http.createServer(async (q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); try { const b = await readFile(path.join(V4, path.normalize(u === '/' ? '/index.html' : u))); r.writeHead(200, { 'content-type': MIME[path.extname(u) || '.html'] || 'text/plain' }).end(b); } catch (e) { r.writeHead(404).end(); } });
+await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
+const URL0 = 'http://127.0.0.1:' + srv.address().port + '/', SPEC = await readFile(path.join(V4, 'menus/menu-spec.sample.json'), 'utf8');
+
+// ── 가짜 창구: 보기마다 줄 { row, 칸: 값 } ──
+const F = { spec: null, wait: {}, no: {}, sent: [], DB: null };
+const OPT = [['student_status', '신규문의', '노랑'], ['student_status', '등록보류', '회색'], ['student_status', '등록예정', '초록'], ['student_status', '등록', '파랑'], ['student_status', '퇴원', '빨강'], ['school_level', '초등학교', '초록'], ['school_level', '중학교', '파랑'], ['school_level', '고등학교', '보라'], ['course', '보통교과', '파랑'], ['notice_kind', '교과', '파랑'], ['report_hide', '출결', null], ['report_hide', '평가', null], ['gender', '남학생', '파랑']];
+const VIEW = { '학생목록': 'students', '학교목록': 'schools', '클래스목록': 'classes' }, COLS = {};
+const reset = () => { F.spec = JSON.parse(SPEC); F.wait = {}; F.no = {}; F.sent = []; F.spec.forEach((g) => g.menus.forEach((m) => { if (m.table) COLS[m.table] = Object.fromEntries(m.fields.filter((f) => f.c).map((f) => [f.at || f.key, f.c])); }));
+  const stu = (row, 이름, 상태) => ({ row, 학생id: row, 이름, 상태, 생년월일: '2013-05-06', 생년추정: 'false', 문의일: '2026-12-01 01:30:00+00', 학생번호: '010-0000-0001', 보류: 'false', 보호자관계: null, 보호자이름: null, 보호자번호: null, 학교: '하다중학교', 학교id: 'sc1', 학년: '중1', 학년기준: '2019', 성별: null, 주소: null, 문의경로: null, 수강생번호: row, 형제: null, 메모: null, 특이사항: null, 보호자: null });
+  F.DB = { '학생목록': [stu('s1', '예시 하나', '등록'), stu('s2', '예시 둘', '신규문의'), stu('s3', '예시 셋', '퇴원'), stu('s4', '예시 넷', '등록')],
+    '학교목록': [{ row: 'sc1', 이름: '하다중학교', 학교구분: '중학교', URL: 'https://example.com', 사용: 'true' }, { row: 'sc2', 이름: '하다초등학교', 학교구분: '초등학교', URL: null, 사용: 'true' }],
+    '클래스목록': [{ row: 'c1', 이름: '예시 수학 A', 운영상태: '운영 중', 영역: '수학', 영역id: 'a1', 학년ids: '{g1,g2}', 담당: '{예시 강사}', 정원: '8', 수강료: '250000', 색: '초록', 신고반명: null, 교습과정: null, 교습과목: null, 알림톡구분: '교과', 리포트숨김: '{출결}', 반평균숨김: 'false', 관id: 'b1' }, { row: 'c2', 이름: '예시 영어 B', 운영상태: '종강', 영역: null, 영역id: null, 학년ids: null, 담당: '{}', 정원: null, 수강료: null, 색: null, 신고반명: null, 교습과정: null, 교습과목: null, 알림톡구분: null, 리포트숨김: '{}', 반평균숨김: 'true', 관id: 'b1' }],
+    '학년목록': ['중1', '중2', '고1'].map((n, i) => ({ row: 'g' + (i + 1), 이름: n, 순서: String(i), 사용: 'true' })), '영역목록': [['a2', '영어', '1'], ['a1', '수학', '0']].map(([row, 이름, 순서]) => ({ row, 이름, 순서, 사용: 'true', 색: '파랑' })), '옵션항목': OPT.map((x, i) => ({ row: 'o' + i, 목록: x[0], 값: x[1], 순서: String(i), 사용: 'true', 색: x[2] })) }; };
+let made = 0;
+const ans = (q) => {
+  if (F.no[q.op]) return { ok: false, why: F.no[q.op] };
+  if (q.op === 'me') return { ok: true, role: '원장', admin: true, open: true, branch_names: [{ id: 'b1', name: '예시 1관' }] };
+  if (q.op === 'menuSpec') return { ok: true, menus: F.spec };
+  if (q.op === 'viewPrefs') return { ok: true, prefs: {} };
+  if (q.op === 'tables') return { ok: true, tables: { students: { icon: { 색: { 칸: 'status', 목록: 'student_status', 끝맞춤: {}, 먼저: [] } } } }, optionLists: { school_level: { closed: false }, report_hide: { closed: true } } };
+  if (q.op === 'slice') { const t = VIEW[q.name], L = (F.DB[q.name] || []).filter((x) => !q.eq || Object.entries(q.eq).every(([k, v]) => [].concat(v).includes(x[k]))); return { ok: true, rows: L.map(({ row, ...c }) => ({ row, cells: Object.fromEntries(Object.entries(c).map(([k, v]) => [k, { v, src: t && COLS[t][k] ? { t, id: row, c: COLS[t][k] } : null }])) })) }; }
+  if (q.op === 'edits') { q.items.forEach((x) => { const v = Object.keys(VIEW).find((k) => VIEW[k] === x.src.t), col = Object.keys(COLS[x.src.t]).find((k) => COLS[x.src.t][k] === x.src.c); F.DB[v].find((r) => r.row === x.src.id)[col] = x.value; }); return { ok: true, results: [] }; }
+  if (q.op === 'create') return { ok: true, made: q.items.map((x) => { const v = Object.keys(VIEW).find((k) => VIEW[k] === x.t), id = 'n' + ++made; F.DB[v].push(Object.assign(Object.fromEntries(Object.keys(F.DB[v][0]).map((k) => [k, null])), v === '학생목록' ? { 학생id: id, 상태: '신규문의' } : { 사용: 'true' }, Object.fromEntries(Object.entries(x.values).map(([c, val]) => [Object.keys(COLS[x.t]).find((k) => COLS[x.t][k] === c) || c, val])), { row: id })); return { t: x.t, id }; }) };
+  return { ok: false, why: '모르는 일 ' + q.op };
+};
+const browser = await chromium.launch(), errs = []; let page = null, ctx = null;
+async function enter(hash = '') { if (ctx) await ctx.close(); ctx = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1360, height: 720 }, deviceScaleFactor: 2 }); page = await ctx.newPage(); page.setDefaultTimeout(6000); page.on('pageerror', (e) => errs.push(String(e)));
+  await ctx.route((u) => u.hostname !== '127.0.0.1', async (r) => { const u = r.request().url();
+    if (u.includes('supabase-js')) return r.fulfill({ contentType: 'text/javascript', body: 'window.supabase={createClient:()=>({auth:{onAuthStateChange(){},getSession:async()=>({data:{session:{access_token:"x",user:{email:"owner@example.test",user_metadata:{}}}}}),signOut:async()=>{}}})}' });
+    if (!u.includes('academy-window')) return r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
+    const h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }; if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 200, headers: h });
+    const q = JSON.parse(r.request().postData()); F.sent.push(q); if (F.wait[q.op]) await F.wait[q.op]; return r.fulfill({ contentType: 'application/json', headers: h, body: JSON.stringify(ans(q)) }).catch(() => {}); });
+  await ctx.addInitScript(() => { if (location.hostname !== '127.0.0.1') return; if (!localStorage.getItem('hada-v3-app')) localStorage.setItem('hada-v3-app', '{"br":0}'); sessionStorage.setItem('hada-v3-in', '1'); });
+  await page.goto(URL0 + hash); }
+const at = (...k) => '#/' + k.map(encodeURIComponent).join('/'), wait = (ms = 200) => page.waitForTimeout(ms), eq = assert.deepEqual;
+const M = '[data-part="메뉴 페이지"] ', txt = (s) => page.locator(s).evaluateAll((L) => L.map((e) => e.textContent.trim())), ready = () => page.waitForSelector(M + '.tb-hr');
+const tabs = () => txt(M + '.pt-b'), heads = () => txt(M + '.tb-hc'), names = () => page.locator(M + '.tb-row [data-ci="0"]').evaluateAll((L) => L.map((e) => [e.closest('.tb-row').offsetTop, e.textContent.trim()]).sort((a, b) => a[0] - b[0]).map((x) => x[1])), chip = () => txt(M + '.pl-c.cut'), subs = () => txt('.sd-sub [data-act="sub"]'), field = (key, k) => F.spec.flatMap((g) => g.menus).find((m) => m.key === key).fields.find((f) => f.key === k), menu = (key) => F.spec.flatMap((g) => g.menus).find((m) => m.key === key);
+const cell = async (name, col) => page.locator(M + '.tb-row', { hasText: name }).locator('[data-ci="' + (await heads()).findIndex((h) => h === col) + '"]').innerText();
+const shot = async (n) => { if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, 'app-' + n + '.png') }); };
+let bad = 0, good = 0; const t = async (name, f) => { if (process.env.ONLY && !name.includes(process.env.ONLY)) return; reset(); try { await f(); good++; console.log('  통과  ' + name); } catch (e) { bad++; console.log('  실패  ' + name + '\n        ' + String(e.message).split('\n').slice(0, 14).join('\n        ')); } };
+
+await t('서버 구성으로 메뉴 · 탭 · 열이 섬: ready 인 메뉴만 · 탭은 상태 다섯 · 첫 탭의 조건은 칩', async () => {
+  await enter(); await ready(); eq(await subs(), ['학생 목록']); eq(await tabs(), ['신규문의', '등록보류', '등록예정', '등록', '퇴원']); eq((await heads()).slice(0, 4), ['학생이름', '상태', '생년월일', '문의 일시']); eq((await heads()).length, 18);
+  eq(await names(), ['예시 둘']); eq(await chip(), ['상태신규문의']); assert.equal(decodeURIComponent(new URL(page.url()).hash), '#/학생/학생 목록'); await shot('students');
+});
+await t('칩을 빼면 모두 · 다시 누르면 걸림 · 탭을 옮기면 다시 걸림 · 주소에 탭이 남아 새로 고쳐도 그 탭', async () => {
+  await enter(); await ready(); await page.click(M + '.pl-c.cut'); await wait(); eq((await names()).length, 4); eq(await chip(), ['상태전체']); await shot('all');
+  await page.click(M + '.pl-c.cut'); await wait(); eq(await names(), ['예시 둘']); await page.click(M + '.pl-c.cut'); await page.locator(M + '.pt-b').nth(3).click(); await wait(); eq(await names(), ['예시 하나', '예시 넷']); eq(await chip(), ['상태등록']);
+  await page.locator(M + '.pt-b').nth(0).click(); await wait(); eq(await names(), ['예시 둘']); await page.locator(M + '.pt-b').nth(3).click(); await wait(); await page.reload(); await ready(); await wait(); eq(await names(), ['예시 하나', '예시 넷']);
+  await page.locator(M + '.pt-b').nth(1).click(); await wait(); eq((await page.innerText(M + '.st')).split('\n')[0], '등록보류 학생이 없습니다'); await shot('none');
+});
+await t('다른 탭에서 추가하면 어느 탭으로 갔는지 알림 · 그 줄은 옮길 때까지 흐리게 남음', async () => {
+  await enter(at('학생', '학생 목록') + '?tab=' + encodeURIComponent('list:등록')); await ready(); await wait(); await page.click(M + '[data-pg="tool"][data-k="add"]'); await wait(); await page.keyboard.type('예시 새로'); await page.keyboard.press('Enter'); await wait(700);
+  assert.match((await txt('.toast')).join(), /'예시 새로' · 신규문의 탭에 추가했습니다/); eq(await names(), ['예시 하나', '예시 넷', '예시 새로']); await shot('away'); await page.locator(M + '.pt-b').nth(0).click(); await wait(); eq(await names(), ['예시 둘', '예시 새로']);
+});
+await t('구성이 바뀌면 새로 고침만으로: 먼저 기기에 둔 것으로 그리고, 온 것이 다르면 바꿈(이름 · 숨김 · 차례)', async () => {
+  await enter(); await ready(); field('학생/학생 목록', '학생번호').name = '학생 전화'; field('학생/학생 목록', '주소').hide = true; menu('학생/학생 목록').name = '원생 목록'; menu('학생/학생 목록').tabs.reverse();
+  let go; F.wait.menuSpec = new Promise((ok) => { go = ok; }); await page.reload(); await ready(); eq((await heads())[4], '학생 연락처'); eq(await subs(), ['학생 목록']);
+  go(); await page.waitForFunction(() => document.querySelector('.sd-sub [data-act="sub"]').textContent.trim() === '원생 목록'); await ready(); await wait(); eq((await heads())[4], '학생 전화'); assert.ok(!(await heads()).includes('주소')); eq((await tabs())[0], '퇴원'); assert.equal(decodeURIComponent(new URL(page.url()).hash), '#/학생/학생 목록');
+});
+await t('적는 중이면 갈아엎지 않음 · 못 받으면 마지막 것으로', async () => {
+  await enter(); await ready(); field('학생/학생 목록', '학생번호').name = '학생 전화'; let go; F.wait.menuSpec = new Promise((ok) => { go = ok; }); await page.reload(); await ready(); await page.click(M + '[data-pg="tool"][data-k="add"]'); await wait(); await page.keyboard.type('적는 중');
+  go(); await wait(500); eq((await heads())[4], '학생 연락처'); eq(await page.evaluate(() => document.activeElement.value), '적는 중'); F.no.menuSpec = '서버 오류'; await enter(); await page.waitForSelector('.app-wait .st'); eq((await page.innerText('.app-wait .st')).split('\n').slice(0, 2), ['메뉴를 읽지 못했습니다', '서버 오류']); await shot('miss');
+  F.no = {}; await page.click('.app-wait .st-b'); await ready(); F.no.menuSpec = '서버 오류'; await page.reload(); await ready(); eq(await subs(), ['학생 목록']);
+});
+await t('모르는 입력기 · 부품 이름이면 그 자리만 비고 나머지는 그대로', async () => {
+  field('학생/학생 목록', '주소').input = '지도'; field('학생/학생 목록', '성별').part = '없는 단추'; menu('학생/학생 목록').sections[1].part = ['없는 부품']; await enter(at('학생', '학생 목록', 'srv:s2')); await page.waitForSelector('[data-part="개별 페이지"] .if-r');
+  const I = '[data-part="개별 페이지"] '; assert.ok(!(await txt(I + '.if-l')).includes('주소')); assert.ok((await txt(I + '.if-l')).includes('성별')); eq(await page.locator(I + '[data-part$=" 리스트"]').evaluateAll((L) => L.map((e) => e.dataset.part)), ['보호자 리스트', '형제 리스트']); await shot('unknown');
+});
+await t('학교 목록: 화면 코드 없이 열림 · 추가 · 고치기 · 탭 · 보조창', async () => {
+  menu('학교/학교 목록').ready = true; await enter(at('학교', '학교 목록')); await ready(); eq(await tabs(), ['초등학교', '중학교', '고등학교', '유치원/어린이집']); eq(await heads(), ['학교명', '학교 구분', '홈페이지', '사용']); eq(await names(), ['하다초등학교']);
+  await page.click(M + '[data-pg="tool"][data-k="add"]'); await wait(); await page.keyboard.type('하다예시학교'); await page.keyboard.press('Enter'); await wait(500); eq(F.sent.filter((q) => q.op === 'create').map((q) => q.items), [[{ t: 'schools', values: { name: '하다예시학교', level: '초등학교' } }]]);
+  await page.locator(M + '.pt-b').nth(1).click(); await wait(); await page.locator(M + '.tb-row [data-ci="0"]').first().click(); await page.waitForSelector(M + '.as .if-r'); eq(await txt(M + '.as .if-l'), ['학교명', '학교 구분', '홈페이지', '사용']); await wait(300); await shot('schools');
+});
+await t('클래스 목록: 화면 코드 없이 열림 · 처음 숨긴 열 · 여럿 고르기 읽고 저장 · 상태 배지', async () => {
+  menu('클래스/클래스 목록').ready = true; await enter(at('클래스', '클래스 목록')); await ready(); eq(await tabs(), ['운영 중', '개강 예정', '종강']); eq(await heads(), ['클래스명', '운영 상태', '영역', '학년', '담당 강사', '정원', '수강료(월)', '색']);
+  eq(await cell('예시 수학 A', '학년'), '중1\n중2'); eq(await cell('예시 수학 A', '정원'), '8명'); await page.locator(M + '.tb-row [data-ci="0"]').first().click(); await page.waitForSelector(M + '.as .if-r'); eq(await txt(M + '.as .if-h'), ['기본', '교육청 신고', '보고서 · 알림']); await wait(300); await shot('classes');
+  const line = page.locator(M + '.as .if-r', { has: page.locator('.if-l', { hasText: /^리포트 숨김$/ }) }); await line.locator('.if-v').click(); await wait(400); await page.keyboard.press('Enter'); await wait(300); await page.locator('.pk-pop .pk-row', { hasText: '평가' }).click(); await page.keyboard.press('Escape'); await wait(500); eq(F.sent.filter((q) => q.op === 'edits').map((q) => q.items.map((x) => [x.src.c, x.value, x.expect])), [[['report_hide', '{출결,평가}', '{출결}']]]);
+});
+eq(errs, [], '쪽 오류'); console.log('\n통과 ' + good + ' · 실패 ' + bad); await browser.close(); srv.close(); process.exit(bad ? 1 : 0);

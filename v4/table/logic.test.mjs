@@ -623,3 +623,9 @@ test('줄 열쇠가 바뀜(새 줄이 저장됨): 고른 칸 · 범위 · 입력
   const s0 = on(run(mk(['r1', 'grade']), key('F2')).s, { type: 'rowsChanged', rows: ['z1'].concat(mk().rows.slice(1)), was: { r1: 'z1' } }).s; assert.deepEqual(s0.sel, { row: 'z1', col: 'grade' }); assert.equal(on(s0, { type: 'closed', how: 'enter' }).s.sel.row, 'z1');
 });
 test('고른 칸이 없어도 Ctrl+V 는 붙여넣기 신호(줄이 없는 표)', () => { assert.deepEqual(on(mk(), { type: 'paste' }).fx.filter((f) => f.t === 'paste'), [{ t: 'paste', rows: [], cols: [] }]); });
+
+test('처음에 숨긴 열 · 못 숨기는 열: 저장한 보기가 없으면 숨김 · 저장한 뒤 생긴 숨김 열도 숨김 · lock 은 늘 보임', () => {
+  const s = init({ rows: ['a'], cols: [{ key: 'n', lead: true }, { key: 'x', hidden: true }, { key: 'y', lock: true }, { key: 'z' }] }), go = (v) => on(s, { type: 'viewLoad', value: v }).s.order;
+  assert.deepEqual(s.order, ['n', 'y', 'z']); assert.deepEqual(go(null), ['n', 'y', 'z']); assert.deepEqual(go({ order: ['n', 'z'], hidden: ['y', 'z'] }), ['n', 'y']); assert.deepEqual(go({ order: ['n', 'x', 'y', 'z'], hidden: [] }), ['n', 'x', 'y', 'z']);
+  assert.deepEqual(on(s, { type: 'colHide', col: 'y' }).s.order, ['n', 'y', 'z']);
+});

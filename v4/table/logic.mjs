@@ -24,7 +24,7 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
 /* o = { rows [줄 열쇠…], cols [{ key, kind 칸 종류 이름, ro 못 고침 이유 글, pinned 고정, w 너비, minW 최소 너비(열 이름 폭), maxW,
                                 link 이어진 값 칸, bulk false = 범위 한꺼번에 넣기에서 뺌,
-                                lead 이름 열(늘 보임 — 못 숨김), group 묶을 수 있는 열(자리가 정함), filter 거를 때의 열 성격(filter.mjs kindOf — 없으면 거를 수 없음) }],
+                                lead 이름 열(늘 보임 — 못 숨김), lock 못 숨기는 열, hidden 처음에 숨긴 열, group 묶을 수 있는 열(자리가 정함), filter 거를 때의 열 성격(filter.mjs kindOf — 없으면 거를 수 없음) }],
          sel { row, col } 처음 고른 칸, multiCol true = 범위가 여러 열에 걸침(기본 = 같은 열 안에서만), linkGo true = 이어진 값 칸의 한 번 더 누름 · Enter = 그 페이지로(기본 끔 · F2 는 늘 입력창),
          rowH 줄 높이(보이는 줄 계산용 숫자) } */
 export function init(o) {
@@ -33,7 +33,7 @@ export function init(o) {
   (o.cols || []).forEach((c) => {
     const maxW = c.maxW || MAX_W, minW = Math.min(maxW, Math.max(MIN_W, c.minW || 0));
     cols[c.key] = { key: c.key, kind: c.kind || '글', ro: typeof c.ro === 'string' ? c.ro : (c.ro ? '여기서는 고칠 수 없는 값이에요' : ''), pinned: !!c.pinned,
-      w: clamp(Math.round(c.w || minW), minW, maxW), minW, maxW, link: !!c.link, bulk: c.bulk !== false, lead: !!c.lead, group: !!c.group, filter: c.filter || '', hidden: false };
+      w: clamp(Math.round(c.w || minW), minW, maxW), minW, maxW, link: !!c.link, bulk: c.bulk !== false, lead: !!c.lead, lock: !!c.lock, group: !!c.group, filter: c.filter || '', hidden: !!c.hidden };
     order.push(c.key);
   });
   /* 고정 열은 늘 왼쪽에 모임(고정 = 왼쪽부터 어느 열까지) */
@@ -41,7 +41,7 @@ export function init(o) {
   const rows = (o.rows || []).slice();
   const sel = o.sel && rows.includes(o.sel.row) && cols[o.sel.col] ? { row: o.sel.row, col: o.sel.col } : null;
   /* all = 사람이 정한 열 차례(숨긴 열 포함) · order = 보이는 열 차례(묶은 열이 맨 앞) · sort [[열, asc | desc]] · filter 필터 값(filter.mjs) · dim 거름에서 벗어났지만 잠시 남겨 둔 줄(흐리게) · group [묶은 열 — 고른 순서대로 1 · 2단계] · heads [단계마다 묶음 첫 줄(줄 열쇠)] — 자리가 rowsChanged 로 넘김 · base = 선언한 처음 꼴(열 · 차례 — 저장한 보기 읽기 · 초기화가 여기서 시작) */
-  return { rows, cols, base: { cols, all: ord }, all: ord, order: ord, sort: [], filter: NO_FILTER, dim: null, group: [], heads: null, sel, end: null, fd: null, cp: null, as: null, hold: null, line: null, vp: null,
+  return { rows, cols, base: { cols, all: ord }, all: ord, order: ord.filter((k) => !cols[k].hidden), sort: [], filter: NO_FILTER, dim: null, group: [], heads: null, sel, end: null, fd: null, cp: null, as: null, hold: null, line: null, vp: null,
     multiCol: !!o.multiCol, linkGo: !!o.linkGo, rowH: o.rowH || 0 };
 }
 
@@ -220,12 +220,12 @@ function loadView(s, v) {
   v = v && typeof v === 'object' ? v : {};
   const { cols: C, all } = s.base, W = v.width || {}, own = (L, ok) => [...new Set(list(L).filter((k) => isCol(C, k) && ok(C[k])))];
   const order = own(v.order, () => true); all.forEach((k, i) => { if (!order.includes(k)) order.splice(order.indexOf(all[i - 1]) + 1, 0, k); });
-  const group = own(v.group, (c) => c.group).slice(0, GROUP_MAX), hidden = own(v.hidden, (c) => !c.lead && !group.includes(c.key)), end = order.indexOf(v.pinned), cols = {};
+  const group = own(v.group, (c) => c.group).slice(0, GROUP_MAX), fix = (c) => c.lead || c.lock || group.includes(c.key), hidden = own(v.hidden, (c) => !fix(c)).concat(all.filter((k) => C[k].hidden && !fix(C[k]) && !list(v.order).includes(k))), end = order.indexOf(v.pinned), cols = {};
   order.forEach((k, i) => { const c = C[k]; cols[k] = Object.assign({}, c, { hidden: hidden.includes(k), pinned: end >= 0 ? i <= end : v.pinned !== null && c.pinned, w: Number.isFinite(W[k]) ? clamp(Math.round(W[k]), c.minW, c.maxW) : c.w }); });
   return review(s, { sort: sortList(C, v.sort), filter: filterOf(C, v.filter), group, cols, all: order });
 }
 const filterOf = (C, v) => clean(v, (k) => (isCol(C, k) ? C[k].filter : ''));
-const canHide = (s, k) => !s.cols[k].lead && !s.group.includes(k);   /* 이름 열 · 묶은 열은 늘 보임 */
+const canHide = (s, k) => !s.cols[k].lead && !s.cols[k].lock && !s.group.includes(k);   /* 이름 열 · 묶은 열은 늘 보임 */
 
 /* ev.type: key · copy · paste · press · pick · compose · asideClosed · pressOut · away · drag · fillDrag · fillDrop · pasted · closed · rowsChanged · colResize · colAutoFit · colMove · colPin · viewport
             · sortCol · sort · filter · group · colHide · colHideAll · viewLoad */
@@ -428,7 +428,7 @@ export function headMenu(s, col) {
   const out = [{ k: 'sort', label: '정렬', sub: so ? (so[1] === 'asc' ? '오름차순' : '내림차순') : '', on: !!so },
     ...(c.filter ? [{ k: 'filter', label: '필터', sub: fl ? '적용 중' : '', on: fl }] : []),
     { k: 'pin', label: isTo ? '고정 풀기' : '여기까지 고정', sub: '', on: isTo },
-    { k: 'hide', label: '이 열 숨기기', sub: c.lead ? '항상 표시' : '', on: false, off: !canHide(s, col) }];
+    { k: 'hide', label: '이 열 숨기기', sub: c.lead || c.lock ? '항상 표시' : '', on: false, off: !canHide(s, col) }];
   if (c.group) out.push({ k: 'group', label: '그룹화', sub: s.group.includes(col) ? (s.group.indexOf(col) + 1) + '단계' : '', on: s.group.includes(col) });
   return out;
 }
