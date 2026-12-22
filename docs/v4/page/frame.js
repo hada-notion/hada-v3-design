@@ -6,8 +6,8 @@
 //   눌림 이름(data-pg): fold · close · crumb(data-i) · icon · help
 // 모양 원본: tools/menus/parts/title-row.html(화면 머리 — 이동경로 줄 높이 32 · 경로 접기 · 페이지 닫기 · 표지 40 · 제목 두 줄 · 이 화면 안내 · 탭 줄 높이)
 // 자리 기준: 서버 저장소 docs/기준/화면/시안/개별페이지-단추-시안-2판.html(경로 줄 오른쪽 끝 ^ · X, 접어도 같은 자리) · docs/결정/화면/머리접기-보조창-단추.md
-import { css, esc } from "../core/dom.js?v=96db201d";
-import { icon } from "../icons/icon.js?v=96db201d";
+import { css, esc } from "../core/dom.js?v=0b6e63e9";
+import { icon } from "../icons/icon.js?v=0b6e63e9";
 export const pageCss = css`
 .pg{position:absolute;inset:0;display:flex;flex-direction:column;min-height:0;background:var(--회색-1);color:var(--회색-9);font-family:var(--글꼴-기본)}
 .pg-slot{display:contents}
@@ -30,7 +30,7 @@ button.pg-cr{cursor:pointer}
 .pg-sub{font-size:var(--글자-14);line-height:var(--크기-18);color:var(--회색-7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pg-help{width:var(--크기-24);height:var(--크기-24);flex:none;padding:0;border:0;border-radius:var(--모서리-4);background:transparent;color:var(--회색-4);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .pg-row{display:flex;align-items:flex-end;gap:var(--간격-기본);height:calc(var(--크기-44) - var(--선-1))}
-.pg-main{flex:1;min-height:0;display:flex}
+.pg-main{position:relative;flex:1;min-height:0;display:flex;overflow:hidden}
 .pg-body{position:relative;flex:1;min-width:0;min-height:0}
 `;
 const tone = (t) => ' style="--bg:var(--' + t[0] + ");--ink:var(--" + t[1] + ')"';

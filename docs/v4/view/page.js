@@ -34,33 +34,33 @@
 //   일(runJob) = 정보 줄 단추 · 고른 줄 메뉴가 같이 씀: 저장 중인 칸 · 넣고 빼는 일이 끝난 뒤에 보냄(저장이 거절되면 하지 않음) · 저장 안 된 새 줄은 뺌 · 되돌리기 한 번에 전부
 //   줄 메뉴 = 표 우클릭 · 보조창 머리 ⋯ 가 rowMenu 하나: 열기 · 지우기(명세가 준 것만). 고른 줄 위에서 열면 고른 줄 모두의 메뉴. 글 원본 = tools/menus/parts/core/06-js.txt 줄 메뉴 · trashPlan
 //   빈 자리 문구 = tools/menus/parts/core/06-js.txt slotSay(불러오는 중… · 아직 …이 없습니다 · 목록을 읽지 못했습니다) · tools/srv-rows.js srvEmpty(다시 읽기) · 빈 줄 모양 = tools/parts/tpl/table-grid.html role=status 줄
-import { css, esc, style, put, on } from "../core/dom.js?v=96db201d";
-import { iconBtnCss } from "../core/iconbtn.js?v=96db201d";
-import { popMenu } from "../core/menu.js?v=96db201d";
-import { ask } from "../core/ask.js?v=96db201d";
-import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=96db201d";
-import { tabsCss, tabs } from "../page/tabs.js?v=96db201d";
-import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=96db201d";
-import { asideCss, asideFrame, asideGrip, asideHead } from "../page/aside.js?v=96db201d";
-import { loadingBox, stateBox, stateCss } from "../page/state.js?v=96db201d";
-import { viewPopCss, sortPop, groupPop, hidePop } from "../page/viewpop.js?v=96db201d";
-import { table } from "../table/draw.js?v=96db201d";
-import { arrange, viewValue, SORT_MAX, GROUP_MAX } from "../table/logic.mjs?v=96db201d";
-import { byIds, filterTest, findTest, given, kindOf, live, pinIds, renamed, sayRule, ymd } from "../table/filter.mjs?v=96db201d";
-import { findInput } from "../inputs/find/draw.js?v=96db201d";
-import { filterPop } from "./filter-pop.js?v=96db201d";
-import { printOut } from "./print.js?v=96db201d";
-import { propFind } from "./prop-find.js?v=96db201d";
-import { pickCell } from "../inputs/pick-board/draw.js?v=96db201d";
-import { infoRows } from "../info/rows.js?v=96db201d";
-import { groupsOf } from "../info/logic.mjs?v=96db201d";
-import { subList } from "./sub-list.js?v=96db201d";
-import { inputOf, idle } from "./inputs.js?v=96db201d";
-import { pickInput } from "../inputs/pick-board/draw.js?v=96db201d";
-import { cellAlign, cellHtml, cellOpen, cellWidth } from "./cell.js?v=96db201d";
-import { cellFx } from "./cell-fx.js?v=96db201d";
-import { EST } from "../paste/own.mjs?v=96db201d";
-import { isWrong, unsaved, wrong } from "./unsaved.mjs?v=96db201d";
+import { css, esc, style, put, on } from "../core/dom.js?v=0b6e63e9";
+import { iconBtnCss } from "../core/iconbtn.js?v=0b6e63e9";
+import { popMenu } from "../core/menu.js?v=0b6e63e9";
+import { ask } from "../core/ask.js?v=0b6e63e9";
+import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=0b6e63e9";
+import { tabsCss, tabs } from "../page/tabs.js?v=0b6e63e9";
+import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=0b6e63e9";
+import { asideCss, asideFrame, asideGrip, asideHead, asideMove } from "../page/aside.js?v=0b6e63e9";
+import { loadingBox, stateBox, stateCss } from "../page/state.js?v=0b6e63e9";
+import { viewPopCss, sortPop, groupPop, hidePop } from "../page/viewpop.js?v=0b6e63e9";
+import { table } from "../table/draw.js?v=0b6e63e9";
+import { arrange, viewValue, SORT_MAX, GROUP_MAX } from "../table/logic.mjs?v=0b6e63e9";
+import { byIds, filterTest, findTest, given, kindOf, live, pinIds, renamed, sayRule, ymd } from "../table/filter.mjs?v=0b6e63e9";
+import { findInput } from "../inputs/find/draw.js?v=0b6e63e9";
+import { filterPop } from "./filter-pop.js?v=0b6e63e9";
+import { printOut } from "./print.js?v=0b6e63e9";
+import { propFind } from "./prop-find.js?v=0b6e63e9";
+import { pickCell } from "../inputs/pick-board/draw.js?v=0b6e63e9";
+import { infoRows } from "../info/rows.js?v=0b6e63e9";
+import { groupsOf } from "../info/logic.mjs?v=0b6e63e9";
+import { subList } from "./sub-list.js?v=0b6e63e9";
+import { inputOf, idle } from "./inputs.js?v=0b6e63e9";
+import { pickInput } from "../inputs/pick-board/draw.js?v=0b6e63e9";
+import { cellAlign, cellHtml, cellOpen, cellWidth } from "./cell.js?v=0b6e63e9";
+import { cellFx } from "./cell-fx.js?v=0b6e63e9";
+import { EST } from "../paste/own.mjs?v=0b6e63e9";
+import { isWrong, unsaved, wrong } from "./unsaved.mjs?v=0b6e63e9";
 
 export const viewPageCss = css`
 .pv{display:contents}
@@ -486,7 +486,7 @@ export function page(box, o, hk) {
   // ── 표가 내는 효과 ──
   function fx(i, f, e) {
     const t = T[i], L = listOf(i);
-    if (f.t === "aside") { const was = P.aside; t.arow = f.row; t.acol = f.col; P.aside = true; asideSync(true); head(); if (!was) t.tbl.show(f.row, f.col);   /* 보조창이 열려 표가 좁아짐: 누른 칸이 가려지지 않게 */ return; }
+    if (f.t === "aside") { const was = P.aside; t.arow = f.row; t.acol = f.col; P.aside = true; asideSync(true); head(); if (!was) asideMove(asideEl, "in"); if (!was) t.tbl.show(f.row, f.col);   /* 보조창이 열려 표가 좁아짐: 누른 칸이 가려지지 않게 */ return; }
     if (t.cellFx(f, e)) return;
     if (f.t === "notice") hk.notice(f.text);
     else if (f.t === "view") { t.late.clear(); reorder(i); if (i === P.tab) head(); }   /* 정렬 · 필터 · 묶음 · 숨김이 바뀜: 줄 차례를 다시 세우고 설정 줄(칩 · 판)을 다시 그림 */
@@ -593,14 +593,14 @@ export function page(box, o, hk) {
   }
   /* 한 단계 들어감(보조창 안에서 다른 줄을 엶): deep = { row 들어온 줄, up 돌아갈 자리 }. 표에서 다른 줄을 열면 저절로 끝남 */
   const deep = (t) => !!t.deep && t.deep.row === t.arow;
-  function asideInto(to) { const t = T[P.tab]; t.deep = { row: to, up: { row: t.arow, col: t.acol, deep: deep(t) ? t.deep : null } }; t.arow = to; t.acol = null; asideSync(); asideEl.querySelector(".as-body").scrollTop = 0; }
-  function asideBack() { const t = T[P.tab], u = t.deep.up; t.deep = u.deep; t.arow = u.row; t.acol = u.col; asideSync(true); }
-  function asideClose() { if (!P.aside) return; P.aside = false; const t = T[P.tab]; if (deep(t)) { let u = t.deep.up; while (u.deep) u = u.deep.up; t.arow = u.row; t.acol = u.col; } t.deep = null; if (t.tbl) t.tbl.send({ type: "asideClosed" }); asideSync(); head(); focus(); }
+  function asideInto(to) { const t = T[P.tab]; t.deep = { row: to, up: { row: t.arow, col: t.acol, deep: deep(t) ? t.deep : null } }; t.arow = to; t.acol = null; asideSync(); asideEl.querySelector(".as-body").scrollTop = 0; asideMove(asideEl, "deep"); }
+  function asideBack() { const t = T[P.tab], u = t.deep.up; t.deep = u.deep; t.arow = u.row; t.acol = u.col; asideSync(true); asideMove(asideEl, "back"); }
+  function asideClose() { if (!P.aside) return; asideMove(asideEl, "out"); P.aside = false; const t = T[P.tab]; if (deep(t)) { let u = t.deep.up; while (u.deep) u = u.deep.up; t.arow = u.row; t.acol = u.col; } t.deep = null; if (t.tbl) t.tbl.send({ type: "asideClosed" }); asideSync(); head(); focus(); }
   function asideToggle() {
     if (P.aside) return asideClose();
     const t = T[P.tab]; if (!listOf(P.tab)) return;
     const sel = t.tbl ? t.tbl.state().sel : null; if (sel && t.arow == null) { t.arow = sel.row; t.acol = sel.col; }
-    P.aside = true; asideSync(); head();
+    P.aside = true; asideSync(); head(); asideMove(asideEl, "in");
   }
   /* 보조창을 표의 위 · 아래 줄로 넘김(처음 · 끝에서 멈춤). 보던 칸의 정보 줄이 고른 채 */
   function asideStep(d) {
