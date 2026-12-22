@@ -4,17 +4,18 @@
 // 값 꼴 · 조건 목록 = table/filter.mjs. 열 · 조건 · 값 모두 정보 줄과 같은 입력기(inputs.js)
 // 원본: tools/parts/tpl/tool-filter.html(조건 줄 · '모두 · 하나라도' · + 조건 추가 · 전체 해제 · 빈 필터 = 바로 칸 고르기) · 값 = tools/menus/parts/core/06-js.txt(fRows)
 //   원본과 다르게 한 곳: 조건은 8개까지(판 안을 굴리면 그 안에서 열리는 목록 · 달력이 잘림)
-import { css, esc, on, style } from "../core/dom.js?v=8fbe23f6";
-import { viewPopCss, vpPick } from "../page/viewpop.js?v=8fbe23f6";
-import { FILTER_MAX, first, kindOf, OPS, shape, withOp } from "../table/filter.mjs?v=8fbe23f6";
-import { check } from "../inputs/text/logic.mjs?v=8fbe23f6";
-import { inputOf } from "./inputs.js?v=8fbe23f6";
+import { css, esc, on, style } from "../core/dom.js?v=f0df9f34";
+import { viewPopCss, vpPick } from "../page/viewpop.js?v=f0df9f34";
+import { FILTER_MAX, first, kindOf, OPS, shape, withOp } from "../table/filter.mjs?v=f0df9f34";
+import { check } from "../inputs/text/logic.mjs?v=f0df9f34";
+import { inputOf } from "./inputs.js?v=f0df9f34";
 
 export const filterPopCss = css`
 .vp.filter{width:var(--크기-320)}
 .vp.filter.has{width:var(--창폭-기본);max-height:none;overflow:visible}   /* 조건 줄이 있으면 안에서 열리는 목록 · 달력이 잘리지 않게 */
 .fp-h{display:flex;align-items:center;gap:var(--간격-기본);font-size:var(--글자-13);color:var(--회색-6)}
 .fp-r{display:flex;align-items:center;gap:var(--간격-기본)}
+.fp-i,.fp-i>*{border-radius:var(--모서리-4)}
 .fp-i{--pop-x:0;position:relative;font-size:var(--글자-14);flex:1;min-width:0;height:var(--크기-36);box-shadow:inset 0 0 0 var(--선-1) var(--회색-3)}
 .fp-i.op{flex:none;width:var(--크기-112)}
 .fp-i.col{flex:none;width:var(--크기-120)}

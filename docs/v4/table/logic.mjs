@@ -4,7 +4,7 @@
 // 규칙 원본: 서버 저장소 docs/기준/화면/단축키.md 1 · 2장 · docs/결정/화면/칸-한번-보조창-두번-입력.md · 결정표 B6 · B7 · B10 · B14
 // 작동 원리 원본: tools/menus/parts/grid-lib.js(cs* · col* · cellFit) · core/05-js.txt(cellPick) · core/06-js.txt(ghKey · vWin · cWin) · tools/parts/win-rows-lib.js(range)
 
-import { clean, live, sayRule } from './filter.mjs?v=8fbe23f6';
+import { clean, live, sayRule } from './filter.mjs?v=f0df9f34';
 
 const MAX_W = 420;      // 열 너비 상한(약 30자)
 const MIN_W = 80;       // 열 너비 하한의 바닥(열 이름 폭은 자리가 minW 로 넘김)
@@ -262,6 +262,7 @@ export function on(s, ev) {
     case 'closed': {   /* 입력창이 닫힘: Enter = 그 칸에 머묾 · Tab = 오른쪽(줄 끝 칸이면 그 줄 첫 칸) · Esc와 그 밖 = 고른 채 */
       if (ev.how === 'enter') return moveFrom(s, 0, 0, false);
       if (ev.how === 'tab') return moveFrom(s, 1, 0, true);
+      if (s.sel && !s.rows.includes(s.sel.row)) return moveFrom(s, 0, 0, false);   /* 입력 중에 그 줄이 사라졌음 = 그 자리에 온 줄 */
       return none(up(s, { hold: null }));
     }
     case 'rowsChanged': {   /* 줄이 바뀜(정렬 · 필터 · 추가 · 삭제). 고른 칸은 줄 열쇠로 따라감. 입력 중(hold)이면 닫힐 때 자리를 정함. was { 옛 열쇠: 새 열쇠 } = 같은 줄인데 열쇠가 바뀜(고른 칸 · 범위 · 입력 중인 자리가 그대로 이어짐) · near = 줄이 지워진 것 — 고름은 옆 줄(다음 줄, 없으면 앞 줄)로 · dim = 흐리게 보일 줄들 */

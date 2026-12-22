@@ -10,9 +10,9 @@
  *   size="sm"(32) | "md"(36) | "lg"(44) | "cell"(자리 높이에 꼭 맞춤 — 표 칸) · step="10"(시각 분 단위, 기본 5) · min · max("YYYY-MM-DD" — 밖의 날은 못 고름) · autofocus="0" = 끔
  *   사건 range-done 의 kind 에 pick(달 판에서 달을 눌러 고름 — 판 닫힘) 더함
  * 몸짓: 입력 모드(클릭·Tab, 보드 열림) ⇄ 선택 모드(Esc, 칸만 선택) · Enter = 완료+선택 모드, 선택 모드 Enter = 다시 입력 · ↑↓←→ · Shift+방향 = 기간 · Shift+Enter = 시작↔종료 뒤집기 · 숫자 YYYYMMDD · HHmm */
-import { css } from '../../core/dom.js?v=8fbe23f6';
-import { icon } from '../../icons/icon.js?v=8fbe23f6';
-import { fieldErr } from './logic.mjs?v=8fbe23f6';
+import { css } from '../../core/dom.js?v=f0df9f34';
+import { icon } from '../../icons/icon.js?v=f0df9f34';
+import { fieldErr } from './logic.mjs?v=f0df9f34';
 (function () {
   if (typeof customElements === 'undefined' || customElements.get('hada-range')) return;
   const CSS = css`
@@ -56,7 +56,7 @@ import { fieldErr } from './logic.mjs?v=8fbe23f6';
 .tc button{display:block;width:100%;height:var(--크기-32);border:0;border-radius:var(--모서리-4);background:transparent;font-size:var(--글자-13);color:var(--회색-9);text-align:center}
 .tc button:hover{background:var(--날짜판-올림)}
 .tc button.on{background:var(--강조);color:var(--회색-1);font-weight:var(--굵기-700)}
-.ig{flex:1;min-width:0;display:flex;height:var(--크기-36);background:transparent;overflow:hidden}
+.ig{border-radius:var(--모서리-4);flex:1;min-width:0;display:flex;height:var(--크기-36);background:transparent;overflow:hidden}
 .ig:hover{background:var(--바탕-종이)}
 .ig:focus-within{background:var(--회색-1);box-shadow:inset 0 0 0 var(--선-1) var(--강조)}
 .ig:focus-within:has(.er){box-shadow:inset 0 0 0 var(--선-1) var(--빨강-7)}
@@ -115,6 +115,7 @@ import { fieldErr } from './logic.mjs?v=8fbe23f6';
 :host([size="lg"]) .ig{height:var(--크기-44)}
 :host([size="cell"]){height:100%}
 :host([size="cell"][single]) .rows,:host([size="cell"][single]) .row,:host([size="cell"][single]) .ig{height:100%}
+:host([size="cell"]) .ig{border-radius:0}
 :host([size="cell"]) .ig:focus-within{box-shadow:none}   /* 표 칸의 테두리는 표가 칸 선 위에 그림 */
 `;
   class HadaRange extends HTMLElement {

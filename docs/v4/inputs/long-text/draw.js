@@ -7,16 +7,18 @@
 // 자리가 무엇인지 모른다. 자리마다 다른 것은 넘겨받는 값(size · 상자)뿐이다.
 // 모양 원본: tools/parts/tpl/long-text.html(보기 = 줄 바꿈 그대로 · 더 보기 단추 / 입력칸) · tools/menus/parts/prop-lib.js propLongCss(흰 바탕 · 세로 손잡이)
 //   · propLongFit(글 높이와 기억한 높이 중 큰 쪽) · propLongBind(손잡이를 끈 뒤 높이 기억) · tools/parts/gen-p23.cjs(채움 칸 자리 표시 · 글자 수 '24/50')
-import { css, esc, style } from "../../core/dom.js?v=8fbe23f6";
-import { textCss } from "../text/draw.js?v=8fbe23f6";   /* 오류 한 줄(.in-t-err)은 ① 글의 모양을 같이 쓴다 */
-import * as L from "./logic.mjs?v=8fbe23f6";
+import { css, esc, style } from "../../core/dom.js?v=f0df9f34";
+import { textCss } from "../text/draw.js?v=f0df9f34";   /* 오류 한 줄(.in-t-err)은 ① 글의 모양을 같이 쓴다 */
+import * as L from "./logic.mjs?v=f0df9f34";
 
 export const longCss = css`
 .in-lt{position:relative;min-width:0;color:var(--ink)}
+.in-lt-v,.in-lt-a{border-radius:var(--모서리-4)}
 .in-lt-v{box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:var(--간격-붙임);min-width:0;min-height:var(--크기-36);padding:var(--간격-5) var(--간격-칸여백) var(--간격-5) var(--간격-묶음);background:var(--bg)}
 .in-lt-v.frame{box-shadow:inset 0 0 0 var(--선-1) var(--회색-3)}
 .in-lt-t{display:block;max-width:100%;white-space:pre-wrap;word-break:break-all;line-height:var(--줄높이-긴글)}
 .in-lt.sz-cell{position:absolute;left:0;top:0;width:100%;height:100%}
+.in-lt.sz-cell .in-lt-v,.in-lt.sz-cell .in-lt-a{border-radius:0}
 .in-lt.sz-cell .in-lt-v{height:100%;min-height:0;padding-top:0;padding-bottom:0}
 .in-lt.sz-cell .in-lt-t{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .in-lt-fill{border-radius:var(--모서리-작은);background:var(--bg);color:var(--ink)}

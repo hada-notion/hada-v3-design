@@ -6,13 +6,13 @@
 //   못 고치는 칸은 판이 열리지 않는다 — 한 번 누름은 고르기만, 두 번 누름 · Enter · Space 는 이유 한 줄(notice), 자물쇠 · 계산 아이콘은 칸을 골랐을 때만 보인다.
 // 정해진 10색은 값 이름(TONE)으로만 그린다. 색코드는 학원이 더한 색 · 추천 색처럼 자리가 넘긴 자료에만 있다.
 // 모양 원본: tools/parts/color-pick-lib.js(색 점 · 고른 색 테두리 · #코드 칸 · RGB 고르기 · 안내 한 줄) · 서버 저장소 시안 Inputs.dc.html ⑥(닫힌 칸 · 다섯 칸 격자 · 점선 +)
-import { css, style, esc, put, on } from "../../core/dom.js?v=8fbe23f6";
-import { icon } from "../../icons/icon.js?v=8fbe23f6";
-import { faceCss } from "../face.js?v=8fbe23f6";
-import * as L from "./logic.mjs?v=8fbe23f6";
+import { css, style, esc, put, on } from "../../core/dom.js?v=f0df9f34";
+import { icon } from "../../icons/icon.js?v=f0df9f34";
+import { faceCss } from "../face.js?v=f0df9f34";
+import * as L from "./logic.mjs?v=f0df9f34";
 
 export const colorCss = css`
-.in-c{box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-6);width:100%;min-height:var(--크기-36);margin:0;padding:var(--간격-6) var(--간격-10);border:0;background:transparent;font:inherit;color:var(--회색-9);text-align:left;cursor:pointer;outline:none}
+.in-c{border-radius:var(--모서리-4);box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-6);width:100%;min-height:var(--크기-36);margin:0;padding:var(--간격-6) var(--간격-10);border:0;background:transparent;font:inherit;color:var(--회색-9);text-align:left;cursor:pointer;outline:none}
 .in-c.none{color:var(--회색-6)}
 .in-c-dot{flex:none;box-sizing:border-box;width:var(--크기-18);height:var(--크기-18);border-radius:var(--모서리-4);background:var(--bg);box-shadow:inset 0 0 0 var(--선-1) var(--그림자-검정-08)}
 .in-c-dot.none{background:transparent;box-shadow:none;border:var(--선-점선)}
