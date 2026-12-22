@@ -1,0 +1,46 @@
+// 페이지 틀 — 메뉴 페이지와 개별 페이지가 같이 쓰는 한 장: 머리(경로 줄 · 제목 줄 · 탭 줄 · 보기 설정 줄) + 본문 자리 + 보조창 자리. 어떤 페이지인지 모른다 — 다른 것은 넘겨받는 값뿐.
+//   pageFrame() → 뼈대 글(머리 자리 · 본문 자리 · 보조창 자리) — 한 번만 놓는다(본문에 놓인 표 · 정보 줄은 머리가 다시 그려져도 그대로)
+//   pageHead({ path [{ label, icon, go }], close, fold, icon, tone [바탕, 글자], title, sub, row, under }) → 머리 글
+//     path = 경로 마디(마지막 = 지금 자리, go = 누를 수 있는 마디) · close = 경로 줄 끝 닫기 X 를 둘지 · fold = 머리 접힘(제목 줄만 사라짐) · sub = 제목 둘째 줄(넘긴 글이 있을 때만)
+//     row = 탭 줄에 놓을 글(탭 + 단추 — tabs.js · tools.js) · under = 그 아래 보기 설정 줄(있을 때만)
+//   눌림 이름(data-pg): fold · close · crumb(data-i) · icon · help
+// 모양 원본: tools/menus/parts/title-row.html(화면 머리 — 이동경로 줄 높이 32 · 경로 접기 · 페이지 닫기 · 표지 40 · 제목 두 줄 · 이 화면 안내 · 탭 줄 높이)
+// 자리 기준: 서버 저장소 docs/기준/화면/시안/개별페이지-단추-시안-2판.html(경로 줄 오른쪽 끝 ^ · X, 접어도 같은 자리) · docs/결정/화면/머리접기-보조창-단추.md
+import { css, esc } from "../core/dom.js";
+import { icon } from "../icons/icon.js";
+export const pageCss = css`
+.pg{position:absolute;inset:0;display:flex;flex-direction:column;min-height:0;background:var(--회색-1);color:var(--회색-9);font-family:var(--글꼴-기본)}
+.pg-slot{display:contents}
+.pg-head{position:relative;flex:none;box-sizing:border-box;padding:var(--간격-묶음) var(--간격-틀) 0;display:flex;flex-direction:column;gap:var(--간격-틀);border-bottom:var(--선-구분)}
+.pg-path{display:flex;align-items:center;gap:var(--간격-기본);height:var(--크기-32);margin-bottom:calc(var(--간격-묶음) * -1)}
+.pg-nav{flex:1;min-width:0;display:flex;align-items:center;gap:var(--간격-붙임);font-size:var(--글자-12);color:var(--회색-6);overflow:hidden;white-space:nowrap}
+.pg-cr{flex:none;height:var(--크기-24);box-sizing:border-box;padding:0 var(--간격-붙임);border:0;border-radius:var(--모서리-4);background:transparent;display:flex;align-items:center;gap:var(--간격-붙임);font:inherit;color:inherit}
+button.pg-cr{cursor:pointer}
+.pg-cr.cur{font-weight:var(--굵기-600);color:var(--회색-9)}
+.pg-ci{width:var(--크기-16);height:var(--크기-16);flex:none;border-radius:var(--모서리-4);background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center}
+.pg-sep{padding:0 var(--간격-붙임);color:var(--회색-4)}
+.pg-pb{width:var(--크기-32);height:var(--크기-32);flex:none;padding:0;border:0;border-radius:var(--모서리-기본);background:transparent;color:var(--회색-6);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pg-pb[aria-expanded="false"]{background:var(--회색-2)}
+.pg-title{display:flex;align-items:center;gap:var(--간격-칸여백);min-height:var(--크기-40)}
+.pg-ic{width:var(--크기-40);height:var(--크기-40);flex:none;padding:0;border:0;border-radius:var(--모서리-12);background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pg-tt{min-width:0;display:flex;flex-direction:column;justify-content:center}
+.pg-h1{margin:0;font-size:var(--글자꼴-제목-크기);font-weight:var(--글자꼴-제목-굵기);line-height:var(--크기-22);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg-sub{font-size:var(--글자-14);line-height:var(--크기-18);color:var(--회색-7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg-help{width:var(--크기-24);height:var(--크기-24);flex:none;padding:0;border:0;border-radius:var(--모서리-기본);background:transparent;color:var(--회색-4);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pg-row{display:flex;align-items:flex-end;gap:var(--간격-기본);height:calc(var(--크기-44) - var(--선-1))}
+.pg-main{flex:1;min-height:0;display:flex}
+.pg-body{position:relative;flex:1;min-width:0;min-height:0}
+`;
+const tone = (t) => ' style="--bg:var(--' + t[0] + ");--ink:var(--" + t[1] + ')"';
+const crumb = (c, i, last, t) => (i ? '<span class="pg-sep" aria-hidden="true">›</span>' : "") +
+  (c.go && !last ? '<button type="button" class="pg-cr" data-pg="crumb" data-i="' + i + '">' : '<span class="pg-cr' + (last ? ' cur" aria-current="page' : "") + '">') +
+  (c.icon ? '<span class="pg-ci"' + tone(t) + ">" + icon(c.icon, 11, 2.2) + "</span>" : "") + "<span>" + esc(c.label) + "</span>" + (c.go && !last ? "</button>" : "</span>");
+export const pageFrame = () => '<div class="pg" data-part="페이지 틀"><div class="pg-slot" data-pslot="head"></div><div class="pg-main"><div class="pg-body" data-part="페이지 본문"></div><div class="pg-slot" data-pslot="aside"></div></div></div>';
+export const pageHead = (o) => '<div class="pg-head" aria-label="화면 머리(제목·탭·도구)">' +
+  '<div class="pg-path" data-part="이동경로"><nav class="pg-nav" aria-label="이동경로">' + o.path.map((c, i) => crumb(c, i, i === o.path.length - 1, o.tone)).join("") + "</nav>" +
+  '<button type="button" class="pg-pb" data-pg="fold" data-part="경로 접기" aria-expanded="' + (o.fold ? "false" : "true") + '" aria-label="' + (o.fold ? "머리 펴기" : "머리 접기") + '" title="' + (o.fold ? "머리 펴기" : "머리 접기") + '">' + icon(o.fold ? "down" : "chevup", 18, 2) + "</button>" +
+  (o.close ? '<button type="button" class="pg-pb" data-pg="close" data-part="페이지 닫기" aria-label="닫기 (Esc)" title="닫기 (Esc)">' + icon("x", 18, 2) + "</button>" : "") + "</div>" +
+  (o.fold ? "" : '<div class="pg-title"><button type="button" class="pg-ic" data-pg="icon" aria-label="아이콘 바꾸기" title="아이콘 바꾸기"' + tone(o.tone) + ">" + icon(o.icon, 22) + "</button>" +
+    '<div class="pg-tt" data-part="제목 두 줄"><h1 class="pg-h1">' + esc(o.title) + "</h1>" + (o.sub ? '<div class="pg-sub" data-part="제목 소속">' + esc(o.sub) + "</div>" : "") + "</div>" +
+    '<button type="button" class="pg-help" data-pg="help" aria-label="이 화면 안내" title="이 화면 안내">' + icon("help", 15) + "</button></div>") +
+  '<div class="pg-row">' + o.row + "</div>" + (o.under || "") + "</div>";

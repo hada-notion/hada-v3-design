@@ -1,0 +1,202 @@
+// 보기 묶음의 페이지 한 장 — 페이지 틀에 탭 줄 · 도구 단추 · 보기 설정 줄 · 본문(표 또는 정보 줄) · 보조창을 엮는 조립 규칙. 메뉴 페이지도 개별 페이지도 이 한 장이다(다른 것은 넘겨받는 값뿐).
+//   page(host, o, hk) → { setTab, tabName, rows, cols, ready, change, refresh, focus, editing, asideOpen, asideToggle, asideClose, asideStep, infoCur, table, destroy }
+//     o = { path [{ label(글 또는 함수), icon, go }], close, icon, tone, title(글 또는 함수), sub, add 추가 단추 이름표, tab 처음 탭 번호, mark 처음 고를 정보 줄,
+//           tabs [{ label, icon, keys [도구 단추 이름], list 또는 info }] }
+//       list = 표 탭: { noun 줄 이름, load() → Promise{ ok, why, rows [줄 열쇠], cols [열 선언] }, text(줄, 열) 칸 글, value(줄, 열) 저장된 값, save(줄, 열, 값), title(줄), sub(줄), expand 크게 보기 단추 }
+//       info = 정보 탭: { title 구역 제목, rows [열 선언], value(열), save(열, 값) }
+//       열 선언 = { key, label, input 입력기 이름(inputs.js), kind · ro · roKind … 입력기에 그대로 넘길 값, pinned · lead · w · align 표 열 값 }
+//     hk = { close(), crumb(i), expand(줄, 열), tab(i), notice(글), changed() 값이 바뀜 }
+//   값은 한 곳: 표 칸 · 보조창 정보 줄 · 정보 탭이 모두 list.value 로 읽고 change → list.save 로 고친다. 고치면 hk.changed 로 알려 다른 자리도 다시 그린다.
+// 원본: 표와 입력기 잇기 · 값 묶음 바꾸기(지우기 · 붙여넣기 · 채우기 · 되돌리기) = 표 시험판이 하던 일(tools/menus/parts/grid-lib.js 의 ce* · csClear · csPaste · csFill 와 같은 일)
+//   빈 자리 문구 = tools/menus/parts/core/06-js.txt slotSay(불러오는 중… · 아직 …이 없습니다 · 목록을 읽지 못했습니다) · tools/srv-rows.js srvEmpty(다시 읽기) · 빈 줄 모양 = tools/parts/tpl/table-grid.html role=status 줄
+import { css, esc, style, put, on } from "../core/dom.js";
+import { iconBtnCss } from "../core/iconbtn.js";
+import { pageCss, pageFrame, pageHead } from "../page/frame.js";
+import { tabsCss, tabs } from "../page/tabs.js";
+import { toolsCss, toolBtns, toolRow } from "../page/tools.js";
+import { asideCss, asideFrame, asideHead } from "../page/aside.js";
+import { table } from "../table/draw.js";
+import { infoRows } from "../info/rows.js";
+import { inputOf, idle } from "./inputs.js";
+import { N } from "../values/values.js";
+
+export const viewPageCss = css`
+.pv{display:contents}
+.pv-tab{position:absolute;inset:0;display:flex}
+.pv-tab.off{visibility:hidden}
+.pv-tab.list{padding-left:var(--간격-틀)}
+.pv-grid{flex:1;min-width:0;min-height:0}
+.pv-note{flex:1;align-self:flex-start;height:calc(var(--크기-44) + var(--선-1));box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-칸여백);padding:0 var(--간격-묶음);color:var(--회색-6);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기)}
+.pv-again{padding:0;border:0;background:transparent;font:inherit;font-weight:var(--굵기-600);color:var(--강조);cursor:pointer}
+.pv-info{flex:1;min-width:0;overflow-y:auto;padding:var(--간격-틀)}
+`;
+/* 너비를 정하지 않은 열 = 열 이름이 다 보이는 너비(글자 수 × 글자 크기 + 칸 여백) — 적어도 기본 너비 */
+const width = (c) => (c.w ? c : Object.assign({}, c, { w: Math.max(N["크기-120"], String(c.label).length * N["글자-14"] + N["간격-묶음"] * 2 + N["간격-칸여백"]) }));
+const val = (x) => (typeof x === "function" ? x() : x);
+/* 받침에 따라 이 · 가 */
+const iga = (w) => { const c = String(w).charCodeAt(String(w).length - 1); return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? "이" : "가"; };
+
+export function page(box, o, hk) {
+  [iconBtnCss, pageCss, tabsCss, toolsCss, asideCss, viewPageCss].forEach(style);
+  const host = document.createElement("div"); host.className = "pv"; box.innerHTML = ""; box.appendChild(host);   /* 제 뿌리를 따로 둠 — 치울 때 눌림 듣기도 같이 사라지게 */
+  host.innerHTML = pageFrame();
+  const headEl = host.querySelector('[data-pslot="head"]'), bodyEl = host.querySelector(".pg-body"), asideEl = host.querySelector('[data-pslot="aside"]');
+  const P = { fold: false, tools: false, aside: false, tab: o.tab || 0 };
+  let A = null, dead = false;
+  const T = o.tabs.map((tab, i) => { const box = document.createElement("div"); box.className = "pv-tab off" + (tab.list ? " list" : ""); bodyEl.appendChild(box);
+    const t = { box, st: "", tbl: null, rows: [], cols: [], colOf: {}, undo: [], redo: [], arow: null, acol: null, edit: false, info: null, wait: [] }; return t; });
+  const listOf = (i) => o.tabs[i].list || null;
+
+  // ── 머리 ──
+  function head() {
+    const tab = o.tabs[P.tab];
+    put(headEl, pageHead({ path: o.path.map((c) => ({ label: val(c.label), icon: c.icon, go: c.go })), close: o.close, fold: P.fold, icon: o.icon, tone: o.tone, title: val(o.title), sub: val(o.sub),
+      row: tabs({ tabs: o.tabs, cur: P.tab }) + toolBtns({ keys: tab.keys, on: { settings: P.tools, aside: P.aside }, add: o.add }), under: tab.list && P.tools ? toolRow() : "" }));
+  }
+
+  // ── 값 바꾸기(한 묶음 = 되돌리기 한 번). list = [{ row, col, v }] — 못 고치는 칸 · 같은 값은 뺌 ──
+  function change(i, list, keep) {
+    const t = T[i], L = listOf(i);
+    const done = list.filter((x) => t.colOf[x.col] && !t.colOf[x.col].ro && L.value(x.row, x.col) !== x.v).map((x) => ({ row: x.row, col: x.col, was: L.value(x.row, x.col), now: x.v }));
+    if (!done.length) return 0;
+    done.forEach((x) => L.save(x.row, x.col, x.now));
+    t.undo.push(done); if (!keep) t.redo.length = 0;
+    hk.changed();
+    return done.length;
+  }
+  function back(i, from, to, k) {
+    const L = listOf(i), b = from.pop(); if (!b) { hk.notice(k === "was" ? "되돌릴 것이 없습니다" : "다시 할 것이 없습니다"); return; }
+    b.forEach((x) => L.save(x.row, x.col, x[k])); to.push(b); hk.changed(); hk.notice((k === "was" ? "되돌림 · " : "다시 함 · ") + b.length + "칸");
+  }
+
+  // ── 표 칸의 입력기(표는 이 함수만 안다) ──
+  function openCell(i, req) {
+    const t = T[i], L = listOf(i), c = t.colOf[req.col];
+    const put1 = (v) => change(i, (req.rows || [req.row]).map((row) => ({ row, col: req.col, v })));
+    const done = (how) => { inp.destroy(); t.edit = false; req.close(how); };
+    const end = (how) => { if (req.rows) put1(inp.value());   /* 범위 = 한꺼번에: 끝날 때 그 값을 범위 안 그 열 칸에 모두 */ done(how); };
+    t.edit = true;
+    const inp = inputOf(c).open(req.host, Object.assign({}, c, { v: L.value(req.row, req.col), size: "칸", label: c.label + " 수정", el: req.el }), (f) => {
+      if (f.t === "save") { if (!req.rows) put1(f.v); }
+      else if (f.t === "enter") end("enter");
+      else if (f.t === "next") end("tab");
+      else if (f.t === "prev") end("shift-tab");
+      else if (f.t === "drop") end("blur");
+      else if (f.t === "cancel") done("esc");
+      else if (f.t === "notice") hk.notice(f.text);
+    });
+    if (req.how === "compose") { inp.send({ type: "focus" }); inp.send({ type: "compose" }); }   /* 한글 조합이 이미 시작됨: 같은 요소에서 그대로 이어 받음 */
+    else inp.send({ type: "open", text: req.text });
+  }
+
+  // ── 표가 내는 효과 ──
+  let clip = "";
+  function pasteText(i, f, text) {
+    const t = T[i], g = String(text || "").replace(/\r\n?/g, "\n").replace(/\n$/, "").split("\n").map((l) => l.split("\t"));
+    const S = t.tbl.state(), r0 = S.rows.indexOf(f.row), c0 = S.order.indexOf(f.col), one = g.length === 1 && g[0].length === 1, list = []; let bad = 0;
+    const at = (ri, ci, v) => { const row = S.rows[ri], col = S.order[ci]; if (row === undefined || col === undefined) return; const c = t.colOf[col]; if (c.ro) { bad++; return; } const z = inputOf(c).check(c, v); if (z.err) { bad++; return; } list.push({ row, col, v: z.v }); };
+    if (one) f.rows.forEach((row) => f.cols.forEach((col) => at(S.rows.indexOf(row), S.order.indexOf(col), g[0][0])));   /* 값 하나 = 고른 범위에 모두 */
+    else g.forEach((line, a) => line.forEach((v, b) => at(r0 + a, c0 + b, v)));
+    const n = change(i, list);
+    hk.notice("붙여넣음 · " + n + "칸" + (bad ? " · 못 넣은 칸 " + bad : ""));
+    if (!one) t.tbl.send({ type: "pasted", rows: g.length, cols: g[0].length });
+    t.tbl.redraw();
+  }
+  function fx(i, f) {
+    const t = T[i], L = listOf(i);
+    if (f.t === "aside") { const was = P.aside; t.arow = f.row; t.acol = f.col; P.aside = true; asideSync(true); head(); if (!was) t.tbl.show(f.row, f.col);   /* 보조창이 열려 표가 좁아짐: 누른 칸이 가려지지 않게 */ return; }
+    if (f.t === "notice") hk.notice(f.text);
+    else if (f.t === "copy") { clip = f.rows.map((r) => f.cols.map((c) => L.text(r, c)).join("\t")).join("\n"); if (navigator.clipboard) navigator.clipboard.writeText(clip).catch(() => {}); hk.notice("복사함 · " + f.n + "칸"); }
+    else if (f.t === "paste") { const go = (x) => pasteText(i, f, x); if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then((x) => go(x || clip), () => go(clip)); else go(clip); }
+    else if (f.t === "clear") hk.notice("지움 · " + change(i, f.rows.flatMap((row) => f.cols.map((col) => ({ row, col, v: "" })))) + "칸");
+    else if (f.t === "fill") { const src = f.from.rows, m = src.length, list = [];   /* 원본 범위의 값을 같은 차례로 되풀이 */
+      f.to.rows.forEach((row, a) => f.to.cols.forEach((col) => { const k = f.dir === "down" ? a % m : (m - 1) - ((f.to.rows.length - 1 - a) % m); list.push({ row, col, v: L.value(src[k], col) }); }));
+      hk.notice("채움 · " + change(i, list) + "칸"); }
+    else if (f.t === "undo") back(i, t.undo, t.redo, "was");
+    else if (f.t === "redo") back(i, t.redo, t.undo, "now");
+  }
+  /* 표에서 고른 칸이 옮겨짐: 보조창이 그 줄이면 정보 줄의 같은 칸을 고른 꼴로 */
+  function moved(i, sel) { const t = T[i]; if (i !== P.tab || !sel || !A || !A.info || sel.row !== t.arow || sel.col === t.acol) return; t.acol = sel.col; A.info.mark(sel.col); }
+
+  // ── 탭 본문: 표(읽는 중 · 못 읽음 · 0줄이면 한 줄 글) 또는 정보 줄 ──
+  const note = (t, text, again) => { t.box.innerHTML = '<div class="pv-note" role="status"><span>' + esc(text) + "</span>" + (again ? '<button type="button" class="pv-again" data-pg="again">다시 읽기</button>' : "") + "</div>"; };
+  function load(i) {
+    const t = T[i], L = listOf(i);
+    t.st = "loading"; note(t, "불러오는 중…");
+    L.load().then((r) => {
+      if (dead) return;
+      if (!r || !r.ok) { t.st = "err"; note(t, "목록을 읽지 못했습니다" + (r && r.why ? " · " + r.why : ""), true); }
+      else if (!r.rows.length) { t.st = "none"; t.rows = []; t.cols = (r.cols || []).map(width); note(t, "아직 " + L.noun + iga(L.noun) + " 없습니다"); }
+      else {
+        t.st = "ok"; t.rows = r.rows; t.cols = r.cols.map(width); t.colOf = Object.fromEntries(t.cols.map((c) => [c.key, c]));
+        t.box.innerHTML = '<div class="pv-grid" aria-label="' + esc(L.noun) + ' 표"></div>';
+        t.tbl = table(t.box.firstChild, { rows: r.rows, cols: t.cols, text: L.text, keys: idle(L.noun + " 표"), open: (req) => openCell(i, req), fx: (f) => fx(i, f), onSel: (sel) => moved(i, sel) });
+      }
+      t.wait.splice(0).forEach((f) => f());
+      if (i === P.tab) { asideSync(); if (t.tbl && box.getClientRects().length && (!document.activeElement || document.activeElement === document.body)) t.tbl.focus(); }
+    });
+  }
+  const infoIn = (hostEl, io, cb) => inputOf(io).open(hostEl, io, cb);
+  function ensure(i) {
+    const t = T[i], tab = o.tabs[i]; if (t.st) return;
+    if (tab.list) return load(i);
+    t.st = "ok"; t.box.innerHTML = '<div class="pv-info"></div>';
+    t.info = infoRows(t.box.firstChild, { title: tab.info.title, nar: false, rows: tab.info.rows, value: tab.info.value, input: infoIn, save: tab.info.save });
+    if (o.mark) t.info.mark(o.mark);
+  }
+  function setTab(i) {
+    if (!o.tabs[i]) i = 0;
+    P.tab = i; T.forEach((t, k) => t.box.classList.toggle("off", k !== i));
+    head(); ensure(i); asideSync();   /* 머리부터(본문 높이가 정해진 뒤에 고른 줄을 보이게 굴림) */
+  }
+
+  // ── 보조창: 고른 줄의 모든 칸을 정보 줄로(표의 열 순서) ──
+  function asideSync(mark) {
+    const i = P.tab, t = T[i], L = listOf(i);
+    if (!P.aside || !L) { if (A) { if (A.info) A.info.destroy(); asideEl.innerHTML = ""; A = null; } return; }
+    if (!A) { asideEl.innerHTML = asideFrame(); A = { k: null, info: null }; }
+    const row = t.st === "ok" && t.rows.includes(t.arow) ? t.arow : null, k = i + "|" + (row == null ? "" : row);
+    const fresh = A.k !== k;
+    if (fresh) {
+      A.k = k; if (A.info) A.info.destroy(); A.info = null;
+      const body = asideEl.querySelector(".as-body"); body.innerHTML = "";
+      if (row != null) A.info = infoRows(body, { title: "정보", nar: true, rows: t.cols, value: (c) => L.value(row, c), input: infoIn, save: (c, v) => change(i, [{ row, col: c, v }]) });
+    }
+    put(asideEl.querySelector('[data-pslot="ahead"]'), asideHead({ title: row == null ? "" : L.title(row), sub: row == null ? "" : L.sub(row), icon: o.icon, tone: o.tone, expand: !!L.expand && row != null }));
+    if (A.info && t.acol && (fresh || mark)) A.info.mark(t.acol);   /* 줄이 바뀌었거나 표에서 칸을 누른 때만 — 값만 다시 그릴 때는 고른 줄을 건드리지 않음 */
+  }
+  function asideClose() { if (!P.aside) return; P.aside = false; const t = T[P.tab]; if (t.tbl) t.tbl.send({ type: "asideClosed" }); asideSync(); head(); focus(); }
+  function asideToggle() {
+    if (P.aside) return asideClose();
+    const t = T[P.tab]; if (!listOf(P.tab)) return;
+    const sel = t.tbl ? t.tbl.state().sel : null; if (sel && t.arow == null) { t.arow = sel.row; t.acol = sel.col; }
+    P.aside = true; asideSync(); head();
+  }
+  /* 보조창을 표의 위 · 아래 줄로 넘김(처음 · 끝에서 멈춤). 보던 칸의 정보 줄이 고른 채 */
+  function asideStep(d) {
+    const t = T[P.tab]; if (!P.aside || !t.tbl || t.arow == null) return;
+    const S = t.tbl.state(), n = S.rows.indexOf(t.arow) + d; if (n < 0 || n >= S.rows.length) return;
+    const col = t.acol || S.order[0];
+    t.tbl.send({ type: "press", row: S.rows[n], col, detail: 1, t: 0 }); t.tbl.show(S.rows[n], col);
+  }
+  const focus = () => { const t = T[P.tab]; if (t.tbl) t.tbl.focus(); };
+
+  on(host, "click", "data-pg", {
+    fold: () => { P.fold = !P.fold; head(); }, close: () => hk.close(), crumb: (el) => hk.crumb(+el.dataset.i),
+    tab: (el) => { const i = +el.dataset.i; if (i === P.tab) return; setTab(i); hk.tab(i); },
+    tool: (el) => { const k = el.dataset.k; if (k === "settings") { P.tools = !P.tools; head(); } else if (k === "aside") asideToggle(); },
+    expand: () => { const t = T[P.tab]; if (t.arow != null) hk.expand(t.arow, t.acol); }, asidex: asideClose,
+    again: () => load(P.tab),
+  });
+  setTab(P.tab);
+
+  return {
+    setTab, tabName: () => o.tabs[P.tab].label, focus, asideToggle, asideClose, asideStep, asideOpen: () => P.aside && !!A,
+    rows: (i) => (T[i].tbl ? T[i].tbl.state().rows : T[i].rows), cols: (i) => T[i].cols, table: (i) => T[i].tbl,
+    ready: (i) => new Promise((ok) => { const t = T[i]; ensure(i); if (t.st && t.st !== "loading") ok(t.st); else t.wait.push(() => ok(t.st)); }),
+    change, infoCur: () => { const t = T[P.tab]; return t.info ? t.info.cur() : A && A.info ? A.info.cur() : T[P.tab].acol; },
+    editing: () => T.some((t) => t.edit || (t.info && t.info.editing())) || !!(A && A.info && A.info.editing()),
+    refresh() { T.forEach((t) => { if (t.tbl) t.tbl.redraw(); if (t.info) t.info.refresh(); }); if (A && A.info) A.info.refresh(); head(); if (A) asideSync(); },
+    destroy() { dead = true; T.forEach((t) => { if (t.tbl) t.tbl.destroy(); if (t.info) t.info.destroy(); }); if (A && A.info) A.info.destroy(); host.remove(); },
+  };
+}

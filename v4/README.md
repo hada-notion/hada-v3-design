@@ -16,4 +16,9 @@
 | `frame/toast.js` | `tools/menus/parts/core/02-markup.txt` 알림 띠 · `tools/build-app.cjs` 띠 자리 |
 | `route.js` · `app.js` | `tools/build-app.cjs` 주소 ↔ 메뉴 · 틀 원본 ▼틀:코드(접힘 규칙 · 메뉴 누름 · 단축키) |
 | `icons/` · `assets/` | 틀 · 입구 원본의 아이콘 길 · `tools/app/gate-logo.svg · gate-google.svg` · 틀 원본의 학원 로고 |
+| `page/frame.js · tabs.js · tools.js · aside.js` | `tools/menus/parts/title-row.html`(화면 머리 · 이동경로 · 탭 · 도구 단추) · `tools/parts/tpl/tool-sbrow.html`(보기 설정 줄) · `tools/parts/tpl/aside-head.html` · `tools/menus/parts/aside-lib.js`(보조창) |
+| `info/logic.mjs · rows.js` | `tools/parts/tpl/info-rows.html` · `tools/menus/parts/info-lib.js`(정보 줄) |
+| `view/set.js · page.js · inputs.js` | 새로 만듦(보기 묶음 = 페이지 틀 · 탭 · 도구 · 표 · 보조창 · 정보 줄의 조립 규칙). 값 묶음 바꾸기 = `tools/menus/parts/grid-lib.js` 와 같은 일 · 빈 자리 문구 = `core/06-js.txt` slotSay · `tools/srv-rows.js` srvEmpty |
+| `menus/student-list.js` | `tools/srv-stu.js` · `tools/srv-rows.js`(학생목록 조각 읽기 · 칸 → 글) — 명세만 |
+| `core/iconbtn.js` | 틀 원본 ▼틀:css(.tbn 아이콘 단추 — 상단바 · 채팅창 · 페이지 도구 단추 공용) |
 | `core/dom.js` · `build.cjs` · `check.cjs` | 새로 만듦(그리기 도구 · 조립 · 규칙 검사) |

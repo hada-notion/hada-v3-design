@@ -228,3 +228,10 @@ test('view 의 색 · 모서리 값은 값 이름표(values.json)에 있는 이�
   const later = ['초점-고리', '초점-고리-오류'];   /* 값 표에 아직 없는 이름(높이 묶음과 함께 들어올 것) */
   for (const s of states) { const v = view(s); for (const k of ['border', 'bg', 'ring', 'ink', 'caret', 'corner']) { const n = v[k]; if (n === '없음' || later.includes(n)) continue; assert.ok(has(n), k + ' = ' + n); } }
 });
+
+test('F2: 고른 채 = 입력(Enter 와 같음 · 값 그대로) · 못 고치는 칸이면 이유', () => {
+  const r = on(sel({ v: '봄내시 새솔로 12' }), key('F2'));
+  assert.equal(r.s.mode, 'edit'); assert.equal(view(r.s).text, '봄내시 새솔로 12');
+  const q = on(sel({ v: '1', ro: '자동 계산되는 값입니다' }), key('F2'));
+  assert.equal(q.s.mode, 'sel'); assert.ok(q.fx.some((x) => x.t === 'notice'));
+});

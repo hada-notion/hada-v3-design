@@ -139,6 +139,7 @@ function key(s, ev) {
     if (s.end) return { s: up(s, { end: null, fd: null }), fx: [EAT] };
     return { s: up(s, { sel: null, end: null, fd: null, hold: null, esc: { row: s.sel.row } }), fx: [{ t: 'deselect', row: s.sel.row }] };
   }
+  if (alt) return none(s);   /* Alt+키는 틀 · 페이지의 지름길(Alt+] 보조창 …) — 글자로 받지 않음 */
   if (K.length === 1) return open(s, 'type', K);   /* 글자 = 값 덮어쓰기로 입력 */
   return none(s);
 }
@@ -164,13 +165,14 @@ function setW(s, key, w) {
 }
 const pinN = (s) => s.order.filter((k) => s.cols[k].pinned).length;
 
-/* ev.type: key · press · compose · pressOut · drag · fillDrag · fillDrop · pasted · closed · rowsChanged · colResize · colAutoFit · colMove · colPin · viewport */
+/* ev.type: key · press · compose · asideClosed · pressOut · drag · fillDrag · fillDrop · pasted · closed · rowsChanged · colResize · colAutoFit · colMove · colPin · viewport */
 export function on(s, ev) {
   if (!ev) return none(s);
   switch (ev.type) {
     case 'key': return key(s, ev);
     case 'press': return press(s, ev);
     case 'compose': return s.sel ? open(s, 'compose') : none(s);   /* 고른 칸에서 한글 조합이 시작됨(조합 중의 키는 키로 오지 않음) = 덮어쓰기로 입력창. 친 글은 입력기가 받음 */
+    case 'asideClosed': return none(s.as ? up(s, { as: null }) : s);   /* 자리가 보조창을 닫음(닫기 단추 · Alt+] · Esc): 그 칸을 다시 누르면 다시 보조창부터 */
     case 'pressOut': return none(s.end ? up(s, { end: null, fd: null }) : s);   /* 범위 상태에서 빈 곳을 누르면 시작 칸 하나로 풀림 */
     case 'drag': { const A = at(s, ev.from), B = at(s, ev.to); return ok(A) && ok(B) ? none(up(setRange(s, A, B), { esc: null, hold: null })) : none(s); }
     case 'fillDrag': {   /* 채우기 손잡이는 위 · 아래로만. 범위 안쪽으로 끌면 범위를 줄임 */
