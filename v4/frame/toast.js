@@ -4,9 +4,9 @@
 import { css, esc, style } from "../core/dom.js";
 import { icon } from "../icons/icon.js";
 const toastCss = css`
-.toast{position:fixed;left:50%;bottom:var(--간격-28);z-index:var(--층-알림);transform:translate(-50%,var(--간격-칸여백));display:flex;align-items:center;gap:var(--간격-칸여백);height:var(--크기-40);box-sizing:border-box;padding:0 var(--간격-기본) 0 var(--간격-묶음);border-radius:var(--모서리-기본);background:var(--회색-9);color:var(--회색-1);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);font-family:var(--글꼴-기본);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity var(--시간-보통),transform var(--시간-보통)}
+.toast{position:fixed;left:50%;bottom:var(--간격-28);z-index:var(--층-알림);transform:translate(-50%,var(--간격-칸여백));display:flex;align-items:center;gap:var(--간격-칸여백);height:var(--크기-40);box-sizing:border-box;padding:0 var(--간격-기본) 0 var(--간격-묶음);border-radius:var(--모서리-4);background:var(--회색-9);color:var(--회색-1);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);font-family:var(--글꼴-기본);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity var(--시간-보통),transform var(--시간-보통)}
 .toast>span{padding-right:var(--간격-칸여백)}
-.toast-b{height:var(--크기-28);padding:0 var(--간격-칸여백);border:0;border-radius:var(--모서리-기본);background:var(--판위-상자바탕);color:var(--회색-1);font-family:inherit;font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기);cursor:pointer}
+.toast-b{height:var(--크기-28);padding:0 var(--간격-칸여백);border:0;border-radius:var(--모서리-4);background:var(--판위-상자바탕);color:var(--회색-1);font-family:inherit;font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기);cursor:pointer}
 .toast-x{padding:0 var(--간격-6);display:flex;align-items:center}
 .toast-l{padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
 .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
