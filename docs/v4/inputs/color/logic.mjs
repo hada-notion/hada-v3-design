@@ -47,7 +47,17 @@ export function dup(s, n, h) {
   return '';
 }
 
-/* 꼴 둘: 이름으로 고름(기본) · kind '직접' = 색코드를 직접 고름(값 = '#RRGGBB')
+/* 이름이 있는 색 = 정해진 색(색코드를 받은 것만) + 학원이 더한 색. 색코드 → 이름(없으면 빈 글) */
+const named = (s) => s.fixed.map((n, i) => ({ n, hex: s.fixedHex[i] || '' })).concat(s.more).filter((x) => x.hex);
+const nameOf = (s, h) => (named(s).find((x) => x.hex === hex(h)) || { n: '' }).n;
+/* 직접 고르기의 이름 칸 ↔ 색코드(대표 261223 — 저장은 코드, 보이기는 이름): 아는 이름을 적으면 그 색으로, 색을 바꾸면 그 색의 이름으로. 새로 적은 이름은 색을 바꿔도 남음 */
+function typed(s, F, k, t) {
+  const G = Object.assign({}, F, { [k]: t, err: '' }); if (!s.direct) return G;
+  if (k === 'n') { const x = named(s).concat(s.presets).find((y) => y.n === t.trim()); return x ? Object.assign(G, { hex: x.hex }) : G; }
+  return !F.n.trim() || F.n.trim() === nameOf(s, F.hex) ? Object.assign(G, { n: nameOf(s, t) }) : G;
+}
+
+/* 꼴 둘: 이름으로 고름(기본) · kind '직접' = 색코드를 직접 고름(값 = '#RRGGBB', 이름이 있는 색이면 이름으로 보임)
    o = { v 지금 색 이름, fixed [정해진 색 이름…](없으면 고정 10색), fixedHex [정해진 색의 색코드…](겹침 판정용 — 값 원본에서 자리가 넘김),
          more [{ n 이름, hex 색코드, off 사용 중지 }] | 그것을 돌려주는 함수(학원이 더한 색), presets [{ n, hex }](추천 색), addable + 보임(기본 켬), hex0 색 추가의 처음 색코드,
          ro true | 이유 글(못 고침), roKind '자동'(계산된 값) | '고정'(기본) } */
@@ -55,7 +65,7 @@ export function init(o) {
   o = o || {};
   return {
     direct: o.kind === '직접', val: o.kind === '직접' ? hex(o.v) || str(o.v) : str(o.v),
-    fixed: (o.fixed || FIXED).map(str), fixedHex: (o.fixedHex || []).map(hex).filter(Boolean),
+    fixed: (o.fixed || FIXED).map(str), fixedHex: (o.fixedHex || []).map(hex),
     more: ((typeof o.more === 'function' ? o.more() : o.more) || []).map((x) => ({ n: str(x.n), hex: hex(x.hex), off: !!x.off })).filter((x) => x.n),
     presets: (o.presets || []).map((x) => ({ n: str(x.n), hex: hex(x.hex) })).filter((x) => x.n && x.hex),
     addable: o.addable !== false, hex0: hex(o.hex0),
@@ -86,9 +96,10 @@ function pick(s, v) {
 
 function addNow(s) {
   const F = s.form, n = F.n.trim(), h = hex(F.hex);
-  if (s.direct) return h ? { s: Object.assign({}, s, { val: h }), fx: (h === s.val ? [] : [{ t: 'save', v: h }]).concat([{ t: 'done' }]) } : { s: Object.assign({}, s, { form: Object.assign({}, F, { err: T.hex }) }), fx: [] };
-  const why = !n ? T.name : n.length > NAME_MAX ? T.long : !h ? T.hex : dup(s, n, h);
+  const known = s.direct && (!n || n === nameOf(s, h));   /* 직접 고르기: 이름은 안 적어도 됨 · 이미 있는 이름이면 더하지 않음 */
+  const why = known ? (h ? '' : T.hex) : !n ? T.name : n.length > NAME_MAX ? T.long : !h ? T.hex : dup(s, n, h);
   if (why) return { s: Object.assign({}, s, { form: Object.assign({}, F, { err: why }) }), fx: [] };   // 틀리면 붙잡고 이유를 보임
+  if (s.direct) return { s: Object.assign({}, s, { val: h, more: known ? s.more : s.more.concat([{ n, hex: h, off: false }]) }), fx: (known ? [] : [{ t: 'addColor', n, hex: h }]).concat(h === s.val ? [] : [{ t: 'save', v: h }], [{ t: 'done' }]) };
   return { s: Object.assign({}, s, { more: s.more.concat([{ n, hex: h, off: false }]), form: null, act: n }), fx: [{ t: 'addColor', n, hex: h }] };
 }
 
@@ -101,8 +112,8 @@ export function on(s, ev) {
     case 'pick': return pick(s, ev.v);
     case 'set': return { s: Object.assign({}, s, { val: str(ev.v), act: null }), fx: [] };   // 밖에서 바뀐 값
     case 'clear': return s.ro ? { s, fx: why(s) } : { s: Object.assign({}, s, { val: '', act: null }), fx: s.val ? [{ t: 'save', v: '' }] : [] };   // 고른 채 Delete · × = 비움
-    case 'open': return s.ro ? { s, fx: why(s) } : (s.addable || s.direct) && !F ? { s: Object.assign({}, s, { form: { n: '', hex: s.direct ? hex(s.val) : s.hex0, err: '' } }), fx: [{ t: 'focus', to: 'name' }] } : { s, fx: [] };
-    case 'input': return F ? { s: Object.assign({}, s, { form: Object.assign({}, F, { [ev.field === 'hex' ? 'hex' : 'n']: str(ev.text), err: '' }) }), fx: [] } : { s, fx: [] };
+    case 'open': return s.ro ? { s, fx: why(s) } : (s.addable || s.direct) && !F ? { s: Object.assign({}, s, { form: { n: s.direct ? nameOf(s, s.val) : '', hex: s.direct ? hex(s.val) : s.hex0, err: '' } }), fx: [{ t: 'focus', to: 'name' }] } : { s, fx: [] };
+    case 'input': return F ? { s: Object.assign({}, s, { form: typed(s, F, ev.field === 'hex' ? 'hex' : 'n', str(ev.text)) }), fx: [] } : { s, fx: [] };
     case 'preset': { const p = s.presets.find((x) => x.n === str(ev.n)); return F && p ? { s: Object.assign({}, s, { form: { n: p.n, hex: p.hex, err: '' } }), fx: [] } : { s, fx: [] }; }
     case 'add': return F ? addNow(s) : { s, fx: [] };
     case 'close': return s.act == null && !F ? { s, fx: [] } : { s: Object.assign({}, s, { act: null, form: null }), fx: [] };   // 판이 닫힘 = 옮겨 둔 자리 · 색 추가를 걷음(다음에 열면 지금 색부터)
@@ -134,7 +145,7 @@ export function view(s) {
   const L = listOf(s), at = actOf(s, L), F = s.form;
   const cur = L.find((x) => x.v === s.val);
   return {
-    text: cur ? cur.v : (s.val || T.none), empty: !s.val, hex: s.direct ? hex(s.val) : '',
+    text: cur ? cur.v : ((s.direct && nameOf(s, s.val)) || s.val || T.none), empty: !s.val, hex: s.direct ? hex(s.val) : '',
     swatches: L.map((x) => ({ v: x.v, t: x.v, fixed: x.fixed, tone: x.fixed ? x.v : '', hex: x.hex, on: x.v === s.val, act: x.v === at, line: x.v === s.val ? '회색-9' : '회색-2.2' })),
     addOn: s.addable && !F && !s.ro,
     readOnly: !!s.ro, icon: s.ro ? (s.roKind === '자동' ? '계산' : '자물쇠') : '', iconTitle: s.ro ? (typeof s.ro === 'string' ? s.ro : T.ro) : '',

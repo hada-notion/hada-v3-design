@@ -8,13 +8,13 @@
 //   못 고치는 칸은 판이 열리지 않는다 — 한 번 누름은 고르기만, 두 번 누름 · Enter · Space 는 이유 한 줄(notice), 자물쇠 · 계산 아이콘은 칸을 골랐을 때만 보인다.
 // 정해진 10색은 값 이름(TONE)으로만 그린다. 색코드는 학원이 더한 색 · 추천 색처럼 자리가 넘긴 자료에만 있다.
 // 모양 원본: tools/parts/color-pick-lib.js(색 점 · 고른 색 테두리 · #코드 칸 · RGB 고르기 · 안내 한 줄) · 서버 저장소 시안 Inputs.dc.html ⑥(닫힌 칸) · 색 줄 목록과 + 새 색 = 대표가 고른 모양(261223)
-import { css, style, esc, put, on } from "../../core/dom.js?v=8a2ef09a";
-import { place } from "../../core/pop.js?v=8a2ef09a";
-import { icon } from "../../icons/icon.js?v=8a2ef09a";
-import { faceCss } from "../face.js?v=8a2ef09a";
-import { toneOf } from "../pick-board/draw.js?v=8a2ef09a";
-import { colorArea } from "./area.js?v=8a2ef09a";
-import * as L from "./logic.mjs?v=8a2ef09a";
+import { css, style, esc, put, on } from "../../core/dom.js?v=68f477ba";
+import { place } from "../../core/pop.js?v=68f477ba";
+import { icon } from "../../icons/icon.js?v=68f477ba";
+import { faceCss } from "../face.js?v=68f477ba";
+import { toneOf } from "../pick-board/draw.js?v=68f477ba";
+import { colorArea } from "./area.js?v=68f477ba";
+import * as L from "./logic.mjs?v=68f477ba";
 
 export const colorCss = css`
 .in-c{border-radius:var(--모서리-4);box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-6);width:100%;min-height:var(--크기-36);margin:0;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);border:0;background:transparent;font:inherit;color:var(--회색-9);text-align:left;cursor:pointer;outline:none}
@@ -109,7 +109,7 @@ export function colorInput(host, o, cb) {
     if (!form) {
       form = document.createElement("div"); form.className = "in-c-form";
       form.innerHTML = (F.direct ? "" : '<div class="in-c-h">' + T.head + '</div><div class="in-c-pre" aria-label="' + T.pre + '"></div>') + "<div></div>"
-        + '<div class="in-c-row">' + (F.direct ? "" : '<input class="in-c-in" data-in="n" type="text" autocomplete="off" spellcheck="false" placeholder="' + T.name + '" aria-label="' + T.name + '">')
+        + '<div class="in-c-row">' + '<input class="in-c-in" data-in="n" type="text" autocomplete="off" spellcheck="false" placeholder="' + T.name + '" aria-label="' + T.name + '">'
         + '<input class="in-c-in" data-in="hex" type="text" autocomplete="off" spellcheck="false" maxlength="7" placeholder="' + T.hex + '" aria-label="' + T.hexL + '"></div>'
         + (F.direct ? "" : '<div class="in-c-see">' + T.see + '<span class="in-c-chip"></span></div>')
         + '<div class="in-c-err" role="alert"></div><div class="in-c-row end"><button type="button" class="in-c-do" data-act="cancel">' + T.no + '</button><button type="button" class="in-c-do go" data-act="add">' + (F.direct ? T.pick : T.ok) + "</button></div>";
@@ -117,9 +117,9 @@ export function colorInput(host, o, cb) {
       pop.appendChild(form); place(host, pop);
     }
     const q = (sel) => form.querySelector(sel), n = q('[data-in="n"]'), h = q('[data-in="hex"]'), err = q(".in-c-err");
-    if (n) {
+    if (n.value !== F.n) n.value = F.n;
+    if (!F.direct) {
       put(q(".in-c-pre"), F.presets.map((p) => '<button type="button"' + (p.hex === L.hex(F.hex) ? ' class="on"' : "") + ' data-act="preset" data-v="' + esc(p.n) + '" title="' + esc(p.n) + '" aria-label="' + esc(p.n) + '" style="--bg:' + esc(p.hex) + '"></button>').join(""));
-      if (n.value !== F.n) n.value = F.n;
       const see = q(".in-c-see"), chip = q(".in-c-chip"); see.hidden = !F.soft; chip.textContent = F.n || T.name; if (F.soft) { chip.style.setProperty("--bg", F.soft.bg); chip.style.setProperty("--ink", F.soft.ink); }
     }
     if (h.value !== F.hex) h.value = F.hex;

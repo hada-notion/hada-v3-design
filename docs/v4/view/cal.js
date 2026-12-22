@@ -4,28 +4,28 @@
 //   필터 칩 = 분류가 칩인 캘린더는 분류 · 세부, 그 밖은 세부 하나(서버 저장소 docs/결정/화면/캘린더-단계-통합과-개별.md). 고른 것 · 보기는 계정마다 저장(자리 = 메뉴 key/캘린더)
 //   색 = 보이는 분류가 하나면 세부 색, 여럿이면 분류 색(보기-색-규칙.md) · 일정을 누르면 어느 캘린더든 공통 일정 보조창 먼저(캘린더-한-모델과-단면.md) — 보기만, 고치는 것은 [이동]한 원본에서
 // 지금 없는 것: 추가 · 끌어 옮기기 · 연간 · 목록
-import { css, on, put, style } from "../core/dom.js?v=8a2ef09a";
-import { place, unplace } from "../core/pop.js?v=8a2ef09a";
-import { calViews, drawable, pages, way } from "../menus/fields.mjs?v=8a2ef09a";
-import { span, step, ymd } from "../core/span.mjs?v=8a2ef09a";
-import { DAY, HOUR, clock, onDay } from "../cal/logic.mjs?v=8a2ef09a";
-import { FIRST, TOPS, byTop, events, needs, subsOf, tones, whole } from "../cal/source.mjs?v=8a2ef09a";
-import { calCss, dayName, listHtml, monthHtml, weekHtml } from "../cal/draw.js?v=8a2ef09a";
-import { pickCell, pickInput, toneOf } from "../inputs/pick-board/draw.js?v=8a2ef09a";
-import { infoRows } from "../info/rows.js?v=8a2ef09a";
-import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=8a2ef09a";
-import { asideCss, asideFrame, asideGrip, asideHead, asideMove } from "../page/aside.js?v=8a2ef09a";
-import { spanCss, spanNav } from "../page/span.js?v=8a2ef09a";
-import { toolsCss, toolBtns } from "../page/tools.js?v=8a2ef09a";
-import { tabsCss } from "../page/tabs.js?v=8a2ef09a";
-import { stateBox } from "../page/state.js?v=8a2ef09a";
-import { N } from "../values/values.js?v=8a2ef09a";
-import { BRANCH } from "../server/branch.js?v=8a2ef09a";
-import { say } from "../server/rows.mjs?v=8a2ef09a";
-import { SRV } from "../server/server.js?v=8a2ef09a";
-import { inputOf } from "./inputs.js?v=8a2ef09a";
-import { viewPageCss } from "./page.js?v=8a2ef09a";
-import { viewSet, viewSetCss } from "./set.js?v=8a2ef09a";
+import { css, on, put, style } from "../core/dom.js?v=68f477ba";
+import { place, unplace } from "../core/pop.js?v=68f477ba";
+import { calViews, drawable, pages, way } from "../menus/fields.mjs?v=68f477ba";
+import { span, step, ymd } from "../core/span.mjs?v=68f477ba";
+import { DAY, HOUR, clock, onDay } from "../cal/logic.mjs?v=68f477ba";
+import { FIRST, TOPS, byTop, events, needs, subsOf, tones, whole } from "../cal/source.mjs?v=68f477ba";
+import { calCss, dayName, listHtml, monthHtml, weekHtml } from "../cal/draw.js?v=68f477ba";
+import { pickCell, pickInput, toneOf } from "../inputs/pick-board/draw.js?v=68f477ba";
+import { infoRows } from "../info/rows.js?v=68f477ba";
+import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=68f477ba";
+import { asideCss, asideFrame, asideGrip, asideHead, asideMove } from "../page/aside.js?v=68f477ba";
+import { spanCss, spanNav } from "../page/span.js?v=68f477ba";
+import { toolsCss, toolBtns } from "../page/tools.js?v=68f477ba";
+import { tabsCss } from "../page/tabs.js?v=68f477ba";
+import { stateBox } from "../page/state.js?v=68f477ba";
+import { N } from "../values/values.js?v=68f477ba";
+import { BRANCH } from "../server/branch.js?v=68f477ba";
+import { say } from "../server/rows.mjs?v=68f477ba";
+import { SRV } from "../server/server.js?v=68f477ba";
+import { inputOf } from "./inputs.js?v=68f477ba";
+import { viewPageCss } from "./page.js?v=68f477ba";
+import { viewSet, viewSetCss } from "./set.js?v=68f477ba";
 
 export const calViewCss = css`
 .cv-go{margin:var(--간격-칸여백) 0 0;font-size:var(--글자-14)}
@@ -76,7 +76,7 @@ export function calView(host, spec, env) {
     subs = sift().subs; head(); popOff();
     if (why) { box.innerHTML = '<div role="status">' + stateBox({ icon: "info", title: "일정을 읽지 못했습니다", sub: why, act: { do: "again", label: "다시 읽기" } }) + "</div>"; return; }
     const r = range(), has = (L) => L.some((e) => e.to >= r.from && e.from <= r.to), t = new Date(), o = { day: now.day, today: today(), now: t.getHours() * HOUR + t.getMinutes(), E: shown, none: !got[m.view] || has(shown) ? "" : has(E) ? "조건에 맞는 일정이 없습니다 · 필터를 바꿔 보세요" : span(unit(), now.day).label + " 일정이 없습니다", join: (e) => whole(m) && e.top === "수업", name: "수업" };
-    if (now.cal === WEEK) { const was = box.querySelector(".ca.week"), y = was && seenY ? was.scrollTop : null, first = Math.min(...shown.filter((e) => e.s != null).map((e) => e.s)); put(box, weekHtml(Object.assign(o, { max: 5 })));
+    if (now.cal === WEEK) { const was = box.querySelector(".cx.week"), y = was && seenY ? was.scrollTop : null, first = Math.min(...shown.filter((e) => e.s != null).map((e) => e.s)); put(box, weekHtml(Object.assign(o, { max: 5 })));
       const w = box.firstChild; seenY = E.length > 0; w.scrollTop = y ?? (first < Infinity ? (first / DAY) * w.lastChild.offsetHeight - N["크기-20"] : 0); }   /* 처음에는 첫 일정이 보이게 */
     else { put(box, monthHtml(Object.assign(o, { max: fit() }))); }
     mark();
@@ -84,10 +84,10 @@ export function calView(host, spec, env) {
   /* 한 칸에 들어가는 줄 수 = 실제로 놓인 한 주의 높이로 */
   function fit() {
     if (!box.querySelector('[data-part="월간"]')) box.innerHTML = monthHtml({ day: now.day, today: "", E: [], max: 1 });
-    const w = box.querySelector(".ca-w"), c = getComputedStyle(w), px = (s) => parseFloat(s), one = N["크기-20"] + N["간격-2"], n = box.querySelectorAll(".ca-w").length, all = box.clientHeight - px(getComputedStyle(w.parentElement).paddingBottom) - w.parentElement.firstChild.offsetHeight;
+    const w = box.querySelector(".cx-w"), c = getComputedStyle(w), px = (s) => parseFloat(s), one = N["크기-20"] + N["간격-2"], n = box.querySelectorAll(".cx-w").length, all = box.clientHeight - px(getComputedStyle(w.parentElement).paddingBottom) - w.parentElement.firstChild.offsetHeight;
     return Math.max(2, Math.floor((Math.max(all / n, px(c.minHeight)) - N["크기-32"]) / one));
   }
-  const mark = () => box.querySelectorAll(".ca-ev").forEach((b) => b.classList.toggle("on", !!cur && b.dataset.id.split(",").includes(cur.id)));
+  const mark = () => box.querySelectorAll(".cx-ev").forEach((b) => b.classList.toggle("on", !!cur && b.dataset.id.split(",").includes(cur.id)));
 
   // ── 공통 일정 보조창 ──
   const asideOn = () => !!asideEl.firstChild;
@@ -110,7 +110,7 @@ export function calView(host, spec, env) {
 
   // ── 더보기 · 묶음 판, 필터 칩 ──
   function popOff() { if (!pop) return; unplace(pop); pop.remove(); pop = null; }
-  function popOn(from, title, L) { const again = pop && pop.from === from; popOff(); if (again) return; pop = document.createElement("div"); pop.from = from; pop.className = "ca-p"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", title); pop.innerHTML = listHtml(title, L); calEl.appendChild(pop); place(from, pop); mark(); }
+  function popOn(from, title, L) { const again = pop && pop.from === from; popOff(); if (again) return; pop = document.createElement("div"); pop.from = from; pop.className = "cx-p"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", title); pop.innerHTML = listHtml(title, L); calEl.appendChild(pop); place(from, pop); mark(); }
   function over(el, to) { const b = to.getBoundingClientRect(), L = flEl.getBoundingClientRect(); el.style.setProperty("--pop-x", L.right - b.right + "px"); el.style.setProperty("--pop-y", b.top - L.top + "px"); el.style.setProperty("--w", b.width + "px"); }
   function chipOff() { const c = FC; if (!c) return; FC = null; c.inp.destroy(); c.el.remove(); }
   function chipOn(i, from) {
@@ -133,7 +133,7 @@ export function calView(host, spec, env) {
     if (!list) { if (was) { table.show({ row: null }); listEl.hidden = true; env.hist({}); load(); } return; }
     listEl.hidden = false; spec.span.seg = { list: V.concat(TABLE), cur: TABLE, pick: mode }; if (!table) { spec.span.go(now.day); table = viewSet(listEl, spec, env); } table.show(loc);
   }
-  function move(n) { now.day = typeof n === "string" ? n : n ? step(unit(), now.day, n) : today(); asideOff(); box.querySelectorAll(".ca-ev,.ca-m").forEach((e) => e.remove()); E = []; draw(); load(); }
+  function move(n) { now.day = typeof n === "string" ? n : n ? step(unit(), now.day, n) : today(); asideOff(); box.querySelectorAll(".cx-ev,.cx-m").forEach((e) => e.remove()); E = []; draw(); load(); }
 
   on(calEl, "click", "data-pg", {
     fold: () => { fold = !fold; head(); }, span: (el) => move(+el.dataset.d), seg: (el) => mode(el.dataset.k), fchip: (el) => chipOn(+el.dataset.i, el), again: load,
