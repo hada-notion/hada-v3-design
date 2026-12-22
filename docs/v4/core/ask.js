@@ -2,8 +2,8 @@
 //   ask({ title, sub, lines [글], ok 단추 글, alt 둘째 단추 글, wait }) → Promise(확인 = true · 둘째 단추 = "alt" · 취소 · Esc · 바깥 누름 = false). sub · lines · alt · wait 는 없어도 됨
 //     wait = 줄 목록이 늦게 오는 물음: Promise{ ok, why, lines } — 기다리는 동안 '확인하는 중', 오면 그 자리에 lines, ok 가 아니면 까닭을 보이고 확인 단추를 끔
 // 모양 원본: tools/parts/tpl/confirm-box.html(제목 · 줄 목록 · 단추 36 · 폭 창폭-작은 · 가림막)
-import { css, esc, style } from "./dom.js?v=a913827e";
-import { icon } from "../icons/icon.js?v=a913827e";
+import { css, esc, style } from "./dom.js?v=c0062c9e";
+import { icon } from "../icons/icon.js?v=c0062c9e";
 
 const askCss = css`
 .ak{position:fixed;inset:0;z-index:var(--층-창);background:var(--그림자-회색9-32);display:flex;align-items:center;justify-content:center;font-family:var(--글꼴-기본);color:var(--회색-9)}
@@ -13,6 +13,7 @@ const askCss = css`
 .ak-l{margin:0;padding:0 0 0 var(--간격-묶음);display:flex;flex-direction:column;gap:var(--간격-붙임);font-size:var(--글자꼴-본문-크기);min-height:0;overflow-y:auto}
 .ak-f{display:flex;justify-content:flex-end;gap:var(--간격-기본)}
 .ak-b{height:var(--크기-36);padding:0 var(--간격-묶음);border:var(--선-테두리);border-radius:var(--모서리-4);background:var(--회색-1);color:var(--회색-8);font-family:inherit;font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기);display:inline-flex;align-items:center;gap:var(--간격-붙임);cursor:pointer}
+.ak-b:focus-visible{outline:none;background:var(--회색-2)}   /* 브라우저의 검은 선 대신 연한 바탕(대표 261223) — 파란 확인 단추는 늘 같은 꼴 */
 .ak-b.ok{border-color:var(--강조);background:var(--강조);color:var(--회색-1)}
 .ak-b:disabled{border-color:var(--회색-3);background:var(--회색-2);color:var(--회색-5);cursor:default}
 `;
