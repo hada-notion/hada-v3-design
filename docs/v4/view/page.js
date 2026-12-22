@@ -11,18 +11,18 @@
 //   정렬 · 그룹화 · 숨기기 = 표 작동 층의 보기 상태를 설정 줄(칩 · 판)과 잇는 일. 열 머리 메뉴와 설정 줄은 같은 상태를 쓴다(서버 저장소 docs/기준/화면/보기-어긋남-261219.md 7장). 줄 차례는 arrange(표 작동 층)로 세워 표에 넘긴다 — 원본 tools/menus/parts/grid-lib.js 줄 세우기 · core/06-js.txt 판 값
 //     고친 줄은 그 줄을 고르는 동안 그 자리, 다른 줄로 옮기면 정렬 자리로(묶음이 있으면 바로) — 보기-어긋남-261219.md 11장. 상태는 화면에만 둔다(저장 없음)
 //   빈 자리 문구 = tools/menus/parts/core/06-js.txt slotSay(불러오는 중… · 아직 …이 없습니다 · 목록을 읽지 못했습니다) · tools/srv-rows.js srvEmpty(다시 읽기) · 빈 줄 모양 = tools/parts/tpl/table-grid.html role=status 줄
-import { css, esc, style, put, on } from "../core/dom.js?v=e97b1cc5";
-import { iconBtnCss } from "../core/iconbtn.js?v=e97b1cc5";
-import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=e97b1cc5";
-import { tabsCss, tabs } from "../page/tabs.js?v=e97b1cc5";
-import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=e97b1cc5";
-import { asideCss, asideFrame, asideHead } from "../page/aside.js?v=e97b1cc5";
-import { viewPopCss, sortPop, groupPop, hidePop } from "../page/viewpop.js?v=e97b1cc5";
-import { table } from "../table/draw.js?v=e97b1cc5";
-import { arrange, SORT_MAX } from "../table/logic.mjs?v=e97b1cc5";
-import { infoRows } from "../info/rows.js?v=e97b1cc5";
-import { inputOf, idle } from "./inputs.js?v=e97b1cc5";
-import { N } from "../values/values.js?v=e97b1cc5";
+import { css, esc, style, put, on } from "../core/dom.js?v=2d64593b";
+import { iconBtnCss } from "../core/iconbtn.js?v=2d64593b";
+import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=2d64593b";
+import { tabsCss, tabs } from "../page/tabs.js?v=2d64593b";
+import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=2d64593b";
+import { asideCss, asideFrame, asideHead } from "../page/aside.js?v=2d64593b";
+import { viewPopCss, sortPop, groupPop, hidePop } from "../page/viewpop.js?v=2d64593b";
+import { table } from "../table/draw.js?v=2d64593b";
+import { arrange, SORT_MAX } from "../table/logic.mjs?v=2d64593b";
+import { infoRows } from "../info/rows.js?v=2d64593b";
+import { inputOf, idle } from "./inputs.js?v=2d64593b";
+import { N } from "../values/values.js?v=2d64593b";
 
 export const viewPageCss = css`
 .pv{display:contents}
@@ -40,7 +40,8 @@ const val = (x) => (typeof x === "function" ? x() : x);
 /* 정렬 · 묶음에 쓸 열 성격: 숫자 칸 · 날짜 칸 · 선택 칸의 옵션 순번(옵션 한 곳이 원본 — 고정 첫 값 lead 는 맨 앞) */
 const NUM = { "숫자": true, "금액": true, "단위": true };
 const optVals = (c) => { const L = (val(c.opts) || []).map((x) => (x && typeof x === "object" ? x.v : x)), F = Array.isArray(c.lead) ? c.lead.map(String) : []; return F.concat(L.filter((x) => !F.includes(x))); };
-const isSel = (c) => c.input === "고르기" && !c.multi && !c.kind;   /* 선택 칸(값 하나 · 옵션) — 묶을 수 있는 열 */
+const isSel = (c) => c.input === "고르기" && !c.multi && !c.kind;   /* 선택 칸(값 하나 · 옵션) — 옵션 순서로 정렬 · 묶음 */
+const canGroup = (c) => c.lead !== true && !["긴글", "파일", "사진", "편집기"].includes(c.input);   /* 묶을 수 있는 열 = 같은 값끼리 모을 수 있는 열 모두(대표 261222) — 이름 열 · 긴 글 · 파일은 뺌 */
 const sortInfo = (c) => ({ num: (c.input || "글") === "글" && !!NUM[c.kind], date: c.input === "날짜", opts: isSel(c) ? optVals(c) : null });
 /* 받침에 따라 이 · 가 */
 const iga = (w) => { const c = String(w).charCodeAt(String(w).length - 1); return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? "이" : "가"; };
@@ -70,7 +71,7 @@ export function page(box, o, hk) {
     const t = T[P.tab], S = t.tbl ? t.tbl.state() : null, nm = (k) => t.colOf[k].label, col = (k) => ({ key: k, label: nm(k) });
     if (!S) return toolRow({ chips: [], on: {}, open: null });
     const pop = P.pop === "sort" ? sortPop({ rows: S.sort.map((x) => ({ label: nm(x[0]), dir: x[1] })), cols: t.cols.map((c) => col(c.key)), max: SORT_MAX })
-      : P.pop === "group" ? groupPop({ cur: S.group, cols: t.cols.filter(isSel).map((c) => col(c.key)) })
+      : P.pop === "group" ? groupPop({ cur: S.group, cols: t.cols.filter(canGroup).map((c) => col(c.key)) })
       : P.pop === "hide" ? hidePop({ rows: S.order.concat(S.all.filter((k) => S.cols[k].hidden)).map((k) => ({ key: k, label: nm(k), on: !S.cols[k].hidden, fixed: S.cols[k].lead || k === S.group })) }) : "";
     return toolRow({ chips: t.tbl.chips(), on: { sort: S.sort.length > 0, group: !!S.group }, open: P.pop }) + pop;
   }
@@ -173,7 +174,7 @@ export function page(box, o, hk) {
       else {
         t.st = "ok"; t.rows = r.rows; t.cols = r.cols.map(width); t.colOf = Object.fromEntries(t.cols.map((c) => [c.key, c]));
         t.box.innerHTML = '<div class="pv-grid" aria-label="' + esc(L.noun) + ' 표"></div>';
-        t.tbl = table(t.box.firstChild, { rows: r.rows, cols: t.cols.map((c) => Object.assign({}, c, { lead: c.lead === true, group: isSel(c) })), text: L.text, html: (row, col) => { const c = t.colOf[col], I = inputOf(c); return I.cell ? I.cell(c, L.value(row, col)) : null; }, keys: idle(L.noun + " 표"), open: (req) => openCell(i, req), fx: (f) => fx(i, f), onSel: (sel) => moved(i, sel) });
+        t.tbl = table(t.box.firstChild, { rows: r.rows, cols: t.cols.map((c) => Object.assign({}, c, { lead: c.lead === true, group: canGroup(c) })), text: L.text, html: (row, col) => { const c = t.colOf[col], I = inputOf(c); return I.cell ? I.cell(c, L.value(row, col)) : null; }, keys: idle(L.noun + " 표"), open: (req) => openCell(i, req), fx: (f) => fx(i, f), onSel: (sel) => moved(i, sel) });
       }
       t.wait.splice(0).forEach((f) => f());
       if (i === P.tab) { asideSync(); if (t.tbl && box.getClientRects().length && (!document.activeElement || document.activeElement === document.body)) t.tbl.focus(); }

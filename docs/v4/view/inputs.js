@@ -3,10 +3,10 @@
 //                   cell(열 선언, 값) → 표 칸의 닫힌 모습 글(HTML) — 없으면 표가 글 그대로 그림 }
 //   idle(이름) = 표가 고른 칸에 놓고 키만 듣는 쉬는 입력 요소
 // 다른 입력기의 그리기 층이 생기면 여기에 한 줄 더하고, 화면 명세의 열 선언에서 input 만 바꾼다.
-import { textInput, blank } from "../inputs/text/draw.js?v=e97b1cc5";
-import { check } from "../inputs/text/logic.mjs?v=e97b1cc5";
-import { pickInput, pickCheck, pickCell } from "../inputs/pick-board/draw.js?v=e97b1cc5";
-import { dateInput, dateCheck } from "../inputs/date-board/draw.js?v=e97b1cc5";
+import { textInput, blank } from "../inputs/text/draw.js?v=2d64593b";
+import { check } from "../inputs/text/logic.mjs?v=2d64593b";
+import { pickInput, pickCheck, pickCell } from "../inputs/pick-board/draw.js?v=2d64593b";
+import { dateInput, dateCheck } from "../inputs/date-board/draw.js?v=2d64593b";
 export const INPUTS = {
   "글": { open: textInput, check },
   "고르기": { open: pickInput, check: pickCheck, cell: pickCell },
