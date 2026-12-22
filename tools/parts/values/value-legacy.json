@@ -98,7 +98,7 @@
   "날 line-height": 161,
   "날 px 여백": 41,
   "날 transition": 5,
-  "날 z-index": 46
+  "날 z-index": 45
  },
  "tools/menus/parts/core/03-js.txt": {
   "날 hex": 5
@@ -900,7 +900,7 @@
   "날 border": 3,
   "날 box-shadow": 2,
   "날 line-height": 1,
-  "날 z-index": 4
+  "날 z-index": 3
  },
  "tools/parts/tpl/table-matrix.html": {
   "날 border": 1,
