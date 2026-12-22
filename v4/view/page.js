@@ -115,7 +115,7 @@ export function page(box, o, hk) {
   function head() {
     const tab = o.tabs[P.tab], t = T[P.tab]; t.dirty = isDirty(P.tab);
     put(headEl, pageHead({ path: o.path.map((c) => ({ label: val(c.label), icon: c.icon, go: c.go })), close: o.close, fold: P.fold, icon: o.icon, tone: o.tone, badge: val(o.badge), title: val(o.title), sub: val(o.sub),
-      row: tabs({ tabs: o.tabs, cur: P.tab }) + toolBtns({ keys: tab.keys.filter((k) => k !== "add" || tab.list.make), on: { settings: P.tools, aside: P.aside, search: !!P.q }, dirty: t.dirty, find: P.find, chips: t.tbl ? fchips(t).map((i) => ({ i, t: ruleText(t, i), on: live(t.tbl.state().filter.rules[i]), dirty: changed(t).filter })) : [], add: tab.list ? tab.list.noun + " 추가" : "" }), under: tab.list && P.tools ? viewRow() : "" }));
+      row: tabs({ tabs: o.tabs, cur: P.tab }) + toolBtns({ keys: tab.keys.filter((k) => k !== "add" || tab.list.make), on: { settings: P.tools, aside: P.aside, search: !!P.q }, dirty: t.dirty, filter: !!t.tbl && t.tbl.state().filter.rules.some(live), find: P.find, chips: t.tbl ? fchips(t).map((i) => ({ i, t: ruleText(t, i), on: live(t.tbl.state().filter.rules[i]), dirty: changed(t).filter })) : [], add: tab.list ? tab.list.noun + " 추가" : "" }), under: tab.list && P.tools ? viewRow() : "" }));
     if (FP) FP.sync();
     const pe = headEl.querySelector(".vp") || flEl.querySelector(".vp");   /* 판 자리: 누른 단추의 오른쪽 끝에 맞춤 · 창 아래로 넘치지 않게 */
     if (pe) { const b = headEl.querySelector('.ps-b[aria-pressed="true"]').getBoundingClientRect(), h = pe.offsetParent.getBoundingClientRect(); pe.style.setProperty("--pop-x", Math.round(h.right - b.right) + "px"); pe.style.setProperty("--pop-y", Math.round(h.bottom) + "px"); }
@@ -146,9 +146,9 @@ export function page(box, o, hk) {
   const fpEl = document.createElement("div"); fpEl.addEventListener("keydown", (e) => { if (e.key === "Escape") e.stopPropagation(); });   /* 안쪽 겹이 받은 Esc 는 보조창 · 페이지까지 가지 않음 */
 
   // ── 찾기 칸 · 필터 칩 ──
-  const findAway = (e) => { if (!P.q && !FI.box.contains(e.target) && !(e.target.closest && e.target.closest('[data-k="search"]'))) findSet(false); };   /* 빈 채로 밖을 누르면 접힘 */
+  const findAway = (e) => { if (!P.q && !FI.box.contains(e.target) && !(e.target.closest && e.target.closest('[data-k="search"]'))) setTimeout(() => { if (!dead && P.find && !P.q) findSet(false); }, 0); };   /* 빈 채로 밖을 누르면 접힘 — 그 누름의 일이 끝난 뒤에. 먼저 접으면 머리가 다시 그려져 그 누름이 단추에 닿지 못함 */
   function findSet(open) {
-    if (P.find !== open) window[open ? "addEventListener" : "removeEventListener"]("pointerdown", findAway, true);
+    if (P.find !== open) window[open ? "addEventListener" : "removeEventListener"]("click", findAway, true);
     const back = !open && FI.box.contains(document.activeElement); P.find = open; head(); if (open) FI.focus(); else if (back) focus();
   }
   /* 찾기가 바뀜: 지금 표만 다시 거름(다른 탭은 옮겨 갈 때) */
@@ -437,7 +437,7 @@ export function page(box, o, hk) {
 
   // ── 표 칸의 입력기(표는 이 함수만 안다) ──
   /* 입력기에 넘길 값: 틀린 값이면 글 칸은 적힌 글 그대로, 판에서 고르는 칸은 빈 값 */
-  const seen = (i, row, c) => { const x = T[i].U.get(row, c.key); return !isWrong(x) ? x : (c.input || "글") === "글" ? x.t : ""; };
+  const seen = (i, row, c) => { const x = T[i].U.get(row, c.key); return !isWrong(x) ? x : ["글", "긴글"].includes(c.input || "글") ? x.t : ""; };
   /* 틀린 값을 버림: 원래 값으로 · 비움(blank) */
   const unbad = (i, row, col, blank) => { const x = T[i].U.get(row, col); change(i, [{ row, col, v: blank || !isWrong(x) ? "" : x.base }]); };
   function openCell(i, req) {
@@ -480,7 +480,7 @@ export function page(box, o, hk) {
     t.box.innerHTML = '<div class="pv-grid" aria-label="' + esc(L.noun) + ' 표"></div>';
     t.cellFx = cellFx({ tbl: () => t.tbl, cols: () => t.cols, noun: L.noun, make: L.make, text: L.text, value: L.value, est: L.est, change: (list) => change(i, list), notice: hk.notice, put: (p) => pasteIn(i, p),
       have: () => (L.make && L.make.have ? L.make.have().concat(t.rows.filter(t.U.isNew).flatMap((row) => L.make.keys(Object.fromEntries(t.cols.map((c) => [c.key, t.U.value(row, c.key)]))))) : []) });
-    t.tbl = table(t.box.firstChild, { rows: r.rows, cols: t.cols.map((c) => Object.assign({}, c, { lead: c.lead === true, group: canGroup(c), filter: kindOf(c), align: cellAlign(c) })), text: L.text, html: (row, col) => cellOf(i, row, col), keys: idle(L.noun + " 표"), none: () => noneHtml(i), add: !!L.make, open: (req) => openCell(i, req), fx: (f, e) => fx(i, f, e), onSel: (sel) => moved(i, sel) });
+    t.tbl = table(t.box.firstChild, { rows: r.rows, cols: t.cols.map((c) => Object.assign({}, c, { lead: c.lead === true, group: canGroup(c), filter: kindOf(c), align: cellAlign(c) })), text: L.text, html: (row, col) => cellOf(i, row, col), keys: idle(L.noun + " 표"), hold: (row, col) => (inputOf(t.colOf[col]).hold && !t.colOf[col].ro ? String(seen(i, row, t.colOf[col])) : ""), none: () => noneHtml(i), add: !!L.make, open: (req) => openCell(i, req), fx: (f, e) => fx(i, f, e), onSel: (sel) => moved(i, sel) });
   }
   function load(i) {
     const t = T[i], L = listOf(i);
@@ -598,6 +598,6 @@ export function page(box, o, hk) {
     change, runJob, infoCur: () => { const t = T[P.tab]; return t.info ? t.info.cur() : A && A.info ? A.info.cur() : T[P.tab].acol; },
     editing,
     refresh() { T.forEach((t) => { if (t.tbl) t.tbl.redraw(); if (t.info) t.info.refresh(); if (t.bar) t.bar.again(); }); if (A && A.info) A.info.refresh(); head(); if (A) asideSync(); },
-    destroy() { dead = true; window.removeEventListener("focus", renew); window.removeEventListener("pointerdown", findAway, true); T.forEach((t) => { if (t.U) t.U.stop(); if (t.bar) t.bar.close(); }); unwatch.forEach((f) => f()); if (P.pop) { window.removeEventListener("keydown", popKey, true); window.removeEventListener("pointerdown", popAway, true); } T.forEach((t) => { if (t.tbl) t.tbl.destroy(); if (t.info) t.info.destroy(); }); if (A && A.info) A.info.destroy(); host.remove(); },
+    destroy() { dead = true; window.removeEventListener("focus", renew); window.removeEventListener("click", findAway, true); T.forEach((t) => { if (t.U) t.U.stop(); if (t.bar) t.bar.close(); }); unwatch.forEach((f) => f()); if (P.pop) { window.removeEventListener("keydown", popKey, true); window.removeEventListener("pointerdown", popAway, true); } T.forEach((t) => { if (t.tbl) t.tbl.destroy(); if (t.info) t.info.destroy(); }); if (A && A.info) A.info.destroy(); host.remove(); },
   };
 }

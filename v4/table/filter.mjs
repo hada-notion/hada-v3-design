@@ -20,6 +20,7 @@ export const shape = (kind, op) => (BARE.includes(op) ? '' : op === 'mid' ? 'two
 export function kindOf(c) {
   const I = c.input || '글';
   if (I === '고르기' || (I === '글' && c.opts)) return 'sel';
+  if (I === '긴글') return 'text';
   return I === '글' ? (NUM.includes(c.kind) ? 'num' : 'text') : I === '체크' ? 'check' : I === '날짜' && c.kind !== '시각' ? 'date' : '';
 }
 const str = (v) => (v == null ? '' : Array.isArray(v) ? v.join(', ') : String(v));

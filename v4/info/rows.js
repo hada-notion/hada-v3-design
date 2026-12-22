@@ -74,7 +74,9 @@ export function infoRows(box, o) {
       else if (f.t === "show") x.el.scrollIntoView({ block: "nearest" });
     }
   }
-  function send(ev, e) { if (dead) return; const r = L.on(s, ev); s = r.s; apply(r.fx, e); paint(); }
+  function send(ev, e) {
+    if (dead) { if (ev.type === "fx" && ev.f.t === "save") o.save(ev.row, ev.f.v); return; }   /* 걷힌 뒤에 다 올라온 파일도 그 줄에 저장 */
+    const r = L.on(s, ev); s = r.s; apply(r.fx, e); paint(); }
 
   function actBtn(x, a) {
     x.el.insertAdjacentHTML("beforeend", '<button type="button" class="if-a" tabindex="-1" aria-label="' + esc(a.tip) + '" title="' + esc(a.tip) + '">' + icon(a.icon, 16, 2) + "</button>");

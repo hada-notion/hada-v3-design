@@ -8,6 +8,7 @@ const hex = (n) => getComputedStyle(document.documentElement).getPropertyValue('
 kinds(colorInput, [
   ['정해진 색', '주황', { addable: false }],
   ['색 추가', '하늘', { more: of('하늘', '민트'), presets: of('연두', '라벤더', '자주', '살구', '베이지') }],
+  ['색 직접 고르기', hex('민트'), { kind: '직접' }],
 ]);
 </script>
 </body></html>

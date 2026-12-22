@@ -1,5 +1,5 @@
 // 도구 단추(탭 줄 오른쪽) + 보기 설정 줄(탭 줄 아래 — 설정 단추로 여닫음).
-//   toolBtns({ keys [단추 이름 …], on { settings, aside, search }, dirty 보기 설정이 저장한 꼴에서 바뀜, find 찾기 칸이 펼쳐짐, chips [{ i, t, dirty }] 필터 칩, add 추가 단추 이름표 }) → 글 · 단추 이름: search · settings · print · add · more · aside(늘 맨 끝) · 돋보기 왼쪽 = 필터 칩 · 펼친 찾기 칸의 자리(.pl-find — 칸은 부르는 쪽이 그 위에 놓음)
+//   toolBtns({ keys [단추 이름 …], on { settings, aside, search }, dirty 보기 설정이 저장한 꼴에서 바뀜, filter 걸린 필터가 있음(보기 설정 단추의 아이콘만 강조 — 서버 저장소 docs/결정/화면/보기설정-단추-색.md), find 찾기 칸이 펼쳐짐, chips [{ i, t, dirty }] 필터 칩, add 추가 단추 이름표 }) → 글 · 단추 이름: search · settings · print · add · more · aside(늘 맨 끝) · 돋보기 왼쪽 = 필터 칩 · 펼친 찾기 칸의 자리(.pl-find — 칸은 부르는 쪽이 그 위에 놓음)
 //   toolRow({ dirty 저장한 꼴에서 바뀜(초기화 · 저장이 보임), chips [{ k, t, col, i }] 켜진 것 칩, on { filter, sort, group } 걸린 도구, was { 도구 이름: 저장한 꼴에서 바뀜 }, open 판이 열린 도구 이름 }) → 보기 설정 줄 글: 초기화 · 저장 | 켜진 것 칩 | 필터 · 정렬 · 그룹화 · 숨기기 · 레이아웃(글자 없이 아이콘만 — 레이아웃 고르기는 레이아웃 단추 안)
 //   주황 = 저장한 꼴에서 바뀐 도구(그 단추 · 그 칩 · 머리의 보기 설정 단추)와 찾는 글이 있는 돋보기 · 강조 = 걸려 있음(서버 저장소 docs/결정/화면/보기설정-줄-아이콘.md · 원본 core/05-js.txt headTools · sbTools)
 //   눌림 이름(data-pg): tool(data-k = 단추 이름) · view(data-k = reset · save · filter · sort · group · hide · layout) · chipx(data-k = 칩 이름 · data-c = 그 칩의 열(그룹화 칩) · data-i = 몇째 조건(필터 칩) — 그 칩을 끔) · fchip(data-i = 몇째 조건 — 머리의 필터 칩)
@@ -12,6 +12,7 @@ import { icon } from "../icons/icon.js";
 export const toolsCss = css`
 .pl{flex:none;margin-left:auto;display:flex;align-items:center;gap:var(--간격-붙임);padding-bottom:var(--간격-붙임)}
 .pl-b[aria-pressed="true"],.pl-b[aria-pressed="true"]:hover{background:var(--강조-연한바탕);color:var(--강조)}
+.pl-b.has{color:var(--강조)}
 .pl-b.dty,.pl-b.dty:hover,.pl-b.dty[aria-pressed="true"],.pl-b.dty[aria-pressed="true"]:hover{background:var(--주황-2);color:var(--주황-7)}
 .pl-find{flex:none;width:var(--크기-320);height:var(--크기-36)}
 .pl-c{flex:0 1 auto;min-width:0;max-width:var(--크기-200);height:var(--크기-32);box-sizing:border-box;padding:0 var(--간격-칸여백);border:var(--선-테두리);border-radius:var(--모서리-4);background:var(--회색-1);display:flex;align-items:center;gap:var(--간격-6);font-family:inherit;font-size:var(--글자-13);color:var(--회색-9);white-space:nowrap;cursor:pointer}
@@ -32,14 +33,14 @@ export const toolsCss = css`
 `;
 const BTN = {
   search: (o) => ["search", "검색 (Ctrl+F)", !!o.find, o.on.search],
-  settings: (o) => ["sliders", "보기 설정" + (o.dirty ? " (저장 안 한 변경 있음)" : ""), o.on.settings, o.dirty],
+  settings: (o) => ["sliders", "보기 설정" + (o.dirty || o.filter ? " (" + [o.filter && "필터 걸림", o.dirty && "저장 안 한 변경 있음"].filter(Boolean).join(" · ") + ")" : ""), o.on.settings, o.dirty, o.filter],
   print: (o) => ["print", "인쇄", ""],
   add: (o) => ["plus", o.add || "추가", ""],
   more: (o) => ["more", "더 보기", ""],
   aside: (o) => ["panel", (o.on.aside ? "보조창 닫기" : "보조창 열기") + " (Alt+])", o.on.aside],
 };
-export const toolBtns = (o) => '<div class="pl" data-part="도구 단추">' + (o.chips || []).map((c) => '<button type="button" class="pl-c' + (c.on ? " on" : "") + (c.dirty ? " dty" : "") + '" data-pg="fchip" data-i="' + c.i + '" aria-haspopup="listbox" title="' + esc(c.t) + '"><span class="ps-ct">' + esc(c.t) + "</span>" + icon("down", 14, 2) + "</button>").join("") + o.keys.map((k) => { const [ic, label, on, dty] = BTN[k](o);
-  return (k === "search" && o.find ? '<span class="pl-find"></span>' : "") + '<button type="button" class="tbn mid pl-b' + (dty ? " dty" : "") + '" data-pg="tool" data-k="' + k + '" aria-label="' + esc(label) + '" title="' + esc(label) + '"' + (on === "" ? "" : ' aria-pressed="' + (on ? "true" : "false") + '"') + ">" + icon(ic, 18) + "</button>"; }).join("") + "</div>";
+export const toolBtns = (o) => '<div class="pl" data-part="도구 단추">' + (o.chips || []).map((c) => '<button type="button" class="pl-c' + (c.on ? " on" : "") + (c.dirty ? " dty" : "") + '" data-pg="fchip" data-i="' + c.i + '" aria-haspopup="listbox" title="' + esc(c.t) + '"><span class="ps-ct">' + esc(c.t) + "</span>" + icon("down", 14, 2) + "</button>").join("") + o.keys.map((k) => { const [ic, label, on, dty, has] = BTN[k](o);
+  return (k === "search" && o.find ? '<span class="pl-find"></span>' : "") + '<button type="button" class="tbn mid pl-b' + (dty ? " dty" : has ? " has" : "") + '" data-pg="tool" data-k="' + k + '" aria-label="' + esc(label) + '" title="' + esc(label) + '"' + (on === "" ? "" : ' aria-pressed="' + (on ? "true" : "false") + '"') + ">" + icon(ic, 18) + "</button>"; }).join("") + "</div>";
 const VIEW = [["filter", "filter", "필터"], ["sort", "sort", "정렬"], ["group", "layers", "그룹화"], ["hide", "eye", "숨기기"], ["layout", "table", "레이아웃"]];
 const POP = { filter: true, sort: true, group: true, hide: true };   /* 누르면 판이 뜨는 도구 */
 export const toolRow = (o) => '<div class="ps" role="toolbar" aria-label="보기 설정">' +

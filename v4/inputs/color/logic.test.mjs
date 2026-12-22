@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { init, on, view, hex, dup, FIXED } from './logic.mjs';
+import { init, on, view, hex, dup, toHsv, fromHsv, soft, FIXED } from './logic.mjs';
 
 const run = (s, ...evs) => { let fx = []; for (const ev of evs) { const r = on(s, ev); s = r.s; fx = r.fx; } return { s, fx }; };
 const key = (k) => ({ type: 'key', key: k });
@@ -43,7 +43,7 @@ test('방향키로 옮기고 Enter · Space로 고름(= 바로 저장), Esc = �
   assert.deepEqual(run(init(O), key('Escape')).fx, [{ t: 'close' }]);
 });
 
-test('판이 닫힘 = 옮겨 둔 자리 · 색 더하기를 걷음(다음에 열면 지금 색부터)', () => {
+test('판이 닫힘 = 옮겨 둔 자리 · 색 추가를 걷음(다음에 열면 지금 색부터)', () => {
   const a = run(init(O), key('ArrowRight'), { type: 'close' });
   assert.equal(view(a.s).swatches.find((x) => x.act).v, '주황');
   assert.deepEqual(a.fx, []);
@@ -51,7 +51,7 @@ test('판이 닫힘 = 옮겨 둔 자리 · 색 더하기를 걷음(다음에 열
   const s0 = init(O); assert.equal(on(s0, { type: 'close' }).s, s0);
 });
 
-test('+ = 색 더하기 열기(addable을 끄면 + 없음)', () => {
+test('+ = 색 추가 열기(addable을 끄면 + 없음)', () => {
   const a = run(init(O), { type: 'open' });
   assert.equal(view(a.s).form.on, true);
   assert.equal(view(a.s).addOn, false);
@@ -62,7 +62,7 @@ test('+ = 색 더하기 열기(addable을 끄면 + 없음)', () => {
   assert.equal(run(off, { type: 'open' }).s.form, null);
 });
 
-test('색 더하기: 이름 + 색코드 → Enter = 더함을 효과로 알리고 판에 바로 보임(고르지는 않음)', () => {
+test('색 추가: 이름 + 색코드 → Enter = 더함을 효과로 알리고 판에 바로 보임(고르지는 않음)', () => {
   const { s, fx } = run(init(O), { type: 'open' }, { type: 'input', field: 'n', text: ' 남색 ' }, { type: 'input', field: 'hex', text: '3a4fa8' }, key('Enter'));
   assert.deepEqual(fx, [{ t: 'addColor', n: '남색', hex: '#3A4FA8' }]);
   assert.equal(view(s).form.on, false);
@@ -70,13 +70,13 @@ test('색 더하기: 이름 + 색코드 → Enter = 더함을 효과로 알리�
   assert.equal(s.val, '주황');
 });
 
-test('색 더하기: 추천 색을 누르면 이름 · 색코드가 채워짐', () => {
+test('색 추가: 추천 색을 누르면 이름 · 색코드가 채워짐', () => {
   const { s, fx } = run(init(O), { type: 'open' }, { type: 'preset', n: '민트' }, { type: 'add' });
   assert.deepEqual(fx, [{ t: 'addColor', n: '민트', hex: '#3CBFA0' }]);
   assert.deepEqual(view(run(s, { type: 'open' }).s).form.presets, []);
 });
 
-test('색 더하기: 틀리면 붙잡고 이유를 보임, 다시 치면 이유가 걷힘', () => {
+test('색 추가: 틀리면 붙잡고 이유를 보임, 다시 치면 이유가 걷힘', () => {
   const F = (n, h) => view(run(init(O), { type: 'open' }, { type: 'input', field: 'n', text: n }, { type: 'input', field: 'hex', text: h }, { type: 'add' }).s).form;
   assert.equal(F('', '#112233').err, '색 이름을 입력합니다');
   assert.equal(F('가'.repeat(21), '#112233').err, '이름은 20자까지입니다');
@@ -90,7 +90,7 @@ test('색 더하기: 틀리면 붙잡고 이유를 보임, 다시 치면 이유�
   assert.equal(view(run(a.s, { type: 'input', field: 'n', text: '남' }).s).form.err, '');
 });
 
-test('색 더하기 안에서 Esc = 더하기만 닫음(색 판은 그대로)', () => {
+test('색 추가 안에서 Esc = 더하기만 닫음(색 판은 그대로)', () => {
   const { s, fx } = run(init(O), { type: 'open' }, { type: 'input', field: 'n', text: '남색' }, key('Escape'));
   assert.deepEqual([view(s).form.on, fx], [false, []]);
   assert.equal(run(init(O), { type: 'open' }, { type: 'cancel' }).s.form, null);
@@ -133,4 +133,19 @@ test('view 의 색 값 이름은 값 이름표(values.json)에 있는 이름이�
   const v = view(run(init(O), { type: 'open' }).s);
   for (const x of v.swatches) assert.ok(has(x.line), 'line = ' + x.line);
   assert.ok(has(v.form.errInk), 'errInk = ' + v.form.errInk);
+});
+
+test('직접 고르기: 값 = 색코드 · 열면 바로 색 영역 · 꼴이 틀리면 붙잡음 · 같은 색이면 저장 없이 닫음', () => {
+  const s0 = init({ kind: '직접', v: '#2e8b57' }); assert.equal(view(s0).hex, '#2E8B57');
+  const a = on(s0, { type: 'open' }).s; assert.deepEqual([view(a).form.on, view(a).form.direct, view(a).form.hex], [true, true, '#2E8B57']);
+  assert.deepEqual(run(a, { type: 'add' }).fx, [{ t: 'done' }]);
+  assert.deepEqual(run(a, { type: 'input', field: 'hex', text: '#12ab34' }, key('Enter')).fx, [{ t: 'save', v: '#12AB34' }, { t: 'done' }]);
+  assert.equal(view(run(a, { type: 'input', field: 'hex', text: '12' }, { type: 'add' }).s).form.err, '#과 16진수 6자리(예 #RRGGBB)로 입력합니다');
+  assert.deepEqual(run(a, key('Escape')).fx, [{ t: 'close' }]);
+});
+
+test('색코드 ↔ 색 영역이 서로 되돌아옴 · 더한 색의 바탕 · 글자는 원본 계산과 같음', () => {
+  for (const h of ['#000000', '#FFFFFF', '#8DB83A', '#3AA0D8', '#B0368F', '#8F97A3', '#EFEEEB']) assert.equal(fromHsv(...toHsv(h)), h);
+  assert.equal(toHsv('#FFFFFF', 200)[0], 200);
+  assert.deepEqual(soft('#3CBFA0'), { bg: '#E2F5F1', ink: '#186251' });
 });

@@ -17,6 +17,7 @@ const ROWS = [
   ['wrong', '틀린 값(판에 없는 색)', { v: '청록', addable: false }],
   ['auto', '못 고침 · 자동', { v: '초록', ro: '상태에 따라 정해지는 색입니다', roKind: '자동' }],
   ['lock', '못 고침 · 고정', { v: '파랑', ro: true }],
+  ['direct', '직접 고르기(값 = 색코드)', { kind: '직접', v: hexOf('고르기-민트') }],
   ['low', '아래쪽 칸(판이 위로)', { v: '빨강', more: more(), fixedHex }],
 ];
 window.API = {}; window.LOG = {};

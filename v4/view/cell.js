@@ -19,13 +19,15 @@ export const cellCss = css`
 .ed .cl-bad{display:none}
 `;
 export const cellAlign = (c) => { const I = inputOf(c); return c.align || (I.align ? I.align(c) : ""); };
-/* 너비를 정하지 않은 열 = 열 이름이 다 보이는 너비(글자 수 × 글자 크기 + 칸 여백) — 적어도 기본 너비 */
-export const cellWidth = (c) => (c.w ? c : Object.assign({}, c, { w: Math.max(N["크기-120"], String(c.label).length * N["글자-14"] + N["간격-묶음"] * 2 + N["간격-칸여백"]) }));
+/* 너비를 정하지 않은 열 = 열 이름이 다 보이는 너비(글자 수 × 글자 크기 + 칸 여백) — 적어도 그 입력기의 기본 너비. 더 좁히는 것은 끌어서 */
+export const cellWidth = (c) => (c.w ? c : Object.assign({}, c, { w: Math.max(inputOf(c).w || N["크기-120"], String(c.label).length * N["글자-14"] + N["간격-묶음"] * 2 + N["간격-칸여백"]) }));
 export function cellOpen(c, req, x) {
-  const done = (how) => { inp.destroy(); x.over(); req.close(how); };
+  const I = inputOf(c); let shut = false;
+  if (I.keyless && (req.how === "compose" || req.text !== undefined)) { x.over(); req.close("esc"); return; }   /* 글로 넣는 값이 아닌 칸: 친 글자는 버림 */
+  const done = (how) => { shut = true; inp.destroy(); x.over(); req.close(how); };
   const end = (how) => { if (req.rows) x.put(inp.value());   /* 범위 = 한꺼번에: 끝날 때 그 값을 범위 안 그 열 칸에 모두 */ done(how); };
-  const inp = inputOf(c).open(req.host, Object.assign({}, c, { v: x.value, size: "칸", label: c.label + " 수정", el: req.el }), (f) => {
-    if (f.t === "save") { if (!req.rows) x.put(f.v); }
+  const inp = I.open(req.host, Object.assign({}, c, { v: x.value, size: "칸", label: c.label + " 수정", el: req.el }), (f) => {
+    if (f.t === "save") { if (!req.rows || shut) x.put(f.v); }   /* shut = 닫은 뒤에 다 올라온 파일 */
     else if (f.t === "enter") end("enter");
     else if (f.t === "next") end("tab");
     else if (f.t === "prev") end("shift-tab");

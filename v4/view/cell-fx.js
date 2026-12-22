@@ -13,7 +13,7 @@ import { textRows } from "../paste/read.mjs";
 const SKIP = 3;   /* 뺀 머리글을 이름으로 알리는 수 */
 const quote = (t) => (/[\t\n"]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t);
 export function cellFx(o) {
-  const unit = (o.make && o.make.unit) || "줄", check = (c, t) => (c.input === "날짜" ? { v: t, err: "" } : checkText(c, t));   /* 날짜는 paste/values.mjs 가 이미 봄 */
+  const unit = (o.make && o.make.unit) || "줄", check = (c, t) => (c.input === "날짜" ? { v: t, err: "" } : checkText(c.input === "긴글" ? Object.assign({}, c, { kind: "긴글" }) : c, t));   /* 날짜는 paste/values.mjs 가 이미 봄 */
   /* 끝 알림 · 물음에 덧붙이는 글 */
   const says = (p) => [p.dup && "이미 있는 " + o.noun + " " + p.dup + unit + " 뺌", p.pick && "고르는 칸이라 뺀 값 " + p.pick + "개", p.ro && "못 고치는 칸이라 뺀 값 " + p.ro + "개", p.skip.length && "넣지 않은 열: " + p.skip.slice(0, SKIP).join(", ") + (p.skip.length > SKIP ? " 외 " + (p.skip.length - SKIP) : "")].filter(Boolean);
   async function paste(f, clip) {

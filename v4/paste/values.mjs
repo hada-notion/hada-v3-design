@@ -22,6 +22,7 @@ function date(c, t, now) {
   return { t: v, err: "" };
 }
 export function tidy(c, text, now) {
+  if (c.input === "긴글") return { t: String(text == null ? "" : text), err: "" };   /* 줄 바꿈 그대로 */
   const t = String(text == null ? "" : text).replace(/[\s\u00a0]+/g, " ").trim();
   if (t === "") return { t, err: "" };
   if (c.input === "날짜") return date(c, t, now || new Date());

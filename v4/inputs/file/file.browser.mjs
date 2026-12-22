@@ -15,7 +15,7 @@ const t0 = Date.now(), browser = await chromium.launch(), results = [];
 const fresh = async () => {
   const page = await browser.newPage({ viewport: { width: 1100, height: 900 } });
   await page.route('http://v4.test/**', (route) => { const rel = decodeURIComponent(new URL(route.request().url()).pathname).replace(/^\/+/, ''), b = /(^|\/)\.\.(\/|$)/.test(rel) ? null : readV4(rel); if (b == null) return route.fulfill({ status: 404, body: '' }); route.fulfill({ status: 200, contentType: TYPE[path.extname(rel)] || 'text/plain', body: b }); });
-  const errs = [], reqs = []; page.on('pageerror', (e) => errs.push(String(e))); page.on('request', (r) => { if (!/^(http:\/\/v4\.test\/|blob:|data:)/.test(r.url())) reqs.push(r.url()); });
+  const errs = [], reqs = []; page.on('pageerror', (e) => errs.push(String(e))); page.on('filechooser', () => {});   /* 처음부터 듣고 있어야 키로 연 창을 놓치지 않음 */ page.on('request', (r) => { if (!/^(http:\/\/v4\.test\/|blob:|data:)/.test(r.url())) reqs.push(r.url()); });
   await page.goto('http://v4.test/inputs/file/keys/demo.html'); await page.waitForFunction(() => window.API && window.API.noneRo);
   page.errs = errs; page.reqs = reqs; return page;
 };
@@ -50,7 +50,7 @@ await T('한도 · 개수: 하나만 받는 칸은 첫 파일만 받고 나머�
 await T('고르기 단추: 놓는 자리 누름 · Enter · Space = 고르기 창(확장자 · 여럿), 고른 파일은 같은 길', async (p) => { const h = H(p, 'one');
   let [fc] = await Promise.all([p.waitForEvent('filechooser'), h.drop.click()]); eq(fc.isMultiple(), false); eq(await p.locator('#one .in-f-pick').getAttribute('accept'), '.pdf,.hwp');
   await fc.setFiles({ name: '고른파일.hwp', mimeType: 'application/x-hwp', buffer: Buffer.alloc(3000) }); await p.waitForFunction(() => window.LOG.one.some((f) => f.t === 'save')); eq(await h.rows(), '고른파일.hwp 3KB ×'); eq(await h.log(), 'upload:f2,save:고른파일.hwp');
-  await h.drop.focus(); [fc] = await Promise.all([p.waitForEvent('filechooser'), p.keyboard.press('Enter')]); [fc] = await Promise.all([p.waitForEvent('filechooser'), p.keyboard.press(' ')]);
+  await h.drop.focus(); for (const k of ['Enter', ' ']) { [fc] = await Promise.all([p.waitForEvent('filechooser'), p.keyboard.press(k)]); await fc.setFiles([]); }
   const g = H(p, 'many'); [fc] = await Promise.all([p.waitForEvent('filechooser'), g.drop.click()]); eq(fc.isMultiple(), true); eq(await p.locator('#many .in-f-pick').getAttribute('accept'), ''); });
 await T('붙여넣기 = 끌어 놓기와 같은 길', async (p) => { const h = H(p, 'one0'); await give(p, 'one0', 'paste', [['붙인파일.pdf', 4096, 'application/pdf']], '.in-f-drop'); await h.idle(); eq(await h.rows(), '붙인파일.pdf 4KB ×'); eq(await h.log(), 'upload:f1,save:붙인파일.pdf'); });
 await T('× = 줄을 빼고 바로 저장, 올리는 중인 줄의 × = 올리기만 멈춤', async (p) => { const h = H(p, 'many'); await h.x('성적표.xlsx').click(); eq(await h.rows(), '상담기록.hwp 47KB × | 시험지.png 717KB ×'); eq(await h.log(), 'save:상담기록.hwp+시험지.png');

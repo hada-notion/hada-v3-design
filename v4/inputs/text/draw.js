@@ -16,6 +16,7 @@ export const textCss = css`
 .in-t.sz-m{height:var(--크기-36)}
 .in-t.sz-l{height:var(--크기-44)}
 .in-t.sz-cell{border-radius:0;position:absolute;left:0;top:0;height:100%}
+textarea.in-t{resize:none;overflow:hidden;white-space:pre;line-height:calc(var(--간격-칸여백) * 2 + var(--줄-21))}
 .in-t.right{text-align:right}
 .in-t.frame{box-shadow:inset 0 0 0 var(--선-1) var(--회색-3)}
 .in-t.on,.in-t.err{caret-color:var(--강조)}
@@ -38,10 +39,15 @@ export const textAlign = (o) => L.init(Object.assign({}, o, { size: "칸" })).al
 
 export function errNote(text) { style(textCss); return '<div class="in-t-err" role="alert">' + esc(text) + "</div>"; }
 
+/* 넘겨받은 요소를 받은 꼴(쉬는 꼴)로 돌려 둠 */
+export function rest(el) {
+  el.className = IDLE; el.value = ""; el.readOnly = false; el.placeholder = ""; el.inputMode = "text"; el.removeAttribute("style");
+  el.removeAttribute("maxlength"); el.removeAttribute("aria-invalid");
+}
 export function blank(label) {
   style(textCss);
-  const el = document.createElement("input");
-  el.type = "text"; el.className = IDLE; el.autocomplete = "off"; el.spellcheck = false;
+  const el = document.createElement("textarea");   /* 여러 줄도 받는 요소 — 긴 글 칸에서도 한글 조합이 같은 요소에서 이어짐 */
+  el.rows = 1; el.className = IDLE; el.autocomplete = "off"; el.spellcheck = false;
   if (label) el.setAttribute("aria-label", label);
   return el;
 }
@@ -88,7 +94,7 @@ export function textInput(host, o, cb) {
     const r = L.on(s, ev); s = r.s; paint(); run(r.fx, e);
   }
   const H = {
-    input: (e) => send({ type: "input", text: el.value, caret: el.selectionStart, composing: composing || !!e.isComposing }, e),
+    input: (e) => send({ type: "input", text: el.value.replace(/[\r\n]+/g, ""), caret: el.selectionStart, composing: composing || !!e.isComposing }, e),
     compositionstart: (e) => send({ type: "compose" }, e),
     compositionend: (e) => { composing = false; send({ type: "input", text: el.value, caret: el.selectionStart }, e); },
     keydown: (e) => send({ type: "key", key: e.key, ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey, alt: e.altKey, composing: composing || !!e.isComposing || e.keyCode === 229 }, e),
@@ -104,10 +110,7 @@ export function textInput(host, o, cb) {
       if (dead) return; dead = true;
       Object.keys(H).forEach((k) => el.removeEventListener(k, H[k]));
       if (errEl) errEl.remove(); if (unitEl) { unitEl.remove(); el.style.removeProperty("padding-left"); el.style.removeProperty("padding-right"); }
-      if (own) { el.remove(); return; }
-      /* 넘겨받은 요소는 받은 꼴(쉬는 꼴)로 돌려 둔다 */
-      el.className = IDLE; el.value = ""; el.readOnly = false; el.placeholder = ""; el.inputMode = "text";
-      el.removeAttribute("maxlength"); el.removeAttribute("aria-invalid"); el.style.removeProperty("--bg"); el.style.removeProperty("--ink");
+      if (own) el.remove(); else rest(el);
     },
   };
 }

@@ -103,9 +103,7 @@ test('표 칸에서 엶(한 번 더 · Enter · F2) = 누름과 같이 바뀌고
   r = on(init({ v: '지각', opts: ATT }), { type: 'open' }); assert.deepEqual(r.fx, [{ t: 'save', v: '결석' }, { t: 'enter' }], '펼친 칩도 다음 값');
   r = on(init({ v: '', opts: ATT }), { type: 'open' }); assert.equal(r.s.v, '출석', '빈 값이면 첫 값');
 });
-test('표 칸에서 글자를 침 = 값이 아니라 버림 · 못 고치는 칸 = 이유만', () => {
-  let r = on(init({ v: false }), { type: 'open', text: 'a' });
-  assert.equal(r.s.v, false); assert.deepEqual(r.fx, [{ t: 'cancel' }]);
-  r = on(init({ v: true, ro: '수강료 설정에서 바꿉니다' }), { type: 'open' });
+test('못 고치는 칸을 표에서 엶 = 이유만', () => {
+  const r = on(init({ v: true, ro: '수강료 설정에서 바꿉니다' }), { type: 'open' });
   assert.equal(r.s.v, true); assert.deepEqual(r.fx, [{ t: 'notice', text: '수강료 설정에서 바꿉니다' }, { t: 'cancel' }]);
 });

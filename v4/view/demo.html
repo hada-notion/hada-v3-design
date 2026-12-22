@@ -35,8 +35,11 @@ for (let i = 0; i < 200; i++) {
   rows.push(k);
   data[k] = { name: FAM[i % 10] + GIV[Math.floor(i / 10)], grade: GRD[g][i % 3], school: SCH[g], phone: "010-0000-000" + (i % 10), parent: "010-0000-000" + ((i + 5) % 10),
     birth: i % 8 === 5 ? "" : String(2008 + (i % 9)), fee: String(180000 + (i % 7) * 20000), subject: SUB[i % 4], cls: CLS[i % 3], memo: i % 6 === 0 ? "상담 뒤 반 옮김" : "", state: STA[i % 7 === 6 ? 1 : i % 11 === 10 ? 2 : 0],
-    gender: i % 5 === 4 ? "" : GEN[i % 2].v, route: i % 4 === 3 ? "" : ROUTE[i % ROUTE.length].v, from: i % 3 === 2 ? "" : SCH[g], hold: i % 9 === 4, left: i % 4 === 1 ? "" : String(i % 4), joined: "2026." + String(1 + (i % 12)).padStart(2, "0") + "." + String(1 + (i % 28)).padStart(2, "0") };
+    gender: i % 5 === 4 ? "" : GEN[i % 2].v, route: i % 4 === 3 ? "" : ROUTE[i % ROUTE.length].v, from: i % 3 === 2 ? "" : SCH[g], hold: i % 9 === 4, note: i % 5 === 0 ? "수학은 선행 중, 국어 지문 읽기가 느림.\n숙제는 주 2회 확인." : "", tag: ["주황", "", "초록", "민트"][i % 4], doc: i % 6 === 1 ? [{ n: "재학증명서.pdf", s: 245760 }, { n: "상담기록.hwp", s: 48128 }] : [], pic: "", left: i % 4 === 1 ? "" : String(i % 4), joined: "2026." + String(1 + (i % 12)).padStart(2, "0") + "." + String(1 + (i % 28)).padStart(2, "0") };
 }
+const MORE = [{ n: "민트", hex: getComputedStyle(document.documentElement).getPropertyValue("--고르기-민트").trim() }];
+/* 올리기 흉내: 이 쪽 메모리에만(그림은 브라우저 안 주소) */
+const up = (f, x) => new Promise((ok) => { x.pct(50); setTimeout(() => ok({ ok: true, file: x.photo ? { src: URL.createObjectURL(f) } : { n: f.name, s: f.size } }), 300); });
 const COLS = [
   { key: "name", label: "이름", input: "글", kind: "글", pinned: true, w: 140, lead: true },
   { key: "grade", label: "학년", input: "글", kind: "글", w: 90 },
@@ -55,10 +58,14 @@ const COLS = [
   { key: "joined", label: "등록일", input: "날짜", kind: "날짜", w: 150 },
   { key: "hold", label: "등록 보류", input: "체크", w: 110 },
   { key: "left", label: "남은 보강", input: "글", kind: "단위", unit: "회", int: true, neg: false, w: 110 },
+  { key: "note", label: "특이사항", input: "긴글" },
+  { key: "tag", label: "표시 색", input: "색", more: () => MORE, add: (x) => { MORE.push(x); }, w: 110 },
+  { key: "doc", label: "첨부 파일", input: "파일", many: true, up, w: 180 },
+  { key: "pic", label: "사진", input: "사진", up, w: 90 },
 ];
 const colOf = (k) => COLS.find((c) => c.key === k);
 const raw = (row, col) => (col === "total" ? (data[row].fee === "" ? "" : String(Number(data[row].fee) * 3)) : data[row][col]);
-const text = (row, col) => String(raw(row, col));   /* 복사 · 정렬에 쓰는 글 — 칸에 보이는 꼴은 입력기가 그린다 */
+const text = (row, col) => (col === "doc" ? [].concat(raw(row, col) || []).map((f) => f.n).join(", ") : String(raw(row, col)));   /* 복사 · 정렬에 쓰는 글 — 칸에 보이는 꼴은 입력기가 그린다 */
 /* 줄 아이콘 색 = 상태 색(예시) · 추정 값 = 생년이 빈 줄은 학년으로 본 생년 */
 const TONE = { "재원": ["파랑-1", "파랑-7-2"], "휴원": ["회색-2", "회색-7"], "문의": ["고르기-노랑-바탕", "고르기-노랑-글자"] };
 const GRADE = { "초4": 2016, "초5": 2015, "초6": 2014, "중1": 2013, "중2": 2012, "중3": 2011, "고1": 2010, "고2": 2009, "고3": 2008 };

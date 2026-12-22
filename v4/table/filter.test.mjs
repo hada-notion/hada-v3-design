@@ -13,7 +13,7 @@ const D = {
 const got = (rules, any) => { const f = filterTest({ any: !!any, rules }, kind, (r, c) => D[r][c], '20261222'); return f ? Object.keys(D).filter(f).join('') : null; };
 
 test('열 성격: 거를 수 없는 입력기는 빈 글 · 선택지가 있는 글 칸은 고르기', () => {
-  assert.deepEqual([{}, { kind: '전화' }, { kind: '금액' }, { input: '날짜', kind: '날짜' }, { input: '날짜', kind: '시각' }, { input: '체크' }, { input: '고르기' }, { opts: [] }, { input: '긴글' }, { input: '파일' }].map(kindOf), ['text', 'text', 'num', 'date', '', 'check', 'sel', 'sel', '', '']);
+  assert.deepEqual([{}, { kind: '전화' }, { kind: '금액' }, { input: '날짜', kind: '날짜' }, { input: '날짜', kind: '시각' }, { input: '체크' }, { input: '고르기' }, { opts: [] }, { input: '긴글' }, { input: '파일' }].map(kindOf), ['text', 'text', 'num', 'date', '', 'check', 'sel', 'sel', 'text', '']);
 });
 test('글: 포함(줄표 빼고 쳐도) · 이다 · 아님 · 비어 있음 · 비어 있지 않음', () => {
   assert.equal(got([['tel', 'has', '00000002']]), 'b'); assert.equal(got([['name', 'has', '하']]), 'ab'); assert.equal(got([['tel', 'is', '01000000001']]), 'a');

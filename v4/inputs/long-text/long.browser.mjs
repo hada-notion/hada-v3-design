@@ -1,5 +1,5 @@
 // 입력기 ② 긴 글 — 그리기 층을 브라우저로 눌러 보는 시험. 돌리기: node v4/inputs/long-text/long.browser.mjs
-// 작은 시험 쪽(keys/demo.html)을 열어 꼴마다(긴 글 · 빈 값 · 못 고침 · 비울 수 없음 · 글자 수 한도 · 채움 칸 · 표 칸) 보기 · 열기 · 키 · 저장 · 붙잡기를 확인한다. v4 폴더를 뿌리로 연다.
+// 작은 시험 쪽(keys/demo.html)을 열어 꼴마다(긴 글 · 빈 값 · 못 고침 · 비울 수 없음 · 글자 수 한도 · 채움 칸) 보기 · 열기 · 키 · 저장 · 붙잡기를 확인한다. v4 폴더를 뿌리로 연다.
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -25,10 +25,10 @@ const eq = assert.equal;
 // 줄(정보 줄 i 번째) · 칸을 들여다보는 도우미
 const KEYS = ['memo', 'short', 'empty', 'lock', 'req', 'max', 'fill'];
 const H = (page, key) => {
-  const root = key === 'cell' ? '#cell' : '#rows [data-if="' + KEYS.indexOf(key) + '"]';
+  const root = '#rows [data-if="' + KEYS.indexOf(key) + '"]';
   const q = (sel, fn, arg) => page.evaluate(([r, s, f, a]) => { const el = document.querySelector(r + ' ' + s); return el ? new Function('el', 'a', 'return (' + f + ')(el, a)')(el, a) : null; }, [root, sel, fn.toString(), arg]);
   return {
-    press: () => page.locator(key === 'cell' ? root : root + ' .if-l').click(),
+    press: () => page.locator(root + ' .if-l').click(),
     open: async function () { await this.press(); await tick(page); await this.press(); await tick(page); },
     mode: () => page.evaluate((k) => window.H[k].view().mode, key),
     shown: () => q('.in-lt-t', (el) => el.textContent),
@@ -55,11 +55,11 @@ await T('보기: 3줄까지만 보이고 더 보기 → 모두 보임 · 접기,
 await T('한 번 누름 = 고름(입력칸은 안 보임) · 한 번 더 = 여러 줄 입력칸이 열림(글 전체 · 글 높이만큼)', async (p) => { const h = H(p, 'memo'); await h.press(); await tick(p); eq(await h.mode(), 'sel'); eq(await h.viewOn(), true); eq(await h.focused(), true);
   await h.press(); await tick(p); eq(await h.mode(), 'edit'); eq(await h.viewOn(), false); eq(await h.ta(), MEMO); eq(await h.focused(), true);
   const m = await h.ta((el) => [el.offsetHeight, el.scrollHeight, el.selectionStart, el.value.length]); assert.ok(m[0] >= m[1], '높이 ' + m); eq(m[2], m[3]); });
-await T('그 자리에서 열림: 글의 왼쪽 위 자리 · 줄 너비가 보기 글과 같고, 한 줄 글은 줄 높이도 그대로(정보 줄 · 표 칸 · 빈 값)', async (p) => {
-  for (const key of ['memo', 'short', 'empty', 'cell']) { const h = H(p, key), root = key === 'cell' ? '#cell' : '#rows [data-if="' + KEYS.indexOf(key) + '"]'; await h.press(); await tick(p);
+await T('그 자리에서 열림: 글의 왼쪽 위 자리 · 줄 너비가 보기 글과 같고, 한 줄 글은 줄 높이도 그대로(정보 줄 · 빈 값)', async (p) => {
+  for (const key of ['memo', 'short', 'empty']) { const h = H(p, key), root = '#rows [data-if="' + KEYS.indexOf(key) + '"]'; await h.press(); await tick(p);
     const was = await p.evaluate((r) => { const t = document.querySelector(r + ' .in-lt-t').getBoundingClientRect(), v = document.querySelector(r + ' .in-lt-v'), s = getComputedStyle(v); return [t.left, t.top, v.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight), document.querySelector(r).offsetHeight]; }, root);
     await h.press(); await tick(p); const now = await p.evaluate((r) => { const a = document.querySelector(r + ' .in-lt-a'), b = a.getBoundingClientRect(), s = getComputedStyle(a); return [b.left + parseFloat(s.paddingLeft), b.top + parseFloat(s.paddingTop), a.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight), document.querySelector(r).offsetHeight, s.wordBreak, a.scrollTop]; }, root);
-    for (const i of key === 'cell' ? [0, 1, 3] : key === 'memo' ? [0, 1, 2] : [0, 1, 2, 3]) assert.ok(Math.abs(was[i] - now[i]) < 0.6, key + ' ' + i + ': ' + was + ' → ' + now); eq(now[4], 'break-all'); eq(now[5], 0); await K(p, 'Escape', 'Escape'); } });
+    for (const i of key === 'memo' ? [0, 1, 2] : [0, 1, 2, 3]) assert.ok(Math.abs(was[i] - now[i]) < 0.6, key + ' ' + i + ': ' + was + ' → ' + now); eq(now[4], 'break-all'); eq(now[5], 0); await K(p, 'Escape', 'Escape'); } });
 await T('Enter · Shift+Enter = 줄 바꿈(저장 없음), 치는 만큼 높이가 자람, Ctrl+Enter = 저장 뒤 고른 채', async (p) => { const h = H(p, 'short'); await h.open(); const h0 = await h.ta((el) => el.offsetHeight); eq(h0, 36);
   await K(p, 'Enter'); await ty(p, '둘째'); await K(p, 'Shift+Enter'); await ty(p, '셋째'); await K(p, 'Enter', 'Enter', 'Enter'); await ty(p, '끝'); eq(await h.saved(), '한 줄짜리 글'); eq(await h.mode(), 'edit');
   assert.ok(await h.ta((el) => el.offsetHeight) > h0, '높이가 자람'); await K(p, 'Control+Enter'); eq(await h.saved(), '한 줄짜리 글\n둘째\n셋째\n\n\n끝'); eq(await h.mode(), 'sel'); eq(await h.log(), 'save,enter'); eq(await h.more(), '더 보기'); });
@@ -77,9 +77,6 @@ await T('채움 칸 넣기: 단추를 누르면 커서 자리에 #{이름} · �
   await K(p, 'Control+Enter'); eq(await h.saved(), '안녕하세요 #{학생이름}! 학생#{전달사항}'); assert.deepEqual((await h.marks()).map((x) => x.split('|')[0]), ['#{학생이름}', '#{전달사항}']); });
 await T('손잡이: 글 높이보다 크게 끌어 둔 높이를 효과로 알림(기억은 자리 몫) · 다시 열면 그 높이', async (p) => { const h = H(p, 'short'); await h.open(); await p.evaluate(() => { const el = document.querySelector('#rows [data-if="1"] .in-lt-a'); el.style.height = '180px'; el.dispatchEvent(new MouseEvent('mouseup', { bubbles: true })); }); await tick(p);
   eq(await h.log(), 'height'); eq(await p.evaluate(() => sessionStorage.getItem('h:short')), '180'); await ty(p, '!'); eq(await h.ta((el) => el.offsetHeight), 180); await K(p, 'Escape'); await h.press(); await tick(p); eq(await h.ta((el) => el.offsetHeight), 180); });
-await T('표 칸: 한 줄 말줄임 · 두 번 누르면 칸 위에 떠서 여러 줄 입력 · Ctrl+Enter 저장 뒤 다시 한 줄', async (p) => { const h = H(p, 'cell'); const m = await p.evaluate(() => { const t = document.querySelector('#cell .in-lt-t'), s = getComputedStyle(t); return [s.whiteSpace, s.textOverflow, t.scrollWidth > t.clientWidth, document.querySelector('#cell .in-lt').offsetHeight]; }); assert.deepEqual(m, ['nowrap', 'ellipsis', true, 45]); eq(await h.more(), null);
-  await h.open(); eq(await h.mode(), 'edit'); const e = await p.evaluate(() => { const b = document.querySelector('#cell .in-lt-e'), c = document.getElementById('cell').getBoundingClientRect(), r = b.getBoundingClientRect(); return [getComputedStyle(b).position, r.height >= 45, Math.round(r.top - c.top) <= 1, document.getElementById('cell').offsetHeight]; }); assert.deepEqual(e, ['absolute', true, true, 47]);
-  assert.match(await h.ta(), /\n둘째 줄은 열어야 보입니다\.$/); await K(p, 'Enter'); await ty(p, '셋째 줄'); await K(p, 'Control+Enter'); assert.match(await h.saved(), /\n셋째 줄$/); eq(await h.mode(), 'sel'); eq(await h.viewOn(), true); eq(await h.log(), 'save,enter'); });
 
 await browser.close();
 const bad = results.filter((r) => !r[0]);

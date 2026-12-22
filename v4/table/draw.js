@@ -41,9 +41,9 @@ button.tb-end{cursor:pointer}
 .tb-row{position:absolute;left:0;display:grid;grid-template-columns:var(--w);align-items:center;box-sizing:border-box;height:calc(var(--간격-칸여백) * 2 + var(--줄-21));border-bottom:var(--선-구분);line-height:var(--크기-20);background:var(--회색-1);cursor:pointer}
 .tb-c{position:relative;align-self:stretch;box-sizing:border-box;min-width:0;display:flex;align-items:center;padding:0 var(--간격-묶음)}
 .tb-c{--칸선-위:calc(var(--선-1) * -1);--칸선-아래:calc(var(--선-1) * -1);--칸선-왼:calc(var(--선-1) * -1);--칸선:var(--칸선-위) 0 var(--칸선-아래) var(--칸선-왼)}   /* 입력 중 · 틀림 테두리가 놓이는 자리 = 표의 칸 선 위(옆 칸과 한 줄). 가려지는 쪽(머리 줄 · 고정 열 바로 옆)만 칸 안쪽 */
-.tb-row[data-ri="0"] .tb-c{--칸선-위:0}
-.tb-c:first-child,.tb-c.pinl+.tb-c{--칸선-왼:0}
-.tb-c.gm:not(.gn){--칸선-아래:0}
+.tb-row[data-ri="0"] .tb-c{--칸선-위:calc(var(--선-1) * 0)}
+.tb-c:first-child,.tb-c.pinl+.tb-c{--칸선-왼:calc(var(--선-1) * 0)}   /* 단위 없는 0 은 calc 안에서 틀린 값이 됨 */
+.tb-c.gm:not(.gn){--칸선-아래:calc(var(--선-1) * 0)}
 .tb-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tb-t:has(>span){display:flex;align-items:center;gap:var(--간격-붙임)}
 .tb-hl{display:inline-block;vertical-align:top}
@@ -178,6 +178,7 @@ export function table(box, o) {
     if (!keys || edit) return;
     const to = (s.sel && cellEl(s.sel.row, s.sel.col)) || inn;
     if (keys.parentElement !== to) to.appendChild(keys);
+    const t = s.sel && o.hold ? o.hold(s.sel.row, s.sel.col) : ""; if (keys.value !== t) { keys.value = t; keys.setSelectionRange(t.length, t.length); }   /* 이어 쓰는 칸 = 저장된 글을 미리 쥠 */
     if (had && document.activeElement !== keys) keys.focus({ preventScroll: true });
   }
   function focus() { if (keys && !edit && document.activeElement !== keys) keys.focus({ preventScroll: true }); }

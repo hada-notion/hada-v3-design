@@ -2,7 +2,7 @@
 //   checkInput(host, o, cb) → { send(ev), value(), view(), el, destroy() }
 //     host = 자리가 주는 상자(position:relative 인 상자). o = 작동 층 init 에 넘기는 값 그대로 + size '칸'(표 칸을 꽉 채움) | 그 밖(줄 높이 36)
 //     cb(효과) = 자리가 받을 것: save · undo · notice · enter · cancel(표 칸에서 열었을 때). eat 는 여기서 바로 처리한다
-//   checkCell(o, 값) → 표 칸의 닫힌 모습 글(HTML). 표 칸에서 열면({ type:'open' }) 누름과 같이 바뀌고 효과 enter 로 끝난다(글자를 친 것은 cancel)
+//   checkCell(o, 값) → 표 칸의 닫힌 모습 글(HTML). 표 칸에서 열면({ type:'open' }) 누름과 같이 바뀌고 효과 enter 로 끝난다
 //     view() = 작동 층의 그릴 값 + mode(포커스가 안에 있으면 'sel' — 정보 줄이 고른 줄을 아는 값)
 //   누름 · Space · Enter(단추의 기본 동작) = 바뀜. 못 고치는 칸은 누르면 이유(notice)만 알리고 표지(자물쇠 = 고정 · 계산 = 자동)를 옆에 둔다.
 // 자리가 무엇인지 모른다. 자리마다 다른 것은 넘겨받는 값(size · 상자)뿐이다.
