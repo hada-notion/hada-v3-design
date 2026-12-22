@@ -8,5 +8,5 @@
 - 고른 채 Delete · Backspace = 값 비우기(`save{v:''}` — 비울 수 없는 칸이면 오류로 붙잡고, 못 고치는 칸이면 이유 알림). 한글 조합 중(`composing`)의 키는 키로 보지 않는다. 저장 · 다음 칸 · 되돌리기는 자리가 효과를 받아 한다.
 - 도면: 서버 저장소 `docs/기준/화면/시안/정보탭-시안-5판/Inputs.dc.html` ① · `States.dc.html` · `docs/기준/화면/결정표-입력창-표기-261219.md` B1 · B2 · B3 · B8 · B9 · B10 · B14
 - 그리기 층 `draw.js`: `textInput(host, o, cb)` → `{ send, value, view, el, destroy }`(o = 위 받는 것 + `el` 자리가 이미 가진 입력 요소) · `blank(이름)` → 쉬는 입력 요소. `focus · select · caret · eat` 는 바로 처리하고 나머지 효과는 `cb` 로 자리에 넘긴다. 조합 중에는 입력칸 값을 다시 쓰지 않는다. host 는 `position:relative` 인 상자
-- 표 칸의 닫힌 모습: `textCell(o, 값)` = 그릴 값의 `text`(쉼표 · 전화 하이픈 · 금액 '원' · 단위 글) · `textAlign(o)` = 정렬. 표는 이것을 그대로 그린다(시험판에서 꼴을 고치면 표 칸도 같이 바뀜)
+- 표 칸의 닫힌 모습: `textCell(o, 값)` = 그릴 값의 `text`(쉼표 · 전화 하이픈 · 금액 '원' · 단위 글) · `textAlign(o)` = 표 칸의 정렬(숫자 · 금액 · 단위만 오른쪽 — 정보 줄은 모두 왼쪽). 표는 이것을 그대로 그린다(시험판에서 꼴을 고치면 표 칸도 같이 바뀜)
 - 시험: `node --test "v4/inputs/**/*.test.mjs"`

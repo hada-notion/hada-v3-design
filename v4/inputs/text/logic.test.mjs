@@ -113,7 +113,7 @@ test('한글 입력 중(composing)에는 Enter · Esc · Tab 을 키로 보지 �
 });
 
 test('금액: 쉼표 · 단위 원 · 오른쪽 정렬, 저장 값은 쉼표 없는 수', () => {
-  let s = sel({ kind: '금액', v: '120000' });
+  let s = sel({ kind: '금액', v: '120000', size: '칸' });
   let v = view(s); assert.equal(v.text, '120,000원'); assert.equal(v.unit, '원'); assert.equal(v.unitOn, true); assert.equal(v.align, '오른쪽');
   let r = on(on(s, key('Enter')).s, { type: 'input', text: '1250000', caret: 7 });
   assert.equal(view(r.s).text, '1,250,000'); assert.deepEqual(r.fx, [{ t: 'caret', at: 9 }]);
@@ -249,13 +249,13 @@ test('표 칸의 빈 값은 비워 둔다 — 고르면 예시가 보인다', ()
   assert.equal(view(s).ph, ''); assert.equal(view(on(s, { type: 'press' }).s).ph, '010-0000-0000');
 });
 test('단위: 숫자 뒤에 단위가 붙어 보임 · 쉼표 · 오른쪽 정렬 · 저장 값은 수만', () => {
-  let s = sel({ kind: '단위', unit: '분', v: '1200' });
+  let s = sel({ kind: '단위', unit: '분', v: '1200', size: '칸' });
   let v = view(s); assert.equal(v.text, '1,200분'); assert.equal(v.align, '오른쪽');
   let r = run(s, [key('Enter'), typed('90분'), key('Enter')]); assert.deepEqual(saves(r.fx), ['90']); assert.equal(view(r.s).text, '90분');
   assert.equal(view(sel({ kind: '단위', unit: '쪽', v: '' })).text, '');
 });
 test('숫자: 오른쪽 정렬 · 치는 중 쉼표 · 소수 · 음수는 받고 명세로 막음', () => {
-  assert.equal(view(init({ kind: '숫자', v: '1250' })).align, '오른쪽');
+  assert.equal(view(init({ kind: '숫자', v: '1250', size: '칸' })).align, '오른쪽');
   let r = on(on(sel({ kind: '숫자', v: '' }), key('Enter')).s, { type: 'input', text: '12500', caret: 5 }); assert.equal(view(r.s).text, '12,500');
   assert.deepEqual(saves(run(sel({ kind: '숫자', v: '' }), [key('Enter'), typed('-1.5'), key('Enter')]).fx), ['-1.5']);
   assert.equal(view(run(sel({ kind: '숫자', v: '', int: true }), [key('Enter'), typed('1.5'), key('Enter')]).s).err, '소수 없이 적어 주세요');
@@ -271,5 +271,7 @@ test('표 칸의 닫힌 모습(size 칸): 쉼표 · 금액 원 · 단위 글 · 
   assert.equal(cell({ kind: '금액', v: '180000' }), '180,000원'); assert.equal(cell({ kind: '단위', unit: '회', v: '1200' }), '1,200회');
   assert.equal(cell({ kind: '숫자', v: '1234.5' }), '1,234.5'); assert.equal(cell({ kind: '전화', v: '01000000001' }), '010-0000-0001');
   assert.equal(cell({ kind: '금액', v: '' }), ''); assert.equal(cell({ kind: '단위', unit: '회', v: '' }), '');
-  assert.deepEqual(['글', '숫자', '금액', '단위', '전화', '이메일', '번호'].map((kind) => init({ kind }).align), ['왼쪽', '오른쪽', '오른쪽', '오른쪽', '왼쪽', '왼쪽', '왼쪽']);
+  const al = (size) => ['글', '숫자', '금액', '단위', '전화', '이메일', '번호'].map((kind) => init({ kind, size }).align);
+  assert.deepEqual(al('칸'), ['왼쪽', '오른쪽', '오른쪽', '오른쪽', '왼쪽', '왼쪽', '왼쪽']);
+  ['작게', '기본', '크게'].forEach((z) => assert.ok(al(z).every((a) => a === '왼쪽')));   /* 정보 줄은 숫자도 왼쪽(대표 261223) */
 });
