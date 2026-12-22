@@ -114,7 +114,7 @@ test('한글 입력 중(composing)에는 Enter · Esc · Tab 을 키로 보지 �
 
 test('금액: 쉼표 · 단위 원 · 오른쪽 정렬, 저장 값은 쉼표 없는 수', () => {
   let s = sel({ kind: '금액', v: '120000', size: '칸' });
-  let v = view(s); assert.equal(v.text, '120,000원'); assert.equal(v.unit, '원'); assert.equal(v.unitOn, true); assert.equal(v.align, '오른쪽');
+  let v = view(s); assert.equal(v.text, '120,000원'); assert.deepEqual(v.unit, ['', '원']); assert.equal(v.unitOn, true); assert.equal(v.align, '오른쪽');
   let r = on(on(s, key('Enter')).s, { type: 'input', text: '1250000', caret: 7 });
   assert.equal(view(r.s).text, '1,250,000'); assert.deepEqual(r.fx, [{ t: 'caret', at: 9 }]);
   r = on(r.s, key('Enter')); assert.deepEqual(saves(r.fx), ['1250000']);
@@ -256,8 +256,14 @@ test('단위: 숫자 뒤에 단위가 붙어 보임 · 쉼표 · 오른쪽 정�
 });
 test('단위를 함수로 주면 그때그때 물음: 보이는 글 · 붙여 적은 단위 떼기', () => {
   let u = '쪽'; const s = sel({ kind: '단위', unit: () => u, v: '120' }); assert.equal(view(s).text, '120쪽');
-  u = '문제'; assert.equal(view(s).text, '120문제'); assert.equal(view(s).unit, '문제');
+  u = '문제'; assert.equal(view(s).text, '120문제'); assert.deepEqual(view(s).unit, ['', '문제']);
   assert.deepEqual(saves(run(s, [key('Enter'), typed('30문제'), key('Enter')]).fx), ['30']);
+});
+test('단위 글 속의 n = 숫자 자리: 앞 · 뒤 · 가운데 · n 이 없으면 뒤 · 영어 낱말 속 n 은 아님', () => {
+  const of = (unit, v = '1200') => view(sel({ kind: '단위', unit, v })).text;
+  assert.deepEqual(['P.n', 'n쪽', '제n회', '쪽', 'Pn', 'nth', 'min', 'n min', 'n'].map((u) => of(u)), ['P.1,200', '1,200쪽', '제1,200회', '1,200쪽', 'P1,200', '1,200th', '1,200min', '1,200 min', '1,200']);
+  assert.equal(of('P.n', ''), ''); assert.equal(view(sel({ kind: '단위', unit: 'P.n', v: '' })).ph, 'P.1,234');
+  ['P.35', '35', 'P. 35', 'p.35'].forEach((t) => assert.deepEqual(saves(run(sel({ kind: '단위', unit: 'P.n', v: '' }), [key('Enter'), typed(t), key('Enter')]).fx), ['35']));
 });
 test('숫자: 오른쪽 정렬 · 치는 중 쉼표 · 소수 · 음수는 받고 명세로 막음', () => {
   assert.equal(view(init({ kind: '숫자', v: '1250', size: '칸' })).align, '오른쪽');

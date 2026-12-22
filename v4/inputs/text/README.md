@@ -1,6 +1,6 @@
 # 입력기 ① 글 (작동 층)
 
-- 받는 것 `init(o)`: `v` 저장된 값 · `kind` 글 | 숫자 | 금액 | 전화 | 번호 | 이메일 · `ph` · `label` · `unit`(금액 기본 '원') · `align` · `size` 작게 | 기본 | 크게 | 칸 · `frame` 늘 테두리 · `max` · `req` · `ro`(true | 이유 글) · `roKind` 자동 | 고정(기본) · `check(값)` → 오류 글
+- 받는 것 `init(o)`: `v` 저장된 값 · `kind` 글 | 숫자 | 금액 | 전화 | 번호 | 이메일 · `ph` · `label` · `unit`(금액 기본 '원' · 글 속의 n = 숫자 자리: P.n · n쪽 · 제n회, n 이 없으면 뒤에 붙음) · `align` · `size` 작게 | 기본 | 크게 | 칸 · `frame` 늘 테두리 · `max` · `req` · `ro`(true | 이유 글) · `roKind` 자동 | 고정(기본) · `check(값)` → 오류 글
 - 이벤트 `on(s, ev)`: `press` 누름(고름 → 입력) · `focus` · `open{text?}` · `compose` 한글 조합 시작 · `input{text, caret?, composing?}` · `key{key, ctrl, shift, composing}` · `blur` 칸 밖 · `set{v}` 밖에서 값이 바뀜
 - 효과 `fx`: `save{v}` · `cancel` · `enter`(Enter 로 끝남) · `next` · `prev` · `drop`(고름 풀림) · `hold`(틀린 꼴 — 그 누름을 삼킬 것) · `undo{v}` · `notice{text}` · `focus{caret?}` · `select{how}` · `caret{at}` · `eat`(그 키의 기본 동작 막기)
 - 그릴 값 `view(s)`: `mode`('' | sel | edit) · `text` · `err` · `unit` · `align` · `inputMode` · `icon`(연필 | 자물쇠 = 고정 | 계산 = 자동) · `roKind` · 값 이름 `height` · `corner` · `border` · `bg` · `ring` · `ink` · `caret`
