@@ -30,11 +30,11 @@ const H = (page, key) => {
   return {
     btn: (i) => page.locator(root + ' button').nth(i || 0),
     label: () => page.locator(root + ' .if-l'),
-    checked: () => all('button', (el) => el.getAttribute('aria-checked')).then((x) => x[0]),
+    checked: () => all('button:not(.if-x)', (el) => el.getAttribute('aria-checked')).then((x) => x[0]),
     mark: () => all('.in-k-b svg', () => 1).then((x) => x.length),
     chips: () => all('button:not(.if-x)', (el) => el.textContent + (el.getAttribute('aria-pressed') === 'true' ? '*' : '')).then((x) => x.join(' ')),
     ro: () => all('.in-k-ro', (el) => el.title).then((x) => x[0] || null),
-    disabled: () => all('button', (el) => el.getAttribute('aria-disabled')).then((x) => x.join()),
+    disabled: () => all('button:not(.if-x)', (el) => el.getAttribute('aria-disabled')).then((x) => x.join()),
     focused: () => all('button:not(.if-x)', (el) => document.activeElement === el).then((x) => x.indexOf(true)),
     saved: () => page.evaluate((k) => window.SAVED[k], key),
     log: () => page.evaluate((k) => window.LOG[k].map((f) => f.t + (f.v != null ? ':' + f.v : '')).join(','), key),
