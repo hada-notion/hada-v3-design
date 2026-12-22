@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>입력기 ⑦ 파일 · 사진 — 꼴 · 빈 값 · 못 고침 · 틀린 값</title>
-<style>@import url("../../values/values.css?v=ebcbadfb");body{margin:0;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9);background:var(--회색-1)}.box{display:grid;grid-template-columns:repeat(3,var(--크기-320));gap:var(--간격-8) var(--간격-28);padding:var(--간격-24);align-items:start}h3{margin:var(--간격-12) 0 var(--간격-6);font-size:var(--글자-13);font-weight:var(--굵기-600)}.cell{position:relative}pre{font-family:inherit;font-size:var(--글자-12);color:var(--회색-6);margin:var(--간격-4) 0 0;min-height:var(--크기-18);white-space:pre-wrap}</style></head><body>
+<style>@import url("../../values/values.css?v=fed11ccb");body{margin:0;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9);background:var(--회색-1)}.box{display:grid;grid-template-columns:repeat(3,var(--크기-320));gap:var(--간격-8) var(--간격-28);padding:var(--간격-24);align-items:start}h3{margin:var(--간격-12) 0 var(--간격-6);font-size:var(--글자-13);font-weight:var(--굵기-600)}.cell{position:relative}pre{font-family:inherit;font-size:var(--글자-12);color:var(--회색-6);margin:var(--간격-4) 0 0;min-height:var(--크기-18);white-space:pre-wrap}</style></head><body>
 <!-- 로그인 없이 보는 시험 쪽. 값은 예시. v4 폴더를 뿌리로 하는 작은 서버로 연다(file.browser.mjs 가 그렇게 엶).
      부르는 쪽 흉내(가짜 처리기): upload 를 받으면 서버 없이 진행 40 → 다 올라옴을 돌려준다(이름이 '실패'로 시작하면 올리지 못함). window.MANUAL 을 켜면 40 에서 멈추고 window.finish(칸, id) 로 끝낸다.
      사진 주소는 브라우저 안 주소(고른 파일) · 그려 만든 예시 그림. 효과는 아래 줄에 적는다. -->
 <div class="box" id="box"></div>
 <script type="module">
-import { fileInput } from './draw.js?v=ebcbadfb';
+import { fileInput } from './draw.js?v=fed11ccb';
 const paintPic = () => { const c = document.createElement('canvas'); c.width = 320; c.height = 180; const g = c.getContext('2d'), tone = (n) => getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim();
   g.fillStyle = tone('파랑-2'); g.fillRect(0, 0, 320, 180); g.fillStyle = tone('상태-완료'); g.beginPath(); g.arc(160, 76, 34, 0, 7); g.fill(); g.beginPath(); g.arc(160, 190, 70, 0, 7); g.fill(); return c.toDataURL('image/png'); };
 const PIC = paintPic();

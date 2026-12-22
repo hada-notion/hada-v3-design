@@ -26,7 +26,7 @@ const ans = (q) => {
   if (q.op === "restore") { q.items.forEach((x) => F.OUT.delete(x.id)); return { ok: true }; }
   if (q.op === "edits") { q.items.forEach((x) => { F.DB[x.src.id][x.src.c] = x.value; }); return { ok: true, results: [] }; } };
 SRV.call = (q) => { F.sent.push(JSON.parse(JSON.stringify(q))); if (q.op === "create") F.top = Math.max(F.top, ++F.live); return new Promise((ok) => setTimeout(ok, F.wait)).then(() => { if (q.op === "create") F.live--; const r = ans(q); if (!r) throw new Error("끊김"); return r; }); };
-const set = viewSet(document.getElementById("set"), studentList, { notice: (m, u) => { F.notes.push(m); toast(m, u); }, go: () => {} }); set.show({}); set.menu.ready(0).then(() => { F.tbl = () => set.menu.table(0); F.set = set; });
+const set = viewSet(document.getElementById("set"), studentList, { hist() {}, notice: (m, u) => { F.notes.push(m); toast(m, u); }, go: () => {} }); set.show({}); set.menu.ready(0).then(() => { F.tbl = () => set.menu.table(0); F.set = set; });
 F.drop = (text) => { const d = new DataTransfer(); d.setData("text/plain", text); document.activeElement.dispatchEvent(new ClipboardEvent("paste", { clipboardData: d, bubbles: true, cancelable: true })); };
 </script></body></html>`;
 const server = http.createServer(async (q, r) => {

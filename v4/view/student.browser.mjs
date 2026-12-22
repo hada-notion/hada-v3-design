@@ -20,14 +20,15 @@ const ans = (q) => { const f = F.how && F.how[q.op];
   if (f === "net") throw new Error("끊김"); if (f) return { ok: false, why: f };
   if (q.op === "slice") return { ok: true, rows: q.name === "학생목록" ? Object.keys(DB).filter((id) => !OUT.has(id) && (!q.eq || q.eq["학생id"] === id)).map(row)
     : q.name === "학교목록" ? Object.keys(NM).map((id) => ({ row: id, cells: { "이름": { v: NM[id] }, "학교구분": { v: "중등" }, "사용": { v: "true" } } }))
-    : ["남", "여"].map((v, i) => ({ row: "o" + i, cells: { "목록": { v: "gender" }, "값": { v }, "순서": { v: String(i) }, "색": { v: "파랑" }, "사용": { v: "true" } } })) };
+    : [["gender", "남", "파랑"], ["gender", "여", "파랑"], ["student_status", "신규문의", "노랑"], ["student_status", "등록보류", "회색"], ["student_status", "등록예정", "초록"], ["student_status", "등록", "파랑"], ["student_status", "퇴원", "빨강"]].map((x, i) => ({ row: "o" + i, cells: { "목록": { v: x[0] }, "값": { v: x[1] }, "순서": { v: String(i) }, "색": { v: x[2] }, "사용": { v: "true" } } })) };
+  if (q.op === "tables") return { ok: true, tables: { students: { icon: { "색": { "칸": "status", "목록": "student_status", "끝맞춤": { " 등록": "등록" }, "먼저": [{ "칸": "수강.paused", "열": "휴원중", "값": "true", "색": "회색" }] } } } } };
   if (q.op === "edits") { if (q.items.length > 20 || q.items.some((x) => DB[x.src.id][x.src.c] !== x.expect)) return { ok: false, why: "다른 곳에서 먼저 고쳤습니다" }; q.items.forEach((x) => { DB[x.src.id][x.src.c] = x.value; if (x.src.c === "on_hold") DB[x.src.id].status = x.value === "true" ? "등록보류" : "신규문의"; }); return { ok: true, results: [] }; }
   if (q.op === "create") { const id = "s" + (++made); DB[id] = base(q.items[0].values); return { ok: true, made: [{ t: "students", id }] }; }
   if (q.op === "trash") { const id = q.items[0].id; if (id === "s4" && !q.confirm) return { ok: false, need_confirm: true, why: "휴지통에서 되살릴 수 있습니다", rows: [{ t: "enrollments", label: "수강", n: 2 }, { t: "scores", label: "성적", n: 3 }] }; OUT.add(id); return { ok: true }; }
   OUT.delete(q.items[0].id); return { ok: true }; };
 SRV.call = (q) => { F.sent.push(JSON.parse(JSON.stringify(q))); return new Promise((ok) => setTimeout(ok, F.wait)).then(() => ans(q)); };
 let set; const here = () => { const p = location.hash.split("/"); return { row: p[1] ? decodeURIComponent(p[1]) : null, tab: "" }; };
-F.open = () => { if (set) set.destroy(); set = viewSet(document.getElementById("set"), studentList, { notice: toast, go: (l) => { location.hash = "#/" + (l.row ? encodeURIComponent(l.row) : ""); } }); set.show(here()); return set.menu.ready(0).then(() => { F.tbl = set.menu.table(0); F.spec = studentList; }); };
+F.open = () => { if (set) set.destroy(); set = viewSet(document.getElementById("set"), studentList, { hist: (h) => { F.hist = h; }, notice: toast, go: (l) => { location.hash = "#/" + (l.row ? encodeURIComponent(l.row) : ""); } }); F.set = set; set.show(here()); return set.menu.ready(0).then(() => { F.tbl = set.menu.table(0); F.spec = studentList; }); };
 window.addEventListener("hashchange", () => set.show(here())); F.open();
 </script></body></html>`;
 const server = http.createServer(async (q, r) => {
@@ -97,6 +98,19 @@ await t('추가 거절 = 적은 것 그대로 · 이유 / 전체 관이면 열�
 await t('삭제: 바로 · 알림 띠 되돌리기 · 거절 = 줄 그대로 · 끊긴 되돌리기는 목록에 남아 다시 됨', async () => {
   await drop(1); eq(await names(), ['예시 하나', '예시 셋', '예시 넷', '예시 다섯']); await page.locator('.toast-b').click(); await wait(); eq((await names())[1], '예시 둘');
   await how({ trash: '관리자만 지울 수 있습니다' }); await drop(0); eq((await names()).length, 5); eq(await note(), '관리자만 지울 수 있습니다'); await how(null); await drop(0); await how({ restore: 'net' }); await key('Control+z'); await wait(); eq((await names()).length, 4); yes((await note()).startsWith(NET), await note()); await how(null); await key('Control+z'); await wait(); eq((await names())[0], '예시 하나');
+});
+await t('삭제는 답을 기다리지 않고 표에서 먼저 빠짐 · 이어서 지워도 됨 · 바로 Ctrl+Z = 방금 지운 줄 · 거절이면 제자리로', async () => {
+  await page.evaluate(() => { F.wait = 500; }); await drop(1); eq((await names()).length, 4); eq((await sent('trash')).length, 1); await drop(1); eq(await names(), ['예시 하나', '예시 넷', '예시 다섯']); await key('Control+z');
+  await wait(2400); eq(await names(), ['예시 하나', '예시 셋', '예시 넷', '예시 다섯']); eq((await sent('trash')).map((q) => q.items[0].id), ['s2', 's3']); eq((await sent('restore')).map((q) => q.items[0].id), ['s3']);
+  await how({ trash: '관리자만 지울 수 있습니다' }); const n0 = await names(); await drop(2); eq((await names()).length, 3); await wait(600); eq(await names(), n0); eq(await note(), '관리자만 지울 수 있습니다');
+});
+await t('되돌리기는 초점 자리와 상관없음: 보조창 · 개별 페이지에서도 Ctrl+Z · Ctrl+Y, 적는 중이면 그 입력창 몫 · 되돌릴 것이 있는지 알림', async () => {
+  const his = () => page.evaluate(() => F.hist), line = (R, n) => page.locator(R + '.if-r', { hasText: n }).locator('input').first(), put = async (R, v) => { await line(R, '학생 연락처').click(); await line(R, '학생 연락처').fill(v); await key('Enter'); await wait(); };
+  eq(await his(), { undo: false, redo: false }); await (await cell(0, '학생번호')).click(); await wait(); const was = await db('s1', 'phone');
+  await put(M + '.as ', '010-0000-0009'); yes((await db('s1', 'phone')) !== was, '고쳐짐'); eq(await his(), { undo: true, redo: false }); yes(await page.evaluate(() => !!document.activeElement.closest('.as')), '초점은 보조창');
+  await key('Control+z'); await wait(); eq(await db('s1', 'phone'), was); eq(await page.evaluate(() => F.set.menu.editing()), false, '입력창이 열리지 않음'); eq(await his(), { undo: false, redo: true }); await key('Control+y'); await wait(); yes((await db('s1', 'phone')) !== was, '다시 함');
+  await line(M + '.as ', '주소').click(); await line(M + '.as ', '주소').click(); await page.keyboard.type('가나'); await key('Control+z'); await wait(); eq(await his(), { undo: true, redo: false }, '적는 중에는 표를 되돌리지 않음'); await key('Escape'); await wait();
+  await page.evaluate(() => { location.hash = '#/' + encodeURIComponent('srv:s1'); }); await wait(300); await line(I, '학생 연락처').click(); await key('Control+z'); await wait(); eq(await db('s1', 'phone'), was); await page.evaluate(() => F.set.back('now')); await wait(); yes((await db('s1', 'phone')) !== was, '상단 바 단추 길');
 });
 await t('삭제에 확인이 필요함: 개수를 보여 주고 취소 = 그대로 · 확인 = confirm 으로 다시', async () => {
   await drop(3); eq(await page.locator('.ak-l li').allInnerTexts(), ['수강 2개', '성적 3개', '휴지통에서 되살릴 수 있습니다']); await shot('3-confirm'); await key('Escape'); await wait(); eq(await page.locator('.ak').count(), 0); eq((await names()).length, 5);

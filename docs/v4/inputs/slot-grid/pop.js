@@ -4,9 +4,9 @@
 //     cb(효과) = open(판이 열림 — 부르는 쪽이 body 를 그리고 초점을 잡음) · close(판이 닫힘) · notice{text}(못 고치는 칸을 누름)
 //   판 자리는 자리가 --pop-x · --pop-y 로 건넬 수 있다(없으면 닫힌 모습 바로 아래 왼쪽 맞춤).
 //   닫기: Esc · 판 밖 누름. 못 고침(ro)이면 자물쇠가 보이고 판이 열리지 않는다.
-import { css, style, esc } from "../../core/dom.js?v=ebcbadfb";
-import { icon } from "../../icons/icon.js?v=ebcbadfb";
-import { faceCss } from "../face.js?v=ebcbadfb";
+import { css, style, esc } from "../../core/dom.js?v=fed11ccb";
+import { icon } from "../../icons/icon.js?v=fed11ccb";
+import { faceCss } from "../face.js?v=fed11ccb";
 
 export const popCss = css`
 .in-pf{box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-기본);width:100%;min-width:0;height:var(--크기-36);margin:0;border:0;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);border-radius:var(--모서리-8);background:transparent;font:inherit;color:var(--회색-9);text-align:left;cursor:pointer;outline:none}
