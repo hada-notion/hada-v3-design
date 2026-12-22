@@ -144,6 +144,7 @@ test('숫자 · 번호 · 이메일 · 글 꼴 검사', () => {
   assert.equal(check({ kind: '이메일' }, 'sample@example.com').err, '');
   assert.deepEqual(check({ kind: '글' }, '  가 나  '), { v: '가 나', err: '' });
   assert.equal(check({ kind: '글', req: true }, '  ').err, '비울 수 없습니다');
+  assert.deepEqual([check({ req: () => '이름을 적어 주세요' }, '').err, check({ req: () => false }, '').err], ['이름을 적어 주세요', '']);
   assert.equal(check({ kind: '글', check: (v) => (v === '가' ? '이미 있는 이름입니다' : '') }, '가').err, '이미 있는 이름입니다');
   assert.equal(comma('-1234567'), '-1,234,567'); assert.deepEqual(live('글', '1234', 4), ['1234', 4]);
   assert.throws(() => init({ kind: '날짜' }));

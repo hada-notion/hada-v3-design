@@ -36,7 +36,7 @@ export function show(kind, v) {
 export function check(o, t) {
   const k = o.kind || '글'; let v = String(t == null ? '' : t), err = '';
   v = k === '긴글' ? v.replace(/\r\n?/g, '\n').replace(/\s+$/, '') : v.trim();
-  if (v === '') { if (o.req) err = typeof o.req === 'string' ? o.req : '비울 수 없습니다'; }
+  if (v === '') { const q = typeof o.req === 'function' ? o.req() : o.req; if (q) err = typeof q === 'string' ? q : '비울 수 없습니다'; }
   else if (k === '숫자' || k === '단위') {   /* 붙여 넣은 글 끝의 단위는 떼고 본다. 소수 · 음수는 받되 명세(int · neg:false)로 막는다 */
     let s = v.replace(/[,\s]/g, ''); if (o.unit && s.endsWith(o.unit)) s = s.slice(0, -o.unit.length);
     if (!/^-?\d*\.?\d+$/.test(s)) err = '숫자로 적어 주세요'; else if (o.int && s.includes('.')) err = '소수 없이 적어 주세요'; else if (o.neg === false && Number(s) < 0) err = '0보다 작을 수 없습니다'; else v = String(Number(s));
@@ -60,7 +60,7 @@ export function live(kind, t, c) {
 
 // ── 상태 ──
 /* o = { v 저장된 값, kind, ph 빈 값 흐린 글(글 · 번호), hint 명세가 정한 흐린 글(유형 예시보다 앞섬), label 화면 읽기 이름, unit 단위(금액 기본 '원' · 단위 유형은 꼭), align '왼쪽' | '오른쪽'(숫자 · 금액 · 단위 기본 오른쪽), int 소수 막음, neg false = 음수 막음,
-        size '작게' | '기본' | '크게' | '칸'(칸 높이를 따름), frame 늘 테두리, max 글자 수, req true | 글(비우면 오류), ro true | 이유 글(못 고침), roKind '자동'(계산 값) | '고정'(기본), check(값) → 오류 글 } */
+        size '작게' | '기본' | '크게' | '칸'(칸 높이를 따름), frame 늘 테두리, max 글자 수, req true | 글(비우면 오류) | 그 둘을 돌려주는 함수(그때그때 물음), ro true | 이유 글(못 고침), roKind '자동'(계산 값) | '고정'(기본), check(값) → 오류 글 } */
 export function init(o) {
   o = o || {}; const kind = o.kind || '글';
   if (kind !== '긴글' && !KINDS.includes(kind)) throw new Error('모르는 종류: ' + kind);

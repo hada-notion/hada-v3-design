@@ -598,3 +598,16 @@ test('정렬 · 묶음 뒤에도 키 이동 · 범위 · 채우기는 보이는 
   r = on(r.s, press('e', 'step')); r = on(r.s, key('ArrowUp')); assert.deepEqual(at(r.s), ['b', 'step']);
   r = on(r.s, key('ArrowLeft')); assert.deepEqual(at(r.s), ['b', 'step']);   /* 묶은 열이 맨 앞 */
 });
+test('줄이 지워짐(rowsChanged near): 고름은 옆 줄(다음 줄, 없으면 앞 줄)로 · 하나도 안 남으면 고름 없음', () => {
+  let r = on(mk(['r3', 'grade']), { type: 'rowsChanged', rows: ['r1', 'r2', 'r4'], near: true }); assert.deepEqual(r.s.sel, { row: 'r4', col: 'grade' });
+  r = on(mk(['r4', 'grade']), { type: 'rowsChanged', rows: ['r1', 'r2', 'r3'], near: true }); assert.deepEqual(r.s.sel, { row: 'r3', col: 'grade' });
+  r = on(mk(['r3', 'grade']), { type: 'rowsChanged', rows: [], near: true }); assert.equal(r.s.sel, null);
+  assert.deepEqual(ts(on(r.s, key('z', { ctrl: true })).fx), ['eat', 'undo']);   /* 고른 칸이 없어도 되돌리기 */
+});
+test('고르기만(pick): 보조창 신호 없음 · 고른 범위 안이면 범위 그대로 · 밖이면 그 칸 하나', () => {
+  let r = on(mk(['r2', 'name']), { type: 'pick', row: 'r4', col: 'grade' }); assert.deepEqual(r.s.sel, { row: 'r4', col: 'grade' }); assert.ok(!ts(r.fx).includes('aside'));
+  const s = run(mk(['r1', 'grade']), key('ArrowDown', { shift: true })).s;
+  assert.deepEqual(view(on(s, { type: 'pick', row: 'r2', col: 'grade' }).s).range, view(s).range);
+  assert.equal(view(on(s, { type: 'pick', row: 'r4', col: 'grade' }).s).range.single, true);
+  assert.equal(on(s, { type: 'pick', row: 'zz', col: 'grade' }).s, s);
+});

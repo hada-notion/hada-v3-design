@@ -1,9 +1,9 @@
 // 보기 묶음 — 메뉴 페이지 ↔ 보조창 ↔ 개별 페이지를 한 벌로 엮는 조립 규칙. 명세 하나를 받아 두 페이지(같은 페이지 틀)와 그 사이의 이동을 모두 맡는다. 어느 메뉴인지 모른다.
 //   viewSet(host, spec, env) → { show(자리), asideToggle(), menu, destroy() }
-//     spec(명세) = { group 큰 메뉴 이름, title 메뉴 이름, icon, tone [바탕, 글자], add 추가 단추 이름표, noun 줄 이름, tabs [{ label, icon }] 보기 탭,
-//                   load() → Promise{ ok, why, rows [줄 열쇠], cols [열 선언] }, text(줄, 열), value(줄, 열), save(줄, 열, 값), rowTitle(줄), rowSub(줄), rowIcon(줄) → 줄 아이콘 { icon, tone [바탕, 글자] }, est(줄, 열) → 추정 값 글,
+//     spec(명세) = { group 큰 메뉴 이름, title 메뉴 이름, icon, tone [바탕, 글자], noun 줄 이름, tabs [{ label, icon }] 보기 탭,
+//                   load() → Promise{ ok, why, rows [줄 열쇠], cols [열 선언] }, text(줄, 열), value(줄, 열), save(줄, 열, 값), rowTitle(줄), rowSub(줄), rowIcon(줄) → 줄 아이콘 { icon, tone [바탕, 글자] }, est(줄, 열) → 추정 값 글, make 추가할 수 있으면 { need, add }(page.js list),
 //                   item { tabs [{ label, icon, list(줄) → 표 탭 명세(page.js list) }] } — 첫 탭은 늘 정보(list 없음 = 그 줄의 모든 칸을 정보 줄로) }
-//     env = { go({ row, tab }, 바꿔치기) 주소를 바꿔 달라는 부탁, notice(글), prefs 보기 설정 저장 길(page.js prefs — 화면 자리 = '큰 메뉴/메뉴/탭', 개별 페이지 탭은 '큰 메뉴/메뉴/개별 페이지/탭') }. 자리(loc) = { row 줄 열쇠 또는 없음, tab 개별 페이지 탭 이름 }
+//     env = { go({ row, tab }, 바꿔치기) 주소를 바꿔 달라는 부탁, notice(글, 되돌리는 함수), prefs 보기 설정 저장 길(page.js prefs — 화면 자리 = '큰 메뉴/메뉴/탭', 개별 페이지 탭은 '큰 메뉴/메뉴/개별 페이지/탭') }. 자리(loc) = { row 줄 열쇠 또는 없음, tab 개별 페이지 탭 이름 }
 //   이동은 한 방향: 묶음은 env.go 로 주소만 바꾸고, 부르는 쪽이 주소가 바뀔 때마다 show(자리)를 부른다 — 그래서 뒤로 · 앞으로가 그대로 돈다.
 //   메뉴 페이지는 개별 페이지가 떠 있는 동안에도 그대로 있다(가려 둘 뿐) — 닫고 돌아오면 고른 줄 · 굴림 자리 · 보조창이 그대로.
 // 규칙: 표 칸 한 번 = 보조창(그 줄) · 보조창 ⤢ = 개별 페이지 · 개별 페이지 X · Esc · 경로 앞 마디 = 메뉴 페이지 · Alt+] = 보조창 · PageUp · PageDown = 앞 · 뒤 항목(표의 순서 · 보던 탭 · 보던 줄 그대로 · 처음과 끝에서 멈춤 · 입력 중이면 넘기지 않음)
@@ -24,8 +24,8 @@ export function viewSet(host, spec, env) {
   const menuEl = host.firstChild.firstChild, itemEl = host.firstChild.lastChild;
   let item = null, at = { row: null, tab: "" }, carry = null, dead = false;
   const changed = () => { menu.refresh(); if (item) item.refresh(); };
-  const list = { noun: spec.noun, load: spec.load, text: spec.text, value: spec.value, save: spec.save, title: spec.rowTitle, sub: spec.rowSub, icon: spec.rowIcon, est: spec.est, expand: true };
-  const menu = page(menuEl, { path: [{ label: spec.group, icon: spec.icon }, { label: spec.title }], close: false, icon: spec.icon, tone: spec.tone, title: spec.title, add: spec.add,
+  const list = { noun: spec.noun, load: spec.load, text: spec.text, value: spec.value, save: spec.save, title: spec.rowTitle, sub: spec.rowSub, icon: spec.rowIcon, est: spec.est, make: spec.make, expand: true };
+  const menu = page(menuEl, { path: [{ label: spec.group, icon: spec.icon }, { label: spec.title }], close: false, icon: spec.icon, tone: spec.tone, title: spec.title,
     place: spec.group + "/" + spec.title, prefs: env.prefs, tabs: spec.tabs.map((t) => ({ label: t.label, icon: t.icon, keys: MENU_KEYS, list })) },
     { close() {}, crumb() {}, tab() {}, notice: env.notice, changed, expand: (row, col) => { carry = col; env.go({ row, tab: "" }); } });
 
@@ -34,7 +34,7 @@ export function viewSet(host, spec, env) {
     if (item) item.destroy();
     const T = spec.item.tabs, i = Math.max(0, T.findIndex((t) => t.label === tab)), toMenu = () => env.go({ row: null, tab: "" });
     item = page(itemEl, { path: [{ label: spec.group, icon: spec.icon, go: true }, { label: spec.title, go: true }, { label: () => spec.rowTitle(row) }], close: true, icon: spec.icon, tone: spec.tone,
-      title: () => spec.rowTitle(row), sub: () => spec.rowSub(row), add: spec.add, tab: i, mark: carry, place: spec.group + "/" + spec.title + "/개별 페이지", prefs: env.prefs,
+      title: () => spec.rowTitle(row), sub: () => spec.rowSub(row), tab: i, mark: carry, place: spec.group + "/" + spec.title + "/개별 페이지", prefs: env.prefs,
       tabs: T.map((t) => (t.list ? { label: t.label, icon: t.icon, keys: ITEM_LIST_KEYS, list: t.list(row) }
         : { label: t.label, icon: t.icon, keys: ITEM_INFO_KEYS, info: { title: t.label, rows: menu.cols(0), value: (c) => spec.value(row, c), est: spec.est && ((c) => spec.est(row, c)), list, row, save: (c, v) => menu.change(0, [{ row, col: c, v }]) } })) },
       { close: toMenu, crumb: toMenu, notice: env.notice, changed, expand() {}, tab: (k) => env.go({ row, tab: k ? T[k].label : "" }, true) });

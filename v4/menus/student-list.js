@@ -17,7 +17,7 @@ const COLS = {
   "생년월일": { label: "생년월일", input: "날짜", kind: "날짜", as: "day" },
   "문의일": { label: "문의 일시", input: "날짜", kind: "날짜시각", as: "stamp", w: 180 },
   "학생번호": { label: "학생 연락처", kind: "전화" },
-  "보류": { label: "등록 보류", input: "체크", as: "bool" },
+  "보류": { label: "등록 보류", make: false, input: "체크", as: "bool" },
   "보호자관계": guard("보호자 관계"), "보호자이름": guard("보호자 이름"), "보호자번호": guard("보호자 연락처"),
   "학교": { label: "학교", input: "고르기", kind: "학교", opts: () => OPT.school },
   "학년": auto("학년"),
@@ -41,6 +41,7 @@ const AS = {
 };
 
 const EST = new Set(), REST = new Set();   /* 추정 값인 칸(줄 열쇠|칸 이름) · 휴원 중인 줄 */
+let made = 0;   /* 이 화면에서 추가한 줄 수(줄 열쇠용) */
 const D = new Map();   /* 줄 열쇠 → { 칸 이름: 글 } — 화면 값 한 곳(표 · 보조창 · 개별 페이지가 같이 봄) */
 const val = (row, col) => { const r = D.get(row); return r && r[col] != null ? r[col] : ""; };
 const slice = (name) => SRV.call({ op: "slice", name });
@@ -57,7 +58,7 @@ function load() {
     (r.rows || []).forEach((x) => { const row = {}, key = "srv:" + x.row, C = x.cells || {};
       Object.keys(C).forEach((k) => { if (k.endsWith("추정") && cellText(C[k]) === "true") EST.add(key + "|" + k.slice(0, -2)); });
       if (cellText(C["휴원중"]).split(", ").includes("true")) REST.add(key); Object.keys(x.cells || {}).forEach((k) => { const c = COLS[k]; if (!c) return; if (!names.includes(k)) names.push(k); const t = cellText(x.cells[k]); row[k] = t && c.as ? AS[c.as](t) : t; }); D.set("srv:" + x.row, row); });
-    const cols = names.map((k) => Object.assign({ key: k, input: "글" }, COLS[k]));
+    const cols = (names.length ? names : Object.keys(COLS)).map((k) => Object.assign({ key: k, input: "글" }, COLS[k]));
     return { ok: true, rows: [...D.keys()], cols };
   }, () => ({ ok: false, why: say("net") }));
 }
@@ -68,10 +69,11 @@ const rowIcon = (row) => ({ icon, tone: toneOf(REST.has(row) ? "회색" : STATE_
 const est = (row, col) => (EST.has(row + "|" + col) ? (col === "생년월일" ? val(row, col).slice(0, 4) : val(row, col)) : "");
 const icon = MENU.find((g) => g[0] === GROUP)[1].find((m) => m[0] === TITLE)[1];
 export const studentList = {
-  group: GROUP, title: TITLE, icon, tone: ["파랑-1", "파랑-7-2"], add: "학생 추가", noun: "학생",
+  group: GROUP, title: TITLE, icon, tone: ["파랑-1", "파랑-7-2"], noun: "학생",
   tabs: [{ label: "전체", icon: "table" }],
   load, text: val, value: val,
   save: (row, col, v) => { const r = D.get(row); if (r) { r[col] = v; EST.delete(row + "|" + col); } },   /* 고친 값은 추정이 아니다 */
+  make: { need: [NAME], add: (v) => { const row = "new:" + (++made); D.set(row, Object.assign({ "상태": "신규문의", "문의일": AS.stamp(new Date().toISOString()) }, v)); return row; } },   /* 새 학생 = 신규문의 · 문의 일시를 비우면 지금(서버 규칙과 같게) — 화면 값만 */
   rowTitle: (row) => val(row, NAME), rowSub: () => "", rowIcon, est,
   item: { tabs: [{ label: "정보", icon: "doc" }] },
 };

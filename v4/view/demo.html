@@ -53,7 +53,7 @@ const COLS = [
   { key: "route", label: "문의 경로", input: "고르기", opts: () => ROUTE, find: true, add: (t) => { ROUTE.push({ v: t }); }, w: 150 },
   { key: "from", label: "다니는 학교", input: "고르기", kind: "학교", opts: SCH, w: 170 },
   { key: "joined", label: "등록일", input: "날짜", kind: "날짜", w: 150 },
-  { key: "hold", label: "등록 보류", input: "체크", w: 110 },
+  { key: "hold", label: "등록 보류", input: "체크", make: false, w: 110 },
   { key: "left", label: "남은 보강", input: "글", kind: "단위", unit: "회", int: true, neg: false, w: 110 },
 ];
 const colOf = (k) => COLS.find((c) => c.key === k);
@@ -74,13 +74,14 @@ const TAKE = {}, TCOLS = [
 const takeOf = (row) => (TAKE[row] = TAKE[row] || Object.fromEntries([0, 1, 2].map((j) => { const i = Number(row.slice(1)) + j; return ["t" + (j + 1), { cls: CLS[i % 3], subject: SUB[i % 4], fee: String(120000 + (i % 5) * 30000), memo: "" }]; })));
 const takeList = (row) => { const D = takeOf(row), v = (r, c) => D[r][c];
   return { noun: "수강", load: () => Promise.resolve({ ok: true, rows: Object.keys(D), cols: TCOLS }), value: v, text: (r, c) => String(v(r, c)),
-    save: (r, c, x) => { D[r][c] = x; }, title: (r) => D[r].cls, sub: (r) => D[r].subject }; };
+    save: (r, c, x) => { D[r][c] = x; }, make: { need: ["cls"], add: (x) => { const k = "t" + (Object.keys(D).length + 1); D[k] = Object.assign({ cls: "", subject: "", fee: "", memo: "" }, x); return k; } }, title: (r) => D[r].cls, sub: (r) => D[r].subject }; };
 
 // ── 명세 한 장 ──
 const spec = {
-  group: "학생", title: "학생 목록", icon: "user", tone: ["파랑-1", "파랑-7-2"], add: "학생 추가", noun: "학생",
+  group: "학생", title: "학생 목록", icon: "user", tone: ["파랑-1", "파랑-7-2"], noun: "학생",
   tabs: [{ label: "전체", icon: "table" }],
   load: () => Promise.resolve({ ok: true, rows, cols: COLS }),
+  make: { need: ["name"], add: (v) => { const k = "s" + (rows.length + 1); rows.push(k); data[k] = Object.assign(Object.fromEntries(COLS.map((c) => [c.key, ""])), { state: "문의", hold: false }, v); return k; } },
   text, value: raw, save: (row, col, v) => { data[row][col] = v; },
   rowTitle: (row) => data[row].name, rowSub: (row) => data[row].school + " · " + data[row].grade,
   rowIcon: (row) => ({ icon: "user", tone: TONE[data[row].state] }), est,
@@ -98,7 +99,7 @@ const prefs = viewPrefs((q) => { q = JSON.parse(JSON.stringify(q)); FAKE.sent.pu
 let set = null;
 const open = (branch) => { if (set) set.destroy(); prefs.enter(branch); set = viewSet(document.getElementById("set"), spec, { notice: toast, prefs,
   go: (loc, swap) => { const u = BASE + (loc.row ? "/" + encodeURIComponent(loc.row) + (loc.tab ? "?tab=" + encodeURIComponent(loc.tab) : "") : ""); if (swap) { history.replaceState(null, "", u); set.show(here()); } else location.hash = u; } });
-  set.show(here()); return set.menu.ready(0).then(() => { window.hadaTable = { tbl: set.menu.table(0), data, raw, FAKE, open, COLS }; }); };   /* 눌러 보는 시험이 값을 읽는 자리 */
+  set.show(here()); return set.menu.ready(0).then(() => { window.hadaTable = { tbl: set.menu.table(0), data, raw, FAKE, open, COLS, spec }; }); };   /* 눌러 보는 시험이 값을 읽는 자리 */
 if (!location.hash) history.replaceState(null, "", BASE);
 window.addEventListener("hashchange", () => set.show(here()));
 open("1");
