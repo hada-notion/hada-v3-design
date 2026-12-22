@@ -1,6 +1,6 @@
 // 서버 줄 묶음 — 보기(slice) 하나의 줄을 들고, 칸 고치기 · 줄 더하기 · 휴지통 · 되살리기를 창구 말로 바꿔 보낸다. 메뉴는 '어느 보기의 어느 칸인가'만 건네고 화면(page.js)은 약속만 받는다.
 //   serverRows(call, o) → { read(), rows() 지금 있는 줄, val(줄, 칸), cell(줄, 서버 칸 이름), busy(줄, 칸), save(묶음, 되돌림), add([값]), sync(줄들), preview(줄들), trash(줄들, 확인함), restore(줄들), run(말, 줄들), rowOf(서버 id) → 줄 열쇠, swap(칸, 앞 값, 새 값), watch(fn) }
-//     call = 창구 부르기(op 묶음 → Promise 답) · o = { view 보기 이름, eq 줄 id 목록으로 거르는 열 이름, table 서버 표, base() → 새 줄에 늘 붙는 값, cols { 칸: { as 글 ↔ 서버 값(CODEC 이름, 없으면 글 그대로), to(글) → { v, why } as 대신, at 이어진 줄의 id 칸(그 칸의 src 는 이어진 표를 가리키므로 이 줄의 c 칸으로 고침), c 새 줄을 만들 때의 서버 칸 이름, also 같이 끄는 표시 칸(추정 — 값이 '2012(추정)' 이면 그 해 1월 1일로 넣고 켬) · alsoC 새 줄을 만들 때 그 표시 칸의 서버 이름 } } }
+//     call = 창구 부르기(op 묶음 → Promise 답) · o = { view 보기 이름, eq 줄 id 목록으로 거르는 열 이름(없으면 다시 읽을 때 보기를 통째로), where { 열: 값 } 늘 거는 조건, table 서버 표, base() → 새 줄에 늘 붙는 값, cols { 칸: { as 글 ↔ 서버 값(CODEC 이름 또는 listCodec 이 낸 것, 없으면 글 그대로), to(글) → { v, why } as 대신, at 이어진 줄의 id 칸(그 칸의 src 는 이어진 표를 가리키므로 이 줄의 c 칸으로 고침), c 새 줄을 만들 때의 서버 칸 이름, also 같이 끄는 표시 칸(추정 — 값이 '2012(추정)' 이면 그 해 1월 1일로 넣고 켬) · alsoC 새 줄을 만들 때 그 표시 칸의 서버 이름 } } }
 //     read() → { ok, why, rows [줄 열쇠], names [서버가 준 칸 이름], locked [어느 줄에서도 고칠 자리(src)가 없는 칸 — 권한으로 막힘] } · save([{ row, col, v }]) → { ok, why, net, lost [저장 못 한 칸의 번호] } · preview → { ok, why, lines [같이 휴지통으로 가는 것 — 글] }(아무것도 옮기지 않음 · 막힌 줄이 있거나 한 번에 옮길 수 있는 수를 넘으면 ok 아님) · trash → { ok, why, net, ask 확인 창에 넣을 것, done 실제로 옮긴 줄들 } · restore → { ok, why, net, done }
 //     add([값] 10줄까지) → { ok, why, rows [{ row, left 새 줄을 만들 때 못 넣는 칸 — 만든 뒤 save 로 }] 준 차례대로, net 연결 문제라 이어 보내지 않을 것, unsure 답을 못 받아 들어갔는지 알 수 없음 } — 한 묶음이라 모두 들어가거나 하나도 안 들어감. 차례를 기다리지 않고, 다시 읽지 않음(적은 값으로 보임) · sync(줄들) = 만든 줄들을 끝난 뒤 한 번 읽음
 //     run(말(서버 id 들) → 창구 말, 줄들) = 여러 칸을 함께 바꾸는 그 밖의 창구 말. 앞서 고친 칸의 답이 온 뒤에 보냄 → 서버 답 그대로(거절이면 { ok, why, net }) · 되물음(need_over)이 아니면 그 줄들을 다시 읽음
@@ -9,7 +9,7 @@
 //   edits 한 번은 20칸까지라 넘으면 나눠 보낸다. 거절된 묶음은 한 줄씩 다시 보내 맞는 줄은 들어가게 하고, 답이 끊기면 그 뒤는 보내지 않는다. 저장 못 한 칸의 화면 글은 S 로 되돌린다.
 //   휴지통 · 되살리기는 한 번에 200줄까지라 넘으면 나눠 보내고, 거절된 데서 멈춘다(done = 거기까지).
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 5-4(create · slice) · 5-8 · 5-18(trashPreview · trash · restore · need_confirm) · 판 129(edits · eq). 확인 창 글 · 연결 문구 = tools/srv-rows.js srvTrashAsk · srvSay
-import { EST } from "../paste/own.mjs?v=5d0384d5";
+import { EST } from "../paste/own.mjs?v=da3b0640";
 
 const MANY = 200, WAIT = 30000;   /* 휴지통 한 번에 보낼 줄 = 한 번에 다시 읽을 줄 · 새 줄의 답을 기다리는 때(ms) */
 const LOST = "로그인 정보 없음", BLUR = "확인하지 못함";   /* server.js 의 글: 보내기 전에 로그인이 끊김 · 답을 읽지 못함 */
@@ -30,6 +30,13 @@ export const CODEC = {
     to: (t) => { const m = DAY.exec(t); return m ? { v: new Date(+m[1], m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)).toISOString() } : { why: DATE }; } },
 };
 
+/* 여럿을 담는 칸(서버 글 '{가,나}') ↔ 쉼표로 이은 글. nameOf · idOf = 담긴 것이 이어진 줄의 id 일 때만 — 이름(id) · (이름) → { v, why } */
+const bits = (t) => (t.replace(/^\{|\}$/g, "").match(/"(?:\\.|[^"\\])*"|[^,]+/g) || []).map((x) => (x[0] === '"' ? x.slice(1, -1).replace(/\\(.)/g, "$1") : x));
+const wrap = (L) => "{" + L.map((x) => (/[{},"\\\s]/.test(x) ? '"' + x.replace(/(["\\])/g, "\\$1") + '"' : x)).join(",") + "}";
+export const listCodec = (nameOf, idOf) => ({ none: "{}", as: (t) => bits(t).map(nameOf || ((x) => x)).filter(Boolean).join(", "), to: (t) => { const L = t.split(", ").map(idOf || ((v) => ({ v }))), no = L.find((x) => x.why); return no || { v: wrap(L.map((x) => x.v)) }; } });
+CODEC.bool.none = "false"; CODEC.list = listCodec();   /* none = 비웠을 때 보낼 값(없으면 null) */
+const codec = (c) => (typeof c.as === "string" ? CODEC[c.as] : c.as);
+
 export function serverRows(call, o) {
   const raw = new Map(), S = new Map(), D = new Map(), pend = new Map(), stale = new Set(), was = new Set(), gone = new Set(), eyes = new Set();
   const keyOf = (id) => "srv:" + id, idOf = (row) => row.slice(4), at = (row, col) => row + "|" + col;
@@ -48,15 +55,16 @@ export function serverRows(call, o) {
   // ── 읽기 ──
   function keep(x) {
     const row = keyOf(x.row), C = x.cells, T = {}, d = D.get(row) || {}; raw.set(row, C); S.set(row, T); stale.delete(row);
-    Object.keys(o.cols).forEach((k) => { if (!C[k]) return; const t = cellText(C[k]), c = o.cols[k]; T[k] = c.as && t !== "" ? CODEC[c.as].as(t) : t; });
+    Object.keys(o.cols).forEach((k) => { if (!C[k]) return; const t = cellText(C[k]), c = o.cols[k]; T[k] = c.as && t !== "" ? codec(c).as(t) : t; });
     D.set(row, Object.assign({}, T, Object.fromEntries(Object.keys(d).filter((k) => pend.has(at(row, k))).map((k) => [k, d[k]]))));
     return row;
   }
   const put = (row, v) => { raw.set(row, {}); S.set(row, Object.assign({}, v)); D.set(row, Object.assign({}, v)); };   /* 만들어졌는데 아직 읽지 않은 줄 = 적은 값으로 보임(고치기 전에 먼저 읽음) */
-  const slice = (eq) => ask(Object.assign({ op: "slice", name: o.view }, eq ? { eq } : {}));
+  const W = Object.entries(o.where || {});   /* 이 메뉴가 늘 거는 조건 */
+  const slice = (eq) => ask(Object.assign({ op: "slice", name: o.view }, eq ? { eq } : {})).then((r) => (r.ok && W.length ? Object.assign({}, r, { rows: r.rows.filter((x) => W.every(([k, v]) => cellText(x.cells[k]) === v)) }) : r));
   function again(rows) {
     rows.forEach((r) => stale.delete(r));
-    const parts = []; for (let n = 0; n < rows.length; n += MANY) parts.push(slice({ [o.eq]: rows.slice(n, n + MANY).map(idOf) }));   /* 한 줄씩 나란히 부르면 서버가 크게 느려짐(판 134) */
+    const parts = o.eq ? [] : [slice()]; if (o.eq) for (let n = 0; n < rows.length; n += MANY) parts.push(slice({ [o.eq]: rows.slice(n, n + MANY).map(idOf) }));   /* 한 줄씩 나란히 부르면 서버가 크게 느려짐(판 134) */
     return Promise.all(parts).then((A) => {
       const got = A.flatMap((r) => (r.ok ? r.rows : [])).filter((x) => rows.includes(keyOf(x.row))).map(keep);
       if (got.length) eyes.forEach((f) => f(got));
@@ -73,7 +81,7 @@ export function serverRows(call, o) {
   }); });
 
   // ── 칸 고치기 ──
-  const toSrv = (col, v) => { const c = o.cols[col], t = typeof v === "string" ? v.trim() : v, to = c.to || (c.as ? CODEC[c.as].to : (x) => ({ v: x })); return t === "" || t == null ? { v: c.as === "bool" ? "false" : null } : to(t); };
+  const toSrv = (col, v) => { const c = o.cols[col], t = typeof v === "string" ? v.trim() : v, k = c.as && codec(c), to = c.to || (k ? k.to : (x) => ({ v: x })); return t === "" || t == null ? { v: (k && k.none) || null } : to(t); };
   /* 칸 하나 → 보낼 것들. 표시 칸(also)은 켜져 있으면 끄고, 되돌리기로 켜져 있던 그 값이 돌아오면 다시 켬 */
   function jobs(x, back) {
     const c = o.cols[x.col], C = raw.get(x.row) || {}, p = seat(x.row, x.col); if (!p) return { why: NO };
@@ -122,7 +130,7 @@ export function serverRows(call, o) {
   /* 보냈는데 답을 못 받음 = 들어갔는지 모름(unsure). 보내기 전에 막힌 것(연결 없음 · 로그인 끊김) · 서버의 거절 = 들어가지 않음 */
   async function add(list) {
     const Z = list.map(values), no = Z.find((z) => z.why); if (no) return { ok: false, why: no.why };
-    let tm = null; const items = Z.map((z) => ({ t: o.table, values: Object.assign({}, o.base(), z.out) }));
+    let tm = null; const items = Z.map((z) => ({ t: o.table, values: Object.assign({}, o.where && Object.fromEntries(W.filter(([k]) => o.cols[k] && o.cols[k].c).map(([k, v]) => [o.cols[k].c, v])), o.base(), z.out) }));
     const r = await Promise.race([Promise.resolve().then(() => call({ op: "create", items })).catch(() => null), new Promise((ok) => { tm = setTimeout(ok, o.wait || WAIT, null); })]); clearTimeout(tm);
     const ids = ((r && r.ok && r.made) || []).filter((m) => !m.t || m.t === o.table).map((m) => m.id);
     if (ids.length === list.length) return { ok: true, rows: ids.map((id, n) => { const row = keyOf(id); put(row, list[n]); born.add(row); return { row, left: Z[n].left }; }) };
