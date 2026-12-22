@@ -269,7 +269,7 @@ export function page(box, o, hk) {
         const p = await L.preview(srv); if (dead) return; if (!p.ok) return hk.notice("지우지 않았습니다 · " + p.why); lines = p.lines;
       }
       const all = here(), n = all.length + unit; if (!all.length) return;
-      if (!(await ask({ title: n + " 삭제", sub: "'" + L.title(all[0].row) + "'" + (all.length > 1 ? " 외 " + (all.length - 1) + unit : "") + (srv.length ? " · " + L.drop.sub : ""), lines: lines.length ? ["같이 지워지는 것: " + lines.join(" · ")] : [], ok: "삭제" })) || dead) return;
+      if (!(await ask({ title: n + " 삭제", sub: "'" + L.title(all[0].row) + "'" + (all.length > 1 ? " 외 " + (all.length - 1) + unit : "") + (srv.length ? " · " + L.drop.sub : ""), lines: lines.length ? ["같이 휴지통으로 가는 기록: " + lines.join(" · ")] : [], ok: "삭제" })) || dead) return;
       const gone = srv.length ? await rowGo(i, all.filter((x) => !U.isNew(x.row)), false, true) : { ok: true }; if (!gone.ok) return;
       const mine = all.filter((x) => U.isNew(x.row)); if (mine.length) rowSet(i, mine, false);
       hk.notice(n + " · " + (srv.length ? L.drop.done : "저장 안 된 줄을 뺐습니다"), rowNote(i, all, false));
