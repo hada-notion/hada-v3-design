@@ -208,7 +208,7 @@ function loadView(s, v) {
 const canHide = (s, k) => !s.cols[k].lead && !s.group.includes(k);   /* 이름 열 · 묶은 열은 늘 보임 */
 
 /* ev.type: key · press · compose · asideClosed · pressOut · drag · fillDrag · fillDrop · pasted · closed · rowsChanged · colResize · colAutoFit · colMove · colPin · viewport
-            · sortCol · sort · group · colHide · colHideAll · viewLoad · viewReset */
+            · sortCol · sort · group · colHide · colHideAll · viewLoad */
 export function on(s, ev) {
   if (!ev) return none(s);
   switch (ev.type) {
@@ -280,7 +280,6 @@ export function on(s, ev) {
     case 'colHide': { const c = s.cols[ev.col], on = ev.hide !== false; if (!c || c.hidden === on || (on && !canHide(s, ev.col))) return none(s); return review(s, { cols: hide(s, (k, x) => (k === ev.col ? on : x.hidden)) }); }
     case 'colHideAll': return review(s, { cols: hide(s, (k) => ev.hide !== false && canHide(s, k)) });   /* 모두 숨기기도 이름 열 · 묶은 열은 남김 */
     case 'viewLoad': return loadView(s, ev.value);   /* 저장한 보기 값(viewValue 꼴)대로 */
-    case 'viewReset': return loadView(s, null);   /* 선언한 처음 꼴로(정렬 · 묶음 · 숨김 · 차례 · 고정 · 너비 모두) */
     case 'viewport': return none(up(s, { vp: { top: ev.top || 0, left: ev.left || 0, h: ev.h || 0, w: ev.w || 0, hh: ev.hh || 0 } }));   /* 표 상자의 굴림 · 크기(hh = 머리 줄 높이) */
     default: return none(s);
   }
