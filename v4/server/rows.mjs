@@ -1,6 +1,6 @@
 // 서버 줄 묶음 — 보기(slice) 하나의 줄을 들고, 칸 고치기 · 줄 더하기 · 휴지통 · 되살리기를 창구 말로 바꿔 보낸다. 메뉴는 '어느 보기의 어느 칸인가'만 건네고 화면(page.js)은 약속만 받는다.
 //   serverRows(call, o) → { read(), val(줄, 칸), cell(줄, 서버 칸 이름), busy(줄, 칸), save(묶음, 되돌림), add(값), trash(줄, 확인함), restore(줄), watch(fn) }
-//     call = 창구 부르기(op 묶음 → Promise 답) · o = { view 보기 이름, eq 한 줄만 거르는 열 이름, table 서버 표, base() → 새 줄에 늘 붙는 값, cols { 칸: { as 글 ↔ 서버 값(CODEC 이름, 없으면 글 그대로), to(글) → { v, why } as 대신, at 고칠 때 쓰는 다른 칸, c 새 줄을 만들 때의 서버 칸 이름, also 같이 끄는 표시 칸(추정) } } }
+//     call = 창구 부르기(op 묶음 → Promise 답) · o = { view 보기 이름, eq 한 줄만 거르는 열 이름, table 서버 표, base() → 새 줄에 늘 붙는 값, cols { 칸: { as 글 ↔ 서버 값(CODEC 이름, 없으면 글 그대로), to(글) → { v, why } as 대신, at 이어진 줄의 id 칸(그 칸의 src 는 이어진 표를 가리키므로 이 줄의 c 칸으로 고침), c 새 줄을 만들 때의 서버 칸 이름, also 같이 끄는 표시 칸(추정) } } }
 //     read() → { ok, why, rows [줄 열쇠], names [서버가 준 칸 이름], locked [어느 줄에서도 고칠 자리(src)가 없는 칸 — 권한으로 막힘] } · save([{ row, col, v }]) → { ok, why, saved 앞에서부터 저장된 개수 } · add → { ok, why, row } · trash → { ok, why, net, ask 확인 창에 넣을 것 } · restore → { ok, why, net }
 //   값은 셋: raw(서버가 준 칸 그대로 — expect · src 의 근거) · S(서버가 안다고 확인된 글) · D(화면 글 — 고치는 즉시 바뀜)
 //   보내기는 한 줄로 세움(앞 답이 온 뒤 다음). 고친 줄은 보낼 것이 없어지면 다시 읽어(같은 줄을 또 고치면 보내기 전에 먼저) 서버가 바꾼 다른 칸까지 맞춘다 — 아직 보낼 것이 남은 칸은 덮지 않는다.
@@ -54,7 +54,7 @@ export function serverRows(call, o) {
     });
   }
   /* 그 칸을 고칠 때 쓰는 서버 칸(고칠 수 없으면 없음) */
-  const seat = (row, col) => { const C = raw.get(row) || {}, c = C[o.cols[col].at || col]; return c && c.src && !c.hidden ? c : null; };
+  const seat = (row, col) => { const k = o.cols[col], cell = (raw.get(row) || {})[k.at || col], src = cell && !cell.hidden && (k.at ? { t: o.table, id: idOf(row), c: k.c } : cell.src); return src ? { cell, src } : null; };
   const read = () => line(() => slice().then((r) => {
     if (!r.ok) return bad(r);
     raw.clear(); S.clear(); stale.clear(); const rows = r.rows.map(keep), names = r.rows.length ? Object.keys(r.rows[0].cells) : [];
@@ -66,12 +66,12 @@ export function serverRows(call, o) {
   const toSrv = (col, v) => { const c = o.cols[col], t = typeof v === "string" ? v.trim() : v, to = c.to || (c.as ? CODEC[c.as].to : (x) => ({ v: x })); return t === "" || t == null ? { v: c.as === "bool" ? "false" : null } : to(t); };
   /* 칸 하나 → 보낼 것들. 표시 칸(also)은 켜져 있으면 끄고, 되돌리기로 켜져 있던 그 값이 돌아오면 다시 켬 */
   function jobs(x, back) {
-    const c = o.cols[x.col], C = raw.get(x.row) || {}, cell = seat(x.row, x.col); if (!cell) return { why: NO };
+    const c = o.cols[x.col], C = raw.get(x.row) || {}, p = seat(x.row, x.col); if (!p) return { why: NO };
     const z = toSrv(x.col, x.v); if (z.why) return z;
-    const L = str(cell) === z.v ? [] : [{ cell, v: z.v }], f = c.also && C[c.also], id = at(x.row, x.col) + "|";
+    const L = str(p.cell) === z.v ? [] : [{ cell: p.cell, src: p.src, v: z.v }], f = c.also && C[c.also], id = at(x.row, x.col) + "|";
     if (f && f.src) {
       const on = str(f) === "true", want = !!back && was.has(id + x.v); if (on) was.add(id + S.get(x.row)[x.col]);
-      if (on !== want) L.push({ cell: f, v: String(want) });
+      if (on !== want) L.push({ cell: f, src: f.src, v: String(want) });
     }
     return { L };
   }
@@ -82,7 +82,7 @@ export function serverRows(call, o) {
       const J = list.map((x) => jobs(x, back)), no = J.find((j) => j.why); let saved = 0, res = no ? { ok: false, why: no.why } : { ok: true };
       while (res.ok && saved < list.length) {
         let n = saved; const I = []; while (n < list.length && I.length + J[n].L.length <= MAX) I.push(...J[n++].L);
-        const r = I.length ? await ask({ op: "edits", items: I.map((q) => ({ src: q.cell.src, value: q.v, expect: str(q.cell) })) }) : { ok: true };
+        const r = I.length ? await ask({ op: "edits", items: I.map((q) => ({ src: q.src, value: q.v, expect: str(q.cell) })) }) : { ok: true };
         if (I.length) list.slice(saved, n).forEach((x) => stale.add(x.row));   /* 됐든 거절됐든 서버의 지금 값을 다시 읽음 */
         if (!r.ok) { res = bad(r); break; }
         I.forEach((q) => { q.cell.v = q.v; delete q.cell.text; });

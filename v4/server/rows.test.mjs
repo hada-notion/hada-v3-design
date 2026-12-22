@@ -6,9 +6,9 @@ import { cellText, CODEC, serverRows } from './rows.mjs';
 const COLS = { 이름: { c: 'name' }, 생일: { as: 'day', c: 'birth', also: '생년추정' }, 문의일: { as: 'stamp', c: 'inquired_at' }, 보류: { as: 'bool' }, 학년: {}, 학교: { at: '학교id', c: 'school_id', to: (t) => (t === '예시중' ? { v: 'sc1' } : { why: '없는 학교' }) } };
 function mk(n = 3) {
   const F = { sent: [], how: null, gate: null, trash: {}, db: {} }; let made = n;
-  const put = (id, o) => { F.db[id] = Object.assign({ 이름: null, 생일: null, 생년추정: 'false', 문의일: '2026-12-01 01:30:00+00', 보류: 'false', 학년: '중1', 학교id: null }, o); };
+  const put = (id, o) => { F.db[id] = Object.assign({ 이름: null, 생일: null, 생년추정: 'false', 문의일: '2026-12-01 01:30:00+00', 보류: 'false', 학년: '중1', school_id: null }, o); };
   for (let i = 1; i <= n; i++) put('s' + i, { 이름: '예시 ' + i });
-  const row = (id) => ({ row: id, cells: Object.fromEntries(Object.entries(F.db[id]).map(([k, v]) => [k, { v, src: { t: 'students', id, c: k } }]).concat([['학교', { v: F.db[id].학교id === 'sc1' ? '예시중' : null, src: { t: 'schools' } }]])) });
+  const row = (id) => ({ row: id, cells: Object.fromEntries(Object.entries(F.db[id]).map(([k, v]) => [k, { v, src: { t: 'students', id, c: k } }]).concat([['학교', { v: F.db[id].school_id === 'sc1' ? '예시중' : null }], ['학교id', { v: F.db[id].school_id, src: F.db[id].school_id && { t: 'schools', id: F.db[id].school_id, c: 'id' } }]])) });
   F.S = serverRows(async (q) => {
     F.sent.push(structuredClone(q)); if (F.gate) await F.gate; const h = F.how && F.how(q); if (h === 'net') throw new Error('끊김'); if (h) return h;
     if (q.op === 'slice') return { ok: true, rows: Object.keys(F.db).filter((id) => !F.trash[id] && (!q.eq || q.eq.id === id)).map(row) };
@@ -38,8 +38,8 @@ test('고치기: 화면 먼저 → edits 한 번 → 그 줄만 다시 읽어 �
   assert.deepEqual(F.eds()[0].items.map((x) => [x.src.c, x.value, x.expect]), [['생일', '2012-03-04', '2012-01-01'], ['생년추정', 'false', 'true']]); assert.deepEqual(F.ops(), ['edits', 'slice1']); assert.equal(F.S.val('srv:s1', '학년'), '중2'); assert.deepEqual(seen, [['srv:s1']]);
   F.sent = []; await F.S.save(put('s1', '생일', '2012.01.01'), true); assert.deepEqual(F.eds()[0].items.map((x) => x.value), ['2012-01-01', 'true'], '되돌리면 추정도 돌아옴');
 });
-test('빈 값 = null · 학교는 다른 칸 자리로 · 서버 값과 같으면 안 보냄', async () => {
-  const F = mk(); await F.S.read(); await F.S.save([...put('s1', '이름', ' '), ...put('s2', '학교', '예시중')]); assert.deepEqual(F.eds()[0].items.map((x) => [x.src.c, x.value]), [['이름', null], ['학교id', 'sc1']]);
+test('빈 값 = null · 학교는 이 학생의 school_id 로(서버의 학교id 칸은 학교 줄을 가리킴 · 비면 src 없음) · 서버 값과 같으면 안 보냄', async () => {
+  const F = mk(); await F.S.read(); await F.S.save([...put('s1', '이름', ' '), ...put('s2', '학교', '예시중')]); assert.deepEqual(F.eds()[0].items.map((x) => [x.src.c, x.value]), [['이름', null], ['school_id', 'sc1']]);
   await idle(); assert.equal(F.S.val('srv:s2', '학교'), '예시중'); F.sent = []; await F.S.save(put('s2', '학교', '예시중')); assert.equal(F.eds().length, 0);
 });
 test('같은 칸을 이어 고침: 차례대로 · 앞 답이 나중 값을 덮지 않음 · expect 가 어긋나지 않음', async () => {
