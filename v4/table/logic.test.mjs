@@ -424,8 +424,8 @@ const VCOLS = [
   { key: 'name', kind: '글', pinned: true, lead: true, w: 160 },
   { key: 'step', kind: '고르기', group: true, w: 120 },
   { key: 'fee', kind: '금액', w: 120 },
-  { key: 'day', kind: '날짜', w: 120 },
-  { key: 'memo', kind: '글', w: 200 },
+  { key: 'day', kind: '날짜', group: true, w: 120 },
+  { key: 'memo', kind: '글', group: true, w: 200 },
 ];
 const VROWS = ['a', 'b', 'c', 'd', 'e', 'f'];
 const VAL = {
@@ -458,18 +458,18 @@ test('정렬: 선택 칸은 가나다가 아니라 옵션 순번 · 목록에 �
   assert.deepEqual(arr({ sort: [['step', 'asc'], ['fee', 'asc']] }).rows, ['e', 'b', 'a', 'd', 'f', 'c']);
 });
 test('묶음: 옵션 순번대로 모으고 묶음 안은 정렬 차례 그대로 · heads = 묶음마다 첫 줄', () => {
-  const r = arr({ group: 'step' });
+  const r = arr({ group: ['step'] });
   assert.deepEqual(r.rows, ['b', 'e', 'a', 'd', 'c', 'f']);   /* 묶음 차례 = 옵션 순번 · 빈 값과 목록에 없는 값은 맨 뒤(그 안은 가나다) */
-  assert.deepEqual(r.heads, ['b', 'a', 'd', 'c', 'f']);
-  assert.deepEqual(arr({ group: 'step', sort: [['fee', 'asc']] }).rows, ['e', 'b', 'a', 'd', 'c', 'f']);
+  assert.deepEqual(r.heads, [['b', 'a', 'd', 'c', 'f']]);
+  assert.deepEqual(arr({ group: ['step'], sort: [['fee', 'asc']] }).rows, ['e', 'b', 'a', 'd', 'c', 'f']);
 });
 test('고친 줄은 그 줄을 고르는 동안 그 자리(keep) — 묶음이 있으면 바로 제자리로', () => {
   assert.deepEqual(arr({ sort: [['name', 'asc']], keep: { row: 'f', at: 0 } }).rows, ['f', 'b', 'a', 'c', 'd', 'e']);
-  assert.deepEqual(arr({ sort: [['name', 'asc']], group: 'step', keep: { row: 'f', at: 0 } }).rows, ['b', 'e', 'a', 'd', 'c', 'f']);
+  assert.deepEqual(arr({ sort: [['name', 'asc']], group: ['step'], keep: { row: 'f', at: 0 } }).rows, ['b', 'e', 'a', 'd', 'c', 'f']);
 });
 test('열 머리 정렬: 없음 → 오름 → 내림 → 없음 · 새로 건 열이 첫 기준 · 2단계까지 · 효과 view', () => {
   let r = on(vm(), { type: 'sortCol', col: 'name' });
-  assert.deepEqual(r.fx, [{ t: 'view', sort: [['name', 'asc']], group: null, hidden: [] }]);
+  assert.deepEqual(r.fx, [{ t: 'view', sort: [['name', 'asc']], group: [], hidden: [] }]);
   r = on(r.s, { type: 'sortCol', col: 'fee' }); assert.deepEqual(r.s.sort, [['fee', 'asc'], ['name', 'asc']]);
   r = on(r.s, { type: 'sortCol', col: 'day' }); assert.deepEqual(r.s.sort, [['day', 'asc'], ['fee', 'asc']]);
   r = on(r.s, { type: 'sortCol', col: 'day' }); assert.deepEqual(r.s.sort, [['day', 'desc'], ['fee', 'asc']]);
@@ -478,31 +478,30 @@ test('열 머리 정렬: 없음 → 오름 → 내림 → 없음 · 새로 건 �
   r = on(r.s, { type: 'sort', list: [['memo', 'desc'], ['memo', 'asc'], ['zz', 'asc'], ['name', 'x'], ['fee', 'asc']] });
   assert.deepEqual(r.s.sort, [['memo', 'desc'], ['name', 'asc']]);
 });
-test('묶음: 선택 칸만 · 한 단계(고르면 바꿈) · 묶은 열이 맨 앞으로 · 풀면 제자리', () => {
+test('묶음: 묶을 수 있는 열만 · 다시 고르면 풂 · 묶은 열이 맨 앞으로 · 풀면 제자리', () => {
   let r = on(vm(), { type: 'group', col: 'fee' }); assert.deepEqual(r.fx, []);   /* 선택 칸이 아님 */
   r = on(vm(['a', 'memo']), { type: 'group', col: 'step' });
   assert.deepEqual(r.s.order, ['step', 'name', 'fee', 'day', 'memo']); assert.deepEqual(r.s.all, ['name', 'step', 'fee', 'day', 'memo']);
-  assert.equal(pick(r.fx, 'view').group, 'step'); assert.deepEqual(at(r.s), ['a', 'memo']);
+  assert.deepEqual(pick(r.fx, 'view').group, ['step']); assert.deepEqual(at(r.s), ['a', 'memo']);
   const v = view(r.s); assert.deepEqual(v.cols.map((c) => c.pinned), [true, true, false, false, false]);   /* 고정 열이 있으면 묶은 열도 같이 붙음 */
   assert.equal(v.cols[0].movable, false); assert.equal(v.cols[1].lastPinned, true);
   assert.deepEqual(on(r.s, { type: 'colMove', col: 'step', to: 3 }).fx, []);   /* 묶은 열은 못 옮김 */
   assert.deepEqual(on(r.s, { type: 'colMove', col: 'memo', to: 0 }).s.order, ['step', 'name', 'memo', 'fee', 'day']);   /* 다른 열도 묶은 열 · 고정 열 앞으로 못 감 */
-  assert.deepEqual(on(r.s, { type: 'group', col: 'step' }).fx, []);
-  r = on(r.s, { type: 'group', col: null }); assert.deepEqual(r.s.order, ['name', 'step', 'fee', 'day', 'memo']);
+  r = on(r.s, { type: 'group', col: 'step' });   /* 묶은 열을 다시 고르면 풂 */ assert.deepEqual(r.s.order, ['name', 'step', 'fee', 'day', 'memo']);
 });
 test('묶음 표시: 묶은 열 칸은 묶음 첫 줄에만 값 · 보조창에 연 줄의 묶음만 줄마다 펼침 · 묶음 끝 줄', () => {
   let r = on(vm(), { type: 'group', col: 'step' });
-  const A = arr({ group: 'step' });
+  const A = arr({ group: ['step'] });
   r = on(r.s, { type: 'rowsChanged', rows: A.rows, heads: A.heads });
-  let v = view(r.s); assert.deepEqual(v.group.start, [0, 0, 2, 3, 4, 5]); assert.equal(v.group.open, -1); assert.equal(v.groupLine, '회색-3');
-  assert.deepEqual(cellAt(v, 0, 0).g, { first: true, last: false, open: false, act: false });
-  assert.deepEqual(cellAt(v, 1, 0).g, { first: false, last: true, open: false, act: false });
+  let v = view(r.s); assert.deepEqual(v.group.start, [[0, 0, 2, 3, 4, 5]]); assert.deepEqual(v.group.open, [-1]); assert.equal(v.groupLine, '회색-3');
+  assert.deepEqual(cellAt(v, 0, 0).g, { first: true, open: false, act: false, line: 'none' });
+  assert.deepEqual(cellAt(v, 1, 0).g, { first: false, open: false, act: false, line: 'row' });
   assert.equal(cellAt(v, 1, 1).g, undefined);
   r = on(r.s, press('e', 'name')); v = view(r.s);   /* e = 첫 묶음의 둘째 줄 */
-  assert.deepEqual(cellAt(v, 0, 0).g, { first: true, last: false, open: true, act: false });
-  assert.deepEqual(cellAt(v, 1, 0).g, { first: false, last: true, open: true, act: true });
+  assert.deepEqual(cellAt(v, 0, 0).g, { first: true, open: true, act: false, line: 'row' });
+  assert.deepEqual(cellAt(v, 1, 0).g, { first: false, open: true, act: true, line: 'row' });
   assert.equal(cellAt(v, 2, 0).g.open, false);
-  r = on(r.s, { type: 'asideClosed' }); assert.equal(view(r.s).group.open, -1);
+  r = on(r.s, { type: 'asideClosed' }); assert.deepEqual(view(r.s).group.open, [-1]);
   r = on(r.s, { type: 'group', col: null }); r = on(r.s, { type: 'rowsChanged', rows: VROWS }); assert.equal(view(r.s).group, null);
 });
 test('열 숨기기: 이름 열 · 묶은 열은 못 숨김 · 숨긴 열은 키 이동 · 범위에서 빠짐 · 고른 칸의 열을 숨기면 고름이 풀림', () => {
@@ -524,7 +523,7 @@ test('모두 숨기기 · 모두 보이기 · 초기화: 모두 숨기기도 이
   assert.deepEqual(on(r.s, { type: 'colHide', col: 'step' }).fx, []);
   assert.deepEqual(on(r.s, { type: 'colHideAll', hide: false }).s.order, ['step', 'name', 'fee', 'day', 'memo']);
   r = on(r.s, { type: 'viewReset' });
-  assert.deepEqual(r.fx, [{ t: 'view', sort: [], group: null, hidden: [] }]); assert.deepEqual(r.s.order, ['name', 'step', 'fee', 'day', 'memo']);
+  assert.deepEqual(r.fx, [{ t: 'view', sort: [], group: [], hidden: [] }]); assert.deepEqual(r.s.order, ['name', 'step', 'fee', 'day', 'memo']);
 });
 test('열 머리 메뉴: 정렬 · 여기까지 고정 · 이 열 숨기기 · 그룹화(선택 칸만) — 켜진 것 표시', () => {
   let s = vm();
@@ -535,12 +534,55 @@ test('열 머리 메뉴: 정렬 · 여기까지 고정 · 이 열 숨기기 · �
   const M = headMenu(s, 'step'); assert.equal(M[0].sub, '내림차순'); assert.equal(M[0].on, true); assert.equal(M[2].off, true); assert.deepEqual(M[3], { k: 'group', label: '그룹화', sub: '1단계', on: true });
   assert.deepEqual(headMenu(on(s, { type: 'colHide', col: 'fee' }).s, 'fee'), []);
 });
+// ── 그룹화 2단계 — 서버 저장소 결정 목록-그룹화-한-단계.md(표는 2단계까지) · 원본 tools/menus/parts/grid-lib.js 줄 세우기 · 줄 선 ──
+const V2 = { p: ['예정', '가'], q: ['완료', '가'], r: ['예정', '나'], s: ['예정', '가'], t: ['완료', '가'], u: ['예정', '나'] };
+const R2 = Object.keys(V2), t2 = (r, c) => (c === 'step' ? V2[r][0] : c === 'memo' ? V2[r][1] : r);
+const arr2 = (o) => arrange(R2, Object.assign({ text: t2, cols: INFO }, o));
+const vm2 = () => init({ rows: R2, cols: VCOLS });
+test('2단계 묶음: 첫 기준 안에서 둘째 기준으로 모음 · heads[단계] = 그 단계 묶음 첫 줄(바깥이 바뀌면 안쪽도 바뀜) · 묶음 안은 정렬 차례', () => {
+  const A = arr2({ group: ['step', 'memo'] });
+  assert.deepEqual(A.rows, ['p', 's', 'r', 'u', 'q', 't']); assert.deepEqual(A.heads, [['p', 'q'], ['p', 'r', 'q']]);
+  assert.deepEqual(arr2({ group: ['memo', 'step'] }).heads, [['p', 'r'], ['p', 'q', 'r']]);   /* 가: 예정 p s · 완료 q t / 나: 예정 r u */
+  assert.deepEqual(arr2({ group: ['step', 'memo'], sort: [['name', 'desc']] }).rows, ['s', 'p', 'u', 'r', 't', 'q']);
+});
+test('2단계 묶음: 고른 순서대로 1 · 2단계 · 셋째는 알림 · 묶은 열 둘이 맨 앞 · 둘 다 못 숨김 · 못 옮김 · 첫 기준을 풀면 둘째가 첫째로', () => {
+  let r = on(vm2(), { type: 'group', col: 'memo' }); r = on(r.s, { type: 'group', col: 'step' });
+  assert.deepEqual(r.s.group, ['memo', 'step']); assert.deepEqual(r.s.order, ['memo', 'step', 'name', 'fee', 'day']); assert.deepEqual(pick(r.fx, 'view').group, ['memo', 'step']);
+  const x = on(r.s, { type: 'group', col: 'day' }); assert.deepEqual(x.fx, [{ t: 'notice', text: '그룹화는 2단계까지입니다' }]); assert.equal(x.s, r.s);
+  const v = view(r.s); assert.deepEqual(v.cols.map((c) => c.pinned), [true, true, true, false, false]); assert.deepEqual(v.cols.map((c) => c.movable), [false, false, false, true, true]);
+  assert.deepEqual(on(r.s, { type: 'colHide', col: 'step' }).fx, []); assert.deepEqual(on(r.s, { type: 'colHide', col: 'memo' }).fx, []);
+  assert.deepEqual(on(r.s, { type: 'colMove', col: 'step', to: 0 }).fx, []);
+  assert.deepEqual(on(r.s, { type: 'colMove', col: 'day', to: 0 }).s.order, ['memo', 'step', 'name', 'day', 'fee']);
+  assert.deepEqual(on(r.s, { type: 'colHideAll', hide: true }).s.order, ['memo', 'step', 'name']);
+  assert.deepEqual(headMenu(r.s, 'memo')[3], { k: 'group', label: '그룹화', sub: '1단계', on: true }); assert.equal(headMenu(r.s, 'step')[3].sub, '2단계'); assert.equal(headMenu(r.s, 'step')[2].off, true);
+  const nm = (k) => ({ step: '단계', memo: '메모' }[k]);
+  assert.deepEqual(chips(r.s, nm), [{ k: 'group', col: 'memo', t: '그룹화 · 메모' }, { k: 'group', col: 'step', t: '그룹화 · 단계' }]);
+  r = on(r.s, { type: 'group', col: 'memo' }); assert.deepEqual(r.s.group, ['step']); assert.deepEqual(r.s.order, ['step', 'name', 'fee', 'day', 'memo']); assert.equal(headMenu(r.s, 'step')[3].sub, '1단계');
+  r = on(on(r.s, { type: 'group', col: 'day' }).s, { type: 'group', col: null }); assert.deepEqual(r.s.group, []); assert.deepEqual(r.s.order, ['name', 'step', 'fee', 'day', 'memo']);
+});
+test('2단계 묶음 표시: 단계마다 묶음 첫 줄에만 값 · 선은 바뀌는 단계의 열부터 · 보조창에 연 줄의 묶음만 단계마다 펼침', () => {
+  let r = on(on(vm2(), { type: 'group', col: 'step' }).s, { type: 'group', col: 'memo' }); const A = arr2({ group: r.s.group });
+  r = on(r.s, { type: 'rowsChanged', rows: A.rows, heads: A.heads });   /* p s | r u ‖ q t */
+  let v = view(r.s); assert.deepEqual(v.group.start, [[0, 0, 0, 0, 4, 4], [0, 0, 2, 2, 4, 4]]); assert.deepEqual(v.group.open, [-1, -1]); assert.deepEqual([v.groupLine, v.groupOuterLine], ['회색-3', '회색-4']);
+  const g = (ri, ci) => { const q = cellAt(v, ri, ci).g; return q && [q.first, q.open, q.act, q.line]; };
+  assert.deepEqual([g(0, 0), g(0, 1)], [[true, false, false, 'none'], [true, false, false, 'none']]);
+  assert.deepEqual([g(1, 0), g(1, 1)], [[false, false, false, 'none'], [false, false, false, 'row']]);   /* 안쪽 묶음이 바뀜: 첫 묶은 열은 선 없음 */
+  assert.deepEqual([g(2, 0), g(2, 1)], [[false, false, false, 'none'], [true, false, false, 'none']]);
+  assert.deepEqual([g(3, 0), g(3, 1)], [[false, false, false, 'row'], [false, false, false, 'row']]);   /* 바깥 묶음이 바뀜: 처음부터 */
+  assert.deepEqual([g(4, 0), g(4, 1)], [[true, false, false, 'none'], [true, false, false, 'none']]); assert.equal(g(5, 0)[3], 'row'); assert.equal(g(0, 2), undefined);
+  r = on(r.s, press('s', 'name')); v = view(r.s); assert.deepEqual(v.group.open, [0, 0]);   /* s = 예정 › 가 의 둘째 줄 */
+  assert.deepEqual([g(0, 0), g(0, 1)], [[true, true, false, 'row'], [true, true, false, 'row']]);
+  assert.deepEqual([g(1, 0), g(1, 1)], [[false, true, true, 'thin'], [false, true, true, 'row']]);
+  assert.deepEqual([g(2, 0), g(2, 1)], [[false, true, false, 'row'], [true, false, false, 'row']]);   /* 바깥 묶음은 펼침 · 안쪽 '나' 묶음은 그대로 */
+  assert.deepEqual([g(4, 0), g(4, 1)], [[true, false, false, 'none'], [true, false, false, 'none']]);
+  r = on(r.s, press('r', 'name')); assert.equal(r.s.as.row, 'r'); assert.deepEqual(view(r.s).group.open, [0, 2]);
+});
 test('켜진 것 칩: 정렬 → 그룹화 → 숨김 차례 · 숨긴 열에 건 정렬은 (숨김)', () => {
   const nm = (k) => ({ name: '이름', step: '단계', fee: '수강료', day: '날짜', memo: '메모' }[k]);
   let s = vm(); assert.deepEqual(chips(s, nm), []);
   s = on(s, { type: 'sort', list: [['fee', 'desc'], ['name', 'asc']] }).s; s = on(s, { type: 'group', col: 'step' }).s;
   s = on(s, { type: 'colHide', col: 'fee' }).s; s = on(s, { type: 'colHide', col: 'memo' }).s;
-  assert.deepEqual(chips(s, nm), [{ k: 'sort', t: '정렬 · 수강료 ↓ (숨김) › 이름 ↑' }, { k: 'group', t: '그룹화 · 단계' }, { k: 'hide', t: '숨김 열 2' }]);
+  assert.deepEqual(chips(s, nm), [{ k: 'sort', t: '정렬 · 수강료 ↓ (숨김) › 이름 ↑' }, { k: 'group', col: 'step', t: '그룹화 · 단계' }, { k: 'hide', t: '숨김 열 2' }]);
 });
 test('정렬 · 묶음 뒤에도 키 이동 · 범위 · 채우기는 보이는 줄 차례대로', () => {
   let r = on(vm(['b', 'fee']), { type: 'sortCol', col: 'name' });
@@ -550,7 +592,7 @@ test('정렬 · 묶음 뒤에도 키 이동 · 범위 · 채우기는 보이는 
   r = on(r.s, key('ArrowDown', { shift: true })); assert.deepEqual(pick(on(r.s, key('Delete')).fx, 'clear').rows, ['a', 'c']);
   r = on(r.s, { type: 'fillDrag', row: 'e' }); r = on(r.s, { type: 'fillDrop' });
   assert.deepEqual(pick(r.fx, 'fill').to.rows, ['d', 'e']); assert.deepEqual(pick(r.fx, 'fill').from.rows, ['a', 'c']);
-  r = on(r.s, { type: 'group', col: 'step' }); const A = arr({ sort: r.s.sort, group: 'step' });
+  r = on(r.s, { type: 'group', col: 'step' }); const A = arr({ sort: r.s.sort, group: ['step'] });
   r = on(r.s, { type: 'rowsChanged', rows: A.rows, heads: A.heads });   /* b e a d c f */
   r = on(r.s, press('e', 'step')); r = on(r.s, key('ArrowUp')); assert.deepEqual(at(r.s), ['b', 'step']);
   r = on(r.s, key('ArrowLeft')); assert.deepEqual(at(r.s), ['b', 'step']);   /* 묶은 열이 맨 앞 */
