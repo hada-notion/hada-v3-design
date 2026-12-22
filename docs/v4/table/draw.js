@@ -2,7 +2,7 @@
 //   table(box, o) → { send(ev), redraw(), focus(), show(줄, 열) 그 칸이 보이게 굴림, state(), chips() 켜진 것 칩(정렬 · 필터 · 그룹화 · 숨김) }
 //     box = 표가 들어갈 상자(크기는 자리 몫). o = { rows [줄 열쇠], cols [작동 층 cols + label 열 이름 · align '오른쪽' · lead 이름 열(조금 굵게)], sel, multiCol, linkGo,
 //       text(줄 열쇠, 열 열쇠) → 칸에 보일 글, html(줄 열쇠, 열 열쇠) → 칸에 그릴 글(HTML — 입력기의 닫힌 모습) 또는 null(= text 그대로), keys = 키를 받을 요소(입력기가 만든 쉬는 입력 요소 — 표는 고른 칸에 놓고 키만 듣는다),
-//       none() = 줄이 하나도 없을 때 머리 아래 한 줄(HTML — 그릴 때마다 물음), add = 표 끝에 '+ 추가' 한 줄을 둘지(누름 = 효과 addRow),
+//       none() = 줄이 하나도 없을 때 머리 아래 한 덩이(HTML — 그릴 때마다 물음), sum(열 열쇠, [줄]) → 머리 아래에 붙는 합계 줄의 글(없으면 합계 줄 없음), add = 표 끝에 '+ 추가' 한 줄을 둘지(누름 = 효과 addRow),
 //       open(req) = 입력기 여는 함수, onSel(고른 칸) = 고른 칸이 바뀔 때, fx(효과, 브라우저 이벤트) = 자리가 받을 효과(복사 · 붙여넣기는 그 이벤트의 clipboardData 를 씀 · aside · copy · paste · clear · fill · undo · redo · notice · addRow · rowMenu · filterCol · colWidth · colOrder …) }
 //     req = { row, col, how, text?, rows?, host 그 칸 상자, el 키 받는 요소, close(how: enter | tab | shift-tab | esc | blur) }
 //   표는 입력기를 모른다. 값도 모른다(글은 text 로 물어 그리기만 하고, 바꾸는 일은 효과로 알린다).
@@ -12,17 +12,23 @@
 //   표 끝 '+ 추가' 한 줄 = table-grid.html 의 rowAddOn 줄(아이콘 16 · 옆으로 굴려도 왼쪽에 남음) — 높이 40 은 서버 저장소 docs/기준/화면/표-기준-261220.md
 //   묶음 = tools/menus/parts/grid-lib.js 줄 세우기(묶은 열 맨 앞 · 묶음 첫 줄에만 값 · 묶음 사이 진한 선 · 보조창에 연 줄의 묶음만 줄마다 펼침) · core/01-markup.txt(data-gh 올리면 보임 · data-gx)
 // DOM 일 원본: tools/menus/parts/grid-lib.js csPtr(끌기 4 문턱 · 끈 직후 누름 무시 · 채우기 손잡이) · colResize(두 번 누르기 450ms · 내용 맞춤 폭) · colDown(열 끌어 옮기기 미리 보기 · 가장자리 굴림) · csFocus(키 받는 입력)
-import { css, esc, put, style } from "../core/dom.js?v=192f4ddb";
-import { menuCss, menuHtml } from "../core/menu.js?v=192f4ddb";
-import { icon } from "../icons/icon.js?v=192f4ddb";
-import { N } from "../values/values.js?v=192f4ddb";
-import * as L from "./logic.mjs?v=192f4ddb";
+import { css, esc, style } from "../core/dom.js?v=54754d9a";
+import { menuCss, menuHtml } from "../core/menu.js?v=54754d9a";
+import { icon } from "../icons/icon.js?v=54754d9a";
+import { N } from "../values/values.js?v=54754d9a";
+import * as L from "./logic.mjs?v=54754d9a";
 
 export const tableCss = css`
 .tbx{position:relative;overflow:auto;box-sizing:border-box;font-family:var(--글꼴-기본);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-9);background:var(--회색-1)}
 .tb-in{position:relative;width:max-content;min-width:0}
 .tb-hr{display:grid;grid-template-columns:var(--w);box-sizing:border-box;height:var(--크기-44);position:sticky;top:0;z-index:var(--층-겹침);background:var(--바탕-종이);border-top:var(--선-구분);border-bottom:var(--선-테두리)}
 .tb-hc{position:relative;box-sizing:border-box;display:flex;align-items:center;padding:0 var(--간격-묶음);font-size:var(--글자-12);font-weight:var(--굵기-500);color:var(--회색-6);white-space:nowrap;cursor:pointer;user-select:none;touch-action:none}
+.tb-sum{display:grid;grid-template-columns:var(--w);box-sizing:border-box;height:var(--크기-36);position:sticky;top:var(--크기-44);z-index:var(--층-겹침);background:var(--회색-1);border-bottom:var(--선-테두리);font-weight:var(--굵기-600)}
+.tb-sum[hidden]{display:none}
+.tb-hr:has(+.tb-sum){z-index:var(--층-겹침-위)}   /* 열 머리 메뉴가 합계 줄에 가리지 않게 */
+.tb-sc{box-sizing:border-box;min-width:0;display:flex;align-items:center;padding:0 var(--간격-묶음);white-space:nowrap;overflow:hidden}
+.tb-sc.right{justify-content:flex-end}
+.tb-sc.pin{position:sticky;z-index:var(--층-고정);background:var(--회색-1)}
 .tb-hc.pin{position:sticky;z-index:var(--층-고정);background:var(--바탕-종이)}
 .tb-hc.hm{z-index:var(--층-고정-위)}
 .tb-hc .mn{position:absolute;left:0;top:100%;margin-top:var(--간격-붙임)}
@@ -35,6 +41,7 @@ export const tableCss = css`
 .tb-body{position:relative;isolation:isolate}
 .tb-end{width:100%;height:var(--크기-40);box-sizing:border-box;display:flex;align-items:center;padding:0 var(--간격-묶음);border:0;background:var(--회색-1);color:var(--회색-6);font:inherit}
 button.tb-end{cursor:pointer}
+.tb-end[role="status"]{height:auto}
 .tb-end[hidden]{display:none}
 .tb-end>span{position:sticky;left:var(--간격-묶음);display:flex;align-items:center;gap:var(--간격-기본)}
 .tb-gap{grid-column:span var(--w)}
@@ -62,7 +69,7 @@ button.tb-end{cursor:pointer}
 .tb-c.can:hover{background-color:var(--바탕-종이)}
 .tb-row.dm .tb-t{opacity:.5}
 .tb-row.ls,.tb-row.ls .tb-c.can:hover{background-color:var(--강조-연한바탕)}
-.tb-c.pinl,.tb-hc.pinl{box-shadow:inset calc(var(--선-1) * -1) 0 0 var(--회색-2-2)}
+.tb-c.pinl,.tb-hc.pinl,.tb-sc.pinl{box-shadow:inset calc(var(--선-1) * -1) 0 0 var(--회색-2-2)}
 .tb-c.sel,.tb-c.sel:hover,.tb-c.rg,.tb-c.rg:hover{background:var(--강조-연한바탕)}
 .tb-c.rg.rga,.tb-c.rg.rga:hover{background:var(--회색-1)}
 .tb-c.sel::before,.tb-c.rg::before{display:none}
@@ -87,12 +94,12 @@ export function table(box, o) {
   o = o || {};
   const meta = {}; (o.cols || []).forEach((c) => { meta[c.key] = { label: c.label == null ? c.key : c.label, align: c.align || "", lead: !!c.lead }; });
   let s = L.init({ rows: o.rows, cols: o.cols, sel: o.sel, multiCol: o.multiCol, linkGo: o.linkGo, rowH: ROW_H });
-  let V = null, edit = null, noClick = false, cd = null, lastRs = null, raf = 0, headSig = "", hm = null, away = null;   /* hm = 메뉴가 열린 열 */
+  let V = null, edit = null, noClick = false, cd = null, lastRs = null, raf = 0, headSig = "", noneSig = "", sumSig = "", hm = null, away = null;   /* hm = 메뉴가 열린 열 */
   const keys = o.keys || null, rowEls = new Map();
   box.classList.add("tbx");   /* 상단바(.tb)와 이름이 겹치지 않게 */
-  box.innerHTML = '<div class="tb-in"><div class="tb-hr" role="row"></div><div class="tb-body" role="rowgroup"></div>' + (o.none ? '<div class="tb-end" role="status" hidden><span></span></div>' : "") +
+  box.innerHTML = '<div class="tb-in"><div class="tb-hr" role="row"></div>' + (o.sum ? '<div class="tb-sum" role="row"></div>' : "") + '<div class="tb-body" role="rowgroup"></div>' + (o.none ? '<div class="tb-end" role="status" hidden><span></span></div>' : "") +
     (o.add ? '<button type="button" class="tb-end" data-add="1"><span>' + icon("plus", 16, 2) + "추가</span></button>" : "") + "</div>";
-  const inn = box.firstChild, head = inn.firstChild, body = head.nextSibling, noneEl = inn.querySelector('.tb-end[role="status"]');
+  const inn = box.firstChild, head = inn.firstChild, body = inn.querySelector(".tb-body"), sumEl = inn.querySelector(".tb-sum"), noneEl = inn.querySelector('.tb-end[role="status"]');
   box.setAttribute("role", "grid");
 
   // ── 그리기 ──
@@ -149,10 +156,15 @@ export function table(box, o) {
     if (hm != null && !s.order.includes(hm)) menuOff();
     const v = V = L.view(s), n = s.rows.length, G = v.group;
     inn.style.setProperty("--w", v.cols.map((c) => px(c.w)).join(" "));
-    body.style.height = px(n * ROW_H); if (noneEl) { noneEl.hidden = n > 0; if (!n) put(noneEl.firstChild, o.none()); }
+    body.style.height = px(n * ROW_H); if (noneEl) { noneEl.hidden = n > 0; const h = n ? "" : o.none(); if (h !== noneSig) { noneSig = h; noneEl.firstChild.innerHTML = h; } }   /* 같은 글이면 그대로 — 누르는 동안 단추가 갈리지 않게 */
     const hs = headHtml(v);
     if (hs !== headSig) { headSig = hs; head.innerHTML = hs; }
     head.querySelectorAll(".pin").forEach((c) => { c.style.left = px(v.cols[+c.dataset.ci].left || 0); });
+    if (sumEl) {
+      const h = v.cols.map((c) => '<div class="tb-sc' + (c.pinned ? " pin" : "") + (c.lastPinned ? " pinl" : "") + (meta[c.key].align === "오른쪽" ? " right" : "") + '" role="gridcell">' + esc(o.sum(c.key, s.rows)) + "</div>").join("");
+      sumEl.hidden = !n; if (h !== sumSig) { sumSig = h; sumEl.innerHTML = h; }
+      v.cols.forEach((c, i) => { if (c.pinned) sumEl.children[i].style.left = px(c.left || 0); });
+    }
     /* 보이는 줄 + 고른 칸의 줄 · 범위 첫 줄 · 입력 중인 줄(굴려서 창 밖으로 나가도 키 받는 요소와 입력칸이 살아 있게) */
     const W = v.win.rows, want = new Set();
     for (let i = W.from; i < W.to; i++) want.add(i);
@@ -185,10 +197,11 @@ export function table(box, o) {
   function focus() { if (keys && !edit && document.activeElement !== keys) keys.focus({ preventScroll: true }); }
 
   // ── 효과 ──
-  function viewport() { return { type: "viewport", top: box.scrollTop, left: box.scrollLeft, h: box.clientHeight, w: box.clientWidth, hh: head.offsetHeight }; }
+  const topH = () => head.offsetHeight + (sumEl ? sumEl.offsetHeight : 0);   /* 굴려도 위에 붙어 있는 높이 */
+  function viewport() { return { type: "viewport", top: box.scrollTop, left: box.scrollLeft, h: box.clientHeight, w: box.clientWidth, hh: topH() }; }
   function scrollToCell(row, col) {
     const ri = riOf(row), v = V, ci = v.cols.findIndex((c) => c.key === col); if (ri < 0 || ci < 0) return;
-    const y = L.rowScroll(ri, ROW_H, { top: box.scrollTop, h: box.clientHeight, hh: head.offsetHeight }); if (y != null) box.scrollTop = y;
+    const y = L.rowScroll(ri, ROW_H, { top: box.scrollTop, h: box.clientHeight, hh: topH() }); if (y != null) box.scrollTop = y;
     const c = v.cols[ci];
     if (!c.pinned) {   /* 옆으로: 고정 열에 가리지 않게 · 오른쪽 끝에 잘리지 않게 */
       let x = 0, pw = 0; v.cols.forEach((q, i) => { if (i < ci) x += q.w; if (q.pinned) pw += q.w; });

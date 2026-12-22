@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>입력기 ④ 날짜 판 — 꼴 다섯</title>
-<link rel="stylesheet" href="../../../values/values.css?v=192f4ddb">
+<link rel="stylesheet" href="../../../values/values.css?v=54754d9a">
 <style>body{margin:0;font-family:var(--글꼴-기본)}.box{width:420px;padding:var(--간격-24);margin:var(--간격-24)}h3{margin:var(--간격-20) 0 var(--간격-6);font-size:var(--글자-13);font-weight:var(--굵기-600)}.cell{display:flex;align-items:center;gap:var(--간격-8);min-height:var(--크기-36);outline-offset:var(--간격-2)}.cell .v{flex:1;min-height:var(--크기-20)}.cell input.ty{flex:1;font:inherit}.cell .er{font-size:var(--글자-12)}pre{font-size:var(--글자-12);margin:var(--간격-4) 0 0;min-height:var(--크기-16);white-space:pre-wrap}hada-range{flex:1}.gap{height:260px}</style>
-<script type="module" src="../hada-range.js?v=192f4ddb"></script></head><body>
+<script type="module" src="../hada-range.js?v=54754d9a"></script></head><body>
 <!-- 꼴 다섯을 한 쪽에 띄우는 작은 시험 쪽(모양은 도면이 아님 — 작동만 봄). 값은 예시. 모듈 · 값 한 장(v4/values/values.css) · 아이콘 부품(v4/icons/icon.js)을 읽으므로 v4 폴더를 뿌리로 하는 작은 서버로 연다(board.browser.mjs 가 그렇게 엶).
      자리 흉내: 칸을 누르거나 Enter = 판 열기, 숫자 = 글로 넣기, Delete · ✕ = 비우기. 저장 · 닫기는 작동 층(logic.mjs)이 낸 효과를 받아 한다. -->
 <div class="box" id="box"></div>
 <script type="module">
-import { init, on, view } from '../logic.mjs?v=192f4ddb';
+import { init, on, view } from '../logic.mjs?v=54754d9a';
 const ROWS = [['date', '날짜', { kind: 'date', v: '2027.01.04' }], ['datetime', '날짜 + 시각', { kind: 'datetime', v: '2027.01.04 14:30' }], ['range', '기간', { kind: 'range', v: '2027.01.04 ~ 2027.01.08' }], ['month', '달', { kind: 'month', v: '2027.01' }], ['time', '시각', { kind: 'time', v: '14:30', step: 10 }], ['low', '아래쪽 칸(판이 위로)', { kind: 'date', v: '2027.01.04' }]];
 window.LOG = {}; window.ST = {}; window.SAVED = {};
 const box = document.getElementById('box');
