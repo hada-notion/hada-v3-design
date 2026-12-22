@@ -106,7 +106,9 @@ await T('열린 목록: 없는 글 = 추가 줄 → Enter 로 새 값을 더하�
 });
 await T('옵션 고치기: 입력창 · 검색창 · 줄(손잡이 · 이름 · ✓ · ⋯) · 손잡이를 끌면 순서 · ⋯ = 색 · 이름', async (p) => {
   const h = H(p, 'open'); await h.press(); await h.press(); await tick(p); eq(await h.find(), true); const q = (x) => p.locator('#open ' + x), n0 = await h.rows(); eq(await q('.pk-grip').count(), n0.length); eq(await q('.pk-more').count(), n0.length); await shot(p, 'pick-edit');
-  const a = await q('.pk-grip').nth(0).boundingBox(), c = await q('.pk-row').nth(2).boundingBox(); await p.mouse.move(a.x + 5, a.y + 5); await p.mouse.down(); await p.mouse.move(a.x + 5, c.y + 10, { steps: 4 }); await shot(p, 'pick-drag'); await p.mouse.up(); await tick(p);
+  const a = await q('.pk-grip').nth(0).boundingBox(), c = await q('.pk-row').nth(2).boundingBox(); await p.mouse.move(a.x + 5, a.y + 5); await p.mouse.down(); await p.mouse.move(a.x + 5, c.y + 10, { steps: 4 }); await p.waitForTimeout(250); await shot(p, 'pick-drag');
+  const tops = () => q('.pk-row').evaluateAll((L) => L.map((x) => x.getBoundingClientRect().top)), T0 = await tops(), pitch = c.y - (await q('.pk-row').nth(1).evaluate((x) => x.offsetTop + x.parentNode.getBoundingClientRect().top - x.parentNode.offsetTop)); eq(Math.round(T0[2]), Math.round(c.y - pitch), '셋째 줄이 한 칸 위로 비켜남'); eq(T0[0] > T0[2], true, '잡은 줄은 손을 따라감');
+  await p.mouse.up(); await tick(p); const T1 = await tops(); await p.waitForTimeout(250); const T2 = await tops(); eq(T1[2] !== T2[2], true, '놓으면 미끄러져 들어감'); eq(Math.round(T2[2]), Math.round(c.y), '끝나면 제자리');
   same((await h.rows()).slice(0, 3), [n0[1], n0[2], n0[0]]); eq(await h.saved() || '', '', '값은 그대로'); eq(await h.open(), true);
   await q('.pk-more').nth(0).click(); await tick(p); eq(await h.focus(), 'pk-name'); await shot(p, 'pick-menu'); await q('[data-c="빨강"]').click(); await tick(p); eq(await q('[data-c="빨강"]').getAttribute('aria-checked'), 'true');
   await p.keyboard.press('Control+a'); await p.keyboard.type(n0[2]); await K(p, 'Enter'); eq(await q('.pk-menu').count(), 1, '겹친 이름은 그대로 열어 둠'); eq(await h.note(), '같은 이름이 이미 있습니다');
