@@ -75,12 +75,14 @@ function addNow(s) {
 }
 
 /* ev = { type:'pick', v }(색 누름) | { type:'key', key }(←→ 옮김 · Enter/Space 고름 · Esc 닫음)
-        | { type:'close' }(판이 닫힘) | { type:'open' }(+ 누름 = 색 더하기 열기) | { type:'input', field:'n'|'hex', text } | { type:'preset', n }(추천 색 누름) | { type:'add' }(더하기) | { type:'cancel' } */
+        | { type:'set', v } | { type:'clear' }(비움) | { type:'close' }(판이 닫힘) | { type:'open' }(+ 누름 = 색 더하기 열기) | { type:'input', field:'n'|'hex', text } | { type:'preset', n }(추천 색 누름) | { type:'add' }(더하기) | { type:'cancel' } */
 export function on(s, ev) {
   ev = ev || {};
   const F = s.form;
   switch (ev.type) {
     case 'pick': return pick(s, ev.v);
+    case 'set': return { s: Object.assign({}, s, { val: str(ev.v), act: null }), fx: [] };   // 밖에서 바뀐 값
+    case 'clear': return s.ro ? { s, fx: why(s) } : { s: Object.assign({}, s, { val: '', act: null }), fx: s.val ? [{ t: 'save', v: '' }] : [] };   // 고른 채 Delete · × = 비움
     case 'open': return s.ro ? { s, fx: why(s) } : s.addable && !F ? { s: Object.assign({}, s, { form: { n: '', hex: s.hex0, err: '' } }), fx: [{ t: 'focus', to: 'name' }] } : { s, fx: [] };
     case 'input': return F ? { s: Object.assign({}, s, { form: Object.assign({}, F, { [ev.field === 'hex' ? 'hex' : 'n']: str(ev.text), err: '' }) }), fx: [] } : { s, fx: [] };
     case 'preset': { const p = s.presets.find((x) => x.n === str(ev.n)); return F && p ? { s: Object.assign({}, s, { form: { n: p.n, hex: p.hex, err: '' } }), fx: [] } : { s, fx: [] }; }

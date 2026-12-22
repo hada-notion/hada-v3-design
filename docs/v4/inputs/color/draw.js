@@ -1,18 +1,18 @@
 // 입력기 ⑥ 색 — 그리기 층. 작동 층(logic.mjs)의 그릴 값을 닫힌 칸(색 점 + 이름)과 색 판(격자 + 색 더하기)으로 그리고, DOM 일을 이벤트로 넣고, 효과를 처리한다.
 //   colorInput(host, o, cb) → { send(ev), value(), view(), el, open(), close(), destroy() }
 //     host = 자리가 주는 상자(위치 · 크기는 자리 몫 — position:relative 인 상자. 색 판이 그 아래 · 자리가 없으면 위에 뜬다). o = 작동 층 init 에 넘기는 값 그대로 + label(칸 이름)
-//     cb(효과) = 자리가 받을 것: save{v} · addColor{n, hex} · notice{text} · close(판이 닫힘). focus 는 여기서 바로 처리한다
-//   판을 여닫는 것은 이 층의 일이다: 칸을 누르거나 Enter · Space = 열기, 색을 고르면(누름 · Enter · Space) 저장하고 닫힘, Esc · 칸 밖 누름 = 닫기만.
+//     cb(효과) = 자리가 받을 것: save{v} · addColor{n, hex} · notice{text} · close(판이 닫힘) · drop(고름이 풀림) · next · prev(Tab). focus 는 여기서 바로 처리한다
+//   판을 여닫는 것은 이 층의 일이다: 고른 칸을 한 번 더 누르거나 Enter · Space = 열기(누름은 자리가 press 로 넣음 — 고르기 판과 같음), 색을 고르면(누름 · Enter · Space) 저장하고 닫힘, Esc · 칸 밖 누름 = 닫기만.
 //   못 고치는 칸은 판이 열리지 않는다 — 한 번 누름은 고르기만, 두 번 누름 · Enter · Space 는 이유 한 줄(notice), 자물쇠 · 계산 아이콘은 칸을 골랐을 때만 보인다.
 // 정해진 10색은 값 이름(TONE)으로만 그린다. 색코드는 학원이 더한 색 · 추천 색처럼 자리가 넘긴 자료에만 있다.
 // 모양 원본: tools/parts/color-pick-lib.js(색 점 · 고른 색 테두리 · #코드 칸 · RGB 고르기 · 안내 한 줄) · 서버 저장소 시안 Inputs.dc.html ⑥(닫힌 칸 · 다섯 칸 격자 · 점선 +)
-import { css, style, esc, put, on } from "../../core/dom.js?v=f0df9f34";
-import { icon } from "../../icons/icon.js?v=f0df9f34";
-import { faceCss } from "../face.js?v=f0df9f34";
-import * as L from "./logic.mjs?v=f0df9f34";
+import { css, style, esc, put, on } from "../../core/dom.js?v=b88b6305";
+import { icon } from "../../icons/icon.js?v=b88b6305";
+import { faceCss } from "../face.js?v=b88b6305";
+import * as L from "./logic.mjs?v=b88b6305";
 
 export const colorCss = css`
-.in-c{border-radius:var(--모서리-4);box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-6);width:100%;min-height:var(--크기-36);margin:0;padding:var(--간격-6) var(--간격-10);border:0;background:transparent;font:inherit;color:var(--회색-9);text-align:left;cursor:pointer;outline:none}
+.in-c{border-radius:var(--모서리-4);box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-6);width:100%;min-height:var(--크기-36);margin:0;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);border:0;background:transparent;font:inherit;color:var(--회색-9);text-align:left;cursor:pointer;outline:none}
 .in-c.none{color:var(--회색-6)}
 .in-c-dot{flex:none;box-sizing:border-box;width:var(--크기-18);height:var(--크기-18);border-radius:var(--모서리-4);background:var(--bg);box-shadow:inset 0 0 0 var(--선-1) var(--그림자-검정-08)}
 .in-c-dot.none{background:transparent;box-shadow:none;border:var(--선-점선)}
@@ -49,7 +49,7 @@ const T = { name: "색 이름", hex: "#RRGGBB", hexL: "색코드 직접 입력(#
 export function colorInput(host, o, cb) {
   style(faceCss); style(colorCss);
   o = o || {};
-  let s = L.init(o), open = false, dead = false, pop = null, grid = null, form = null;
+  let s = L.init(o), open = false, sel = false, dead = false, pop = null, grid = null, form = null;
   const el = document.createElement("button");
   el.type = "button"; el.setAttribute("aria-haspopup", "dialog");
   host.appendChild(el);
@@ -69,7 +69,7 @@ export function colorInput(host, o, cb) {
     if (fresh) {
       pop = document.createElement("div"); pop.className = "in-c-pop"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", T.pop);
       grid = document.createElement("div"); grid.className = "in-c-grid"; grid.setAttribute("role", "radiogroup"); pop.appendChild(grid);
-      pop.addEventListener("keydown", key);
+      pop.addEventListener("keydown", key); pop.addEventListener("click", (e) => e.stopPropagation());   /* 자리의 누름(고름 · 다시 엶)으로 번지지 않게 */
       on(pop, "click", "data-act", {
         pick: (t, e) => send({ type: "pick", v: t.getAttribute("data-v") }, e),
         open: (t, e) => send({ type: "open" }, e),
@@ -106,13 +106,17 @@ export function colorInput(host, o, cb) {
   const focusAct = () => { const b = grid && grid.querySelector('[tabindex="0"]'); if (b) b.focus({ preventScroll: true }); };
   function setOpen(to, back) {
     if (dead || open === to) return;
-    open = to;
+    open = to; sel = !to && !!back;
     if (!to) s = L.on(s, { type: "close" }).s;   /* 판이 닫히면 옮겨 둔 자리 · 색 더하기를 걷는다 */
     paint();
-    if (to) focusAct(); else { if (back) el.focus({ preventScroll: true }); if (cb) cb({ t: "close" }); }
+    if (to) focusAct(); else { if (back) el.focus({ preventScroll: true }); if (cb) cb({ t: back ? "close" : "drop" }); }
   }
   function send(ev, e) {
     if (dead || !ev) return;
+    const E = ev.type;   /* 자리가 넣는 것(고르기 판과 같음): press 누름(한 번 = 고름 · 한 번 더 = 엶) · focus 고름 · blur 고름 풀기 */
+    if (E === "press") { if (open) return; if (!sel) { sel = true; el.focus({ preventScroll: true }); } else enter(); return; }
+    if (E === "focus") { if (!open) sel = true; return; }
+    if (E === "blur") { if (open) setOpen(false, false); else if (sel) { sel = false; if (cb) cb({ t: "drop" }); } return; }
     const had = !!s.form, r = L.on(s, ev); s = r.s;
     const v = paint();
     for (const f of r.fx) {
@@ -133,21 +137,31 @@ export function colorInput(host, o, cb) {
     e.preventDefault(); e.stopPropagation();
     send({ type: "key", key: k, composing: !!e.isComposing || e.keyCode === 229 }, e);
   }
+  const enter = () => { if (L.view(s).readOnly) send({ type: "pick", v: s.val }); else setOpen(true); };   /* 못 고치는 칸 = 이유 한 줄 */
   const H = {
-    click: (e) => { if (!L.view(s).readOnly) setOpen(!open, true); else if (e.detail !== 1) send({ type: "pick", v: s.val }); },   /* 못 고치는 칸: 한 번 누름 = 고르기만, 두 번 누름 · Enter · Space = 이유 한 줄 */
+    click: (e) => { if (open) { e.stopPropagation(); setOpen(false, true); } },   /* 열린 칸을 다시 누름 = 판만 닫음 */
+    focus: () => { if (!open) sel = true; },
+    keydown: (e) => {
+      const k = e.key; if (open || !sel || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (!["Enter", " ", "F2", "Escape", "Tab", "Delete", "Backspace"].includes(k)) return;
+      e.preventDefault();
+      if (k === "Escape") { sel = false; if (cb) cb({ t: "drop" }); } else if (k === "Tab") { sel = false; if (cb) cb({ t: e.shiftKey ? "prev" : "next" }); }
+      else if (k === "Delete" || k === "Backspace") send({ type: "clear" }); else enter();
+    },
+    focusout: () => setTimeout(() => { if (!dead && !open && sel && document.activeElement !== el) send({ type: "blur" }); }, 0),
   };
   const away = (e) => { if (open && !host.contains(e.target)) setOpen(false, false); };
-  el.addEventListener("click", H.click);
+  Object.keys(H).forEach((k) => el.addEventListener(k, H[k]));
   document.addEventListener("pointerdown", away, true);
   paint();
 
   return {
-    el, send, value: () => s.val, view: () => L.view(s),
+    el, send, value: () => s.val, view: () => Object.assign(L.view(s), { mode: open ? "edit" : sel ? "sel" : "" }),
     open: () => { if (!L.view(s).readOnly) setOpen(true); }, close: () => setOpen(false, true),
     destroy() {
       if (dead) return;
       open = false; paintPop(L.view(s)); dead = true;
-      el.removeEventListener("click", H.click); document.removeEventListener("pointerdown", away, true);
+      Object.keys(H).forEach((k) => el.removeEventListener(k, H[k])); document.removeEventListener("pointerdown", away, true);
       el.remove();
     },
   };

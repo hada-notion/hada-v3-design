@@ -6,12 +6,12 @@
 //   꼴이나 크기가 안 맞아 뺀 파일 · 올리지 못한 파일의 이유는 칸 아래 한 줄(role=alert)로 그린다(자리에 넘기지 않음).
 //   못 고치는 칸은 놓는 자리 · 단추 · × 가 없다 — 한 번 누름은 고르기만, 두 번 누름 · Enter · Space · 끌어 놓기는 이유 한 줄(notice), 자물쇠 · 계산 아이콘은 칸을 골랐을 때만 보인다.
 // 모양 원본: tools/parts/tpl/file-cell.html(아이콘 + 이름 + 크기 · 올리는 중 막대) · tools/parts/form-tpl.html 사진 줄(미리보기 · 사진 업로드/사진 바꾸기 단추) · tools/menus/parts/field-lib.js filePick(고르기 창) · 서버 저장소 시안 Inputs.dc.html ⑦(놓는 자리 · 파일 줄 · ×)
-import { css, style, esc, put, on } from "../../core/dom.js?v=f0df9f34";
-import { icon } from "../../icons/icon.js?v=f0df9f34";
-import * as L from "./logic.mjs?v=f0df9f34";
+import { css, style, esc, put, on } from "../../core/dom.js?v=b88b6305";
+import { icon } from "../../icons/icon.js?v=b88b6305";
+import * as L from "./logic.mjs?v=b88b6305";
 
 export const fileCss = css`
-.in-f{position:relative;box-sizing:border-box;width:100%;min-width:0;display:flex;flex-direction:column;gap:var(--간격-8);border-radius:var(--모서리-4);outline:none;color:var(--회색-9)}
+.in-f{position:relative;box-sizing:border-box;width:100%;min-width:0;padding:var(--간격-붙임) 0;display:flex;flex-direction:column;gap:var(--간격-8);border-radius:var(--모서리-4);outline:none;color:var(--회색-9)}
 .in-f.ro:focus-visible{box-shadow:0 0 0 var(--선-1) var(--강조)}
 .in-f-pick{display:none}
 .in-f-drop{box-sizing:border-box;height:var(--크기-112);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--간격-4);border:var(--선-점선);border-color:var(--ink);border-radius:var(--모서리-4);background:var(--bg);color:var(--회색-6);font-size:var(--글자-13);cursor:pointer;outline:none}
@@ -89,6 +89,7 @@ export function fileInput(host, o, cb) {
   }
   function send(ev) {
     if (dead || !ev) return;
+    if (ev.type === "set") { val = ev.v == null ? "" : ev.v; s = L.init(Object.assign({}, o, { v: val })); paint(); return; }   /* 밖에서 바뀐 값 */
     const r = L.on(s, ev); s = r.s;
     const note = r.fx.find((f) => f.t === "notice");
     if (!s.ro) { if (note) why = note.text; else if (["drop", "choose", "paste", "remove", "uploaded"].includes(ev.type)) why = ""; }
