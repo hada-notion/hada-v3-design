@@ -106,6 +106,13 @@ await t('입력 중 파랑 · 틀림 빨강 = 1px, 바탕 없음(대표 261223):
   const one = [LINE, '4px', 36]; eq(await open('보호자 전화', 'input'), one, '글'); eq(await open('성별', '.pk'), one, '고르기'); eq(await open('등록일', '.dt.on'), one, '날짜');
 });
 
+await t('탭과 표의 선(대표 261223): 고른 탭의 파란 줄이 표 왼쪽 끝에서 시작해 표의 진한 윗선에 붙고, 연한 선은 겹치지 않음 · 보조창 위로 이어짐 · 정보 탭은 연한 선 그대로', async () => {
+  const at = (q) => page.locator(M + q).first().evaluate((e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return { l: r.left, t: r.top, b: r.bottom, top: s.borderTopColor, bot: s.borderBottomColor }; });
+  await (await cell(2, 'phone')).click(); await wait(400); const tab = await at('.pt-b[aria-selected="true"]'), row = await at('.pt'), hr = await at('.tb-hr'), hd = await at('.pg-head'), as = await at('.as'); await shot('tab-line');
+  eq([tab.l, row.b], [hr.l, hr.t]); eq(hd.bot, 'rgba(0, 0, 0, 0)'); eq([as.t, as.top], [hr.t, hr.top]);
+  await page.locator(M + '.as [data-pg="expand"]').click(); await page.waitForSelector(I + '.if-r'); eq(await page.locator(I + '.pg-head').first().evaluate((e) => getComputedStyle(e).borderBottomColor), hr.bot, '정보 탭 = 연한 선');
+});
+
 if (errs.length) { fail++; console.log('  쪽 오류: ' + errs.join(' | ')); }
 console.log('\n통과 ' + pass + ' · 실패 ' + fail + (bad.length ? '\n실패: ' + bad.join(' / ') : ''));
 await browser.close(); server.close();

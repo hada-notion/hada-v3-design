@@ -3,7 +3,7 @@
 import { css, esc } from "../core/dom.js";
 import { icon } from "../icons/icon.js";
 export const tabsCss = css`
-.pt{position:relative;display:flex;gap:var(--간격-붙임);min-width:0;margin-left:calc(var(--간격-칸여백) * -1);overflow:hidden}
+.pt{position:relative;display:flex;gap:var(--간격-붙임);min-width:0;overflow:hidden}
 .pt-b{position:relative;flex:none;height:var(--크기-44);box-sizing:border-box;margin:0 0 calc(var(--선-1) * -1);padding:0 var(--간격-칸여백);border:0;border-bottom:var(--선-굵게) solid transparent;background:transparent;display:flex;align-items:center;gap:var(--간격-기본);font-family:inherit;font-size:var(--글자-14);font-weight:var(--굵기-500);color:var(--회색-6);white-space:nowrap;cursor:pointer}
 .pt-b[aria-selected="true"]{font-weight:var(--굵기-700);color:var(--회색-9)}
 .pt-b[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:calc(var(--선-1) - var(--선-굵게));height:var(--선-굵게);background:var(--강조)}
