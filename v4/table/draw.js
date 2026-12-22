@@ -45,7 +45,9 @@ export const tableCss = css`
 .tb-c.lead{font-weight:var(--굵기-500);line-height:calc(var(--간격-칸여백) * 2 + var(--줄-21) - var(--선-1))}
 .tb-c.pin{position:sticky;z-index:var(--층-고정);background-color:inherit}
 .tb-row.gl{border-bottom-color:var(--회색-3)}
+.tb-row.go{border-bottom-color:var(--회색-4)}
 .tb-c.gm{margin-bottom:calc(var(--선-1) * -1);background-color:inherit}
+.tb-c.gn{border-bottom:var(--선-구분)}
 .tb-c.gf,.tb-c.ga,.tb-row:hover .tb-c.gx{font-weight:var(--굵기-600);color:var(--회색-8)}
 .tb-c.gh>.tb-t{visibility:hidden}
 .tb-row:hover .tb-c.gh>.tb-t{visibility:visible}
@@ -105,7 +107,7 @@ export function table(box, o) {
     if (k === "sort") send({ type: "sortCol", col });
     else if (k === "pin") send({ type: "colPin", col: m.on ? null : col });
     else if (k === "hide") send({ type: "colHide", col });
-    else if (k === "group") send({ type: "group", col: m.on ? null : col });
+    else if (k === "group") send({ type: "group", col });
   }
   function rowHtml(v, ri, key) {
     const R = v.range, cw = v.win.cols; let h = "";
@@ -114,7 +116,7 @@ export function table(box, o) {
     for (let ci = cw.on ? 0 : cw.a; ci < cw.b; ci++) {
       if (cw.on && ci >= np && ci < a) { if (ci === np) h += '<span class="tb-gap" style="--w:' + (a - np) + '"></span>'; continue; }
       const c = v.cols[ci], m = meta[c.key], q = L.cellAt(v, ri, ci), many = !!q.edge, first = !!R && ri === R.r0 && ci === R.c0;
-      const g = q.g, gc = !g ? "" : (g.open ? (g.act ? " ga" : " gx") : (g.first ? " gf" : " gh")) + (g.last || g.open ? "" : " gm");   /* 묶은 열 칸: 묶음 첫 줄에만 값 · 묶음 안에는 가로선 없음 · 보조창에 연 줄의 묶음은 줄마다 펼침 */
+      const g = q.g, gc = !g ? "" : (g.open ? (g.act ? " ga" : " gx") : (g.first ? " gf" : " gh")) + (g.line === "row" ? "" : g.line === "thin" ? " gm gn" : " gm");   /* 묶은 열 칸: 묶음 첫 줄에만 값 · 묶음 안에는 가로선 없음 · 보조창에 연 줄의 묶음은 줄마다 펼침 */
       const cls = "tb-c" + gc + (c.pinned ? " pin" : "") + (c.lastPinned ? " pinl" : "") + (m.align === "오른쪽" ? " right" : "") + (m.lead ? " lead" : "") + (c.ro ? "" : " can")   /* can = 고칠 수 있는 칸(작동 층의 열 값 ro) — 올림 바탕은 이 칸에만 */
         + (q.sel && !many && v.selBg ? " sel" : "") + (many ? " rg" + (q.sel ? " rga" : "") : "") + (first ? " r0" : "")
         + (v.pair && v.pair.row === key && v.pair.col === c.key ? " pair" : "");
@@ -149,11 +151,12 @@ export function table(box, o) {
       let r = rowEls.get(key);
       if (!r) { r = { el: document.createElement("div"), sig: "" }; r.el.className = "tb-row"; r.el.setAttribute("role", "row"); rowEls.set(key, r); body.appendChild(r.el); }
       if (edit && edit.row === key && r.sig) { r.el.style.top = px(ri * ROW_H); r.el.dataset.ri = ri; return; }   /* 입력 중인 줄은 다시 그리지 않음(입력칸 · 조합이 끊기지 않게) — 닫힌 뒤에 그림 */
-      const gl = !!G && ri < n - 1 && G.start[ri + 1] === ri + 1;   /* 묶음 끝 줄 = 아래 선을 진하게 */
-      const html = rowHtml(v, ri, key), sig = ri + "|" + gl + "|" + html;
+      const gl = !!G && ri < n - 1 && G.start[G.start.length - 1][ri + 1] === ri + 1;   /* 묶음 끝 줄(어느 단계든) = 아래 선을 진하게 — 바뀌지 않는 바깥 단계의 칸은 그 선을 가림 */
+      const go = gl && G.start.length > 1 && G.start[0][ri + 1] === ri + 1;   /* 2단계: 바깥 묶음이 바뀌는 선은 안쪽 묶음 선보다 진하게(대표 261222) */
+      const html = rowHtml(v, ri, key), sig = ri + "|" + gl + "|" + go + "|" + html;
       if (sig === r.sig) return;
       if (keys && r.el.contains(keys)) inn.appendChild(keys);
-      r.sig = sig; r.el.innerHTML = html; r.el.classList.toggle("gl", gl); r.el.style.top = px(ri * ROW_H); r.el.dataset.ri = ri; fitRow(v, r);
+      r.sig = sig; r.el.innerHTML = html; r.el.classList.toggle("gl", gl); r.el.classList.toggle("go", go); r.el.style.top = px(ri * ROW_H); r.el.dataset.ri = ri; fitRow(v, r);
     });
     rowEls.forEach((r, key) => { if (live.has(key)) return; if (keys && r.el.contains(keys)) inn.appendChild(keys); r.el.remove(); rowEls.delete(key); });
     if (cd && cd.kind === "col") colPaint();

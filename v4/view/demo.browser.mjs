@@ -448,11 +448,11 @@ await t('보기 설정 줄: 정렬 판 — 칸 고르기 · 차례 바꾸기 · 
   await vb('sort').click(); await wait(); await cell(0, 2).click(); await wait(); eq(await vpOn(), 0, '판 밖을 누르면 닫힘');
   await page.locator(M + '.ps-t[data-k="reset"]').click(); await wait(); eq((await vs()).sort, []); eq(await chips(), []); eq((await vs()).rows.slice(0, 2), ['s1', 's2']);
 });
-await t('그룹화: 이름 열 빼고 모두 · 한 단계 · 묶은 열이 맨 앞 · 묶음 첫 줄에만 값 · 묶음 사이 진한 선 · 보조창에 연 줄의 묶음만 펼침', async () => {
-  await tool('settings').click(); await vb('group').click(); await wait(); eq(await vp('.vp-h').innerText(), '그룹화 기준 (하나만)'); { const g = await vp('.vp-gb').allInnerTexts(); eq(g[0], '그룹화 없음'); yes(!g.includes('이름'), '이름 열은 못 묶음'); yes(['학년', '학교', '상태', '성별', '문의 경로'].every((x) => g.includes(x)), '같은 값끼리 모을 수 있는 열은 모두'); }
-  await vp('.vp-gb').filter({ hasText: '학년' }).first().click(); await wait(); eq((await vs()).group, 'grade'); eq(new Set(await colVals('grade', 200)).size, 3, '학년 값마다 한 묶음');
-  await vp('.vp-gb').filter({ hasText: '성별' }).click(); await wait(); const S = await vs(); eq(S.group, 'gender'); eq(S.order.slice(0, 3), ['gender', 'name', 'grade']); eq(await chips(), ['그룹화 · 성별']);
-  eq(await vp('.vp-gb[aria-checked="true"]').innerText(), '성별'); eq(await hc(0).innerText(), '성별');
+await t('그룹화: 이름 열 빼고 모두 · 다시 고르면 풂 · 묶은 열이 맨 앞 · 묶음 첫 줄에만 값 · 묶음 사이 진한 선 · 보조창에 연 줄의 묶음만 펼침', async () => {
+  await tool('settings').click(); await vb('group').click(); await wait(); eq(await vp('.vp-h').innerText(), '그룹화 기준 (고른 순서대로 1~2단계)'); { const g = await vp('.vp-gb').allInnerTexts(); eq(g[0], '그룹화 없음'); yes(!g.includes('이름'), '이름 열은 못 묶음'); yes(['학년', '학교', '상태', '성별', '문의 경로'].every((x) => g.includes(x)), '같은 값끼리 모을 수 있는 열은 모두'); }
+  await vp('.vp-gb').filter({ hasText: '학년' }).first().click(); await wait(); eq((await vs()).group, ['grade']); eq(new Set(await colVals('grade', 200)).size, 3, '학년 값마다 한 묶음'); await vp('.vp-gb').filter({ hasText: '학년' }).first().click(); await wait(); eq((await vs()).group, []);
+  await vp('.vp-gb').filter({ hasText: '성별' }).click(); await wait(); const S = await vs(); eq(S.group, ['gender']); eq(S.order.slice(0, 3), ['gender', 'name', 'grade']); eq(await chips(), ['그룹화 · 성별']);
+  eq(await vp('.vp-gb[aria-checked="true"]').evaluateAll((a) => a.map((e) => [e.dataset.k, e.querySelector('.vp-lv').textContent])), [['gender', '1단계']]); eq(await hc(0).innerText(), '성별');
   eq([...new Set(await colVals('gender', 200))], ['남', '여', ''], '옵션 순서대로 · 빈 값은 맨 뒤'); eq(S.rows.slice(0, 3), ['s1', 's3', 's7'], '묶음 안은 앞 차례 그대로');
   yes(await cell(0, 0).evaluate((e) => e.classList.contains('gf')), '묶음 첫 줄'); eq(await cell(0, 0).locator('.pk-chip').innerText(), '남');
   eq(await cell(1, 0).evaluate((e) => [e.classList.contains('gh'), getComputedStyle(e.querySelector('.tb-t')).visibility]), [true, 'hidden'], '다음 줄은 값을 비움');
@@ -465,8 +465,38 @@ await t('그룹화: 이름 열 빼고 모두 · 한 단계 · 묶은 열이 맨 
   yes(await cell(n, 0).evaluate((e) => e.classList.contains('gf')), '둘째 묶음 첫 줄'); eq(await cell(n, 0).locator('.pk-chip').innerText(), '여'); await sortShot('grouped');
   await cell(n, 0).click(); await wait(); const k = await rowKey(n); await key('Delete'); await wait(); yes((await vs()).rows.indexOf(k) > 150, '묶은 값을 고치면 바로 그 묶음으로'); await key('Control+z'); await wait(); eq(await rowKey(n), k);
   await hc(0).click(); await wait(); eq(await hmSub('그룹화'), '1단계'); yes(await hm('이 열 숨기기').evaluate((e) => e.classList.contains('off')), '묶은 열은 못 숨김');
-  await hm('그룹화').click(); await wait(); eq((await vs()).group, null); eq((await vs()).order.slice(0, 2), ['name', 'grade']); eq(await chips(), []); eq((await vs()).rows.slice(0, 3), ['s1', 's2', 's3']);
+  await hm('그룹화').click(); await wait(); eq((await vs()).group, []); eq((await vs()).order.slice(0, 2), ['name', 'grade']); eq(await chips(), []); eq((await vs()).rows.slice(0, 3), ['s1', 's2', 's3']);
   eq(await page.locator(M + '.tb-row.gl').count(), 0);
+});
+const g2Shot = async (n) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'group2-' + n + '.png') }); };
+const gc = (ri, ci) => cell(ri, ci).evaluate((e) => (e.className.match(/\bg[afhx]\b/) || [''])[0] + (e.classList.contains('gm') ? ' gm' : '') + (e.classList.contains('gn') ? ' gn' : ''));
+const toRow = async (n) => { await page.locator(M + '.tbx').evaluate((e, y) => { e.scrollTop = y; }, Math.max(0, n - 4) * 45); await wait(150); };
+await t('그룹화 2단계: 고른 순서대로 1 · 2단계 · 셋째는 알림 · 묶은 열 둘이 맨 앞 · 단계마다 첫 줄에만 값 · 선은 바뀌는 단계의 열부터 · 칩은 기준마다 하나', async () => {
+  await tool('settings').click(); await wait(); await vb('group').click(); await wait(); await vp('.vp-gb').filter({ hasText: '학년' }).first().click(); await wait(); await vp('.vp-gb').filter({ hasText: '성별' }).click(); await wait();
+  let S = await vs(); eq(S.group, ['grade', 'gender']); eq(S.order.slice(0, 3), ['grade', 'gender', 'name']); eq(await chips(), ['그룹화 · 학년', '그룹화 · 성별']);
+  eq(await vp('.vp-gb[aria-checked="true"]').evaluateAll((a) => a.map((e) => [e.dataset.k, e.querySelector('.vp-lv').textContent])), [['grade', '1단계'], ['gender', '2단계']]); await g2Shot('pop');
+  await vp('.vp-gb').filter({ hasText: '상태' }).first().click(); await page.waitForFunction(() => /그룹화는 2단계까지입니다/.test((document.querySelector('.toast') || {}).textContent)); eq((await vs()).group, ['grade', 'gender']);
+  await key('Escape'); await wait(); eq(await vpOn(), 0); eq([await hc(0).innerText(), await hc(1).innerText()], ['학년', '성별']); await g2Shot('chips');
+  const D = await page.evaluate(() => { const s = hadaTable.tbl.state(), d = hadaTable.data; return { n1: s.rows.findIndex((r) => d[r].gender !== d[s.rows[0]].gender), n0: s.rows.findIndex((r) => d[r].grade !== d[s.rows[0]].grade), pairs: s.rows.map((r) => d[r].grade + '/' + d[r].gender) }; });
+  eq([...new Set(D.pairs)].length, 9, '학년 3 × 성별 3 묶음'); yes(D.pairs.every((x, i) => i === 0 || x === D.pairs[i - 1] || D.pairs.indexOf(x) === i), '같은 묶음은 한 자리에'); yes(D.n1 > 1 && D.n0 > D.n1 + 1);
+  eq([await gc(0, 0), await gc(0, 1), await gc(1, 0), await gc(1, 1)], ['gf gm', 'gf gm', 'gh gm', 'gh gm'], '단계마다 묶음 첫 줄에만 값 · 묶음 안에는 선 없음');
+  await toRow(D.n1); eq([await gc(D.n1 - 1, 0), await gc(D.n1 - 1, 1), await gc(D.n1, 0), await gc(D.n1, 1)], ['gh gm', 'gh', 'gh gm', 'gf gm'], '안쪽 묶음이 바뀜: 진한 선은 둘째 묶은 열부터');
+  yes(await page.locator(M + '.tb-row[data-ri="' + (D.n1 - 1) + '"]').evaluate((e) => e.classList.contains('gl'))); await g2Shot('table');
+  await toRow(D.n0); eq([await gc(D.n0 - 1, 0), await gc(D.n0 - 1, 1), await gc(D.n0, 0), await gc(D.n0, 1)], ['gh', 'gh', 'gf gm', 'gf gm'], '바깥 묶음이 바뀜: 진한 선이 처음부터');
+  eq(await page.evaluate(([q, a, b]) => { const f = (i) => { const e = document.querySelector(q + '.tb-row[data-ri="' + i + '"]'); return [e.classList.contains('gl'), e.classList.contains('go'), getComputedStyle(e).borderBottomColor]; }; const A = f(a), B = f(b); return [A[0], A[1], B[0], B[1], A[2] !== B[2]]; }, [M, D.n0 - 1, D.n0 - 2]), [true, true, false, false, true]);
+  { const lum = (i) => page.locator(M + '.tb-row[data-ri="' + i + '"]').evaluate((e) => getComputedStyle(e).borderBottomColor.match(/\d+/g).slice(0, 3).reduce((a, b) => a + Number(b), 0)); const o = await lum(D.n0 - 1), r = await lum(D.n0 - 2); await toRow(D.n1); const i = await lum(D.n1 - 1); yes(o < i && i < r, '바깥 묶음 선 > 안쪽 묶음 선 > 줄 가로선(진하기)'); await toRow(D.n0); } await g2Shot('table-outer');
+  await hc(1).click(); await wait(); eq(await hmSub('그룹화'), '2단계'); yes(await hm('이 열 숨기기').evaluate((e) => e.classList.contains('off')), '묶은 열은 둘 다 못 숨김');
+  await hm('그룹화').click(); await wait(); eq((await vs()).group, ['grade']);
+  await toRow(0); await cell(0, 4).click(); await wait(); await key('Escape'); await wait(); const x2 = (await vs()).order[2]; await hc(2).click(); await wait(); await hm('그룹화').click(); await wait(); eq((await vs()).group, ['grade', x2], '열 머리 메뉴: 이미 묶여 있으면 둘째 기준'); eq((await vs()).order[1], x2);
+  await cell(0, 4).click(); await wait(); await key('Escape'); await wait(); await hc(1).click(); await wait(); eq(await hmSub('그룹화'), '2단계'); await hm('그룹화').click(); await wait(); eq((await vs()).group, ['grade']); await vb('group').click(); await wait(); await vp('.vp-gb').filter({ hasText: '성별' }).click(); await wait(); eq((await vs()).group, ['grade', 'gender']); await key('Escape'); await wait();
+  await vb('hide').click(); await wait(); await vp('[data-vp="hideall"]').click(); await wait(); eq((await vs()).order, ['grade', 'gender', 'name'], '모두 숨겨도 묶은 열 둘과 이름 열은 남음'); await vp('[data-vp="showall"]').click(); await wait(); await key('Escape'); await wait();
+  await toRow(D.n1); await cell(D.n1 + 1, 3).click(); await wait();
+  eq([await gc(D.n1 + 1, 0), await gc(D.n1 + 1, 1), await gc(D.n1, 0), await gc(D.n1, 1), await gc(D.n1 - 1, 0), await gc(D.n1 - 1, 1)], ['ga', 'ga', 'gx', 'gx', 'gx gm gn', 'gh'], '연 줄의 묶음만 단계마다 펼침(바깥은 앞 묶음 줄도 · 안쪽은 그 묶음만)'); await g2Shot('open');
+  await key('PageDown'); await wait(); eq([await gc(D.n1 + 2, 1), await gc(D.n1 + 1, 1)], ['ga', 'gx'], '보조창 PageDown = 보이는 줄 차례의 다음 줄'); await key('PageUp'); await wait();
+  await keys('ArrowLeft', 3); eq(await sel(), [D.n1 + 1, 0]); await key('ArrowUp'); eq(await sel(), [D.n1, 0]); await key('Shift+ArrowDown'); eq((await page.evaluate(() => { const s = hadaTable.tbl.state(); return [s.rows.indexOf(s.sel.row), s.rows.indexOf(s.end.row)]; })), [D.n1, D.n1 + 1], '범위는 보이는 줄 차례대로');
+  await page.locator(M + '.ps-x[data-c="grade"]').click(); await wait(); S = await vs(); eq(S.group, ['gender'], '첫 기준을 끄면 둘째가 첫째로'); eq(S.order.slice(0, 3), ['gender', 'name', 'grade']); eq(await chips(), ['그룹화 · 성별']);
+  await hc(0).click(); await wait(); eq(await hmSub('그룹화'), '1단계'); await toRow(0); await cell(2, 4).click(); await wait();
+  await page.locator(M + '.ps-x[data-c="gender"]').click(); await wait(); S = await vs(); eq(S.group, []); eq(S.rows.slice(0, 3), ['s1', 's2', 's3']); eq(await chips(), []); eq(await page.locator(M + '.tb-row.gl').count(), 0); await key('Escape'); await wait();
 });
 await t('열 숨기기: 열 머리 메뉴 · 숨기기 판(눈 단추 · 모두 숨기기 · 모두 보이기) · 이름 열은 항상 표시 · 숨긴 열은 키 이동에서 빠짐', async () => {
   await hc(0).click(); await wait(); yes(await hm('이 열 숨기기').evaluate((e) => e.classList.contains('off')), '이름 열'); eq(await hmSub('이 열 숨기기'), '항상 표시'); await hm('이 열 숨기기').click(); await wait(); eq((await vs()).hidden, []);
