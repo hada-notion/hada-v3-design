@@ -53,9 +53,9 @@ module.exports = {
   extra: {
     prog: { wrap: true, files: ["lib-seed.js", "../menus/library/subj-pick.cjs", "../menus/library/lib-info.js", "../menus/library/prog-extra.js"] },
     materialstd: { wrap: true, files: ["../rec-store.js", "../menus/library/lib-info.js", "../menus/ops/files-extra.js"] },
-    lib: { wrap: true, files: ["lib-seed.js", "../menus/library/lib-info.js", "../menus/library/lib-extra.js", "../menus/library/subj-pick.cjs"] },
-    textbook: { wrap: true, files: ["lib-seed.js", "../menus/library/lib-info.js", "../menus/library/lib-extra.js", "../menus/library/textbook-extra.js", "../menus/library/subj-pick.cjs"] },
-    pgm: { wrap: true, files: ["lib-seed.js", "../menus/library/lib-info.js", "../menus/library/lib-extra.js", "../menus/library/pgm-extra.js", "../menus/library/subj-pick.cjs"] },
+    lib: { wrap: true, files: ["../srv-rows.js", "lib-seed.js", "../menus/library/lib-info.js", "../menus/library/lib-extra.js", "../menus/library/subj-pick.cjs"] },
+    textbook: { wrap: true, files: ["../srv-rows.js", "lib-seed.js", "../menus/library/lib-info.js", "../menus/library/lib-extra.js", "../menus/library/textbook-extra.js", "../menus/library/subj-pick.cjs"] },
+    pgm: { wrap: true, files: ["../srv-rows.js", "lib-seed.js", "../menus/library/lib-info.js", "../menus/library/lib-extra.js", "../menus/library/pgm-extra.js", "../menus/library/subj-pick.cjs"] },
     curr: { wrap: true, files: ["../srv-rows.js", "lib-seed.js", "../menus/library/subj-pick.cjs", "../menus/library/curr-extra.js"] },
   },
 };

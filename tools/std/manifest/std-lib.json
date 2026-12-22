@@ -14,6 +14,7 @@
  "domain": "plain",
  "wrap": true,
  "extras": [
+  "srv-rows.js",
   "std/lib-seed.js",
   "menus/library/lib-info.js",
   "menus/library/lib-extra.js",

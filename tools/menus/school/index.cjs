@@ -36,6 +36,6 @@ module.exports = {
     schexam: { inj: true, wrap: true, files: ["../menus/school/school-data.js", "../menus/school/exam-extra.js"] },
     grade: { wrap: true, files: ["../menus/school/grade-extra.js"] },
     slstd: { wrap: true, files: ["../srv-rows.js", "../rec-store.js", "../std/lib-seed.js", "../menus/school/school-data.js", "../menus/school/school-extra.js"] },
-    schcal: { wrap: true, files: ["../menus/school/school-data.js", "../menus/school/schcal-extra.js"] },
+    schcal: { wrap: true, files: ["../srv-rows.js", "../menus/school/school-data.js", "../menus/school/schcal-extra.js"] },
   },
 };

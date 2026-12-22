@@ -11,6 +11,14 @@
     }));
     return out.sort((a, b) => String(a.f['시작일']).localeCompare(String(b.f['시작일'])) || String(a.f['학교']).localeCompare(String(b.f['학교'])));
   }
+  // ── 서버 길: 줄을 서버 보기 '학사일정목록'(이름 · 학교 · 날짜 · 끝날짜 · 구분 · 학년 · 동기화키)에서 읽음(tools/srv-rows.js) — 읽기 전용은 그대로(가져오기는 학교 메뉴). 숨김 줄도 표에는 보임. 서버 길이 꺼져 있으면 위 srcData0 그대로 ──
+  srvSlice() { return '학사일정목록'; }
+  srvWatch() { return /^school/; }
+  scDataSrv() { const K = this.schKinds();
+    return this.srvRows0().map((x) => { const C = x.cells || {}, T = (k) => this.srvT(C[k]), k = K.includes(T('구분')) ? T('구분') : '학교 행사', on = String(T('날짜')).slice(0, 10), end = String(T('끝날짜')).slice(0, 10), g = T('학년'), sc = T('학교');
+      return { k0: 'srv:' + x.row, name: (sc + ' ' + T('이름')).trim(), status: k, x: { scSid: T('학교id') ? 'srv:' + T('학교id') : '' }, f: { '구분': k, '학교': sc, '학년': /[{}]|[0-9a-f]{8}-/.test(g) ? '' : g, '시작일': on, '종료일': end && end !== on ? end : '', '출처': T('동기화키') ? '나이스' : '직접' } }; })
+      .sort((a, b) => String(a.f['시작일']).localeCompare(String(b.f['시작일'])) || String(a.f['학교']).localeCompare(String(b.f['학교']))); }
+  static { this.srvWrap({ srcData0() { return this.scDataSrv(); }, renderVals(o) { return this.srvEmpty(o.call(this)); } }); }
   plPerm() { const why = '학사일정은 학교 메뉴에서 고릅니다 — 학교를 열어 학사일정 탭에서 나이스로 가져오거나 고칩니다';
     return { make: { v: '불가', why }, edit: { v: '불가', why }, trash: { v: '불가', why }, trashKind: 'none' }; }
   plAddOff() { return '학사일정은 학교 메뉴의 학교 보조창(학사일정 탭)에서 가져오거나 고칩니다'; }
