@@ -43,6 +43,14 @@ test('방향키로 옮기고 Enter · Space로 고름(= 바로 저장), Esc = �
   assert.deepEqual(run(init(O), key('Escape')).fx, [{ t: 'close' }]);
 });
 
+test('판이 닫힘 = 옮겨 둔 자리 · 색 더하기를 걷음(다음에 열면 지금 색부터)', () => {
+  const a = run(init(O), key('ArrowRight'), { type: 'close' });
+  assert.equal(view(a.s).swatches.find((x) => x.act).v, '주황');
+  assert.deepEqual(a.fx, []);
+  assert.equal(view(run(init(O), { type: 'open' }, { type: 'close' }).s).form.on, false);
+  const s0 = init(O); assert.equal(on(s0, { type: 'close' }).s, s0);
+});
+
 test('+ = 색 더하기 열기(addable을 끄면 + 없음)', () => {
   const a = run(init(O), { type: 'open' });
   assert.equal(view(a.s).form.on, true);
