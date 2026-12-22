@@ -2,7 +2,7 @@
 // 값을 고치는 일은 입력기 몫이고, 어떤 입력기인지 모른다 — 입력기가 낸 효과(save · undo · next · prev · enter · cancel · drop · hold · notice)만 받는다.
 // 꼴: init(o) → s / on(s, ev) → { s, fx } / view(s) → 그릴 값. 상태는 고치지 않고 늘 새로 만든다.
 //   o = { rows [줄 열쇠 …], cur 고른 줄 }
-//   ev = { type:'mark', row } 밖에서 고름(표 칸을 누르면 그 칸의 줄) · { type:'in', row } 그 줄 입력기가 고름 · 입력 상태가 됨(누름 · 포커스)
+//   ev = { type:'mark', row } 밖에서 고름(표 칸을 누르면 그 칸의 줄 · null = 고름 풀기) · { type:'in', row } 그 줄 입력기가 고름 · 입력 상태가 됨(누름 · 포커스)
 //      · { type:'fx', row, f } 그 줄 입력기의 효과 · { type:'key', row, key } 고른 채(입력 중 아님) 누른 키 · { type:'rows', rows } 줄 목록이 바뀜
 //   fx = { t:'save', row, v } 저장(자리 몫) · { t:'focus', row } 그 줄 입력기를 고름(포커스) · { t:'unmark', row } 그 줄 고름 풀기 · { t:'show', row } 그 줄이 보이게 굴림 · { t:'notice', text } · { t:'eat' }
 // 규칙 원본: 서버 저장소 docs/기준/화면/단축키.md 1장(입력 칸 — 정보 탭 줄 · 보조창 줄) · 결정표-입력창-표기-261219.md B1 · B9 · B10(Enter 뒤 같은 줄에 머묾) · B14(못 고치는 칸 = 이유 한 줄)
@@ -37,6 +37,7 @@ export function on(s, ev) {
   if (!ev) return none(s);
   const T = ev.type, row = ev.row;
   if (T === 'rows') { const rows = (ev.rows || []).slice(); return none(up(s, { rows, cur: rows.includes(s.cur) ? s.cur : null, why: s.why && rows.includes(s.why.row) ? s.why : null })); }
+  if (T === 'mark' && row == null) return { s: up(s, { cur: null, why: null }), fx: s.cur == null ? [] : [{ t: 'unmark', row: s.cur }] };   /* 표의 고름이 풀림 */
   if (!s.rows.includes(row)) return none(s);
   if (T === 'mark') { const p = pick(s, row); return { s: p.s, fx: p.fx.concat([{ t: 'focus', row, soft: true }, { t: 'show', row }]) }; }   /* soft = 포커스는 옮기지 않고 고른 꼴만(표가 키를 계속 받음) */
   if (T === 'in') return pick(s, row);
@@ -49,6 +50,7 @@ export function on(s, ev) {
   if (f.t === 'save' || f.t === 'undo') return { s: up(s, { why: null }), fx: [{ t: 'save', row, v: f.v }] };
   if (f.t === 'next') return go(up(s, { why: null }), row, 1);   /* Tab = 저장하고 다음 줄(저장은 입력기가 먼저 알림) */
   if (f.t === 'prev') return go(up(s, { why: null }), row, -1);
+  if (f.t === 'mate') { const p = pick(up(s, { why: null }), ev.to); return { s: p.s, fx: p.fx.concat([{ t: 'show', row: ev.to }, { t: 'open', row: ev.to }]) }; }   /* 짝 칸으로(to = 짝 줄): 그 줄의 입력창을 바로 엶 */
   if (f.t === 'notice') return { s: up(s, { why: { row, text: String(f.text || '') } }), fx: [] };   /* 못 고치는 줄 = 이유 한 줄(그 줄 아래) */
   if (f.t === 'drop') return none(s.cur === row ? up(s, { cur: null, why: null }) : s);   /* 고름이 풀림(Esc 한 번 더 · 줄 밖) */
   if (f.t === 'cancel' || f.t === 'enter') return none(s.why ? up(s, { why: null }) : s);   /* Esc = 버리고 고른 채 · Enter = 저장하고 그 줄에 머묾 */

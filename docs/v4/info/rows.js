@@ -12,11 +12,11 @@
 //     키: 고른 줄에서 Tab = 단추로 · 단추에서 Tab = 다음 줄 · Shift+Tab · Esc = 값으로(입력 중 Tab 은 그대로 다음 줄)
 //   mark = 밖에서 그 줄을 고른 꼴로(표 칸을 누르면 그 칸의 줄) · refresh = 밖에서 값이 바뀜(표 · 다른 자리에서 고침)
 // 모양 원본: tools/parts/tpl/info-rows.html(.ifr 줄 높이 36 · 이름 칸 108 / 좁은 꼴 88 · 값 칸 292 · 줄 고른 바탕 · 구역 제목) · tools/menus/parts/info-lib.js(빈 값 '비어 있음')
-import { EST } from "../paste/own.mjs?v=36e4c64f";
-import { css, esc, style } from "../core/dom.js?v=36e4c64f";
-import { icon } from "../icons/icon.js?v=36e4c64f";
-import { mateOf } from "../inputs/date-board/logic.mjs?v=36e4c64f";
-import * as L from "./logic.mjs?v=36e4c64f";
+import { EST } from "../paste/own.mjs?v=aa3a778a";
+import { css, esc, style } from "../core/dom.js?v=aa3a778a";
+import { icon } from "../icons/icon.js?v=aa3a778a";
+import { mateOf } from "../inputs/date-board/logic.mjs?v=aa3a778a";
+import * as L from "./logic.mjs?v=aa3a778a";
 
 export const infoCss = css`
 .if{display:flex;flex-direction:column;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}
@@ -77,6 +77,7 @@ export function infoRows(box, o) {
       else if (f.t === "save") { x.v = f.v; o.save(f.row, f.v); }
       else if (f.t === "unmark") { if (modeOf(x) && document.activeElement !== x.inp.el) x.inp.send({ type: "blur" }); }   /* 포커스 없이 고른 꼴이던 줄 */
       else if (f.t === "focus") { if (!modeOf(x)) x.inp.send({ type: "focus" }); if (!f.soft) x.inp.el.focus({ preventScroll: true }); }
+      else if (f.t === "open") x.inp.send({ type: "open" });
       else if (f.t === "show") x.el.scrollIntoView({ block: "nearest" });
     }
   }
@@ -100,7 +101,7 @@ export function infoRows(box, o) {
   rows.forEach((r, i) => {
     const el = sec.querySelector('[data-if="' + i + '"]'), host = el.querySelector(".if-v"), v0 = o.value(r.key), x = { r, el, v: v0, inp: null, dim: null, clr: null, act: null };
     R.set(r.key, x);
-    x.inp = o.input(host, Object.assign({}, r, mateOf(r, o.value), { v: v0, label: r.label, ph: "비어 있음", size: "기본" }), (f) => send({ type: "fx", row: r.key, f }));
+    x.inp = o.input(host, Object.assign({}, r, mateOf(r, o.value, (k) => R.has(k) && !R.get(k).r.ro), { v: v0, label: r.label, ph: "비어 있음", size: "기본" }), (f) => send({ type: "fx", row: r.key, f, to: r.pair && r.pair.key }));
     /* 누름: 한 번 = 고름 · 고른 줄을 한 번 더 = 입력. 입력 중이 아니면 브라우저가 먼저 포커스를 주지 않게(포커스 = 고름이라 첫 누름이 바로 입력이 됨) */
     el.addEventListener("mousedown", (e) => { if (e.button === 0 && modeOf(x) !== "edit") e.preventDefault(); });
     el.addEventListener("click", () => { if (modeOf(x) === "edit") return; x.inp.send({ type: "press" }); if (modeOf(x)) send({ type: "in", row: r.key }); });
@@ -119,7 +120,7 @@ export function infoRows(box, o) {
   o.groups.forEach((g) => g.subs.forEach((D, i) => subs.push(o.sub(sec.querySelector('[data-sub="' + D.key + '"]'), D, i === 0 && !g.rows.length))));
 
   return {
-    mark(key) { if (R.has(key)) send({ type: "mark", row: key }); },
+    mark(key) { if (key == null || R.has(key)) send({ type: "mark", row: key }); },
     refresh() { R.forEach((x, key) => { const v = o.value(key); if (v !== x.v && modeOf(x) !== "edit") { x.v = v; x.inp.send({ type: "set", v }); } }); paint(); },
     cur: () => s.cur,
     editing: () => [...R.values()].some((x) => modeOf(x) === "edit") || subs.some((x) => x.editing()),

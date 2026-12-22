@@ -9,10 +9,10 @@
 // 자리가 무엇인지 모른다. 자리마다 다른 것은 넘겨받는 값(size · 상자)뿐이다.
 // 모양 원본: tools/parts/tpl/long-text.html(보기 = 줄 바꿈 그대로 · 더 보기 단추 / 입력칸) · tools/menus/parts/prop-lib.js propLongCss(흰 바탕 · 세로 손잡이)
 //   · propLongFit(글 높이와 기억한 높이 중 큰 쪽) · propLongBind(손잡이를 끈 뒤 높이 기억) · tools/parts/gen-p23.cjs(채움 칸 자리 표시 · 글자 수 '24/50')
-import { nudge, place } from "../../core/pop.js?v=36e4c64f";
-import { css, esc, style } from "../../core/dom.js?v=36e4c64f";
-import { rest, textCss } from "../text/draw.js?v=36e4c64f";   /* 오류 한 줄(.in-t-err)은 ① 글의 모양을 같이 쓴다 */
-import * as L from "./logic.mjs?v=36e4c64f";
+import { nudge, place } from "../../core/pop.js?v=aa3a778a";
+import { css, esc, style } from "../../core/dom.js?v=aa3a778a";
+import { rest, textCss } from "../text/draw.js?v=aa3a778a";   /* 오류 한 줄(.in-t-err)은 ① 글의 모양을 같이 쓴다 */
+import * as L from "./logic.mjs?v=aa3a778a";
 
 export const longCss = css`
 .in-lt{position:relative;min-width:0;color:var(--ink)}
@@ -28,7 +28,7 @@ export const longCss = css`
 .in-lt.ed .in-lt-e{position:relative;height:auto;pointer-events:auto}
 .in-lt.ed .in-lt-a{height:auto;padding:0 var(--간격-칸여백);box-shadow:inset 0 0 0 var(--선-1) var(--강조);background:var(--회색-1);color:var(--회색-9);caret-color:var(--강조);line-height:var(--줄높이-긴글);word-break:break-all;resize:vertical}
 .in-lt.ed.err .in-lt-a{box-shadow:inset 0 0 0 var(--선-1) var(--빨강-7)}
-.in-lt-a.cell{position:absolute;margin:var(--pop-y,0) 0 0 var(--pop-x,0);left:var(--칸선-왼);top:var(--칸선-위);z-index:var(--층-팝오버);width:calc(100% - var(--칸선-왼));min-width:var(--크기-240);height:auto;padding:calc((var(--간격-칸여백) * 2 + var(--줄-21) - 1lh) / 2 - var(--칸선-위)) var(--간격-칸여백) calc((var(--간격-칸여백) * 2 + var(--줄-21) - 1lh) / 2) calc(var(--간격-묶음) - var(--칸선-왼));border-radius:0;box-shadow:inset 0 0 0 var(--선-1) var(--강조),var(--그림자-팝오버);background:var(--회색-1);color:var(--회색-9);caret-color:var(--강조);line-height:var(--줄높이-긴글);white-space:pre-wrap;word-break:break-all;resize:vertical}
+.in-lt-a.cell{position:absolute;margin:var(--pop-y,0) 0 0 var(--pop-x,0);left:var(--칸선-왼);top:var(--칸선-위);z-index:var(--층-팝오버);width:calc(100% - var(--칸선-왼));min-width:var(--크기-240);height:auto;padding:calc((var(--간격-칸여백) * 2 + var(--줄-21) - 1lh) / 2 - var(--칸선-위)) var(--간격-칸여백) calc((var(--간격-칸여백) * 2 + var(--줄-21) - 1lh) / 2) calc(var(--칸-왼) - var(--칸선-왼));border-radius:0;box-shadow:inset 0 0 0 var(--선-1) var(--강조),var(--그림자-팝오버);background:var(--회색-1);color:var(--회색-9);caret-color:var(--강조);line-height:var(--줄높이-긴글);white-space:pre-wrap;word-break:break-all;resize:vertical}
 .in-lt-a.cell.err{box-shadow:inset 0 0 0 var(--선-1) var(--빨강-7),var(--그림자-팝오버)}
 .in-lt-under{position:absolute;left:var(--칸선-왼);z-index:var(--층-팝오버);width:100%;min-width:var(--크기-240)}
 .in-lt-under .in-lt-foot.on{display:flex;margin-top:var(--간격-붙임);padding:var(--간격-붙임) var(--간격-기본);border-radius:var(--모서리-4);background:var(--회색-1);box-shadow:var(--그림자-팝오버)}

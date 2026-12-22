@@ -4,7 +4,7 @@
 // 규칙 원본: 서버 저장소 docs/기준/화면/단축키.md 1 · 2장 · docs/결정/화면/칸-한번-보조창-두번-입력.md · 결정표 B6 · B7 · B10 · B14
 // 작동 원리 원본: tools/menus/parts/grid-lib.js(cs* · col* · cellFit) · core/05-js.txt(cellPick) · core/06-js.txt(ghKey · vWin · cWin) · tools/parts/win-rows-lib.js(range)
 
-import { clean, live, sayRule } from './filter.mjs?v=36e4c64f';
+import { clean, live, sayRule } from './filter.mjs?v=aa3a778a';
 
 const MAX_W = 420;      // 열 너비 상한(약 30자)
 const MIN_W = 80;       // 열 너비 하한의 바닥(열 이름 폭은 자리가 minW 로 넘김)
@@ -227,7 +227,7 @@ function loadView(s, v) {
 const filterOf = (C, v) => clean(v, (k) => (isCol(C, k) ? C[k].filter : ''));
 const canHide = (s, k) => !s.cols[k].lead && !s.group.includes(k);   /* 이름 열 · 묶은 열은 늘 보임 */
 
-/* ev.type: key · copy · paste · press · pick · compose · asideClosed · pressOut · drag · fillDrag · fillDrop · pasted · closed · rowsChanged · colResize · colAutoFit · colMove · colPin · viewport
+/* ev.type: key · copy · paste · press · pick · compose · asideClosed · pressOut · away · drag · fillDrag · fillDrop · pasted · closed · rowsChanged · colResize · colAutoFit · colMove · colPin · viewport
             · sortCol · sort · filter · group · colHide · colHideAll · viewLoad */
 export function on(s, ev) {
   if (!ev) return none(s);
@@ -237,6 +237,7 @@ export function on(s, ev) {
     case 'pick': return s.rows.includes(ev.row) && s.order.includes(ev.col) ? (inRange(s, ev) || (s.line && s.line.rows.includes(ev.row)) ? none(s) : goTo(s, ev.row, ev.col, false)) : none(s);   /* 보조창 없이 고르기만(자리가 넣음). 고른 범위 안의 칸 · 고른 줄이면 그대로 */
     case 'compose': return s.sel && !s.line ? open(s, 'compose') : none(s);   /* 고른 칸에서 한글 조합이 시작됨(조합 중의 키는 키로 오지 않음) = 덮어쓰기로 입력창. 친 글은 입력기가 받음 */
     case 'asideClosed': return none(s.as ? up(s, { as: null }) : s);   /* 자리가 보조창을 닫음(닫기 단추 · Alt+] · Esc): 그 칸을 다시 누르면 다시 보조창부터 */
+    case 'away': return none(s.sel ? up(s, { sel: null, end: null, fd: null, line: null }) : s);   /* 표 밖 · 줄 없는 빈 곳을 누름 = 고름 풀기(대표 261223). 보조창은 열린 채 */
     case 'pressOut': return none(s.end || s.line ? up(s, { end: null, fd: null, line: null }) : s);   /* 범위 · 줄 고름에서 빈 곳을 누르면 칸 하나로 풀림 */
     case 'drag': { const A = at(s, ev.from), B = at(s, ev.to); return ok(A) && ok(B) ? none(up(setRange(s, A, B), { hold: null })) : none(s); }
     case 'fillDrag': {   /* 채우기 손잡이는 위 · 아래로만. 범위 안쪽으로 끌면 범위를 줄임 */

@@ -34,38 +34,37 @@
 //   일(runJob) = 정보 줄 단추 · 고른 줄 메뉴가 같이 씀: 저장 중인 칸 · 넣고 빼는 일이 끝난 뒤에 보냄(저장이 거절되면 하지 않음) · 저장 안 된 새 줄은 뺌 · 되돌리기 한 번에 전부
 //   줄 메뉴 = 표 우클릭 · 보조창 머리 ⋯ 가 rowMenu 하나: 열기 · 지우기(명세가 준 것만). 고른 줄 위에서 열면 고른 줄 모두의 메뉴. 글 원본 = tools/menus/parts/core/06-js.txt 줄 메뉴 · trashPlan
 //   빈 자리 문구 = tools/menus/parts/core/06-js.txt slotSay(불러오는 중… · 아직 …이 없습니다 · 목록을 읽지 못했습니다) · tools/srv-rows.js srvEmpty(다시 읽기) · 빈 줄 모양 = tools/parts/tpl/table-grid.html role=status 줄
-import { css, esc, style, put, on } from "../core/dom.js?v=36e4c64f";
-import { iconBtnCss } from "../core/iconbtn.js?v=36e4c64f";
-import { popMenu } from "../core/menu.js?v=36e4c64f";
-import { ask } from "../core/ask.js?v=36e4c64f";
-import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=36e4c64f";
-import { tabsCss, tabs } from "../page/tabs.js?v=36e4c64f";
-import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=36e4c64f";
-import { asideCss, asideFrame, asideGrip, asideHead } from "../page/aside.js?v=36e4c64f";
-import { loadingBox, stateBox, stateCss } from "../page/state.js?v=36e4c64f";
-import { viewPopCss, sortPop, groupPop, hidePop } from "../page/viewpop.js?v=36e4c64f";
-import { table } from "../table/draw.js?v=36e4c64f";
-import { arrange, viewValue, SORT_MAX, GROUP_MAX } from "../table/logic.mjs?v=36e4c64f";
-import { byIds, filterTest, findTest, given, kindOf, live, pinIds, renamed, sayRule, ymd } from "../table/filter.mjs?v=36e4c64f";
-import { findInput } from "../inputs/find/draw.js?v=36e4c64f";
-import { filterPop } from "./filter-pop.js?v=36e4c64f";
-import { printOut } from "./print.js?v=36e4c64f";
-import { propFind } from "./prop-find.js?v=36e4c64f";
-import { infoRows } from "../info/rows.js?v=36e4c64f";
-import { groupsOf } from "../info/logic.mjs?v=36e4c64f";
-import { subList } from "./sub-list.js?v=36e4c64f";
-import { inputOf, idle } from "./inputs.js?v=36e4c64f";
-import { pickInput } from "../inputs/pick-board/draw.js?v=36e4c64f";
-import { cellAlign, cellHtml, cellOpen, cellWidth } from "./cell.js?v=36e4c64f";
-import { cellFx } from "./cell-fx.js?v=36e4c64f";
-import { EST } from "../paste/own.mjs?v=36e4c64f";
-import { isWrong, unsaved, wrong } from "./unsaved.mjs?v=36e4c64f";
+import { css, esc, style, put, on } from "../core/dom.js?v=aa3a778a";
+import { iconBtnCss } from "../core/iconbtn.js?v=aa3a778a";
+import { popMenu } from "../core/menu.js?v=aa3a778a";
+import { ask } from "../core/ask.js?v=aa3a778a";
+import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=aa3a778a";
+import { tabsCss, tabs } from "../page/tabs.js?v=aa3a778a";
+import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=aa3a778a";
+import { asideCss, asideFrame, asideGrip, asideHead } from "../page/aside.js?v=aa3a778a";
+import { loadingBox, stateBox, stateCss } from "../page/state.js?v=aa3a778a";
+import { viewPopCss, sortPop, groupPop, hidePop } from "../page/viewpop.js?v=aa3a778a";
+import { table } from "../table/draw.js?v=aa3a778a";
+import { arrange, viewValue, SORT_MAX, GROUP_MAX } from "../table/logic.mjs?v=aa3a778a";
+import { byIds, filterTest, findTest, given, kindOf, live, pinIds, renamed, sayRule, ymd } from "../table/filter.mjs?v=aa3a778a";
+import { findInput } from "../inputs/find/draw.js?v=aa3a778a";
+import { filterPop } from "./filter-pop.js?v=aa3a778a";
+import { printOut } from "./print.js?v=aa3a778a";
+import { propFind } from "./prop-find.js?v=aa3a778a";
+import { infoRows } from "../info/rows.js?v=aa3a778a";
+import { groupsOf } from "../info/logic.mjs?v=aa3a778a";
+import { subList } from "./sub-list.js?v=aa3a778a";
+import { inputOf, idle } from "./inputs.js?v=aa3a778a";
+import { pickInput } from "../inputs/pick-board/draw.js?v=aa3a778a";
+import { cellAlign, cellHtml, cellOpen, cellWidth } from "./cell.js?v=aa3a778a";
+import { cellFx } from "./cell-fx.js?v=aa3a778a";
+import { EST } from "../paste/own.mjs?v=aa3a778a";
+import { isWrong, unsaved, wrong } from "./unsaved.mjs?v=aa3a778a";
 
 export const viewPageCss = css`
 .pv{display:contents}
 .pv-tab{position:absolute;inset:0;display:flex}
 .pv-tab.off{visibility:hidden}
-.pv-tab.list{padding-left:var(--간격-틀)}
 /* 표가 보이는 탭: 탭 줄 아래 연한 선 대신 표의 진한 윗선 하나(대표 261223) — 본문이 선 자리까지 1px 올라와 고른 탭의 파란 줄에 붙음. 표가 없으면(정보 · 불러오는 중) 연한 선 그대로 */
 .pg:has(.pv-tab.list:not(.off) .tb-hr)>.pg-slot>.pg-head{border-color:transparent}
 .pg-body:has(.pv-tab.list:not(.off) .tb-hr),.pg-body:has(.pv-tab.list:not(.off) .tb-hr)~.pg-slot>.as{margin-top:calc(var(--선-1) * -1)}
@@ -475,7 +474,7 @@ export function page(box, o, hk) {
   function openCell(i, req) {
     const t = T[i], c = t.colOf[req.col];
     t.edit = true;
-    cellOpen(c, req, { value: seen(i, req.row, c), of: (k) => seen(i, req.row, t.colOf[k]), notice: hk.notice, over: () => { t.edit = false; }, esc: () => { if (isWrong(t.U.get(req.row, req.col))) unbad(i, req.row, req.col); }, put: (v) => change(i, (req.rows || [req.row]).map((row) => ({ row, col: req.col, v }))) });
+    cellOpen(c, req, { value: seen(i, req.row, c), of: (k) => seen(i, req.row, t.colOf[k]), can: (k) => !!t.colOf[k] && !t.colOf[k].ro && t.tbl.state().order.includes(k), go: (k) => { t.tbl.send({ type: "pick", row: req.row, col: k }); t.tbl.send({ type: "key", key: "F2" }); }, notice: hk.notice, over: () => { t.edit = false; }, esc: () => { if (isWrong(t.U.get(req.row, req.col))) unbad(i, req.row, req.col); }, put: (v) => change(i, (req.rows || [req.row]).map((row) => ({ row, col: req.col, v }))) });
   }
 
   // ── 표 칸의 닫힌 모습(view/cell.js) ──
@@ -502,6 +501,7 @@ export function page(box, o, hk) {
     if (t.low.size && !on.some((row) => t.low.has(row) || t.U.isNew(row))) { t.low.clear(); reorder(i); if (sel) t.tbl.show(sel.row, sel.col); }   /* 방금 만든 줄들도 있던 줄로 옮기면 제자리로 */
     if (t.late.size && !on.some((row) => t.late.has(row))) { t.late.clear(); reorder(i); if (sel) t.tbl.show(sel.row, sel.col); }   /* 거름에서 벗어난 줄을 떠남 = 그 줄이 빠짐 */
     if (t.held != null && !on.includes(t.held)) { reorder(i); if (sel) t.tbl.show(sel.row, sel.col); }   /* 붙잡아 둔 줄을 떠남 = 그 줄이 정렬 자리로 */
+    if (!sel && t.acol != null) { t.acol = null; if (i === P.tab && A && A.info) A.info.mark(null); }
     if (i !== P.tab || !sel || !A || !A.info || sel.row !== t.arow || sel.col === t.acol) return; t.acol = sel.col; A.info.mark(sel.col); }
 
   // ── 탭 본문: 표(읽는 중 · 못 읽음이면 한 줄 글 · 0줄이면 빈 표에 한 줄 글) 또는 정보 줄 ──
@@ -512,7 +512,7 @@ export function page(box, o, hk) {
     t.box.innerHTML = '<div class="pv-grid" aria-label="' + esc(L.noun) + ' 표"></div>';
     t.cellFx = cellFx({ tbl: () => t.tbl, cols: () => t.cols, noun: L.noun, make: L.make, text: L.text, value: L.value, est: L.est, change: (list) => change(i, list), notice: hk.notice, put: (p) => pasteIn(i, p),
       have: () => (L.make && L.make.have ? L.make.have().concat(t.rows.filter(t.U.isNew).flatMap((row) => L.make.keys(Object.fromEntries(t.cols.map((c) => [c.key, t.U.value(row, c.key)]))))) : []) });
-    t.tbl = table(t.box.firstChild, { rows: r.rows, cols: t.cols.map((c) => Object.assign({}, c, { lead: c.lead === true, group: canGroup(c), filter: kindOf(c), align: cellAlign(c) })), text: L.text, html: (row, col) => cellOf(i, row, col), keys: idle(L.noun + " 표"), hold: (row, col) => (inputOf(t.colOf[col]).hold && !t.colOf[col].ro ? String(seen(i, row, t.colOf[col])) : ""), none: () => noneHtml(i), sum: L.sum && ((k, rows) => sumOf(t, t.colOf[k], rows)), add: !!L.make, open: (req) => openCell(i, req), fx: (f, e) => fx(i, f, e), onSel: (sel) => moved(i, sel) });
+    t.tbl = table(t.box.firstChild, { rows: r.rows, cols: t.cols.map((c) => Object.assign({}, c, { lead: c.lead === true, group: canGroup(c), filter: kindOf(c), align: cellAlign(c) })), text: L.text, html: (row, col) => cellOf(i, row, col), keys: idle(L.noun + " 표"), hold: (row, col) => (inputOf(t.colOf[col]).hold && !t.colOf[col].ro ? String(seen(i, row, t.colOf[col])) : ""), none: () => noneHtml(i), sum: L.sum && ((k, rows) => sumOf(t, t.colOf[k], rows)), add: !!L.make, open: (req) => openCell(i, req), fx: (f, e) => fx(i, f, e), onSel: (sel) => moved(i, sel), keep: (e) => !!e.closest('.as,.ak,.toast,[popover],.pv-fl,.pl,.ps') });
   }
   function load(i) {
     const t = T[i], L = listOf(i);

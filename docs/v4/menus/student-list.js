@@ -2,19 +2,19 @@
 //   줄 = 서버가 준 학생 줄 전부(탭 구분 없이 전체) · 열 = 아래 COLS 에 적힌 칸만(서버 차례 그대로). 적히지 않은 칸(숨김 · 안 씀 · 서버 내부 값)은 열에 없다 — 대표 261222
 //   읽기: SRV.call slice 넷 — '학생목록'(줄) · '옵션항목'(성별 gender · 문의 경로 inquiry_source · 상태 student_status 의 값 · 색 · 순서 · 사용) · '학교목록'(학교 고르기) · '학년목록'(학년 고르기). 고치기 · 추가 · 삭제는 server/rows.mjs(학생목록 · students)가 보낸다.
 // 원본: tools/srv-stu.js(학생목록 조각 · 이름 칸 = '이름' · 문의일 = 이 기기 시각으로) · tools/menus/stu.js(열 이름표)
-import { BRANCH } from "../server/branch.js?v=36e4c64f";
-import { optionLists } from "../server/options.mjs?v=36e4c64f";
-import { rowTone, tableRules } from "../server/row-tone.mjs?v=36e4c64f";
-import { cellText, serverRows } from "../server/rows.mjs?v=36e4c64f";
-import { SRV } from "../server/server.js?v=36e4c64f";
-import { ask } from "../core/ask.js?v=36e4c64f";
-import { EST } from "../paste/own.mjs?v=36e4c64f";
-import { bare, findStudents } from "../server/students.mjs?v=36e4c64f";
-import "../server/hada-preview.js?v=36e4c64f";   /* 서버 설계에서 만든 계산(window.hadaPreview) — 서버 저장소 test/screen/hada-preview.js 를 그대로 가져옴. 손으로 고치지 않음 */
-import { MENU } from "../values/menu.js?v=36e4c64f";
-import { familySubs } from "./student-family.js?v=36e4c64f";
-import { schoolSub } from "./student-school.js?v=36e4c64f";
-import { toneOf } from "../inputs/pick-board/draw.js?v=36e4c64f";
+import { BRANCH } from "../server/branch.js?v=aa3a778a";
+import { optionLists } from "../server/options.mjs?v=aa3a778a";
+import { rowTone, tableRules } from "../server/row-tone.mjs?v=aa3a778a";
+import { cellText, serverRows } from "../server/rows.mjs?v=aa3a778a";
+import { SRV } from "../server/server.js?v=aa3a778a";
+import { ask } from "../core/ask.js?v=aa3a778a";
+import { EST } from "../paste/own.mjs?v=aa3a778a";
+import { bare, findStudents } from "../server/students.mjs?v=aa3a778a";
+import "../server/hada-preview.js?v=aa3a778a";   /* 서버 설계에서 만든 계산(window.hadaPreview) — 서버 저장소 test/screen/hada-preview.js 를 그대로 가져옴. 손으로 고치지 않음 */
+import { MENU } from "../values/menu.js?v=aa3a778a";
+import { familySubs } from "./student-family.js?v=aa3a778a";
+import { schoolSub } from "./student-school.js?v=aa3a778a";
+import { toneOf } from "../inputs/pick-board/draw.js?v=aa3a778a";
 
 const GROUP = "학생", TITLE = "학생 목록", NAME = "이름", TEL = "학생번호", BIRTH = "생년월일", GRADE = "학년";
 const AUTO = "자동으로 정해지는 값이라 여기서 바꿀 수 없습니다", GUARD = "보호자 정보는 여기서 바꿀 수 없습니다", LOCK = "바꿀 권한이 없는 칸입니다";
@@ -45,9 +45,10 @@ const COLS = {
   "성별": { label: "성별", input: "고르기", ...option("성별", "gender"), c: "gender" },
   "주소": { label: "주소", names: ["집 주소", "거주지"], c: "address" },
   "문의경로": { label: "문의 경로", names: ["유입 경로", "방문 경로", "알게 된 경로"], input: "고르기", ...option("문의경로", "inquiry_source"), c: "inquiry_source" },
-  "수강생번호": auto("학생 번호"), "형제": auto("형제"), "남은보강": auto("남은 보강"),
+  "수강생번호": auto("학생 번호"), "형제": auto("형제"),
   "보호자메모": guard("보호자 메모"),
-  "특이사항": { label: "특이사항", input: "긴글", max: 2000, c: "remarks" },   /* 상담 메모인 서버 칸 메모(memo)와 다른 칸 — 이 표에는 특이사항만 */
+  "특이사항": { label: "특이사항", input: "긴글", max: 2000, c: "remarks" },   /* 계속 알아 둘 것 */
+  "메모": { label: "학부모 요청사항", input: "긴글", max: 2000, c: "memo" },   /* 신청서에 학부모가 적은 말(전화 · 방문 문의는 직원이 대신 적음) — 특이사항과 다른 칸. 대표 261223 */
 };
 
 const STU = serverRows((op) => SRV.call(op), { view: "학생목록", eq: "학생id", table: "students", base: () => ({ branch_id: window.hadaMe.branches[BRANCH.cur()].id }), cols: COLS });
@@ -108,7 +109,7 @@ export const studentList = {
   rowTitle: (row) => STU.val(row, NAME), rowSub: () => "", rowIcon, est,
   item: { tabs: [{ label: "정보", icon: "doc" }],
     /* 묶음과 차례(대표 261223 — 결정 정보-탭-묶음과-순서). 적히지 않은 열은 맨 끝에 */
-    groups: [{ title: "기본", cols: [NAME, "수강생번호", "상태", "학교", GRADE, "성별", BIRTH, TEL, "주소", "남은보강", "특이사항"] }, { title: "학적", subs: [SCH.D] }, { title: "가족", subs: FAM }, { title: "문의", cols: ["문의일", "문의경로", "보류"] }],
+    groups: [{ title: "기본", cols: [NAME, "수강생번호", "상태", "학교", GRADE, "성별", BIRTH, TEL, "주소", "특이사항"] }, { title: "학적", subs: [SCH.D] }, { title: "가족", subs: FAM }, { title: "문의", cols: ["문의일", "문의경로", "보류", "메모"] }],
     hide: ["형제", "보호자관계", "보호자이름", "보호자번호", "보호자메모"],
     acts: { [BIRTH]: Object.assign({ tip: "생년월일 기준으로 학년 · 학적 맞추기" }, fit("birth", BIRTH)), [GRADE]: Object.assign({ tip: "학년 기준으로 생년월일 · 학적 맞추기" }, fit("grade", GRADE)) } },
 };
