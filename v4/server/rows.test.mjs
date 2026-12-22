@@ -100,3 +100,9 @@ test('휴지통 · 되살리기의 답이 끊김: 목록을 읽어 모두 옮겨
   const F = mk(); await F.S.read(); F.how = (q) => { if (q.op === 'slice') return null; q.items.forEach((x) => { if (q.op === 'trash') F.trash[x.id] = true; else delete F.trash[x.id]; }); return 'net'; };
   assert.deepEqual(await F.S.trash(['srv:s1', 'srv:s3']), { ok: true, done: ['srv:s1', 'srv:s3'] }); assert.deepEqual(await F.S.restore(['srv:s1']), { ok: true, done: ['srv:s1'] }); F.how = () => 'net'; assert.equal((await F.S.trash(['srv:s1'])).net, true);
 });
+test('그 밖의 창구 말(run): 앞서 고친 칸의 답 뒤에 · 줄 id 로 · 끝나면 그 줄을 다시 읽음 · 되물음이면 읽지 않음 · 거절 · 끊김', async () => {
+  const F = mk(); await F.S.read(); F.sent.length = 0; let how = { ok: true, items: [1] }; F.how = (q) => (q.op === 'schoolSync' ? how : null); const go = () => F.S.run((ids) => ({ op: 'schoolSync', ids }), ['srv:s1', 'srv:s2']);
+  F.S.save(put('s1', '이름', '예시 새')); assert.deepEqual(await go(), { ok: true, items: [1] }); await idle(); assert.deepEqual(F.ops(), ['edits', 'schoolSync', 'slice1', 'slice1']); assert.deepEqual(F.sent[1].ids, ['s1', 's2']); assert.equal(F.S.rowOf('s1'), 'srv:s1');
+  F.sent.length = 0; how = { ok: false, need_over: true, why: '물음', ask: [] }; assert.deepEqual(await go(), how); await idle(); assert.deepEqual(F.ops(), ['schoolSync']);
+  how = { ok: false, why: '안 됨' }; assert.deepEqual(await go(), { ok: false, why: '안 됨', net: false }); await idle(); assert.deepEqual(F.ops(), ['schoolSync', 'schoolSync', 'slice1', 'slice1']); how = 'net'; assert.equal((await go()).net, true);
+});

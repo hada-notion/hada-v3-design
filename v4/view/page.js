@@ -1,5 +1,5 @@
 // 보기 묶음의 페이지 한 장 — 페이지 틀에 탭 줄 · 도구 단추 · 보기 설정 줄 · 본문(표 또는 정보 줄) · 보조창을 엮는 조립 규칙. 메뉴 페이지도 개별 페이지도 이 한 장이다(다른 것은 넘겨받는 값뿐).
-//   page(host, o, hk) → { setTab, tabName, rows, cols, ready, change, refresh, focus, editing, asideOpen, asideToggle, asideClose, asideStep, infoCur, table, hist, back, value, bad, fix, paste, left 저장 안 된 줄 · 칸 수, destroy }
+//   page(host, o, hk) → { setTab, tabName, rows, cols, ready, change, refresh, focus, editing, asideOpen, asideToggle, asideClose, asideStep, infoCur, table, hist, back, value, bad, fix, paste, left 저장 안 된 줄 · 칸 수, runJob(탭, 일, [줄]), destroy }
 //     o = { path [{ label(글 또는 함수), icon, go }], close, icon, tone, badge() → 한 줄의 페이지면 그 줄 아이콘 { icon, tone }, title(글 또는 함수), sub, tab 처음 탭 번호, mark 처음 고를 정보 줄,
 //           tabs [{ label, icon, keys [도구 단추 이름], list 또는 info }],
 //           place 화면 자리 글자(뒤에 '/탭 이름'을 붙여 저장 자리가 됨), prefs 보기 설정 저장 길 { get(자리) → Promise 값 또는 없음, set(자리, 값) → Promise{ ok, why } · 연결 끊김 = 거절된 Promise }(없으면 저장 안 함) }
@@ -10,8 +10,11 @@
 //                        watch(fn(줄들)) → 그만 부르는 함수: 명세가 스스로 값을 바꿨을 때 알림,
 //                        preview([줄]) → Promise{ ok, why 지울 수 없는 까닭, lines [같이 지워지는 것 — 글] } 여러 줄을 지우기 전에 물어봄(drop 이 있으면 꼭),
 //                        drop 지울 수 있는 표만 { label 메뉴 글, sub 흐린 글, done 지운 뒤 알림 글, why(줄) → 못 지우는 이유 글 또는 "" },
+//                        jobs [일] 고른 줄의 우클릭 메뉴에 더할 일. 일 = { icon, label 메뉴 글, done 된 뒤 알림 글, none 바뀐 것이 없을 때 알림 글,
+//                               run([줄], 답) → Promise{ ok, why, items 되돌릴 거리, n 바뀐 줄 수, say 덧붙일 글 } 또는 { ask 물을 것(core/ask.js) } — 물은 뒤 그 답(true | "alt")을 붙여 다시 부름,
+//                               back(items, [줄], 되돌림) → Promise{ ok, why, net } 되돌리기 · 다시 하기 },
 //                        icon(줄) → 줄 아이콘 { icon, tone [바탕, 글자] }(이름 열 앞 · 보조창 머리 — 없으면 메뉴 아이콘), est(줄, 열) → 추정 값 글(그 칸이 추정 값이면 — 값 대신 흐린 글 '…(추정)') }
-//       info = 정보 탭: { title 구역 제목, rows [열 선언], value(열), save(열, 값), est(열), bad(열) · fix(열, 비움) 틀린 값(info/rows.js) }
+//       info = 정보 탭: { title 구역 제목, rows [열 선언], value(열), save(열, 값), est(열), bad(열) · fix(열, 비움) 틀린 값 · acts { 열: 일 + tip } · act(열) 줄 단추(info/rows.js) }
 //       열 선언 = { key, label, input 입력기 이름(inputs.js), kind · ro · roKind … 입력기에 그대로 넘길 값(+ names · past · id = 붙여 넣을 때만 봄 — paste/), pinned · lead · w · align 표 열 값 }
 //     hk = { close(), crumb(i), expand(줄, 열), tab(i), front() 이 페이지가 가려져 있으면 앞으로, notice(글, 되돌리는 함수, 누르는 글) → 띠(frame/toast.js), changed() 값이 바뀜, hist() 되돌리기 목록이 바뀜 }
 //   값은 한 곳: 표 칸 · 보조창 정보 줄 · 정보 탭이 모두 list.value 로 읽고 change → list.save 로 고친다. 고치면 hk.changed 로 알려 다른 자리도 다시 그린다.
@@ -22,6 +25,7 @@
 //     새 줄은 정렬 · 묶음과 상관없이 맨 아래(저장된 뒤 있던 줄로 옮기면 제자리로) · 서버에 만들어지면 그 줄의 되돌리기는 '줄이 생김' 하나로 합쳐짐(되돌리기 = 휴지통)
 //   붙여넣기 = cell-fx.js 가 정한 것(고칠 칸 · 새 줄)을 pasteIn 이 한 묶음으로 넣음 — 되돌리기 한 번에 전부. 끝나면 결과 한 줄, '고칠 칸 n개'를 누르면 빨간 칸으로 차례로(redGo)
 //   줄 고름(표 Esc)에서 Del · 우클릭 삭제 = dropRows 하나: 미리 보기 → 경고 창 한 번 → 한 묶음(되돌리기 한 번에 모두). 저장 안 된 줄은 화면에서만 뺌(대표 261222)
+//   일(runJob) = 정보 줄 단추 · 고른 줄 메뉴가 같이 씀: 저장 중인 칸 · 넣고 빼는 일이 끝난 뒤에 보냄(저장이 거절되면 하지 않음) · 저장 안 된 새 줄은 뺌 · 되돌리기 한 번에 전부
 //   줄 메뉴 = 표 우클릭 · 보조창 머리 ⋯ 가 rowMenu 하나: 열기 · 지우기(명세가 준 것만). 고른 줄 위에서 열면 고른 줄 모두의 메뉴. 글 원본 = tools/menus/parts/core/06-js.txt 줄 메뉴 · trashPlan
 //   빈 자리 문구 = tools/menus/parts/core/06-js.txt slotSay(불러오는 중… · 아직 …이 없습니다 · 목록을 읽지 못했습니다) · tools/srv-rows.js srvEmpty(다시 읽기) · 빈 줄 모양 = tools/parts/tpl/table-grid.html role=status 줄
 import { css, esc, style, put, on } from "../core/dom.js";
@@ -70,7 +74,7 @@ export function page(box, o, hk) {
   const P = { fold: false, tools: false, aside: false, tab: o.tab || 0, pop: null };   /* pop = 설정 줄에서 열린 판(sort · group · hide) */
   let A = null, dead = false;
   const T = o.tabs.map((tab, i) => { const box = document.createElement("div"); box.className = "pv-tab off" + (tab.list ? " list" : ""); bodyEl.appendChild(box);
-    const t = { box, st: "", tbl: null, rows: [], cols: [], colOf: {}, undo: [], redo: [], arow: null, acol: null, edit: false, info: null, wait: [], held: null, low: new Set(), busy: 0, queue: Promise.resolve(), asking: false };   /* held = 고친 뒤 제자리에 붙잡아 둔 줄 · low = 방금 만들어져 맨 아래에 남겨 둔 줄 · busy = 줄을 넣고 빼는 일의 남은 수 · queue = 그 일이 모두 끝나는 때 · asking = 여러 줄 지우기를 묻는 중 */
+    const t = { box, st: "", tbl: null, rows: [], cols: [], colOf: {}, undo: [], redo: [], arow: null, acol: null, edit: false, info: null, wait: [], held: null, low: new Set(), busy: 0, queue: Promise.resolve(), saving: Promise.resolve(true), asking: false };   /* held = 고친 뒤 제자리에 붙잡아 둔 줄 · low = 방금 만들어져 맨 아래에 남겨 둔 줄 · busy = 줄을 넣고 빼는 일의 남은 수 · queue = 그 일이 모두 끝나는 때 · saving = 보낸 칸들의 답이 모두 온 때(모두 저장됐는가) · asking = 여러 줄 지우기 · 일을 묻거나 보내는 중 */
     if (tab.list) { t.U = unsaved({ value: tab.list.value, make: tab.list.make, miss: (k) => t.colOf[k].label + josa(t.colOf[k].label, "을", "를") + " 적어야 저장됩니다" }); t.L = listWith(tab.list, t.U, () => leadOf(t)); }
     /* 표의 Esc 보다 먼저: 틀린 값인 칸을 고른 채 = 원래 값으로 → 보조창이 열려 있으면 = 보조창 닫기(범위 풀기는 표가 먼저) */
     if (tab.list) box.addEventListener("keydown", (e) => { const s = t.tbl && !t.edit ? t.tbl.state() : null; if (e.key !== "Escape" || e.isComposing || !s || !s.sel || s.end) return; const red = !s.line && isWrong(t.U.get(s.sel.row, s.sel.col)); if (!red && !P.aside) return; e.preventDefault(); e.stopPropagation(); if (red) unbad(i, s.sel.row, s.sel.col); else asideClose(); }, true);
@@ -149,6 +153,7 @@ export function page(box, o, hk) {
       const lost = r.ok ? [] : r.lost.map((n) => out[n].x); if (lost.length) { forget(t, (x) => lost.includes(x)); fresh(i, rows); }
       return { ok: r.ok, why: r.why, net: r.net, lost: lost.length };
     });
+    const all = t.saving = Promise.all([t.saving, saved]).then(([a, r]) => { if (t.saving === all) t.saving = Promise.resolve(true); return a && r.ok; });
     if (k === "was") mine.forEach(t.U.rest);   /* 되돌리기는 서버로 새로 보내지 않음 */
     const sent = send(i, k === "was" ? [] : mine, b);
     if (sorted(i)) reorder(i, rows);
@@ -163,6 +168,7 @@ export function page(box, o, hk) {
     const t = T[i], U = t.U; if (t.busy) return t.queue.then(() => back(i, from, to, k, one));   /* 넣고 빼는 답이 온 다음에(방금 지운 줄 · 붙이는 중인 줄도 그때 목록에 있음) */
     const b = one || from[from.length - 1];
     if (!from.includes(b)) { if (!one) hk.notice(k === "was" ? "되돌릴 것이 없습니다" : "다시 할 것이 없습니다"); return; }
+    if (b[0].job) return jobBack(i, from, to, k, b);
     b.forEach((x) => { x.row = U.now(x.row); });
     const cells = b.filter((x) => x.col != null), rows = b.filter((x) => x.col == null), srv = rows.filter((x) => !U.isNew(x.row)), mine = rows.filter((x) => U.isNew(x.row)); let rest = [], why = "";
     if (srv.length) {   /* 연결 끊김 · 확인 창 취소 = 목록에 그대로 · 여러 줄 가운데 일부만 됐으면 된 줄만 옮김 */
@@ -282,11 +288,34 @@ export function page(box, o, hk) {
     } finally { t.asking = false; }
   }
 
+  // ── 일: 고른 줄들을 한 번에 바꾸는 명세의 일(되돌리기 묶음 = { job, items, rows, n } 하나) ──
+  function runJob(i, job, picked) {
+    const t = T[i], U = t.U, L = listOf(i), unit = (L.make && L.make.unit) || "줄"; if (t.asking) return; t.asking = true;
+    const one = { job }, b = [one]; t.undo.push(b);   /* 자리를 먼저 잡음: 답을 기다리는 동안 고친 칸이 이보다 뒤에 놓이게 */
+    const go = async () => {
+      if (!(await t.saving) || dead) return;
+      const all = picked.map(U.now).filter((row) => t.rows.includes(row)), rows = all.filter((row) => !U.isNew(row)); if (!rows.length) return;
+      let r = await job.run(rows); if (r.ask) { const a = !dead && (await ask(r.ask)); if (!a) return; r = await job.run(rows, a); }
+      if (dead) return; if (!r.ok) return hk.notice(r.why);
+      Object.assign(one, { items: r.items, rows, n: r.n }); if (r.n) { t.redo.length = 0; hk.hist(); }
+      hk.notice([r.n && (all.length > 1 ? r.n + unit : "'" + L.title(rows[0]) + "'"), r.n ? job.done : !r.say && job.none, r.say, rows.length < all.length && "저장 안 된 " + (all.length - rows.length) + unit + "은 그대로"].filter(Boolean).join(" · "), r.n ? () => back(i, t.undo, t.redo, "was", b) : null);
+    };
+    return hold(t, t.queue.then(go).finally(() => { t.asking = false; if (!one.n) forget(t, (x) => x === one); }));
+  }
+  /* 끊김 = 목록에 그대로 · 거절 = 까닭을 알리고 목록에서 뺌(값은 명세가 다시 읽음) */
+  async function jobBack(i, from, to, k, b) {
+    const t = T[i], x = b[0], r = await hold(t, x.job.back(x.items, x.rows, k === "was")); if (dead) return;
+    if (!r.ok) { if (!r.net) forget(t, (q) => q === x); return hk.notice(r.why); }
+    const n = from.indexOf(b); if (n >= 0) from.splice(n, 1); to.push(b); hk.hist();
+    hk.notice((k === "was" ? "되돌림 · " : "다시 함 · ") + x.n + ((listOf(i).make && listOf(i).make.unit) || "줄"));
+  }
+
   // ── 줄 메뉴(표 우클릭 · 보조창 머리 ⋯) ──
   /* picked = 고른 줄 위에서 열었으면 고른 줄들 */
   function rowMenu(i, row, at, picked) {
-    const t = T[i], U = t.U, L = listOf(i), name = L.title(row), mine = U.isNew(row), st = U.state(row), many = !!picked && picked.length > 1, why = (!mine && !many && L.drop && L.drop.why && L.drop.why(row)) || "";
-    const items = many ? [{ k: "drop", icon: "trash", label: "삭제", sub: picked.length + ((L.make && L.make.unit) || "줄") }] : [{ k: "open", icon: "openout", label: "열기", sub: "보조창" }].concat(st === "no" || st === "unsure" ? [{ k: "again", icon: "redo", label: U.hit(row) ? "그래도 추가" : "다시 저장", sub: "" }] : [],
+    const t = T[i], U = t.U, L = listOf(i), name = L.title(row), mine = U.isNew(row), st = U.state(row), many = !!picked && picked.length > 1, unit = (L.make && L.make.unit) || "줄", jobs = (picked && L.jobs) || [], why = (!mine && !many && L.drop && L.drop.why && L.drop.why(row)) || "";
+    const jobItems = jobs.map((j, n) => ({ k: "job" + n, icon: j.icon, label: j.label, sub: many ? picked.length + unit : "", off: picked.every(U.isNew) }));
+    const items = many ? jobItems.concat({ k: "drop", icon: "trash", label: "삭제", sub: picked.length + unit, line: jobs.length > 0 }) : [{ k: "open", icon: "openout", label: "열기", sub: "보조창" }].concat(st === "no" || st === "unsure" ? [{ k: "again", icon: "redo", label: U.hit(row) ? "그래도 추가" : "다시 저장", sub: "" }] : [], jobItems,
       L.drop || mine ? [{ k: "drop", icon: "trash", label: L.drop ? L.drop.label : "삭제", sub: mine ? "저장 안 된 줄" : why || L.drop.sub, off: !!why, line: true }] : []);
     const act = {
       open: () => fx(i, { t: "aside", row, col: at.col }),
@@ -299,6 +328,7 @@ export function page(box, o, hk) {
         const r = await rowGo(i, one, false); if (r.ok) hk.notice("'" + name + "' · " + L.drop.done, rowNote(i, one, false));
       },
     };
+    jobs.forEach((j, n) => { act["job" + n] = () => runJob(i, j, picked); });
     popMenu(Object.assign({ label: name + " 줄 메뉴", items, pick: (k) => act[k]() }, at));
   }
 
@@ -389,7 +419,7 @@ export function page(box, o, hk) {
     const t = T[i], tab = o.tabs[i]; if (t.st) return;
     if (tab.list) return load(i);
     t.st = "ok"; t.box.innerHTML = '<div class="pv-info"></div>';
-    t.info = infoRows(t.box.firstChild, { title: tab.info.title, nar: false, rows: tab.info.rows, value: tab.info.value, est: tab.info.est, bad: tab.info.bad, fix: tab.info.fix, input: infoIn, save: tab.info.save });
+    t.info = infoRows(t.box.firstChild, { title: tab.info.title, nar: false, rows: tab.info.rows, value: tab.info.value, est: tab.info.est, bad: tab.info.bad, fix: tab.info.fix, acts: tab.info.acts, act: tab.info.act, input: infoIn, save: tab.info.save });
     if (o.mark) t.info.mark(o.mark);   /* 다른 곳(보조창 · 앞 항목)에서 보던 줄을 고른 채로 엶 */
   }
   function setTab(i) {
@@ -466,7 +496,7 @@ export function page(box, o, hk) {
     setTab, tabName: () => o.tabs[P.tab].label, focus, asideToggle, asideClose, asideStep, asideOpen: () => P.aside && !!A,
     rows: (i) => (T[i].tbl ? T[i].tbl.state().rows : T[i].rows).filter((row) => !T[i].U.isNew(row)), cols: (i) => T[i].cols, table: (i) => T[i].tbl,
     ready: (i) => new Promise((ok) => { const t = T[i]; ensure(i); if (t.st && t.st !== "loading") ok(t.st); else t.wait.push(() => ok(t.st)); }),
-    change, infoCur: () => { const t = T[P.tab]; return t.info ? t.info.cur() : A && A.info ? A.info.cur() : T[P.tab].acol; },
+    change, runJob, infoCur: () => { const t = T[P.tab]; return t.info ? t.info.cur() : A && A.info ? A.info.cur() : T[P.tab].acol; },
     editing,
     refresh() { T.forEach((t) => { if (t.tbl) t.tbl.redraw(); if (t.info) t.info.refresh(); if (t.bar) t.bar.again(); }); if (A && A.info) A.info.refresh(); head(); if (A) asideSync(); },
     destroy() { dead = true; window.removeEventListener("focus", renew); T.forEach((t) => { if (t.U) t.U.stop(); if (t.bar) t.bar.close(); }); unwatch.forEach((f) => f()); if (P.pop) { window.removeEventListener("keydown", popKey, true); window.removeEventListener("pointerdown", popAway, true); } T.forEach((t) => { if (t.tbl) t.tbl.destroy(); if (t.info) t.info.destroy(); }); if (A && A.info) A.info.destroy(); host.remove(); },

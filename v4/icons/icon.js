@@ -16,6 +16,7 @@ export const PATH = {
   lock: "M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4", grid: "M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z",
   cal: "M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 16l2 2 4-4", pages: "M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z",
   calc: "M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01",   /* 자동(계산) 값 표지 — 원본: tools/parts/tpl 정보 줄 틀의 계산 표지 */
+  sync: "M20 11a8 8 0 0 0-14.3-4L3 9.5M3 4v5.5h5.5M4 13a8 8 0 0 0 14.3 4l2.7-2.5M21 20v-5.5h-5.5",   /* 맞추기 — 원본: 서버 저장소 test/screen/student-link.html */
   edit3: "M12 20h9 M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z",
   /* 페이지 머리 · 도구 줄 · 탭 · 보조창 머리 — 원본: tools/menus/parts/title-row.html(경로 줄 · 머리 접기 · 도구 단추) · tools/parts/tpl/tool-sbrow.html 에 넣는 도구 그림(core/04-js.txt) · tools/parts/tpl/aside-head.html · 값 표 도움말-아이콘 */
   sliders: "M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4", print: "M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z",

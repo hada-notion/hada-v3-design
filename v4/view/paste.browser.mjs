@@ -20,7 +20,7 @@ const ans = (q) => {
   if (q.op === "slice") return { ok: true, rows: q.name === "학생목록" ? Object.keys(F.DB).filter((id) => !F.OUT.has(id) && (!q.eq || q.eq["학생id"] === id)).map(row)
     : q.name === "학교목록" ? Object.keys(NM).map((id) => ({ row: id, cells: { "이름": { v: NM[id] }, "학교구분": { v: "중등" }, "사용": { v: "true" } } }))
     : [["gender", "남"], ["gender", "여"], ["inquiry_source", "소개"]].map((v, i) => ({ row: "o" + i, cells: { "목록": { v: v[0] }, "값": { v: v[1] }, "순서": { v: String(i) }, "색": { v: "파랑" }, "사용": { v: "true" } } })) };
-  if (q.op === "findSame") return F.off ? null : { ok: true, rows: F.away.filter((x) => x.p === q.q).map((x) => ({ name: x.name, linked: false, branches: ["예시 2관"] })) };
+  if (q.op === "findSame") return F.off ? null : { ok: true, found: q.qs.map((p) => ({ q: p, rows: F.away.filter((x) => x.p === p).map((x) => ({ name: x.name, linked: false, branches: ["예시 2관"] })) })) };
   if (q.op === "create") { if (q.items.length > 10) return { ok: false, why: "생성할 줄 목록(1~10개)" }; const f = F.how && q.items.map((x) => F.how[x.values.name]).find(Boolean); if (f === "lost") { put(q); return null; } if (f === "net") return null; if (f) return { ok: false, why: f }; return put(q); }
   if (q.op === "trashPreview") return { ok: true, rows: [] };
   if (q.op === "trash") { q.items.forEach((x) => F.OUT.add(x.id)); return { ok: true }; }

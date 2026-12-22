@@ -1,6 +1,6 @@
 // 저장 안 된 줄 · 칸 — 작동 층(그리기 없음). 표에 먼저 놓이고 아직 서버에 없는 새 줄과, 틀린 값이라 저장하지 못한 칸(빨강)을 들고, 새 줄을 하나씩 보낸다. 어느 메뉴인지 모른다.
 //   unsaved(o) → 아래 함수 묶음
-//     o = { value(줄, 열) → 서버 줄의 값, miss(열) → 꼭 넣는 값이 비었을 때의 까닭 글, make 추가할 수 있는 표면 { need [꼭 넣는 열], add([값] 열 줄까지) → Promise{ ok, rows [{ row, left [같이 못 만든 열] }] 모두 들어가거나 하나도 안 들어감, why, net 연결 문제, unsure 들어갔는지 모름 }, find?(값) → Promise{ ok, why, net, hit 이미 있으면 그 글 } } }
+//     o = { value(줄, 열) → 서버 줄의 값, miss(열) → 꼭 넣는 값이 비었을 때의 까닭 글, make 추가할 수 있는 표면 { need [꼭 넣는 열], add([값] 열 줄까지) → Promise{ ok, rows [{ row, left [같이 못 만든 열] }] 모두 들어가거나 하나도 안 들어감, why, net 연결 문제, unsure 들어갔는지 모름 }, find?([값]) → Promise[{ ok, why, net, hit 이미 있으면 그 글 }] 받은 차례 — 기다리는 줄까지 한꺼번에 물음 } }
 //     새 줄 열쇠 = 'new:번호'. 서버에 만들어지면 서버 열쇠로 바뀜 — now(줄) = 지금 열쇠(옛 열쇠로 불러도 됨) · isNew(줄)
 //     add(값) → 새 줄 열쇠 · get(줄, 열) → 값 또는 틀린 값 · value(줄, 열) → 값 · put(줄, 열, 값 또는 틀린 값) → 서버로 보낼 줄인가 · bad(줄, 열) → { t 적힌 글, err 까닭 } 또는 null
 //     틀린 값 = wrong(적힌 글, 까닭, 원래 값) → { bad, t, err, base }. 원래 값은 빨간 동안에도 서버에 그대로 있음
@@ -50,10 +50,17 @@ export function unsaved(o) {
     while (todo.length && !dead) { const L = todo.splice(0, EACH); if (await batch(L)) todo.splice(0).forEach((j) => { no(j, REST); j.done(); }); L.forEach((j) => j.done()); }
     busy = false;
   }
+  /* 이미 있는지: 묻지 않은(또는 물은 뒤 고친) 줄이 있으면 뒤에서 기다리는 줄까지 모아 한 번에 묻고 답을 적어 둠 */
+  async function seek(P, rest) {
+    const old = (n) => !n.sure && !(n.seen && n.seen.of === JSON.stringify(n.v));
+    if (!o.make.find) return P.map(() => ({ ok: true }));
+    if (P.some((p) => old(p.n))) { const Q = P.concat(rest.map((j) => ({ n: N.get(j.row) }))).map((x) => x.n).filter(old), V = Q.map((n) => Object.assign({}, n.v)), A = await o.make.find(V); Q.forEach((n, k) => { n.seen = { of: JSON.stringify(V[k]), a: A[k] }; }); }
+    return P.map((p) => { if (p.n.sure) return { ok: true }; const a = p.n.seen.a; p.n.seen = null; return a; });   /* 답은 한 번만 씀 — 다시 저장이면 다시 물음 */
+  }
   /* → 끊겼는가 */
   async function batch(L) {
     const P = L.map((j) => ({ j, n: N.get(j.row), v: Object.assign({}, N.get(j.row).v) }));
-    const F = await Promise.all(P.map((p) => (o.make.find && !p.n.sure ? o.make.find(p.v) : { ok: true }))); if (dead) return true;
+    const F = await seek(P, todo); if (dead) return true;
     const cut = F.find((f) => !f.ok && f.net); if (cut) { P.forEach((p) => no(p.j, cut.why)); return true; }
     const go = P.filter((p, k) => { if (!F[k].ok) no(p.j, F[k].why); else if (F[k].hit) { p.n.hit = true; no(p.j, F[k].hit); } else return true; return false; });
     return go.length ? push(go) : false;
