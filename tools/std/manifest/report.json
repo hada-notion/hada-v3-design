@@ -13,6 +13,7 @@
  "extras": [
   "menus/report/send-lib.js",
   "menus/report/dash-lib.js",
+  "std/plain-info.js",
   "menus/report/report-extra.js"
  ]
 }

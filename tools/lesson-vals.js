@@ -14,7 +14,7 @@
       from: [{ as: 'tt', src: 'this:ttL', where: (x) => !!x.cls }],
       days: { offs: Array.from({ length: 17 }, (x, i) => i - 9), weekday: 'day', start: 'from', end: 'to', skip: false },
       row: (x, b, C) => {
-        const who = {}; E.forEach((r) => { if (r.f['클래스'] === x.cls && this.attOnDay(r.f, C.iso, r.pz)) who[r.f['학생']] = 1; });
+        const who = {}; E.forEach((r) => { if (r.f['클래스'] === x.cls && this.attInSlot(r, x) && this.attOnDay(r.f, C.iso, r.pz)) who[r.f['학생']] = 1; });   /* 명단 = 그 시간표 줄에 다니는 수강만(시간 줄 없는 수강은 빠짐, 서버 판 121) */
         const dot = C.iso.replace(/-/g, '.'), off = (x.skip || []).indexOf(dot) >= 0, n = Object.keys(who).length, done = C.iso < T0 || (C.iso === T0 && (x.e || '') <= NOW), md = (+C.iso.slice(5, 7)) + '/' + (+C.iso.slice(8, 10));
         const cn = this.clsNm(x.cls), att = Object.keys(who).filter((nm) => (AI[C.iso + '|' + cn] || {})[nm]).length + '/' + n;
         let nm = cn + ' ' + md; if (used[nm]) nm += ' ' + x.s; used[nm] = 1;

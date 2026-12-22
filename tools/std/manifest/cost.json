@@ -11,6 +11,7 @@
  "domain": "plain",
  "period": "@period",
  "extras": [
+  "std/plain-info.js",
   "menus/finance/cost-extra.js"
  ]
 }

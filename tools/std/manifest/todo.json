@@ -11,6 +11,7 @@
  "domain": "plain",
  "wrap": true,
  "extras": [
+  "std/plain-info.js",
   "menus/ops/todo-mirror.js"
  ]
 }

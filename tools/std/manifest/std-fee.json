@@ -13,6 +13,7 @@
  "extras": [
   "menus/finance/bill-st.js",
   "bill-lib.js",
+  "std/plain-info.js",
   "menus/finance/fee-extra.js"
  ]
 }

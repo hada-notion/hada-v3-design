@@ -12,6 +12,7 @@
  "wrap": true,
  "extras": [
   "bill-lib.js",
+  "std/plain-info.js",
   "menus/finance/bill-extra.js"
  ]
 }

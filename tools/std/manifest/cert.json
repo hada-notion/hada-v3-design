@@ -12,6 +12,7 @@
  "wrap": true,
  "extras": [
   "menus/report/send-lib.js",
+  "std/plain-info.js",
   "menus/report/cert-extra.js"
  ]
 }

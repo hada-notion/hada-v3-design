@@ -68,9 +68,10 @@ module.exports = {
   ],
   // build-std 덧붙임(경로는 tools/std 기준)
   extra: {
-    snrec: { wrap: true, files: ["../rec-store.js", "../menus/report/sends-extra.js"] },
-    report: { wrap: true, files: ["../menus/report/send-lib.js", "../menus/report/dash-lib.js", "../menus/report/report-extra.js"] },
-    cert: { wrap: true, files: ["../menus/report/send-lib.js", "../menus/report/cert-extra.js"] },
-    letter: { wrap: true, files: ["../menus/report/send-lib.js", "../menus/report/letter-extra.js"] },
+    snrec: { wrap: true, files: ["../rec-store.js", "plain-info.js", "../menus/report/sends-extra.js"] },
+    plan: { files: ["plain-info.js"] },   /* 보조창 본문 = 정보 줄(덧붙임이 없으면 머리만 나옴) */
+    report: { wrap: true, files: ["../menus/report/send-lib.js", "../menus/report/dash-lib.js", "plain-info.js", "../menus/report/report-extra.js"] },
+    cert: { wrap: true, files: ["../menus/report/send-lib.js", "plain-info.js", "../menus/report/cert-extra.js"] },
+    letter: { wrap: true, files: ["../menus/report/send-lib.js", "plain-info.js", "../menus/report/letter-extra.js"] },
   },
 };

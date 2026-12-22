@@ -27,6 +27,6 @@
   // 보고서 발송: 확인 대기에서 보냄(작성 중은 비활성 이유), 보내면 진행 = 발송 완료 · 발송일 = 오늘
   rpRepSend(r) { const stu = r[this.rpK('학생')], st = r[this.rpK('진행')]; if (!stu) return null;
     const body = stu + ' 학부모님께\n' + (r[this.rpK('기간')] || '') + ' ' + r.status + ' 보고서입니다.\n\n' + (r[this.rpK('내용')] || '');
-    return { kind: '보고서 안내', source: '보고서:' + this.rowKey(r), to: [{ name: stu + ' 학부모', tel: this.rpTel(stu), warn: r[this.rpK('내용')] ? '' : '한마디 없음' }], body, enabled: this.rpNotifOn(this.rpRepKind(r)), max: 100,
+    return { kind: '보고서 안내', source: '보고서:' + this.rowKey(r), to: [{ name: stu + ' 학부모', tel: this.rpTel(stu), warn: r[this.rpK('내용')] ? '' : '한마디 없음' }], body, enabled: this.rpNotifOn(this.rpRepKind(r)), max: 100, done: st === '발송 완료',
       off: st === '작성 중' ? '확인 대기로 바꾼 뒤 발송할 수 있습니다' : '',
       onSent: () => this.rpSet(r, { [this.rpK('진행')]: '발송 완료', [this.rpK('발송일')]: this.rpToday() }) }; }
