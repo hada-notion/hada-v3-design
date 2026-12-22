@@ -47,6 +47,7 @@ import { arrange, viewValue, SORT_MAX, GROUP_MAX } from "../table/logic.mjs";
 import { filterTest, findTest, kindOf, live, sayRule, ymd } from "../table/filter.mjs";
 import { findInput } from "../inputs/find/draw.js";
 import { filterPop } from "./filter-pop.js";
+import { propFind } from "./prop-find.js";
 import { infoRows } from "../info/rows.js";
 import { groupsOf } from "../info/logic.mjs";
 import { subList } from "./sub-list.js";
@@ -99,7 +100,7 @@ export function page(box, o, hk) {
   const headEl = host.querySelector('[data-pslot="head"]'), bodyEl = host.querySelector(".pg-body"), asideEl = host.querySelector('[data-pslot="aside"]');
   const flEl = document.createElement("div"); flEl.className = "pv-fl"; headEl.after(flEl);
   const P = { fold: false, tools: false, aside: false, tab: o.tab || 0, pop: null, find: false, q: "", typing: false, qcol: "" };   /* pop = 설정 줄에서 열린 판(filter · sort · group · hide) · find = 찾기 칸이 펼쳐짐 · q 찾는 글 · qcol 찾을 열(빈 글 = 보이는 열 모두) */
-  let A = null, dead = false, FI = null, FP = null, FC = null;   /* FI 찾기 칸 · FP 필터 판 · FC 열린 필터 칩 { i, el, inp } */
+  let A = null, dead = false, FI = null, FP = null, VP = null, FC = null;   /* FI 찾기 칸 · FP 필터 판 · VP 정렬 · 그룹화 · 보이기 숨기기 판 { vp 요소, body, find 속성 찾기 칸, at 정렬에서 열을 고르는 단계(없으면 null) } · FC 열린 필터 칩 { i, el, inp } */
   const T = o.tabs.map((tab, i) => { const box = document.createElement("div"); box.className = "pv-tab off" + (tab.list ? " list" : ""); bodyEl.appendChild(box);
     const t = { box, st: "", tbl: null, rows: [], cols: [], colOf: {}, undo: [], redo: [], arow: null, acol: null, edit: false, info: null, wait: [], held: null, low: new Set(), late: new Set(), found: "", busy: 0, queue: Promise.resolve(), saving: Promise.resolve(true), asking: false };   /* held = 고친 뒤 제자리에 붙잡아 둔 줄 · low = 방금 만들어져 맨 아래에 남겨 둔 줄 · late = 고친 뒤 거름에서 벗어났지만 남겨 둔 줄 · found = 지금 줄에 쓴 찾기 · busy = 줄을 넣고 빼는 일의 남은 수 · queue = 그 일이 모두 끝나는 때 · saving = 보낸 칸들의 답이 모두 온 때(모두 저장됐는가) · asking = 여러 줄 지우기 · 일을 묻거나 보내는 중 */
     if (tab.list) { t.U = unsaved({ value: tab.list.value, make: tab.list.make, miss: (k) => t.colOf[k].label + josa(t.colOf[k].label, "을", "를") + " 적어야 저장됩니다" }); t.L = listWith(tab.list, t.U, () => leadOf(t)); }
@@ -120,7 +121,7 @@ export function page(box, o, hk) {
     put(headEl, pageHead({ path: o.path.map((c) => ({ label: val(c.label), icon: c.icon, go: c.go })), close: o.close, fold: P.fold, icon: o.icon, tone: o.tone, badge: val(o.badge), title: val(o.title), sub: val(o.sub),
       row: tabs({ tabs: o.tabs, cur: P.tab }) + toolBtns({ keys: tab.keys.filter((k) => k !== "add" || tab.list.make), on: { settings: P.tools, aside: P.aside, search: !!P.q }, dirty: t.dirty, filter: !!t.tbl && t.tbl.state().filter.rules.some(live), find: P.find, chips: t.tbl ? fchips(t).map((i) => ({ i, t: ruleText(t, i), on: live(t.tbl.state().filter.rules[i]), dirty: changed(t).filter })) : [], add: tab.list ? tab.list.noun + " 추가" : "" }), under: tab.list && P.tools ? viewRow() : "" }));
     if (FP) FP.sync();
-    const pe = headEl.querySelector(".vp") || flEl.querySelector(".vp");   /* 판 자리: 누른 단추의 오른쪽 끝에 맞춤 · 창 아래로 넘치지 않게 */
+    popDraw(); const pe = flEl.querySelector(".vp");   /* 판 자리: 누른 단추의 오른쪽 끝에 맞춤 · 창 아래로 넘치지 않게 */
     if (pe) { const b = headEl.querySelector('.ps-b[aria-pressed="true"]').getBoundingClientRect(), h = pe.offsetParent.getBoundingClientRect(); pe.style.setProperty("--pop-x", Math.round(h.right - b.right) + "px"); pe.style.setProperty("--pop-y", Math.round(h.bottom) + "px"); }
     const at = headEl.querySelector(".pl-find"); FI.box.hidden = !at; if (at) over(FI.box, at);
     if (FC) { const b = headEl.querySelector('[data-pg="fchip"][data-i="' + FC.i + '"]'); if (b) over(FC.el, b); else chipOff(); }
@@ -128,23 +129,33 @@ export function page(box, o, hk) {
   /* 머리 아래 층의 것을 머리 안의 그 자리 위에 놓음 */
   function over(el, at) { const b = at.getBoundingClientRect(), L = flEl.getBoundingClientRect(); el.style.setProperty("--pop-x", L.right - b.right + "px"); el.style.setProperty("--pop-y", b.top - L.top + "px"); }
 
-  // ── 보기 설정 줄: 켜진 것 칩 · 걸린 도구 · 열린 판(필터 판만 따로 — 머리 아래 층) — 표의 보기 상태를 그대로 읽음 ──
+  // ── 보기 설정 줄: 켜진 것 칩 · 걸린 도구 · 열린 판(머리 아래 층) — 표의 보기 상태를 그대로 읽음 ──
   function viewRow() {
-    const t = T[P.tab], S = t.tbl ? t.tbl.state() : null, nm = (k) => t.colOf[k].label, col = (k) => ({ key: k, label: nm(k) });
+    const t = T[P.tab], S = t.tbl ? t.tbl.state() : null;
     if (!S) return toolRow({ chips: [], on: {}, was: {}, open: null });
-    const pop = P.pop === "sort" ? sortPop({ rows: S.sort.map((x) => ({ label: nm(x[0]), dir: x[1] })), cols: t.cols.map((c) => col(c.key)), max: SORT_MAX })
-      : P.pop === "group" ? groupPop({ cur: S.group, max: GROUP_MAX, cols: t.cols.filter(canGroup).map((c) => col(c.key)) })
-      : P.pop === "hide" ? hidePop({ rows: S.order.concat(S.all.filter((k) => S.cols[k].hidden)).map((k) => ({ key: k, label: nm(k), on: !S.cols[k].hidden, fixed: S.cols[k].lead || S.group.includes(k) })) }) : "";
-    return toolRow({ dirty: t.dirty, chips: t.tbl.chips().filter((c) => c.k !== "filter" || !fchips(t).includes(c.i)), was: changed(t), on: { filter: S.filter.rules.some(live), sort: S.sort.length > 0, group: S.group.length > 0 }, open: P.pop }) + pop;
+    return toolRow({ dirty: t.dirty, chips: t.tbl.chips().filter((c) => c.k !== "filter" || !fchips(t).includes(c.i)), was: changed(t), on: { filter: S.filter.rules.some(live), sort: S.sort.length > 0, group: S.group.length > 0 }, open: P.pop });
   }
-  const popKey = (e) => { if (e.key !== "Escape" || !box.getClientRects().length || (FP && FP.inner())) return; e.preventDefault(); e.stopPropagation(); popSet(null); };   /* Esc = 가장 안쪽 겹(판)부터 */
+  const POP = { sort: "정렬", group: "그룹화", hide: "표시할 정보" };
+  function popDraw() {
+    if (!VP) return; const t = T[P.tab], S = t.tbl.state(), nm = (k) => t.colOf[k].label, col = (k) => ({ key: k, label: nm(k) }), pick = !S.sort.length || VP.at != null, back = VP.body.contains(document.activeElement);
+    put(VP.body, P.pop === "sort" ? sortPop({ pick, rows: S.sort.map((x) => ({ label: nm(x[0]), dir: x[1] })), cols: t.cols.filter((c) => !S.sort.some((x, n) => x[0] === c.key && n !== VP.at)).map((c) => col(c.key)), max: SORT_MAX })
+      : P.pop === "group" ? groupPop({ cur: S.group, max: GROUP_MAX, cols: t.cols.filter(canGroup).map((c) => col(c.key)) })
+      : hidePop({ rows: S.order.concat(S.all.filter((k) => S.cols[k].hidden)).map((k) => ({ key: k, label: nm(k), on: !S.cols[k].hidden, fixed: S.cols[k].lead || S.group.includes(k) })) }));
+    VP.find.show(P.pop !== "sort" || pick); if (back) VP.find.focus();
+  }
+  const sortAt = (at) => { VP.at = at; popDraw(); if (at != null) VP.find.focus(); };
+  const popKey = (e) => { if (e.key !== "Escape" || !box.getClientRects().length || (FP && FP.inner()) || (e.target.closest && e.target.closest(".vp-f") && (e.isComposing || (FP || VP.find).typed()))) return; e.preventDefault(); e.stopPropagation(); popBack(); };   /* Esc = 가장 안쪽 겹(판)부터 */
+  /* 열을 더 고르던 중이면 걸어 둔 줄로, 아니면 판 닫기 */
+  const popBack = () => { if (FP ? FP.back() : VP.at != null) { if (VP) sortAt(null); } else popSet(null); };
   const popAway = (e) => { if (FP) FP.leave(e.target); if (!e.target.closest || !e.target.closest(".vp,.ps")) popSet(null); };
   function popSet(k) {
     if (!P.pop !== !k) { const f = k ? "addEventListener" : "removeEventListener"; window[f]("keydown", popKey, true); window[f]("pointerdown", popAway, true); }
     P.pop = k;
     if (FP && k !== "filter") { const back = flEl.contains(document.activeElement); FP.destroy(); FP = null; fpEl.remove(); if (back) focus(); }
-    if (!FP && k === "filter") { const t = T[P.tab], S = () => t.tbl.state(); flEl.appendChild(fpEl); FP = filterPop(fpEl, { cols: () => t.cols.filter(kindOf), note: (c) => (S().cols[c].hidden ? "숨김" : fchips(t).some((i) => S().filter.rules[i][0] === c) ? "필터 칩" : ""), get: () => S().filter, set: (value) => t.tbl.send({ type: "filter", value }) }); }
-    head();
+    if (VP) { const back = VP.vp.contains(document.activeElement); VP.vp.remove(); VP = null; if (back) focus(); }
+    if (POP[k]) { const vp = document.createElement("div"), body = document.createElement("div"); vp.className = "vp " + k; vp.setAttribute("role", "dialog"); vp.setAttribute("aria-label", POP[k]); body.className = "vp-b"; vp.append(body); vp.addEventListener("keydown", (e) => { if (e.key === "Escape") e.stopPropagation(); }); flEl.append(vp); VP = { vp, body, at: null, find: propFind(vp, popBack) }; }
+    if (!FP && k === "filter") { const t = T[P.tab], S = () => t.tbl.state(); flEl.appendChild(fpEl); FP = filterPop(fpEl, { cols: () => t.cols.filter(kindOf), note: (c) => (S().cols[c].hidden ? "숨김" : fchips(t).some((i) => S().filter.rules[i][0] === c) ? "필터 칩" : ""), get: () => S().filter, set: (value) => t.tbl.send({ type: "filter", value }), close: popBack }); }
+    head(); if (VP) VP.find.focus();
   }
   const fpEl = document.createElement("div"); fpEl.addEventListener("keydown", (e) => { if (e.key === "Escape") e.stopPropagation(); });   /* 안쪽 겹이 받은 Esc 는 보조창 · 페이지까지 가지 않음 */
 
@@ -576,11 +587,10 @@ export function page(box, o, hk) {
     again: () => load(P.tab),
   });
   on(host, "click", "data-vp", {
-    sortcol: (el) => sortSet((L, free) => { const K = T[P.tab].cols.map((c) => c.key), x = L[+el.dataset.i], from = K.indexOf(x[0]); const nx = K.map((_, n) => K[(from + 1 + n) % K.length]).find((k) => free.includes(k)); if (nx) x[0] = nx; }),   /* 그 단계의 열을 다음 열로(이미 건 열은 건너뜀) */
+    sortcol: (el) => sortAt(+el.dataset.i), sortadd: () => sortAt(T[P.tab].tbl.state().sort.length),   /* 열 이름 = 그 단계의 열 바꾸기 · 추가 = 다음 단계 — 둘 다 찾기 칸이 있는 열 목록에서 */
     sortdir: (el) => sortSet((L) => { const x = L[+el.dataset.i]; x[1] = x[1] === "asc" ? "desc" : "asc"; }),
     sortdel: (el) => sortSet((L) => { L.splice(+el.dataset.i, 1); }),
-    sortpick: (el) => sortSet((L) => { L.push([el.dataset.k, "asc"]); }),
-    sortadd: () => sortSet((L, free) => { if (free.length) L.push([free[0], "asc"]); }),
+    sortpick: (el) => { const at = VP.at; VP.at = null; sortSet((L) => { if (L[at]) L[at][0] = el.dataset.k; else L.push([el.dataset.k, "asc"]); }); popDraw(); },
     sortclear: () => sortSet((L) => { L.length = 0; }),
     group: (el) => tsend({ type: "group", col: el.dataset.k || null }),   /* 고른 순서대로 1 · 2단계 · 고른 것을 다시 누르면 풂 · 그룹화 없음 = 모두 풂 */
     eye: (el) => { const k = el.dataset.k; tsend({ type: "colHide", col: k, hide: !T[P.tab].tbl.state().cols[k].hidden }); },

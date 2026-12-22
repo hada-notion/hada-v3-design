@@ -14,6 +14,7 @@ export const viewPopCss = css`
 .vp.sort{width:var(--크기-320)}
 .vp.group{width:var(--크기-280);gap:var(--간격-기본)}
 .vp.hide{width:var(--크기-300);gap:var(--간격-기본)}
+.vp-b{display:contents}
 .vp-h{font-size:var(--글자-13);font-weight:var(--굵기-700)}
 .vp-sr{display:flex;align-items:center;gap:var(--간격-기본)}
 .vp-n{width:var(--크기-16);font-size:var(--글자-11);color:var(--회색-6);text-align:center}
@@ -43,14 +44,14 @@ export const viewPopCss = css`
 .vp-fix{flex:none;font-size:var(--글자-12);color:var(--회색-6)}
 .vp-eye{width:var(--크기-28);height:var(--크기-28);flex:none;padding:0;border:0;border-radius:var(--모서리-4);background:transparent;color:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer}
 `;
-export const vpPick = (label, say, cols, act) => '<div class="vp-pick" role="listbox" aria-label="' + label + '"><div class="vp-say">' + say + "</div>" + cols.map((c) => '<button type="button" class="vp-pb" data-vp="' + act + '" data-k="' + esc(c.key) + '"><span class="vp-el">' + esc(c.label) + "</span>" + (c.note ? '<span class="vp-lv note">' + esc(c.note) + "</span>" : "") + "</button>").join("") + "</div>";
+export const vpPick = (label, say, cols, act) => '<div class="vp-pick" role="listbox" aria-label="' + label + '"><div class="vp-say" data-nf>' + say + "</div>" + cols.map((c) => '<button type="button" class="vp-pb" data-n="' + esc(c.label) + '" data-vp="' + act + '" data-k="' + esc(c.key) + '"><span class="vp-el">' + esc(c.label) + "</span>" + (c.note ? '<span class="vp-lv note">' + esc(c.note) + "</span>" : "") + "</button>").join("") + "</div>";
 const DIR = { asc: "오름차순", desc: "내림차순" };
-export const sortPop = (o) => '<div class="vp sort" role="dialog" aria-label="정렬"><div class="vp-h">정렬 기준 (고른 순서대로 1~' + o.max + "단계)</div>" +
-  o.rows.map((r, i) => '<div class="vp-sr"><span class="vp-n">' + (i + 1) + '</span><button type="button" class="vp-sb" data-vp="sortcol" data-i="' + i + '"><span class="vp-el">' + esc(r.label) + "</span>" + icon("down", 14, 2) + '</button><button type="button" class="vp-sb dir" data-vp="sortdir" data-i="' + i + '">' + DIR[r.dir] + '</button><button type="button" class="vp-del" data-vp="sortdel" data-i="' + i + '" aria-label="삭제">×</button></div>').join("") +
-  (o.rows.length ? '<div class="vp-foot">' + (o.rows.length < o.max ? '<button type="button" class="vp-fb add" data-vp="sortadd">+ 정렬 추가</button>' : "") + '<button type="button" class="vp-fb clr" data-vp="sortclear">초기화</button></div>'
-    : vpPick("정렬할 칸 고르기", "기본 순서입니다.", o.cols, "sortpick")) + "</div>";
-const radio = (k, label, on, lv) => '<button type="button" class="vp-gb" role="radio" aria-checked="' + (on ? "true" : "false") + '" data-vp="group" data-k="' + esc(k) + '"><span class="vp-rd"></span>' + esc(label) + (lv ? '<span class="vp-lv">' + lv + "단계</span>" : "") + "</button>";
-export const groupPop = (o) => '<div class="vp group" role="dialog" aria-label="그룹화"><div class="vp-h">그룹화 기준 (고른 순서대로 1~' + o.max + '단계)</div>' + radio("", "그룹화 없음", !o.cur.length) + o.cols.map((c) => radio(c.key, c.label, o.cur.includes(c.key), o.cur.indexOf(c.key) + 1)).join("") + "</div>";
-export const hidePop = (o) => '<div class="vp hide" role="dialog" aria-label="표시할 정보"><div class="vp-eh"><span class="vp-et">이 보기에만 적용</span><button type="button" class="vp-eb" data-vp="showall">모두 보이기</button><button type="button" class="vp-eb" data-vp="hideall">모두 숨기기</button></div>' +
-  o.rows.map((r) => '<div class="vp-er' + (r.on ? "" : " off") + '" data-eid="' + esc(r.key) + '"><span class="vp-en">' + esc(r.label) + "</span>" + (r.fixed ? '<span class="vp-fix">항상 표시</span>'
-    : '<button type="button" class="vp-eye" data-vp="eye" data-k="' + esc(r.key) + '" aria-pressed="' + (r.on ? "true" : "false") + '" aria-label="' + esc(r.label + (r.on ? " 숨기기" : " 표시")) + '" title="' + esc(r.label + (r.on ? " 숨기기" : " 표시")) + '">' + icon(r.on ? "eye" : "eyeoff", 18, 2) + "</button>") + "</div>").join("") + "</div>";
+export const sortPop = (o) => '<div class="vp-h">정렬 기준 (고른 순서대로 1~' + o.max + "단계)</div>" +
+  (o.pick ? [] : o.rows).map((r, i) => '<div class="vp-sr"><span class="vp-n">' + (i + 1) + '</span><button type="button" class="vp-sb" data-vp="sortcol" data-i="' + i + '"><span class="vp-el">' + esc(r.label) + "</span>" + icon("down", 14, 2) + '</button><button type="button" class="vp-sb dir" data-vp="sortdir" data-i="' + i + '">' + DIR[r.dir] + '</button><button type="button" class="vp-del" data-vp="sortdel" data-i="' + i + '" aria-label="삭제">×</button></div>').join("") +
+  (!o.pick ? '<div class="vp-foot">' + (o.rows.length < o.max ? '<button type="button" class="vp-fb add" data-vp="sortadd">+ 정렬 추가</button>' : "") + '<button type="button" class="vp-fb clr" data-vp="sortclear">초기화</button></div>'
+    : vpPick("정렬할 칸 고르기", o.rows.length ? "정렬할 속성을 고르세요." : "기본 순서입니다.", o.cols, "sortpick"));
+const radio = (k, label, on, lv) => '<button type="button" class="vp-gb" ' + (k ? 'data-n="' + esc(label) + '"' : "data-nf") + ' role="radio" aria-checked="' + (on ? "true" : "false") + '" data-vp="group" data-k="' + esc(k) + '"><span class="vp-rd"></span>' + esc(label) + (lv ? '<span class="vp-lv">' + lv + "단계</span>" : "") + "</button>";
+export const groupPop = (o) => '<div class="vp-h">그룹화 기준 (고른 순서대로 1~' + o.max + '단계)</div>' + radio("", "그룹화 없음", !o.cur.length) + o.cols.map((c) => radio(c.key, c.label, o.cur.includes(c.key), o.cur.indexOf(c.key) + 1)).join("");
+export const hidePop = (o) => '<div class="vp-eh" data-nf><span class="vp-et">이 보기에만 적용</span><button type="button" class="vp-eb" data-vp="showall">모두 보이기</button><button type="button" class="vp-eb" data-vp="hideall">모두 숨기기</button></div>' +
+  o.rows.map((r) => '<div class="vp-er' + (r.on ? "" : " off") + '" data-n="' + esc(r.label) + '" data-eid="' + esc(r.key) + '"><span class="vp-en">' + esc(r.label) + "</span>" + (r.fixed ? '<span class="vp-fix">항상 표시</span>'
+    : '<button type="button" class="vp-eye" data-vp="eye" data-k="' + esc(r.key) + '" aria-pressed="' + (r.on ? "true" : "false") + '" aria-label="' + esc(r.label + (r.on ? " 숨기기" : " 표시")) + '" title="' + esc(r.label + (r.on ? " 숨기기" : " 표시")) + '">' + icon(r.on ? "eye" : "eyeoff", 18, 2) + "</button>") + "</div>").join("");

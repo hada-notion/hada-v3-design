@@ -78,7 +78,7 @@ await t('필터 판: 빈 필터 = 열 고르기 · 고르기 값의 차례 · �
   await page.locator('[data-vp="filterpick"][data-k="route"]').click(); await wait(); eq((await st()).n, 200, '값이 비면 거르지 않음'); await slot(0, 2).click(); await wait();
   eq(await page.locator('.pk-list .pk-chip').allInnerTexts(), await page.evaluate(() => hadaTable.COLS.find((c) => c.key === 'route').opts().map((x) => x.v))); await shot('4-filter-options');
   await opt('o:방문').click(); await opt('o:전화').click(); await wait(); const n1 = (await st()).n; yes(n1 > 0 && n1 < 60, String(n1)); eq(await pop().count(), 1); await key('Escape'); await wait(); eq(await pop().count(), 1, 'Esc 는 안쪽 목록만');
-  await page.locator('[data-fp="add"]').click(); await wait(); await slot(1, 0).click(); await opt('o:fee').click(); await wait(); await slot(1, 2).click(); await type('280000'); await key('Enter'); await wait();
+  await page.locator('[data-fp="add"]').click(); await wait(); await page.locator('[data-vp="filterpick"][data-k="fee"]').click(); await wait(); await slot(1, 2).click(); await type('280000'); await key('Enter'); await wait();
   eq((await st()).filter, { any: false, rules: [['route', 'is', ['방문', '전화']], ['fee', 'ge', '280000']] }); const n2 = (await st()).n; yes(n2 < n1, 'n2');
   await page.locator('.fp-h .fp-i').click(); await opt('o:any').click(); await wait(); yes((await st()).n > n1, '하나라도'); await shot('5-filter-two'); eq(await chips(), ['필터 · 문의 경로 방문 · 전화', '필터 · 수강료 280,000 이상']);
   await page.locator('[data-fp="del"]').first().click(); await wait(); eq((await st()).filter, { any: false, rules: [['fee', 'ge', '280000']] }); await page.locator(M + '.ps-chip[data-chip="filter"] .ps-x').click(); await wait(); eq((await st()).n, 200);

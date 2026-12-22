@@ -1,5 +1,5 @@
 // 필터 판 — 조건 줄(열 · 조건 · 값 · ×)을 입력기로 그린다. 보기 설정 줄의 필터 단추 아래에 뜬다. 어느 표인지 모른다.
-//   filterPop(box, { cols() [거를 수 있는 열 선언], note(열) 열 목록의 흐린 글(숨김 …), get() 필터 값, set(필터 값) }) → { sync() 밖에서 바뀐 필터 값으로 다시 그림, want(열) 그 열의 조건 줄이 있게 함, inner() 안쪽 겹(목록 · 달력 · 치던 글)이 열려 있음, leave(누른 곳) 그 밖의 치던 값을 넣음, destroy() }
+//   filterPop(box, { cols() [거를 수 있는 열 선언], note(열) 열 목록의 흐린 글(숨김 …), get() 필터 값, set(필터 값), close() 판 닫기 }) → { sync() 밖에서 바뀐 필터 값으로 다시 그림, want(열) 그 열의 조건 줄이 있게 함, inner() 안쪽 겹(목록 · 달력 · 치던 글)이 열려 있음, leave(누른 곳) 그 밖의 치던 값을 넣음, destroy() }
 //   값은 넣는 즉시 거름(저장 단추 없음 — 보기 설정의 [저장]이 따로 있음). 조건이 하나도 없으면 바로 열 고르기 목록
 // 값 꼴 · 조건 목록 = table/filter.mjs. 열 · 조건 · 값 모두 정보 줄과 같은 입력기(inputs.js)
 // 원본: tools/parts/tpl/tool-filter.html(조건 줄 · '모두 · 하나라도' · + 조건 추가 · 전체 해제 · 빈 필터 = 바로 칸 고르기) · 값 = tools/menus/parts/core/06-js.txt(fRows)
@@ -9,6 +9,7 @@ import { viewPopCss, vpPick } from "../page/viewpop.js";
 import { FILTER_MAX, first, kindOf, OPS, shape, withOp } from "../table/filter.mjs";
 import { check } from "../inputs/text/logic.mjs";
 import { inputOf } from "./inputs.js";
+import { propFind } from "./prop-find.js";
 
 export const filterPopCss = css`
 .vp.filter{width:var(--크기-320)}
@@ -24,12 +25,12 @@ export const filterPopCss = css`
 `;
 export function filterPop(box, o) {
   [viewPopCss, filterPopCss].forEach(style);
-  let F = null, inputs = [], quiet = false;
+  let F = null, inputs = [], quiet = false, adding = false, PF = null;   /* adding = 조건이 있는데 열 목록을 보는 중 · PF = 열 목록의 속성 찾기 칸 */
   const colOf = (k) => o.cols().find((c) => c.key === k), plain = (v, t, meta) => ({ v, t, meta, c: "없음" });
   /* 값을 넣음. keep = 줄의 꼴이 그대로(지금 쓰는 입력기를 다시 만들지 않음) */
   function put(f, keep) { quiet = !!keep; o.set(f); quiet = false; if (keep) F = o.get(); else sync(); }
   const rule = (i, r, keep) => put({ any: F.any, rules: F.rules.map((x, n) => (n === i ? r : x)) }, keep);
-  const add = (k) => put({ any: F.any, rules: F.rules.concat([first(k, kindOf(colOf(k)))]) });
+  const add = (k) => { adding = false; put({ any: F.any, rules: F.rules.concat([first(k, kindOf(colOf(k)))]) }); };
   function input(host, c, v, label, save) {
     const inp = inputOf(c).open(host, Object.assign({ v, label }, c), (f) => { if (f.t === "save") save(f.v); else if (f.t === "cancel") save(inp.value()); });
     if (!c.input) host.addEventListener("input", (e) => { const z = e.isComposing ? null : check(c, inp.el.value); if (z && !z.err) save(z.v); });   /* 글 · 숫자는 치는 대로 거름(틀린 꼴이면 그대로) · Esc = 치기 전 값으로 */
@@ -45,7 +46,7 @@ export function filterPop(box, o) {
   }
   const BOX = '<div class="fp-i"></div>', slot = (s) => (s === "" ? '<span class="fp-no"></span>' : s === "two" ? BOX + BOX : BOX);
   function draw() {
-    const R = F.rules, C = o.cols(), at = inputs.findIndex((x) => x.host.contains(document.activeElement));
+    const pick0 = adding || !F.rules.length, R = pick0 ? [] : F.rules, C = o.cols(), at = inputs.findIndex((x) => x.host.contains(document.activeElement));
     inputs.forEach((x) => x.inp.destroy()); inputs = [];
     box.innerHTML = '<div class="vp filter' + (R.length ? " has" : "") + '" role="dialog" aria-label="필터">' + (R.length > 1 ? '<div class="fp-h">다음을<div class="fp-i op"></div>만족하는 줄</div>' : '<div class="vp-h">필터</div>') +
       R.map((r, i) => '<div class="fp-r" data-i="' + i + '"><div class="fp-i col"></div><div class="fp-i op"></div>' + slot(shape(kindOf(colOf(r[0])), r[1])) + '<button type="button" class="vp-del" data-fp="del" aria-label="' + esc(colOf(r[0]).label) + ' 조건 삭제">×</button></div>').join("") +
@@ -58,16 +59,16 @@ export function filterPop(box, o) {
       pick(h1, OPS[kind].map((x) => plain(...x)), r[1], c.label + " 조건", (op) => { const q = F.rules[i]; rule(i, withOp(q, kind, op), shape(kind, op) === shape(kind, q[1])); });
       valueOf(rest, r, i);
     });
-    if (inputs[at]) inputs[at].inp.el.focus({ preventScroll: true });
+    PF = pick0 ? propFind(box.firstChild, o.close) : null; if (PF) PF.focus(); if (inputs[at]) inputs[at].inp.el.focus({ preventScroll: true });
   }
-  function sync() { const f = o.get(); if (quiet || f === F) return; F = f; draw(); }
+  function sync() { const f = o.get(); if (quiet || f === F) return; F = f; adding = false; draw(); }
   on(box, "click", "data-fp", {
     del: (el) => { const i = +el.closest(".fp-r").dataset.i; put({ any: F.any, rules: F.rules.filter((_, n) => n !== i) }); },
-    add: () => { const C = o.cols(); add((C.find((c) => !F.rules.some((r) => r[0] === c.key)) || C[0]).key); }, clear: () => put({ any: false, rules: [] }),
+    add: () => { adding = true; draw(); }, clear: () => put({ any: false, rules: [] }),
   });
   on(box, "click", "data-vp", { filterpick: (el) => add(el.dataset.k) });
   sync();
   /* 열 머리 메뉴에서 옴: 그 열의 조건이 없으면 하나 더하고, 있으면 그대로 보여 줌 */
   const want = (k) => { if (!F.rules.some((r) => r[0] === k) && F.rules.length < FILTER_MAX) add(k); };
-  return { sync, want, inner: () => inputs.some((x) => x.inp.view().mode === "edit"), leave: (to) => inputs.forEach((x) => { if (!x.host.contains(to) && x.inp.view().mode === "edit") x.inp.send({ type: "blur" }); }), destroy() { inputs.forEach((x) => x.inp.destroy()); box.innerHTML = ""; } };
+  return { sync, want, typed: () => !!PF && PF.typed(), back() { if (!adding) return false; adding = false; draw(); return true; }, inner: () => inputs.some((x) => x.inp.view().mode === "edit"), leave: (to) => inputs.forEach((x) => { if (!x.host.contains(to) && x.inp.view().mode === "edit") x.inp.send({ type: "blur" }); }), destroy() { inputs.forEach((x) => x.inp.destroy()); box.innerHTML = ""; } };
 }
