@@ -1,0 +1,186 @@
+// 입력기 ① 글 시험 — 도면(시안 Inputs ① · 결정표 B1 · B8 · B9 · B14)의 키 규칙 한 줄 = 시험 한 개 이상.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { init, on, view, check, show, live, phone, comma } from './logic.mjs';
+
+/* 이벤트를 차례로 넣고 마지막 상태 · 모은 효과를 돌려준다 */
+export function run(s, evs, onFn = on) { let fx = []; for (const ev of evs) { const r = onFn(s, ev); s = r.s; fx = fx.concat(r.fx); } return { s, fx, names: fx.map((x) => x.t) }; }
+const key = (k, m = {}) => Object.assign({ type: 'key', key: k }, m);
+const typed = (text) => ({ type: 'input', text });
+const sel = (o) => on(init(o), { type: 'press' }).s;
+const saves = (fx) => fx.filter((x) => x.t === 'save').map((x) => x.v);
+
+test('누름: 한 번 = 고름, 고른 채 한 번 더 = 입력', () => {
+  let r = on(init({ v: '봄내시 새솔로 12' }), { type: 'press' });
+  assert.equal(r.s.mode, 'sel'); assert.equal(view(r.s).icon, '연필');
+  r = on(r.s, { type: 'press' });
+  assert.equal(r.s.mode, 'edit'); assert.equal(view(r.s).text, '봄내시 새솔로 12');
+});
+
+test('글자: 고른 채 치면 덮어쓰기', () => {
+  const r = on(sel({ v: '봄내시 새솔로 12' }), key('a'));
+  assert.equal(r.s.mode, 'edit'); assert.equal(view(r.s).text, 'a');
+  assert.ok(r.fx.some((x) => x.t === 'eat'));
+});
+
+test('글자(한글): 고른 채 조합이 시작되면 전체를 골라 덮어쓰게 한다', () => {
+  const r = on(sel({ v: '봄내시' }), { type: 'compose' });
+  assert.equal(r.s.mode, 'edit'); assert.deepEqual(r.fx, [{ t: 'select', how: 'all' }]);
+  const r2 = on(r.s, { type: 'input', text: '새', composing: true });
+  assert.equal(view(r2.s).text, '새');
+});
+
+test('Enter: 저장, 같은 줄 고른 채', () => {
+  const r = run(sel({ v: '봄내시 새솔로 12' }), [key('Enter'), typed('봄내시 새솔로 14'), key('Enter')]);
+  assert.deepEqual(saves(r.fx), ['봄내시 새솔로 14']);
+  assert.equal(r.s.mode, 'sel'); assert.equal(view(r.s).text, '봄내시 새솔로 14');
+  assert.ok(r.names.includes('enter'));
+});
+
+test('Enter: 값이 그대로면 저장 효과가 없다', () => {
+  const r = run(sel({ v: '가나' }), [key('Enter'), key('Enter')]);
+  assert.deepEqual(saves(r.fx), []); assert.equal(r.s.mode, 'sel');
+});
+
+test('Tab: 저장하고 다음 줄 · Shift+Tab = 앞 줄', () => {
+  let r = run(sel({ v: '' }), [key('x'), key('Tab')]);
+  assert.deepEqual(saves(r.fx), ['x']); assert.ok(r.names.includes('next')); assert.equal(r.s.mode, '');
+  r = run(sel({ v: '' }), [key('x'), key('Tab', { shift: true })]);
+  assert.ok(r.names.includes('prev'));
+  r = run(sel({ v: 'x' }), [key('Tab')]);   /* 고른 채 Tab = 저장 없이 다음 줄 */
+  assert.deepEqual(r.names, ['eat', 'next']);
+});
+
+test('Esc: 버리고 고른 채 · 한 번 더 = 풀기 (B1)', () => {
+  let r = run(sel({ v: '가나' }), [key('Enter'), typed('다라')]);
+  r = on(r.s, key('Escape'));
+  assert.equal(r.s.mode, 'sel'); assert.equal(view(r.s).text, '가나');
+  assert.ok(r.fx.some((x) => x.t === 'cancel')); assert.deepEqual(saves(r.fx), []);
+  r = on(r.s, key('Escape'));
+  assert.equal(r.s.mode, ''); assert.ok(r.fx.some((x) => x.t === 'drop'));
+});
+
+test('틀린 꼴: Enter 로 저장되지 않고 오류 글이 뜬다', () => {
+  const r = run(sel({ kind: '번호', v: '' }), [key('Enter'), typed('가-12'), key('Enter')]);
+  assert.deepEqual(saves(r.fx), []); assert.equal(r.s.mode, 'edit');
+  const v = view(r.s); assert.equal(v.err, '번호 꼴이 맞지 않습니다'); assert.equal(v.border, '빨강-7'); assert.equal(v.errIcon, '경고');
+});
+
+test('틀린 꼴: 다른 줄을 눌러도(칸 밖) 입력을 붙잡음 · Tab 도 붙잡음 · Esc 로만 버림 (B8)', () => {
+  let r = run(sel({ kind: '전화', v: '010-0000-0008' }), [key('Enter'), typed('010-00')]);
+  const b = on(r.s, { type: 'blur' });
+  assert.equal(b.s.mode, 'edit'); assert.deepEqual(b.fx.map((x) => x.t), ['hold', 'focus']); assert.equal(view(b.s).text, '010-00');
+  const t = on(b.s, key('Tab'));
+  assert.equal(t.s.mode, 'edit'); assert.ok(!t.fx.some((x) => x.t === 'next'));
+  const e = on(t.s, key('Escape'));
+  assert.equal(e.s.mode, 'sel'); assert.equal(view(e.s).err, ''); assert.equal(view(e.s).text, '010-0000-0008');
+});
+
+test('틀린 꼴: 오류가 뜬 뒤 고쳐 치면 오류 글이 사라진다', () => {
+  let r = run(sel({ kind: '이메일', v: '' }), [key('Enter'), typed('a@b'), key('Enter')]);
+  assert.equal(view(r.s).err, '이메일 꼴이 맞지 않습니다');
+  r = on(r.s, typed('a@b.kr')); assert.equal(view(r.s).err, '');
+});
+
+test('칸 밖: 맞는 꼴이면 저장하고 풀림 (B9)', () => {
+  const r = run(sel({ v: '' }), [key('k'), { type: 'blur' }]);
+  assert.deepEqual(saves(r.fx), ['k']); assert.equal(r.s.mode, ''); assert.ok(r.names.includes('drop'));
+});
+
+test('Ctrl+Z: 방금 저장 되돌리기 — 효과만 내고 한 번뿐', () => {
+  let r = run(sel({ v: '가' }), [key('Enter'), typed('나'), key('Enter')]);
+  r = on(r.s, key('z', { ctrl: true }));
+  assert.deepEqual(r.fx.filter((x) => x.t === 'undo'), [{ t: 'undo', v: '가' }]); assert.equal(view(r.s).text, '가');
+  r = on(r.s, key('z', { ctrl: true })); assert.deepEqual(r.fx, []);
+});
+
+test('Ctrl+Z: 저장한 적이 없으면 아무 효과도 없다(자리의 되돌리기가 받는다)', () => {
+  assert.deepEqual(on(sel({ v: '가' }), key('z', { ctrl: true })).fx, []);
+});
+
+test('한글 입력 중(composing)에는 Enter · Esc · Tab 을 키로 보지 않는다', () => {
+  const s = run(sel({ v: '가' }), [{ type: 'compose' }, { type: 'input', text: '한', composing: true }]).s;
+  for (const k of ['Enter', 'Escape', 'Tab']) {
+    const r = on(s, key(k, { composing: true }));
+    assert.equal(r.s, s); assert.deepEqual(r.fx, []);
+  }
+  assert.deepEqual(on(s, key('Process')).fx, []);
+  /* 조합이 끝난 뒤의 Enter 는 저장 */
+  assert.deepEqual(saves(on(s, key('Enter')).fx), ['한']);
+  /* 고른 채(입력 전)에도 같다 */
+  const s0 = sel({ v: '가' }); assert.equal(on(s0, key('Escape', { composing: true })).s, s0);
+});
+
+test('금액: 쉼표 · 단위 원 · 오른쪽 정렬, 저장 값은 쉼표 없는 수', () => {
+  let s = sel({ kind: '금액', v: '120000' });
+  let v = view(s); assert.equal(v.text, '120,000'); assert.equal(v.unit, '원'); assert.equal(v.unitOn, true); assert.equal(v.align, '오른쪽');
+  let r = on(on(s, key('Enter')).s, { type: 'input', text: '1250000', caret: 7 });
+  assert.equal(view(r.s).text, '1,250,000'); assert.deepEqual(r.fx, [{ t: 'caret', at: 9 }]);
+  r = on(r.s, key('Enter')); assert.deepEqual(saves(r.fx), ['1250000']);
+  r = run(sel({ kind: '금액', v: '' }), [key('Enter'), typed('만원'), key('Enter')]);
+  assert.equal(view(r.s).err, '금액은 숫자로 적어 주세요');
+});
+
+test('금액: 고른 채 숫자를 치면 덮어쓰고 꼴을 맞춘다', () => {
+  const r = run(sel({ kind: '금액', v: '120000' }), [key('5'), typed('5000')]);
+  assert.equal(view(r.s).text, '5,000');
+});
+
+test('전화: 하이픈 꼴로 맞추고 하이픈 꼴로 저장', () => {
+  assert.equal(phone('01000000008'), '010-0000-0008'); assert.equal(phone('0200000001'), '02-0000-0001'); assert.equal(phone('15880000'), '1588-0000');
+  assert.equal(show('전화', '01000000008'), '010-0000-0008');
+  const r = run(sel({ kind: '전화', v: '' }), [key('Enter'), typed('01000000008')]);
+  assert.equal(view(r.s).text, '010-0000-0008');
+  assert.deepEqual(saves(on(r.s, key('Enter')).fx), ['010-0000-0008']);
+  assert.equal(check({ kind: '전화' }, '+82 10-0000-0008').v, '010-0000-0008');
+  assert.equal(check({ kind: '전화' }, '010-00').err, '번호 꼴이 맞지 않습니다');
+});
+
+test('숫자 · 번호 · 이메일 · 글 꼴 검사', () => {
+  assert.deepEqual(check({ kind: '숫자' }, ' 1,234.5 '), { v: '1234.5', err: '' });
+  assert.equal(check({ kind: '숫자' }, '열둘').err, '숫자로 적어 주세요');
+  assert.deepEqual(check({ kind: '번호' }, ' A 12-3 '), { v: 'A12-3', err: '' });
+  assert.equal(check({ kind: '이메일' }, 'sample@example.com').err, '');
+  assert.deepEqual(check({ kind: '글' }, '  가 나  '), { v: '가 나', err: '' });
+  assert.equal(check({ kind: '글', req: true }, '  ').err, '비울 수 없습니다');
+  assert.equal(check({ kind: '글', check: (v) => (v === '가' ? '이미 있는 이름입니다' : '') }, '가').err, '이미 있는 이름입니다');
+  assert.equal(comma('-1234567'), '-1,234,567'); assert.deepEqual(live('글', '1234', 4), ['1234', 4]);
+  assert.throws(() => init({ kind: '날짜' }));
+});
+
+test('못 고치는 칸: 고르기는 됨, 한 번 더 누름 · Enter · 글자 = 이유 한 줄 (B14)', () => {
+  const s = sel({ v: '자동 값', ro: '수강료에서 계산한 값입니다' });
+  assert.equal(s.mode, 'sel'); assert.equal(view(s).icon, '자물쇠');
+  for (const ev of [{ type: 'press' }, key('Enter'), key('a'), { type: 'compose' }]) {
+    const r = on(s, ev); assert.equal(r.s.mode, 'sel');
+    assert.deepEqual(r.fx.filter((x) => x.t === 'notice'), [{ t: 'notice', text: '수강료에서 계산한 값입니다' }]);
+  }
+});
+
+test('자리별 갈래 없음: 크기 · 늘 테두리는 o 값으로만 바뀐다', () => {
+  assert.equal(view(init({})).height, '높이-입력-기본');
+  assert.equal(view(init({ size: '작게' })).height, '높이-입력-작게');
+  assert.equal(view(init({ size: '크게' })).height, '높이-입력-크게');
+  assert.equal(view(init({ size: '칸' })).height, '칸-높이');
+  assert.equal(view(init({})).border, '없음'); assert.equal(view(init({ frame: true })).border, '회색-3');
+  const e = view(on(sel({}), key('Enter')).s); assert.equal(e.border, '강조'); assert.equal(e.ring, '초점-고리'); assert.equal(e.corner, '모서리-8');
+});
+
+test('밖에서 값이 바뀌면(set) 보이는 글이 바뀌고 되돌리기 기억은 지워진다', () => {
+  const r = on(sel({ v: '가' }), { type: 'set', v: '나' });
+  assert.equal(view(r.s).text, '나'); assert.equal(r.s.last, null);
+});
+
+test('상태는 고치지 않는다(늘 새 상태)', () => {
+  const s = Object.freeze(sel({ v: '가' }));
+  assert.doesNotThrow(() => run(s, [key('Enter'), typed('나'), key('Enter'), key('z', { ctrl: true }), { type: 'blur' }]));
+});
+
+test('view 의 색 · 모서리 값은 값 이름표(values.json)에 있는 이름이다', () => {
+  const V = JSON.parse(readFileSync(new URL('../../../tools/parts/values/values.json', import.meta.url), 'utf8'));
+  const has = (n) => Object.keys(V).some((g) => V[g] && typeof V[g] === 'object' && n in V[g]) || n in V;
+  const states = [init({}), sel({}), sel({ ro: true }), on(sel({ frame: true }), key('Enter')).s, run(sel({ kind: '번호' }), [key('Enter'), typed('가'), key('Enter')]).s];
+  const later = ['초점-고리', '초점-고리-오류'];   /* 값 표에 아직 없는 이름(높이 묶음과 함께 들어올 것) */
+  for (const s of states) { const v = view(s); for (const k of ['border', 'bg', 'ring', 'ink', 'caret', 'corner']) { const n = v[k]; if (n === '없음' || later.includes(n)) continue; assert.ok(has(n), k + ' = ' + n); } }
+});
