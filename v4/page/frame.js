@@ -1,6 +1,6 @@
 // 페이지 틀 — 메뉴 페이지와 개별 페이지가 같이 쓰는 한 장: 머리(경로 줄 · 제목 줄 · 탭 줄 · 보기 설정 줄) + 본문 자리 + 보조창 자리. 어떤 페이지인지 모른다 — 다른 것은 넘겨받는 값뿐.
 //   pageFrame() → 뼈대 글(머리 자리 · 본문 자리 · 보조창 자리) — 한 번만 놓는다(본문에 놓인 표 · 정보 줄은 머리가 다시 그려져도 그대로)
-//   pageHead({ path [{ label, icon, go }], close, fold, icon, tone [바탕, 글자], badge 제목 옆 아이콘이 메뉴와 다르면 { icon, tone }, title, sub, row, under }) → 머리 글
+//   pageHead({ path [{ label, icon, go }], close, fold, icon, tone [바탕, 글자], badge 제목 옆 아이콘이 메뉴와 다르면 { icon, tone }, title, state 제목 옆 상태 배지(그린 글), sub, row, under }) → 머리 글
 //     path = 경로 마디(마지막 = 지금 자리, go = 누를 수 있는 마디) · close = 경로 줄 끝 닫기 X 를 둘지 · fold = 머리 접힘(제목 줄만 사라짐) · sub = 제목 둘째 줄(넘긴 글이 있을 때만)
 //     row = 탭 줄에 놓을 글(탭 + 단추 — tabs.js · tools.js) · under = 그 아래 보기 설정 줄(있을 때만)
 //   눌림 이름(data-pg): fold · close · crumb(data-i) · icon · help
@@ -24,7 +24,9 @@ button.pg-cr{cursor:pointer}
 .pg-title{display:flex;align-items:center;gap:var(--간격-칸여백);min-height:var(--크기-40)}
 .pg-ic{width:var(--크기-40);height:var(--크기-40);flex:none;padding:0;border:0;border-radius:var(--모서리-4);background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .pg-tt{min-width:0;display:flex;flex-direction:column;justify-content:center}
-.pg-h1{margin:0;font-size:var(--글자꼴-제목-크기);font-weight:var(--글자꼴-제목-굵기);line-height:var(--크기-22);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg-tl{display:flex;align-items:center;gap:var(--간격-칸여백);min-width:0}
+.pg-st{flex:none;font-size:var(--글자-14);line-height:var(--크기-22)}
+.pg-h1{min-width:0;margin:0;font-size:var(--글자꼴-제목-크기);font-weight:var(--글자꼴-제목-굵기);line-height:var(--크기-22);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pg-sub{font-size:var(--글자-14);line-height:var(--크기-18);color:var(--회색-7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pg-help{width:var(--크기-24);height:var(--크기-24);flex:none;padding:0;border:0;border-radius:var(--모서리-4);background:transparent;color:var(--회색-4);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .pg-row{display:flex;align-items:flex-end;gap:var(--간격-기본);height:calc(var(--크기-44) - var(--선-1))}
@@ -41,6 +43,6 @@ export const pageHead = (o) => '<div class="pg-head" aria-label="화면 머리(�
   '<button type="button" class="pg-pb" data-pg="fold" data-part="경로 접기" aria-expanded="' + (o.fold ? "false" : "true") + '" aria-label="' + (o.fold ? "머리 펴기" : "머리 접기") + '" title="' + (o.fold ? "머리 펴기" : "머리 접기") + '">' + icon(o.fold ? "down" : "chevup", 18, 2) + "</button>" +
   (o.close ? '<button type="button" class="pg-pb" data-pg="close" data-part="페이지 닫기" aria-label="닫기 (Esc)" title="닫기 (Esc)">' + icon("x", 18, 2) + "</button>" : "") + "</div>" +
   (o.fold ? "" : '<div class="pg-title"><button type="button" class="pg-ic" data-pg="icon" aria-label="아이콘 바꾸기" title="아이콘 바꾸기"' + tone((o.badge || o).tone) + ">" + icon((o.badge || o).icon, 22) + "</button>" +
-    '<div class="pg-tt" data-part="제목 두 줄"><h1 class="pg-h1">' + esc(o.title) + "</h1>" + (o.sub ? '<div class="pg-sub" data-part="제목 소속">' + esc(o.sub) + "</div>" : "") + "</div>" +
+    '<div class="pg-tt" data-part="제목 두 줄"><div class="pg-tl"><h1 class="pg-h1">' + esc(o.title) + "</h1>" + (o.state ? '<span class="pg-st">' + o.state + "</span>" : "") + "</div>" + (o.sub ? '<div class="pg-sub" data-part="제목 소속">' + esc(o.sub) + "</div>" : "") + "</div>" +
     '<button type="button" class="pg-help" data-pg="help" aria-label="이 화면 안내" title="이 화면 안내">' + icon("help", 15) + "</button></div>") +
   '<div class="pg-row">' + o.row + "</div>" + (o.under || "") + "</div>";

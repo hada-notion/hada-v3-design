@@ -102,7 +102,7 @@ await t('보조창의 빨간 칸: 값 지우기 × = 틀린 값 비움', async (
 });
 await t('이름 빈 새 줄: 빨간 이름 칸으로 남고 보내지 않음 · 이름을 적으면 그때 추가 · 저장 안 된 줄은 우클릭 삭제(서버 안 감) · 떠날 때 남은 수', async () => {
   await drop([['이름', '생년월일', '주소'], ['', '2012.06.01', '가 주소'], ['', '201206', ''], ['예시 셋', '2012.02.02', '']]); await press('추가'); eq(await made(), ['예시 셋']); eq(await tip(), ['1명 추가', '고칠 칸 3개']); eq(await page.evaluate(() => F.set.left()), 2);
-  await pick(2); await wait(); eq(await whyOn(), ['이름을 적어야 저장됩니다']); await page.keyboard.type('예시 넷'); await key('Enter'); await wait(300); same(kid((await sent('create'))[1]), { branch_id: 'b1', name: '예시 넷', birth: '2012-06-01', address: '가 주소' }); eq(await page.evaluate(() => F.set.left()), 1);
+  await pick(2); await wait(); eq(await whyOn(), ['학생이름을 적어야 저장됩니다']); await page.keyboard.type('예시 넷'); await key('Enter'); await wait(300); same(kid((await sent('create'))[1]), { branch_id: 'b1', name: '예시 넷', birth: '2012-06-01', address: '가 주소' }); eq(await page.evaluate(() => F.set.left()), 1);
   const n = (await names()).length, ri = await page.evaluate(() => F.tbl().state().rows.findIndex((r) => r.startsWith('new:'))); await clear(); await (await cell(ri, '이름')).click({ button: 'right' }); await page.locator('.mn-pop .mn-b', { hasText: '삭제' }).click(); await wait(); eq((await names()).length, n - 1); eq(await page.evaluate(() => [F.sent.length, F.set.left()]), [0, 0]); await undo(); eq((await names()).length, n);
 });
 await t('새로 고침: 저장 안 된 것이 남았을 때만 되물음', async () => {

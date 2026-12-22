@@ -282,7 +282,15 @@ test('표 칸의 닫힌 모습(size 칸): 쉼표 · 금액 원 · 단위 글 · 
   assert.equal(cell({ kind: '금액', v: '180000' }), '180,000원'); assert.equal(cell({ kind: '단위', unit: '회', v: '1200' }), '1,200회');
   assert.equal(cell({ kind: '숫자', v: '1234.5' }), '1,234.5'); assert.equal(cell({ kind: '전화', v: '01000000001' }), '010-0000-0001');
   assert.equal(cell({ kind: '금액', v: '' }), ''); assert.equal(cell({ kind: '단위', unit: '회', v: '' }), '');
-  const al = (size) => ['글', '숫자', '금액', '단위', '전화', '이메일', '번호'].map((kind) => init({ kind, size }).align);
-  assert.deepEqual(al('칸'), ['왼쪽', '오른쪽', '오른쪽', '오른쪽', '왼쪽', '왼쪽', '왼쪽']);
+  const al = (size) => ['글', '숫자', '금액', '단위', '전화', '이메일', '번호', 'URL'].map((kind) => init({ kind, size }).align);
+  assert.deepEqual(al('칸'), ['왼쪽', '오른쪽', '오른쪽', '오른쪽', '왼쪽', '왼쪽', '왼쪽', '왼쪽']);
   ['작게', '기본', '크게'].forEach((z) => assert.ok(al(z).every((a) => a === '왼쪽')));   /* 정보 줄은 숫자도 왼쪽(대표 261223) */
+});
+
+test('URL: https:// 를 붙여 저장 · http:// 는 그대로 · 꼴이 아니면 오류 · 500자까지', () => {
+  const c = (t) => { const r = check({ kind: 'URL' }, t); return r.err || r.v; }, bad = '주소 꼴이 맞지 않습니다';
+  assert.deepEqual([' example.com/a?b=1 ', 'http://example.com', 'HTTPS://example.com', 'example.com:8080', ''].map(c), ['https://example.com/a?b=1', 'http://example.com', 'HTTPS://example.com', 'https://example.com:8080', '']);
+  assert.deepEqual(['하다', 'a b.com', 'ftp://example.com', 'javascript:alert(1.2)', 'http://', 'example.com/<b>'].map(c), Array(6).fill(bad));
+  assert.equal(c('https://example.com/' + 'a'.repeat(481)), '주소는 500자까지 적을 수 있습니다'); assert.equal(c('https://example.com/' + 'a'.repeat(480)).length, 500);
+  assert.equal(view(init({ kind: 'URL', v: '' })).inputMode, 'url');
 });

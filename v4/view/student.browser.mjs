@@ -208,11 +208,11 @@ await t('학년 고르기: 표 칸 · 개별 페이지 모두 grade_from 하나�
   await clear(); await page.locator('.pk-row', { hasText: '고1' }).click(); await wait(); eq((await sent('edits')).map((q) => q.items), [[{ src: { t: 'students', id: 's1', c: 'grade_from' }, value: String((await page.evaluate(() => hadaPreview.schoolYear(new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' })))) - 10), expect: '2019' }]]); eq(await text(0, '학년'), '고1'); eq(await db('s1', 'birth'), '2013-05-06');
   await key('Control+z'); await wait(); eq(await text(0, '학년'), '중1'); await item('s1'); await line(I, '학년').hover(); await line(I, '학년').locator('.if-x').click(); await wait(); eq(await db('s1', 'grade_from'), null); yes(await act('학년').isDisabled(), '비면 못 누름');
 });
-await t('줄 단추: 생년월일 · 학년에만 · 늘 보임 · 값 → × → 단추 · ×가 나타나도 안 움직임 · 모든 줄의 값 칸과 ×가 맞음 · 보조창에는 없고 모양 그대로', async () => {
-  await (await cell(0, '생년월일')).click(); await wait(); eq(await page.locator(M + '.if-a').count(), 0); eq(await page.locator(M + '.if.act').count(), 0); await act1('4-aside'); await item('s1'); eq(await page.locator(I + '.if-a').count(), 2);
+await t('줄 단추: 생년월일 · 학년 = 맞추기, 번호 = ↗ · 값 → × → 단추 · ×가 나타나도 안 움직임 · 모든 줄의 값 칸과 ×가 맞음 · 보조창도 같음', async () => {
+  await (await cell(0, '생년월일')).click(); await wait(); eq(await page.locator(M + '.if-a').count(), 3, '보조창도 같은 단추(맞추기 둘 + 번호 ↗)'); await act1('4-aside'); await item('s1'); eq(await page.locator(I + '.if-a').count(), 3);
   eq(await act('생년월일').getAttribute('title'), '생년월일 기준으로 학년 · 학적 맞추기'); eq(await act('학년').getAttribute('aria-label'), '학년 기준으로 생년월일 · 학적 맞추기');
   await line(I, '주소').click(); const a0 = await act('학년').boundingBox(); await line(I, '학년').hover(); const a1 = await act('학년').boundingBox(), x = await line(I, '학년').locator('.if-x').boundingBox(), v = await line(I, '학년').locator('.if-v').boundingBox(); eq(a0, a1); yes(v.x + v.width <= x.x && x.x + x.width <= a1.x, '차례');
-  yes(Math.abs(x.y + x.height / 2 - a1.y - a1.height / 2) <= 1, '세로 가운데'); await act1('1-page'); await line(I, '이름').hover(); await line(I, '학생 연락처').hover(); const x2 = await line(I, '학생 연락처').locator('.if-x').boundingBox(); eq(x2.x, x.x, '단추 없는 줄의 ×'); eq(new Set(await page.locator(I + '.if-v').evaluateAll((L) => L.map((e) => e.getBoundingClientRect().width))).size, 1);
+  yes(Math.abs(x.y + x.height / 2 - a1.y - a1.height / 2) <= 1, '세로 가운데'); await act1('1-page'); await line(I, '학생이름').hover(); await line(I, '학생 연락처').hover(); const x2 = await line(I, '학생 연락처').locator('.if-x').boundingBox(); eq(x2.x, x.x, '단추 없는 줄의 ×'); eq(new Set(await page.locator(I + '.if-v').evaluateAll((L) => L.map((e) => e.getBoundingClientRect().width))).size, 1);
 });
 await t('⟳ 생년월일: 물을 것이 없으면 바로 · 학년 · 학적이 맞춰짐 · 학년은 생년월일을 고칠 때 그대로 · Ctrl+Z 한 번 · Ctrl+Y · 이미 맞으면 알림만', async () => {
   await page.evaluate(() => { F.DB.s1.grade_from = '2016'; return F.open(); }); await item('s1'); const was = await state('s1'); await clear(); await act2('생년월일'); eq(await sent('schoolSync'), [{ op: 'schoolSync', ids: ['s1'], by: 'birth' }]); eq(await asks(), []);
@@ -238,6 +238,17 @@ await t('⟳ 키보드: 고른 줄에서 Tab = 단추 · Enter = 누름 · Tab =
   await item('s1'); const on = () => page.evaluate(() => { const e = document.activeElement; return [e.className.split(' ')[0] === 'if-a', e.closest('.if-r').querySelector('.if-l').textContent]; });
   await line(I, '학년').click(); await key('Tab'); eq(await on(), [true, '학년']); await clear(); await key('Enter'); await wait(); eq((await sent('schoolSync')).map((q) => q.by), ['grade']); eq(await on(), [true, '학년']); await key('Escape'); eq(await on(), [false, '학년']); await key('Tab'); await key('Shift+Tab'); eq(await on(), [false, '학년']); await key('Tab'); await key('Tab'); eq((await on())[0], false); yes((await on())[1] !== '학년', '다음 줄');
   await line(I, '생년월일').click(); await page.keyboard.type('20120304'); await key('Tab'); await wait(); eq((await on())[0], false); yes((await on())[1] !== '생년월일', '입력 중 Tab');
+});
+await t('이름 옆 상태 배지: 보조창 · 개별 페이지 머리에 점 + 글자 · 정보 줄에는 상태 없음 · 새 줄에는 배지 없음 · 이름이 길면 이름이 줄어듦', async () => {
+  await (await cell(0, '이름')).click(); await wait(); const st = await text(0, '상태'), of = (q) => page.locator(q); eq([await of(M + '.as-st').innerText(), await of(M + '.as-st .pk-dot').count(), await of(M + '.if-l', { hasText: /^상태$/ }).filter({ hasText: /^상태$/ }).count()], [st, 1, 0]);
+  await page.evaluate(() => { F.DB.s1.name = '예시 ' + '긴이름'.repeat(12); return F.open(); }); await wait(); await (await cell(0, '이름')).click(); await wait(); eq(await of(M + '.as').evaluate((e) => { const n = e.querySelector('.as-t'), b = e.querySelector('.as-st'), x = e.querySelector('.as-btns'); return [n.scrollWidth > n.clientWidth, b.scrollWidth <= b.clientWidth, b.getBoundingClientRect().right <= x.getBoundingClientRect().left]; }), [true, true, true]); await act1('5-state');
+  await item('s1'); eq(await of(I + '.pg-st').innerText(), st); await page.screenshot({ path: (process.env.SHOTS || '/tmp') + '/student-item-state.png' }); eq(await of(I + '.if-l').filter({ hasText: /^상태$/ }).count(), 0);
+});
+await t('번호 옆 ↗: PC = 번호 복사 · 알림 · 고치기는 열리지 않음 · 번호가 비면 없음 · 보호자 작은 창에도', async () => {
+  await page.evaluate(() => { F.DB.s1.phone = '010-0000-0001'; F.DB.s2.phone = null; return F.open(); }); await wait(); await (await cell(0, '이름')).click(); await wait(); const go = line(A, '학생 연락처').locator('.if-a'); eq(await go.getAttribute('title'), '번호 복사');
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {}); await go.click(); await wait(200); eq([await note(), await page.evaluate(() => navigator.clipboard.readText()), await page.evaluate(() => document.activeElement.className)], ['번호를 복사했습니다', '010-0000-0001', 'if-a']);
+  await (await cell(1, '이름')).click(); await wait(); eq(await line(A, '학생 연락처').locator('.if-a').isVisible(), false);
+  await aside(0); await plus('보호자'); await field('번호', '01000000021'); await wait(400); await line(W, '번호').locator('.if-a').click(); await wait(200); eq([await note(), await page.evaluate(() => navigator.clipboard.readText())], ['번호를 복사했습니다', '010-0000-0021']);
 });
 await t('되돌리기 거절 = 까닭 · 서버 값으로 다시 읽음 · 목록에서 빠짐 / 끊김 = 목록에 남음 / 맞추기 거절 = 되돌릴 것 없음', async () => {
   await page.evaluate(() => { F.DB.s1.grade_from = '2016'; return F.open(); }); await item('s1'); await how({ schoolSync: '맞추기 권한이 없습니다' }); await act2('생년월일'); eq(await note(), '맞추기 권한이 없습니다'); eq(await page.evaluate(() => F.hist.undo), false); await how(null); await act2('생년월일');
@@ -309,7 +320,7 @@ await t('고른 채 표 밖 아무 데나 누름 = 고름 풀림(보조창은 �
 });
 await t('보조창 묶음: 기본 → 학적 → 가족 → 문의 · 특이사항은 기본 끝 · 보호자 칸은 정보 줄에 없음', async () => {
   await aside(0); eq(await page.locator(A + '.if-h').allInnerTexts(), ['기본', '학적', '가족', '문의']); eq(await page.locator(A + '.sl-h').allInnerTexts(), ['보호자', '형제 / 자매']);
-  const L = await labels(A); eq([L[0], L.indexOf('특이사항') + 1 === L.indexOf('문의 일시'), L.some((x) => /보호자|형제/.test(x))], ['이름', true, false]); eq([await subs('학적'), await subs('보호자'), await subs('형제')], [[], [], []]);
+  const L = await labels(A); eq([L[0], L.indexOf('특이사항') + 1 === L.indexOf('문의 일시'), L.some((x) => /보호자|형제/.test(x))], ['학생이름', true, false]); eq([await subs('학적'), await subs('보호자'), await subs('형제')], [[], [], []]);
 });
 await t('보호자 추가: 번호를 넣는 순간 저장 · 창은 열린 채 새 줄 아래로 · 이어서 적은 이름도 저장 · 되돌리기', async () => {
   await aside(0); await clear(); await plus('보호자'); eq(await winT(), '보호자 추가'); eq(await labels(W), ['관계', '번호', '이름', '메모', '우선 연락']);
