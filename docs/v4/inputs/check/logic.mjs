@@ -16,14 +16,6 @@ export function init(o) {
 
 function save(s, v) { return v === s.v ? { s, fx: [] } : { s: up(s, { v, last: { was: s.v } }), fx: [{ t: 'save', v }] }; }
 
-/* 붙여 넣은 글 → { v 저장할 값, err 오류 글 }. 예/아니오 = true · false · 예 · 아니오(빈 글 = 아니오) / 상태 = 옵션 값 또는 보이는 글 */
-export function check(o, text) {
-  const s = init(o), t = String(text == null ? '' : text).trim();
-  if (s.opts) { const x = s.opts.find((q) => String(q.v) === t) || s.opts.find((q) => q.t === t); return x || t === '' ? { v: x ? x.v : '', err: '' } : { v: '', err: '고를 수 없는 값입니다' }; }
-  if (t === '' || t === 'false' || t === '아니오') return { v: false, err: '' };
-  return t === 'true' || t === '예' ? { v: true, err: '' } : { v: false, err: '예 · 아니오로 적어 주세요' };
-}
-
 /* ev = { type:'press' } 상자 · 접힌 칩 누름 / { type:'open', text? } 표 칸에서 엶 / { type:'pick', v } 펼친 칩 누름 / { type:'key', key, ctrl, shift, composing } / { type:'set', v } 밖에서 값이 바뀜 */
 export function on(s, ev) {
   const none = { s, fx: [] }; if (!ev) return none;

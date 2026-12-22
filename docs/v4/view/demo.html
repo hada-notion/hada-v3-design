@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>보기 묶음 시험판</title>
-<link rel="stylesheet" href="../values/values.css?v=4de473e8">
+<link rel="stylesheet" href="../values/values.css?v=48fac5b0">
 <style>
 @import url("https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap");   /* 글꼴은 공용 틀이 싣는 것과 같은 것(틀 없이 여는 쪽이라 여기서 실음) */
 /* 시험판 쪽의 틀 = 화면 가득한 상자 하나. 페이지 틀 · 표 · 보조창 · 정보 줄 · 입력기 모양은 부품이 가진다 */
@@ -17,9 +17,9 @@ html,body{height:100%;margin:0}
 <script type="module">
 // 보기 묶음 시험판 — 부품 시험판이지 앱 화면이 아니다(로그인 · 서버 · 공용 틀 없이 묶음만 화면 가득). 학생 목록(menus/student-list.js)과 같은 묶음에 명세만 다르게 넘긴다.
 // 줄은 지어낸 예시 200개, 값은 이 쪽 메모리에만 둔다(새로 고치면 처음으로). 입력기는 글(kind 만 다름) · 고르기 판(옵션 · 이어진 값) · 날짜 판 · 체크.
-import { viewSet } from "./set.js?v=4de473e8";
-import { toast } from "../frame/toast.js?v=4de473e8";
-import { viewPrefs } from "../server/view-prefs.mjs?v=4de473e8";
+import { viewSet } from "./set.js?v=48fac5b0";
+import { toast } from "../frame/toast.js?v=48fac5b0";
+import { viewPrefs } from "../server/view-prefs.mjs?v=48fac5b0";
 
 // ── 예시 줄 200개(지어낸 이름 · 전화는 010-0000-000n) ──
 const FAM = ["김", "이", "박", "최", "정", "강", "조", "윤", "장", "임"];
@@ -53,7 +53,7 @@ const COLS = [
   { key: "route", label: "문의 경로", input: "고르기", opts: () => ROUTE, find: true, add: (t) => { ROUTE.push({ v: t }); }, w: 150 },
   { key: "from", label: "다니는 학교", input: "고르기", kind: "학교", opts: SCH, w: 170 },
   { key: "joined", label: "등록일", input: "날짜", kind: "날짜", w: 150 },
-  { key: "hold", label: "등록 보류", input: "체크", make: false, w: 110 },
+  { key: "hold", label: "등록 보류", input: "체크", w: 110 },
   { key: "left", label: "남은 보강", input: "글", kind: "단위", unit: "회", int: true, neg: false, w: 110 },
 ];
 const colOf = (k) => COLS.find((c) => c.key === k);
@@ -65,6 +65,7 @@ const GRADE = { "초4": 2016, "초5": 2015, "초6": 2014, "중1": 2013, "중2": 
 const est = (row, col) => (col === "birth" && data[row].birth === "" && GRADE[data[row].grade] ? String(GRADE[data[row].grade]) : "");
 
 // ── 개별 페이지 둘째 탭(표가 있는 탭): 그 학생의 수강 줄 셋 ──
+const DID = (R) => Promise.resolve({ ok: true, done: R });
 const YES = () => Promise.resolve({ ok: true });   /* 줄 넣고 빼기의 가짜 답 */
 const TAKE = {}, TCOLS = [
   { key: "cls", label: "반", input: "글", kind: "글", w: 160, lead: true },
@@ -75,17 +76,17 @@ const TAKE = {}, TCOLS = [
 const takeOf = (row) => (TAKE[row] = TAKE[row] || Object.fromEntries([0, 1, 2].map((j) => { const i = Number(row.slice(1)) + j; return ["t" + (j + 1), { cls: CLS[i % 3], subject: SUB[i % 4], fee: String(120000 + (i % 5) * 30000), memo: "" }]; })));
 const takeList = (row) => { const D = takeOf(row), v = (r, c) => D[r][c];
   return { noun: "수강", load: () => Promise.resolve({ ok: true, rows: Object.keys(D), cols: TCOLS }), value: v, text: (r, c) => String(v(r, c)),
-    save: (L) => { L.forEach((x) => { D[x.row][x.col] = x.v; }); return YES(); }, trash: YES, restore: YES,
-    make: { need: ["cls"], add: (x) => { const k = "t" + (Object.keys(D).length + 1); D[k] = Object.assign({ cls: "", subject: "", fee: "", memo: "" }, x); return Promise.resolve({ ok: true, row: k }); } }, title: (r) => D[r].cls, sub: (r) => D[r].subject }; };
+    save: (L) => { L.forEach((x) => { D[x.row][x.col] = x.v; }); return YES(); }, trash: DID, restore: DID,
+    make: { need: ["cls"], add: (L) => Promise.resolve({ ok: true, rows: L.map((x) => { const k = "t" + (Object.keys(D).length + 1); D[k] = Object.assign({ cls: "", subject: "", fee: "", memo: "" }, x); return { row: k }; }) }) }, title: (r) => D[r].cls, sub: (r) => D[r].subject }; };
 
 // ── 명세 한 장 ──
 const spec = {
   group: "학생", title: "학생 목록", icon: "user", tone: ["파랑-1", "파랑-7-2"], noun: "학생",
   tabs: [{ label: "전체", icon: "table" }],
   load: () => Promise.resolve({ ok: true, rows, cols: COLS }),
-  make: { need: ["name"], add: (v) => { const k = "s" + (rows.length + 1); rows.push(k); data[k] = Object.assign(Object.fromEntries(COLS.map((c) => [c.key, ""])), { state: "문의", hold: false }, v); return Promise.resolve({ ok: true, row: k }); } },
+  make: { need: ["name"], add: (L) => Promise.resolve({ ok: true, rows: L.map((v) => { const k = "s" + (rows.length + 1); rows.push(k); data[k] = Object.assign(Object.fromEntries(COLS.map((c) => [c.key, ""])), { state: "문의", hold: false }, v); return { row: k }; }) }) },
   drop: { label: "삭제", sub: "휴지통으로", done: "휴지통으로 이동했습니다", why: (row) => (row === "s5" ? "발송 기록이 있는 학생" : "") },
-  text, value: raw, trash: YES, restore: YES,
+  text, value: raw, trash: DID, restore: DID,
   save: (L) => { L.forEach((x) => { data[x.row][x.col] = x.v; }); return YES(); },
   rowTitle: (row) => data[row].name, rowSub: (row) => data[row].school + " · " + data[row].grade,
   rowIcon: (row) => ({ icon: "user", tone: TONE[data[row].state] }), est,

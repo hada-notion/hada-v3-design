@@ -3,7 +3,7 @@
 //     box = 표가 들어갈 상자(크기는 자리 몫). o = { rows [줄 열쇠], cols [작동 층 cols + label 열 이름 · align '오른쪽' · lead 이름 열(조금 굵게)], sel, multiCol, linkGo,
 //       text(줄 열쇠, 열 열쇠) → 칸에 보일 글, html(줄 열쇠, 열 열쇠) → 칸에 그릴 글(HTML — 입력기의 닫힌 모습) 또는 null(= text 그대로), keys = 키를 받을 요소(입력기가 만든 쉬는 입력 요소 — 표는 고른 칸에 놓고 키만 듣는다),
 //       none = 줄이 하나도 없을 때 머리 아래 한 줄 글, add = 표 끝에 '+ 추가' 한 줄을 둘지(누름 = 효과 addRow),
-//       open(req) = 입력기 여는 함수, onSel(고른 칸) = 고른 칸이 바뀔 때, fx(효과) = 자리가 받을 효과(aside · copy · paste · clear · fill · undo · redo · notice · addRow · rowMenu · colWidth · colOrder …) }
+//       open(req) = 입력기 여는 함수, onSel(고른 칸) = 고른 칸이 바뀔 때, fx(효과, 브라우저 이벤트) = 자리가 받을 효과(복사 · 붙여넣기는 그 이벤트의 clipboardData 를 씀 · aside · copy · paste · clear · fill · undo · redo · notice · addRow · rowMenu · colWidth · colOrder …) }
 //     req = { row, col, how, text?, rows?, host 그 칸 상자, el 키 받는 요소, close(how: enter | tab | shift-tab | esc | blur) }
 //   표는 입력기를 모른다. 값도 모른다(글은 text 로 물어 그리기만 하고, 바꾸는 일은 효과로 알린다).
 // 모양 원본: tools/parts/tpl/table-grid.html(머리 줄 · 줄 · 칸) · tools/menus/parts/core/01-markup.txt(.tbx-* 모양) · tools/menus/parts/grid-lib.js(줄 높이 · 고정 열 선)
@@ -12,11 +12,11 @@
 //   표 끝 '+ 추가' 한 줄 = table-grid.html 의 rowAddOn 줄(아이콘 16 · 옆으로 굴려도 왼쪽에 남음) — 높이 40 은 서버 저장소 docs/기준/화면/표-기준-261220.md
 //   묶음 = tools/menus/parts/grid-lib.js 줄 세우기(묶은 열 맨 앞 · 묶음 첫 줄에만 값 · 묶음 사이 진한 선 · 보조창에 연 줄의 묶음만 줄마다 펼침) · core/01-markup.txt(data-gh 올리면 보임 · data-gx)
 // DOM 일 원본: tools/menus/parts/grid-lib.js csPtr(끌기 4 문턱 · 끈 직후 누름 무시 · 채우기 손잡이) · colResize(두 번 누르기 450ms · 내용 맞춤 폭) · colDown(열 끌어 옮기기 미리 보기 · 가장자리 굴림) · csFocus(키 받는 입력)
-import { css, esc, style } from "../core/dom.js?v=4de473e8";
-import { menuCss, menuHtml } from "../core/menu.js?v=4de473e8";
-import { icon } from "../icons/icon.js?v=4de473e8";
-import { N } from "../values/values.js?v=4de473e8";
-import * as L from "./logic.mjs?v=4de473e8";
+import { css, esc, style } from "../core/dom.js?v=48fac5b0";
+import { menuCss, menuHtml } from "../core/menu.js?v=48fac5b0";
+import { icon } from "../icons/icon.js?v=48fac5b0";
+import { N } from "../values/values.js?v=48fac5b0";
+import * as L from "./logic.mjs?v=48fac5b0";
 
 export const tableCss = css`
 .tbx{position:relative;overflow:auto;box-sizing:border-box;font-family:var(--글꼴-기본);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-9);background:var(--회색-1)}
@@ -202,11 +202,13 @@ export function table(box, o) {
       if (f.t === "eat") { if (e && e.preventDefault) e.preventDefault(); }
       else if (f.t === "scrollTo") scrollToCell(f.row, f.col);
       else if (f.t === "open") openCell(f);
-      else if (o.fx) o.fx(f);
+      else if (o.fx) o.fx(f, e);
     }
   }
   function send(ev, e) {
-    const a = s.sel, r = L.on(s, ev); s = r.s; draw(); apply(r.fx, e);
+    const a = s.sel, r = L.on(s, ev); s = r.s;
+    if (ev.was) Object.keys(ev.was).forEach((k) => { const to = ev.was[k]; if (rowEls.has(k)) { rowEls.set(to, rowEls.get(k)); rowEls.delete(k); } if (edit && edit.row === k) edit.row = to; });   /* 줄 열쇠가 바뀜 = 그린 줄 · 입력 중인 칸은 그대로 */
+    draw(); apply(r.fx, e);
     if (o.onSel && (a ? !s.sel || a.row !== s.sel.row || a.col !== s.sel.col : !!s.sel)) o.onSel(s.sel);   /* 고른 칸이 바뀜 — 자리가 따라 할 일(보조창의 같은 칸 줄 고르기) */
     return r.fx;
   }
@@ -306,6 +308,7 @@ export function table(box, o) {
     keys.addEventListener("compositionstart", (e) => { if (!edit) send({ type: "compose" }, e); });   /* 고른 칸에서 한글을 치기 시작 = 같은 요소가 그대로 입력칸이 됨 */
     keys.addEventListener("input", () => { if (edit) return; const t = keys.value; keys.value = ""; if (t) send({ type: "key", key: t.slice(-1) }); });   /* 키 없이 들어온 글자(화면 자판) */
   }
+  ["copy", "paste"].forEach((type) => box.addEventListener(type, (e) => { if (!edit) send({ type }, e); }));   /* 입력 중이면 그 입력창 몫 */
   const onView = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; s = L.on(s, viewport()).s; draw(); }); };
   box.addEventListener("scroll", onView, { passive: true });
   const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(onView) : null; if (ro) ro.observe(box);

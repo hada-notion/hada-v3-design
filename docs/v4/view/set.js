@@ -1,5 +1,5 @@
 // 보기 묶음 — 메뉴 페이지 ↔ 보조창 ↔ 개별 페이지를 한 벌로 엮는 조립 규칙. 명세 하나를 받아 두 페이지(같은 페이지 틀)와 그 사이의 이동을 모두 맡는다. 어느 메뉴인지 모른다.
-//   viewSet(host, spec, env) → { show(자리), back("was" 되돌리기 | "now" 다시 하기), asideToggle(), menu, destroy() }
+//   viewSet(host, spec, env) → { show(자리), back("was" 되돌리기 | "now" 다시 하기), asideToggle(), left() 저장 안 된 줄 · 칸 수(0 이 아니면 떠나기 전에 되물을 것), menu, destroy() }
 //     spec(명세) = { group 큰 메뉴 이름, title 메뉴 이름, icon, tone [바탕, 글자], noun 줄 이름, tabs [{ label, icon }] 보기 탭,
 //                   load() → Promise{ ok, why, rows [줄 열쇠], cols [열 선언] }, text(줄, 열), value(줄, 열), save(묶음), rowTitle(줄), rowSub(줄), rowIcon(줄) → 줄 아이콘 { icon, tone [바탕, 글자] }, est(줄, 열) → 추정 값 글, make 추가할 수 있으면 { need, add, why } · drop 지울 수 있으면 · trash · restore · watch(모두 page.js list),
 //                   item { tabs [{ label, icon, list(줄) → 표 탭 명세(page.js list) }] } — 첫 탭은 늘 정보(list 없음 = 그 줄의 모든 칸을 정보 줄로) }
@@ -8,8 +8,8 @@
 //   메뉴 페이지는 개별 페이지가 떠 있는 동안에도 그대로 있다(가려 둘 뿐) — 닫고 돌아오면 고른 줄 · 굴림 자리 · 보조창이 그대로.
 // 규칙: 표 칸 한 번 = 보조창(그 줄) · 보조창 ⤢ = 개별 페이지 · 개별 페이지 X · Esc · 경로 앞 마디 = 메뉴 페이지 · Alt+] = 보조창 · PageUp · PageDown = 앞 · 뒤 항목(표의 순서 · 보던 탭 · 보던 줄 그대로 · 처음과 끝에서 멈춤 · 입력 중이면 넘기지 않음)
 // 근거: 서버 저장소 docs/결정/화면/칸-한번-보조창-두번-입력.md · 머리접기-보조창-단추.md · 메뉴-채팅-단축키.md · 개별페이지-주인만.md · docs/기준/화면/단축키.md 3장(Esc = 가장 안쪽 겹 하나)
-import { css, style } from "../core/dom.js?v=4de473e8";
-import { page } from "./page.js?v=4de473e8";
+import { css, style } from "../core/dom.js?v=48fac5b0";
+import { page } from "./page.js?v=48fac5b0";
 
 export const viewSetCss = css`
 .vs{position:absolute;inset:0}
@@ -31,7 +31,7 @@ export function viewSet(host, spec, env) {
   const list = { noun: spec.noun, load: spec.load, text: spec.text, value: spec.value, save: spec.save, title: spec.rowTitle, sub: spec.rowSub, icon: spec.rowIcon, est: spec.est, make: spec.make, drop: spec.drop, trash: spec.trash, restore: spec.restore, watch: spec.watch, expand: true };
   const menu = page(menuEl, { path: [{ label: spec.group, icon: spec.icon }, { label: spec.title }], close: false, icon: spec.icon, tone: spec.tone, title: spec.title,
     place: spec.group + "/" + spec.title, prefs: env.prefs, tabs: spec.tabs.map((t) => ({ label: t.label, icon: t.icon, keys: MENU_KEYS, list })) },
-    { close() {}, crumb() {}, tab: () => hist(), hist: () => hist(), notice: env.notice, changed, expand: (row, col) => { carry = col; env.go({ row, tab: "" }); } });
+    { close() {}, crumb() {}, front: () => { if (item) env.go({ row: null, tab: "" }); }, tab: () => hist(), hist: () => hist(), notice: env.notice, changed, expand: (row, col) => { carry = col; env.go({ row, tab: "" }); } });
 
   function closeItem() { if (item) { item.destroy(); item = null; } itemEl.classList.add("off"); menuEl.classList.remove("off"); }
   function openItem(row, tab) {
@@ -40,8 +40,8 @@ export function viewSet(host, spec, env) {
     item = page(itemEl, { path: [{ label: spec.group, icon: spec.icon, go: true }, { label: spec.title, go: true }, { label: () => spec.rowTitle(row) }], close: true, icon: spec.icon, tone: spec.tone, badge: spec.rowIcon && (() => spec.rowIcon(row)),
       title: () => spec.rowTitle(row), sub: () => spec.rowSub(row), tab: i, mark: carry, place: spec.group + "/" + spec.title + "/개별 페이지", prefs: env.prefs,
       tabs: T.map((t) => (t.list ? { label: t.label, icon: t.icon, keys: ITEM_LIST_KEYS, list: t.list(row) }
-        : { label: t.label, icon: t.icon, keys: ITEM_INFO_KEYS, info: { title: t.label, rows: menu.cols(0), value: (c) => spec.value(row, c), est: spec.est && ((c) => spec.est(row, c)), save: (c, v) => menu.change(0, [{ row, col: c, v }]) } })) },
-      { close: toMenu, crumb: toMenu, hist: () => hist(), notice: env.notice, changed, expand() {}, tab: (k) => env.go({ row, tab: k ? T[k].label : "" }, true) });
+        : { label: t.label, icon: t.icon, keys: ITEM_INFO_KEYS, info: { title: t.label, rows: menu.cols(0), value: (c) => menu.value(0, row, c), bad: (c) => menu.bad(0, row, c), fix: (c, blank) => menu.fix(0, row, c, blank), est: spec.est && ((c) => spec.est(row, c)), save: (c, v) => menu.change(0, [{ row, col: c, v }]) } })) },
+      { close: toMenu, crumb: toMenu, front() {}, hist: () => hist(), notice: env.notice, changed, expand() {}, tab: (k) => env.go({ row, tab: k ? T[k].label : "" }, true) });
     carry = null; menuEl.classList.add("off"); itemEl.classList.remove("off");
   }
   /* 주소가 가리키는 자리를 보여 줌. 줄 목록을 읽은 뒤에 그 줄을 찾고, 없는 줄이면 메뉴 페이지로 */
@@ -73,12 +73,19 @@ export function viewSet(host, spec, env) {
       if (pg.asideOpen()) { e.preventDefault(); pg.asideClose(); } else if (item) { e.preventDefault(); env.go({ row: null, tab: "" }); }
     }
   }
-  /* Ctrl+Z · Ctrl+Y(Ctrl+Shift+Z): 초점이 어디에 있든 같은 되돌리기. 표는 제가 하고 · 글을 쓰는 중 · 새 줄을 적는 중 · 화면 밖 입력창이면 그 입력창 몫 */
+  /* Ctrl+Z · Ctrl+Y(Ctrl+Shift+Z): 초점이 어디에 있든 같은 되돌리기. 표는 제가 하고 · 글을 쓰는 중 · 화면 밖 입력창이면 그 입력창 몫 */
   function backKey(e) {
     if (!(e.ctrlKey || e.metaKey) || e.altKey || e.isComposing || !/^[zy]$/i.test(e.key) || !host.getClientRects().length) return;
-    const el = e.target, pg = item || menu; if (el.closest(".pv-grid,.ak") || pg.editing() || (pg.drafting() && el.closest(".as")) || (!host.contains(el) && el.matches("input,textarea,[contenteditable]"))) return;
+    const el = e.target, pg = item || menu; if (el.closest(".pv-grid,.ak") || pg.editing() || (!host.contains(el) && el.matches("input,textarea,[contenteditable]"))) return;
     e.preventDefault(); e.stopPropagation(); back(/y/i.test(e.key) || e.shiftKey ? "now" : "was");
   }
+  /* 붙여넣기: 초점이 표도 입력창도 아닌 빈 곳에 있어도 지금 표에 붙임 */
+  function pasteAt(e) {
+    const el = e.target, pg = item || menu; if (!host.getClientRects().length || el.closest(".pv-grid,.ak,input,textarea,[contenteditable]") || pg.editing()) return;
+    pg.paste(e);
+  }
+  const left = () => menu.left() + (item ? item.left() : 0), leaving = (e) => { if (left()) e.preventDefault(); };   /* 새로 고침 · 창 닫기 = 브라우저가 되물음 */
+  window.addEventListener("paste", pasteAt); window.addEventListener("beforeunload", leaving);
   window.addEventListener("keydown", key); window.addEventListener("keydown", backKey, true);
-  return { show, menu, back: (k) => { back(k); (item || menu).focus(); }, asideToggle: () => (item || menu).asideToggle(), destroy() { dead = true; window.removeEventListener("keydown", key); window.removeEventListener("keydown", backKey, true); if (item) item.destroy(); menu.destroy(); host.innerHTML = ""; } };
+  return { show, menu, left, back: (k) => { back(k); (item || menu).focus(); }, asideToggle: () => (item || menu).asideToggle(), destroy() { dead = true; window.removeEventListener("paste", pasteAt); window.removeEventListener("beforeunload", leaving); window.removeEventListener("keydown", key); window.removeEventListener("keydown", backKey, true); if (item) item.destroy(); menu.destroy(); host.innerHTML = ""; } };
 }

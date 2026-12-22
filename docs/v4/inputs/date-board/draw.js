@@ -3,14 +3,13 @@
 //     host = 자리가 주는 상자(position:relative). o = { v 값 글, kind 날짜 | 날짜시각 | 기간 | 달 | 시각, time · min · max · step, ro(true | 이유 글), size('칸' = 표 칸에 꼭 맞춤), el(자리가 이미 가진 키 받는 요소 — 표 칸), ph, label }
 //     cb(효과) = 자리가 받을 것: save{v} · enter(넣고 닫힘) · cancel(버리고 닫힘) · next · prev · drop(고름 풀림) · hold(틀린 글 붙잡음) · notice
 //     send(ev) = 자리가 넣는 것: press(한 번 = 고름 · 한 번 더 = 판) · focus · blur · open{text? — 숫자면 글로 넣기} · compose · set{v}
-//   dateCheck(o, 글) → { v, err } — 붙여넣은 글 풀이(글로 넣기와 같은 길)
 // 닫힌 모습 = 값 글 + 요일. 판 · 달력 · 시각 목록은 부품이 그린다. 글로 넣는 칸은 글 입력기의 입력칸 모양(text/draw.js)을 그대로 쓴다.
-import { css, esc, style } from "../../core/dom.js?v=4de473e8";
-import { clipOf } from "../../core/pop.js?v=4de473e8";
-import { N } from "../../values/values.js?v=4de473e8";
-import { textCss } from "../text/draw.js?v=4de473e8";
-import * as L from "./logic.mjs?v=4de473e8";
-import "./hada-range.js?v=4de473e8";
+import { css, esc, style } from "../../core/dom.js?v=48fac5b0";
+import { clipOf } from "../../core/pop.js?v=48fac5b0";
+import { N } from "../../values/values.js?v=48fac5b0";
+import { textCss } from "../text/draw.js?v=48fac5b0";
+import * as L from "./logic.mjs?v=48fac5b0";
+import "./hada-range.js?v=48fac5b0";
 
 export const dateCss = css`
 .dt{box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-6);min-width:0;min-height:var(--크기-36);padding:0 var(--간격-칸여백) 0 var(--간격-묶음);outline:none;cursor:pointer;white-space:nowrap;color:var(--ink)}
@@ -21,13 +20,6 @@ export const dateCss = css`
 const TAB_MS = 60, POP_W = N["크기-292"], EDGE = 8;   /* 판 안에서 Tab 으로 나간 것인지 가리는 틈 */
 const lockOf = (ro) => (ro ? (typeof ro === "string" ? ro : "바꿀 수 없는 값입니다") : "");
 const state = (o, v) => L.init({ kind: o.kind, v, time: o.time, min: o.min, max: o.max, step: o.step, lock: lockOf(o.ro) });
-
-export function dateCheck(o, text) {
-  const t = String(text == null ? "" : text).trim(); if (!t) return { v: "", err: "" };
-  let s = L.on(state(o || {}, ""), { type: "key", key: "0" }).s;
-  s = L.on(L.on(s, { type: "input", text: t }).s, { type: "key", key: "Enter" }).s;
-  return s.err ? { v: "", err: s.err } : { v: L.view(s).text, err: "" };
-}
 
 export function dateInput(host, o, cb) {
   [textCss, dateCss].forEach(style);

@@ -1,24 +1,27 @@
 // 정보 줄 묶음 — 그리기 층. "이름 | 값" 줄을 그리고, 줄마다 입력기 하나를 값 자리에 놓는다(대표 261223). 작동 층(logic.mjs)의 효과를 처리한다.
-//   infoRows(box, o) → { mark(줄 열쇠), enter(줄 열쇠, 검사) 그 줄을 입력 상태로(검사 = 지금 값을 바로 꼴 검사 — 꼭 넣는 줄이 비었으면 그 입력기의 오류 꼴), cur() 고른 줄, refresh(), editing(), destroy() }
-//     box = 줄들이 들어갈 상자(굴림 · 여백은 자리 몫). o = { title 구역 제목, nar 좁은 꼴(보조창), rows [{ key, label, … 입력기에 그대로 넘길 값(kind · ro · roKind · req 꼭 넣는 줄 = 이름 뒤 별표 …) }],
-//       value(줄 열쇠) → 저장된 값, input(값 자리, 넘길 값, 효과 받는 함수) → { send, view, el, destroy } 입력기 여는 함수, save(줄 열쇠, 값), est(줄 열쇠) → 추정 값 글(흐린 글 '…(추정)' — 빈 글이면 추정 아님) }
+//   infoRows(box, o) → { mark(줄 열쇠), cur() 고른 줄, refresh(), editing(), destroy() }
+//     box = 줄들이 들어갈 상자(굴림 · 여백은 자리 몫). o = { title 구역 제목, nar 좁은 꼴(보조창), rows [{ key, label, … 입력기에 그대로 넘길 값(kind · ro · roKind …) }],
+//       value(줄 열쇠) → 저장된 값, input(값 자리, 넘길 값, 효과 받는 함수) → { send, view, el, destroy } 입력기 여는 함수, save(줄 열쇠, 값), est(줄 열쇠) → 추정 값 글(흐린 글 '…(추정)' — 빈 글이면 추정 아님),
+//       bad(줄 열쇠) → 저장 못 한 틀린 값 { t 적힌 글, err 까닭 } 또는 null(적힌 글 그대로 + 빨간 테두리 · 고르면 아래에 까닭), fix(줄 열쇠, 비움) = 그 칸을 고른 채 Delete(비움) · Esc(원래 값으로) }
 //   값 칸 테두리는 입력 중 파랑 · 오류 빨강 둘뿐이고 입력기가 그린다(대표 261222)
 //   정보 줄은 어떤 입력기인지 모른다 — input 으로 받은 것에 이벤트(press · focus · blur · set)를 넣고 효과만 받는다.
-//   값 지우기 × = 값 칸 바로 밖, 마우스를 올린 줄 · 고른 줄에만(대표 261223). 고른 채 Delete 와 같은 일. 빈 값 · 못 고치는 줄 · 꼭 넣는 줄 · 제목 줄(lead — 이름은 비우지 않음) · 추정 값 · 입력 중 · 비울 것이 없는 입력기(view().clearOn === false)에는 없음
+//   값 지우기 × = 값 칸 바로 밖, 마우스를 올린 줄 · 고른 줄에만(대표 261223). 고른 채 Delete 와 같은 일(틀린 값도 비움). 빈 값 · 못 고치는 줄 · 꼭 넣는 줄 · 제목 줄(lead — 이름은 비우지 않음) · 추정 값 · 입력 중 · 비울 것이 없는 입력기(view().clearOn === false)에는 없음
 //   mark = 밖에서 그 줄을 고른 꼴로(표 칸을 누르면 그 칸의 줄) · refresh = 밖에서 값이 바뀜(표 · 다른 자리에서 고침)
 // 모양 원본: tools/parts/tpl/info-rows.html(.ifr 줄 높이 36 · 이름 칸 108 / 좁은 꼴 88 · 값 칸 292 · 줄 고른 바탕 · 구역 제목) · tools/menus/parts/info-lib.js(빈 값 '비어 있음')
-import { css, esc, style } from "../core/dom.js?v=4de473e8";
-import { icon } from "../icons/icon.js?v=4de473e8";
-import * as L from "./logic.mjs?v=4de473e8";
+import { EST } from "../paste/own.mjs?v=48fac5b0";
+import { css, esc, style } from "../core/dom.js?v=48fac5b0";
+import { icon } from "../icons/icon.js?v=48fac5b0";
+import * as L from "./logic.mjs?v=48fac5b0";
 
 export const infoCss = css`
 .if{display:flex;flex-direction:column;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}
 .if-h{padding:var(--간격-붙임) 0 var(--간격-기본);font-weight:var(--굵기-600);color:var(--강조)}
 .if-r{display:flex;align-items:flex-start;column-gap:var(--간격-붙임);box-sizing:content-box;min-height:var(--크기-36);max-width:calc(var(--정보-이름-폭) + var(--간격-칸여백) + var(--정보-값-폭) + var(--간격-틀));padding:0 var(--간격-기본);margin:0 calc(var(--간격-기본) * -1);border-radius:var(--모서리-6);cursor:pointer}
-.if-est:empty{display:none}
+.if-est[hidden]{display:none}
+.if-est.bad{color:var(--회색-9);box-shadow:inset 0 0 0 var(--선-굵게) var(--빨강-7)}
+.if-why.bad{color:var(--빨강-7)}
 .if-r.on{background:var(--강조-연한바탕)}
 .if-l{width:var(--정보-이름-폭);flex:none;min-height:var(--크기-36);display:flex;align-items:center;color:var(--회색-6);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.if-req{color:var(--빨강-7)}
 .if-v{position:relative;flex:0 1 calc(var(--정보-값-폭) + var(--간격-기본));min-width:0;border-radius:var(--모서리-8)}
 .if-est{position:absolute;inset:0;box-sizing:border-box;border-radius:inherit;pointer-events:none;display:flex;align-items:center;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);background:var(--회색-1);color:var(--회색-5);white-space:nowrap;overflow:hidden}
 .if-x{position:absolute;left:100%;top:var(--간격-기본);margin-left:var(--간격-붙임);width:var(--크기-20);height:var(--크기-20);padding:0;border:0;border-radius:var(--모서리-원);background:transparent;color:var(--회색-7);display:none;align-items:center;justify-content:center;cursor:pointer}
@@ -34,21 +37,21 @@ export const infoCss = css`
 export function infoRows(box, o) {
   style(infoCss);
   const R = new Map();   /* 줄 열쇠 → { r 줄 선언, el, inp, v, dim 추정 값의 흐린 글, clr 값 지우기 × } */
-  const EST = "(추정)", estOf = (key) => (o.est && o.est(key)) || "";
+  const estOf = (key) => (o.est && o.est(key)) || "", badOf = (key) => (o.bad && o.bad(key)) || null;
   let s = L.init({ rows: o.rows.map((r) => r.key) }), whyEl = null, dead = false;
   box.innerHTML = '<section class="if' + (o.nar ? " nar" : "") + '" aria-label="' + esc(o.title || "") + '">' + (o.title ? '<div class="if-h">' + esc(o.title) + "</div>" : "") +
-    o.rows.map((r, i) => '<div class="if-r" data-if="' + i + '"><span class="if-l" title="' + esc(r.label) + '">' + esc(r.label) + (r.req ? '<span class="if-req" role="img" aria-label="필수">*</span>' : "") + '</span><div class="if-v"></div></div>').join("") + "</section>";
+    o.rows.map((r, i) => '<div class="if-r" data-if="' + i + '"><span class="if-l" title="' + esc(r.label) + '">' + esc(r.label) + '</span><div class="if-v"></div></div>').join("") + "</section>";
   const sec = box.firstChild;
   const modeOf = (x) => x.inp.view().mode;
-  const clears = (x) => !x.r.ro && !x.r.req && !x.r.lead && x.v != null && String(x.v) !== "" && modeOf(x) !== "edit" && x.inp.view().clearOn !== false;
+  const clears = (x) => !x.r.ro && !x.r.req && !x.r.lead && modeOf(x) !== "edit" && (!!badOf(x.r.key) || (x.v != null && String(x.v) !== "" && x.inp.view().clearOn !== false));
 
   function paint() {
     const v = L.view(s);
     R.forEach((x) => x.el.classList.toggle("on", !!modeOf(x)));
-    R.forEach((x, key) => { const t = modeOf(x) ? "" : estOf(key); x.dim.textContent = t ? t + EST : ""; });   /* 추정 값: 흐린 글 '…(추정)'이 값 자리를 덮음 · 고르거나 입력하는 동안은 입력기가 제 값을 보임 */
+    R.forEach((x, key) => { const b = modeOf(x) === "edit" ? null : badOf(key), t = b || modeOf(x) ? "" : estOf(key); x.dim.hidden = !b && !t; x.dim.classList.toggle("bad", !!b); x.dim.textContent = b ? b.t : t ? t + EST : ""; });   /* 추정 값: 흐린 글 '…(추정)'이 값 자리를 덮음 · 고르거나 입력하는 동안은 입력기가 제 값을 보임 */
     R.forEach((x) => { x.clr.hidden = !clears(x); });
-    const w = v.rows.find((q) => q.why);
-    if (w) { if (!whyEl) { whyEl = document.createElement("div"); whyEl.className = "if-why"; whyEl.setAttribute("role", "status"); } whyEl.textContent = w.why; R.get(w.key).el.after(whyEl); }
+    const b = s.cur != null && modeOf(R.get(s.cur)) !== "edit" ? badOf(s.cur) : null, w = b ? { key: s.cur, why: b.err } : v.rows.find((q) => q.why);
+    if (w) { if (!whyEl) { whyEl = document.createElement("div"); whyEl.className = "if-why"; whyEl.setAttribute("role", "status"); } whyEl.classList.toggle("bad", !!b); whyEl.textContent = w.why; R.get(w.key).el.after(whyEl); }
     else if (whyEl) { whyEl.remove(); whyEl = null; }
   }
   function apply(fx, e) {
@@ -71,6 +74,7 @@ export function infoRows(box, o) {
     el.addEventListener("mousedown", (e) => { if (e.button === 0 && modeOf(x) !== "edit") e.preventDefault(); });
     el.addEventListener("click", () => { if (modeOf(x) === "edit") return; x.inp.send({ type: "press" }); if (modeOf(x)) send({ type: "in", row: r.key }); });
     host.addEventListener("keydown", (e) => { if (modeOf(x) === "sel" && !e.defaultPrevented && !e.isComposing) send({ type: "key", row: r.key, key: e.key }, e); else paint(); });
+    host.addEventListener("keydown", (e) => { if (modeOf(x) !== "sel" || !/^(Delete|Backspace|Escape)$/.test(e.key) || !badOf(r.key)) return; e.preventDefault(); e.stopPropagation(); o.fix(r.key, e.key !== "Escape"); }, true);
     host.addEventListener("focusin", () => send({ type: "in", row: r.key }));
     host.addEventListener("focusout", () => setTimeout(paint, 0));
     host.addEventListener("input", paint);
@@ -81,7 +85,6 @@ export function infoRows(box, o) {
   paint();
 
   return {
-    enter(key, test) { if (!R.has(key)) return; send({ type: "mark", row: key }); const x = R.get(key); x.inp.el.focus({ preventScroll: true }); x.inp.send({ type: "open" }); if (test) x.inp.send({ type: "key", key: "Enter" }); },
     mark(key) { if (R.has(key)) send({ type: "mark", row: key }); },
     refresh() { R.forEach((x, key) => { const v = o.value(key); if (v !== x.v && modeOf(x) !== "edit") { x.v = v; x.inp.send({ type: "set", v }); } }); paint(); },
     cur: () => s.cur,
