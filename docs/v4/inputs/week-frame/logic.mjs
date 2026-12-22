@@ -23,6 +23,13 @@ const snapTo = (s, h) => Math.round(h / s.snap) * s.snap;
 export function mergeRows(days, L) { const out = []; days.forEach((d) => { const A = L.filter((x) => x.d === d).sort((a, b) => a.s - b.s); let cur = null; A.forEach((x) => { if (cur && x.s <= cur.e + 1e-9) cur.e = Math.max(cur.e, x.e); else { cur = { d, s: x.s, e: x.e }; out.push(cur); } }); }); return out; }
 // 겹침 판정: 같은 요일에서 시간이 겹치는 줄 짝([i, j]) — 맞닿기만 한 것은 겹침 아님
 export function overlaps(rows) { const L = rows.map((x, i) => ({ i, d: x.d, s: typeof x.s === 'number' ? x.s : tn(x.s), e: typeof x.e === 'number' ? x.e : tn(x.e) })).filter((x) => x.s != null && x.e != null), out = []; for (let a = 0; a < L.length; a++) for (let b = a + 1; b < L.length; b++) if (L[a].d === L[b].d && L[a].s < L[b].e - 1e-9 && L[b].s < L[a].e - 1e-9) out.push([L[a].i, L[b].i]); return out; }
+// 닫힌 모습의 요약 한 줄: 요일마다 'HH:MM–HH:MM'(여러 구간은 쉼표), 시각이 같은 이어진 요일은 '월–금'으로 묶음 — 예 '월–금 09:00–18:00' · '월 14:00–16:00 · 수 14:00–16:00'
+export function sumText(days, rows) {
+  const L = rows.map((x) => ({ d: x.d, s: typeof x.s === 'number' ? x.s : tn(x.s), e: typeof x.e === 'number' ? x.e : tn(x.e) })).filter((x) => days.includes(x.d) && x.s != null && x.e != null && x.e > x.s), out = [];
+  days.forEach((d, c) => { const t = L.filter((x) => x.d === d).sort((a, b) => a.s - b.s).map((x) => th(x.s) + '–' + th(x.e)).join(', '); if (!t) return; const last = out[out.length - 1];
+    if (last && last.t === t && last.c1 === c - 1) { last.c1 = c; last.d1 = d; } else out.push({ t, d0: d, d1: d, c1: c }); });
+  return out.map((g) => (g.d0 === g.d1 ? g.d0 : g.d0 + '–' + g.d1) + ' ' + g.t).join(' · ');
+}
 const commit = (s, L) => { const L2 = L.filter((x) => x.e > x.s), rows = (s.merge ? mergeRows(s.days, L2) : L2).map((x) => { const z = Object.assign({}, x, { s: th(x.s), e: th(x.e) }); delete z.i; return z; });
   return { s: Object.assign({}, s, { rows, dg: null, sel: null }), fx: [{ t: 'save', v: rows.map((x) => Object.assign({}, x)) }] }; };
 
@@ -75,6 +82,6 @@ export function view(s) {
   const bg = []; s.bg.forEach((x) => { const s0 = tn(x.s), e0 = tn(x.e); if (!D.includes(x.d) || s0 == null || e0 == null) return; const q = box({ d: x.d, s: s0, e: e0 }); if (q) bg.push(Object.assign(q, { t: x.t || '', out: !!x.out, tip: (x.t || '수업') + ' · ' + x.s + '–' + x.e + ' (읽기 전용)' })); });
   const blocks = []; disp.forEach((x) => { const q = box(x); if (q) blocks.push(Object.assign(q, { i: x.i, sT: th(x.s), eT: th(x.e), sel: x.i === sel, drag: !!g && (x.i === -1 || x.i === g.i), xOn: x.i === sel, tip: x.d + '요일 ' + th(x.s) + '–' + th(x.e) })); });
   const sx = sel >= 0 ? base.find((x) => x.i === sel) : null;
-  return { hours: TO - F, days: D.map((t, c) => ({ t, c, ink: t === '일' ? '빨강-7' : t === '토' ? '요일-토' : '회색-7' })), lines, bg, blocks, dragging: !!g,
+  return { hours: TO - F, days: D.map((t, c) => ({ t, c, ink: t === '일' ? '빨강-7' : t === '토' ? '요일-토' : '회색-7' })), lines, bg, blocks, dragging: !!g, sumT: sumText(D, s.rows),
     sel: sx ? Object.assign({}, sx, { s: th(sx.s), e: th(sx.e) }) : null };
 }
