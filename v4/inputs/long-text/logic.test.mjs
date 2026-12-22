@@ -1,7 +1,7 @@
 // 입력기 ② 긴 글 시험 — 도면(시안 Inputs ② · 결정표 B1 · B8 · B9)의 키 규칙 한 줄 = 시험 한 개 이상.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { init, on, view, clip } from './logic.mjs';
+import { init, on, view, clip, marks } from './logic.mjs';
 
 function run(s, evs) { let fx = []; for (const ev of evs) { const r = on(s, ev); s = r.s; fx = fx.concat(r.fx); } return { s, fx, names: fx.map((x) => x.t) }; }
 const key = (k, m = {}) => Object.assign({ type: 'key', key: k }, m);
@@ -92,4 +92,42 @@ test('보기: 3줄까지만 보이고 넘으면 더 보기 · 접기', () => {
 
 test('단위 · 정렬은 긴 글에 없다', () => {
   const v = view(init({ v: MEMO, unit: '원', align: '오른쪽' })); assert.equal(v.unitOn, false); assert.equal(v.align, '왼쪽');
+});
+
+test('글자 수: 한도가 있는 칸의 입력 중에만 친 수/한도', () => {
+  const s = run(sel({ v: '안내', max: 50 }), [{ type: 'press' }, typed('안내 메모')]).s;
+  let v = view(s); assert.equal(v.countOn, true); assert.equal(v.countT, '5/50'); assert.equal(v.max, 50);
+  assert.equal(view(sel({ v: '안내', max: 50 })).countOn, false);
+  assert.equal(view(on(sel({ v: '안내' }), { type: 'press' }).s).countOn, false);
+});
+
+test('채움 칸: 목록을 받아 입력 중에만 넣기 단추 줄 · 글 안의 #{이름} 자리를 조각으로 표시', () => {
+  const o = { v: '#{학생이름} 학생 #{없는칸} 안내', fills: ['학생이름', { k: '수업일정', t: '수업 일정' }] };
+  let v = view(init(o)); assert.equal(v.fillOn, false); assert.deepEqual(v.fills, [{ k: '학생이름', t: '학생이름' }, { k: '수업일정', t: '수업 일정' }]);
+  assert.deepEqual(v.parts.map((p) => [p.t, p.fill, p.known]), [['#{학생이름}', '학생이름', true], [' 학생 ', '', false], ['#{없는칸}', '없는칸', false], [' 안내', '', false]]);
+  assert.deepEqual(v.parts.map((p) => p.bg), ['강조-연한바탕', '없음', '빨강-2', '없음']); assert.equal(v.parts[0].ink, '강조-진함'); assert.equal(v.parts[2].ink, '빨강-7');
+  assert.equal(view(on(sel(o), { type: 'press' }).s).fillOn, true);
+  assert.equal(view(on(sel({ v: '글' }), { type: 'press' }).s).fillOn, false);
+  assert.deepEqual(marks('글만', []).map((p) => p.t), ['글만']); assert.deepEqual(marks('', []), []);
+  assert.deepEqual(marks('#{} #{줄\n바꿈}', []).map((p) => p.fill), ['']);
+});
+
+test('채움 칸 넣기: 커서 자리에 #{이름} · 고른 글은 바꿈 · 커서는 넣은 글 뒤', () => {
+  const o = { v: '안녕하세요 학생', fills: ['학생이름'] }, s = on(sel(o), { type: 'press' }).s;
+  let r = on(s, { type: 'fill', k: '학생이름', at: 6 });
+  assert.equal(r.s.t, '안녕하세요 #{학생이름}학생'); assert.deepEqual(r.fx, [{ t: 'focus' }, { t: 'caret', at: 13 }]); assert.equal(r.s.v, o.v);
+  r = on(s, { type: 'fill', k: '학생이름', at: 6, end: 8 }); assert.equal(r.s.t, '안녕하세요 #{학생이름}');
+  r = on(s, { type: 'fill', k: '학생이름' }); assert.equal(r.s.t, '안녕하세요 학생#{학생이름}');
+  assert.deepEqual(saves(on(r.s, key('Enter', { ctrl: true })).fx), ['안녕하세요 학생#{학생이름}']);
+  /* 목록에 없는 이름 · 고르지 않은 칸은 아무 일 없음 */
+  assert.equal(on(s, { type: 'fill', k: '다른칸' }).s, s); const idle = init(o); assert.equal(on(idle, { type: 'fill', k: '학생이름' }).s, idle);
+});
+
+test('채움 칸 넣기: 고른 채 = 입력을 열고 끝에 · 못 고치는 칸 = 이유 알림 · 한도를 넘으면 넣지 않고 알림', () => {
+  let r = on(sel({ v: '안내', fills: ['학생이름'] }), { type: 'fill', k: '학생이름' });
+  assert.equal(r.s.mode, 'edit'); assert.equal(r.s.t, '안내#{학생이름}');
+  r = on(sel({ v: '안내', fills: ['학생이름'], ro: '발송한 글은 바꿀 수 없습니다' }), { type: 'fill', k: '학생이름' });
+  assert.equal(r.s.mode, 'sel'); assert.deepEqual(r.fx, [{ t: 'notice', text: '발송한 글은 바꿀 수 없습니다' }]);
+  const s = on(sel({ v: '12345', max: 10, fills: ['학생이름'] }), { type: 'press' }).s; r = on(s, { type: 'fill', k: '학생이름' });
+  assert.equal(r.s.t, '12345'); assert.deepEqual(r.fx.map((f) => f.t), ['focus', 'notice']);
 });
