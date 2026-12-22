@@ -38,11 +38,11 @@ const bad = [];
 for (const f of Object.keys(files)) { const p = path.join(V4, f), old = fs.existsSync(p) ? fs.readFileSync(p, "utf8") : null;
   if (old === files[f]) continue; if (CHECK) bad.push("v4/" + f + " 가 원본 값과 다름"); else fs.writeFileSync(p, files[f]); }
 
-// ── 배포물: v4/ → docs/v4/ 그대로(조립 도구 · 검사 · 설명 글은 빼고) ──
+// ── 배포물: v4/ → docs/v4/ 그대로(조립 도구 · 검사 · 시험 · 설명 글은 빼고) ──
 const SKIP = new Set(["build.cjs", "check.cjs", "README.md", "values/extra.json"]);
 const walk = (d, base, out) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name), r = path.relative(base, f).split(path.sep).join("/");
   if (e.isDirectory()) walk(f, base, out); else out.push(r); } return out; };
-const src = walk(V4, V4, []).filter((r) => !SKIP.has(r)), dst = fs.existsSync(OUT) ? walk(OUT, OUT, []) : [];
+const src = walk(V4, V4, []).filter((r) => !SKIP.has(r) && !/(\.test\.mjs|\.browser\.mjs|README\.md)$/.test(r)), dst = fs.existsSync(OUT) ? walk(OUT, OUT, []) : [];
 for (const r of src) { const a = fs.readFileSync(path.join(V4, r)), p = path.join(OUT, r), b = fs.existsSync(p) ? fs.readFileSync(p) : null;
   if (b && a.equals(b)) continue; if (CHECK) bad.push("docs/v4/" + r + (b ? " 가 원본과 다름" : " 없음")); else { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, a); } }
 for (const r of dst) if (!src.includes(r)) { if (CHECK) bad.push("docs/v4/" + r + " 는 원본에 없는 파일"); else fs.unlinkSync(path.join(OUT, r)); }
