@@ -1,27 +1,31 @@
 // 앱 — 입구(로그인 → 관 고르기)를 띄우고, 들어오면 공용 틀을 그린다. 틀의 상태는 여기 한 곳, 부품은 값을 받아 그리기만 한다.
 // 작동 원본: project/Full.dc.html ▼틀:코드(frSide · frFit · 메뉴 누름 · 프로필 · 학원 칸 · 채팅 여닫기) · tools/build-app.cjs(주소 ↔ 메뉴 · Alt 키 · 관 바꾸기)
-import { style, put, on } from "./core/dom.js?v=84c18716";
-import { iconBtnCss } from "./core/iconbtn.js?v=84c18716";
-import { RAIL, MENU } from "./values/menu.js?v=84c18716";
-import { N } from "./values/values.js?v=84c18716";
-import { BRANCH } from "./server/branch.js?v=84c18716";
-import { ROLE } from "./server/role.js?v=84c18716";
-import { startGate, logout, switchBr, inApp, G } from "./entry/gate.js?v=84c18716";
-import { routeOf, urlOf, home, see, subOrder, firstSub } from "./route.js?v=84c18716";
-import { layout, place, layoutCss, fit } from "./frame/layout.js?v=84c18716";
-import { academy, academyMenu, academyCss } from "./frame/academy.js?v=84c18716";
-import { topbar, topbarCss } from "./frame/topbar.js?v=84c18716";
-import { profileMenu, profileCss } from "./frame/profile.js?v=84c18716";
-import { popoverCss } from "./frame/popover.js?v=84c18716";
-import { sidebar, sidebarCss } from "./frame/sidebar.js?v=84c18716";
-import { chat, chatCss } from "./frame/chat.js?v=84c18716";
-import { bottombar, bottombarCss, BASE_KEYS } from "./frame/bottombar.js?v=84c18716";
-import { toast } from "./frame/toast.js?v=84c18716";
-import { viewSet } from "./view/set.js?v=84c18716";
-import { studentList } from "./menus/student-list.js?v=84c18716";
+import { style, put, on } from "./core/dom.js?v=51371a7e";
+import { iconBtnCss } from "./core/iconbtn.js?v=51371a7e";
+import { RAIL, MENU } from "./values/menu.js?v=51371a7e";
+import { N } from "./values/values.js?v=51371a7e";
+import { BRANCH } from "./server/branch.js?v=51371a7e";
+import { SRV } from "./server/server.js?v=51371a7e";
+import { viewPrefs } from "./server/view-prefs.mjs?v=51371a7e";
+import { ROLE } from "./server/role.js?v=51371a7e";
+import { startGate, logout, switchBr, inApp, G } from "./entry/gate.js?v=51371a7e";
+import { routeOf, urlOf, home, see, subOrder, firstSub } from "./route.js?v=51371a7e";
+import { layout, place, layoutCss, fit } from "./frame/layout.js?v=51371a7e";
+import { academy, academyMenu, academyCss } from "./frame/academy.js?v=51371a7e";
+import { topbar, topbarCss } from "./frame/topbar.js?v=51371a7e";
+import { profileMenu, profileCss } from "./frame/profile.js?v=51371a7e";
+import { popoverCss } from "./frame/popover.js?v=51371a7e";
+import { sidebar, sidebarCss } from "./frame/sidebar.js?v=51371a7e";
+import { chat, chatCss } from "./frame/chat.js?v=51371a7e";
+import { bottombar, bottombarCss, BASE_KEYS } from "./frame/bottombar.js?v=51371a7e";
+import { toast } from "./frame/toast.js?v=51371a7e";
+import { viewSet } from "./view/set.js?v=51371a7e";
+import { studentList } from "./menus/student-list.js?v=51371a7e";
 
 // 메뉴 자리 → 그 화면의 명세(보기 묶음에 넘김). 화면은 메뉴가 바뀔 때 한 번 놓고, 틀이 다시 그려져도 그대로 둔다.
 const SCREEN = { "학생/학생 목록": studentList };
+
+const PREFS = viewPrefs(SRV.call);   /* 보기 설정 저장 자리 — 관에 들어올 때마다 새로 읽음 */
 
 const appEl = document.getElementById("app"), gateEl = document.getElementById("gate");
 // 틀 상태: 지금 메뉴(rs · ss) · 서브 메뉴 펼침(wide, suser = 직접 폄) · 채팅 펼침(chat, cuser) · 채팅 폭 · 창 폭 · 서랍 · 열린 메뉴
@@ -48,7 +52,7 @@ let view = null, viewKey = "";
 function screen(fresh) {
   const key = MENU[S.rs][0] + "/" + MENU[S.rs][1][S.ss][0], spec = SCREEN[key], body = appEl.querySelector(".fr-body");
   if (fresh || key !== viewKey) { if (view) view.destroy(); viewKey = key;
-    view = spec ? viewSet(body, spec, { notice: toast, go: (loc, swap) => { const u = urlOf(S.rs, S.ss, loc.row, loc.tab); if (swap) { history.replaceState(null, "", u); fromHash(); } else location.hash = u; } }) : null; }
+    view = spec ? viewSet(body, spec, { notice: toast, prefs: PREFS, go: (loc, swap) => { const u = urlOf(S.rs, S.ss, loc.row, loc.tab); if (swap) { history.replaceState(null, "", u); fromHash(); } else location.hash = u; } }) : null; }
   if (view) view.show({ row: S.row, tab: S.tab });
 }
 // 주소 → 지금 메뉴. 잘못된 주소 · 못 보는 칸이면 첫 화면(첫 메뉴의 첫 칸)
@@ -81,5 +85,5 @@ window.addEventListener("keydown", (e) => { if (!inApp()) return;
 startGate(gateEl, {
   onShow: (app) => { appEl.hidden = !app; },
   // 관을 고르면(fresh) 늘 첫 화면, 같은 탭 새로고침이면 주소 그대로
-  onEnter: (v, fresh) => { if (fresh) { const R = home(); history.replaceState(null, "", urlOf(R.rs, R.ss)); S.aca = false; S.prof = false; S.drawer = false; } fromHash(true); },
+  onEnter: (v, fresh) => { PREFS.enter((window.hadaMe.branches[v] || {}).id); if (fresh) { const R = home(); history.replaceState(null, "", urlOf(R.rs, R.ss)); S.aca = false; S.prof = false; S.drawer = false; } fromHash(true); },
 });

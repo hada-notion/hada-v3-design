@@ -10,10 +10,10 @@
 //   열 머리 메뉴 = tools/parts/tpl/table-grid.html 의 열 머리 메뉴(폭 200 · 줄 36 · 아이콘 16 · 켜진 것 강조 글자 · 못 누르는 것 흐린 글자) — 필터 · 막대 줄은 아직 없음
 //   묶음 = tools/menus/parts/grid-lib.js 줄 세우기(묶은 열 맨 앞 · 묶음 첫 줄에만 값 · 묶음 사이 진한 선 · 보조창에 연 줄의 묶음만 줄마다 펼침) · core/01-markup.txt(data-gh 올리면 보임 · data-gx)
 // DOM 일 원본: tools/menus/parts/grid-lib.js csPtr(끌기 4 문턱 · 끈 직후 누름 무시 · 채우기 손잡이) · colResize(두 번 누르기 450ms · 내용 맞춤 폭) · colDown(열 끌어 옮기기 미리 보기 · 가장자리 굴림) · csFocus(키 받는 입력)
-import { css, esc, style } from "../core/dom.js?v=84c18716";
-import { icon } from "../icons/icon.js?v=84c18716";
-import { N } from "../values/values.js?v=84c18716";
-import * as L from "./logic.mjs?v=84c18716";
+import { css, esc, style } from "../core/dom.js?v=51371a7e";
+import { icon } from "../icons/icon.js?v=51371a7e";
+import { N } from "../values/values.js?v=51371a7e";
+import * as L from "./logic.mjs?v=51371a7e";
 
 export const tableCss = css`
 .tbx{position:relative;overflow:auto;box-sizing:border-box;font-family:var(--글꼴-기본);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-9);background:var(--회색-1)}

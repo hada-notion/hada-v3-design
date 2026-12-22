@@ -1,7 +1,8 @@
 // 보기 묶음의 페이지 한 장 — 페이지 틀에 탭 줄 · 도구 단추 · 보기 설정 줄 · 본문(표 또는 정보 줄) · 보조창을 엮는 조립 규칙. 메뉴 페이지도 개별 페이지도 이 한 장이다(다른 것은 넘겨받는 값뿐).
 //   page(host, o, hk) → { setTab, tabName, rows, cols, ready, change, refresh, focus, editing, asideOpen, asideToggle, asideClose, asideStep, infoCur, table, destroy }
 //     o = { path [{ label(글 또는 함수), icon, go }], close, icon, tone, title(글 또는 함수), sub, add 추가 단추 이름표, tab 처음 탭 번호, mark 처음 고를 정보 줄,
-//           tabs [{ label, icon, keys [도구 단추 이름], list 또는 info }] }
+//           tabs [{ label, icon, keys [도구 단추 이름], list 또는 info }],
+//           place 화면 자리 글자(뒤에 '/탭 이름'을 붙여 저장 자리가 됨), prefs 보기 설정 저장 길 { get(자리) → Promise 값 또는 없음, set(자리, 값) · clear(자리) → Promise{ ok, why } · 연결 끊김 = 거절된 Promise }(없으면 저장 안 함) }
 //       list = 표 탭: { noun 줄 이름, load() → Promise{ ok, why, rows [줄 열쇠], cols [열 선언] }, text(줄, 열) 칸 글, value(줄, 열) 저장된 값, save(줄, 열, 값), title(줄), sub(줄), expand 크게 보기 단추,
 //                        icon(줄) → 줄 아이콘 { icon, tone [바탕, 글자] }(이름 열 앞), est(줄, 열) → 추정 값 글(그 칸이 추정 값이면 — 값 대신 흐린 글 '…(추정)' + 주황 점선 테두리) }
 //       info = 정보 탭: { title 구역 제목, rows [열 선언], value(열), save(열, 값), est(열), list · row 이 줄들이 어느 목록의 어느 줄인가(저장됨 표시를 받는 값) }
@@ -10,22 +11,22 @@
 //   값은 한 곳: 표 칸 · 보조창 정보 줄 · 정보 탭이 모두 list.value 로 읽고 change → list.save 로 고친다. 고치면 hk.changed 로 알려 다른 자리도 다시 그린다.
 // 원본: 표와 입력기 잇기 · 값 묶음 바꾸기(지우기 · 붙여넣기 · 채우기 · 되돌리기) = 표 시험판이 하던 일(tools/menus/parts/grid-lib.js 의 ce* · csClear · csPaste · csFill 와 같은 일)
 //   정렬 · 그룹화 · 숨기기 = 표 작동 층의 보기 상태를 설정 줄(칩 · 판)과 잇는 일. 열 머리 메뉴와 설정 줄은 같은 상태를 쓴다(서버 저장소 docs/기준/화면/보기-어긋남-261219.md 7장). 줄 차례는 arrange(표 작동 층)로 세워 표에 넘긴다 — 원본 tools/menus/parts/grid-lib.js 줄 세우기 · core/06-js.txt 판 값
-//     고친 줄은 그 줄을 고르는 동안 그 자리, 다른 줄로 옮기면 정렬 자리로(묶음이 있으면 바로) — 보기-어긋남-261219.md 11장. 상태는 화면에만 둔다(저장 없음)
+//     고친 줄은 그 줄을 고르는 동안 그 자리, 다른 줄로 옮기면 정렬 자리로(묶음이 있으면 바로) — 보기-어긋남-261219.md 11장. [저장]을 눌러야 저장된다 — 저장 · 초기화는 o.prefs 로 건네받은 길로만(서버가 됐다고 답한 뒤에만 알림 · 초기화 꼴)
 //   빈 자리 문구 = tools/menus/parts/core/06-js.txt slotSay(불러오는 중… · 아직 …이 없습니다 · 목록을 읽지 못했습니다) · tools/srv-rows.js srvEmpty(다시 읽기) · 빈 줄 모양 = tools/parts/tpl/table-grid.html role=status 줄
-import { css, esc, style, put, on } from "../core/dom.js?v=84c18716";
-import { iconBtnCss } from "../core/iconbtn.js?v=84c18716";
-import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=84c18716";
-import { tabsCss, tabs } from "../page/tabs.js?v=84c18716";
-import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=84c18716";
-import { asideCss, asideFrame, asideHead } from "../page/aside.js?v=84c18716";
-import { viewPopCss, sortPop, groupPop, hidePop } from "../page/viewpop.js?v=84c18716";
-import { table } from "../table/draw.js?v=84c18716";
-import { arrange, SORT_MAX, GROUP_MAX } from "../table/logic.mjs?v=84c18716";
-import { infoRows } from "../info/rows.js?v=84c18716";
-import { inputOf, idle } from "./inputs.js?v=84c18716";
-import { cellAlign, cellHtml } from "./cell.js?v=84c18716";
-import { saved, watchSaved, savedHold } from "./saved.js?v=84c18716";
-import { N } from "../values/values.js?v=84c18716";
+import { css, esc, style, put, on } from "../core/dom.js?v=51371a7e";
+import { iconBtnCss } from "../core/iconbtn.js?v=51371a7e";
+import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=51371a7e";
+import { tabsCss, tabs } from "../page/tabs.js?v=51371a7e";
+import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=51371a7e";
+import { asideCss, asideFrame, asideHead } from "../page/aside.js?v=51371a7e";
+import { viewPopCss, sortPop, groupPop, hidePop } from "../page/viewpop.js?v=51371a7e";
+import { table } from "../table/draw.js?v=51371a7e";
+import { arrange, viewValue, SORT_MAX, GROUP_MAX } from "../table/logic.mjs?v=51371a7e";
+import { infoRows } from "../info/rows.js?v=51371a7e";
+import { inputOf, idle } from "./inputs.js?v=51371a7e";
+import { cellAlign, cellHtml } from "./cell.js?v=51371a7e";
+import { saved, watchSaved, savedHold } from "./saved.js?v=51371a7e";
+import { N } from "../values/values.js?v=51371a7e";
 
 export const viewPageCss = css`
 .pv{display:contents}
@@ -96,6 +97,13 @@ export function page(box, o, hk) {
   const sorted = (i) => { const t = T[i], S = t.tbl ? t.tbl.state() : null; return !!S && (S.sort.length > 0 || S.group.length > 0); };
   const tsend = (ev) => { const t = T[P.tab]; if (t.tbl) t.tbl.send(ev); };
   const sortSet = (fn) => { const t = T[P.tab]; if (!t.tbl) return; const list = t.tbl.state().sort.map((x) => x.slice()); fn(list, t.cols.map((c) => c.key).filter((k) => !list.some((x) => x[0] === k))); tsend({ type: "sort", list }); };   /* fn(목록, 아직 안 건 열) */
+
+  // ── 보기 설정 저장 · 초기화(알림 글 원본 = tools/menus/parts/core/05-js.txt saveCfg · resetCfg · 연결 끊김 = info-lib.js NET) ──
+  const placeOf = (i) => o.place + "/" + o.tabs[i].label;
+  const prefOf = (i) => (o.prefs ? o.prefs.get(placeOf(i)).catch(() => null) : null);   /* 못 읽으면 기본 꼴 */
+  const prefDo = (ask, what, done) => ask.then((r) => { if (r.ok) { done(); hk.notice("설정 " + what); } else hk.notice(r.why); }, () => hk.notice(what + "하지 못했어요 · 인터넷 연결을 확인해 주세요"));
+  function viewSave() { const i = P.tab, t = T[i]; if (t.tbl && o.prefs) prefDo(o.prefs.set(placeOf(i), viewValue(t.tbl.state())), "저장", () => {}); }
+  function viewReset() { const i = P.tab, t = T[i]; if (t.tbl && o.prefs) prefDo(o.prefs.clear(placeOf(i)), "초기화", () => { if (!dead) t.tbl.send({ type: "viewReset" }); }); }
 
   // ── 값 바꾸기(한 묶음 = 되돌리기 한 번). list = [{ row, col, v }] — 못 고치는 칸 · 같은 값은 뺌 ──
   function change(i, list, keep) {
@@ -182,7 +190,7 @@ export function page(box, o, hk) {
   function load(i) {
     const t = T[i], L = listOf(i);
     t.st = "loading"; note(t, "불러오는 중…");
-    L.load().then((r) => {
+    Promise.all([L.load(), prefOf(i)]).then(([r, pref]) => {
       if (dead) return;
       if (!r || !r.ok) { t.st = "err"; note(t, "목록을 읽지 못했습니다" + (r && r.why ? " · " + r.why : ""), true); }
       else if (!r.rows.length) { t.st = "none"; t.rows = []; t.cols = (r.cols || []).map(width); note(t, "아직 " + L.noun + iga(L.noun) + " 없습니다"); }
@@ -191,6 +199,7 @@ export function page(box, o, hk) {
         t.box.innerHTML = '<div class="pv-grid" aria-label="' + esc(L.noun) + ' 표"></div>';
         t.tbl = table(t.box.firstChild, { rows: r.rows, cols: t.cols.map((c) => Object.assign({}, c, { lead: c.lead === true, group: canGroup(c), align: cellAlign(c) })), text: L.text, html: (row, col) => cellOf(i, row, col), keys: idle(L.noun + " 표"), open: (req) => openCell(i, req), fx: (f) => fx(i, f), onSel: (sel) => moved(i, sel) });
       }
+      if (pref && t.tbl) t.tbl.send({ type: "viewLoad", value: pref });   /* 표를 그린 같은 차례 안에서 — 기본 꼴이 먼저 보이지 않음 */
       t.wait.splice(0).forEach((f) => f());
       if (i === P.tab) { asideSync(); if (t.tbl && box.getClientRects().length && (!document.activeElement || document.activeElement === document.body)) t.tbl.focus(); }
     });
@@ -244,7 +253,7 @@ export function page(box, o, hk) {
     fold: () => { P.fold = !P.fold; head(); }, close: () => hk.close(), crumb: (el) => hk.crumb(+el.dataset.i),
     tab: (el) => { const i = +el.dataset.i; if (i === P.tab) return; setTab(i); hk.tab(i); },
     tool: (el) => { const k = el.dataset.k; if (k === "settings") { P.tools = !P.tools; if (P.pop) popSet(null); else head(); } else if (k === "aside") asideToggle(); },
-    view: (el) => { const k = el.dataset.k; if (k === "reset") tsend({ type: "viewReset" }); else if (T[P.tab].tbl && (k === "sort" || k === "group" || k === "hide")) popSet(P.pop === k ? null : k); },
+    view: (el) => { const k = el.dataset.k; if (k === "save") viewSave(); else if (k === "reset") viewReset(); else if (T[P.tab].tbl && (k === "sort" || k === "group" || k === "hide")) popSet(P.pop === k ? null : k); },
     chipx: (el) => { const k = el.dataset.k; tsend(k === "sort" ? { type: "sort", list: [] } : k === "group" ? { type: "group", col: el.dataset.c } : { type: "colHideAll", hide: false }); },
     expand: () => { const t = T[P.tab]; if (t.arow != null) hk.expand(t.arow, t.acol); }, asidex: asideClose,
     again: () => load(P.tab),
