@@ -28,7 +28,7 @@ export function viewSet(host, spec, env) {
   const owner = () => (item && item.hist() ? [item] : [menu, item ? 0 : undefined]);
   const hist = () => { if (dead) return; const [pg, i] = owner(); env.hist(pg.hist(i)); };
   const back = (k) => { const [pg, i] = owner(); pg.back(k, i); };
-  const list = { noun: spec.noun, load: spec.load, text: spec.text, value: spec.value, save: spec.save, title: spec.rowTitle, sub: spec.rowSub, icon: spec.rowIcon, est: spec.est, make: spec.make, drop: spec.drop, trash: spec.trash, restore: spec.restore, watch: spec.watch, expand: true };
+  const list = { noun: spec.noun, load: spec.load, text: spec.text, value: spec.value, save: spec.save, title: spec.rowTitle, sub: spec.rowSub, icon: spec.rowIcon, est: spec.est, make: spec.make, drop: spec.drop, preview: spec.preview, trash: spec.trash, restore: spec.restore, watch: spec.watch, expand: true };
   const menu = page(menuEl, { path: [{ label: spec.group, icon: spec.icon }, { label: spec.title }], close: false, icon: spec.icon, tone: spec.tone, title: spec.title,
     place: spec.group + "/" + spec.title, prefs: env.prefs, tabs: spec.tabs.map((t) => ({ label: t.label, icon: t.icon, keys: MENU_KEYS, list })) },
     { close() {}, crumb() {}, front: () => { if (item) env.go({ row: null, tab: "" }); }, tab: () => hist(), hist: () => hist(), notice: env.notice, changed, expand: (row, col) => { carry = col; env.go({ row, tab: "" }); } });

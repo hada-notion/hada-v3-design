@@ -67,7 +67,7 @@ const icon = MENU.find((g) => g[0] === GROUP)[1].find((m) => m[0] === TITLE)[1];
 export const studentList = {
   group: GROUP, title: TITLE, icon, tone: ["파랑-1", "파랑-7-2"], noun: "학생",
   tabs: [{ label: "전체", icon: "table" }],
-  load, text: STU.val, value: STU.val, save: STU.save, trash: STU.trash, restore: STU.restore, watch: STU.watch,
+  load, text: STU.val, value: STU.val, save: STU.save, preview: STU.preview, trash: STU.trash, restore: STU.restore, watch: STU.watch,
   /* 상태 · 문의 일시의 처음 값은 서버가 정함 */
   make: { need: [NAME], unit: "명", add: STU.add, sync: STU.sync, why: noAdd, keys: (v) => sameKeys(v[NAME], [v[TEL]], String(v[BIRTH] || "").includes(EST) ? "" : v[BIRTH]), have, find: (v) => findStudent((q) => SRV.call(q), v[NAME], [v[TEL]].filter(Boolean)) },
   drop: { label: "삭제", sub: "휴지통으로", done: "휴지통으로 이동했습니다" },

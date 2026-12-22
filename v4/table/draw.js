@@ -56,6 +56,7 @@ button.tb-end{cursor:pointer}
 .tb-c.gx>.tb-t{opacity:.45}
 .tb-row:hover .tb-c.gx>.tb-t{opacity:1}
 .tb-c.can:hover{background-color:var(--바탕-종이)}
+.tb-row.ls,.tb-row.ls .tb-c.can:hover{background-color:var(--강조-연한바탕)}
 .tb-c.pinl,.tb-hc.pinl{box-shadow:inset calc(var(--선-1) * -1) 0 0 var(--회색-2-2)}
 .tb-c.sel,.tb-c.sel:hover,.tb-c.rg,.tb-c.rg:hover{background:var(--강조-연한바탕)}
 .tb-c.rg.rga,.tb-c.rg.rga:hover{background:var(--회색-1)}
@@ -152,10 +153,10 @@ export function table(box, o) {
       if (edit && edit.row === key && r.sig) { r.el.style.top = px(ri * ROW_H); r.el.dataset.ri = ri; return; }   /* 입력 중인 줄은 다시 그리지 않음(입력칸 · 조합이 끊기지 않게) — 닫힌 뒤에 그림 */
       const gl = !!G && ri < n - 1 && G.start[G.start.length - 1][ri + 1] === ri + 1;   /* 묶음 끝 줄(어느 단계든) = 아래 선을 진하게 — 바뀌지 않는 바깥 단계의 칸은 그 선을 가림 */
       const go = gl && G.start.length > 1 && G.start[0][ri + 1] === ri + 1;   /* 2단계: 바깥 묶음이 바뀌는 선은 안쪽 묶음 선보다 진하게(대표 261222) */
-      const html = rowHtml(v, ri, key), sig = ri + "|" + gl + "|" + go + "|" + html;
+      const html = rowHtml(v, ri, key), ls = !!v.lines && v.lines.has(key), sig = ri + "|" + gl + "|" + go + "|" + ls + "|" + html;
       if (sig === r.sig) return;
       if (keys && r.el.contains(keys)) inn.appendChild(keys);
-      r.sig = sig; r.el.innerHTML = html; r.el.classList.toggle("gl", gl); r.el.classList.toggle("go", go); r.el.style.top = px(ri * ROW_H); r.el.dataset.ri = ri; fitRow(v, r);
+      r.sig = sig; r.el.innerHTML = html; r.el.classList.toggle("gl", gl); r.el.classList.toggle("go", go); r.el.classList.toggle("ls", ls); r.el.setAttribute("aria-selected", String(ls)); r.el.style.top = px(ri * ROW_H); r.el.dataset.ri = ri; fitRow(v, r);
     });
     rowEls.forEach((r, key) => { if (live.has(key)) return; if (keys && r.el.contains(keys)) inn.appendChild(keys); r.el.remove(); rowEls.delete(key); });
     if (cd && cd.kind === "col") colPaint();

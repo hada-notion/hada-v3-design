@@ -86,7 +86,7 @@ const spec = {
   load: () => Promise.resolve({ ok: true, rows, cols: COLS }),
   make: { need: ["name"], add: (L) => Promise.resolve({ ok: true, rows: L.map((v) => { const k = "s" + (rows.length + 1); rows.push(k); data[k] = Object.assign(Object.fromEntries(COLS.map((c) => [c.key, ""])), { state: "문의", hold: false }, v); return { row: k }; }) }) },
   drop: { label: "삭제", sub: "휴지통으로", done: "휴지통으로 이동했습니다", why: (row) => (row === "s5" ? "발송 기록이 있는 학생" : "") },
-  text, value: raw, trash: DID, restore: DID,
+  text, value: raw, preview: () => Promise.resolve({ ok: true, lines: [] }), trash: DID, restore: DID,
   save: (L) => { L.forEach((x) => { data[x.row][x.col] = x.v; }); return YES(); },
   rowTitle: (row) => data[row].name, rowSub: (row) => data[row].school + " · " + data[row].grade,
   rowIcon: (row) => ({ icon: "user", tone: TONE[data[row].state] }), est,

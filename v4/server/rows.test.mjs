@@ -32,6 +32,12 @@ test('읽기: 줄 · 칸 이름 · 고칠 자리가 없는 칸', async () => {
   const F = mk(), r = await F.S.read(); assert.deepEqual(r.rows, ['srv:s1', 'srv:s2', 'srv:s3']); assert.deepEqual(r.locked, []); assert.equal(F.S.val('srv:s1', '이름'), '예시 1'); assert.equal(F.S.val('srv:s1', '보류'), false);
   F.how = (q) => ({ ok: true, rows: [{ row: 's1', cells: { 이름: { v: '예시', src: {} }, 보류: { hidden: true, src: {} }, 학교: { v: 'x', src: {} } } }] }); assert.deepEqual((await F.S.read()).locked, ['생일', '문의일', '보류', '학년', '학교']);
 });
+test('지우기 미리 보기: 같이 갈 것만 글로 · 막힘 · 거절 · 200줄까지(넘으면 보내지 않음)', async () => {
+  const F = mk(); await F.S.read(); F.sent = []; F.how = () => ({ ok: true, rows: [{ t: 'students', label: '학생', n: 2 }, { t: 'records', label: '학습기록', n: 3 }] });
+  assert.deepEqual(await F.S.preview(['srv:s1', 'srv:s2']), { ok: true, lines: ['학습기록 3개'] }); assert.deepEqual(F.sent, [{ op: 'trashPreview', items: [{ t: 'students', id: 's1' }, { t: 'students', id: 's2' }] }]); assert.equal(F.S.rows().length, 3);
+  F.how = () => ({ ok: true, rows: [], blocked: '고정 기록' }); assert.deepEqual(await F.S.preview(['srv:s1']), { ok: false, why: '고정 기록' }); F.how = () => 'net'; assert.equal((await F.S.preview(['srv:s1'])).ok, false);
+  F.sent = []; const r = await F.S.preview(Array(201).fill('srv:s1')); assert.equal(r.ok, false); assert.match(r.why, /200줄까지/); assert.equal(F.sent.length, 0);
+});
 test('고치기: 화면 먼저 → edits 한 번 → 그 줄만 다시 읽어 서버가 바꾼 칸까지', async () => {
   const F = mk(); await F.S.read(); F.db.s1.생년추정 = 'true'; F.db.s1.생일 = '2012-01-01'; await F.S.read(); F.sent = []; const seen = []; F.S.watch((r) => seen.push(r));
   const p = F.S.save(put('s1', '생일', '2012.03.04')); assert.equal(F.S.val('srv:s1', '생일'), '2012.03.04'); assert.equal(F.S.busy('srv:s1', '생일'), true); assert.deepEqual(await p, { ok: true, lost: [] }); await idle();

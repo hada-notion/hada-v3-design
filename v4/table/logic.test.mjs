@@ -100,13 +100,13 @@ test('[1-6] Esc 한 번(입력창이 esc 로 닫힘) = 고른 채', () => {
   assert.deepEqual(at(r.s), ['r1', 'grade']);
 });
 
-test('[1-7] Esc 한 번 더 = 고름 풀기(다음 겹으로 이어 가게 먹지 않음)', () => {
-  const r = on(mk(['r1', 'grade']), key('Escape'));
-  assert.equal(r.s.sel, null);
-  assert.deepEqual(r.fx, [{ t: 'deselect', row: 'r1' }]);
+test('[1-7] Esc 한 번 더 = 그 줄을 고름 · 또 한 번 = 고름 풀기 · 고른 것이 없으면 먹지 않음(다음 겹)', () => {
+  let r = on(mk(['r1', 'grade']), key('Escape')); assert.deepEqual(at(r.s), ['r1', 'grade']); assert.deepEqual(r.s.line.rows, ['r1']); assert.equal(r.fx[0].t, 'eat');
+  r = on(r.s, key('Escape')); assert.equal(r.s.sel, null); assert.equal(r.s.line, null); assert.deepEqual(r.fx, [{ t: 'eat' }]);
+  assert.deepEqual(on(r.s, key('Escape')).fx, []); assert.deepEqual(on(r.s, key('Delete')).fx, [], '고름 표시 없이 지워지지 않음');
 });
 
-test('[1-7] Esc 는 한 겹씩: 범위 → 고름 풀기', () => {
+test('[1-7] Esc 는 한 겹씩: 범위 → 칸 하나', () => {
   let r = run(mk(['r1', 'grade']), key('ArrowDown', { shift: true }), key('Escape'));
   assert.deepEqual(r.fx, [{ t: 'eat' }]); assert.equal(view(r.s).range.single, true); assert.deepEqual(at(r.s), ['r1', 'grade']);
 });
@@ -231,11 +231,30 @@ test('[2-5] Delete = 범위 비우기 신호(표가 값을 직접 지우지 않�
   assert.deepEqual(at(on(s, key('Delete')).s), ['r1', 'grade']);
 });
 
-test('[2-5] Esc 로 칸 고름을 푼 바로 다음 Delete = 그 줄 지우기 신호 · 다른 키 · 누름이 끼면 풀림', () => {
-  let r = run(mk(['r2', 'grade']), key('Escape'), key('Delete'));
-  assert.deepEqual(r.fx, [{ t: 'eat' }, { t: 'rowDelete', row: 'r2' }]);
-  r = run(mk(['r2', 'grade']), key('Escape'), key('a'), key('Delete')); assert.deepEqual(r.fx, []);
-  r = run(mk(['r2', 'grade']), key('Escape'), press('r1', 'memo'), key('Escape'), key('Delete')); assert.deepEqual(pick(r.fx, 'rowDelete').row, 'r1');
+const lines = (r) => r.s.line && r.s.line.rows;
+test('줄 고름: Shift+↑↓ = 이어서 더 고름 · 줄임 · 시작 줄 너머로 · ↑↓ = 한 줄로 옮김 · 가장자리 · 화면을 따라 굴림', () => {
+  const S = on(mk(['r2', 'grade']), key('Escape')).s, sh = { shift: true };
+  let r = on(S, key('ArrowDown', sh)); assert.deepEqual(lines(r), ['r2', 'r3']); assert.deepEqual(pick(r.fx, 'scrollTo'), { t: 'scrollTo', row: 'r3', col: 'grade' });
+  r = on(r.s, key('ArrowUp', sh)); assert.deepEqual(lines(r), ['r2']); r = on(r.s, key('ArrowUp', sh)); assert.deepEqual(lines(r), ['r1', 'r2']); r = on(r.s, key('ArrowUp', sh)); assert.deepEqual(lines(r), ['r1', 'r2'], '맨 위');
+  r = on(r.s, key('ArrowDown')); assert.deepEqual(lines(r), ['r2']); assert.deepEqual(at(r.s), ['r2', 'grade']);
+});
+test('줄 고름: Delete = 고른 줄 모두 지우기 신호 · 칸에 하는 키와 붙여넣기는 하는 일 없음 · 복사 = 보이는 칸 모두 · 칸 범위와 손잡이는 없음', () => {
+  const S = run(mk(['r1', 'grade']), key('Escape'), key('ArrowDown', { shift: true })).s, v = view(S);
+  assert.deepEqual(on(S, key('Delete')).fx, [{ t: 'eat' }, { t: 'rowDelete', rows: ['r1', 'r2'] }]); assert.equal(v.range, null); assert.equal(v.handle, null); assert.deepEqual([...v.lines], ['r1', 'r2']);
+  for (const k of ['a', 'Enter', 'F2', 'Backspace', 'ArrowLeft', 'Tab']) { const r = on(S, key(k)); assert.equal(r.s, S, k); assert.deepEqual(r.fx.filter((f) => f.t !== 'eat'), [], k); }
+  assert.deepEqual(on(S, { type: 'compose' }).fx, []); assert.equal(pick(on(S, { type: 'paste' }).fx, 'paste'), undefined);
+  const c = pick(on(S, { type: 'copy' }).fx, 'copy'); assert.deepEqual([c.rows, c.cols, c.n], [['r1', 'r2'], S.order, 2 * S.order.length]);
+});
+test('줄 고름: Shift+누름 = 거기까지 · 그냥 누름 = 칸 고름(입력창 아님) · 고른 줄 우클릭은 그대로 · 다른 줄 우클릭 · 빈 곳 누름은 풀림', () => {
+  const S = on(mk(['r1', 'grade']), key('Escape')).s, r = on(S, press('r3', 'memo', { shift: true })); assert.deepEqual(lines(r), ['r1', 'r2', 'r3']);
+  const q = on(S, press('r1', 'grade')); assert.equal(q.s.line, null); assert.equal(pick(q.fx, 'open'), undefined); assert.deepEqual(at(q.s), ['r1', 'grade']);
+  assert.equal(on(r.s, { type: 'pick', row: 'r2', col: 'memo' }).s, r.s); assert.equal(on(S, { type: 'pick', row: 'r3', col: 'memo' }).s.line, null); assert.equal(on(r.s, { type: 'pressOut' }).s.line, null);
+  assert.deepEqual(on(mk(['r1', 'grade']), press('r3', 'memo', { shift: true })).fx, [], '칸 고름에서는 하는 일 없음');
+});
+test('줄 고름: 줄 차례가 바뀌어도 고른 줄만 · 사라진 줄은 빠짐 · 다 사라지면 옆 줄의 칸 고름 · 열쇠가 바뀌면 이어짐', () => {
+  const S = run(mk(['r1', 'grade']), key('Escape'), key('ArrowDown', { shift: true })).s, ch = (rows, o) => on(S, Object.assign({ type: 'rowsChanged', rows }, o));
+  assert.deepEqual(lines(ch(['r2', 'r3', 'r1'])), ['r2', 'r1'], '사이에 낀 줄은 안 고름'); let r = ch(['r1', 'r3']); assert.deepEqual(lines(r), ['r1']); assert.deepEqual(at(r.s), ['r1', 'grade']);
+  r = ch(['r3'], { near: true }); assert.equal(lines(r), null); assert.deepEqual(at(r.s), ['r3', 'grade']); assert.deepEqual(lines(ch(['n1', 'r2', 'r3'], { was: { r1: 'n1' } })), ['n1', 'r2']);
 });
 
 test('[2-6] Backspace = 비우고 입력(빈 글로 입력창)', () => {
