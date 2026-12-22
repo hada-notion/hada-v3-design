@@ -455,6 +455,13 @@ await t('보기 설정 줄: 정렬 판 — 칸 고르기 · 차례 바꾸기 · 
   await vb('sort').click(); await wait(); await cell(0, 2).click(); await wait(); eq(await vpOn(), 0, '판 밖을 누르면 닫힘');
   await page.locator(M + '.ps-t[data-k="reset"]').click(); await wait(); eq((await vs()).sort, []); eq(await chips(), []); eq((await vs()).rows.slice(0, 2), ['s1', 's2']);
 });
+await t('보조창 폭: 왼쪽 끝을 끌어 기본 ~ 본문 절반 · ← → · 두 번 누르면 기본 · 다시 열어도 그대로 · 고른 칸 그대로', async () => {
+  await cell(3, 1).click(); if (!(await page.locator(M + '.as').count())) await tool('aside').click(); await wait(); const w = () => page.locator(M + '.as').evaluate((e) => e.offsetWidth), half = await page.locator(M + '.pg-main').evaluate((e) => Math.floor(e.clientWidth / 2)), g = page.locator(M + '.as-rs');
+  const pull = async (dx) => { const b = await g.boundingBox(), x = b.x + b.width / 2, y = b.y + 300; await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + dx / 2, y); await page.mouse.move(x + dx, y); await page.mouse.up(); await wait(); };
+  eq(await w(), 380); await pull(-120); eq(await w(), 500); await pull(-2000); yes(Math.abs((await w()) - half) <= 1, '본문의 절반까지 ' + (await w()) + ' / ' + half); await sortShot('aside-wide'); eq(await sel(), [3, 1]);
+  await page.locator(M + '.as [data-pg="asidex"]').click(); await wait(); await tool('aside').click(); await wait(); yes(Math.abs((await w()) - half) <= 1, '다시 열어도 그대로');
+  await g.focus(); await key('ArrowRight'); yes(Math.abs((await w()) - half + 16) <= 1); await pull(2000); eq(await w(), 380, '기본보다 좁아지지 않음'); await pull(-50); await g.dblclick({ position: { x: 4, y: 300 } }); await wait(); eq(await w(), 380);
+});
 await t('판의 속성 찾기: 네 판 모두 · 열면 바로 침 · 초성 · 띄어쓰기 없이 · Enter = 첫 줄 · 없으면 안내 · Esc = 글 지움 → 판 닫음', async () => {
   const seen = () => vp('[data-n]:visible').evaluateAll((a) => a.map((e) => e.dataset.n)), say = () => vp('.vp-say:visible').allInnerTexts(), type = (x) => page.keyboard.type(x);
   await cell(3, 2).click(); await tool('settings').click(); await vb('hide').click(); await wait(); await type('ㅎㄱ'); await wait(); yes((await seen()).includes('학교') && !(await seen()).includes('이름'), String(await seen())); eq(await vp('.vp-eh:visible').count(), 0); await sortShot('prop-find');

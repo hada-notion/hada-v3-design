@@ -40,7 +40,7 @@ import { ask } from "../core/ask.js";
 import { pageCss, pageFrame, pageHead } from "../page/frame.js";
 import { tabsCss, tabs } from "../page/tabs.js";
 import { toolsCss, toolBtns, toolRow } from "../page/tools.js";
-import { asideCss, asideFrame, asideHead } from "../page/aside.js";
+import { asideCss, asideFrame, asideGrip, asideHead } from "../page/aside.js";
 import { viewPopCss, sortPop, groupPop, hidePop } from "../page/viewpop.js";
 import { table } from "../table/draw.js";
 import { arrange, viewValue, SORT_MAX, GROUP_MAX } from "../table/logic.mjs";
@@ -114,6 +114,8 @@ export function page(box, o, hk) {
       title: mine(L.title, (row) => String(U.value(row, lead())) || "새 " + L.noun), sub: mine(L.sub, () => ""), icon: L.icon && mine(L.icon, () => ({ icon: o.icon, tone: o.tone })), est: L.est && mine(L.est, () => "") });
   }
   const listOf = (i) => T[i].L || null;
+
+  asideGrip(asideEl);
 
   // ── 머리 ──
   function head() {
