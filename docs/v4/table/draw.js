@@ -1,0 +1,260 @@
+// 빈 표 — 그리기 층. 작동 층(logic.mjs)의 그릴 값을 표로 그리고, DOM 일(누름 · 키 · 끌기 · 열 구분선 · 열 머리 · 굴림)을 이벤트로 넣고, 효과를 처리한다.
+//   table(box, o) → { send(ev), redraw(), focus(), state() }
+//     box = 표가 들어갈 상자(크기는 자리 몫). o = { rows [줄 열쇠], cols [작동 층 cols + label 열 이름 · align '오른쪽' · lead 이름 열(조금 굵게)], sel, multiCol, linkGo,
+//       text(줄 열쇠, 열 열쇠) → 칸에 보일 글, keys = 키를 받을 요소(입력기가 만든 쉬는 입력 요소 — 표는 고른 칸에 놓고 키만 듣는다),
+//       open(req) = 입력기 여는 함수, fx(효과) = 자리가 받을 효과(aside · copy · paste · clear · fill · undo · redo · notice · colWidth · colOrder …) }
+//     req = { row, col, how, text?, rows?, host 그 칸 상자, el 키 받는 요소, close(how: enter | tab | shift-tab | esc | blur) }
+//   표는 입력기를 모른다. 값도 모른다(글은 text 로 물어 그리기만 하고, 바꾸는 일은 효과로 알린다).
+// 모양 원본: tools/parts/tpl/table-grid.html(머리 줄 · 줄 · 칸 · 이유 한 줄) · tools/menus/parts/core/01-markup.txt(.tbx-* 모양) · tools/menus/parts/grid-lib.js(줄 높이 · 고정 열 선)
+// DOM 일 원본: tools/menus/parts/grid-lib.js csPtr(끌기 4 문턱 · 끈 직후 누름 무시 · 채우기 손잡이) · colResize(두 번 누르기 450ms · 내용 맞춤 폭) · colDown(열 끌어 옮기기 미리 보기 · 가장자리 굴림) · csFocus(키 받는 입력)
+import { css, esc, style } from "../core/dom.js";
+import { N } from "../values/values.js";
+import * as L from "./logic.mjs";
+
+export const tableCss = css`
+.tb{position:relative;overflow:auto;box-sizing:border-box;font-family:var(--글꼴-기본);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-9);background:var(--회색-1)}
+.tb-in{position:relative;width:max-content;min-width:0}
+.tb-hr{display:grid;grid-template-columns:var(--w);align-items:center;position:sticky;top:0;z-index:var(--층-겹침);background:var(--회색-1)}
+.tb-hc{position:relative;box-sizing:border-box;padding:var(--간격-칸여백) var(--간격-묶음);font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기);color:var(--회색-6);white-space:nowrap;cursor:pointer;user-select:none;touch-action:none}
+.tb-hc.pin{position:sticky;z-index:var(--층-고정);background:var(--회색-1)}
+.tb-hc.mv{background:var(--강조-연한바탕);color:var(--회색-9);z-index:var(--층-겹침-위)}
+.tb-hc::before,.tb-c::before{content:"";position:absolute;top:0;bottom:0;right:0;width:var(--선-1);background:var(--회색-2);pointer-events:none}
+.tb-rs{position:absolute;top:0;right:0;width:var(--간격-9);height:100%;cursor:col-resize;touch-action:none;display:flex;justify-content:center;opacity:0;transition:opacity var(--시간-빠름)}
+.tb-hc:hover .tb-rs,.tb-rs.on{opacity:1}
+.tb-rs>i{width:var(--선-굵게);height:var(--크기-16);margin-top:var(--간격-칸여백);border-radius:var(--모서리-작은);background:var(--회색-3)}
+.tb-rs.on>i{background:var(--강조)}
+.tb-body{position:relative;isolation:isolate}
+.tb-row{position:absolute;left:0;display:grid;grid-template-columns:var(--w);align-items:center;box-sizing:border-box;height:calc(var(--간격-칸여백) * 2 + var(--줄-21));border-top:var(--선-1) solid transparent;line-height:var(--크기-20);background:var(--회색-1);cursor:pointer}
+.tb-c{position:relative;align-self:stretch;box-sizing:border-box;min-width:0;display:flex;align-items:center;padding:0 var(--간격-묶음)}
+.tb-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tb-hl{display:inline-block;vertical-align:top}
+.tb-c.right{justify-content:flex-end}
+.tb-c.lead{font-weight:var(--굵기-500);line-height:calc(var(--간격-칸여백) * 2 + var(--줄-21) - var(--선-1))}
+.tb-c:hover{box-shadow:inset 0 0 0 var(--선-1) var(--회색-3);z-index:var(--층-겹침)}
+.tb-c.pin{position:sticky;z-index:var(--층-고정);background-color:inherit}
+.tb-c.pinl,.tb-hc.pinl{box-shadow:inset calc(var(--선-1) * -1) 0 0 var(--회색-2-2)}
+.tb-c.sel,.tb-c.sel:hover,.tb-c.rg,.tb-c.rg:hover{background:var(--강조-연한바탕)}
+.tb-c.rg.rga,.tb-c.rg.rga:hover{background:var(--회색-1)}
+.tb-c.sel::before,.tb-c.rg::before,.tb-c:hover::before{display:none}
+.tb-c.pair{box-shadow:inset 0 0 0 var(--선-굵게) var(--강조-연한바탕)}
+.tb-c.r0{z-index:var(--층-겹침-위)}
+.tb-c.pin.r0,.tb-c.ed{z-index:var(--층-고정-위)}
+.tb-c.ed .tb-fh{display:none}
+.tb-c.mv{background:var(--강조-연한바탕);z-index:var(--층-겹침-위)}
+.tb-tr{transition:transform var(--시간-빠름) var(--시간-곡선)}
+.tb-ring{position:absolute;left:0;top:0;box-sizing:border-box;pointer-events:none}
+.tb-ring.many{border:var(--선-초점)}
+.tb-fh{position:absolute;right:calc(var(--간격-6) * -1);bottom:calc(var(--간격-6) * -1);width:var(--간격-12);height:var(--간격-12);box-sizing:border-box;background:var(--강조);border:var(--선-굵게) solid var(--회색-1);border-radius:var(--모서리-둥근);cursor:crosshair;pointer-events:auto}
+.tb-why{position:absolute;left:0;height:0;z-index:var(--층-팝오버)}
+.tb-whyi{position:sticky;left:var(--간격-묶음);display:inline-flex;align-items:center;gap:var(--간격-기본);box-sizing:border-box;min-height:var(--크기-32);padding:var(--간격-붙임) var(--간격-묶음);background:var(--회색-2);border-radius:var(--모서리-기본);box-shadow:var(--그림자-팝오버);white-space:nowrap}
+`;
+const ROW_H = N["간격-칸여백"] * 2 + N["줄-21"];   /* 줄 높이(값 이름으로 셈 — 모양 글의 줄 높이와 같은 식) */
+const PAD_X = N["간격-묶음"];
+const DRAG_MIN = 4, COL_MIN = 3, AGAIN_RS = 450, EDGE = 56, EDGE_STEP = 18, SETTLE = 170, HANDLE_HIT = 8;   /* 끌기 문턱 · 구분선 두 번 누르기 · 가장자리 굴림 — 부품 원본 그대로 */
+
+export function table(box, o) {
+  style(tableCss);
+  o = o || {};
+  const meta = {}; (o.cols || []).forEach((c) => { meta[c.key] = { label: c.label == null ? c.key : c.label, align: c.align || "", lead: !!c.lead }; });
+  let s = L.init({ rows: o.rows, cols: o.cols, sel: o.sel, multiCol: o.multiCol, linkGo: o.linkGo, rowH: ROW_H });
+  let V = null, edit = null, noClick = false, cd = null, lastRs = null, raf = 0, headSig = "", whyEl = null;
+  const keys = o.keys || null, rowEls = new Map();
+  box.classList.add("tb");
+  box.innerHTML = '<div class="tb-in"><div class="tb-hr" role="row"></div><div class="tb-body" role="rowgroup"></div></div>';
+  const inn = box.firstChild, head = inn.firstChild, body = inn.lastChild;
+  box.setAttribute("role", "grid");
+
+  // ── 그리기 ──
+  const px = (n) => n + "px";
+  const riOf = (key) => s.rows.indexOf(key);
+  function cellEl(row, col) { const r = rowEls.get(row), ci = V ? V.cols.findIndex((c) => c.key === col) : -1; return r && ci >= 0 ? r.el.querySelector('[data-ci="' + ci + '"]') : null; }
+  function headHtml(v) {
+    return v.cols.map((c, ci) => '<div class="tb-hc' + (c.pinned ? " pin" : "") + (c.lastPinned ? " pinl" : "") + '" role="columnheader" data-ci="' + ci + '"><span class="tb-hl">' + esc(meta[c.key].label) + '</span><span class="tb-rs" data-rs="' + ci + '" title="끌어서 열 너비 변경, 두 번 누르면 자동 맞춤"><i></i></span></div>').join("");
+  }
+  function rowHtml(v, ri, key) {
+    const R = v.range, cw = v.win.cols; let h = "";
+    for (let ci = cw.a; ci < cw.b; ci++) {
+      const c = v.cols[ci], m = meta[c.key], q = L.cellAt(v, ri, ci), many = !!q.edge, first = !!R && ri === R.r0 && ci === R.c0;
+      const cls = "tb-c" + (c.pinned ? " pin" : "") + (c.lastPinned ? " pinl" : "") + (m.align === "오른쪽" ? " right" : "") + (m.lead ? " lead" : "")
+        + (q.sel && !many && v.selBg ? " sel" : "") + (many ? " rg" + (q.sel ? " rga" : "") : "") + (first ? " r0" : "")
+        + (v.pair && v.pair.row === key && v.pair.col === c.key ? " pair" : "");
+      /* 범위 테두리 · 채우기 손잡이는 범위 첫 칸에 얹은 상자 하나(그 칸과 같이 굴러가고, 고정 열이면 같이 붙음) */
+      const ring = first && (many || v.handle) ? '<span class="tb-ring' + (many ? " many" : "") + '" data-ring="' + (R.r1 - R.r0) + "x" + (R.c1 - R.c0) + '">' + (v.handle ? '<span class="tb-fh" data-fh="1"></span>' : "") + "</span>" : "";
+      h += '<div class="' + cls + '" role="gridcell" data-ci="' + ci + '"><span class="tb-t">' + esc(o.text ? o.text(key, c.key) : "") + "</span>" + ring + "</div>";
+    }
+    return h;
+  }
+  function fitRow(v, r) {   /* 글로 못 넘기는 자리 값(고정 열의 왼쪽 자리 · 범위 상자 크기)을 넣음 */
+    r.el.querySelectorAll(".pin").forEach((c) => { c.style.left = px(v.cols[+c.dataset.ci].left || 0); });
+    const g = r.el.querySelector("[data-ring]"), R = v.range;
+    if (g && R) { let w = 0; for (let ci = R.c0; ci <= R.c1; ci++) w += v.cols[ci].w; g.style.width = px(w); g.style.height = px((R.r1 - R.r0 + 1) * ROW_H - 1); }
+  }
+  function draw() {
+    const had = !!keys && document.activeElement === keys;
+    const v = V = L.view(s), n = s.rows.length;
+    inn.style.setProperty("--w", v.cols.map((c) => px(c.w)).join(" "));
+    body.style.height = px(n * ROW_H);
+    const hs = headHtml(v);
+    if (hs !== headSig) { headSig = hs; head.innerHTML = hs; }
+    head.querySelectorAll(".pin").forEach((c) => { c.style.left = px(v.cols[+c.dataset.ci].left || 0); });
+    /* 보이는 줄 + 고른 칸의 줄 · 범위 첫 줄 · 입력 중인 줄(굴려서 창 밖으로 나가도 키 받는 요소와 입력칸이 살아 있게) */
+    const W = v.win.rows, want = new Set();
+    for (let i = W.from; i < W.to; i++) want.add(i);
+    if (v.anchor) want.add(v.anchor.ri); if (v.range) want.add(v.range.r0); if (edit && riOf(edit.row) >= 0) want.add(riOf(edit.row));
+    const live = new Set();
+    want.forEach((ri) => {
+      const key = s.rows[ri]; live.add(key);
+      let r = rowEls.get(key);
+      if (!r) { r = { el: document.createElement("div"), sig: "" }; r.el.className = "tb-row"; r.el.setAttribute("role", "row"); rowEls.set(key, r); body.appendChild(r.el); }
+      if (edit && edit.row === key && r.sig) { r.el.style.top = px(ri * ROW_H); r.el.dataset.ri = ri; return; }   /* 입력 중인 줄은 다시 그리지 않음(입력칸 · 조합이 끊기지 않게) — 닫힌 뒤에 그림 */
+      const html = rowHtml(v, ri, key), sig = ri + "|" + html;
+      if (sig === r.sig) return;
+      if (keys && r.el.contains(keys)) inn.appendChild(keys);
+      r.sig = sig; r.el.innerHTML = html; r.el.style.top = px(ri * ROW_H); r.el.dataset.ri = ri; fitRow(v, r);
+    });
+    rowEls.forEach((r, key) => { if (live.has(key)) return; if (keys && r.el.contains(keys)) inn.appendChild(keys); r.el.remove(); rowEls.delete(key); });
+    /* 못 고치는 이유 한 줄: 그 줄 바로 아래에 뜸(줄을 밀지 않음) */
+    if (v.why && riOf(v.why.row) >= 0) {
+      if (!whyEl) { whyEl = document.createElement("div"); whyEl.className = "tb-why"; whyEl.setAttribute("role", "status"); body.appendChild(whyEl); }
+      whyEl.innerHTML = '<span class="tb-whyi">' + esc(v.why.text) + "</span>"; whyEl.style.top = px((riOf(v.why.row) + 1) * ROW_H); whyEl.style.width = px(v.width);
+    } else if (whyEl) { whyEl.remove(); whyEl = null; }
+    if (cd && cd.kind === "col") colPaint();
+    placeKeys(had);
+  }
+  /* 키 받는 요소는 고른 칸 안에 둠(한글 첫 자모가 그 자리에서 이어지게). 고른 칸이 없으면 표 안에 둠 */
+  function placeKeys(had) {
+    if (!keys || edit) return;
+    const to = (s.sel && cellEl(s.sel.row, s.sel.col)) || inn;
+    if (keys.parentElement !== to) to.appendChild(keys);
+    if (had && document.activeElement !== keys) keys.focus({ preventScroll: true });
+  }
+  function focus() { if (keys && !edit && document.activeElement !== keys) keys.focus({ preventScroll: true }); }
+
+  // ── 효과 ──
+  function viewport() { return { type: "viewport", top: box.scrollTop, left: box.scrollLeft, h: box.clientHeight, w: box.clientWidth, hh: head.offsetHeight }; }
+  function scrollToCell(row, col) {
+    const ri = riOf(row), v = V, ci = v.cols.findIndex((c) => c.key === col); if (ri < 0 || ci < 0) return;
+    const y = L.rowScroll(ri, ROW_H, { top: box.scrollTop, h: box.clientHeight, hh: head.offsetHeight }); if (y != null) box.scrollTop = y;
+    const c = v.cols[ci];
+    if (!c.pinned) {   /* 옆으로: 고정 열에 가리지 않게 · 오른쪽 끝에 잘리지 않게 */
+      let x = 0, pw = 0; v.cols.forEach((q, i) => { if (i < ci) x += q.w; if (q.pinned) pw += q.w; });
+      if (x - box.scrollLeft < pw) box.scrollLeft = x - pw; else if (x + c.w - box.scrollLeft > box.clientWidth) box.scrollLeft = x + c.w - box.clientWidth;
+    }
+    s = L.on(s, viewport()).s; draw();
+  }
+  function openCell(f) {
+    scrollToCell(f.row, f.col);
+    const host = cellEl(f.row, f.col); if (!host || !o.open) { send({ type: "closed", how: "esc" }); return; }
+    if (keys && keys.parentElement !== host) host.appendChild(keys);
+    host.classList.add("ed"); edit = { row: f.row, col: f.col, host };
+    const req = { row: f.row, col: f.col, how: f.how, host, el: keys, close };
+    if (f.text !== undefined) req.text = f.text; if (f.rows) req.rows = f.rows;
+    o.open(req);
+  }
+  function close(how) {
+    if (!edit) return;
+    edit.host.classList.remove("ed"); edit = null;
+    send({ type: "closed", how });
+    if (how !== "blur") focus();   /* 칸 밖을 눌러 닫힌 것이면 포커스를 뺏지 않음(표 안 누름이면 그 누름이 다시 줌) */
+  }
+  function apply(fx, e) {
+    for (const f of fx) {
+      if (f.t === "eat") { if (e && e.preventDefault) e.preventDefault(); }
+      else if (f.t === "scrollTo") scrollToCell(f.row, f.col);
+      else if (f.t === "open") openCell(f);
+      else if (o.fx) o.fx(f);
+    }
+  }
+  function send(ev, e) { const r = L.on(s, ev); s = r.s; draw(); apply(r.fx, e); return r.fx; }
+
+  // ── 누름 · 끌기 ──
+  function hit(el) { const c = el && el.closest ? el.closest(".tb-c") : null; if (!c || !body.contains(c)) return null; const ri = +c.parentElement.dataset.ri, ci = +c.dataset.ci, col = V.cols[ci]; return col && s.rows[ri] !== undefined ? { ri, ci, row: s.rows[ri], col: col.key } : null; }
+  function hitAt(x, y) { for (const el of document.elementsFromPoint(x, y)) { const h = hit(el); if (h) return h; } return null; }
+  function track(mv, up) { const end = (ev) => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", end); window.removeEventListener("pointercancel", end); up(ev); }; window.addEventListener("pointermove", mv); window.addEventListener("pointerup", end); window.addEventListener("pointercancel", end); }
+  function dragged() { noClick = true; setTimeout(() => { noClick = false; }, 0); focus(); }   /* 끈 직후의 누름(click)은 무시 */
+
+  box.addEventListener("mousedown", (e) => { if (!edit && e.button === 0 && e.target.closest && e.target.closest(".tb-row,.tb-hr")) e.preventDefault(); });   /* 키 받는 요소의 포커스 · 글자 고르기가 누름에 풀리지 않게 */
+  box.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    const t = e.target, rs = t.closest(".tb-rs"), hc = t.closest(".tb-hc");
+    if (rs) return colResize(e, +rs.dataset.rs);
+    if (hc) return colDown(e, +hc.dataset.ci);
+    if (edit || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    const x = e.clientX, y = e.clientY;
+    let fill = !!t.closest("[data-fh]");
+    if (!fill) { const fh = body.querySelector("[data-fh]"); if (fh) { const b = fh.parentElement.getBoundingClientRect(); fill = x >= b.right - HANDLE_HIT && x <= b.right + HANDLE_HIT && y >= b.bottom - HANDLE_HIT && y <= b.bottom + HANDLE_HIT; } }
+    const st = hitAt(x, y);
+    if (!fill && !st) { send({ type: "pressOut" }); return; }
+    cd = { kind: fill ? "fill" : "sel", st, on: false, last: "" };
+    if (fill) { e.preventDefault(); e.stopPropagation(); }
+    track((ev) => {
+      const d = cd; if (!d) return; if (!d.on && Math.hypot(ev.clientX - x, ev.clientY - y) < DRAG_MIN) return;
+      const h = hitAt(ev.clientX, ev.clientY); if (!h) return;
+      if (d.kind === "sel") { if (!d.on && h.ri === d.st.ri && h.ci === d.st.ci) return; d.on = true; const k = h.ri + ":" + h.ci; if (k !== d.last) { d.last = k; send({ type: "drag", from: { row: d.st.row, col: d.st.col }, to: { row: h.row, col: h.col } }); } return; }
+      d.on = true; if (h.row !== d.last) { d.last = h.row; send({ type: "fillDrag", row: h.row }); }
+    }, () => {
+      const d = cd; cd = null; if (!d || !d.on) return;
+      if (d.kind === "fill") send({ type: "fillDrop" });
+      dragged();
+    });
+  });
+  box.addEventListener("click", (e) => {
+    if (noClick || edit || e.target.closest(".tb-hr")) return;
+    const h = hit(e.target); if (!h) return;
+    send({ type: "press", row: h.row, col: h.col, detail: e.detail, shift: e.shiftKey, ctrl: e.ctrlKey, meta: e.metaKey, alt: e.altKey, touch: e.pointerType === "touch", t: Date.now() }, e);
+    focus();
+  });
+
+  // ── 열 너비 · 열 옮기기 ──
+  /* 내용에 맞춘 폭: 그려진 그 열 칸의 글 · 열 이름 가운데 가장 긴 것(잘리지 않게) */
+  function fitW(ci) { let m = 0; inn.querySelectorAll('[data-ci="' + ci + '"]').forEach((c) => { const t = c.querySelector(".tb-t,.tb-hl"); if (t && t.scrollWidth > m) m = t.scrollWidth; }); return m + PAD_X * 2 + 2; }
+  function colResize(e, ci) {
+    e.stopPropagation(); e.preventDefault();
+    const col = V.cols[ci]; if (!col) return;
+    const now = Date.now(), last = lastRs; lastRs = { key: col.key, t: now };
+    if (last && last.key === col.key && now - last.t < AGAIN_RS) { lastRs = null; send({ type: "colAutoFit", col: col.key, fit: fitW(ci) }); return; }   /* 두 번 누르기 = 내용에 맞춤 */
+    const x0 = e.clientX, w0 = col.w, fit = fitW(ci), grip = () => head.querySelector('[data-rs="' + ci + '"]');
+    if (grip()) grip().classList.add("on");
+    track((ev) => { send({ type: "colResize", col: col.key, w: w0 + ev.clientX - x0, fit }); if (grip()) grip().classList.add("on"); }, () => { if (grip()) grip().classList.remove("on"); });
+  }
+  function colPaint() {   /* 끄는 동안 미리 보기: 끄는 열은 손을 따라가고, 사이의 열은 한 칸씩 비켜 섬 */
+    const d = cd;
+    inn.querySelectorAll("[data-ci]").forEach((c) => {
+      const k = +c.dataset.ci; let tx = 0;
+      if (d.moved) { if (k === d.a) tx = d.dx; else if (d.b > d.a && k > d.a && k <= d.b) tx = -d.W[d.a]; else if (d.b < d.a && k >= d.b && k < d.a) tx = d.W[d.a]; }
+      c.style.transform = tx ? "translateX(" + px(tx) + ")" : "";
+      c.classList.toggle("mv", d.moved && k === d.a); c.classList.toggle("tb-tr", d.moved && (k !== d.a || d.settle));
+    });
+  }
+  function colClear() { inn.querySelectorAll("[data-ci]").forEach((c) => { c.style.transform = ""; c.classList.remove("mv", "tb-tr"); }); }
+  function colDown(e, a) {
+    e.preventDefault();
+    const col = V.cols[a]; if (!col) return;
+    const W = V.cols.map((c) => c.w), pre = []; let acc = 0; W.forEach((w) => { pre.push(acc); acc += w; });
+    const total = acc, x0 = e.clientX, sc0 = box.scrollLeft, np = V.cols.filter((c) => c.pinned).length, fixed = !col.movable, lo = np && !fixed ? pre[np] - pre[a] : -pre[a];   /* 고정 열은 끌어 옮기지 않음 · 다른 열도 고정 구역 안으로 못 들어감 */
+    const d = cd = { kind: "col", a, b: a, dx: 0, W, moved: false, settle: false };
+    let lastX = x0, alive = true;
+    const calc = () => { const dx = Math.max(lo, Math.min(total - pre[a] - W[a], lastX - x0 + box.scrollLeft - sc0)), mid = pre[a] + dx + W[a] / 2; let b = W.length - 1; for (let k = 0; k < W.length; k++) if (mid < pre[k] + W[k]) { b = k; break; } d.dx = dx; d.b = b; colPaint(); };
+    const tick = () => { if (!alive) return; const r = box.getBoundingClientRect(); let q = 0; if (lastX < r.left + EDGE) q = -Math.ceil(EDGE_STEP * Math.min(1, (r.left + EDGE - lastX) / EDGE)); else if (lastX > r.right - EDGE) q = Math.ceil(EDGE_STEP * Math.min(1, (lastX - (r.right - EDGE)) / EDGE)); if (q && d.moved) { const b0 = box.scrollLeft; box.scrollLeft = b0 + q; if (box.scrollLeft !== b0) calc(); } requestAnimationFrame(tick); };   /* 가장자리에 닿으면 표를 옆으로 굴림 */
+    requestAnimationFrame(tick);
+    track((ev) => { lastX = ev.clientX; if (!fixed && Math.abs(lastX - x0) > COL_MIN) d.moved = true; if (d.moved) calc(); }, () => {
+      alive = false;
+      if (!d.moved) { cd = null; return; }
+      const left = d.b > a ? pre[d.b] + W[d.b] - W[a] : pre[d.b]; d.dx = d.b === a ? 0 : left - pre[a]; d.settle = true; colPaint();   /* 놓으면 제자리로 미끄러진 뒤 순서를 바꿈 */
+      setTimeout(() => { cd = null; colClear(); send({ type: "colMove", col: col.key, to: d.b }); }, SETTLE);
+    });
+  }
+
+  // ── 키 · 굴림 ──
+  if (keys) {
+    keys.addEventListener("keydown", (e) => { if (edit) return; send({ type: "key", key: e.key, ctrl: e.ctrlKey, meta: e.metaKey, shift: e.shiftKey, alt: e.altKey, composing: e.isComposing || e.keyCode === 229 }, e); });
+    keys.addEventListener("compositionstart", (e) => { if (!edit) send({ type: "compose" }, e); });   /* 고른 칸에서 한글을 치기 시작 = 같은 요소가 그대로 입력칸이 됨 */
+    keys.addEventListener("input", () => { if (edit) return; const t = keys.value; keys.value = ""; if (t) send({ type: "key", key: t.slice(-1) }); });   /* 키 없이 들어온 글자(화면 자판) */
+  }
+  const onView = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; s = L.on(s, viewport()).s; draw(); }); };
+  box.addEventListener("scroll", onView, { passive: true });
+  const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(onView) : null; if (ro) ro.observe(box);
+
+  draw(); s = L.on(s, viewport()).s; draw();
+  return { el: box, send, redraw: draw, focus, state: () => s, destroy() { if (ro) ro.disconnect(); box.removeEventListener("scroll", onView); } };
+}
