@@ -1,8 +1,11 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>입력기 ④ 날짜 판 — 꼴 다섯</title>
-<style>body{margin:0;font-family:Pretendard,"Noto Sans KR",system-ui,sans-serif}.box{width:420px;padding:24px;margin:24px}h3{margin:20px 0 6px;font-size:13px;font-weight:600}.cell{display:flex;align-items:center;gap:8px;min-height:36px;outline-offset:2px}.cell .v{flex:1;min-height:20px}.cell input.ty{flex:1;font:inherit}.cell .er{font-size:12px}pre{font-size:12px;margin:4px 0 0;min-height:16px;white-space:pre-wrap}hada-range{flex:1}</style>
-<script src="hada-range.js"></script></head><body>
-<!-- 꼴 다섯을 한 쪽에 띄우는 작은 시험 쪽(모양은 도면이 아님 — 작동만 봄). 값은 예시. 모듈을 쓰므로 작은 서버로 연다(board.browser.mjs 가 그렇게 엶).
+<link rel="stylesheet" href="../../values/values.css">
+<!-- 아래 값 이름은 값 한 장(v4/values/extra.json)에 아직 없는 것 — extra.json 에 들어가면 이 묶음을 지움 -->
+<style id="tmp-values">:root{--날짜판-흐린글:#A3A09A;--날짜판-자리글:#B9B6AF;--날짜판-지우기:#9B988F;--날짜판-올림:#F0EFEC;--날짜판-기간띠:#E8EEFB;--날짜판-칸선:#EEECE8;--날짜판-활성칸:rgba(47,79,168,0.06);--날짜판-고리:0 0 0 3px rgba(47,79,168,0.12);--날짜판-고리-뜬:0 0 0 3px rgba(47,79,168,0.16),0 6px 16px rgba(31,30,27,0.10);--크기-34:34px;--크기-60:60px;--크기-76:76px;--크기-112:112px;--크기-240:240px;--크기-292:292px}</style>
+<style>body{margin:0;font-family:var(--글꼴-기본)}.box{width:420px;padding:var(--간격-24);margin:var(--간격-24)}h3{margin:var(--간격-20) 0 var(--간격-6);font-size:var(--글자-13);font-weight:var(--굵기-600)}.cell{display:flex;align-items:center;gap:var(--간격-8);min-height:var(--크기-36);outline-offset:var(--간격-2)}.cell .v{flex:1;min-height:var(--크기-20)}.cell input.ty{flex:1;font:inherit}.cell .er{font-size:var(--글자-12)}pre{font-size:var(--글자-12);margin:var(--간격-4) 0 0;min-height:var(--크기-16);white-space:pre-wrap}hada-range{flex:1}.gap{height:260px}</style>
+<script type="module" src="hada-range.js"></script></head><body>
+<!-- 꼴 다섯을 한 쪽에 띄우는 작은 시험 쪽(모양은 도면이 아님 — 작동만 봄). 값은 예시. 모듈 · 값 한 장(v4/values/values.css) · 아이콘 부품(v4/icons/icon.js)을 읽으므로 v4 폴더를 뿌리로 하는 작은 서버로 연다(board.browser.mjs 가 그렇게 엶).
      자리 흉내: 칸을 누르거나 Enter = 판 열기, 숫자 = 글로 넣기, Delete · ✕ = 비우기. 저장 · 닫기는 작동 층(logic.mjs)이 낸 효과를 받아 한다. -->
 <div class="box" id="box"></div>
 <script type="module">
@@ -11,12 +14,12 @@ const ROWS = [['date', '날짜', { kind: 'date', v: '2027.01.04' }], ['datetime'
 window.LOG = {}; window.ST = {}; window.SAVED = {};
 const box = document.getElementById('box');
 for (const [id, name, o] of ROWS) {
-  if (id === 'low') box.insertAdjacentHTML('beforeend', '<div style="height:260px"></div>');
+  if (id === 'low') box.insertAdjacentHTML('beforeend', '<div class="gap"></div>');
   box.insertAdjacentHTML('beforeend', '<h3>' + name + '</h3><div class="cell" id="' + id + '" tabindex="0"></div><pre id="o-' + id + '"></pre>');
   const cell = document.getElementById(id), out = document.getElementById('o-' + id); let s = init(o), el = null; window.LOG[id] = []; window.ST[id] = () => s; window.SAVED[id] = o.v;
   const draw = () => { const v = view(s);
     if (v.open) { if (!el) { cell.innerHTML = ''; el = document.createElement('hada-range'); for (const k in v.attrs) if (k !== 'value') el.setAttribute(k, v.attrs[k]); if (o.kind === 'range') el.setAttribute('labels', '시작,종료'); else el.setAttribute('nolabel', ''); el.setAttribute('autofocus', ''); el.id = id + '-in';
-        const me = el; el.addEventListener('range-change', (e) => { if (el === me) step({ type: 'change', value: e.detail.value }); }); el.addEventListener('range-done', (e) => { if (el === me) step({ type: 'done', kind: e.detail.kind, part: e.detail.part, value: e.detail.value }); });   /* 걷어 낸 부품이 뒤늦게 내는 사건은 안 받음 */ cell.appendChild(el); el.value = JSON.parse(v.attrs.value); } return; }
+        const me = el; el.addEventListener('range-change', (e) => { if (el === me) step({ type: 'change', value: e.detail.value }); }); el.addEventListener('range-done', (e) => { if (el === me) step({ type: 'done', kind: e.detail.kind, part: e.detail.part, value: e.detail.value }); }); el.addEventListener('range-hold', (e) => { if (el === me) step({ type: 'hold', text: e.detail.text }); });   /* 걷어 낸 부품이 뒤늦게 내는 사건은 안 받음 */ cell.appendChild(el); el.value = JSON.parse(v.attrs.value); } return; }
     el = null;
     if (v.typing) { let inp = cell.querySelector('input.ty'); if (!inp) { cell.innerHTML = '<input class="ty"><span class="er"></span>'; inp = cell.querySelector('input.ty'); inp.placeholder = v.ph; inp.addEventListener('input', () => step({ type: 'input', text: inp.value })); inp.addEventListener('blur', () => { if (view(s).typing) step({ type: 'blur' }); }); inp.focus(); }
       if (inp.value !== v.input) inp.value = v.input; cell.querySelector('.er').textContent = v.err; return; }

@@ -29,6 +29,13 @@ export function dayErr(v) {
   if (dt.getMonth() !== +m[2] - 1 || dt.getDate() !== +m[3] || (m[4] && (+m[4] > 23 || +m[5] > 59))) return '없는 날짜·시각이에요';
   return '';
 }
+// 부품의 칸 하나(날짜 칸 'd' · 시각 칸 't')에 틀린 글이 남았을 때 보일 오류 글. lim = 꼴은 맞는데 고를 수 없는 날(min · max 밖).
+export function fieldErr(kind, part, text, lim) {
+  if (part === 't') return '예: 14:30 꼴로 적어 주세요';
+  if (KIND[kind] === 'month') return lim ? '고를 수 없는 달입니다' : '예: 2026.12 꼴로 적어 주세요';
+  if (lim) return '고를 수 없는 날짜입니다';
+  const e = dayErr(dayNorm(text)); return e && !/꼴/.test(e) ? e : '예: 2026.12.08 꼴로 적어 주세요';
+}
 // 달: 202701 · 2027-1 · 2027.01 → '2027.01'. 못 읽으면 ''.
 export function monthNorm(v) { const m = String(v == null ? '' : v).trim().match(/^(\d{4})\s*[.\-/]?\s*(\d{1,2})$/); return m && +m[2] >= 1 && +m[2] <= 12 ? m[1] + '.' + p2(m[2]) : ''; }
 // 달을 치는 동안: 숫자만 쳐도 점이 붙음(202612 → 2026.12). 월 첫 자리가 2 이상이면 0을 붙이고, 1~12 밖 두 자리는 받지 않음.
@@ -120,7 +127,8 @@ const outOfLim = (s, v) => { const d = dash(String(v).slice(0, s.kind === 'month
 
 // ev: { type:'open' } · { type:'key', key, shift, ctrl, composing } · { type:'input', text } · { type:'blur' }
 //     { type:'change', value }(부품 range-change) · { type:'done', kind:'enter'|'blur'|'pick'|'cancel', part:'d'|'t', value }(부품 range-done) · { type:'clear', row:1|2 }(줄 끝 ✕)
-// fx: save { v 글, value 묶음 } · cancel · close · next · prev · focus · clear { row } · live { v, value }(고르는 동안) · notice { text }
+//     { type:'hold', text }(부품 range-hold — 틀린 글인 채 Enter · Tab · 밖 누름: 부품이 닫지 않고 초점을 붙잡고 있음)
+// fx: save { v 글, value 묶음 } · cancel · close · next · prev · focus · clear { row } · live { v, value }(고르는 동안) · notice { text } · hold { text }(틀린 꼴 — 자리는 그 누름을 삼키고 닫지 않음)
 export function on(s, ev) {
   ev = ev || {}; const T = ev.type, fx = [];
   const saveFx = (n, v, value) => { if (v !== n.v0) fx.push({ t: 'save', v, value }); n.v0 = v; };
@@ -131,12 +139,13 @@ export function on(s, ev) {
     return { s: Object.assign({}, s, { open: true, typing: false, text: '', err: '', v0: textOf(s) }), fx: [{ t: 'focus' }] };
   }
   if (T === 'change') { const val = toValue(s.kind, ev.value || {}); return { s: Object.assign({}, s, { val, err: '' }), fx: [{ t: 'live', v: textOf(s, val), value: val }] }; }
+  if (T === 'hold') return s.open ? { s: Object.assign({}, s, { err: String(ev.text || '') }), fx: [{ t: 'hold', text: String(ev.text || '') }] } : { s, fx };   // 틀린 글 = 붙잡음(B8): 저장 · 닫기 없음, Esc 로만 버림
   if (T === 'done') {
     if (!s.open) return { s, fx };   // 이미 닫은 뒤에 온 사건(취소 뒤 포커스 빠짐 등)은 흘려보냄
     const n = Object.assign({}, s), k = ev.kind;
     if (k === 'cancel') { n.val = toValue(n.kind, n.v0); shut(n); return { s: n, fx: [{ t: 'cancel' }, { t: 'close' }] }; }   // [취소] · Esc 두 번 = 열기 전 값으로 닫음
     if (ev.value) n.val = toValue(n.kind, ev.value);
-    if (k === 'enter' && ev.part === 'd' && hasTime(n) && n.kind !== 'time') return { s: n, fx };   // 날짜 + 시각: 날짜 칸 Enter 는 시각으로 이어 감 — 아직 다 넣지 않음
+    if (k === 'enter' && ev.part === 'd' && hasTime(n) && n.kind !== 'time') return { s: n, fx };   // 시각 칸이 있는 꼴: 날짜 칸 Enter 는 아직 다 넣지 않음(날짜 + 시각 꼴은 부품이 시각 칸으로 넘김) — 저장은 시각 칸 Enter
     const v = textOf(n);
     if (n.kind === 'range') { const c = rngCheck(v); if (c.err) { n.err = c.err; return { s: n, fx: [{ t: 'notice', text: c.err }, { t: 'focus' }] }; } }   // 오류면 붙잡음
     saveFx(n, v, n.val); shut(n); fx.push({ t: 'close' }); if (k === 'enter') fx.push({ t: 'next' });

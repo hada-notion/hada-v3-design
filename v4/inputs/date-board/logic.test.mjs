@@ -1,7 +1,7 @@
 // 입력기 ④ 날짜 판 — 풀이 · 효과 시험(node --test). 판 자체(부품)는 board.browser.mjs 가 브라우저로 눌러 본다.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { init, on, view, attrs, dayNorm, dayErr, monthNorm, monthTyping, timeNorm, rngParse, rngJoin, rngCheck, toValue, toText, weekday } from './logic.mjs';
+import { init, on, view, attrs, dayNorm, dayErr, monthNorm, monthTyping, timeNorm, rngParse, rngJoin, rngCheck, toValue, toText, weekday, fieldErr } from './logic.mjs';
 
 const run = (s, evs) => { let r = { s, fx: [] }; evs.forEach((e) => { r = on(r.s, e); }); return r; };
 const ts = (fx) => fx.map((f) => f.t);
@@ -126,3 +126,23 @@ test('못 고치는 칸(lock): Enter · 숫자 · ✕ = 까닭 한 줄만, 열�
   assert.equal(view(s).locked, true);
 });
 test('판이 열린 동안의 키는 부품 몫 — 작동 층은 아무 것도 안 함', () => { const s = on(init({ kind: 'date' }), { type: 'open' }).s; for (const key of ['Enter', 'Escape', '2', 'Delete']) assert.equal(on(s, { type: 'key', key }).s, s); });
+
+// ── 틀린 글 붙잡기(결정표 B8) · 날짜 + 시각의 Enter(B9) ──
+test('부품이 틀린 글로 붙잡음(hold): 저장 · 닫기 없이 오류 글만, 자리에는 hold 효과', () => {
+  let r = run(init({ kind: 'date', v: '2027.01.04' }), [{ type: 'open' }, { type: 'hold', text: '없는 날짜·시각이에요' }]);
+  assert.deepEqual(r.fx, [{ t: 'hold', text: '없는 날짜·시각이에요' }]); assert.equal(view(r.s).open, true); assert.equal(view(r.s).err, '없는 날짜·시각이에요'); assert.equal(view(r.s).ring, '빨강-7'); assert.equal(view(r.s).text, '2027.01.04');
+  r = on(r.s, { type: 'change', value: { s: '2027-01-05', ts: '', e: '', te: '' } }); assert.equal(view(r.s).err, '');   // 고쳐서 값이 바뀌면 오류 글이 걷힘
+});
+test('붙잡힌 뒤 Esc 두 번(부품 cancel) = 열기 전 값으로 닫음', () => {
+  const r = run(init({ kind: 'date', v: '2027.01.04' }), [{ type: 'open' }, { type: 'hold', text: 'x' }, { type: 'done', kind: 'cancel' }]);
+  assert.deepEqual(ts(r.fx), ['cancel', 'close']); assert.equal(view(r.s).text, '2027.01.04'); assert.equal(view(r.s).err, '');
+});
+test('닫힌 뒤에 온 hold 는 흘려보냄', () => { const r = on(init({ kind: 'date' }), { type: 'hold', text: 'x' }); assert.deepEqual(r.fx, []); assert.equal(view(r.s).err, ''); });
+test('칸의 오류 글: 날짜 꼴 · 없는 날 · 범위 밖 · 달 · 시각', () => {
+  assert.equal(fieldErr('date', 'd', '2027'), '예: 2026.12.08 꼴로 적어 주세요'); assert.equal(fieldErr('date', 'd', '20271340'), '없는 날짜·시각이에요'); assert.equal(fieldErr('date', 'd', '20270104', true), '고를 수 없는 날짜입니다');
+  assert.equal(fieldErr('month', 'd', '2027.0'), '예: 2026.12 꼴로 적어 주세요'); assert.equal(fieldErr('month', 'd', '2027.01', true), '고를 수 없는 달입니다'); assert.equal(fieldErr('datetime', 't', '2575'), '예: 14:30 꼴로 적어 주세요');
+});
+test('날짜 + 시각: 시각 칸 Enter(part t)만 저장 — 날짜 칸 Enter 는 부품이 시각 칸으로 넘김(작동 층에 사건이 오지 않음)', () => {
+  const r = run(init({ kind: 'datetime', v: '2027.01.04 14:30' }), [{ type: 'open' }, { type: 'change', value: { s: '2027-01-15', ts: '14:30', e: '', te: '' } }, { type: 'done', kind: 'enter', part: 't', value: { s: '2027-01-15', ts: '16:05', e: '', te: '' } }]);
+  assert.deepEqual(ts(r.fx), ['save', 'close', 'next']); assert.equal(r.fx[0].v, '2027.01.15 16:05');
+});
