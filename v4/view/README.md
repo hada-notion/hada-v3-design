@@ -6,4 +6,5 @@
 - 조립: `page.js` 한 장이 메뉴 페이지도 개별 페이지도 된다(페이지 틀 `page/frame.js` + 탭 `tabs.js` + 도구 `tools.js` + 표 `table/` + 보조창 `page/aside.js` + 정보 줄 `info/`). 다른 것은 넘겨받는 값뿐.
 - 이동: 칸 한 번 = 보조창 · 보조창 ⤢ = 개별 페이지 · X · Esc · 경로 앞 마디 = 메뉴 페이지 · Alt+] = 보조창 · PageUp · PageDown = 앞 · 뒤 항목. 묶음은 `go` 로 주소만 바꾸고 부르는 쪽이 `show` 를 부른다(뒤로 · 앞으로가 그대로 돎).
 - 값은 한 곳: 표 · 보조창 · 개별 페이지가 `value` 로 읽고 `save` 로 고친다.
-- 시험: `node v4/view/demo.browser.mjs`(표 35 + 묶음 14 · 캡처는 `SHOTS=<폴더>`)
+- 입력기 이름: `글`(kind 글 · 숫자 · 금액 · 전화 · 번호 · 이메일) · `고르기`(opts · multi · kind 이어진 값 종류 · add · find) · `날짜`(kind 날짜 · 날짜시각 · 기간 · 달 · 시각). 표 칸의 닫힌 모습은 이름표의 `cell` 이 그린다(고르기 = 칩 · 밑줄 글).
+- 시험: `node v4/view/demo.browser.mjs`(표 37 + 묶음 14 + 고르기 판 · 날짜 판 3 · 캡처는 `SHOTS=<폴더>`)

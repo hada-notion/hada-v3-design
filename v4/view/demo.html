@@ -16,7 +16,7 @@ html,body{height:100%;margin:0}
 <div id="set"></div>
 <script type="module">
 // 보기 묶음 시험판 — 부품 시험판이지 앱 화면이 아니다(로그인 · 서버 · 공용 틀 없이 묶음만 화면 가득). 학생 목록(menus/student-list.js)과 같은 묶음에 명세만 다르게 넘긴다.
-// 줄은 지어낸 예시 200개, 값은 이 쪽 메모리에만 둔다(새로 고치면 처음으로). 입력기는 모두 글 입력기(kind 만 다름).
+// 줄은 지어낸 예시 200개, 값은 이 쪽 메모리에만 둔다(새로 고치면 처음으로). 입력기는 글(kind 만 다름) · 고르기 판(옵션 · 이어진 값) · 날짜 판.
 import { viewSet } from "./set.js";
 import { show } from "../inputs/text/logic.mjs";
 import { toast } from "../frame/toast.js";
@@ -26,12 +26,16 @@ const FAM = ["김", "이", "박", "최", "정", "강", "조", "윤", "장", "임
 const GIV = ["하다", "하루", "나래", "다온", "라온", "마루", "보람", "새봄", "아름", "우리", "이든", "한결", "가람", "누리", "도담", "미르", "바다", "소리", "여름", "지음"];
 const SCH = ["하다초등학교", "하다중학교", "하다고등학교"], GRD = [["초4", "초5", "초6"], ["중1", "중2", "중3"], ["고1", "고2", "고3"]];
 const SUB = ["수학", "영어", "국어", "과학"], CLS = ["기초반", "정규반", "심화반"], STA = ["재원", "휴원", "문의"];
+/* 고르기 판 선택지(예시): 옵션 = 값 + 색 이름 · 이어진 값 = 학교 */
+const GEN = [{ v: "남", c: "파랑" }, { v: "여", c: "분홍" }];
+const ROUTE = [["전화", "파랑"], ["방문", "초록"], ["신청서", "주황"], ["지인소개", "보라"], ["블로그", "분홍"], ["누리소통망", "빨강"], ["간판 · 전단", "노랑"], ["현수막", "갈색"], ["기타", "회색"]].map(([v, c]) => ({ v, c }));
 const data = {}, rows = [];
 for (let i = 0; i < 200; i++) {
   const k = "s" + (i + 1), g = i % 3;
   rows.push(k);
   data[k] = { name: FAM[i % 10] + GIV[Math.floor(i / 10)], grade: GRD[g][i % 3], school: SCH[g], phone: "010-0000-000" + (i % 10), parent: "010-0000-000" + ((i + 5) % 10),
-    birth: String(2008 + (i % 9)), fee: String(180000 + (i % 7) * 20000), subject: SUB[i % 4], cls: CLS[i % 3], memo: i % 6 === 0 ? "상담 뒤 반 옮김" : "", state: STA[i % 7 === 6 ? 1 : i % 11 === 10 ? 2 : 0] };
+    birth: String(2008 + (i % 9)), fee: String(180000 + (i % 7) * 20000), subject: SUB[i % 4], cls: CLS[i % 3], memo: i % 6 === 0 ? "상담 뒤 반 옮김" : "", state: STA[i % 7 === 6 ? 1 : i % 11 === 10 ? 2 : 0],
+    gender: i % 5 === 4 ? "" : GEN[i % 2].v, route: i % 4 === 3 ? "" : ROUTE[i % ROUTE.length].v, from: i % 3 === 2 ? "" : SCH[g], joined: "2026." + String(1 + (i % 12)).padStart(2, "0") + "." + String(1 + (i % 28)).padStart(2, "0") };
 }
 const COLS = [
   { key: "name", label: "이름", input: "글", kind: "글", pinned: true, w: 140, lead: true },
@@ -45,7 +49,10 @@ const COLS = [
   { key: "cls", label: "반", input: "글", kind: "글", w: 110 },
   { key: "memo", label: "메모", input: "글", kind: "글", w: 220 },
   { key: "state", label: "상태", input: "글", kind: "글", w: 100 },
-  { key: "total", label: "석 달 합계", input: "글", kind: "금액", w: 140, align: "오른쪽", ro: "수강료로 자동 계산되는 값이라 바꿀 수 없습니다" },
+  { key: "total", label: "석 달 합계", input: "글", kind: "금액", w: 140, align: "오른쪽", ro: "수강료로 자동 계산되는 값이라 바꿀 수 없습니다" },  { key: "gender", label: "성별", input: "고르기", opts: GEN, w: 100 },
+  { key: "route", label: "문의 경로", input: "고르기", opts: () => ROUTE, find: true, add: (t) => { ROUTE.push({ v: t }); }, w: 150 },
+  { key: "from", label: "다니는 학교", input: "고르기", kind: "학교", opts: SCH, w: 170 },
+  { key: "joined", label: "등록일", input: "날짜", kind: "날짜", w: 150 },
 ];
 const colOf = (k) => COLS.find((c) => c.key === k);
 const raw = (row, col) => (col === "total" ? (data[row].fee === "" ? "" : String(Number(data[row].fee) * 3)) : data[row][col]);
