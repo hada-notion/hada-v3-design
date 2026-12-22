@@ -8,10 +8,10 @@
 //   메뉴 페이지는 개별 페이지가 떠 있는 동안에도 그대로 있다(가려 둘 뿐) — 닫고 돌아오면 고른 줄 · 굴림 자리 · 보조창이 그대로.
 // 규칙: 표 칸 한 번 = 보조창(그 줄) · 보조창 ⤢ = 개별 페이지 · 개별 페이지 X · Esc · 경로 앞 마디 = 메뉴 페이지 · Alt+] = 보조창 · Ctrl+F = 찾기 칸 · PageUp · PageDown = 앞 · 뒤 항목(표의 순서 · 보던 탭 · 보던 줄 그대로 · 처음과 끝에서 멈춤 · 입력 중이면 넘기지 않음)
 // 근거: 서버 저장소 docs/결정/화면/칸-한번-보조창-두번-입력.md · 머리접기-보조창-단추.md · 메뉴-채팅-단축키.md · 개별페이지-주인만.md · docs/기준/화면/단축키.md 3장(Esc = 가장 안쪽 겹 하나)
-import { css, style } from "../core/dom.js?v=b60fa7ef";
-import { groupsOf } from "../info/logic.mjs?v=b60fa7ef";
-import { page } from "./page.js?v=b60fa7ef";
-import { subList } from "./sub-list.js?v=b60fa7ef";
+import { css, style } from "../core/dom.js?v=8a2ef09a";
+import { groupsOf } from "../info/logic.mjs?v=8a2ef09a";
+import { page } from "./page.js?v=8a2ef09a";
+import { subList } from "./sub-list.js?v=8a2ef09a";
 
 export const viewSetCss = css`
 .vs{position:absolute;inset:0}
@@ -55,11 +55,12 @@ export function viewSet(host, spec, env) {
       { close: () => toMenu(), crumb: () => toMenu(), front() {}, hist: () => hist(), sign: env.sign, notice: env.notice, changed, expand: (r, col, n) => { if (LS[n]) goRow(LS[n], r, col); }, tab: (k) => env.go({ row, tab: k ? tabKey(T[k]) : "" }, true) });
     carry = null; menuEl.classList.add("off"); itemEl.classList.remove("off");
   }
+  const toDay = (day) => { if (spec.span && (day < spec.span.now().from || day > spec.span.now().to)) menu.setSpan(day); };
   /* 주소가 가리키는 자리를 보여 줌. 줄 목록을 읽은 뒤에 그 줄을 찾고, 없는 줄이면 메뉴 페이지로 */
   function show(loc) {
     const row = loc && loc.row != null ? loc.row : null, tab = (loc && loc.tab) || "";
-    if (row == null) { at = { row: null, tab: "" }; closeItem(); const n = (CUT.length ? CUT : spec.tabs).findIndex((t) => t.key === tab); if (n >= 0) { if (CUT.length) menu.setCut(n); else if (spec.tabs.length > 1) menu.setTab(n); } hist(); menu.focus(); return; }
-    if (loc.day && spec.span && (loc.day < spec.span.now().from || loc.day > spec.span.now().to)) menu.setSpan(loc.day);
+    if (row == null) { at = { row: null, tab: "" }; closeItem(); const n = (CUT.length ? CUT : spec.tabs).findIndex((t) => t.key === tab); if (n >= 0) { if (CUT.length) menu.setCut(n); else if (spec.tabs.length > 1) menu.setTab(n); } hist(); if (loc && loc.day) toDay(loc.day); menu.focus(); return; }
+    if (loc.day) toDay(loc.day);
     menu.ready(0).then(() => {
       if (dead) return;
       if (!menu.has(0, row) || !spec.item.tabs.length) { toMenu(true); return; }

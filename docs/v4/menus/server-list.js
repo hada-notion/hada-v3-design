@@ -2,15 +2,15 @@
 //   serverList(m, own, SPEC, whose) → 명세. SPEC = { all, at, own }(menus/index.js) · whose = 주인 하나의 것만(개별 페이지의 탭) { by 주인 id 열, id, row 주인 줄, key 주인 메뉴, range 서버에 알릴 기간 }. m = 메뉴 구성(server/menu-spec.mjs 의 하위 메뉴) · own(H) → 이 메뉴만 가진 것(없으면 구성만으로 돎). H = { STU 줄(server/rows.mjs), option(열, 목록), picks { 보기: [줄] } 고를 줄들, call }
 //     own 이 줄 수 있는 것: cols { 열: 얹을 값 } · picks [더 읽을 보기] · meta { 보기: 흐린 글로 보일 열 } · base() 새 줄에 늘 붙는 값 · subs { 부품 이름: 딸린 목록 } · acts { 부품 이름: (열) → 정보 줄 단추 } · jobs · est · save(보내기를 감쌈) · make { keys, have, find } · took() 읽은 뒤
 // 원본: menus/student-list.js 가 학생 목록 하나로 하던 일을 메뉴와 상관없는 꼴로 옮김
-import { dayOf, span, step, ymd } from "../core/span.mjs?v=b60fa7ef";
-import { josa } from "../core/josa.mjs?v=b60fa7ef";
-import { toneOf } from "../inputs/pick-board/draw.js?v=b60fa7ef";
-import { BRANCH } from "../server/branch.js?v=b60fa7ef";
-import { optionLists } from "../server/options.mjs?v=b60fa7ef";
-import { rowTone, tableRules } from "../server/row-tone.mjs?v=b60fa7ef";
-import { cellText, listCodec, serverRows } from "../server/rows.mjs?v=b60fa7ef";
-import { SRV } from "../server/server.js?v=b60fa7ef";
-import { columns, cuts, groups, pages } from "./fields.mjs?v=b60fa7ef";
+import { dayOf, span, step, ymd } from "../core/span.mjs?v=8a2ef09a";
+import { josa } from "../core/josa.mjs?v=8a2ef09a";
+import { toneOf } from "../inputs/pick-board/draw.js?v=8a2ef09a";
+import { BRANCH } from "../server/branch.js?v=8a2ef09a";
+import { optionLists } from "../server/options.mjs?v=8a2ef09a";
+import { rowTone, tableRules } from "../server/row-tone.mjs?v=8a2ef09a";
+import { cellText, listCodec, serverRows } from "../server/rows.mjs?v=8a2ef09a";
+import { SRV } from "../server/server.js?v=8a2ef09a";
+import { columns, cuts, groups, pages, way } from "./fields.mjs?v=8a2ef09a";
 
 const LOCK = "바꿀 권한이 없는 칸입니다", TONE = ["파랑-1", "파랑-7-2"], INFO = { icon: "doc" }, TABLE = { icon: "table" };
 const call = (op) => SRV.call(op), slice = (name) => call({ op: "slice", name }).catch(() => null);
@@ -63,14 +63,9 @@ export function serverList(m, own, SPEC, whose) {
   const badge = m.badge && m.fields.find((f) => f.key === m.badge), rowState = badge && ((row) => { const v = words(row, m.badge); return v ? { t: v, c: badge.list && colorOf(badge.list, v) } : null; });
   /* 정보 줄 단추(⟳)는 항목이 적은 부품 이름으로 */
   const acts = Object.fromEntries(m.fields.filter((f) => f.part && COLS[f.key] && (X.acts || {})[f.part]).map((f) => [f.key, X.acts[f.part](f.key)]));
-  const info = (place) => Object.assign(groups(m, place, X.subs || {}), { acts }), parts = cuts(m), need = m.need || [], ofs = pages(m, SPEC.at).filter((p) => SPEC.all || !p.wait), G = m.go || {};
-  /* ⤢ 가 가는 곳: { key 메뉴, row 그 개별 페이지의 줄, tab, open 거기서 보조창으로 펼 줄, day 그 메뉴의 기간을 맞출 날짜 } 또는 null(갈 곳이 없음 · 볼 수 없는 메뉴) */
+  const info = (place) => Object.assign(groups(m, place, X.subs || {}), { acts }), parts = cuts(m), need = m.need || [], ofs = pages(m, SPEC.at).filter((p) => SPEC.all || !p.wait);
   const cellOf = (row, k) => cellText(STU.cell(row, k)), dayAt = (row) => (m.date ? dayOf(cellOf(row, m.date)) : "");
-  function goTo(row) {
-    const key = G.page ? m.page || m.key : G.menu, id = G.page ? row : !G.self && G.by && cellOf(row, G.by) && "srv:" + cellOf(row, G.by), to = key === m.key ? m : key && SPEC.at(key); if (!to || !id || (whose && key === whose.key && id === whose.row)) return null;
-    const P = pages(to, SPEC.at); if (!P.length) return null;
-    const tab = G.tab && P.find((p) => p.label === G.tab || p.key === "page:" + G.tab); return { key, row: id, tab: tab && !tab.info ? tab.key : "", open: tab && tab.menu ? row : null, day: dayAt(row) };
-  }
+  const goTo = (row) => { const to = way(m, SPEC.at, row, (k) => cellOf(row, k)); return to && !(whose && to.key === whose.key && to.row === whose.row) ? Object.assign(to, { day: dayAt(row) }) : null; };
   /* 개별 페이지의 탭: 정보 · 이 줄의 것만 담은 다른 메뉴의 표 */
   const itemTab = (p) => Object.assign({ key: p.key, label: p.label }, p.info ? INFO : TABLE, p.wait ? { wait: true } : p.menu ? { spec: (row) => { const d = dayAt(row); return serverList(p.menu, SPEC.own[p.menu.key], SPEC, { by: p.by, id: row.slice(4), row, key: m.key, range: d ? { from: d, to: d } : null }); } } : {});
   /* 추가할 수 있는가: 서버가 꼭 있어야 할 칸을 알려 주고 · 그 칸을 모두 여기서 적을 수 있고 · 늘 거는 조건의 값을 새 줄에 넣을 수 있을 때 */
