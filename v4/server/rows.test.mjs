@@ -11,7 +11,7 @@ function mk(n = 3) {
   const row = (id) => ({ row: id, cells: Object.fromEntries(Object.entries(F.db[id]).map(([k, v]) => [k, { v, src: { t: 'students', id, c: k } }]).concat([['학교', { v: F.db[id].school_id === 'sc1' ? '예시중' : null }], ['학교id', { v: F.db[id].school_id, src: F.db[id].school_id && { t: 'schools', id: F.db[id].school_id, c: 'id' } }]])) });
   F.S = serverRows(async (q) => {
     F.sent.push(structuredClone(q)); if (F.gate) await F.gate; const h = F.how && F.how(q); if (h === 'net') throw new Error('끊김'); if (h) return h;
-    if (q.op === 'slice') return { ok: true, rows: Object.keys(F.db).filter((id) => !F.trash[id] && (!q.eq || q.eq.id === id)).map(row) };
+    if (q.op === 'slice') return { ok: true, rows: Object.keys(F.db).filter((id) => !F.trash[id] && (!q.eq || q.eq.id.includes(id))).map(row) };
     if (q.op === 'edits') { if (q.items.length > 20) return { ok: false, why: '많음' }; if (q.items.some((x) => F.db[x.src.id][x.src.c] !== x.expect)) return { ok: false, why: '다른 사람이 먼저 고침' };
       q.items.forEach((x) => { F.db[x.src.id][x.src.c] = x.src.c === '문의일' && x.value ? x.value.replace('T', ' ').replace('.000Z', '+00') : x.value; if (x.src.c === '생일') F.db[x.src.id].학년 = '중2'; }); return { ok: true }; }
     if (q.op === 'create') return { ok: true, made: q.items.map((x) => { const id = 's' + (++made); put(id, { 이름: x.values.name }); return { id }; }) };
@@ -60,9 +60,10 @@ test('거절 · 끊김 = 옛 값으로 · 까닭 글 · 뒤에 고친 값이 남
   let n = 0; F.how = (q) => (q.op === 'edits' && !n++ ? { ok: false, why: 'x' } : null); const a = F.S.save(put('s1', '이름', '가')), b = F.S.save(put('s1', '이름', '나')); await a; assert.equal(F.S.val('srv:s1', '이름'), '나'); assert.equal((await b).ok, true);
   F.how = null; F.sent = []; r = await F.S.save(put('s1', '학교', '모름중')); assert.equal(r.why, '없는 학교'); assert.equal(F.eds().length, 0); assert.equal(F.S.val('srv:s1', '학교'), '');
 });
-test('20칸씩 나눠 보냄 · 거절된 묶음은 한 줄씩 다시 → 틀린 줄만 옛 값 · 뒤의 묶음도 감 · 10줄 넘으면 전체를 한 번 읽음', async () => {
+test('20칸씩 나눠 보냄 · 거절된 묶음은 한 줄씩 다시 → 틀린 줄만 옛 값 · 뒤의 묶음도 감 · 고친 줄들은 목록 하나로 한 번에 읽음(200줄까지)', async () => {
   const F = mk(45); await F.S.read(); F.sent = []; const L = Array.from({ length: 45 }, (_, i) => put('s' + (i + 1), '이름', '새 ' + i)[0]); F.how = (q) => (q.op === 'edits' && q.items.some((x) => x.value === '새 25') ? { ok: false, why: '안 됨' } : null);
-  const r = await F.S.save(L); assert.deepEqual([r.ok, r.why, r.net, r.lost], [false, '안 됨', false, [25]]); assert.deepEqual(F.eds().map((q) => q.items.length), [20, 20].concat(Array(20).fill(1), 5)); assert.equal(F.S.val('srv:s26', '이름'), '예시 26'); assert.equal(F.S.val('srv:s45', '이름'), '새 44'); await idle(); assert.equal(F.ops().at(-1), 'slice');
+  const r = await F.S.save(L); assert.deepEqual([r.ok, r.why, r.net, r.lost], [false, '안 됨', false, [25]]); assert.deepEqual(F.eds().map((q) => q.items.length), [20, 20].concat(Array(20).fill(1), 5)); assert.equal(F.S.val('srv:s26', '이름'), '예시 26'); assert.equal(F.S.val('srv:s45', '이름'), '새 44'); await idle(); const R = F.sent.filter((q) => q.op === 'slice'); assert.deepEqual(R.map((q) => q.eq.id.length), [45]);
+  F.sent = []; await F.S.sync(Array.from({ length: 201 }, (_, i) => 'srv:x' + i)); assert.deepEqual(F.sent.map((q) => q.eq.id.length), [200, 1]);
 });
 test('고치기가 끊기면 뒤의 묶음은 보내지 않음', async () => {
   const F = mk(45); await F.S.read(); F.sent = []; let n = 0; F.how = (q) => (q.op === 'edits' && ++n === 2 ? 'net' : null); const r = await F.S.save(Array.from({ length: 45 }, (_, i) => put('s' + (i + 1), '이름', '새 ' + i)[0])); assert.deepEqual([r.net, r.lost.length, r.lost[0], F.eds().length], [true, 25, 20, 2]);
@@ -102,7 +103,7 @@ test('휴지통 · 되살리기의 답이 끊김: 목록을 읽어 모두 옮겨
 });
 test('그 밖의 창구 말(run): 앞서 고친 칸의 답 뒤에 · 줄 id 로 · 끝나면 그 줄을 다시 읽음 · 되물음이면 읽지 않음 · 거절 · 끊김', async () => {
   const F = mk(); await F.S.read(); F.sent.length = 0; let how = { ok: true, items: [1] }; F.how = (q) => (q.op === 'schoolSync' ? how : null); const go = () => F.S.run((ids) => ({ op: 'schoolSync', ids }), ['srv:s1', 'srv:s2']);
-  F.S.save(put('s1', '이름', '예시 새')); assert.deepEqual(await go(), { ok: true, items: [1] }); await idle(); assert.deepEqual(F.ops(), ['edits', 'schoolSync', 'slice1', 'slice1']); assert.deepEqual(F.sent[1].ids, ['s1', 's2']); assert.equal(F.S.rowOf('s1'), 'srv:s1');
+  F.S.save(put('s1', '이름', '예시 새')); assert.deepEqual(await go(), { ok: true, items: [1] }); await idle(); assert.deepEqual(F.ops(), ['edits', 'schoolSync', 'slice1']); assert.deepEqual(F.sent[1].ids, ['s1', 's2']); assert.equal(F.S.rowOf('s1'), 'srv:s1');
   F.sent.length = 0; how = { ok: false, need_over: true, why: '물음', ask: [] }; assert.deepEqual(await go(), how); await idle(); assert.deepEqual(F.ops(), ['schoolSync']);
-  how = { ok: false, why: '안 됨' }; assert.deepEqual(await go(), { ok: false, why: '안 됨', net: false }); await idle(); assert.deepEqual(F.ops(), ['schoolSync', 'schoolSync', 'slice1', 'slice1']); how = 'net'; assert.equal((await go()).net, true);
+  how = { ok: false, why: '안 됨' }; assert.deepEqual(await go(), { ok: false, why: '안 됨', net: false }); await idle(); assert.deepEqual(F.ops(), ['schoolSync', 'schoolSync', 'slice1']); how = 'net'; assert.equal((await go()).net, true);
 });

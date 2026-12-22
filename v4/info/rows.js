@@ -4,7 +4,7 @@
 //       value(줄 열쇠) → 저장된 값, input(값 자리, 넘길 값, 효과 받는 함수) → { send, view, el, destroy } 입력기 여는 함수, save(줄 열쇠, 값), est(줄 열쇠) → 추정 값 글(흐린 글 '…(추정)' — 빈 글이면 추정 아님),
 //       bad(줄 열쇠) → 저장 못 한 틀린 값 { t 적힌 글, err 까닭 } 또는 null(적힌 글 그대로 + 빨간 테두리 · 고르면 아래에 까닭), fix(줄 열쇠, 비움) = 그 칸을 고른 채 Delete(비움) · Esc(원래 값으로),
 //       acts { 줄 열쇠: { icon, tip 풍선말 = 이름 } } 그 줄의 단추, act(줄 열쇠) = 눌림 }
-//   값 칸 테두리는 입력 중 파랑 · 오류 빨강 둘뿐이고 입력기가 그린다(대표 261222)
+//   값 칸 테두리는 입력 중 파랑 · 오류 빨강 둘뿐이고 입력기가 그린다(대표 261222). 줄의 연한 바탕은 고른 동안만 — 입력창이 열리면 빠짐(대표 261223, 표 칸과 같음)
 //   정보 줄은 어떤 입력기인지 모른다 — input 으로 받은 것에 이벤트(press · focus · blur · set)를 넣고 효과만 받는다.
 //   값 지우기 × = 값 칸 바로 밖, 마우스를 올린 줄 · 고른 줄에만(대표 261223). 고른 채 Delete 와 같은 일(틀린 값도 비움). 빈 값 · 못 고치는 줄 · 꼭 넣는 줄 · 제목 줄(lead — 이름은 비우지 않음) · 추정 값 · 입력 중 · 비울 것이 없는 입력기(view().clearOn === false)에는 없음
 //   단추 자리(대표 261223): 값 → × → 단추, 단추는 줄마다 하나. 늘 흐리게 보이고 값이 비었거나 틀린 값이면 못 누름. acts 가 있으면 모든 줄이 자리를 비워 값 칸 · ×가 세로로 맞음(없으면 자리 없음). 입력 중에 누르면 그 값이 저장된 뒤에 눌림(틀린 꼴로 붙잡혀 있으면 안 눌림)
@@ -57,7 +57,7 @@ export function infoRows(box, o) {
 
   function paint() {
     const v = L.view(s);
-    R.forEach((x) => x.el.classList.toggle("on", !!modeOf(x) || (!!x.act && x.act === document.activeElement)));
+    R.forEach((x) => x.el.classList.toggle("on", modeOf(x) === "sel" || (!!x.act && x.act === document.activeElement)));
     R.forEach((x, key) => { const b = modeOf(x) === "edit" ? null : badOf(key), t = b || modeOf(x) ? "" : estOf(key); x.dim.hidden = !b && !t; x.dim.classList.toggle("bad", !!b); x.dim.textContent = b ? b.t : t ? t + EST : ""; });   /* 추정 값: 흐린 글 '…(추정)'이 값 자리를 덮음 · 고르거나 입력하는 동안은 입력기가 제 값을 보임 */
     R.forEach((x) => { x.clr.hidden = !clears(x); if (x.act) x.act.disabled = modeOf(x) !== "edit" && idle(x); });
     const b = s.cur != null && modeOf(R.get(s.cur)) !== "edit" ? badOf(s.cur) : null, w = b ? { key: s.cur, why: b.err } : v.rows.find((q) => q.why);

@@ -172,7 +172,7 @@ export function page(box, o, hk) {
     b.forEach((x) => { x.row = U.now(x.row); });
     const cells = b.filter((x) => x.col != null), rows = b.filter((x) => x.col == null), srv = rows.filter((x) => !U.isNew(x.row)), mine = rows.filter((x) => U.isNew(x.row)); let rest = [], why = "";
     if (srv.length) {   /* 연결 끊김 · 확인 창 취소 = 목록에 그대로 · 여러 줄 가운데 일부만 됐으면 된 줄만 옮김 */
-      const r = await rowGo(i, srv.map((x) => ({ row: x.row, at: x.at - mine.filter((m) => m.at < x.at).length })), srv[0][k]); rest = srv.filter((x) => !r.done.includes(x.row)); why = r.why;
+      const r = await rowGo(i, srv.map((x) => ({ row: x.row, order: x.order, at: x.at - mine.filter((m) => m.at < x.at).length })), srv[0][k]); rest = srv.filter((x) => !r.done.includes(x.row)); why = r.why;
       if (rest.length === srv.length) { if (r.why && !r.net) forget(t, (x) => srv.includes(x)); return; }
     }
     const did = b.filter((x) => !rest.includes(x));
@@ -245,10 +245,15 @@ export function page(box, o, hk) {
 
   // ── 줄의 있고 없음: 빼는 것은 표에서 먼저(거절 · 취소면 제자리로) · 넣는 것은 답을 받은 뒤 ──
   const leadOf = (t) => (t.cols.find((c) => c.lead === true) || t.cols[0]).key;
-  /* list = [{ row, at 자리 }] 줄들을 넣거나(on) 뺌 */
+  /* list = [{ row, at 자리, order 빼기 앞의 줄 차례 }] 줄들을 넣거나(on) 뺌. 다시 넣을 자리 = 그때 바로 위에 있던 줄 아래(그 사이 다른 줄이 빠지거나 늘어도 제자리) */
+  function spot(t, x) {
+    if (!x.order) return x.at; const O = x.order.map(t.U.now);
+    for (let k = O.indexOf(x.row) - 1; k >= 0; k--) { const n = t.rows.indexOf(O[k]); if (n >= 0) return n + 1; }
+    return 0;
+  }
   function rowSet(i, list, on) {
     const t = T[i], R = list.map((x) => x.row); if (dead) return;
-    if (on) list.filter((x) => !t.rows.includes(x.row)).forEach((x) => t.rows.splice(x.at, 0, x.row)); else t.rows = t.rows.filter((row) => !R.includes(row));
+    if (on) list.filter((x) => !t.rows.includes(x.row)).forEach((x) => t.rows.splice(spot(t, x), 0, x.row)); else t.rows = t.rows.filter((row) => !R.includes(row));
     reorder(i, null, !on);
     if (on) { const S = t.tbl.state(); if (!t.edit) pickAt(i, R[0], S.sel ? S.sel.col : leadOf(t)); }
     else if (R.includes(t.arow)) { t.arow = null; if (i === P.tab) asideClose(); }   /* 보조창에 열어 둔 줄이 빠짐 = 보조창 닫음 */
@@ -257,7 +262,7 @@ export function page(box, o, hk) {
   /* 서버에 있는 줄들을 넣거나(on) 뺌 → Promise{ ok, why, net, done 실제로 된 줄들 }. 빼는 것은 표에서 먼저 하고 안 된 줄은 제자리로. 확인이 필요하다는 답이면 확인 창을 거쳐 남은 줄을 다시. 앞의 일이 끝난 뒤 차례로 보냄 · sure = 이미 확인함 */
   function rowGo(i, list, on, sure) {
     const t = T[i], L = listOf(i), R = list.map((x) => x.row);
-    if (!on) { list = list.map((x) => ({ row: x.row, at: t.rows.indexOf(x.row) })).filter((x) => x.at >= 0).sort((x, y) => x.at - y.at); rowSet(i, list, false); }
+    if (!on) { const order = t.rows.slice(); list = list.map((x) => ({ row: x.row, at: order.indexOf(x.row), order })).filter((x) => x.at >= 0).sort((x, y) => x.at - y.at); rowSet(i, list, false); }
     return hold(t, t.queue.then(async () => {
       let r = await (on ? L.restore(R) : L.trash(R, sure)), did = r.done;
       if (r.ask) { r = (await ask(r.ask)) ? await L.trash(R.filter((x) => !did.includes(x)), true) : { ok: false, done: [] }; did = did.concat(r.done); }
@@ -267,22 +272,23 @@ export function page(box, o, hk) {
     }));
   }
   /* 표에 이미 반영된 줄의 있고 없음을 되돌리기 한 번으로 적음 → 되돌리는 함수(알림 띠) */
-  function rowNote(i, list, on) { const t = T[i], b = list.map((x) => ({ row: x.row, was: !on, now: on, at: x.at })); t.undo.push(b); t.redo.length = 0; hk.hist(); return () => back(i, t.undo, t.redo, "was", b); }
+  function rowNote(i, list, on) { const t = T[i], b = list.map((x) => ({ row: x.row, was: !on, now: on, at: x.at, order: x.order })); t.undo.push(b); t.redo.length = 0; hk.hist(); return () => back(i, t.undo, t.redo, "was", b); }
 
-  /* 고른 줄들을 지움: 물어본 뒤에만 · 서버 줄이 거절되면 하나도 안 지움 */
+  /* 고른 줄들을 지움: 물어본 뒤에만 · 서버 줄이 거절되면 하나도 안 지움. 물음은 바로 띄우고 같이 가는 기록은 답이 오면 채움(대표 261223) — 그것을 보기 전에 누른 [삭제]는 확인 없이 보내 서버가 되묻게 함 */
   async function dropRows(i, picked) {
-    const t = T[i], U = t.U, L = listOf(i), unit = (L.make && L.make.unit) || "줄", here = () => picked.map(U.now).map((row) => ({ row, at: t.rows.indexOf(row) })).filter((x) => x.at >= 0).sort((x, y) => x.at - y.at);
+    const t = T[i], U = t.U, L = listOf(i), unit = (L.make && L.make.unit) || "줄", here = () => { const order = t.rows.slice(); return picked.map(U.now).map((row) => ({ row, at: order.indexOf(row), order })).filter((x) => x.at >= 0).sort((x, y) => x.at - y.at); }, saved = () => here().map((x) => x.row).filter((row) => !U.isNew(row));
     if (t.asking) return; t.asking = true;
     try {
-      await t.queue; const srv = here().map((x) => x.row).filter((row) => !U.isNew(row)); let lines = [];   /* 보내는 중인 줄은 답이 온 다음에 */
+      let all = here(), srv = saved(), seen = !srv.length, wait = null; const n = all.length + unit; if (!all.length) return;
       if (srv.length) {
         if (!L.drop) return hk.notice("이 표의 줄은 지울 수 없습니다");
         const stop = L.drop.why && srv.find((row) => L.drop.why(row)); if (stop) return hk.notice("지우지 않았습니다 · '" + L.title(stop) + "' " + L.drop.why(stop));
-        const p = await L.preview(srv); if (dead) return; if (!p.ok) return hk.notice("지우지 않았습니다 · " + p.why); lines = p.lines;
+        wait = t.queue.then(() => L.preview(saved())).then((p) => { seen = p.ok; return Object.assign({}, p, { lines: p.ok && p.lines.length ? ["같이 휴지통으로 가는 기록: " + p.lines.join(" · ")] : [] }); });
       }
-      const all = here(), n = all.length + unit; if (!all.length) return;
-      if (!(await ask({ title: n + " 삭제", sub: "'" + L.title(all[0].row) + "'" + (all.length > 1 ? " 외 " + (all.length - 1) + unit : "") + (srv.length ? " · " + L.drop.sub : ""), lines: lines.length ? ["같이 휴지통으로 가는 기록: " + lines.join(" · ")] : [], ok: "삭제" })) || dead) return;
-      const gone = srv.length ? await rowGo(i, all.filter((x) => !U.isNew(x.row)), false, true) : { ok: true }; if (!gone.ok) return;
+      if (!(await ask({ title: n + " 삭제", sub: "'" + L.title(all[0].row) + "'" + (all.length > 1 ? " 외 " + (all.length - 1) + unit : "") + (srv.length ? " · " + L.drop.sub : ""), wait, ok: "삭제" })) || dead) return;
+      const sure = seen; if (all.some((x) => U.isNew(x.row))) await t.queue;   /* 보내는 중이던 새 줄은 답이 온 다음에 */
+      all = here(); srv = saved(); if (!all.length || dead) return;
+      const gone = srv.length ? await rowGo(i, all.filter((x) => !U.isNew(x.row)), false, sure) : { ok: true }; if (!gone.ok) return;
       const mine = all.filter((x) => U.isNew(x.row)); if (mine.length) rowSet(i, mine, false);
       hk.notice(n + " · " + (srv.length ? L.drop.done : "저장 안 된 줄을 뺐습니다"), rowNote(i, all, false));
     } finally { t.asking = false; }
@@ -323,7 +329,7 @@ export function page(box, o, hk) {
       again: async () => { const b = []; if (st === "unsure") await hold(t, look(i, b)); if (!U.isNew(row)) return hk.changed(); const r = await send(i, U.again(row, t.rows), b); if (whys(r).length) hk.notice(whys(r).join(" · ")); },
       drop: async () => {
         if (picked) return dropRows(i, picked);
-        if (U.state(row) === "go") await t.queue; row = U.now(row); const n = t.rows.indexOf(row), one = [{ row, at: n }];   /* 보내는 중이면 답이 온 다음에 */
+        if (U.state(row) === "go") await t.queue; row = U.now(row); const n = t.rows.indexOf(row), one = [{ row, at: n, order: t.rows.slice() }];   /* 보내는 중이면 답이 온 다음에 */
         if (U.isNew(row)) { rowSet(i, one, false); hk.notice("저장 안 된 줄을 뺐습니다", rowNote(i, one, false)); return; }
         const r = await rowGo(i, one, false); if (r.ok) hk.notice("'" + name + "' · " + L.drop.done, rowNote(i, one, false));
       },

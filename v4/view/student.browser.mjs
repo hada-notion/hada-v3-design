@@ -23,7 +23,7 @@ const sync = (q) => { const P = q.ids.map((id) => ({ id, before: state(id), p: h
   go.forEach((x) => keep(x.id, x.p)); return { ok: true, items: go.map((x) => ({ id: x.id, before: x.before, after: state(x.id) })).filter((x) => JSON.stringify(x.before) !== JSON.stringify(x.after)), skipped: P.filter((x) => x.p.skip).map((x) => ({ id: x.id, why: x.p.skip })) }; };
 const ans = (q) => { const f = F.how && F.how[q.op];
   if (f === "net") throw new Error("끊김"); if (f) return { ok: false, why: f };
-  if (q.op === "slice") return { ok: true, rows: q.name === "학생목록" ? Object.keys(DB).filter((id) => !OUT.has(id) && (!q.eq || q.eq["학생id"] === id)).map(row)
+  if (q.op === "slice") return { ok: true, rows: q.name === "학생목록" ? Object.keys(DB).filter((id) => !OUT.has(id) && (!q.eq || q.eq["학생id"].includes(id))).map(row)
     : q.name === "학교목록" ? Object.keys(NM).map((id) => ({ row: id, cells: { "이름": { v: NM[id] }, "학교구분": { v: "중등" }, "사용": { v: "true" } } }))
     : q.name === "학년목록" ? ["6세", "7세", "초1", "초6", "중1", "중2", "중3", "고1", "고3", "N수", "모르는 학년"].map((n, i) => ({ row: "g" + i, cells: { "이름": { v: n }, "순서": { v: String(i) }, "사용": { v: String(n !== "고3") } } }))
     : [["gender", "남", "파랑"], ["gender", "여", "파랑"], ["student_status", "신규문의", "노랑"], ["student_status", "등록보류", "회색"], ["student_status", "등록예정", "초록"], ["student_status", "등록", "파랑"], ["student_status", "퇴원", "빨강"]].map((x, i) => ({ row: "o" + i, cells: { "목록": { v: x[0] }, "값": { v: x[1] }, "순서": { v: String(i) }, "색": { v: x[2] }, "사용": { v: "true" } } })) };
@@ -77,7 +77,7 @@ console.log('학생 목록 + 가짜 창구');
 
 await t('고치기: 보낸 말(칸 자리 · 값 · 옛 값) · 정상이면 알림 없음 · 되돌리기 · 다시 하기도 서버로', async () => {
   await clear(); await type(0, '이름', '예시 새이름'); await wait(); eq(await text(0, '이름'), '예시 새이름'); eq(await db('s1', 'name'), '예시 새이름'); eq(await note(), '없음');
-  eq((await sent('edits'))[0], { op: 'edits', items: [{ src: { t: 'students', id: 's1', c: 'name' }, value: '예시 새이름', expect: '예시 하나' }] }); eq((await sent('slice')).map((q) => q.eq), [{ '학생id': 's1' }]);
+  eq((await sent('edits'))[0], { op: 'edits', items: [{ src: { t: 'students', id: 's1', c: 'name' }, value: '예시 새이름', expect: '예시 하나' }] }); eq((await sent('slice')).map((q) => q.eq), [{ '학생id': ['s1'] }]);
   await key('Control+z'); await wait(); eq(await db('s1', 'name'), '예시 하나'); eq(await text(0, '이름'), '예시 하나'); await key('Control+y'); await wait(); eq(await db('s1', 'name'), '예시 새이름');
 });
 await t('고르기 · 체크 · 추정 생년월일: 학교는 id 로 · 생년월일을 고치면 추정이 꺼지고 학년은 그대로 · 되돌리면 추정도 돌아옴', async () => {
@@ -146,8 +146,18 @@ await t('우클릭: 고른 줄 위 = 고른 줄 모두(경고) · 고르지 않�
 });
 await t('막힘: 미리 보기 실패 · 막힌 줄 · 삭제 거절 = 까닭을 알리고 하나도 안 지움', async () => {
   const try1 = async () => { await (await cell(0, '이름')).click(); await wait(); await key('Escape'); await key('Escape'); await key('Shift+ArrowDown'); await key('Delete'); await wait(); };
-  await how({ trashPreview: 'net' }); await try1(); eq(await asks(), []); yes((await note()).includes(NET), await note()); await how({ trashPreview: '고정 기록이 가리킴' }); await try1(); yes((await note()).startsWith('지우지 않았습니다 · 고정 기록이 가리킴'), await note()); eq((await sent('trash')).length, 0);
+  const off = async (why) => { yes((await page.locator('.ak [role="status"]').innerText()).includes(why), why); yes(await page.locator('.ak-b.ok').isDisabled(), '삭제 꺼짐'); await key('Enter'); await wait(); eq(await asks(), [], 'Enter = 취소'); };
+  await how({ trashPreview: 'net' }); await try1(); await off(NET); await how({ trashPreview: '고정 기록이 가리킴' }); await try1(); await rows('5-blocked'); await off('고정 기록이 가리킴'); eq((await sent('trash')).length, 0);
   await how({ trash: '권한이 없습니다' }); await try1(); await go(); yes((await note()).includes('권한이 없습니다'), await note()); eq((await names()).length, 5); eq(await page.evaluate(() => F.hist.undo), false);
+});
+await t('확인 창은 답을 기다리지 않고 바로: 확인하는 중 → 같이 가는 기록 · 보기 전에 누르면 confirm 없이 보내고 서버가 되물음 · 되물음 취소 = 제자리로', async () => {
+  const n0 = await names(), pick = async () => { await page.evaluate(() => F.tbl.send({ type: 'pick', row: 'srv:s3', col: '이름' })); await key('Escape'); if (!(await lines()).length) await key('Escape'); await key('Shift+ArrowDown'); eq(await lines(), ['예시 셋', '예시 넷']); await page.evaluate(() => { F.wait = 500; }); await clear(); await key('Delete'); };
+  await pick(); eq(await asks(), ['2명 삭제'], '바로 뜸'); eq(await page.locator('.ak [role="status"]').innerText(), '확인하는 중'); await rows('6-wait'); await wait(700); eq(await page.locator('.ak-l li').allInnerTexts(), ['같이 휴지통으로 가는 기록: 성적 3개']); await go(); eq((await names()).length, 3); await wait(700); eq((await sent('trash')).map((q) => !!q.confirm), [true]); await key('Control+z'); await wait(1300); eq(await names(), n0);
+  await pick(); await page.locator('.ak-b.ok').click(); eq((await names()).length, 3, '먼저 빠짐'); await wait(1300); eq((await sent('trash')).map((q) => !!q.confirm), [false]); eq(await page.locator('.ak-l li').allInnerTexts(), ['수강 2개', '성적 3개', '휴지통에서 되살릴 수 있습니다']); await key('Escape'); await wait(); eq(await names(), n0); eq(await page.evaluate(() => F.OUT.size), 0);
+});
+await t('지운 뒤 다른 창에서 줄이 더 빠져도 되돌린 줄은 위에 있던 줄 아래 제자리', async () => {
+  await page.evaluate(() => F.tbl.send({ type: 'pick', row: 'srv:s4', col: '이름' })); await key('Escape'); if (!(await lines()).length) await key('Escape'); await key('Delete'); await wait(); await go(); eq((await names()).length, 4);
+  await page.evaluate(() => { F.OUT.add('s1'); F.OUT.add('s2'); const D = Date.now; Date.now = () => D() + 1e7; window.dispatchEvent(new Event('focus')); Date.now = D; }); await wait(); eq(await names(), ['예시 셋', '예시 다섯']); await key('Control+z'); await wait(); eq(await names(), ['예시 셋', '예시 넷', '예시 다섯']);
 });
 await t('저장 안 된 새 줄이 섞임: 서버에는 있는 줄만 · 되돌리면 새 줄까지 제자리 · 새 줄만이면 서버에 안 보냄', async () => {
   for (let k = 0; k < 2; k++) await page.locator(M + 'button.tb-end').click(); const n0 = await page.evaluate(() => F.tbl.state().rows); await page.evaluate(() => F.tbl.send({ type: 'pick', row: 'srv:s5', col: '이름' })); await key('Escape'); await key('Shift+ArrowDown'); eq(await lines(), ['예시 다섯', '새 줄']);
@@ -157,7 +167,7 @@ await t('저장 안 된 새 줄이 섞임: 서버에는 있는 줄만 · 되돌�
 await t('200줄 넘게 고르면 막고 까닭 · 화면 밖 줄은 따라 굴림', async () => {
   await page.evaluate(() => { for (let k = 0; k < 220; k++) F.DB['x' + k] = Object.assign({}, F.DB.s1, { name: '예시 줄' + k }); return F.open(); }); await wait(300); await (await cell(0, '이름')).click(); await key('Escape'); await key('Escape');
   for (let k = 0; k < 20; k++) await key('Shift+ArrowDown'); eq((await lines()).length, 21); yes(await page.locator(M + '.tb-row[data-ri="20"]').evaluate((e) => { const a = e.getBoundingClientRect(), b = e.closest('.tbx').getBoundingClientRect(); return a.top >= b.top && a.bottom <= b.bottom + 1; }), '보임');
-  await clear(); await page.evaluate(() => F.tbl.send({ type: 'press', row: F.tbl.state().rows[210], col: '이름', shift: true })); await key('Delete'); await wait(); eq(await asks(), []); yes((await note()).includes('한 번에 200줄까지 지울 수 있습니다 · 지금 고른 줄 211'), await note()); eq(await page.evaluate(() => F.sent.length), 0);
+  await clear(); await page.evaluate(() => F.tbl.send({ type: 'press', row: F.tbl.state().rows[210], col: '이름', shift: true })); await key('Delete'); await wait(); yes((await page.locator('.ak [role="status"]').innerText()).includes('한 번에 200줄까지 지울 수 있습니다 · 지금 고른 줄 211')); yes(await page.locator('.ak-b.ok').isDisabled(), '삭제 꺼짐'); eq(await page.evaluate(() => F.sent.length), 0);
 });
 await t('고칠 자리(src)가 없는 칸 = 못 고치는 칸', async () => { await page.evaluate(() => { F.lock = '주소'; return F.open(); }); await wait(); await type(0, '주소', '가'); await wait(); eq((await sent('edits')).length, 0); eq(await note(), '바꿀 권한이 없는 칸입니다'); });
 // ── 학년 고르기 · 맞추기 ⟳ ──

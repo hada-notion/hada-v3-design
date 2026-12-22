@@ -17,7 +17,7 @@ const NM = { sc1: "하다중학교", sc2: "하다고등학교" }, COL = { "이�
 const row = (id) => { const d = F.DB[id], g = {}, C = { "학생id": { v: id }, "상태": { v: "신규문의" }, "학교": { v: NM[d.school_id] || null }, "보호자관계": { v: g.relation || null }, "보호자이름": { v: g.name || null }, "보호자번호": { v: g.phone || null } }; Object.keys(COL).forEach((k) => { C[k] = { v: d[COL[k]] || (/^(보류|생년추정)$/.test(k) ? "false" : null), src: { t: "students", id, c: COL[k] } }; }); return { row: id, cells: C }; };
 const put = (q) => ({ ok: true, made: q.items.map((x) => { const id = "s" + ++made; F.DB[id] = Object.assign({}, x.values); return { t: x.t, id }; }) });
 const ans = (q) => {
-  if (q.op === "slice") return { ok: true, rows: q.name === "학생목록" ? Object.keys(F.DB).filter((id) => !F.OUT.has(id) && (!q.eq || q.eq["학생id"] === id)).map(row)
+  if (q.op === "slice") return { ok: true, rows: q.name === "학생목록" ? Object.keys(F.DB).filter((id) => !F.OUT.has(id) && (!q.eq || q.eq["학생id"].includes(id))).map(row)
     : q.name === "학교목록" ? Object.keys(NM).map((id) => ({ row: id, cells: { "이름": { v: NM[id] }, "학교구분": { v: "중등" }, "사용": { v: "true" } } }))
     : [["gender", "남"], ["gender", "여"], ["inquiry_source", "소개"]].map((v, i) => ({ row: "o" + i, cells: { "목록": { v: v[0] }, "값": { v: v[1] }, "순서": { v: String(i) }, "색": { v: "파랑" }, "사용": { v: "true" } } })) };
   if (q.op === "findSame") return F.off ? null : { ok: true, found: q.qs.map((p) => ({ q: p, rows: F.away.filter((x) => x.p === p).map((x) => ({ name: x.name, linked: false, branches: ["예시 2관"] })) })) };
