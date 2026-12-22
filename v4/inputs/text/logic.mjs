@@ -164,10 +164,9 @@ export function view(s) {
     ph: s.size === '칸' && !s.mode ? '' : (s.ph && PH[s.kind] && !edit ? wrap(s.ph) : s.ph), label: s.label,   /* 표의 빈 칸은 비워 둔다 — 고르거나 입력할 때만 예시가 보인다 */
     inputMode: IM[s.kind] || 'text', max: s.max || 0, readOnly: ro, invalid: !!err, errOn: !!err, err, errIcon: err ? '경고' : '',
     unitOn: !!(unit[0] || unit[1]), unit, align: s.align,
-    height: L ? '높이-입력-긴글' : SIZES[s.size], userHeight: L ? s.h : 0, lineHeight: L ? '줄높이-긴글' : '', corner: '모서리-8',
+    height: L ? '높이-입력-긴글' : SIZES[s.size], userHeight: L ? s.h : 0, lineHeight: L ? '줄높이-긴글' : '',
     border: err ? '빨강-7' : (edit || (sel && s.frame)) ? '강조' : s.frame ? '회색-3' : '없음',
     bg: (edit || err || s.frame) ? '회색-1' : sel ? (ro ? '회색-2' : '강조-연한바탕') : '없음',
-    ring: err ? '초점-고리-오류' : (edit || (sel && s.frame)) ? '초점-고리' : '없음',
     ink: s.v === '' && !edit ? '회색-5' : '회색-9', caret: edit ? '강조' : '없음',
     icon: sel ? (ro ? roIcon(s) : '연필') : '', roKind: ro ? s.roKind : '', iconTitle: sel && ro ? (typeof s.ro === 'string' ? s.ro : '바꿀 수 없는 값') : '',
     gripOn: L && edit, grip: L ? '오른쪽-아래' : '',

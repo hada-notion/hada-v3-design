@@ -256,10 +256,6 @@
   "값": "#B9B6AF",
   "쓰는 곳": "날짜 판(inputs/date-board/hada-range.js)"
  },
- "날짜판-지우기": {
-  "값": "#9B988F",
-  "쓰는 곳": "날짜 판(inputs/date-board/hada-range.js)"
- },
  "날짜판-올림": {
   "값": "#F0EFEC",
   "쓰는 곳": "날짜 판(inputs/date-board/hada-range.js)"
@@ -274,14 +270,6 @@
  },
  "날짜판-활성칸": {
   "값": "rgba(47,79,168,0.06)",
-  "쓰는 곳": "날짜 판(inputs/date-board/hada-range.js)"
- },
- "날짜판-고리": {
-  "값": "0 0 0 3px rgba(47,79,168,0.12)",
-  "쓰는 곳": "날짜 판(inputs/date-board/hada-range.js)"
- },
- "날짜판-고리-뜬": {
-  "값": "0 0 0 3px rgba(47,79,168,0.16),0 6px 16px rgba(31,30,27,0.10)",
   "쓰는 곳": "날짜 판(inputs/date-board/hada-range.js)"
  },
  "크기-34": {

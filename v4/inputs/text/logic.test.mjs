@@ -209,7 +209,7 @@ test('자리별 갈래 없음: 크기 · 늘 테두리는 o 값으로만 바뀐�
   assert.equal(view(init({ size: '크게' })).height, '높이-입력-크게');
   assert.equal(view(init({ size: '칸' })).height, '칸-높이');
   assert.equal(view(init({})).border, '없음'); assert.equal(view(init({ frame: true })).border, '회색-3');
-  const e = view(on(sel({}), key('Enter')).s); assert.equal(e.border, '강조'); assert.equal(e.ring, '초점-고리'); assert.equal(e.corner, '모서리-8');
+  const e = view(on(sel({}), key('Enter')).s); assert.equal(e.border, '강조');
 });
 
 test('밖에서 값이 바뀌면(set) 보이는 글이 바뀌고 되돌리기 기억은 지워진다', () => {
@@ -227,7 +227,7 @@ test('view 의 색 · 모서리 값은 값 이름표(values.json)에 있는 이�
   const has = (n) => Object.keys(V).some((g) => V[g] && typeof V[g] === 'object' && n in V[g]) || n in V;
   const states = [init({}), sel({}), sel({ ro: true }), on(sel({ frame: true }), key('Enter')).s, run(sel({ kind: '번호' }), [key('Enter'), typed('가'), key('Enter')]).s];
   const later = ['초점-고리', '초점-고리-오류'];   /* 값 표에 아직 없는 이름(높이 묶음과 함께 들어올 것) */
-  for (const s of states) { const v = view(s); for (const k of ['border', 'bg', 'ring', 'ink', 'caret', 'corner']) { const n = v[k]; if (n === '없음' || later.includes(n)) continue; assert.ok(has(n), k + ' = ' + n); } }
+  for (const s of states) { const v = view(s); for (const k of ['border', 'bg', 'ink', 'caret']) { const n = v[k]; if (n === '없음' || later.includes(n)) continue; assert.ok(has(n), k + ' = ' + n); } }
 });
 
 test('F2: 고른 채 = 입력(Enter 와 같음 · 값 그대로) · 못 고치는 칸이면 이유', () => {

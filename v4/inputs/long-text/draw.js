@@ -14,11 +14,11 @@ import * as L from "./logic.mjs";
 
 export const longCss = css`
 .in-lt{position:relative;min-width:0;color:var(--ink)}
-.in-lt-v{box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:var(--간격-붙임);min-width:0;min-height:var(--크기-36);padding:var(--간격-5) var(--간격-칸여백) var(--간격-5) var(--간격-묶음);border-radius:var(--모서리-8);background:var(--bg)}
+.in-lt-v{box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:var(--간격-붙임);min-width:0;min-height:var(--크기-36);padding:var(--간격-5) var(--간격-칸여백) var(--간격-5) var(--간격-묶음);background:var(--bg)}
 .in-lt-v.frame{box-shadow:inset 0 0 0 var(--선-1) var(--회색-3)}
 .in-lt-t{display:block;max-width:100%;white-space:pre-wrap;word-break:break-all;line-height:var(--줄높이-긴글)}
 .in-lt.sz-cell{position:absolute;left:0;top:0;width:100%;height:100%}
-.in-lt.sz-cell .in-lt-v{height:100%;min-height:0;padding-top:0;padding-bottom:0;border-radius:0}
+.in-lt.sz-cell .in-lt-v{height:100%;min-height:0;padding-top:0;padding-bottom:0}
 .in-lt.sz-cell .in-lt-t{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .in-lt-fill{padding:0 var(--간격-붙임);border-radius:var(--모서리-작은);background:var(--bg);color:var(--ink)}
 .in-lt-more{padding:0;border:0;background:transparent;color:var(--강조);font-family:inherit;font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기);cursor:pointer}
@@ -26,9 +26,9 @@ export const longCss = css`
 .in-lt-a{display:block;box-sizing:border-box;width:100%;height:100%;margin:0;padding:0;border:0;outline:none;resize:none;overflow:hidden;font:inherit;background:transparent;color:transparent;caret-color:transparent}
 .in-lt.ed .in-lt-v{display:none}
 .in-lt.ed .in-lt-e{position:relative;height:auto;pointer-events:auto}
-.in-lt.ed.sz-cell .in-lt-e{position:absolute;z-index:var(--층-팝오버);min-width:var(--크기-240);background:var(--회색-1);border-radius:var(--모서리-8);box-shadow:var(--그림자-팝오버)}
-.in-lt.ed .in-lt-a{height:auto;min-height:var(--크기-88);padding:var(--간격-칸여백) var(--간격-칸여백) var(--간격-칸여백) var(--간격-묶음);border-radius:var(--모서리-8);box-shadow:inset 0 0 0 var(--선-굵게) var(--강조);background:var(--회색-1);color:var(--회색-9);caret-color:var(--강조);line-height:var(--줄높이-긴글);resize:vertical;overflow:auto}
-.in-lt.ed.err .in-lt-a{box-shadow:inset 0 0 0 var(--선-굵게) var(--빨강-7)}
+.in-lt.ed.sz-cell .in-lt-e{position:absolute;left:var(--칸선-왼);right:0;top:var(--칸선-위);width:auto;z-index:var(--층-팝오버);min-width:var(--크기-240);background:var(--회색-1);box-shadow:var(--그림자-팝오버)}
+.in-lt.ed .in-lt-a{height:auto;min-height:var(--크기-88);padding:var(--간격-칸여백) var(--간격-칸여백) var(--간격-칸여백) var(--간격-묶음);box-shadow:inset 0 0 0 var(--선-1) var(--강조);background:var(--회색-1);color:var(--회색-9);caret-color:var(--강조);line-height:var(--줄높이-긴글);resize:vertical;overflow:auto}
+.in-lt.ed.err .in-lt-a{box-shadow:inset 0 0 0 var(--선-1) var(--빨강-7)}
 .in-lt-foot{display:none;align-items:center;gap:var(--간격-기본);padding:var(--간격-붙임) 0 0}
 .in-lt.ed .in-lt-foot.on{display:flex}
 .in-lt.ed.sz-cell .in-lt-foot{padding:var(--간격-붙임) var(--간격-기본) var(--간격-기본)}

@@ -15,7 +15,7 @@ export const cellCss = css`
 .cl-lead{display:flex;align-items:center;gap:var(--간격-기본);min-width:0}
 .cl-t{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .cl-dim{color:var(--회색-5)}
-.cl-bad{position:absolute;inset:0;box-shadow:inset 0 0 0 var(--선-굵게) var(--빨강-7);pointer-events:none}
+.cl-bad{position:absolute;inset:var(--칸선);z-index:var(--층-겹침-위);border:var(--선-1) solid var(--빨강-7);pointer-events:none}
 .ed .cl-bad{display:none}
 `;
 export const cellAlign = (c) => { const I = inputOf(c); return c.align || (I.align ? I.align(c) : ""); };

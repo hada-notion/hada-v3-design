@@ -12,11 +12,11 @@ import * as L from "./logic.mjs";
 
 export const fileCss = css`
 .in-f{position:relative;box-sizing:border-box;width:100%;min-width:0;display:flex;flex-direction:column;gap:var(--간격-8);border-radius:var(--모서리-8);outline:none;color:var(--회색-9)}
-.in-f.ro:focus-visible{box-shadow:0 0 0 var(--선-굵게) var(--강조)}
+.in-f.ro:focus-visible{box-shadow:0 0 0 var(--선-1) var(--강조)}
 .in-f-pick{display:none}
 .in-f-drop{box-sizing:border-box;height:var(--크기-112);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--간격-4);border:var(--선-점선);border-color:var(--ink);border-radius:var(--모서리-10);background:var(--bg);color:var(--회색-6);font-size:var(--글자-13);cursor:pointer;outline:none}
 .in-f-drop.over{color:var(--강조)}
-.in-f-drop:focus-visible{border:var(--선-초점)}
+.in-f-drop:focus-visible{border:var(--선-선택)}
 .in-f-body{min-width:0;display:flex;flex-direction:column;gap:var(--간격-8)}
 .in-f-rows{display:flex;flex-direction:column;gap:var(--간격-4)}
 .in-f-rows:empty{display:none}
@@ -34,7 +34,7 @@ export const fileCss = css`
 .in-f-pic.sq{width:var(--크기-96);height:var(--크기-96)}
 .in-f-pic.can{cursor:pointer}
 .in-f-pic.ini{background:var(--회색-2);color:var(--회색-6);font-size:var(--글자-20);font-weight:var(--굵기-600)}
-.in-f-pic.over,.in-f-pic:focus-visible{box-shadow:0 0 0 var(--선-굵게) var(--강조)}
+.in-f-pic.over,.in-f-pic:focus-visible{box-shadow:0 0 0 var(--선-1) var(--강조)}
 .in-f-pic img{width:100%;height:100%;object-fit:cover;display:block}
 .in-f-pic .in-f-bar{position:absolute;left:0;bottom:0;width:100%;background:transparent}
 .in-f-btns{display:flex;flex-direction:column;gap:var(--간격-기본)}

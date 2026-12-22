@@ -18,12 +18,12 @@ export const infoCss = css`
 .if-h{padding:var(--간격-붙임) 0 var(--간격-기본);font-weight:var(--굵기-600);color:var(--강조)}
 .if-r{display:flex;align-items:flex-start;column-gap:var(--간격-붙임);box-sizing:content-box;min-height:var(--크기-36);max-width:calc(var(--정보-이름-폭) + var(--간격-칸여백) + var(--정보-값-폭) + var(--간격-틀));padding:0 var(--간격-기본);margin:0 calc(var(--간격-기본) * -1);border-radius:var(--모서리-6);cursor:pointer}
 .if-est[hidden]{display:none}
-.if-est.bad{color:var(--회색-9);box-shadow:inset 0 0 0 var(--선-굵게) var(--빨강-7)}
+.if-est.bad{color:var(--회색-9);box-shadow:inset 0 0 0 var(--선-1) var(--빨강-7)}
 .if-why.bad{color:var(--빨강-7)}
 .if-r.on{background:var(--강조-연한바탕)}
 .if-l{width:var(--정보-이름-폭);flex:none;min-height:var(--크기-36);display:flex;align-items:center;color:var(--회색-6);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.if-v{position:relative;flex:0 1 calc(var(--정보-값-폭) + var(--간격-기본));min-width:0;border-radius:var(--모서리-8)}
-.if-est{position:absolute;inset:0;box-sizing:border-box;border-radius:inherit;pointer-events:none;display:flex;align-items:center;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);background:var(--회색-1);color:var(--회색-5);white-space:nowrap;overflow:hidden}
+.if-v{position:relative;flex:0 1 calc(var(--정보-값-폭) + var(--간격-기본));min-width:0}
+.if-est{position:absolute;inset:0;box-sizing:border-box;pointer-events:none;display:flex;align-items:center;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);background:var(--회색-1);color:var(--회색-5);white-space:nowrap;overflow:hidden}
 .if-x{position:absolute;left:100%;top:var(--간격-기본);margin-left:var(--간격-붙임);width:var(--크기-20);height:var(--크기-20);padding:0;border:0;border-radius:var(--모서리-원);background:transparent;color:var(--회색-7);display:none;align-items:center;justify-content:center;cursor:pointer}
 .if-r:hover .if-x:not([hidden]),.if-r.on .if-x:not([hidden]){display:flex}
 .if-x:hover{background:var(--회색-2);color:var(--회색-9)}

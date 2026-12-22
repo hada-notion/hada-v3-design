@@ -90,6 +90,11 @@ await t('틀린 값: 적힌 글 그대로 빨간 칸 · 고르면 까닭 · 맞�
   await pick(0, '생년월일'); await wait(); eq((await (await cell(0, '생년월일')).innerText()).startsWith('201206'), true); eq((await whyOn()).length, 1, '까닭'); await shot('4-red'); await key('Escape'); await wait(); eq((await (await cell(0, '생년월일')).innerText()).trim(), '2013.05.01'); eq(await reds(), 1, 'Esc');
   await pick(0, '학생번호'); await wait(); await key('Delete'); await wait(); eq(await reds(), 0, '비움'); eq((await (await cell(0, '학생번호')).innerText()).trim(), ''); await undo(); eq(await reds(), 1, '되돌림'); await pick(0, '학생번호'); await page.keyboard.type(ph(7)); await key('Enter'); await wait(); eq(await reds(), 0); eq(await page.evaluate(() => F.DB.s1.phone), ph(7));
 });
+await t('붙은 틀린 칸의 선은 한 줄: 위아래 · 왼오른 칸의 테두리가 1px 겹침', async () => {
+  await pick(0, '생년월일'); await drop([['201206', '010'], ['120302', '0101']]); await pick(1, '이름'); await wait(); const at = async (r, c) => (await cell(r, c)).locator('.cl-bad').boundingBox();
+  const b = await Promise.all([[0, '생년월일'], [1, '생년월일']].map((x) => at(...x))), next = await page.evaluate(() => { const s = F.tbl().state().order; return s[s.indexOf('생년월일') + 1]; }), r = await at(0, next);
+  eq(b[0].y + b[0].height - b[1].y, 1, '위아래'); eq(b[0].x + b[0].width - r.x, 1, '왼오른'); await shot('6-line');
+});
 await t('보조창의 빨간 칸: 값 지우기 × = 틀린 값 비움', async () => {
   await pick(0, '생년월일'); await drop([['120520']]); eq(await reds(), 1); if (!(await page.locator('.as .if-r').count())) await key('Alt+]'); await wait();
   const r = page.locator('.as .if-r', { hasText: '생년월일' }); eq(await r.locator('.if-est.bad').innerText(), '120520'); await r.hover(); await r.locator('.if-x').click(); await wait(300);
