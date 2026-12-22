@@ -7,15 +7,15 @@
 //     send(ev) = 자리가 넣는 것: press(한 번 = 고름 · 한 번 더 = 엶) · focus · blur · open{text?} · compose · set{v}
 //   pickCell(o, 값) → 닫힌 모습 글(HTML) — 표 칸이 입력기를 열지 않고 그릴 때
 //   pickSay(o, 값) → 닫힌 모습의 글만
-// 닫힌 모습: 옵션 = 색 칩(고정 10색 · 색 이름은 선택지의 c · '없음' = 글만) · 이어진 값(kind 가 있는 값) = 밑줄 글. 자리가 무엇인지 모른다.
+// 닫힌 모습: 상태(선택지의 dot) = 점 + 글자 · 옵션 = 색 칩(고정 10색 · 색 이름은 선택지의 c · '없음' = 글만) · 이어진 값(kind 가 있는 값) = 밑줄 글. 자리가 무엇인지 모른다.
 // 모양 원본: tools/parts/tpl/pick-rows.html(줄 높이 32 · 묶음 머리 · 방향키 자리 바탕 · ✓) · tools/menus/parts/opt-lib.js optChipCss(칩 24 · 좌우 8 · 모서리 6 · 12/600) · tools/menus/parts/core/04-js.txt OPTPAL0(10색)
 //   · tools/menus/parts/title-row.html 칸 목록 상자(안쪽 4 · 모서리 큰 · 팝오버 그림자 · 폭 320까지) · 찾기 칸 · 손잡이 · ✓ · ⋯ = 시안 Inputs ③(대표 261223). ⋯ 판의 색 줄 = 색 입력기와 같은 것
-import { css, esc, put, style } from "../../core/dom.js?v=7dc5bf28";
-import { place } from "../../core/pop.js?v=7dc5bf28";
-import { icon } from "../../icons/icon.js?v=7dc5bf28";
-import { colorCss, colorHead, colorRow } from "../color/draw.js?v=7dc5bf28";
-import { faceCss } from "../face.js?v=7dc5bf28";
-import * as L from "./logic.mjs?v=7dc5bf28";
+import { css, esc, put, style } from "../../core/dom.js?v=c4c96733";
+import { place } from "../../core/pop.js?v=c4c96733";
+import { icon } from "../../icons/icon.js?v=c4c96733";
+import { colorCss, colorHead, colorRow } from "../color/draw.js?v=c4c96733";
+import { faceCss } from "../face.js?v=c4c96733";
+import * as L from "./logic.mjs?v=c4c96733";
 
 export const pickCss = css`
 .pk{border-radius:var(--모서리-4);box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-붙임);min-width:0;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);outline:none;cursor:pointer;font-size:var(--글자-14);color:var(--회색-9)}
@@ -26,13 +26,18 @@ export const pickCss = css`
 .pk-ic{flex:none;display:inline-flex;color:var(--회색-6)}
 .pk-chip{display:inline-flex;align-items:center;box-sizing:border-box;flex:0 1 auto;min-width:0;height:var(--크기-24);padding:0 var(--간격-기본);border-radius:var(--모서리-4);font-size:var(--글자-12);font-weight:var(--굵기-600);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--bg);color:var(--ink)}
 .pk-link{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:underline;text-underline-offset:var(--간격-2)}
+/* 정보 줄처럼 높이가 늘어나는 자리 · 펼친 목록: 긴 이름을 자르지 않고 줄바꿈(대표 261223). 표 칸은 줄 높이가 정해져 있어 한 줄 */
+.pk.sz-m{padding-block:var(--간격-6)}
+.sz-m .pk-vals{flex-wrap:wrap}
+.sz-m .pk-link,.pk-row .pk-link{white-space:normal;overflow-wrap:anywhere}
 .pk-pop{box-sizing:border-box;min-width:var(--pop-w);width:max-content;max-width:var(--크기-320);max-height:var(--크기-320);display:flex;flex-direction:column;gap:var(--간격-붙임);padding:var(--간격-붙임);background:var(--회색-1);border-radius:var(--모서리-4);box-shadow:var(--그림자-팝오버);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-9);cursor:default}
 .pk-find{flex:none;box-sizing:border-box;width:100%;height:var(--크기-32);margin:0;padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-4);outline:none;background:var(--바탕-종이);font:inherit;color:var(--회색-9);caret-color:var(--강조)}
 .pk-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:var(--간격-붙임)}
 .pk-hd{flex:none;padding:var(--간격-기본) var(--간격-칸여백) var(--간격-붙임);font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기);color:var(--회색-6)}
-.pk-row{flex:none;display:flex;align-items:center;gap:var(--간격-기본);height:var(--크기-32);padding:0 var(--간격-기본);border-radius:var(--모서리-4);white-space:nowrap;color:var(--ink);background:var(--bg);cursor:pointer}
+.pk-row{flex:none;display:flex;align-items:center;gap:var(--간격-기본);box-sizing:border-box;min-height:var(--크기-32);padding:var(--간격-붙임) var(--간격-기본);border-radius:var(--모서리-4);white-space:nowrap;color:var(--ink);background:var(--bg);cursor:pointer}
 .pk-row.off{cursor:default}
-.pk-dot{flex:none;width:var(--간격-10);height:var(--간격-10);border-radius:var(--모서리-둥근);background:var(--bg)}
+.pk-st{display:inline-flex;align-items:center;gap:var(--간격-6);min-width:0}
+.pk-dot{flex:none;width:var(--간격-기본);height:var(--간격-기본);border-radius:var(--모서리-둥근);background:var(--bg)}
 .pk-t{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .pk-meta{flex:none;font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-6)}
 .pk-ck{flex:none;margin-left:auto;display:inline-flex;color:var(--강조)}
@@ -52,10 +57,10 @@ export const pickCss = css`
 .pk-name:focus{box-shadow:inset 0 0 0 var(--선-1) var(--강조)}
 .pk-none,.pk-cnt{flex:none;padding:var(--간격-기본);font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-6)}
 `;
-/* 고정 10색 칩 = [바탕, 글자] 값 이름. 목록에 없는 색 이름 · 색 없는 값은 기본 */
-const TONE = { "기본": ["회색-2", "회색-7"], "회색": ["칩-회색-바탕", "칩-회색-글자"], "갈색": ["칩-갈색-바탕", "고르기-갈색-글자"], "주황": ["칩-주황-바탕", "주황-7"], "노랑": ["고르기-노랑-바탕", "고르기-노랑-글자"],
-  "초록": ["초록-2", "초록-6"], "파랑": ["파랑-1", "파랑-7-2"], "보라": ["칩-보라-바탕", "편집기-칩-글"], "분홍": ["칩-분홍-바탕", "고르기-분홍-글자"], "빨강": ["칩-빨강-바탕", "빨강-6"] };
-export const toneOf = (c) => TONE[c] || TONE["기본"];   /* 색 이름 → [바탕, 글자] 값 이름(줄 아이콘처럼 같은 뜻 색을 쓰는 자리가 가져다 씀) */
+/* 고정 10색 = [칩 바탕, 칩 글자, 점] 값 이름. 목록에 없는 색 이름 · 색 없는 값은 기본 */
+const TONE = { "기본": ["회색-2", "회색-7", "회색-5"], "회색": ["칩-회색-바탕", "칩-회색-글자", "회색-5"], "갈색": ["칩-갈색-바탕", "고르기-갈색-글자", "고르기-갈색-점"], "주황": ["칩-주황-바탕", "주황-7", "주황-5"], "노랑": ["고르기-노랑-바탕", "고르기-노랑-글자", "노랑-5"],
+  "초록": ["초록-2", "초록-6", "초록-5"], "파랑": ["파랑-1", "파랑-7-2", "파랑-5"], "보라": ["칩-보라-바탕", "편집기-칩-글", "고르기-보라-점"], "분홍": ["칩-분홍-바탕", "고르기-분홍-글자", "고르기-분홍-점"], "빨강": ["칩-빨강-바탕", "빨강-6", "빨강-5"] };
+export const toneOf = (c) => TONE[c] || TONE["기본"];   /* 색 이름 → [바탕, 글자, 점] 값 이름(줄 아이콘처럼 같은 뜻 색을 쓰는 자리가 가져다 씀) */
 const tone = (name) => (name === "없음" ? "transparent" : "var(--" + name + ")");
 const IC = 16, IC_S = 14, CK_W = 2.6, DOT_W = 3, PULL = 12;   /* 아이콘 크기 · ✓ 굵기 · 손잡이 점 굵기 · 끄는 줄이 목록 밖일 때 한 번에 굴리는 양 */
 const list = (o) => (typeof o.opts === "function" ? o.opts() : o.opts) || [];
@@ -63,11 +68,12 @@ const editOf = (o) => (typeof o.edit === "function" ? o.edit() : o.edit) || null
 const state = (o, v) => { const E = editOf(o); return L.init(Object.assign({}, o, { v, opts: list(o), edit: !!E, named: !!(E && E.name), add: !!(E && E.add) })); };
 const join = (v) => (Array.isArray(v) ? v.join(", ") : v);
 
-/* 값 하나: 이어진 값 = 밑줄 글 · 옵션 = 색 칩(색 '없음' = 칩 없이 글 — 열 이름 · 조건처럼 옵션이 아닌 목록) */
+/* 값 하나: 이어진 값 = 밑줄 글 · 상태(선택지의 dot) = 점 + 글자(대표 261223) · 옵션 = 색 칩(색 '없음' = 칩 없이 글 — 열 이름 · 조건처럼 옵션이 아닌 목록) */
 function one(p) {
   if (p.kind) return '<span class="pk-link">' + esc(p.t) + "</span>";
   if (p.c === "없음") return '<span class="pk-t">' + esc(p.t) + "</span>";
   const c = toneOf(p.c);
+  if (p.dot) return '<span class="pk-st"><span class="pk-dot" style="--bg:' + tone(c[2]) + '"></span><span class="pk-t">' + esc(p.t) + "</span></span>";
   return '<span class="pk-chip" style="--bg:' + tone(c[0]) + ";--ink:" + tone(c[1]) + '">' + esc(p.t) + "</span>";
 }
 const many = (picked) => picked.map(one).join("");
@@ -91,8 +97,7 @@ export function pickInput(host, o, cb) {
     return (r.head ? '<div class="pk-hd" role="presentation">' + esc(r.head) + "</div>" : "")
       + '<div class="pk-row' + (r.off ? " off" : "") + '" role="option" aria-selected="' + r.on + '" data-pk="' + esc(r.key) + '" title="' + esc(r.tip) + '" style="--bg:' + tone(r.bg) + ";--ink:" + tone(r.ink) + '">'
       + (r.drag ? '<span class="pk-grip" title="끌어 순서 바꾸기">' + icon("grip", IC_S, DOT_W) + "</span>" : "")
-      + (r.dot ? '<span class="pk-dot" style="--bg:' + tone(r.dot) + '"></span>' : "")
-      + (mk ? icon("plus", IC_S) + '<span class="pk-t">' + esc(r.t) + "</span>" : r.type === "all" || r.off ? '<span class="pk-t">' + esc(r.t) + "</span>" : one(r))
+      + (mk ? icon("plus", IC_S) + '<span class="pk-t">' + esc(r.t) + "</span>" : r.type === "all" || (r.off && !r.dot) ? '<span class="pk-t">' + esc(r.t) + "</span>" : one(r))
       + (r.meta ? '<span class="pk-meta">' + esc(r.meta) + "</span>" : "") + (r.rt ? '<span class="pk-meta">' + esc(r.rt) + "</span>" : "")
       + (r.on ? '<span class="pk-ck">' + icon("check", IC_S, CK_W) + "</span>" : "")
       + (r.more ? '<button type="button" class="pk-more" tabindex="-1" data-mo="' + esc(r.v) + '" aria-haspopup="dialog" aria-expanded="' + (s.menu === r.v) + '" aria-label="' + esc(r.t) + ' 이름 · 색 바꾸기">' + icon("more", IC) + "</button>" : "") + "</div>";
@@ -173,6 +178,7 @@ export function pickInput(host, o, cb) {
       else if (f.t === "reorder") send1((E) => E.order(f.order));
       else if (f.t === "remove") send1((E) => E.remove(f.v));
       else if (f.t === "edit") send1((E) => (f.name ? E.name(f.v, f.name) : E.color(f.v, f.c)), f.name && f.v, f.name);
+      else if (f.t === "notice") note(f.text);
       else say(f);
     }
     if (!shut) return;
@@ -183,8 +189,10 @@ export function pickInput(host, o, cb) {
   /* 옵션 고치기를 자리에 넘기고 바뀐 선택지를 다시 읽음. 거절이면 까닭을 알리고 되돌아온 선택지로 */
   function send1(go, from, to) {
     const again = (a, b) => step({ type: "opts", opts: list(o), from: a, to: b }), p = go(editOf(o)); again(from || null, to);
-    p.then((r) => { if (r.ok) return; say({ t: "notice", text: r.why }); again(to || null, from); });
+    p.then((r) => { if (r.ok) return; again(to || null, from); note(r.why); });
   }
+  /* 까닭 알림: 판이 열려 있으면 판 맨 아래 줄(자리의 알림은 판에 가림 — 다음 동작에 사라짐), 닫혀 있으면 자리에 넘김 */
+  function note(text) { if (!pop) return say({ t: "notice", text }); tail.hidden = false; tail.textContent = text; place(host, pop); }
   function step(ev) {
     if (dead) return;
     if (!s.open) s = state(o, val);   /* 열 때마다 선택지를 다시 읽음 */

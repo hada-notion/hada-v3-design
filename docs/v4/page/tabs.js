@@ -1,7 +1,7 @@
 // 탭 줄 — 탭 이름 + 탭 아이콘(숫자 없음). tabs({ tabs [{ label, icon }], cur }) → 글 · 눌림 이름(data-pg): tab(data-i)
 // 원본: tools/menus/parts/title-row.html 보기 탭(role=tablist — 높이 44 · 사이 4 · 아이콘 16 · 고른 탭 굵게 + 아래 2 굵기 강조 줄) · 숫자 없음 = 서버 저장소 docs/결정/화면/탭-숫자-없음.md
-import { css, esc } from "../core/dom.js?v=7dc5bf28";
-import { icon } from "../icons/icon.js?v=7dc5bf28";
+import { css, esc } from "../core/dom.js?v=c4c96733";
+import { icon } from "../icons/icon.js?v=c4c96733";
 export const tabsCss = css`
 .pt{position:relative;display:flex;gap:var(--간격-붙임);min-width:0;margin-left:calc(var(--간격-칸여백) * -1);overflow:hidden}
 .pt-b{position:relative;flex:none;height:var(--크기-44);box-sizing:border-box;margin:0 0 calc(var(--선-1) * -1);padding:0 var(--간격-칸여백);border:0;border-bottom:var(--선-굵게) solid transparent;background:transparent;display:flex;align-items:center;gap:var(--간격-기본);font-family:inherit;font-size:var(--글자-14);font-weight:var(--굵기-500);color:var(--회색-6);white-space:nowrap;cursor:pointer}
