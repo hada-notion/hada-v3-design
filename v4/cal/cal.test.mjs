@@ -44,3 +44,7 @@ test("같은 일정 = 어느 캘린더에서나 같은 구분 · 같은 색(대�
   const MENUS = [["일정목록", "events", "제목", ["학원", "업무"]], ["학사일정목록", "school_events", "이름", ["시험"]], ["근무목록", "work_logs", "직원", ["근무", "휴가"]], ["수업목록", "lessons", "이름", ["정규", "보강", "휴강"]], ["통합캘린더", "", "", ["상담", "신규문의", "수강 시작", "종료", "휴원"]], ["통합캘린더", "", "", ["청구", "결제", "비용"]]]; let n = 0;
   MENUS.forEach(([view, table, title, chips]) => { const E = events({ view, table, title, chips }, got); E.forEach((e) => { n++; assert.deepEqual(face(E, tones(got, [e]))(e).slice(1), whole.get(e.src.id), view + " " + e.sub); }); }); assert.equal(n, 14);
 });
+test("묶음의 색: 모두 같으면 그 색 · 섞이면 기본색 · 휴강은 빼고 봄(대표 261223)", () => {
+  const x = (n, tone, off) => e(n, D[0], { s: H(16), tone: [tone], off }), of = (...L) => bundle(L, () => true, "수업", ["기본"])[0].tone[0];
+  assert.deepEqual([of(x("가", "초록"), x("나", "초록")), of(x("가", "초록"), x("나", "파랑")), of(x("가", "회색", true), x("나", "초록")), of(x("가", "회색", true), x("나", "회색", true))], ["초록", "기본", "초록", "회색"]);
+});

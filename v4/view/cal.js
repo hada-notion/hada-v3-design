@@ -75,7 +75,7 @@ export function calView(host, spec, env) {
   function draw() {
     subs = sift().subs; head(); popOff();
     if (why) { box.innerHTML = '<div role="status">' + stateBox({ icon: "info", title: "일정을 읽지 못했습니다", sub: why, act: { do: "again", label: "다시 읽기" } }) + "</div>"; return; }
-    const r = range(), has = (L) => L.some((e) => e.to >= r.from && e.from <= r.to), t = new Date(), o = { day: now.day, today: today(), now: t.getHours() * HOUR + t.getMinutes(), E: shown, none: !got[m.view] || has(shown) ? "" : has(E) ? "조건에 맞는 일정이 없습니다 · 필터를 바꿔 보세요" : span(unit(), now.day).label + " 일정이 없습니다", join: (e) => whole(m) && e.top === "수업", name: "수업" };
+    const r = range(), has = (L) => L.some((e) => e.to >= r.from && e.from <= r.to), t = new Date(), o = { day: now.day, today: today(), now: t.getHours() * HOUR + t.getMinutes(), E: shown, none: !got[m.view] || has(shown) ? "" : has(E) ? "조건에 맞는 일정이 없습니다 · 필터를 바꿔 보세요" : span(unit(), now.day).label + " 일정이 없습니다", join: (e) => whole(m) && e.top === "수업", name: "수업", mix: toneOf("기본") };
     if (now.cal === WEEK) { const was = box.querySelector(".cx.week"), y = was && seenY ? was.scrollTop : null, first = Math.min(...shown.filter((e) => e.s != null).map((e) => e.s)); put(box, weekHtml(Object.assign(o, { max: 5 })));
       const w = box.firstChild; seenY = E.length > 0; w.scrollTop = y ?? (first < Infinity ? (first / DAY) * w.lastChild.offsetHeight - N["크기-20"] : 0); }   /* 처음에는 첫 일정이 보이게 */
     else { put(box, monthHtml(Object.assign(o, { max: fit() }))); }
