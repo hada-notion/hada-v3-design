@@ -33,27 +33,27 @@
 //   일(runJob) = 정보 줄 단추 · 고른 줄 메뉴가 같이 씀: 저장 중인 칸 · 넣고 빼는 일이 끝난 뒤에 보냄(저장이 거절되면 하지 않음) · 저장 안 된 새 줄은 뺌 · 되돌리기 한 번에 전부
 //   줄 메뉴 = 표 우클릭 · 보조창 머리 ⋯ 가 rowMenu 하나: 열기 · 지우기(명세가 준 것만). 고른 줄 위에서 열면 고른 줄 모두의 메뉴. 글 원본 = tools/menus/parts/core/06-js.txt 줄 메뉴 · trashPlan
 //   빈 자리 문구 = tools/menus/parts/core/06-js.txt slotSay(불러오는 중… · 아직 …이 없습니다 · 목록을 읽지 못했습니다) · tools/srv-rows.js srvEmpty(다시 읽기) · 빈 줄 모양 = tools/parts/tpl/table-grid.html role=status 줄
-import { css, esc, style, put, on } from "../core/dom.js?v=014c0c28";
-import { iconBtnCss } from "../core/iconbtn.js?v=014c0c28";
-import { popMenu } from "../core/menu.js?v=014c0c28";
-import { ask } from "../core/ask.js?v=014c0c28";
-import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=014c0c28";
-import { tabsCss, tabs } from "../page/tabs.js?v=014c0c28";
-import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=014c0c28";
-import { asideCss, asideFrame, asideHead } from "../page/aside.js?v=014c0c28";
-import { viewPopCss, sortPop, groupPop, hidePop } from "../page/viewpop.js?v=014c0c28";
-import { table } from "../table/draw.js?v=014c0c28";
-import { arrange, viewValue, SORT_MAX, GROUP_MAX } from "../table/logic.mjs?v=014c0c28";
-import { filterTest, findTest, kindOf, live, sayRule, ymd } from "../table/filter.mjs?v=014c0c28";
-import { findInput } from "../inputs/find/draw.js?v=014c0c28";
-import { filterPop } from "./filter-pop.js?v=014c0c28";
-import { infoRows } from "../info/rows.js?v=014c0c28";
-import { inputOf, idle } from "./inputs.js?v=014c0c28";
-import { pickInput } from "../inputs/pick-board/draw.js?v=014c0c28";
-import { cellAlign, cellHtml, cellOpen, cellWidth } from "./cell.js?v=014c0c28";
-import { cellFx } from "./cell-fx.js?v=014c0c28";
-import { EST } from "../paste/own.mjs?v=014c0c28";
-import { isWrong, unsaved, wrong } from "./unsaved.mjs?v=014c0c28";
+import { css, esc, style, put, on } from "../core/dom.js?v=69ff1eef";
+import { iconBtnCss } from "../core/iconbtn.js?v=69ff1eef";
+import { popMenu } from "../core/menu.js?v=69ff1eef";
+import { ask } from "../core/ask.js?v=69ff1eef";
+import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=69ff1eef";
+import { tabsCss, tabs } from "../page/tabs.js?v=69ff1eef";
+import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=69ff1eef";
+import { asideCss, asideFrame, asideHead } from "../page/aside.js?v=69ff1eef";
+import { viewPopCss, sortPop, groupPop, hidePop } from "../page/viewpop.js?v=69ff1eef";
+import { table } from "../table/draw.js?v=69ff1eef";
+import { arrange, viewValue, SORT_MAX, GROUP_MAX } from "../table/logic.mjs?v=69ff1eef";
+import { filterTest, findTest, kindOf, live, sayRule, ymd } from "../table/filter.mjs?v=69ff1eef";
+import { findInput } from "../inputs/find/draw.js?v=69ff1eef";
+import { filterPop } from "./filter-pop.js?v=69ff1eef";
+import { infoRows } from "../info/rows.js?v=69ff1eef";
+import { inputOf, idle } from "./inputs.js?v=69ff1eef";
+import { pickInput } from "../inputs/pick-board/draw.js?v=69ff1eef";
+import { cellAlign, cellHtml, cellOpen, cellWidth } from "./cell.js?v=69ff1eef";
+import { cellFx } from "./cell-fx.js?v=69ff1eef";
+import { EST } from "../paste/own.mjs?v=69ff1eef";
+import { isWrong, unsaved, wrong } from "./unsaved.mjs?v=69ff1eef";
 
 export const viewPageCss = css`
 .pv{display:contents}
@@ -459,6 +459,7 @@ export function page(box, o, hk) {
     else if (f.t === "view") { t.late.clear(); reorder(i); if (i === P.tab) head(); }   /* 정렬 · 필터 · 묶음 · 숨김이 바뀜: 줄 차례를 다시 세우고 설정 줄(칩 · 판)을 다시 그림 */
     else if (f.t === "colWidth" || f.t === "colOrder" || f.t === "colPin") { if (i === P.tab && isDirty(i) !== t.dirty) head(); }   /* 바뀐 것이 생기거나 없어질 때만 머리를 다시 그림 */
     else if (f.t === "addRow") addRow(i);
+    else if (f.t === "filterCol") { P.tools = true; popSet("filter"); FP.want(f.col); }
     else if (f.t === "rowDelete") dropRows(i, f.rows);
     else if (f.t === "rowMenu") { const S = t.tbl.state(); rowMenu(i, f.row, { x: f.x, y: f.y, col: f.col }, S.line && S.line.rows); }
     else if (f.t === "undo") back(i, t.undo, t.redo, "was");

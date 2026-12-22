@@ -4,7 +4,7 @@
 // 규칙 원본: 서버 저장소 docs/기준/화면/단축키.md 1 · 2장 · docs/결정/화면/칸-한번-보조창-두번-입력.md · 결정표 B6 · B7 · B10 · B14
 // 작동 원리 원본: tools/menus/parts/grid-lib.js(cs* · col* · cellFit) · core/05-js.txt(cellPick) · core/06-js.txt(ghKey · vWin · cWin) · tools/parts/win-rows-lib.js(range)
 
-import { clean, live, sayRule } from './filter.mjs?v=014c0c28';
+import { clean, live, sayRule } from './filter.mjs?v=69ff1eef';
 
 const MAX_W = 420;      // 열 너비 상한(약 30자)
 const MIN_W = 80;       // 열 너비 하한의 바닥(열 이름 폭은 자리가 minW 로 넘김)
@@ -420,11 +420,12 @@ export function arrange(rows, o) {
   }
   return { rows: out, heads };
 }
-/* 열 머리를 누르면 뜨는 메뉴(원본 core/05-js.txt hmItems): 정렬 · 여기까지 고정 · 이 열 숨기기 · 그룹화(선택 칸만). on = 켜짐(강조 글자) · off = 못 누름(흐린 글자) */
+/* 열 머리를 누르면 뜨는 메뉴(원본 core/05-js.txt hmItems): 정렬 · 필터(거를 수 있는 칸만 — 대표 261223) · 여기까지 고정 · 이 열 숨기기 · 그룹화(선택 칸만). on = 켜짐(강조 글자) · off = 못 누름(흐린 글자) */
 export function headMenu(s, col) {
   const c = s.cols[col]; if (!c || !s.order.includes(col)) return [];
-  const so = s.sort.find((x) => x[0] === col), n = pinN(s), isTo = n > 0 && s.order[n - 1] === col;
+  const so = s.sort.find((x) => x[0] === col), n = pinN(s), isTo = n > 0 && s.order[n - 1] === col, fl = s.filter.rules.some((r) => r[0] === col && live(r));
   const out = [{ k: 'sort', label: '정렬', sub: so ? (so[1] === 'asc' ? '오름차순' : '내림차순') : '', on: !!so },
+    ...(c.filter ? [{ k: 'filter', label: '필터', sub: fl ? '적용 중' : '', on: fl }] : []),
     { k: 'pin', label: isTo ? '고정 풀기' : '여기까지 고정', sub: '', on: isTo },
     { k: 'hide', label: '이 열 숨기기', sub: c.lead ? '항상 표시' : '', on: false, off: !canHide(s, col) }];
   if (c.group) out.push({ k: 'group', label: '그룹화', sub: s.group.includes(col) ? (s.group.indexOf(col) + 1) + '단계' : '', on: s.group.includes(col) });
