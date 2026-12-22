@@ -1,0 +1,156 @@
+// 필터 · 찾기 · 속성 검색 · 주황 표시를 브라우저로 눌러 보는 시험(시험판 demo.html). 돌리기: node v4/view/filter.browser.mjs   (캡처도 남기려면 SHOTS=<폴더>)
+import http from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
+const server = http.createServer(async (q, r) => {
+  try { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT)) throw 0; const b = await readFile(f); r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); r.end(b); }
+  catch (e) { r.writeHead(404); r.end(); }
+});
+await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+const URL0 = 'http://127.0.0.1:' + server.address().port + '/v4/view/demo.html';
+const SHOTS = process.env.SHOTS || '';
+
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+await ctx.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+const page = await ctx.newPage(); page.setDefaultTimeout(5000);
+const errs = []; page.on('pageerror', (e) => errs.push(String(e)));
+
+let pass = 0, fail = 0; const bad = [];
+const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error((what || '값') + ': ' + JSON.stringify(a) + ' ≠ ' + JSON.stringify(b)); };
+const yes = (v, what) => { if (!v) throw new Error(what + ' 가 아님'); };
+async function t(name, fn) {
+  if (process.env.ONLY && !name.includes(process.env.ONLY)) return;
+  await page.goto('about:blank'); await page.goto(URL0); await page.waitForSelector('.tb-row'); await page.waitForFunction(() => !!window.hadaTable);
+  try { await fn(); pass++; console.log('  통과  ' + name); } catch (e) { fail++; bad.push(name); console.log('  실패  ' + name + '\n        ' + String(e.message).split('\n').slice(0, process.env.ONLY ? 14 : 1).join('\n')); }
+}
+const shot = async (n) => { if (SHOTS) { await wait(); await page.screenshot({ path: path.join(SHOTS, 'filter-' + n + '.png') }); } };
+const M = '[data-part="메뉴 페이지"] ', I = '[data-part="개별 페이지"] ', PLACE = '학생/학생 목록/전체';
+const wait = (ms = 120) => page.waitForTimeout(ms), key = (k) => page.keyboard.press(k), type = (x) => page.keyboard.type(x);
+const send = async (...L) => { await page.evaluate((L) => L.forEach((e) => hadaTable.tbl.send(e)), L); await wait(); };
+const st = () => page.evaluate(() => { const s = hadaTable.tbl.state(); return { rows: s.rows, n: s.rows.length, sel: s.sel, filter: s.filter, dim: s.dim ? [...s.dim] : [] }; });
+const D = (row, col) => page.evaluate(([r, c]) => hadaTable.data[r][c], [row, col]);
+const cell = (ri, ci, P = M) => page.locator(P + '.tb-row[data-ri="' + ri + '"] [data-ci="' + ci + '"]');
+const tool = (k, P = M) => page.locator(P + '[data-pg="tool"][data-k="' + k + '"]'), vb = (k) => page.locator(M + '.ps-b[data-k="' + k + '"]'), barB = (k) => page.locator(M + '.ps-t[data-k="' + k + '"]');
+const chips = () => page.locator(M + '.ps-chip .ps-ct').allInnerTexts(), heads = () => page.locator(M + '.pl-c').allInnerTexts();
+const box = (P = M) => page.locator(P + '.pv-find'), pop = () => page.locator(M + '.vp.filter'), slot = (i, n) => page.locator(M + '.fp-r[data-i="' + i + '"]>div').nth(n);
+const opt = (k) => page.locator('.pk-pop [data-pk="' + k + '"]'), none = () => page.locator(M + '.tb-end[role="status"]');
+const kinds = async () => { const L = []; for (const k of ['filter', 'sort', 'group', 'hide']) L.push(await page.evaluate((k) => { const c = document.querySelector('[data-part="메뉴 페이지"] .ps-b[data-k="' + k + '"]').classList; return c.contains('dty') ? '주황' : c.contains('on') ? '강조' : '-'; }, k)); return L.concat(await page.evaluate(() => (document.querySelector('[data-part="메뉴 페이지"] [data-pg="tool"][data-k="settings"]').classList.contains('dty') ? '머리 주황' : '-'))); };
+const says = (x) => page.waitForFunction((x) => { const e = document.querySelector('.toast.on'); return !!e && e.textContent.includes(x); }, x, { timeout: 2000 });
+const F = (rules, any = false) => ({ type: 'filter', value: { any, rules } }), ime = async (fn) => { const c = await ctx.newCDPSession(page); await fn((text) => c.send('Input.imeSetComposition', { text, selectionStart: text.length, selectionEnd: text.length }), (text) => c.send('Input.insertText', { text })); };
+const openFilter = async () => { await tool('settings').click(); await vb('filter').click(); await wait(); };
+console.log('필터 · 찾기 · ' + URL0);
+
+// ── 찾기 ──
+await t('찾기: 돋보기 = 펼침 · 치는 대로 거름 · 찾는 글이 있으면 주황 · Esc 한 번 = 글 지움(원래 차례) · 두 번 = 접힘', async () => {
+  const r0 = (await st()).rows; await tool('search').click(); await type('하루'); await wait(); eq((await st()).n, 10); yes(await tool('search').evaluate((e) => e.classList.contains('dty')), '주황'); await shot('1-find');
+  const b = await box().boundingBox(), s = await tool('search').boundingBox(); eq([Math.round(b.y), b.height, Math.round(b.x + b.width) <= s.x], [Math.round(s.y), 36, true], '돋보기 바로 왼쪽');
+  await key('Escape'); await wait(); eq((await st()).rows, r0); eq(await box().isVisible(), true); eq(await tool('search').evaluate((e) => e.classList.contains('dty')), false); await key('Escape'); await wait(); eq(await box().isVisible(), false);
+  await key('ArrowDown'); await tool('settings').click(); await wait(); eq(await barB('save').count(), 0, '찾기는 보기 설정이 아님');
+});
+await t('찾기: 보이는 글(연락처 줄표 없이 · 금액 · 추정 값) · 빈 채로 밖을 누르면 접힘 · 글이 있으면 펼친 채 · Ctrl+F · × = 지움', async () => {
+  await cell(0, 1).click(); await key('Control+f'); await wait(); eq(await box().isVisible(), true);
+  for (const [q, n] of [['01000000003', 40], ['240,000원', 29], ['(추정)', 25], ['ㄱㅎㄹ', 2], ['하루 중2', 4]]) { await key('Control+a'); await type(q); await wait(); eq((await st()).n, n, q); }
+  await cell(0, 1).click(); await wait(); eq(await box().isVisible(), true, '펼친 채'); await box().locator('.in-f-x').click(); await wait(); eq((await st()).n, 200); await cell(0, 1).click(); await wait(); eq(await box().isVisible(), false);
+});
+await t('찾기: 한글 조합 중에도 끊기지 않고 거름(머리를 다시 그려도 같은 입력칸)', async () => {
+  await tool('search').click(); await ime(async (comp, put) => {
+    for (const x of ['ㅎ', '하']) await comp(x); await wait(); await comp('할'); await wait(); yes((await st()).n > 0, '글자가 완성되기 전에도 줄이 남음'); await put('하'); await comp('ㄹ'); await comp('루'); await wait(); eq((await st()).n, 10); await put('루'); await wait();
+  }); eq(await page.evaluate(() => document.activeElement.value), '하루'); eq((await st()).n, 10);
+});
+await t('속성 검색: 한 열에서만 찾음 · 모든 열로 되돌림 · 목록은 보이는 열만 · Esc 는 목록만 닫음 · 숨긴 열이 되면 모든 열', async () => {
+  await tool('search').click(); await type('중'); await wait(); const all = (await st()).n; eq(all, 67);
+  await box().locator('.pv-fcol').click(); await wait(); await shot('2-find-column'); await key('Escape'); await wait(); eq(await page.locator('.pk-pop').count(), 0); eq(await box().locator('.in-f').inputValue(), '중');
+  await box().locator('.pv-fcol').click(); await opt('o:name').click(); await wait(); eq((await st()).n, 0); eq(await box().locator('.pv-fcol').innerText(), '이름');
+  await box().locator('.pv-fcol').click(); await opt('o:grade').click(); await wait(); eq((await st()).n, 67);
+  await box().locator('.pv-fcol').click(); await opt('o:memo').click(); await wait(); eq((await st()).n, 0); await send({ type: 'colHide', col: 'memo' }); eq((await st()).n, all);
+});
+
+// ── 필터 판 ──
+await t('필터 판: 빈 필터 = 열 고르기 · 고르기 값의 차례 · 색은 원본 그대로 · 여러 값 · 조건 추가 · 하나라도 · 삭제 · 전체 해제', async () => {
+  await openFilter(); await shot('3-filter-empty'); eq((await page.locator('[data-vp="filterpick"] .vp-el').allInnerTexts()).length, 18);
+  await page.locator('[data-vp="filterpick"][data-k="route"]').click(); await wait(); eq((await st()).n, 200, '값이 비면 거르지 않음'); await slot(0, 2).click(); await wait();
+  eq(await page.locator('.pk-list .pk-chip').allInnerTexts(), await page.evaluate(() => hadaTable.COLS.find((c) => c.key === 'route').opts().map((x) => x.v))); await shot('4-filter-options');
+  await opt('o:방문').click(); await opt('o:전화').click(); await wait(); const n1 = (await st()).n; yes(n1 > 0 && n1 < 60, String(n1)); eq(await pop().count(), 1); await key('Escape'); await wait(); eq(await pop().count(), 1, 'Esc 는 안쪽 목록만');
+  await page.locator('[data-fp="add"]').click(); await wait(); await slot(1, 0).click(); await opt('o:fee').click(); await wait(); await slot(1, 2).click(); await type('280000'); await key('Enter'); await wait();
+  eq((await st()).filter, { any: false, rules: [['route', 'is', ['방문', '전화']], ['fee', 'ge', '280000']] }); const n2 = (await st()).n; yes(n2 < n1, 'n2');
+  await page.locator('.fp-h .fp-i').click(); await opt('o:any').click(); await wait(); yes((await st()).n > n1, '하나라도'); await shot('5-filter-two'); eq(await chips(), ['필터 · 문의 경로 방문 · 전화', '필터 · 수강료 280,000 이상']);
+  await page.locator('[data-fp="del"]').first().click(); await wait(); eq((await st()).filter, { any: false, rules: [['fee', 'ge', '280000']] }); await page.locator(M + '.ps-chip[data-chip="filter"] .ps-x').click(); await wait(); eq((await st()).n, 200);
+  await page.locator('[data-vp="filterpick"][data-k="hold"]').click(); await wait(); eq((await st()).n, 22, '체크'); await page.locator('[data-fp="clear"]').click(); await wait(); eq((await st()).n, 200); await key('Escape'); await wait(); eq(await pop().count(), 0);
+});
+await t('필터 판: 날짜 이후 · 기간 · 이번 달 · 치던 값은 [저장]을 눌러도 들어감 · 밖을 누르면 닫힘', async () => {
+  await openFilter(); await page.locator('[data-vp="filterpick"][data-k="joined"]').click(); await wait(); await slot(0, 2).click(); await wait(300); await shot('6-filter-date'); await type('20261201'); await key('Enter'); await wait(300); eq((await st()).filter.rules, [['joined', 'ge', '2026.12.01']]); eq((await st()).n, 16);
+  await key('Escape'); await wait(); if (!(await pop().count())) await vb('filter').click(); await wait(); await slot(0, 1).click(); await opt('o:mid').click(); await wait(); eq(await page.locator('.fp-r>.fp-i').count(), 4); await shot('7-filter-range');
+  await slot(0, 0).click(); await opt('o:name').click(); await wait(); await slot(0, 2).click(); await type('하루'); await barB('save').click(); await says('설정 저장'); eq((await st()).n, 10); await cell(0, 1).click(); await wait(); eq(await pop().count(), 0);
+  eq(await page.evaluate((p) => hadaTable.FAKE.kept[1][p].filter, PLACE), { any: false, rules: [['name', 'has', '하루']] });
+});
+
+// ── 저장 · 주황 ──
+await t('주황: 바꾼 도구만 · 머리 단추는 하나라도 · 저장 · 초기화 · 손으로 되돌리면 사라짐 · 너비 · 차례만 바꾸면 머리 단추만', async () => {
+  await tool('settings').click(); await wait(); const OFF = ['-', '-', '-', '-', '-']; eq(await kinds(), OFF);
+  const back = { filter: F([]), sort: { type: 'sort', list: [] }, group: { type: 'group', col: null }, hide: { type: 'colHideAll', hide: false } }, go = { filter: F([['gender', 'is', ['남']]]), sort: { type: 'sort', list: [['fee', 'asc']] }, group: { type: 'group', col: 'cls' }, hide: { type: 'colHide', col: 'memo' } }, K = Object.keys(go);
+  for (let n = 0; n < 4; n++) { await send(go[K[n]]); eq(await kinds(), K.map((_, m) => (m === n ? '주황' : '-')).concat('머리 주황'), K[n]); eq(await page.locator(M + '.ps-chip:not(.dty)').count(), 0, '칩'); await send(back[K[n]]); eq(await kinds(), OFF, K[n] + ' 손으로 되돌림'); }
+  const w = await page.evaluate(() => hadaTable.tbl.state().cols.grade.w); await tool('settings').click(); await send({ type: 'colResize', col: 'grade', w: 150 }); yes(await tool('settings').evaluate((e) => e.classList.contains('dty')), '설정 줄이 닫혀 있어도'); await shot('8-orange-head'); await tool('settings').click(); await wait(); eq(await kinds(), ['-', '-', '-', '-', '머리 주황'], '너비');
+  await send({ type: 'colResize', col: 'grade', w }); eq(await kinds(), OFF); await send({ type: 'colHide', col: 'memo' }, { type: 'colHide', col: 'fee' }); await barB('save').click(); await says('설정 저장'); await wait(); eq(await kinds(), OFF, '저장'); await send({ type: 'colMove', col: 'school', to: 4 }); eq(await kinds(), ['-', '-', '-', '-', '머리 주황'], '차례');
+  await send(go.filter, go.sort); await shot('9-orange'); await barB('reset').click(); await says('설정 초기화'); await wait(); eq(await kinds(), OFF, '초기화');
+});
+await t('저장한 필터로 새로 엶 = 거른 채 · 주황이 아니라 강조 · 머리의 필터 칩에서 값 바꿈 · 전체 · 칩으로 보이는 조건은 설정 줄에 없음', async () => {
+  await send(F([['gender', 'is', ['남']], ['fee', 'ge', '200000'], ['from', 'is', ['하다중학교']], ['route', 'is', ['전화', '방문']]])); await tool('settings').click(); await barB('save').click(); await says('설정 저장'); const n = (await st()).n;
+  await page.evaluate(() => hadaTable.open('1')); await wait(300); eq((await st()).n, n); eq(await heads(), ['성별 남', '다니는 학교 하다중학교']); await tool('settings').click(); await wait(); eq(await kinds(), ['강조', '-', '-', '-', '-']); eq(await chips(), ['필터 · 수강료 200,000 이상', '필터 · 문의 경로 전화 · 방문']); await shot('10-chips');
+  await page.locator(M + '.pl-c').first().click(); await wait(); await shot('11-chip-open'); await opt('o:여').click(); await wait(); eq((await st()).filter.rules[0], ['gender', 'is', ['남', '여']]); eq(await kinds(), ['주황', '-', '-', '-', '머리 주황']); await opt('all').click(); await wait(); eq(await heads(), ['성별', '다니는 학교 하다중학교']); eq((await st()).filter.rules[0], ['gender', 'is', []]);
+  await key('Escape'); await wait(); eq(await page.locator('.pv-fc').count(), 0); await tool('search').click(); await wait(); await shot('12-chips-find');
+});
+await t('옛 저장값(필터 없음) · 망가진 필터에서도 열림', async () => {
+  for (const filter of [undefined, 'x', { rules: [['gone', 'is', 'x'], null, ['name', 'ge', 3]] }, { any: 1, rules: {} }]) { await page.evaluate(([p, filter]) => { hadaTable.FAKE.kept[1] = { [p]: Object.assign({ sort: [['name', 'asc']] }, filter === undefined ? {} : { filter }) }; return hadaTable.open('1'); }, [PLACE, filter]); await wait(); const s = await st(); eq([s.n, s.filter], [200, { any: false, rules: [] }]); eq(await tool('settings').evaluate((e) => e.classList.contains('dty')), false); }
+});
+
+// ── 어울림 ──
+await t('거른 결과 0줄 = 안내 한 줄 + 지우기 단추(건 것만 지움)', async () => {
+  await send(F([['name', 'is', '없는 이름']])); eq(await none().innerText(), '조건에 맞는 학생이 없습니다\n필터 지우기'); await shot('13-none'); await none().locator('button').click(); await wait(); eq((await st()).n, 200); eq(await none().isVisible(), false);
+  await tool('search').click(); await type('없는글'); await wait(); eq(await none().locator('button').innerText(), '찾는 글 지우기'); await send(F([['name', 'is', '없는 이름']])); eq(await none().locator('button').innerText(), '필터 · 찾는 글 지우기'); await none().locator('button').click(); await wait(); eq((await st()).n, 200); eq(await box().locator('.in-f').inputValue(), '');
+});
+await t('고친 줄이 벗어나면 흐리게 남고 다른 줄로 옮기면 빠짐 · 되돌리면 돌아옴 · 여러 줄도 같음', async () => {
+  await send(F([['grade', 'is', '초4']])); const r = (await st()).rows; await cell(1, 1).click(); await type('초5'); await key('Enter'); await wait(); eq((await st()).dim, [r[1]]); eq((await st()).n, r.length); yes(await page.locator(M + '.tb-row[data-ri="1"]').evaluate((e) => e.classList.contains('dm')), '흐림'); await shot('14-late');
+  await key('ArrowRight'); await wait(); eq((await st()).n, r.length, '같은 줄 안에서는 남음'); await key('ArrowDown'); await wait(); eq((await st()).rows, r.filter((x) => x !== r[1])); eq((await st()).sel.row, r[2]);
+  await key('Control+z'); await wait(); eq((await st()).rows, r); await cell(0, 1).click(); await key('Shift+ArrowDown'); await key('Shift+ArrowDown'); await key('Delete'); await wait(); eq((await st()).dim, r.slice(0, 3)); await cell(5, 1).click(); await wait(); eq((await st()).n, r.length - 3);
+});
+await t('보이지 않는 줄은 안 바뀜: 범위 지우기 · 여러 줄 지우기 · 붙여넣기 · 채우기는 보이는 줄만', async () => {
+  const before = await page.evaluate(() => JSON.parse(JSON.stringify(hadaTable.data))); await send(F([['grade', 'is', '초4']])); const r = (await st()).rows.slice(0, 4), same = async (ok) => eq(await page.evaluate(([b, ok]) => Object.keys(b).filter((k) => !ok.includes(k) && JSON.stringify(b[k]) !== JSON.stringify(hadaTable.data[k])), [before, ok]), []);
+  await cell(0, 9).click(); await type('예시'); await key('Enter'); await page.evaluate(() => hadaTable.tbl.send({ type: 'pressOut' })); await key('Shift+ArrowDown'); await key('Control+c'); await key('ArrowDown'); await key('ArrowDown'); await key('Control+v'); await wait(200); eq([await D(r[0], 'memo'), await D(r[2], 'memo')], ['예시', '예시']); await same(r);
+  await page.evaluate(([a, b]) => { const T = hadaTable.tbl; T.send({ type: 'drag', from: { row: a, col: 'memo' }, to: { row: a, col: 'memo' } }); T.send({ type: 'fillDrag', row: b }); T.send({ type: 'fillDrop' }); }, [r[0], r[3]]); await wait(); eq(await D(r[3], 'memo'), '예시'); await same(r);
+  await send({ type: 'asideClosed' }); await cell(1, 1).click(); await key('Escape'); await key('Escape'); await key('Shift+ArrowDown'); await key('Shift+ArrowDown'); await key('Delete'); await wait(200); yes((await page.locator('[role="dialog"],[role="alertdialog"]').last().innerText()).includes('3줄 삭제'), '3줄'); await shot('15-delete'); await key('Escape');
+});
+await t('줄을 고른 뒤 거르면 걸러진 줄은 고름에서 빠짐', async () => {
+  await cell(0, 1).click(); await key('Escape'); await key('Escape'); for (let n = 0; n < 5; n++) await key('Shift+ArrowDown'); await send(F([['grade', 'is', '초4']])); eq(await page.evaluate(() => hadaTable.tbl.state().line.rows), ['s1', 's4']);
+});
+await t('새 빈 줄은 거름에 걸려도 보임 · 저장된 뒤 다른 줄로 옮기면 거름대로 · 정렬 · 2단계 그룹화와 함께', async () => {
+  await send(F([['gender', 'is', ['남']]]), { type: 'group', col: 'grade' }, { type: 'group', col: 'cls' }, { type: 'sort', list: [['name', 'asc']] }); const n = (await st()).n; await tool('add').click(); await wait(); eq((await st()).n, n + 1); eq((await st()).dim, []);
+  await type('예시 새줄'); await key('Enter'); await wait(200); eq((await st()).n, n + 1); eq((await st()).dim.length, 1, '저장된 줄은 흐리게'); await key('ArrowUp'); await wait(); eq((await st()).n, n); await key('Control+z'); await wait(); eq((await st()).n, n);
+  const g = await page.evaluate(() => { const s = hadaTable.tbl.state(), d = hadaTable.data, k = s.rows.map((r) => d[r].grade + d[r].cls), run = k.filter((x, i) => !i || k[i - 1] !== x); return [new Set(run).size === run.length, s.rows.every((r) => d[r].gender === '남')]; }); eq(g, [true, true]);
+});
+await t('틀린 값인 줄은 걸러지지 않음', async () => {
+  await page.evaluate(() => { const T = hadaTable.tbl; T.send({ type: 'pick', row: 's2', col: 'phone' }); T.focus(); }); await page.evaluate(() => { const d = new DataTransfer(); d.setData('text/plain', '12가'); document.activeElement.dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })); }); await wait(200); eq(await page.locator(M + '.cl-bad').count(), 1); await send(F([['grade', 'is', '초4']])); yes((await st()).rows.includes('s2'), '빨간 줄이 보임');
+});
+await t('줄 지우기 · 되돌리기: 걸러진 채 되살리면 보임 · 보조창 · 위아래 이동은 보이는 줄 차례', async () => {
+  await send(F([['grade', 'is', '초4']])); const r = (await st()).rows; await cell(2, 1).click(); await wait(); eq(await page.locator(M + '.as-t').innerText(), await D(r[2], 'name')); await key('PageDown'); await wait(); eq((await st()).sel.row, r[3]); eq(await page.locator(M + '.as-t').innerText(), await D(r[3], 'name'));
+  await cell(3, 1).click({ button: 'right' }); await page.locator('.mn-pop [data-mn="drop"]').click(); await wait(); eq((await st()).rows, r.filter((x) => x !== r[3])); await send(F([['grade', 'is', '중2']])); await key('Control+z'); await wait(); yes((await st()).rows.includes(r[3]), '되살린 줄이 보임'); eq((await st()).dim, [r[3]]);
+});
+await t('걸러진 줄의 개별 페이지 주소도 열림 · 앞뒤 이동은 보이는 줄 차례 · 개별 페이지의 표 탭도 같은 찾기 · 필터', async () => {
+  await send(F([['grade', 'is', '초4']])); const r = (await st()).rows; await page.evaluate(() => { location.hash = location.hash + '/s2'; }); await page.waitForSelector(I + '.if-r'); await key('PageDown'); await wait(200); eq(await page.evaluate(() => decodeURIComponent(location.hash).split('/').pop()), r[0], '걸러진 줄에서는 첫 줄로');
+  await page.locator(I + '.pt-b').nth(1).click(); await page.waitForSelector(I + '.tb-row'); eq(await page.locator(I + '.tb-row').count(), 3); await key('Control+f'); await type('기초'); await wait(); eq(await page.locator(I + '.tb-row').count(), 1); await shot('16-item'); await key('Escape'); await key('Escape'); await wait(); eq(await page.evaluate(() => decodeURIComponent(location.hash).includes('수강')), true, 'Esc 가 페이지를 닫지 않음');
+  await tool('settings', I).click(); await page.locator(I + '.ps-b[data-k="filter"]').click(); await page.locator(I + '[data-vp="filterpick"][data-k="cls"]').click(); await wait(); await page.locator(I + '.fp-r>.fp-i').nth(2).click(); await type('심화'); await key('Enter'); await wait(); eq(await page.locator(I + '.tb-row').count(), 1);
+});
+await t('필터 판에서 치는 중의 Ctrl+Z 는 표를 되돌리지 않음', async () => {
+  await cell(0, 1).click(); await type('초9'); await key('Enter'); await wait(); await openFilter(); await page.locator('[data-vp="filterpick"][data-k="name"]').click(); await wait(); await slot(0, 2).click(); await type('가'); await key('Control+z'); await wait(); eq(await D('s1', 'grade'), '초9');
+});
+
+eq(errs, [], '쪽 오류');
+console.log('\n통과 ' + pass + ' · 실패 ' + fail + (bad.length ? '\n실패: ' + bad.join(' / ') : ''));
+await browser.close(); server.close();
+process.exit(fail ? 1 : 0);

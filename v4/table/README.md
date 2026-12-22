@@ -12,6 +12,7 @@
 - 그리기 층 `draw.js`: `table(box, { rows, cols(+ label · align · lead), text(줄, 열) → 글, keys, open(req), onSel(고른 칸), fx(효과) })` → `{ send, redraw, focus, show(줄, 열), state }`. 표는 입력기를 모른다 — `open` 효과가 나면 `open(req)` 만 부르고(`req = { row, col, how, text?, rows?, host, el, close(how) }`), 닫히면 `closed{how}` 를 넣는다. `keys` = 입력기가 만든 쉬는 입력 요소(고른 칸에 놓고 키만 듣다가 입력 때 그대로 넘김 — 한글 첫 자모가 이어짐)
 - 그리기 층이 맡은 DOM 일: 열 머리를 끌지 않고 누르면 열 머리 메뉴(정렬 · 여기까지 고정 · 이 열 숨기기 · 그룹화 — 밖을 누르면 닫힘) · 묶은 열 칸(묶음 첫 줄에만 값 · 올리면 보임 · 묶음 사이 진한 선(바뀌는 단계의 열부터 · 2단계의 바깥 묶음 선은 안쪽보다 진하게) · 보조창에 연 줄의 묶음만 줄마다 펼침) · 끌기 4 문턱 · 끈 직후 누름 무시 · 구분선 두 번 누르기 450ms · 내용 맞춤 폭 재기 · 열 끄는 동안 미리 보기와 가장자리 굴림 · 보이는 줄만 그리기(고른 줄 · 입력 중인 줄은 남김) · 입력 중인 줄은 다시 그리지 않음
 - 시험판은 보기 묶음 시험판 하나(`view/demo.html` — 표 + 페이지 틀 + 보조창 + 개별 페이지, 예시 200줄 · 값은 메모리에만). 여는 법: 저장소 맨 위에서 `python3 -m http.server 8123` → `http://localhost:8123/v4/view/demo.html`. 눌러 보는 시험: `node v4/view/demo.browser.mjs`(캡처는 `SHOTS=<폴더>`)
+- 필터 · 찾기 계산 `filter.mjs`(순수 — 값 꼴 · 열 성격마다의 조건 · 거르기 · 칩 글은 파일 머리말). 표는 필터 값(`filter{value}` · `viewValue` 에 같이)만 갖고 거르기는 쓰는 쪽이 해서 `rowsChanged{rows, dim}` 으로 건넨다(`dim` = 흐리게 붙잡아 둔 줄)
 - 시험: `node --test "v4/table/**/*.test.mjs"` — 시험 이름 앞 `[장-줄]` = 단축키 문서 그 장 표의 몇째 줄
 
 | 단축키 문서 줄 | 시험 이름 앞머리 |

@@ -1,0 +1,58 @@
+// 필터 · 찾기 계산 시험
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { clean, filterTest, findTest, first, FILTER_MAX, kindOf, live, sayRule, withOp } from './filter.mjs';
+
+const K = { name: 'text', tel: 'text', fee: 'num', day: 'date', cls: 'sel', hold: 'check' }, kind = (k) => (Object.prototype.hasOwnProperty.call(K, k) ? K[k] : '');
+const D = {
+  a: { name: '김하다', tel: '010-0000-0001', fee: '180000', day: '2026.12.21', cls: '기초반', hold: true },
+  b: { name: '이하루', tel: '010-0000-0002', fee: '250000', day: '2026.12.27 14:30', cls: '정규반', hold: false },
+  c: { name: '박나래', tel: '', fee: '', day: '', cls: '', hold: false },
+  d: { name: '최한결', tel: '010-0000-0004', fee: '0', day: '2026.11.30', cls: '기초반, 심화반', hold: false },
+};
+const got = (rules, any) => { const f = filterTest({ any: !!any, rules }, kind, (r, c) => D[r][c], '20261222'); return f ? Object.keys(D).filter(f).join('') : null; };
+
+test('열 성격: 거를 수 없는 입력기는 빈 글 · 선택지가 있는 글 칸은 고르기', () => {
+  assert.deepEqual([{}, { kind: '전화' }, { kind: '금액' }, { input: '날짜', kind: '날짜' }, { input: '날짜', kind: '시각' }, { input: '체크' }, { input: '고르기' }, { opts: [] }, { input: '긴글' }, { input: '파일' }].map(kindOf), ['text', 'text', 'num', 'date', '', 'check', 'sel', 'sel', '', '']);
+});
+test('글: 포함(줄표 빼고 쳐도) · 이다 · 아님 · 비어 있음 · 비어 있지 않음', () => {
+  assert.equal(got([['tel', 'has', '00000002']]), 'b'); assert.equal(got([['name', 'has', '하']]), 'ab'); assert.equal(got([['tel', 'is', '01000000001']]), 'a');
+  assert.equal(got([['name', 'not', '김하다']]), 'bcd'); assert.equal(got([['tel', 'empty', '']]), 'c'); assert.equal(got([['tel', 'some', '']]), 'abd');
+});
+test('숫자: 이상 · 이하 · 같음 · 사이(한쪽만도) · 빈 칸은 어디에도 안 맞음 · 0 은 값', () => {
+  assert.equal(got([['fee', 'ge', '180000']]), 'ab'); assert.equal(got([['fee', 'le', '180,000']]), 'ad'); assert.equal(got([['fee', 'eq', '0']]), 'd');
+  assert.equal(got([['fee', 'mid', ['1', '200000']]]), 'a'); assert.equal(got([['fee', 'mid', ['', '200000']]]), 'ad');
+});
+test('날짜: 이후 · 이전(그날도) · 기간 · 오늘 · 이번 주(월~일) · 이번 달', () => {
+  assert.equal(got([['day', 'ge', '2026.12.21']]), 'ab'); assert.equal(got([['day', 'le', '2026.12.21']]), 'ad'); assert.equal(got([['day', 'mid', ['2026.12.01', '2026.12.26']]]), 'a');
+  assert.equal(got([['day', 'today', '']]), ''); assert.equal(got([['day', 'week', '']]), 'ab'); assert.equal(got([['day', 'month', '']]), 'ab');
+});
+test('고르기: 이다(여러 값) · 아님(빈 칸도 남음) · 여럿 고른 칸 · 체크', () => {
+  assert.equal(got([['cls', 'is', ['기초반', '정규반']]]), 'abd'); assert.equal(got([['cls', 'not', ['기초반']]]), 'bc'); assert.equal(got([['hold', 'on', '']]), 'a'); assert.equal(got([['hold', 'off', '']]), 'bcd');
+});
+test('여러 조건: 모두 · 하나라도 · 값이 빈 조건은 거르지 않음', () => {
+  const R = [['cls', 'is', ['기초반']], ['fee', 'ge', '1']];
+  assert.equal(got(R), 'a'); assert.equal(got(R, true), 'abd'); assert.equal(got(R.concat([['name', 'has', '']]), true), 'abd'); assert.equal(got([['name', 'has', ''], ['cls', 'is', []], ['fee', 'mid', ['', '']]]), null);
+});
+test('처음 조건 · 조건 바꾸기(같은 꼴이면 값 그대로)', () => {
+  assert.deepEqual(Object.keys(K).map((k) => first(k, K[k])[1]), ['has', 'has', 'ge', 'ge', 'is', 'on']); assert.equal(live(first('name', 'text')), false); assert.equal(live(first('hold', 'check')), true);
+  assert.deepEqual(withOp(['fee', 'ge', '5'], 'num', 'le'), ['fee', 'le', '5']); assert.deepEqual(withOp(['fee', 'ge', '5'], 'num', 'mid'), ['fee', 'mid', ['', '']]);
+});
+test('저장값 다듬기: 망가진 값 · 없는 열 · 모르는 조건은 버림 · 개수 상한', () => {
+  const none = { any: false, rules: [] };
+  for (const v of [null, undefined, 3, 'x', [], {}, { rules: 'x' }, { any: true, rules: [null, 7, [], ['gone', 'is', 'x'], ['constructor', 'is', 'x'], ['name', 'ge', 1], [{}, 'is', 1]] }]) assert.deepEqual(clean(v, kind), none, JSON.stringify(v));
+  assert.deepEqual(clean({ any: 1, rules: [['name', 'has', { x: 1 }], ['cls', 'is', '기초반'], ['fee', 'mid', [3]], ['hold', 'on', 'x']] }, kind), { any: true, rules: [['name', 'has', ''], ['cls', 'is', []], ['fee', 'mid', ['3', '']], ['hold', 'on', '']] });
+  assert.equal(clean({ rules: Array(20).fill(['name', 'has', 'a']) }, kind).rules.length, FILTER_MAX);
+});
+test('칩 글', () => {
+  assert.deepEqual([[['cls', 'is', ['기초반', '정규반']], 'sel'], [['cls', 'not', ['기초반']], 'sel'], [['fee', 'mid', ['1', '200000']], 'num'], [['fee', 'ge', '5000'], 'num'], [['day', 'mid', ['', '2026.12.01']], 'date'], [['name', 'has', '하'], 'text'], [['day', 'week', ''], 'date']].map(([r, k]) => sayRule(r, k, '열')), ['열 기초반 · 정규반', '열 기초반 아님', '열 1 ~ 200,000', '열 5,000 이상', '열  ~ 2026.12.01', '열 하 포함', '열 이번 주']);
+});
+
+const find = (q, typing) => { const f = findTest(q, typing); return f ? Object.keys(D).filter((r) => f([{ t: D[r].name, name: true }, { t: D[r].tel }, { t: D[r].fee && Number(D[r].fee).toLocaleString('ko') + '원' }, { t: D[r].day, date: true }])).join('') : null; };
+test('찾기: 보이는 글 · 줄표 · 쉼표 없이 · 낱말 여럿 · 달 이름 · 초성은 이름 열 · 빈 글 = 거르지 않음', () => {
+  assert.equal(find('  '), null); assert.equal(find('01000000002'), 'b'); assert.equal(find('250,000원'), 'b'); assert.equal(find('250000'), 'b');
+  assert.equal(find('하 0001'), 'a'); assert.equal(find('2026.12'), 'ab'); assert.equal(find('11월'), 'd'); assert.equal(find('ㅎㄷ'), 'a'); assert.equal(find('1월'), 'd', '11월에 든 글'); assert.equal(find('-'), 'abd');
+});
+test('찾기 조합 중: 다 치지 않은 글자도 앞까지 맞으면 남음 · 조합이 끝나면 보이는 글 그대로', () => {
+  assert.equal(find('김핟', true), 'a'); assert.equal(find('김ㅎ', true), 'a'); assert.equal(find('김핟'), ''); assert.equal(find('하'), 'ab');
+});

@@ -27,7 +27,7 @@ const auto = (label) => ({ label, ro: AUTO, roKind: "자동" }), guard = (label)
    표에 붙여 넣을 때만 보는 값: names 머리글로 볼 다른 이름(원본 = tools/menus/students/stu-block.js SYN) · past 오늘 뒤 날짜는 틀린 값 · id(값) 우리 표에서 복사해 올 때 견줄 열쇠(paste/own.mjs) */
 const COLS = {
   "이름": { label: "이름", names: ["학생 이름", "학생명", "성명", "원생명"], c: "name", lead: true, pinned: true },
-  "상태": auto("상태"),
+  "상태": Object.assign(auto("상태"), { opts: () => OPT.student_status }),   /* 글로 보이지만 필터에서는 이 선택지로 고름 */
   "생년월일": { label: "생년월일", names: ["생일", "출생일", "생년월"], input: "날짜", kind: "날짜", past: true, as: "day", c: "birth", also: "생년추정", alsoC: "birth_estimated" },
   "문의일": { label: "문의 일시", names: ["문의일", "문의 날짜", "문의일자", "상담 신청일"], input: "날짜", kind: "날짜시각", as: "stamp", c: "inquired_at", w: 180 },
   "학생번호": { label: "학생 연락처", names: ["학생 전화", "학생 핸드폰", "학생 휴대폰", "휴대폰", "핸드폰"], kind: "전화", c: "phone" },

@@ -2,7 +2,7 @@
 //   textInput(host, o, cb) → { send(ev), value(), view(), el, destroy() }
 //     host = 자리가 주는 상자(위치 · 크기는 자리 몫 — position:relative 인 상자). o = 작동 층 init 에 넘기는 값 그대로 + el(자리가 이미 가진 입력 요소 — 있으면 그것을 쓰고, 없으면 만든다)
 //     cb(효과) = 자리가 받을 것: save · cancel · enter · next · prev · drop · hold · undo · notice. focus · select · caret · eat 는 여기서 바로 처리한다
-//   textCell(o, 값) → 표 칸의 닫힌 모습 글(HTML) · textAlign(o) → '왼쪽' | '오른쪽' — 입력기를 열지 않고 보이는 꼴만
+//   textCell(o, 값) → 표 칸의 닫힌 모습 글(HTML) · textSay(o, 값) → 그 글(HTML 아님) · textAlign(o) → '왼쪽' | '오른쪽' — 입력기를 열지 않고 보이는 꼴만
 //   errNote(글) → 칸 아래 오류 한 줄의 글(HTML) — 입력기를 열지 않은 표 칸이 까닭을 보일 때도 같은 꼴
 //   blank(이름) → 쉬는 입력 요소(보이지 않게 키만 받는 꼴). 자리가 받아 두었다가 el 로 넘기면 포커스 · 한글 조합이 끊기지 않고 그대로 입력으로 이어진다
 // 자리가 무엇인지 모른다. 자리마다 다른 것은 넘겨받는 값(size · el · 상자)뿐이다.
@@ -32,7 +32,8 @@ const IDLE = "in-t idle";
 const tone = (name) => (name === "없음" ? "transparent" : "var(--" + name + ")");
 
 /* 표 칸의 닫힌 모습 = 이 입력기가 보이는 꼴 그대로(쉼표 · 전화 하이픈 · 금액 '원' · 단위 글) — 표가 따로 꾸미지 않는다. textAlign = 그 칸의 정렬(숫자 · 금액 · 단위 = 오른쪽) */
-export const textCell = (o, v) => esc(L.view(L.init(Object.assign({}, o, { v, size: "칸" }))).text);
+export const textSay = (o, v) => L.view(L.init(Object.assign({}, o, { v, size: "칸" }))).text;
+export const textCell = (o, v) => esc(textSay(o, v));
 export const textAlign = (o) => L.init(Object.assign({}, o, { size: "칸" })).align;
 
 export function errNote(text) { style(textCss); return '<div class="in-t-err" role="alert">' + esc(text) + "</div>"; }
