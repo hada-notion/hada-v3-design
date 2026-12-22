@@ -1,4 +1,4 @@
-// node v4/build.cjs          — 값 한 장 · 메뉴 한 장을 만들고(v4/values/), v4/ 를 그대로 docs/v4/ 로 옮김
+// node v4/build.cjs          — 값 한 장 · 메뉴 한 장을 만들고(v4/values/), v4/ 를 docs/v4/ 로 옮김(서로를 부르는 길에 판 도장만 붙임)
 // node v4/build.cjs --check  — 값 한 장 · 메뉴 한 장 · docs/v4/ 가 원본과 같은지만 봄(쓰지 않음)
 // 원본: 값 = tools/parts/values/values.json(+ 값 표에 아직 없는 이름 v4/values/extra.json) · 메뉴 = tools/parts/p21-menu.json
 const fs = require("fs"), path = require("path");
@@ -48,7 +48,14 @@ const SKIP = new Set(["build.cjs", "check.cjs", "README.md", "values/extra.json"
 const walk = (d, base, out) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name), r = path.relative(base, f).split(path.sep).join("/");
   if (e.isDirectory()) walk(f, base, out); else out.push(r); } return out; };
 const src = walk(V4, V4, []).filter((r) => !SKIP.has(r) && !/(\.test\.mjs|\.browser\.mjs|README\.md)$/.test(r)), dst = fs.existsSync(OUT) ? walk(OUT, OUT, []) : [];
-for (const r of src) { const a = fs.readFileSync(path.join(V4, r)), p = path.join(OUT, r), b = fs.existsSync(p) ? fs.readFileSync(p) : null;
+// 판 도장: 원본 전체에서 낸 여덟 글자. 배포물이 서로를 부르는 길(import · @import · href)에 ?v=도장 을 붙인다 —
+// 브라우저가 파일마다 따로 기억해 새 파일과 옛 파일이 섞여 도는 일이 없게(판이 바뀌면 길이 모두 같이 바뀜)
+const STAMP = (() => { const h = require("crypto").createHash("sha1"); for (const r of src.slice().sort()) { h.update(r + "\0"); h.update(fs.readFileSync(path.join(V4, r))); } return h.digest("hex").slice(0, 8); })();
+const stamp = (r, buf) => { if (!/\.(js|mjs|html|css)$/.test(r)) return buf;
+  return Buffer.from(buf.toString("utf8")
+    .replace(/(\bfrom\s*|\bimport\s*)(["'])(\.{1,2}\/[^"'?]+\.(?:mjs|js))\2/g, (m, a, q, f) => a + q + f + "?v=" + STAMP + q)
+    .replace(/(url\(["']?|href=["']|<script[^>]*\ssrc=["'])((?!https?:)[^"')?#]+\.(?:css|mjs|js))/g, (m, a, f) => a + f + "?v=" + STAMP)); };
+for (const r of src) { const a = stamp(r, fs.readFileSync(path.join(V4, r))), p = path.join(OUT, r), b = fs.existsSync(p) ? fs.readFileSync(p) : null;
   if (b && a.equals(b)) continue; if (CHECK) bad.push("docs/v4/" + r + (b ? " 가 원본과 다름" : " 없음")); else { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, a); } }
 for (const r of dst) if (!src.includes(r)) { if (CHECK) bad.push("docs/v4/" + r + " 는 원본에 없는 파일"); else fs.unlinkSync(path.join(OUT, r)); }
 const sec = ((Date.now() - t0) / 1000).toFixed(2);
