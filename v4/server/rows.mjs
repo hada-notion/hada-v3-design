@@ -1,11 +1,15 @@
 // 서버 줄 묶음 — 보기(slice) 하나의 줄을 들고, 칸 고치기 · 줄 더하기 · 휴지통 · 되살리기를 창구 말로 바꿔 보낸다. 메뉴는 '어느 보기의 어느 칸인가'만 건네고 화면(page.js)은 약속만 받는다.
-//   serverRows(call, o) → { read(), val(줄, 칸), cell(줄, 서버 칸 이름), busy(줄, 칸), save(묶음, 되돌림), add(값), trash(줄, 확인함), restore(줄), watch(fn) }
+//   serverRows(call, o) → { read(), rows() 지금 있는 줄, val(줄, 칸), cell(줄, 서버 칸 이름), busy(줄, 칸), save(묶음, 되돌림), add(값), make(값, 묶는 함수), trash(줄들, 확인함), restore(줄들), watch(fn) }
 //     call = 창구 부르기(op 묶음 → Promise 답) · o = { view 보기 이름, eq 한 줄만 거르는 열 이름, table 서버 표, base() → 새 줄에 늘 붙는 값, cols { 칸: { as 글 ↔ 서버 값(CODEC 이름, 없으면 글 그대로), to(글) → { v, why } as 대신, at 이어진 줄의 id 칸(그 칸의 src 는 이어진 표를 가리키므로 이 줄의 c 칸으로 고침), c 새 줄을 만들 때의 서버 칸 이름, also 같이 끄는 표시 칸(추정) } } }
-//     read() → { ok, why, rows [줄 열쇠], names [서버가 준 칸 이름], locked [어느 줄에서도 고칠 자리(src)가 없는 칸 — 권한으로 막힘] } · save([{ row, col, v }]) → { ok, why, saved 앞에서부터 저장된 개수 } · add → { ok, why, row } · trash → { ok, why, net, ask 확인 창에 넣을 것 } · restore → { ok, why, net }
+//     read() → { ok, why, rows [줄 열쇠], names [서버가 준 칸 이름], locked [어느 줄에서도 고칠 자리(src)가 없는 칸 — 권한으로 막힘] } · save([{ row, col, v }]) → { ok, why, saved 앞에서부터 저장된 개수 } · add → { ok, why, row } · trash → { ok, why, net, ask 확인 창에 넣을 것, done 실제로 옮긴 줄들 } · restore → { ok, why, net, done }
+//     make(값, pack(서버 값, 값) → create 줄 목록) → { ok, why, row, net 연결 문제라 이어 보내지 않을 것, unsure 답을 못 받아 들어갔는지 알 수 없음 } — 줄 하나를 한 묶음으로 만듦. 차례를 기다리지 않아 여럿을 같이 보낼 수 있고, 다시 읽지 않음(부르는 쪽이 끝난 뒤 read 한 번)
 //   값은 셋: raw(서버가 준 칸 그대로 — expect · src 의 근거) · S(서버가 안다고 확인된 글) · D(화면 글 — 고치는 즉시 바뀜)
 //   보내기는 한 줄로 세움(앞 답이 온 뒤 다음). 고친 줄은 보낼 것이 없어지면 다시 읽어(같은 줄을 또 고치면 보내기 전에 먼저) 서버가 바꾼 다른 칸까지 맞춘다 — 아직 보낼 것이 남은 칸은 덮지 않는다.
 //   거절 · 연결 끊김 = 그 묶음의 화면 글을 S 로 되돌린다. edits 한 번은 20칸까지라 넘으면 나눠 보내고, 거절된 데서 멈춘다.
+//   휴지통 · 되살리기는 한 번에 200줄까지라 넘으면 나눠 보내고, 거절된 데서 멈춘다(done = 거기까지).
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 5-4(create · slice) · 5-8 · 5-18(trash · restore · need_confirm) · 판 129(edits · eq). 확인 창 글 · 연결 문구 = tools/srv-rows.js srvTrashAsk · srvSay
+const MANY = 200, WAIT = 30000;   /* 휴지통 한 번에 보낼 줄 · 새 줄의 답을 기다리는 때(ms) */
+const LOST = "로그인 정보 없음", BLUR = "확인하지 못함";   /* server.js 의 글: 보내기 전에 로그인이 끊김 · 답을 읽지 못함 */
 const MAX = 20, EACH = 10;   /* edits 한 번에 보낼 칸 · 한 줄씩 다시 읽을 줄 수(넘으면 보기 전체를 한 번) */
 const NET = "연결에 문제가 있습니다. 잠시 뒤 다시 시도해 주세요.", FAIL = "처리하지 못했습니다. 다시 시도해 주세요.", NO = "바꿀 수 없는 칸입니다", DATE = "날짜 꼴이 맞지 않습니다";
 export const say = (why) => (why === "net" ? NET : why || FAIL);
@@ -24,7 +28,7 @@ export const CODEC = {
 };
 
 export function serverRows(call, o) {
-  const raw = new Map(), S = new Map(), D = new Map(), pend = new Map(), stale = new Set(), was = new Set(), eyes = new Set();
+  const raw = new Map(), S = new Map(), D = new Map(), pend = new Map(), stale = new Set(), was = new Set(), gone = new Set(), eyes = new Set();
   const keyOf = (id) => "srv:" + id, idOf = (row) => row.slice(4), at = (row, col) => row + "|" + col;
   const str = (c) => (c && c.v != null ? one(c.v) : null);
   const ask = (op) => Promise.resolve(call(op)).then((r) => r || { ok: false }, () => ({ ok: false, why: "net" }));
@@ -57,7 +61,7 @@ export function serverRows(call, o) {
   const seat = (row, col) => { const k = o.cols[col], cell = (raw.get(row) || {})[k.at || col], src = cell && !cell.hidden && (k.at ? { t: o.table, id: idOf(row), c: k.c } : cell.src); return src ? { cell, src } : null; };
   const read = () => line(() => slice().then((r) => {
     if (!r.ok) return bad(r);
-    raw.clear(); S.clear(); stale.clear(); const rows = r.rows.map(keep), names = r.rows.length ? Object.keys(r.rows[0].cells) : [];
+    raw.clear(); S.clear(); stale.clear(); gone.clear(); const rows = r.rows.map(keep), names = r.rows.length ? Object.keys(r.rows[0].cells) : [];
     [...D.keys()].forEach((k) => { if (!raw.has(k)) D.delete(k); });
     return { ok: true, rows, names, locked: Object.keys(o.cols).filter((k) => rows.length && !rows.some((w) => seat(w, k))) };
   }));
@@ -94,23 +98,47 @@ export function serverRows(call, o) {
   }
 
   // ── 줄 더하기 · 휴지통 ──
+  /* 적은 값 → 서버 값(빈 칸 · 새 줄에 넣을 서버 칸이 없는 칸은 뺌) */
+  function values(v) {
+    const out = {};
+    for (const k of Object.keys(v)) { const c = o.cols[k]; if (!c || !c.c) continue; const z = toSrv(k, v[k]); if (z.why) return { why: z.why }; if (z.v != null) out[c.c] = z.v; }
+    return { out };
+  }
+  const idMade = (r) => ((r && r.ok && r.made) || []).filter((m) => !m.t || m.t === o.table).map((m) => m.id)[0];
   function add(v) {
     return line(async () => {
-      const values = Object.assign({}, o.base());
-      for (const k of Object.keys(v)) { const z = toSrv(k, v[k]); if (z.why) return { ok: false, why: z.why }; if (z.v != null) values[o.cols[k].c] = z.v; }
-      const r = await ask({ op: "create", items: [{ t: o.table, values }] }); if (!r.ok) return bad(r);
-      const row = keyOf(r.made[0].id), g = await oneRow(row);
+      const z = values(v); if (z.why) return { ok: false, why: z.why };
+      const r = await ask({ op: "create", items: [{ t: o.table, values: Object.assign({}, o.base(), z.out) }] }); if (!r.ok) return bad(r);
+      const row = keyOf(idMade(r)), g = await oneRow(row);
       if (g.ok && g.rows.length) keep(g.rows[0]); else { raw.set(row, {}); S.set(row, Object.assign({}, v)); D.set(row, Object.assign({}, v)); stale.add(row); }   /* 만들어졌는데 읽지 못함 = 적은 값으로 보이고 다시 읽음 */
       return { ok: true, row };
     });
   }
-  const items = (row) => [{ t: o.table, id: idOf(row) }];
-  const trash = (row, sure) => line(() => ask(Object.assign({ op: "trash", items: items(row) }, sure ? { confirm: true } : {})).then((r) => (r.ok ? { ok: true } : r.need_confirm
-    ? { ok: false, ask: { title: "같이 휴지통으로 가는 학습 줄이 있습니다", sub: "이 일이 일으키는 것", lines: r.rows.map((x) => x.label + " " + x.n + "개").concat(r.why || []), ok: "휴지통으로" } } : bad(r))));
-  const restore = (row) => line(() => ask({ op: "restore", items: items(row) }).then((r) => { if (!r.ok) return bad(r); stale.add(row); return { ok: true }; }));
+  /* 보냈는데 답을 못 받음 = 들어갔는지 모름(unsure). 보내기 전에 막힌 것(연결 없음 · 로그인 끊김) · 서버의 거절 = 들어가지 않음 */
+  async function make(v, pack) {
+    const z = values(v); if (z.why) return { ok: false, why: z.why };
+    const dark = { ok: false, unsure: true, net: true, why: NET }; let tm = null;
+    const r = await Promise.race([Promise.resolve().then(() => call({ op: "create", items: pack(z.out, v) })).catch(() => null), new Promise((ok) => { tm = setTimeout(ok, o.wait || WAIT, null); })]); clearTimeout(tm);
+    const id = idMade(r); if (id) return { ok: true, row: keyOf(id) };
+    if (!r || r.ok || r.why === BLUR) return dark;
+    return { ok: false, why: say(r.why), net: r.why === "net" || r.why === LOST };
+  }
+  const items = (rows) => rows.map((row) => ({ t: o.table, id: idOf(row) }));
+  /* 줄들을 나눠 보냄 → { ok, why, net, ask, done } */
+  async function inTurn(rows, op, after) {
+    const done = [];
+    while (done.length < rows.length) {
+      const part = rows.slice(done.length, done.length + MANY), r = await ask(Object.assign({ items: items(part) }, op));
+      if (!r.ok) return Object.assign(r.need_confirm ? { ok: false, ask: { title: "같이 휴지통으로 가는 학습 줄이 있습니다", sub: "이 일이 일으키는 것", lines: r.rows.map((x) => x.label + " " + x.n + "개").concat(r.why || []), ok: "휴지통으로" } } : bad(r), { done });
+      part.forEach(after); done.push(...part);
+    }
+    return { ok: true, done };
+  }
+  const trash = (rows, sure) => line(() => inTurn(rows, Object.assign({ op: "trash" }, sure ? { confirm: true } : {}), (row) => gone.add(row)));
+  const restore = (rows) => line(() => inTurn(rows, { op: "restore" }, (row) => { gone.delete(row); stale.add(row); }));
 
   return {
-    read, save, add, trash, restore,
+    read, save, add, make, trash, restore, rows: () => [...raw.keys()].filter((row) => !gone.has(row)),
     val: (row, col) => { const r = D.get(row); return r && r[col] != null ? r[col] : ""; },
     cell: (row, name) => (raw.get(row) || {})[name], busy: (row, col) => pend.has(at(row, col)),
     watch: (f) => { eyes.add(f); return () => eyes.delete(f); },

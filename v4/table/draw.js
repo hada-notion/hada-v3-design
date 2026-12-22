@@ -2,7 +2,7 @@
 //   table(box, o) → { send(ev), redraw(), focus(), show(줄, 열) 그 칸이 보이게 굴림, state(), chips() 켜진 것 칩(정렬 · 그룹화 · 숨김) }
 //     box = 표가 들어갈 상자(크기는 자리 몫). o = { rows [줄 열쇠], cols [작동 층 cols + label 열 이름 · align '오른쪽' · lead 이름 열(조금 굵게)], sel, multiCol, linkGo,
 //       text(줄 열쇠, 열 열쇠) → 칸에 보일 글, html(줄 열쇠, 열 열쇠) → 칸에 그릴 글(HTML — 입력기의 닫힌 모습) 또는 null(= text 그대로), keys = 키를 받을 요소(입력기가 만든 쉬는 입력 요소 — 표는 고른 칸에 놓고 키만 듣는다),
-//       none = 줄이 하나도 없을 때 머리 아래 한 줄 글, add = 표 끝에 '+ 추가' 한 줄을 둘지(누름 = 효과 addRow),
+//       none = 줄이 하나도 없을 때 머리 아래 한 줄 글, add = 표 끝에 '+ 추가' 한 줄을 둘지(누름 = 효과 addRow), noMenu = 열 머리 메뉴를 두지 않음(정렬 · 묶음을 하지 않는 표),
 //       open(req) = 입력기 여는 함수, onSel(고른 칸) = 고른 칸이 바뀔 때, fx(효과) = 자리가 받을 효과(aside · copy · paste · clear · fill · undo · redo · notice · addRow · rowMenu · colWidth · colOrder …) }
 //     req = { row, col, how, text?, rows?, host 그 칸 상자, el 키 받는 요소, close(how: enter | tab | shift-tab | esc | blur) }
 //   표는 입력기를 모른다. 값도 모른다(글은 text 로 물어 그리기만 하고, 바꾸는 일은 효과로 알린다).
@@ -92,7 +92,7 @@ export function table(box, o) {
   const riOf = (key) => s.rows.indexOf(key);
   function cellEl(row, col) { const r = rowEls.get(row), ci = V ? V.cols.findIndex((c) => c.key === col) : -1; return r && ci >= 0 ? r.el.querySelector('[data-ci="' + ci + '"]') : null; }
   function headHtml(v) {
-    return v.cols.map((c, ci) => '<div class="tb-hc' + (c.pinned ? " pin" : "") + (c.lastPinned ? " pinl" : "") + (hm === c.key ? " hm" : "") + '" role="columnheader" data-ci="' + ci + '" title="누르면 메뉴, 끌어서 열 순서 변경"><span class="tb-hl">' + esc(meta[c.key].label) + "</span>" + (hm === c.key ? headMenuHtml(c.key) : "") + '<span class="tb-rs" data-rs="' + ci + '" title="끌어서 열 너비 변경, 두 번 누르면 자동 맞춤"><i></i></span></div>').join("");
+    return v.cols.map((c, ci) => '<div class="tb-hc' + (c.pinned ? " pin" : "") + (c.lastPinned ? " pinl" : "") + (hm === c.key ? " hm" : "") + '" role="columnheader" data-ci="' + ci + '" title="' + (o.noMenu ? "" : "누르면 메뉴, ") + '끌어서 열 순서 변경"><span class="tb-hl">' + esc(meta[c.key].label) + "</span>" + (hm === c.key ? headMenuHtml(c.key) : "") + '<span class="tb-rs" data-rs="' + ci + '" title="끌어서 열 너비 변경, 두 번 누르면 자동 맞춤"><i></i></span></div>').join("");
   }
   /* 열 머리 메뉴: 줄은 작동 층(headMenu)이 정함 */
   const headMenuHtml = (key) => menuHtml(meta[key].label + " 열 메뉴", L.headMenu(s, key).map((m) => Object.assign({ icon: HM_ICON[m.k] }, m)));
@@ -294,7 +294,7 @@ export function table(box, o) {
     requestAnimationFrame(tick);
     track((ev) => { lastX = ev.clientX; if (!fixed && Math.abs(lastX - x0) > COL_MIN) d.moved = true; if (d.moved) calc(); }, () => {
       alive = false;
-      if (!d.moved) { cd = null; menuSet(hm === col.key ? null : col.key); return; }   /* 끌지 않고 누름 = 열 머리 메뉴 여닫기 */
+      if (!d.moved) { cd = null; if (!o.noMenu) menuSet(hm === col.key ? null : col.key); return; }   /* 끌지 않고 누름 = 열 머리 메뉴 여닫기 */
       const left = d.b > a ? pre[d.b] + W[d.b] - W[a] : pre[d.b]; d.dx = d.b === a ? 0 : left - pre[a]; d.settle = true; colPaint();   /* 놓으면 제자리로 미끄러진 뒤 순서를 바꿈 */
       setTimeout(() => { cd = null; colClear(); send({ type: "colMove", col: col.key, to: d.b }); }, SETTLE);
     });

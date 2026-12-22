@@ -1,7 +1,7 @@
 # 보기 묶음 (메뉴 페이지 ↔ 보조창 ↔ 개별 페이지 한 벌)
 
 - `viewSet(자리, 명세, { go, notice, prefs })` → `{ show(자리 값), asideToggle, menu, destroy }`. 메뉴 파일(`menus/*.js`)은 명세만 넘긴다. 학생 목록(서버)과 시험판(`demo.html`)은 같은 묶음, 명세만 다르다.
-- 명세: `{ group, title, icon, tone, noun, make?, drop?, tabs [{ label, icon }], load() → Promise{ ok, why, rows, cols }, text(줄, 열), value(줄, 열), save([{ row, col, v }], 되돌리는 중) → Promise{ ok, why, saved }, trash?(줄, 확인함) · restore?(줄) → Promise{ ok, why, net, ask }, watch?(fn(줄들)), rowTitle(줄), rowSub(줄), item { tabs [{ label, icon, list?(줄) }] } }`
+- 명세: `{ group, title, icon, tone, noun, make?, bulk?, drop?, tabs [{ label, icon }], load() → Promise{ ok, why, rows, cols }, text(줄, 열), value(줄, 열), save([{ row, col, v }], 되돌리는 중) → Promise{ ok, why, saved }, trash?([줄], 확인함) · restore?([줄]) → Promise{ ok, why, net, ask, done }, watch?(fn(줄들)), rowTitle(줄), rowSub(줄), item { tabs [{ label, icon, list?(줄) }] } }`
 - 열 선언: `{ key, label, input 입력기 이름, kind · ro … 입력기에 넘길 값, w · pinned · lead · align 표 열 값 }`. 입력기는 `inputs.js` 의 이름표 한 곳에서 고른다 — 표 칸 · 보조창 줄 · 개별 페이지 줄이 같이 바뀐다.
 - 조립: `page.js` 한 장이 메뉴 페이지도 개별 페이지도 된다(페이지 틀 `page/frame.js` + 탭 `tabs.js` + 도구 `tools.js` + 표 `table/` + 보조창 `page/aside.js` + 정보 줄 `info/`). 다른 것은 넘겨받는 값뿐.
 - 이동: 칸 한 번 = 보조창 · 보조창 ⤢ = 개별 페이지 · X · Esc · 경로 앞 마디 = 메뉴 페이지 · Alt+] = 보조창 · PageUp · PageDown = 앞 · 뒤 항목. 묶음은 `go` 로 주소만 바꾸고 부르는 쪽이 `show` 를 부른다(뒤로 · 앞으로가 그대로 돎).
@@ -9,6 +9,7 @@
 - 입력기 이름: `글`(kind 글 · 숫자 · 금액 · 단위 · 전화 · 번호 · 이메일) · `체크`(예/아니오 또는 opts 2~4개) · `고르기`(opts · multi · kind 이어진 값 종류 · add · find) · `날짜`(kind 날짜 · 날짜시각 · 기간 · 달 · 시각). 표 칸의 닫힌 모습은 이름표의 `cell` 이 그린다 = 그 입력기가 보이는 꼴(글 = 쉼표 · 원 · 단위 글 · 오른쪽 정렬 / 고르기 = 칩 · 밑줄 글 / 체크 = 체크 상자 · 칩). 표가 따로 꾸미지 않는다 — 조립은 `cell.js`
 - 추가: 명세 `make { need [꼭 넣는 열 — 글 칸], add({ 열: 값 }) → Promise{ ok, why, row }, why?() → 지금 추가할 수 없는 이유 }` 가 있는 표만 머리 + 단추와 표 끝 '+ 추가' 한 줄이 있다(마지막 줄 Shift+Enter 도 같은 일). 보조창이 새 줄의 정보 줄이 되고(못 고치는 열 `ro` · `make: false` 인 열은 안 보임) [저장] · Ctrl+Enter 로 줄이 생긴다 · Ctrl+Shift+Enter = 저장하고 이어서 · [임시 저장] · Ctrl+S · 보조창 닫기 = 이 화면에만 두었다 이어 씀 · [취소] = 버림. 줄의 있고 없음도 되돌리기(Ctrl+Z · 알림 띠) 한 묶음. 서버에는 아직 쓰지 않는다
 - 줄 메뉴: 표 칸 우클릭(길게 누름 · 메뉴 키 · Shift+F10)과 보조창 머리 ⋯ 가 같은 메뉴(`core/menu.js` — 열 머리 메뉴와 같은 판). 열기 · 지우기. 지우기는 명세 `drop { label, sub, done, why?(줄) → 못 지우는 이유 }` 가 있는 표만
+- 여러 줄 붙여넣기: 명세 `bulk { unit 세는 말, open() → { cols, need, rule, keys, have, find, send } }`(뜻은 `paste/logic.mjs` 머리말)가 있으면 머리 + 단추가 '한 명 추가 / 여러 줄 붙여넣기' 메뉴가 된다(표 끝 '+ 추가' 는 그대로 바로 한 줄). 표에 붙여 넣다 아래로 넘친 줄은 물어본 뒤 확인 단계로 연다. 창 = `paste/draw.js` 하나(넣기 → 칸 맞추기 → 확인 → [추가]) — [추가] 전에는 보내지 않고, 줄마다 따로(동시에 넷) 보내며, 끝나면 목록을 한 번 다시 읽고 넣은 줄 전체가 되돌리기 한 묶음이다. 답을 못 받은 줄은 '들어갔는지 확인 필요'로 남고 저절로 다시 보내지 않는다. 시험: `node v4/view/paste.browser.mjs`
 - 저장: 틀은 서버를 모른다 — 명세가 주는 약속(Promise)만 기다린다. 칸 고치기 = 화면 값이 먼저 바뀌고, 저장되지 않은 칸은 명세가 옛 값으로 돌리며 틀은 되돌리기 목록에서 빼고 이유를 알린다(정상 = 표시 없음). 줄 추가 · 삭제 · 되돌리기 = 답을 받은 뒤 표에 반영하고, `ask` 가 오면 확인 창(`core/ask.js`)을 거쳐 다시 부른다. 서버에 붙이는 명세는 `server/rows.mjs`(보기 하나 ↔ 창구 edits · create · trash · restore)를 쓴다
 - 줄 아이콘: 명세 `rowIcon(줄) → { icon, tone [바탕, 글자] }` 를 이름 열 앞(`icons/rowicon.js`) · 보조창 머리 · 개별 페이지 머리에 똑같이 쓴다(없으면 · 새 줄을 적는 중이면 메뉴 아이콘 · 메뉴 페이지 머리는 늘 메뉴 색). 모양 · 색은 명세가 건넨다(학생 = 상태 색)
 - 칸 테두리는 입력 중 파랑 · 오류 빨강 둘뿐(표 칸 · 보조창 · 정보 탭 같음, 입력기가 그림 — 대표 261222) · 추정 값 = 명세 `est(줄, 열) → 글` 이 있으면 흐린 글 '…(추정)'

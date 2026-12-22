@@ -15,8 +15,8 @@ function mk(n = 3) {
     if (q.op === 'edits') { if (q.items.length > 20) return { ok: false, why: '많음' }; if (q.items.some((x) => F.db[x.src.id][x.src.c] !== x.expect)) return { ok: false, why: '다른 사람이 먼저 고침' };
       q.items.forEach((x) => { F.db[x.src.id][x.src.c] = x.src.c === '문의일' && x.value ? x.value.replace('T', ' ').replace('.000Z', '+00') : x.value; if (x.src.c === '생일') F.db[x.src.id].학년 = '중2'; }); return { ok: true }; }
     if (q.op === 'create') { const id = 's' + (++made); put(id, { 이름: q.items[0].values.name }); return { ok: true, made: [{ id }] }; }
-    if (q.op === 'trash') { const id = q.items[0].id; if (id === 's2' && !q.confirm) return { ok: false, need_confirm: true, why: '되살릴 수 있습니다', rows: [{ label: '수강', n: 2 }] }; F.trash[id] = true; return { ok: true }; }
-    delete F.trash[q.items[0].id]; return { ok: true };
+    if (q.op === 'trash') { const id = q.items[0].id; if (id === 's2' && !q.confirm) return { ok: false, need_confirm: true, why: '되살릴 수 있습니다', rows: [{ label: '수강', n: 2 }] }; q.items.forEach((x) => { F.trash[x.id] = true; }); return { ok: true }; }
+    q.items.forEach((x) => { delete F.trash[x.id]; }); return { ok: true };
   }, { view: '학생목록', eq: 'id', table: 'students', base: () => ({ branch_id: 'b1' }), cols: COLS });
   F.eds = () => F.sent.filter((q) => q.op === 'edits'); F.ops = () => F.sent.map((q) => q.op + (q.eq ? '1' : ''));
   return F;
@@ -63,6 +63,22 @@ test('더하기: 적은 값만 · 서버 id 로 줄 · 처음 값은 서버 것 
   assert.equal(r.row, 'srv:s4'); assert.equal(F.S.val(r.row, '학년'), '중1'); F.how = () => ({ ok: false, why: '권한 없음' }); assert.equal((await F.S.add({ 이름: '가' })).why, '권한 없음'); F.how = () => 'net'; assert.equal((await F.S.add({ 이름: '가' })).net, true);
 });
 test('휴지통: 바로 · 확인 필요 = 개수 · 확인하면 confirm · 되살리면 다시 읽음', async () => {
-  const F = mk(); await F.S.read(); F.sent = []; assert.deepEqual(await F.S.trash('srv:s1'), { ok: true }); const r = await F.S.trash('srv:s2'); assert.deepEqual(r.ask.lines, ['수강 2개', '되살릴 수 있습니다']); assert.equal(r.why, undefined);
-  assert.equal((await F.S.trash('srv:s2', true)).ok, true); assert.equal(F.sent.at(-1).confirm, true); assert.equal((await F.S.restore('srv:s2')).ok, true); await idle(); assert.deepEqual(F.ops(), ['trash', 'trash', 'trash', 'restore', 'slice1']);
+  const F = mk(); await F.S.read(); F.sent = []; assert.deepEqual(await F.S.trash(['srv:s1']), { ok: true, done: ['srv:s1'] }); assert.deepEqual(F.S.rows(), ['srv:s2', 'srv:s3']); const r = await F.S.trash(['srv:s2']); assert.deepEqual(r.ask.lines, ['수강 2개', '되살릴 수 있습니다']); assert.equal(r.why, undefined);
+  assert.equal((await F.S.trash(['srv:s2'], true)).ok, true); assert.equal(F.sent.at(-1).confirm, true); assert.equal((await F.S.restore(['srv:s2'])).ok, true); await idle(); assert.deepEqual(F.ops(), ['trash', 'trash', 'trash', 'restore', 'slice1']);
+});
+test('새 줄 한 묶음(make): 묶는 함수에 서버 값 · 서버 칸이 없는 칸은 빠짐 · 다시 읽지 않음 · 거절 / 답 없음 / 보내기 전 끊김을 가름', async () => {
+  const F = mk(); await F.S.read(); F.sent = []; const pack = (values, v) => [{ t: 'guardians', as: 'g', values: { memo: v.보호자 } }, { t: 'students', values }];
+  assert.deepEqual(await F.S.make({ 이름: '예시 새', 생일: '2013.02.03', 보호자: '예시 모', 학교: '' }, pack), { ok: true, row: 'srv:s4' }); assert.deepEqual(F.sent, [{ op: 'create', items: [{ t: 'guardians', as: 'g', values: { memo: '예시 모' } }, { t: 'students', values: { name: '예시 새', birth: '2013-02-03' } }] }]);
+  assert.equal((await F.S.make({ 학교: '모르는 학교' }, pack)).why, '없는 학교'); assert.equal(F.sent.length, 1, '바꿀 수 없는 값은 보내지 않음');
+  F.how = () => ({ ok: false, why: '권한 없음' }); assert.deepEqual(await F.S.make({ 이름: '가' }, pack), { ok: false, why: '권한 없음', net: false });
+  F.how = () => 'net'; let r = await F.S.make({ 이름: '가' }, pack); assert.equal(r.unsure, true); assert.equal(r.net, true); F.how = () => ({ ok: false, why: '확인하지 못함' }); assert.equal((await F.S.make({ 이름: '가' }, pack)).unsure, true);
+  F.how = () => ({ ok: false, why: 'net' }); r = await F.S.make({ 이름: '가' }, pack); assert.equal(r.unsure, undefined); assert.equal(r.net, true); F.how = () => ({ ok: false, why: '로그인 정보 없음' }); assert.equal((await F.S.make({ 이름: '가' }, pack)).net, true);
+});
+test('답이 끝내 안 오면 기다리다 "알 수 없음"으로', async () => {
+  const S = serverRows(() => new Promise(() => {}), { table: 'students', base: () => ({}), cols: COLS, wait: 5 }); assert.equal((await S.make({ 이름: '가' }, (values) => [{ t: 'students', values }])).unsure, true);
+});
+test('휴지통 여러 줄: 200줄씩 나눠 · 중간에 끊기면 거기까지(done)', async () => {
+  const F = mk(450), all = Array.from({ length: 450 }, (_, i) => 'srv:s' + (i + 1)).filter((r) => r !== 'srv:s2'); await F.S.read(); F.sent = []; let n = 0; F.how = (q) => (q.op === 'trash' && ++n === 3 ? 'net' : null);
+  const r = await F.S.trash(all); assert.equal(r.ok, false); assert.equal(r.net, true); assert.equal(r.done.length, 400); assert.deepEqual(F.sent.map((q) => q.items.length), [200, 200, 49]); assert.equal(F.S.rows().length, 50);
+  F.how = null; assert.equal((await F.S.restore(r.done)).done.length, 400); assert.equal(F.S.rows().length, 450);
 });

@@ -5,7 +5,8 @@
 //           place 화면 자리 글자(뒤에 '/탭 이름'을 붙여 저장 자리가 됨), prefs 보기 설정 저장 길 { get(자리) → Promise 값 또는 없음, set(자리, 값) → Promise{ ok, why } · 연결 끊김 = 거절된 Promise }(없으면 저장 안 함) }
 //       list = 표 탭: { noun 줄 이름, load() → Promise{ ok, why, rows [줄 열쇠], cols [열 선언] }, text(줄, 열) 칸 글, value(줄, 열) 저장된 값, save([{ row, col, v }], 되돌리는 중) → 화면 값을 바로 바꾸고 Promise{ ok, why, saved 앞에서부터 저장된 개수 — 못 한 칸은 명세가 옛 값으로 돌려 놓음 }, title(줄), sub(줄), expand 크게 보기 단추,
 //                        make 추가할 수 있는 표면 { need [꼭 넣는 열], add({ 열: 값 }) → Promise{ ok, why, row 새 줄 열쇠 }, why() → 지금 추가할 수 없는 이유 글 또는 "" }(없으면 추가 입구 둘 다 없음 · 열 선언의 make: false = 등록 때 안 보이는 열),
-//                        trash(줄, 확인함) · restore(줄) → Promise{ ok, why, net 연결 끊김, ask 확인 창에 물을 것(core/ask.js) } 줄을 빼고 되살림(make 나 drop 이 있으면 꼭), watch(fn(줄들)) → 그만 부르는 함수: 명세가 스스로 값을 바꿨을 때 알림,
+//                        trash([줄], 확인함) · restore([줄]) → Promise{ ok, why, net 연결 끊김, ask 확인 창에 물을 것(core/ask.js), done 실제로 된 줄들 } 줄들을 빼고 되살림(make 나 drop 이 있으면 꼭),
+//                        bulk 여러 줄을 한꺼번에 붙여 넣을 수 있는 표면(make 도 있어야) { unit 세는 말(명 …), open() → 창에 넘길 명세(paste/draw.js spec — 창을 열 때마다 새로) }(없으면 추가 단추가 바로 한 줄 추가), watch(fn(줄들)) → 그만 부르는 함수: 명세가 스스로 값을 바꿨을 때 알림,
 //                        drop 지울 수 있는 표만 { label 메뉴 글, sub 흐린 글, done 지운 뒤 알림 글, why(줄) → 못 지우는 이유 글 또는 "" },
 //                        icon(줄) → 줄 아이콘 { icon, tone [바탕, 글자] }(이름 열 앞 · 보조창 머리 — 없으면 메뉴 아이콘), est(줄, 열) → 추정 값 글(그 칸이 추정 값이면 — 값 대신 흐린 글 '…(추정)') }
 //       info = 정보 탭: { title 구역 제목, rows [열 선언], value(열), save(열, 값), est(열) }
@@ -17,6 +18,7 @@
 //     고친 줄은 그 줄을 고르는 동안 그 자리, 다른 줄로 옮기면 정렬 자리로(묶음이 있으면 바로) — 보기-어긋남-261219.md 11장. [초기화] · [저장]은 저장한 꼴에서 바뀐 것이 있을 때만 보인다(원본 core/06-js.txt dAny). 저장 = o.prefs 로 건네받은 길(서버가 됐다고 답한 뒤에만 알림) · 초기화 = 마지막에 저장한 꼴로(원본 resetCfg)
 //   추가 = 머리 + 단추 · 표 끝 '+ 추가' · 마지막 줄 Shift+Enter 가 모두 addOpen 하나: 보조창이 새 줄의 정보 줄(고칠 수 있는 열만)이 되고 [저장]을 눌러야 줄이 생김. 줄이 있고 없음은 명세의 답을 받은 뒤 T[i].rows 에
 //     글 · 동작 원본 = tools/menus/students/stu-block.js nwCommit · nwTemp · nwCancel · endNew(저장 · 임시 저장 · 버림) · grid-lib.js nwPh('새 ○○'). 임시 저장한 글은 이 화면이 떠 있는 동안만 남음
+//   여러 줄 붙여넣기 = 추가 단추의 메뉴 · 표에 붙여 넣다 아래로 넘친 줄(물어본 뒤)이 pasteOpen 하나. 넣은 뒤 list.load 를 한 번 다시 부름 — 근거: 서버 저장소 docs/결정/화면/여러줄-붙여넣기-창.md
 //   줄 메뉴 = 표 우클릭 · 보조창 머리 ⋯ 가 rowMenu 하나: 열기 · 지우기(명세가 준 것만). 글 원본 = tools/menus/parts/core/06-js.txt 줄 메뉴 · trashPlan
 //   빈 자리 문구 = tools/menus/parts/core/06-js.txt slotSay(불러오는 중… · 아직 …이 없습니다 · 목록을 읽지 못했습니다) · tools/srv-rows.js srvEmpty(다시 읽기) · 빈 줄 모양 = tools/parts/tpl/table-grid.html role=status 줄
 import { css, esc, style, put, on } from "../core/dom.js";
@@ -32,8 +34,9 @@ import { table } from "../table/draw.js";
 import { arrange, viewValue, SORT_MAX, GROUP_MAX } from "../table/logic.mjs";
 import { infoRows } from "../info/rows.js";
 import { inputOf, idle } from "./inputs.js";
-import { cellAlign, cellHtml } from "./cell.js";
-import { N } from "../values/values.js";
+import { cellAlign, cellHtml, cellOpen, cellWidth } from "./cell.js";
+import { cellFx } from "./cell-fx.js";
+import { pasteWindow } from "../paste/draw.js";
 
 export const viewPageCss = css`
 .pv{display:contents}
@@ -45,8 +48,6 @@ export const viewPageCss = css`
 .pv-again{padding:0;border:0;background:transparent;font:inherit;font-weight:var(--굵기-600);color:var(--강조);cursor:pointer}
 .pv-info{flex:1;min-width:0;overflow-y:auto;padding:var(--간격-틀)}
 `;
-/* 너비를 정하지 않은 열 = 열 이름이 다 보이는 너비(글자 수 × 글자 크기 + 칸 여백) — 적어도 기본 너비 */
-const width = (c) => (c.w ? c : Object.assign({}, c, { w: Math.max(N["크기-120"], String(c.label).length * N["글자-14"] + N["간격-묶음"] * 2 + N["간격-칸여백"]) }));
 const val = (x) => (typeof x === "function" ? x() : x);
 /* 정렬 · 묶음에 쓸 열 성격: 숫자 칸 · 날짜 칸 · 선택 칸의 옵션 순번(옵션 한 곳이 원본 — 고정 첫 값 lead 는 맨 앞) */
 const NUM = { "숫자": true, "금액": true, "단위": true };
@@ -142,29 +143,35 @@ export function page(box, o, hk) {
     const b = one || from[from.length - 1], x = b && b[0], done = (n) => hk.notice((k === "was" ? "되돌림 · " : "다시 함 · ") + n);
     if (!from.includes(b)) { if (!one) hk.notice(k === "was" ? "되돌릴 것이 없습니다" : "다시 할 것이 없습니다"); return; }
     if (x.col != null) { from.splice(from.indexOf(b), 1); to.push(b); store(i, b, k); done(b.length + "칸"); return; }
-    rowGo(i, x.row, x[k], x.at).then((r) => { if (r.ok || (r.why && !r.net)) from.splice(from.indexOf(b), 1); if (r.ok) { to.push(b); done("1줄"); } });   /* 연결 끊김 · 확인 창 취소 = 목록에 그대로 */
+    return rowGo(i, b, x[k]).then((r) => {   /* 연결 끊김 · 확인 창 취소 = 목록에 그대로 · 여러 줄 가운데 일부만 됐으면 된 줄만 옮김 */
+      const did = b.filter((q) => r.done.includes(q.row)), rest = b.filter((q) => !did.includes(q)), at = from.indexOf(b);
+      if (did.length || (r.why && !r.net)) from.splice(at, 1, ...(did.length && rest.length ? [rest] : []));
+      if (did.length) { to.push(did); done(did.length + "줄" + (rest.length ? " · " + rest.length + "줄은 못 함 · " + r.why : "")); }
+      return did.length > 0;
+    });
   }
 
   // ── 줄의 있고 없음: 명세의 답을 기다린 뒤 표에서 넣고 뺌 ──
   const leadOf = (t) => (t.cols.find((c) => c.lead === true) || t.cols[0]).key;
-  function rowSet(i, row, on, at) {
-    const t = T[i]; if (dead) return;
-    if (on) t.rows.splice(at, 0, row); else t.rows.splice(t.rows.indexOf(row), 1);
+  /* list = [{ row, at 자리 }] 줄들을 넣거나(on) 뺌 */
+  function rowSet(i, list, on) {
+    const t = T[i], R = list.map((x) => x.row); if (dead) return;
+    if (on) list.filter((x) => !t.rows.includes(x.row)).forEach((x) => t.rows.splice(x.at, 0, x.row)); else t.rows = t.rows.filter((row) => !R.includes(row));
     reorder(i, null, !on);
-    if (on) { const S = t.tbl.state(); if (!t.edit) t.tbl.send({ type: "pick", row, col: S.sel ? S.sel.col : leadOf(t) }); }
-    else if (t.arow === row) { t.arow = null; if (i === P.tab && !P.draft) asideClose(); }   /* 보조창에 열어 둔 줄이 빠짐 = 보조창 닫음 */
-    hk.changed(); if (!document.activeElement.matches("input,textarea")) t.tbl.focus();   /* 답을 기다리는 동안 다른 칸을 적고 있으면 빼앗지 않음 */
+    if (on) { const S = t.tbl.state(); if (!t.edit) t.tbl.send({ type: "pick", row: R[0], col: S.sel ? S.sel.col : leadOf(t) }); }
+    else if (R.includes(t.arow)) { t.arow = null; if (i === P.tab && !P.draft) asideClose(); }   /* 보조창에 열어 둔 줄이 빠짐 = 보조창 닫음 */
+    hk.changed(); if (!win && !document.activeElement.matches("input,textarea")) t.tbl.focus();   /* 답을 기다리는 동안 다른 칸을 적고 있으면 빼앗지 않음 */
   }
-  /* 줄 하나를 넣거나(on) 뺌 → Promise{ ok, why, net }. 확인이 필요하다는 답이면 확인 창을 거쳐 다시 */
-  async function rowGo(i, row, on, at) {
-    const t = T[i], L = listOf(i); if (t.busy) { hk.notice(BUSY); return { ok: false }; }
-    t.busy = true; let r = await (on ? L.restore(row) : L.trash(row));
-    if (r.ask) r = (await ask(r.ask)) ? await L.trash(row, true) : { ok: false };
-    t.busy = false; if (r.ok) rowSet(i, row, on, at); else if (r.why) hk.notice(r.why);
-    return r;
+  /* 줄들을 넣거나(on) 뺌 → Promise{ ok, why, net, done 실제로 된 줄들 }. 확인이 필요하다는 답이면 확인 창을 거쳐 남은 줄을 다시 */
+  async function rowGo(i, list, on) {
+    const t = T[i], L = listOf(i), R = list.map((x) => x.row); if (t.busy) { hk.notice(BUSY); return { ok: false, done: [] }; }
+    t.busy = true; let r = await (on ? L.restore(R) : L.trash(R)), did = r.done;
+    if (r.ask) { r = (await ask(r.ask)) ? await L.trash(R.filter((x) => !did.includes(x)), true) : { ok: false, done: [] }; did = did.concat(r.done); }
+    t.busy = false; if (did.length) rowSet(i, list.filter((x) => did.includes(x.row)), on); if (!r.ok && r.why && !did.length) hk.notice(r.why);
+    return Object.assign({}, r, { done: did });
   }
   /* 표에 이미 반영된 줄의 있고 없음을 되돌리기 한 번으로 적음 → 되돌리는 함수(알림 띠) */
-  function rowNote(i, row, on, at) { const t = T[i], b = [{ row, was: !on, now: on, at }]; t.undo.push(b); t.redo.length = 0; return () => back(i, t.undo, t.redo, "was", b); }
+  function rowNote(i, list, on) { const t = T[i], b = list.map((x) => ({ row: x.row, was: !on, now: on, at: x.at })); t.undo.push(b); t.redo.length = 0; return () => back(i, t.undo, t.redo, "was", b); }
 
   // ── 줄 메뉴(표 우클릭 · 보조창 머리 ⋯) ──
   function rowMenu(i, row, at) {
@@ -172,7 +179,7 @@ export function page(box, o, hk) {
     const items = [{ k: "open", icon: "openout", label: "열기", sub: "보조창" }].concat(L.drop ? [{ k: "drop", icon: "trash", label: L.drop.label, sub: why || L.drop.sub, off: !!why, line: true }] : []);
     const act = {
       open: () => fx(i, { t: "aside", row, col: at.col }),
-      drop: () => { const n = t.rows.indexOf(row); rowGo(i, row, false).then((r) => { if (r.ok) hk.notice("'" + name + "' · " + L.drop.done, rowNote(i, row, false, n)); }); },
+      drop: () => { const n = t.rows.indexOf(row); rowGo(i, [{ row, at: n }], false).then((r) => { if (r.ok) hk.notice("'" + name + "' · " + L.drop.done, rowNote(i, [{ row, at: n }], false)); }); },
     };
     popMenu(Object.assign({ label: name + " 줄 메뉴", items, pick: (k) => act[k]() }, at));
   }
@@ -205,31 +212,44 @@ export function page(box, o, hk) {
     const i = d.i, t = T[i], L = listOf(i), B = asideEl.querySelectorAll(".as-f"), lock = (v) => { d.busy = v; B.forEach((x) => { x.disabled = v; }); };
     lock(true); L.make.add(d.v).then((r) => {
       if (!r.ok) { hk.notice(r.why); if (!dead) lock(false); return; }   /* 적은 것은 그대로 */
-      const name = L.title(r.row), at = t.rows.length; P.draft = null; rowSet(i, r.row, true, at);
-      hk.notice(name + josa(name, "을", "를") + " 추가했습니다", rowNote(i, r.row, true, at)); if (dead) return;
+      const name = L.title(r.row), one = [{ row: r.row, at: t.rows.length }]; P.draft = null; rowSet(i, one, true);
+      hk.notice(name + josa(name, "을", "를") + " 추가했습니다", rowNote(i, one, true)); if (dead) return;
       t.tbl.send({ type: "pick", row: r.row, col: leadOf(t) });
       if (more) addOpen(i); else { t.tbl.send({ type: "key", key: " " }); t.tbl.focus(); }   /* 보조창 = 그 줄 정보 */
     });
   }
 
+  // ── 여러 줄 붙여넣기: 창(paste/draw.js)을 띄우고, 끝나면 목록을 한 번 다시 읽어 넣은 줄 전체를 되돌리기 한 묶음으로 ──
+  let win = null;
+  /* 추가 단추: 여러 줄을 받는 표면 둘 가운데 고름 */
+  function addMenu(i, from) {
+    const L = listOf(i), no = L.bulk && T[i].tbl && L.make.why && L.make.why(); if (!L.bulk || P.draft) return addOpen(i); if (no) { hk.notice(no); return; }
+    popMenu({ label: L.noun + " 추가", from, items: [{ k: "one", icon: "plus", label: "한 " + L.bulk.unit + " 추가" }, { k: "many", icon: "clipboard", label: "여러 줄 붙여넣기" }], pick: (k) => (k === "one" ? addOpen(i) : pasteOpen(i)) });
+  }
+  function pasteOpen(i, fill) {
+    const t = T[i], L = listOf(i); if (!t.tbl || t.edit || win) return;
+    win = pasteWindow({ noun: L.noun, spec: L.bulk.open(), unit: L.bulk.unit, fill, notice: hk.notice, close: () => { win = null; if (!dead) focus(); }, added: (rows) => pasteDone(i, rows) });
+  }
+  /* 넣은 줄들을 목록에 반영 → Promise(되돌리는 함수). 다시 읽지 못했으면 표는 그대로지만 되돌릴 수는 있음 */
+  function pasteDone(i, rows) {
+    const t = T[i], L = listOf(i), empty = !t.rows.length;
+    return L.load().then((r) => {
+      if (r.ok && !dead) { if (empty) build(i, r); else { t.rows = r.rows.slice(); reorder(i); } hk.changed(); }
+      const list = rows.map((row) => ({ row, at: r.ok ? r.rows.indexOf(row) : t.rows.length })).sort((a, b) => a.at - b.at);
+      return { ok: r.ok, undo: rowNote(i, list, true) };
+    });
+  }
+  /* 표에 붙여 넣다 아래로 넘친 줄: 물어보고 확인 단계로 */
+  function pasteOver(i, lines, cols) {
+    const L = listOf(i), n = lines.length; if (L.make.why && L.make.why()) { hk.notice("표 아래로 넘친 " + n + "줄은 넣지 않았습니다 · " + L.make.why()); return; }
+    ask({ title: n + "줄 새로 추가?", sub: "표보다 아래로 넘친 줄입니다", lines: ["확인 단계에서 살핀 뒤 [추가]를 눌러야 저장됩니다"], ok: "확인하기" }).then((yes) => { if (yes && !dead) pasteOpen(i, { rows: lines, cols }); });
+  }
+
   // ── 표 칸의 입력기(표는 이 함수만 안다) ──
   function openCell(i, req) {
     const t = T[i], L = listOf(i), c = t.colOf[req.col];
-    const put1 = (v) => change(i, (req.rows || [req.row]).map((row) => ({ row, col: req.col, v })));
-    const done = (how) => { inp.destroy(); t.edit = false; req.close(how); };
-    const end = (how) => { if (req.rows) put1(inp.value());   /* 범위 = 한꺼번에: 끝날 때 그 값을 범위 안 그 열 칸에 모두 */ done(how); };
     t.edit = true;
-    const inp = inputOf(c).open(req.host, Object.assign({}, c, { v: L.value(req.row, req.col), size: "칸", label: c.label + " 수정", el: req.el }), (f) => {
-      if (f.t === "save") { if (!req.rows) put1(f.v); }
-      else if (f.t === "enter") end("enter");
-      else if (f.t === "next") end("tab");
-      else if (f.t === "prev") end("shift-tab");
-      else if (f.t === "drop") end("blur");
-      else if (f.t === "cancel") done("esc");
-      else if (f.t === "notice") hk.notice(f.text);
-    });
-    if (req.how === "compose") { inp.send({ type: "focus" }); inp.send({ type: "compose" }); }   /* 한글 조합이 이미 시작됨: 같은 요소에서 그대로 이어 받음 */
-    else inp.send({ type: "open", text: req.text });
+    cellOpen(c, req, { value: L.value(req.row, req.col), notice: hk.notice, over: () => { t.edit = false; }, put: (v) => change(i, (req.rows || [req.row]).map((row) => ({ row, col: req.col, v }))) });
   }
 
   // ── 표 칸의 닫힌 모습(view/cell.js) ──
@@ -237,30 +257,13 @@ export function page(box, o, hk) {
     return cellHtml(c, L.value(row, col), { text: L.text(row, col), icon: c.lead === true && L.icon ? L.icon(row) : null, est: L.est ? L.est(row, col) : "" }); };
 
   // ── 표가 내는 효과 ──
-  let clip = "";
-  function pasteText(i, f, text) {
-    const t = T[i], g = String(text || "").replace(/\r\n?/g, "\n").replace(/\n$/, "").split("\n").map((l) => l.split("\t"));
-    const S = t.tbl.state(), r0 = S.rows.indexOf(f.row), c0 = S.order.indexOf(f.col), one = g.length === 1 && g[0].length === 1, list = []; let bad = 0;
-    const at = (ri, ci, v) => { const row = S.rows[ri], col = S.order[ci]; if (row === undefined || col === undefined) return; const c = t.colOf[col]; if (c.ro) { bad++; return; } const z = inputOf(c).check(c, v); if (z.err) { bad++; return; } list.push({ row, col, v: z.v }); };
-    if (one) f.rows.forEach((row) => f.cols.forEach((col) => at(S.rows.indexOf(row), S.order.indexOf(col), g[0][0])));   /* 값 하나 = 고른 범위에 모두 */
-    else g.forEach((line, a) => line.forEach((v, b) => at(r0 + a, c0 + b, v)));
-    const n = change(i, list);
-    hk.notice("붙여넣음 · " + n + "칸" + (bad ? " · 못 넣은 칸 " + bad : ""));
-    if (!one) t.tbl.send({ type: "pasted", rows: g.length, cols: g[0].length });
-    t.tbl.redraw();
-  }
   function fx(i, f) {
     const t = T[i], L = listOf(i);
     if (f.t === "aside") { if (sending()) return; draftEnd(); const was = P.aside; t.arow = f.row; t.acol = f.col; P.aside = true; asideSync(true); head(); if (!was) t.tbl.show(f.row, f.col);   /* 보조창이 열려 표가 좁아짐: 누른 칸이 가려지지 않게 */ return; }
+    if (t.cellFx(f)) return;
     if (f.t === "notice") hk.notice(f.text);
     else if (f.t === "view") { reorder(i); if (i === P.tab) head(); }   /* 정렬 · 묶음 · 숨김이 바뀜: 줄 차례를 다시 세우고 설정 줄(칩 · 판)을 다시 그림 */
     else if (f.t === "colWidth" || f.t === "colOrder" || f.t === "colPin") { if (i === P.tab && P.tools && isDirty(i) !== t.dirty) head(); }   /* 바뀐 것이 생기거나 없어질 때만 설정 줄을 다시 그림 */
-    else if (f.t === "copy") { clip = f.rows.map((r) => f.cols.map((c) => L.text(r, c)).join("\t")).join("\n"); if (navigator.clipboard) navigator.clipboard.writeText(clip).catch(() => {}); hk.notice("복사함 · " + f.n + "칸"); }
-    else if (f.t === "paste") { const go = (x) => pasteText(i, f, x); if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then((x) => go(x || clip), () => go(clip)); else go(clip); }
-    else if (f.t === "clear") hk.notice("지움 · " + change(i, f.rows.flatMap((row) => f.cols.map((col) => ({ row, col, v: "" })))) + "칸");
-    else if (f.t === "fill") { const src = f.from.rows, m = src.length, list = [];   /* 원본 범위의 값을 같은 차례로 되풀이 */
-      f.to.rows.forEach((row, a) => f.to.cols.forEach((col) => { const k = f.dir === "down" ? a % m : (m - 1) - ((f.to.rows.length - 1 - a) % m); list.push({ row, col, v: L.value(src[k], col) }); }));
-      hk.notice("채움 · " + change(i, list) + "칸"); }
     else if (f.t === "addRow") addOpen(i);
     else if (f.t === "rowMenu") rowMenu(i, f.row, { x: f.x, y: f.y, col: f.col });
     else if (f.t === "undo") back(i, t.undo, t.redo, "was");
@@ -273,17 +276,21 @@ export function page(box, o, hk) {
 
   // ── 탭 본문: 표(읽는 중 · 못 읽음이면 한 줄 글 · 0줄이면 빈 표에 한 줄 글) 또는 정보 줄 ──
   const note = (t, text, again) => { t.box.innerHTML = '<div class="pv-note" role="status"><span>' + esc(text) + "</span>" + (again ? '<button type="button" class="pv-again" data-pg="again">다시 읽기</button>' : "") + "</div>"; };
+  /* 읽은 줄 · 열로 표를 세움 */
+  function build(i, r) {
+    const t = T[i], L = listOf(i); if (t.tbl) t.tbl.destroy();
+    t.st = "ok"; t.rows = r.rows.slice(); t.cols = r.cols.map(cellWidth); t.colOf = Object.fromEntries(t.cols.map((c) => [c.key, c]));
+    t.box.innerHTML = '<div class="pv-grid" aria-label="' + esc(L.noun) + ' 표"></div>';
+    t.cellFx = cellFx({ tbl: () => t.tbl, colOf: (k) => t.colOf[k], text: L.text, value: L.value, change: (list) => change(i, list), notice: hk.notice, over: L.bulk && ((lines, cols) => pasteOver(i, lines, cols)) });
+    t.tbl = table(t.box.firstChild, { rows: r.rows, cols: t.cols.map((c) => Object.assign({}, c, { lead: c.lead === true, group: canGroup(c), align: cellAlign(c) })), text: L.text, html: (row, col) => cellOf(i, row, col), keys: idle(L.noun + " 표"), none: "아직 " + L.noun + josa(L.noun, "이", "가") + " 없습니다", add: !!L.make, open: (req) => openCell(i, req), fx: (f) => fx(i, f), onSel: (sel) => moved(i, sel) });
+  }
   function load(i) {
     const t = T[i], L = listOf(i);
     t.st = "loading"; note(t, "불러오는 중…");
     Promise.all([L.load(), prefOf(i)]).then(([r, pref]) => {
       if (dead) return;
       if (!r || !r.ok) { t.st = "err"; note(t, "목록을 읽지 못했습니다" + (r && r.why ? " · " + r.why : ""), true); }
-      else {
-        t.st = "ok"; t.rows = r.rows.slice(); t.cols = r.cols.map(width); t.colOf = Object.fromEntries(t.cols.map((c) => [c.key, c]));
-        t.box.innerHTML = '<div class="pv-grid" aria-label="' + esc(L.noun) + ' 표"></div>';
-        t.tbl = table(t.box.firstChild, { rows: r.rows, cols: t.cols.map((c) => Object.assign({}, c, { lead: c.lead === true, group: canGroup(c), align: cellAlign(c) })), text: L.text, html: (row, col) => cellOf(i, row, col), keys: idle(L.noun + " 표"), none: "아직 " + L.noun + josa(L.noun, "이", "가") + " 없습니다", add: !!L.make, open: (req) => openCell(i, req), fx: (f) => fx(i, f), onSel: (sel) => moved(i, sel) });
-      }
+      else build(i, r);
       if (pref && t.tbl) t.tbl.send({ type: "viewLoad", value: pref });   /* 표를 그린 같은 차례 안에서 — 기본 꼴이 먼저 보이지 않음 */
       if (t.tbl) { t.kept = viewNow(t); if (i === P.tab) head(); }
       t.wait.splice(0).forEach((f) => f());
@@ -347,7 +354,7 @@ export function page(box, o, hk) {
   on(host, "click", "data-pg", {
     fold: () => { P.fold = !P.fold; head(); }, close: () => hk.close(), crumb: (el) => hk.crumb(+el.dataset.i),
     tab: (el) => { const i = +el.dataset.i; if (i === P.tab) return; if (sending()) { hk.notice(BUSY); return; } setTab(i); hk.tab(i); },
-    tool: (el) => { const k = el.dataset.k; if (k === "settings") { P.tools = !P.tools; if (P.pop) popSet(null); else head(); } else if (k === "aside") asideToggle(); else if (k === "add") addOpen(P.tab); },
+    tool: (el) => { const k = el.dataset.k; if (k === "settings") { P.tools = !P.tools; if (P.pop) popSet(null); else head(); } else if (k === "aside") asideToggle(); else if (k === "add") addMenu(P.tab, el); },
     draft: (el) => draftDo(el.dataset.k),
     view: (el) => { const k = el.dataset.k; if (k === "save") viewSave(); else if (k === "reset") viewReset(); else if (T[P.tab].tbl && (k === "sort" || k === "group" || k === "hide")) popSet(P.pop === k ? null : k); },
     chipx: (el) => { const k = el.dataset.k; tsend(k === "sort" ? { type: "sort", list: [] } : k === "group" ? { type: "group", col: el.dataset.c } : { type: "colHideAll", hide: false }); },
@@ -376,6 +383,6 @@ export function page(box, o, hk) {
     change, infoCur: () => { const t = T[P.tab]; return t.info ? t.info.cur() : A && A.info ? A.info.cur() : T[P.tab].acol; },
     editing: () => T.some((t) => t.edit || (t.info && t.info.editing())) || !!(A && A.info && A.info.editing()),
     refresh() { T.forEach((t) => { if (t.tbl) t.tbl.redraw(); if (t.info) t.info.refresh(); }); if (A && A.info) A.info.refresh(); head(); if (A) asideSync(); },
-    destroy() { dead = true; unwatch.forEach((f) => f()); if (P.pop) { window.removeEventListener("keydown", popKey, true); window.removeEventListener("pointerdown", popAway, true); } T.forEach((t) => { if (t.tbl) t.tbl.destroy(); if (t.info) t.info.destroy(); }); if (A && A.info) A.info.destroy(); host.remove(); },
+    destroy() { dead = true; if (win) win.destroy(); unwatch.forEach((f) => f()); if (P.pop) { window.removeEventListener("keydown", popKey, true); window.removeEventListener("pointerdown", popAway, true); } T.forEach((t) => { if (t.tbl) t.tbl.destroy(); if (t.info) t.info.destroy(); }); if (A && A.info) A.info.destroy(); host.remove(); },
   };
 }

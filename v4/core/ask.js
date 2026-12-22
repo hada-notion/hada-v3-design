@@ -1,10 +1,11 @@
 // 확인 창 부품 — 되묻는 창 하나. 무엇을 묻는지는 모른다(글은 부르는 쪽).
 //   ask({ title, sub, lines [글], ok 단추 글 }) → Promise(확인 = true · 취소 · Esc · 바깥 누름 = false)
+//   askCss 의 단추(.ak-b · .ak-b.ok)는 여러 줄 붙여넣기 창(paste/draw.js)도 같이 쓴다
 // 모양 원본: tools/parts/tpl/confirm-box.html(제목 · 줄 목록 · 단추 36 · 폭 창폭-작은 · 가림막)
 import { css, esc, style } from "./dom.js";
 import { icon } from "../icons/icon.js";
 
-const askCss = css`
+export const askCss = css`
 .ak{position:fixed;inset:0;z-index:var(--층-창);background:var(--그림자-회색9-32);display:flex;align-items:center;justify-content:center;font-family:var(--글꼴-기본);color:var(--회색-9)}
 .ak-w{width:min(var(--창폭-작은),calc(100vw - 2 * var(--간격-묶음)));box-sizing:border-box;background:var(--회색-1);border-radius:var(--모서리-큰);box-shadow:var(--그림자-창);padding:var(--간격-틀);display:flex;flex-direction:column;gap:var(--간격-묶음)}
 .ak-t{font-size:var(--글자꼴-소제목-크기);font-weight:var(--글자꼴-소제목-굵기);line-height:var(--글자꼴-소제목-줄높이)}

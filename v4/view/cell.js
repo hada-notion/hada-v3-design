@@ -1,19 +1,40 @@
 // 표 칸의 닫힌 모습 한 곳 — 입력기가 보이는 꼴(inputs.js 의 cell)에 줄 아이콘 · 추정 값을 얹어 표에 넘길 글(HTML)을 만든다. 표는 이 글을 그리기만 한다.
 //   cellAlign(열 선언) → 표 열의 정렬(열 선언의 align 이 먼저, 없으면 입력기가 정한 것 — 숫자 · 금액 · 단위 = 오른쪽)
 //   cellHtml(열 선언, 값, { text 글로 본 값, icon 줄 아이콘 { icon, tone }(이름 열에만), est 추정 값 글(있으면 값 대신 흐린 글 '…(추정)') }) → 글(HTML) 또는 null(= 표가 글 그대로)
+//   cellWidth(열 선언) → 너비를 정한 열 선언 · cellBad(칸 글, 까닭) → 틀린 값 칸의 글(빨간 테두리 · 올리면 까닭) · cellOpen(열 선언, 표가 준 req, { value 지금 값, put(값) 저장(범위면 범위의 줄 모두 — req.rows), notice, over(닫힘) }) = 그 칸의 입력기를 열어 표와 이음
 // 규칙: 서버 저장소 docs/기준/화면/상태.md 2장(추정 값 = 흐린 글 '(추정)') · docs/결정/화면/줄-아이콘.md
 // 모양 원본: tools/parts/tpl/table-grid.html(이름 칸 = 아이콘 상자 + 간격-기본 + 이름) · tools/menus/parts/info-lib.js(ivDim 흐린 글 회색-5)
 import { css, esc, style } from "../core/dom.js";
 import { rowIconCss, rowIcon } from "../icons/rowicon.js";
 import { inputOf } from "./inputs.js";
+import { N } from "../values/values.js";
 
 export const cellCss = css`
 .cl-lead{display:flex;align-items:center;gap:var(--간격-기본);min-width:0}
 .cl-t{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .cl-dim{color:var(--회색-5)}
+.cl-bad{position:absolute;inset:0;box-shadow:inset 0 0 0 var(--선-굵게) var(--빨강-7);pointer-events:none}
 `;
 export const EST = "(추정)";
 export const cellAlign = (c) => { const I = inputOf(c); return c.align || (I.align ? I.align(c) : ""); };
+/* 너비를 정하지 않은 열 = 열 이름이 다 보이는 너비(글자 수 × 글자 크기 + 칸 여백) — 적어도 기본 너비 */
+export const cellWidth = (c) => (c.w ? c : Object.assign({}, c, { w: Math.max(N["크기-120"], String(c.label).length * N["글자-14"] + N["간격-묶음"] * 2 + N["간격-칸여백"]) }));
+export function cellBad(text, why) { style(cellCss); return '<span class="cl-t" title="' + esc(why) + '">' + esc(text) + '</span><span class="cl-bad"></span>'; }
+export function cellOpen(c, req, x) {
+  const done = (how) => { inp.destroy(); x.over(); req.close(how); };
+  const end = (how) => { if (req.rows) x.put(inp.value());   /* 범위 = 한꺼번에: 끝날 때 그 값을 범위 안 그 열 칸에 모두 */ done(how); };
+  const inp = inputOf(c).open(req.host, Object.assign({}, c, { v: x.value, size: "칸", label: c.label + " 수정", el: req.el }), (f) => {
+    if (f.t === "save") { if (!req.rows) x.put(f.v); }
+    else if (f.t === "enter") end("enter");
+    else if (f.t === "next") end("tab");
+    else if (f.t === "prev") end("shift-tab");
+    else if (f.t === "drop") end("blur");
+    else if (f.t === "cancel") done("esc");
+    else if (f.t === "notice") x.notice(f.text);
+  });
+  if (req.how === "compose") { inp.send({ type: "focus" }); inp.send({ type: "compose" }); }   /* 한글 조합이 이미 시작됨: 같은 요소에서 그대로 이어 받음 */
+  else inp.send({ type: "open", text: req.text });
+}
 export function cellHtml(c, v, x) {
   const I = inputOf(c), est = x.est || "";
   let h = I.cell ? I.cell(c, v) : null;
