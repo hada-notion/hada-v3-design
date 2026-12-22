@@ -520,13 +520,11 @@ test('열 숨기기: 이름 열 · 묶은 열은 못 숨김 · 숨긴 열은 키
   r = on(r.s, { type: 'colHide', col: 'fee', hide: false }); assert.deepEqual(r.s.order, ['name', 'step', 'fee', 'memo']);   /* 다시 보이면 제 차례 자리로 */
   r = on(r.s, { type: 'colMove', col: 'memo', to: 1 }); assert.deepEqual(r.s.order, ['name', 'memo', 'step', 'fee']); assert.deepEqual(r.s.all, ['name', 'memo', 'step', 'day', 'fee']);
 });
-test('모두 숨기기 · 모두 보이기 · 초기화: 모두 숨기기도 이름 열과 묶은 열은 남김', () => {
+test('모두 숨기기 · 모두 보이기: 모두 숨기기도 이름 열과 묶은 열은 남김', () => {
   let r = on(vm(), { type: 'group', col: 'step' }); r = on(r.s, { type: 'sortCol', col: 'fee' });
   r = on(r.s, { type: 'colHideAll' }); assert.deepEqual(r.s.order, ['step', 'name']); assert.deepEqual(pick(r.fx, 'view').hidden, ['fee', 'day', 'memo']);
   assert.deepEqual(on(r.s, { type: 'colHide', col: 'step' }).fx, []);
   assert.deepEqual(on(r.s, { type: 'colHideAll', hide: false }).s.order, ['step', 'name', 'fee', 'day', 'memo']);
-  r = on(r.s, { type: 'viewReset' });
-  assert.deepEqual(r.fx, [{ t: 'view', sort: [], group: [], hidden: [] }]); assert.deepEqual(r.s.order, ['name', 'step', 'fee', 'day', 'memo']);
 });
 test('열 머리 메뉴: 정렬 · 여기까지 고정 · 이 열 숨기기 · 그룹화(선택 칸만) — 켜진 것 표시', () => {
   let s = vm();

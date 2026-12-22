@@ -328,7 +328,7 @@ await t('묶음: 머리 접기(제목 줄만 사라지고 경로 · 탭 줄은 �
   const hh = () => page.locator(M + '.pg-head').evaluate((e) => e.getBoundingClientRect().height); eq(await hh(), 164);
   await page.locator(M + '[data-pg="fold"]').click(); eq(await hh(), 100); eq(await page.locator(M + '.pg-title').count(), 0); eq(await page.locator(M + '.pg-path').count(), 1); eq(await page.locator(M + '.pt').count(), 1); await setShot('6-fold');
   await page.locator(M + '[data-pg="fold"]').click(); eq(await hh(), 164);
-  await page.locator(M + '[data-k="settings"]').click(); eq(await hh(), 210); eq(await page.locator(M + '.ps button').evaluateAll((a) => a.map((b) => b.dataset.k)), ['reset', 'save', 'filter', 'sort', 'group', 'hide', 'layout']); await setShot('7-tools');
+  await page.locator(M + '[data-k="settings"]').click(); eq(await hh(), 210); eq(await page.locator(M + '.ps button').evaluateAll((a) => a.map((b) => b.dataset.k)), ['filter', 'sort', 'group', 'hide', 'layout']); await setShot('7-tools');
   await page.locator(M + '[data-k="settings"]').click(); eq(await hh(), 164);
 });
 await t('묶음: 보조창 ⤢ = 개별 페이지(주소 바뀜 · 경로 세 마디 · X · 둘째 줄 · 첫 탭 정보 · 보던 칸 줄이 고른 줄)', async () => {
@@ -535,15 +535,19 @@ await t('저장: 바꿈 → [저장] → 알림 → 더 바꿈 → 새로 엶 = 
   await page.evaluate(() => { window.seen = []; const f = () => { const e = document.querySelector('.tb-hc .tb-hl'); const x = e ? e.textContent : ''; if (x && seen[seen.length - 1] !== x) seen.push(x); if (window.seen) requestAnimationFrame(f); }; hadaTable.open('1'); requestAnimationFrame(f); }); await wait(300);
   eq(await page.evaluate(() => seen), ['성별'], '기본 꼴이 먼저 보이지 않음'); eq(await viewV(), v1); eq((await vs()).rows.slice(0, 5), rows, '줄 차례도 같음'); await tool('settings').click(); await wait(); eq(await chips(), ['정렬 · 수강료 ↓', '그룹화 · 성별', '숨김 열 1']); await saveShot('2-reopened');
 });
-await t('초기화: 저장한 줄을 지움 → 명세의 기본 꼴(정렬 · 묶음 · 숨김 · 차례 · 고정 · 너비) · 새로 열어도 기본 꼴', async () => {
-  const v0 = await viewV(); await tool('settings').click(); await mess(); await barB('save').click(); await says('설정 저장');
-  await barB('reset').click(); await says('설정 초기화'); await wait(); eq(await viewV(), v0); eq(await chips(), []); eq((await vs()).rows.slice(0, 3), ['s1', 's2', 's3']); await saveShot('3-reset');
-  eq((await sent()).slice(-1), ['clearViewPref 1 ' + PLACE]); eq(await page.evaluate(() => hadaTable.FAKE.kept[1]), {}); await again(); eq(await viewV(), v0);
+await t('초기화 · 저장 단추: 바뀐 것이 있을 때만 보임 · 되돌아오면 사라짐 · 저장하면 사라짐 · 초기화 = 마지막에 저장한 꼴(서버를 부르지 않음)', async () => {
+  const n = () => page.locator(M + '.ps-t').count(), send = async (e) => { await page.evaluate((e) => hadaTable.tbl.send(e), e); await wait(); };
+  const v0 = await viewV(); await tool('settings').click(); await wait(); eq(await n(), 0, '바꾼 것 없음');
+  await send({ type: 'colResize', col: 'grade', w: 133 }); eq(await n(), 2, '너비'); await send({ type: 'colResize', col: 'grade', w: v0.grade }); eq(await n(), 0, '제 너비로');
+  await send({ type: 'colMove', col: 'school', to: 4 }); eq(await n(), 2, '차례'); await barB('reset').click(); await says('설정 초기화'); await wait(); eq(await viewV(), v0); eq(await n(), 0);
+  await mess(); const v1 = await viewV(); await barB('save').click(); await says('설정 저장'); await wait(); eq(await n(), 0, '저장하면 사라짐'); await saveShot('3-kept');
+  await send({ type: 'group', col: null }); eq(await n(), 2); await barB('reset').click(); await says('설정 초기화'); await wait(); eq(await viewV(), v1, '저장한 꼴로'); eq(await n(), 0); eq((await sent()).filter((x) => !x.startsWith('viewPrefs')).length, 1, '초기화는 서버를 부르지 않음');
+  await again(); eq(await viewV(), v1);
 });
-await t('저장 · 초기화 거절 = 서버 글 그대로 · 연결 끊김 = 정한 글 · 보기 상태는 그대로', async () => {
+await t('저장 거절 = 서버 글 그대로 · 연결 끊김 = 정한 글 · 보기 상태와 두 단추는 그대로', async () => {
   await tool('settings').click(); await mess(); const v1 = await viewV();
-  await how('이 관의 직원이 아님'); await barB('save').click(); await says('이 관의 직원이 아님'); eq(await viewV(), v1); await saveShot('4-refused'); await how('보기 설정이 너무 큼(16KB까지)'); await barB('reset').click(); await says('보기 설정이 너무 큼(16KB까지)'); eq(await viewV(), v1);
-  await how('net'); await barB('save').click(); await says('저장하지 못했어요 · 인터넷 연결을 확인해 주세요'); eq(await viewV(), v1); await saveShot('5-offline'); await barB('reset').click(); await says('초기화하지 못했어요 · 인터넷 연결을 확인해 주세요'); eq(await viewV(), v1);
+  await how('이 관의 직원이 아님'); await barB('save').click(); await says('이 관의 직원이 아님'); eq(await viewV(), v1); await saveShot('4-refused');
+  await how('net'); await barB('save').click(); await says('저장하지 못했어요 · 인터넷 연결을 확인해 주세요'); eq(await viewV(), v1); await saveShot('5-offline');
   await how(''); await barB('save').click(); await says('설정 저장');
 });
 await t('관 바꿈: 관마다 따로 · 바꿀 때마다 다시 읽음', async () => {

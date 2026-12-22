@@ -34,8 +34,7 @@ test('망가진 값이 와도 기본 꼴', () => {
   for (const v of [null, undefined, 'x', 7, [], {}, { sort: 'x', group: 3, hidden: {}, order: 'name', pinned: 7, width: 'x' }, { sort: [null, 'day', [], [{}]], group: [null], hidden: [1, 'constructor'], order: [null, '__proto__', {}], pinned: {}, width: { step: 'x', fee: null, constructor: 3 } }])
     assert.deepEqual(viewValue(load(v)), BASE, JSON.stringify(v));
 });
-test('불러오기는 지금 꼴에 얹지 않고 처음 꼴에서 · 초기화 = 선언한 처음 꼴 모두', () => {
+test('불러오기는 지금 꼴에 얹지 않고 처음 꼴에서', () => {
   const s = run(mk(), { type: 'colHide', col: 'day' }, { type: 'colResize', col: 'step', w: 222 }, { type: 'colPin', col: 'fee' }, { type: 'colMove', col: 'memo', to: 3 });
   assert.deepEqual(viewValue(run(s, { type: 'viewLoad', value: { sort: [['day', 'asc']] } })), Object.assign({}, BASE, { sort: [['day', 'asc']] }));
-  assert.deepEqual(viewValue(run(s, { type: 'viewReset' })), BASE);
 });

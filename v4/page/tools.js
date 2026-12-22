@@ -1,6 +1,6 @@
 // 도구 단추(탭 줄 오른쪽) + 보기 설정 줄(탭 줄 아래 — 설정 단추로 여닫음).
 //   toolBtns({ keys [단추 이름 …], on { settings, aside }, add 추가 단추 이름표 }) → 글 · 단추 이름: search · settings · print · add · more · aside(늘 맨 끝)
-//   toolRow({ chips [{ k, t, col }] 켜진 것 칩, on { sort, group } 걸린 도구, open 판이 열린 도구 이름 }) → 보기 설정 줄 글: 초기화 · 저장 | 켜진 것 칩 | 필터 · 정렬 · 그룹화 · 숨기기 · 레이아웃(글자 없이 아이콘만 — 레이아웃 고르기는 레이아웃 단추 안)
+//   toolRow({ dirty 저장한 꼴에서 바뀜(초기화 · 저장이 보임), chips [{ k, t, col }] 켜진 것 칩, on { sort, group } 걸린 도구, open 판이 열린 도구 이름 }) → 보기 설정 줄 글: 초기화 · 저장 | 켜진 것 칩 | 필터 · 정렬 · 그룹화 · 숨기기 · 레이아웃(글자 없이 아이콘만 — 레이아웃 고르기는 레이아웃 단추 안)
 //   눌림 이름(data-pg): tool(data-k = 단추 이름) · view(data-k = reset · save · filter · sort · group · hide · layout) · chipx(data-k = 칩 이름 · data-c = 그 칩의 열(그룹화 칩) — 그 칩을 끔)
 // 원본: tools/menus/parts/title-row.html 도구 단추(36 · 아이콘 18 · 사이 4 · 눌린 꼴 = 강조 연한 바탕 + 강조 글자) · tools/parts/tpl/tool-sbrow.html(보기 설정 줄 높이 42 · 단추 32 · 아이콘 16 · 초기화 · 저장 · 가름선)
 // 자리 기준: 서버 저장소 docs/결정/화면/머리접기-보조창-단추.md(보조창 단추 = 도구 단추 맨 끝) · 보기설정-줄-아이콘.md(아이콘만 · 초기화 · 저장과 도구 단추가 한 줄)
@@ -36,6 +36,6 @@ export const toolBtns = (o) => '<div class="pl" data-part="도구 단추">' + o.
 const VIEW = [["filter", "filter", "필터"], ["sort", "sort", "정렬"], ["group", "layers", "그룹화"], ["hide", "eye", "숨기기"], ["layout", "table", "레이아웃"]];
 const POP = { sort: true, group: true, hide: true };   /* 누르면 판이 뜨는 도구 */
 export const toolRow = (o) => '<div class="ps" role="toolbar" aria-label="보기 설정">' +
-  '<button type="button" class="ps-t" data-pg="view" data-k="reset" aria-label="변경된 도구 모두 초기화">초기화</button><button type="button" class="ps-t main" data-pg="view" data-k="save" aria-label="변경된 도구 모두 저장">저장</button><span class="ps-bar" aria-hidden="true"></span>' +
+  (o.dirty ? '<button type="button" class="ps-t" data-pg="view" data-k="reset" aria-label="변경된 도구 모두 초기화">초기화</button><button type="button" class="ps-t main" data-pg="view" data-k="save" aria-label="변경된 도구 모두 저장">저장</button><span class="ps-bar" aria-hidden="true"></span>' : "") +
   (o.chips.length ? '<div class="ps-on" aria-label="켜진 보기 설정">' + o.chips.map((c) => '<span class="ps-chip" data-chip="' + c.k + '" title="' + esc(c.t) + '"><span class="ps-ct">' + esc(c.t) + '</span><button type="button" class="ps-x" data-pg="chipx" data-k="' + c.k + '"' + (c.col ? ' data-c="' + esc(c.col) + '"' : "") + ' aria-label="' + esc(c.t) + ' 풀기" title="' + esc(c.t) + ' 풀기">' + icon("x", 12, 2) + "</button></span>").join("") + "</div>" : "") +
   VIEW.map(([k, ic, label]) => '<button type="button" class="ps-b' + (o.on[k] ? " on" : "") + '" data-pg="view" data-k="' + k + '" aria-label="' + label + '" title="' + label + '" aria-pressed="' + (o.open === k ? "true" : "false") + '"' + (POP[k] ? ' aria-haspopup="dialog"' : "") + ">" + icon(ic, 16) + "</button>").join("") + "</div>";

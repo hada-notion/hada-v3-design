@@ -94,7 +94,7 @@ const here = () => { const s = location.hash, qi = s.indexOf("?"), p = (qi < 0 ?
 /* 보기 설정 저장: 앱과 같은 길에 가짜 답(이 쪽 메모리 · 관 '1' '2')을 건넴 — 서버를 부르지 않음. how = 답하는 꼴('' 됨 · 글 = 그 까닭으로 거절 · 'net' 연결 끊김) */
 const FAKE = { how: "", sent: [], kept: {} };
 const prefs = viewPrefs((q) => { q = JSON.parse(JSON.stringify(q)); FAKE.sent.push(q); if (FAKE.how) return Promise.resolve({ ok: false, why: FAKE.how }); const K = (FAKE.kept[q.branch] = FAKE.kept[q.branch] || {});
-  if (q.op === "viewPrefs") return Promise.resolve({ ok: true, prefs: JSON.parse(JSON.stringify(K)) }); if (q.op === "setViewPref") K[q.place] = q.value; else delete K[q.place]; return Promise.resolve({ ok: true }); });
+  if (q.op === "viewPrefs") return Promise.resolve({ ok: true, prefs: JSON.parse(JSON.stringify(K)) }); K[q.place] = q.value; return Promise.resolve({ ok: true }); });
 let set = null;
 const open = (branch) => { if (set) set.destroy(); prefs.enter(branch); set = viewSet(document.getElementById("set"), spec, { notice: toast, prefs,
   go: (loc, swap) => { const u = BASE + (loc.row ? "/" + encodeURIComponent(loc.row) + (loc.tab ? "?tab=" + encodeURIComponent(loc.tab) : "") : ""); if (swap) { history.replaceState(null, "", u); set.show(here()); } else location.hash = u; } });
