@@ -6,7 +6,7 @@
   plInputCols() { return { '내용': { set: (r, v) => { if (r.status === '발송됨') throw new Error('보낸 보고서는 고칠 수 없습니다'); this.rpSet(r, { [this.rpK('내용')]: v }); return (r[this.rpK(this.PS().tn)] || r.name || '') + ' 한마디 저장했습니다'; } } }; }
   rpCertSend(r) { const P = this.PS(), stu = r[this.rpK(P.tn)] || r.name; if (!stu) return null;
     return { kind: '수료보고서 안내', source: '수료:' + this.rowKey(r), to: [{ name: stu + ' 학부모', tel: this.rpTel(stu), warn: r[this.rpK('내용')] ? '' : '한마디 없음' }], body: this.rpCertBody(r), enabled: this.rpNotifOn(['교재 수료 보고서', '프로그램 수료 보고서']), max: 100,
-      off: '', onSent: () => this.rpSet(r, {}, '발송됨') }; }
+      off: '', done: r.status === '발송됨', onSent: () => this.rpSet(r, {}, '발송됨') }; }
   rpCertBulk(r) { if (r.status !== '발송 전' || !this.sendRoleOk()) return [];   /* 보낼 역할(원장 · 실장)이 아니면 단추 숨김(6-05) */ const P = this.PS(), L = this.rows().filter((x) => x && !x.draft && x.status === '발송 전'); if (L.length < 2) return [];
     const to = L.map((x) => { const stu = x[this.rpK(P.tn)] || x.name; return { name: stu + ' 학부모', tel: this.rpTel(stu), body: this.rpCertBody(x), source: '수료:' + this.rowKey(x), row: x, warn: x[this.rpK('내용')] ? '' : '한마디 없음' }; });
     return [Object.assign(this.asSendBtn({ kind: '수료보고서 안내', to, max: 100, enabled: this.rpNotifOn(['교재 수료 보고서', '프로그램 수료 보고서']), label: '발송 전 ' + L.length + '건 모두 발송', onSent: (res) => this.rpSetMany((res.sent || []).map((x) => x.row), '발송됨') }), { id: 'sendAll', tone: 'plain' })]; }

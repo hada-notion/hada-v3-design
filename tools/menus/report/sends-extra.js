@@ -7,7 +7,7 @@
     s.cols = s.cols.map((c) => Object.assign({}, c, c.name === '접수' ? { badge: true } : {}));
     s.tabs = s.tabs.map((t, i) => Object.assign({}, t, { empty: i ? { how: '접수되지 않은 발송이 여기로 옵니다 — 줄 메뉴에서 다시 보냅니다', go: [{ tab: '발송 완료', label: '발송기록 보기' }] } : { how: '수강료 안내 · 보고서 · 가정통신문을 발송하면 여기에 남습니다', go: [] } }));
     s.perm = { make: { v: '불가', why: '발송기록은 발송이 남깁니다 — 여기서 생성하지 않습니다', go: { label: '청구에서 안내 발송 →', menu: ['재무', '청구'] } }, edit: { v: '불가', why: '고정 기록 — 수정하지 않습니다(다시 발송하면 새 줄이 쌓입니다)' }, trash: { v: '불가', why: '고정 기록 — 삭제하지 않습니다' }, trashKind: 'none' };
-    s.aside = { label: '발송 상세 서랍', tabs: ['정보', '같은 학생'], em: (r, c, tab) => (tab === '같은 학생' ? this.snEm(r) : null), head: (r) => ({ info: [r.kind, r.when, r.ok] }), blocks: (r, c) => this.snBlocks(r, c) };
+    s.aside = { label: '발송 상세 서랍', tabs: ['정보', '같은 학생'], em: (r, c, tab) => (tab === '같은 학생' ? this.snEm(r) : null), infoAside: true, head: (r) => ({ info: [r.kind, r.when, r.ok] }), blocks: (r, c) => this.snBlocks(r, c) };
     s.cover = (r) => this.stChip('발송 접수', r.ok);
     s.hooks = Object.assign({}, s.hooks, { addRow: () => this.flash('발송기록은 발송이 남깁니다'), edBuild: () => null, edCommit: () => this.setState({ ed: null }) });
     s.print = { sens: /$^/, warn: '', sub: (d) => [d.kind, d.when, d.ok], boxes: [['info', '기본 정보'], ['md', '본문']],
@@ -52,7 +52,8 @@
     if (this.state.aside) { const R = this.rows(), i = R.findIndex((y) => y.id === L[L.length - 1].id); this.setState(i >= 0 ? { row: i, none: false } : { aside: false, none: true }); }   /* 보조창이 열려 있으면 새 줄을(지금 탭에 없으면 닫음) */ this.notice(((x.stu || []).join(', ') || '학생 없음') + ' ' + (x.kind || '발송') + this.josa(x.kind || '발송', '을', '를') + ' 다시 발송했습니다 · 발송 완료 탭에 새 줄', before); }
   snInfo(d) { return [['학생', d.stuT], ['받는 사람', d.to], ['구분', d.kind], ['발송일시', d.when], ['접수', d.ok + (d.fixed ? ' · 재발송' : '')], ['발송자', d.by]].concat(d.mon ? [['달', d.mon]] : []).concat(d.again ? [['재발송', '예']] : []); }
   // 보조창 = 기본 정보(읽기만) + 본문
-  snBlocks(r, c) { return { secs: this.asSecs([{ title: '기본 정보', rows: this.snInfo(r).map(([k, v]) => ({ id: '', k, v: v || '-' })) },
+  snBlocks(r, c) { if (this.plInfo) return { info: this.plInfo(r), secs: this.asSecs([{ title: '본문', rows: [{ id: '', k: '본문', v: r.body || '본문 없음' }] }], c, 0) };   /* 정보 줄 부품(plain-info.js) = 표 칸 그대로 + 본문 구역(보조창 몸통이 비던 것) */
+    return { secs: this.asSecs([{ title: '기본 정보', rows: this.snInfo(r).map(([k, v]) => ({ id: '', k, v: v || '-' })) },
     { title: '본문', rows: [{ id: '', k: '본문', v: r.body || '본문 없음' }] }], c, 0) }; }
   // 보조창 '같은 학생' = 그 학생에게 간 다른 발송
   snEm(r) { const pk = this.rowKey(r), s0 = (r.stu || [])[0], L = s0 ? this.snL().filter((x) => (x.stu || []).includes(s0) && x.id !== r.id).sort((a, b) => String(b.at).localeCompare(String(a.at))) : [];

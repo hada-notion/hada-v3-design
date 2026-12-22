@@ -57,11 +57,11 @@ module.exports = {
     { out: "TodoPlainStd", gen: "build-std", args: ["todo"], after: "MenuStd" },
   ],
   extra: {
-    note: { wrap: true, files: ["../srv-rows.js", "../menus/ops/note-extra.js"] },
-    todo: { wrap: true, files: ["../menus/ops/todo-mirror.js"] },
+    note: { wrap: true, files: ["../srv-rows.js", "plain-info.js", "../menus/ops/note-extra.js"] },
+    todo: { wrap: true, files: ["plain-info.js", "../menus/ops/todo-mirror.js"] },
     tdck: { wrap: true, files: ["../menus/ops/todo-check-extra.js"] },
-    flstd: { wrap: true, files: ["../rec-store.js", "../menus/ops/files-extra.js"] },
-    notice: { wrap: true, files: ["../menus/ops/notice-extra.js"] },
+    flstd: { wrap: true, files: ["../rec-store.js", "plain-info.js", "../menus/ops/files-extra.js"] },
+    notice: { wrap: true, files: ["plain-info.js", "../menus/ops/notice-extra.js"] },
     legal: { wrap: true, files: ["../menus/ops/legal-extra.cjs"] },
   },
 };

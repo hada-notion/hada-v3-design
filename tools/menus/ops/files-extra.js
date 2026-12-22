@@ -16,7 +16,7 @@
       addTip: '자료를 생성한 뒤 줄 메뉴에서 파일을 업로드합니다', mvText: '이 탭 구분으로 추가합니다', cardNote: '구분 색 표지',
       list: { pre: '', badge: (r) => (r.files.length ? null : ['파일 없음', (this.optClr('기본') || this.STONE().비활성.slice(2, 4))[0]]) },
       hooks: Object.assign({}, s.hooks, { addRow: () => this.mtAdd(), edBuild: (r) => this.mtEdBuild(r), edCommit: () => this.mtEdCommit() }),
-      aside: { label: '자료 상세 서랍', tabs: ['정보', '파일'], em: (r, c, tab) => (tab === '파일' ? this.mtEm(r) : null), head: (r) => ({ info: [r.kind, '파일 ' + r.fileT, r.by] }), blocks: (r, c) => this.mtBlocks(r, c) },
+      aside: { label: '자료 상세 서랍', tabs: ['정보', '파일'], em: (r, c, tab) => (tab === '파일' ? this.mtEm(r) : null), infoAside: true, head: (r) => ({ info: [r.kind, '파일 ' + r.fileT, r.by] }), blocks: (r, c) => this.mtBlocks(r, c) },
       print: { sens: /$^/, warn: '', sub: (d) => [d.kind, '파일 ' + d.fileT, d.by], boxes: [['info', '기본 정보'], ['fl', '파일']],
         detail: (d, on) => [].concat(on.info ? [{ title: '기본 정보', rows: this.mtInfo(d).map(([k, x]) => ({ k, v: x === '' || x == null ? '-' : String(x) })) }] : [])
           .concat(on.fl ? [{ title: '파일', rows: (d.files.length ? d.files : [{ name: '-', type: '', size: 0 }]).map((f) => ({ k: f.name, v: [f.type, this.mtSize(f.size)].filter(Boolean).join(' · ') || '-' })) }] : []) } });
@@ -70,7 +70,7 @@
       this.mtPut(L, "'" + x.name + "'에 파일 " + ok.length + '개를 업로드했습니다' + (bad ? ' · ' + bad + '개는 업로드하지 못했습니다(20MB · 파일 종류)' : '')); }); }
   mtInfo(d) { return [['이름', d.name], ['구분', d.kind], ['태그', d.tags], ['파일', d.fileT], ['파일 종류', d.typ], ['크기', d.size], ['업로드자', d.by], ['업로드일시', this.mtWhen(d.at)]]; }
   // 보조창 블록 = 기본 정보(누르면 칸 수정 — 계산 칸은 읽기만)
-  mtBlocks(r, c) { const P = this.SPEC();
+  mtBlocks(r, c) { const P = this.SPEC(); if (this.plInfo) return { info: this.plInfo(r) };   /* 정보 줄 부품(plain-info.js) = 표 칸 그대로(보조창 몸통이 비던 것) */
     return { secs: this.asSecs([{ title: '기본 정보', rows: P.cols.map((col) => (col.name === '파일' ? { id: 'file', k: col.name, v: r.fileC, go: () => this.mtFileGo(r) } : { id: col.key || '', k: col.name, v: this.attrText(r, col.name) })) }], c, 0) }; }
   mtFileGo(r) { if ((r.files || []).length) this.asideTab(r, 1); else this.mtUp(r); }   // 파일 칸 = 없으면 ＋ 파일 업로드, 있으면 파일 탭(규칙 '메뉴 검토 판단 기준' 1 · 4, 261210)
   // 보조창 '파일' = 이 자료의 파일(이력 — 고치지 않음, 새로 올리면 쌓임)

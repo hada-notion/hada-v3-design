@@ -188,7 +188,13 @@
     return out.map((c) => Object.assign(c, { aria: c.t + ' 풀기', x: ((f) => (e) => { if (e && e.stopPropagation) e.stopPropagation(); f(); })(c.x) })); }
   undoRedo(redo) {
     const src = redo ? this._redo : this._undo, dst = redo ? this._undo : this._redo; if (!src || !src.length) return false;
-    const u = src.pop(), S = this.state; if (u.lx !== undefined) { (redo ? (this._undo = this._undo || []) : (this._redo = this._redo || [])).push({ lx: S.lx || {} }); this.keepAct(() => this.setState({ lx: u.lx, nt: null, ed: null, pop: null })); this.flash(redo ? '다시 실행' : '실행 취소'); return true; }   /* 값 수정 · 삭제 · 이동 되돌리기 */
+    const u = src.pop(), S = this.state; if (u.lx !== undefined) { const back = { lx: S.lx || {} }; (redo ? (this._undo = this._undo || []) : (this._redo = this._redo || [])).push(back);
+      /* 화면 몫 저장(localStorage — 꾸러미 열쇠 '__…')을 쓰는 화면: 되돌리며 바뀐 저장 열쇠의 앞 값을 반대쪽 줄(back.ls)에 실어 둠 → 다시 실행 · 다시 되돌리기가 그 값을 되씀(되돌린 뒤 다시 실행이 안 되던 것 — 반대쪽 줄에 저장 쪽 값이 없었음) */
+      const pk = !!u.ls || Object.keys(u.lx || {}).some((k) => k.indexOf('__') === 0), snapOf = () => { const o = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); } } catch (e) { /* 그대로 */ } return o; }, s0 = pk ? snapOf() : null;
+      if (u.ls) Object.keys(u.ls).forEach((k) => { try { if (u.ls[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, u.ls[k]); } catch (e) { /* 그대로 */ } });
+      this.keepAct(() => this.setState({ lx: u.lx, nt: null, ed: null, pop: null, stoRev: (S.stoRev || 0) + 1 }));
+      if (s0) { const diff = () => { const s1 = snapOf(), d = back.ls || {}; Object.keys(Object.assign({}, s0, s1)).forEach((k) => { if (!(k in d) && s0[k] !== s1[k]) d[k] = s0[k] === undefined ? null : s0[k]; }); if (Object.keys(d).length) back.ls = d; }; diff(); if (typeof setTimeout !== 'undefined') setTimeout(diff, 60); }
+      this.flash(redo ? '다시 실행' : '실행 취소'); return true; }   /* 값 수정 · 삭제 · 이동 되돌리기 */
     const T = Object.assign({}, S.cfgT || {}), cur = T[u.key];
     if (redo) { this._undo = this._undo || []; this._undo.push({ key: u.key, stab: u.stab, raw: cur }); } else { this._redo = this._redo || []; this._redo.push({ key: u.key, stab: u.stab, raw: cur }); }
     const keep = cur && cur.sv ? { sv: cur.sv } : null;
@@ -222,6 +228,7 @@
       if (e && (e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z' || e.key === 'y' || e.key === 'Y')) { const redo = e.key === 'y' || e.key === 'Y' || e.shiftKey; if (this.undoRedo(redo) && e.preventDefault) e.preventDefault(); return; }
       if (e && e.key === 'Escape' && this.state.cm) { this.setState({ cm: null }); return; }
       if (this.ckKey(e)) { if (e.preventDefault) e.preventDefault(); return; }   /* 체크 보기 ↑↓ · 숫자 · Enter — 표 칸 고르기(cs)보다 먼저 */
+      { const c9 = this.state.ce; if (c9 && c9.ty && !c9.ro && !c9.as && e && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.isComposing || e.keyCode === 229)) { const K9 = e.key; if (K9 && K9.length === 1) { if (e.preventDefault) e.preventDefault(); this.setState({ cv: String(this.state.cv || '') + K9, cvErr: '', ceA: 0, ceNv: false }); return; } if (K9 === 'Backspace') { if (e.preventDefault) e.preventDefault(); this.setState({ cv: String(this.state.cv || '').slice(0, -1), cvErr: '' }); return; } if (K9 === 'Enter' || K9 === 'Tab') { const h9 = {}; this.ceHands(h9); h9.ceKey(e); return; } } }   /* 글자로 막 연 칸: 칸 안 입력이 포커스를 받기 전(누른 직후 수십 ms)에 온 키도 그 편집으로 — 빠르게 치면 둘째 글자부터 빠지던 것('abcdefgh' → 'a') */
       if (this.csKey(e)) return;
       if (this.calKey(e)) { if (e.preventDefault) e.preventDefault(); return; }   /* 캘린더 숫자 키 */
       if (this.delKeyDown(e)) { if (e.preventDefault) e.preventDefault(); return; }

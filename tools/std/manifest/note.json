@@ -12,6 +12,7 @@
  "wrap": true,
  "extras": [
   "srv-rows.js",
+  "std/plain-info.js",
   "menus/ops/note-extra.js"
  ]
 }

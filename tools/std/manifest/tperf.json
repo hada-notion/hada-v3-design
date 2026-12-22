@@ -16,6 +16,7 @@
   "bill-lib.js",
   "menus/settings/me-extra.cjs",
   "menus/staff/teacher-stats.js",
+  "std/plain-info.js",
   "menus/staff/perf-extra.js"
  ]
 }

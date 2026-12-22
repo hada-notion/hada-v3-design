@@ -21,7 +21,7 @@
       from: [{ as: 'tt', src: 'this:ttL', where: (x) => !!x.cls, map: (x) => Object.assign({}, x, { nm: this.clsNm(x.cls), tch: this.clsTch(x.cls) }) }, { as: 'en', src: 'this:attEnr' }],
       days: { offs: () => { const n = new Date().getDate(), L = []; for (let i = 0; i < n; i++) L.push(-i); return L; }, weekday: 'day', start: 'from', end: 'to', skip: 'skip' },
       sort: (x, y) => hn(x.s) - hn(y.s),
-      join: { on: { 'tt.cls': 'en.f.클래스' }, when: (a, b, C) => this.attOnDay(b.f, C.iso, b.pz), uniq: 'en.f.학생' },
+      join: { on: { 'tt.cls': 'en.f.클래스' }, when: (a, b, C) => this.attInSlot(b, a) && this.attOnDay(b.f, C.iso, b.pz), uniq: 'en.f.학생' },   /* 그 시간표 줄에 다니는 수강만(시간 줄 없는 수강 = 출석 줄 없음, 서버 판 121) */
       key: '{date}|{tt.nm}|{name}',
       row: (a, b, C) => { if (C.off < -1) { const q = hz(C.date + '|' + a.nm + '|' + b.f['학생']) % 100, at2 = q < 90 ? '출석' : q < 95 ? '지각' : '결석'; return mk(a, b.f['학생'], at2, MEMO[at2] || '', false, C); } const last = C.off === 0 && C.n > 1 && C.li === C.n - 1, at = last || (C.off === 0 && C.i === C.m - 1 && C.m > 3) ? '' : PAT[C.i % PAT.length]; return mk(a, b.f['학생'], at, MEMO[at] || '', false, C); },
       extra: (a, bs, C, emit) => { if (C.off !== 0 || C.li !== 0) return; const who = bs.map((b) => b.f['학생']), o = C.src.en.find((r) => r.f['클래스'] !== a.cls && this.attOnDay(r.f, C.iso, r.pz) && who.indexOf(r.f['학생']) < 0); if (o) emit(mk(a, o.f['학생'], '', '12월 3일 결석분', true, C)); } }; }

@@ -43,9 +43,9 @@ module.exports = {
     { out: "CostStd", gen: "build-std", args: ["cost"], after: "PayStd" },
   ],
   extra: {
-    feerec: { wrap: true, files: ["../menus/finance/bill-st.js", "../bill-lib.js", "../menus/finance/fee-extra.js"] },
-    bill: { wrap: true, files: ["../bill-lib.js", "../menus/finance/bill-extra.js"] },
-    pay: { files: ["../menus/finance/pay-extra.js"] },
-    cost: { files: ["../menus/finance/cost-extra.js"] },
+    feerec: { wrap: true, files: ["../menus/finance/bill-st.js", "../bill-lib.js", "plain-info.js", "../menus/finance/fee-extra.js"] },
+    bill: { wrap: true, files: ["../bill-lib.js", "plain-info.js", "../menus/finance/bill-extra.js"] },
+    pay: { files: ["plain-info.js", "../menus/finance/pay-extra.js"] },
+    cost: { files: ["plain-info.js", "../menus/finance/cost-extra.js"] },
   },
 };

@@ -9,5 +9,8 @@
   "표-일괄": "none"
  },
  "domain": "plain",
- "period": "@period"
+ "period": "@period",
+ "extras": [
+  "std/plain-info.js"
+ ]
 }

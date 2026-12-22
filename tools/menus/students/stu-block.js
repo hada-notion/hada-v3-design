@@ -590,7 +590,7 @@
       acts: (x) => [{ t: '수강학생에서 열기', go: () => this.enrGo({ name: nm, cls: x.cls }) }].concat(
         x.state === this.ENR().on && !x.paused ? [{ t: '오늘부터 휴원', go: () => put('pause', x.nm, x.own.concat([{ from: T, to: '' }])) }] : [],
         x.paused && x.own.some(inP) ? [{ t: '오늘 복귀', go: () => put('pause', x.nm, x.own.map((p) => (inP(p) ? Object.assign({}, p, { to: YD }) : p))) }] : []), add: { t: '수강 추가', go: () => this.stuEnrOpen(nm) }, perm: { add: true, edit: true },
-      note: '수강 추가는 여기 한 곳입니다 · 새 수강은 시간 없음으로 생기고 시간표에서 넣습니다 · 반 이동 · 종료는 수강 줄을 눌러 수강 보조창에서 · 휴원은 여기서 시작 · 복귀.' };
+      note: '수강 추가는 여기 한 곳입니다 · 새 수강은 시간 없음으로 생기고 시간표에서 넣어야 출석이 생깁니다 · 반 이동 · 종료는 수강 줄을 눌러 수강 보조창에서 · 휴원은 여기서 시작 · 복귀.' };
     return null;   /* 출결 · 진도 = stuZoneEm(출결 · 학습기록 메뉴 원천 — 해시로 만든 예시 emAtt · emProg는 지움, 261213 다른 눈 ①) */
   }
   // 학생 보조창 머리 · 바닥 = 공용 틀 값(stuAside가 만든 v에서)

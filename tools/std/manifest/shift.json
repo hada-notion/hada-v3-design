@@ -11,6 +11,7 @@
  "domain": "plain",
  "extras": [
   "menus/staff/shift-rule.js",
+  "std/plain-info.js",
   "menus/staff/shift-extra.js"
  ]
 }
