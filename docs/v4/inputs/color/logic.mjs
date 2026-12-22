@@ -1,5 +1,5 @@
 // 입력기 ⑥ 색 — 작동 층(그리기와 무관한 순수 계산).
-//   정해진 색 판 + 학원이 더한 색. 누르는 즉시 저장. 색 더하기(+)는 이름 + 색코드를 받아 겹침을 가린 뒤 효과로 알린다.
+//   정해진 색 판 + 학원이 더한 색. 누르는 즉시 저장. 색 추가(+)는 이름 + 색코드를 받아 겹침을 가린 뒤 효과로 알린다.
 //   정해진 색은 이름(값 이름)으로만 다룬다. 색코드는 학원이 더한 색 · 추천 색처럼 자리가 넘긴 자료에만 있다.
 //   꼴: init(o) → s / on(s, ev) → { s, fx } / view(s) → 그릴 값.
 
@@ -25,6 +25,20 @@ export function hex(v) {
   return /^#[0-9a-fA-F]{6}$/.test(t) ? t.toUpperCase() : '';
 }
 
+/* 색코드 ↔ [색상 0~360, 진하기 0~1, 밝기 0~1]. 무채색이면 색상은 받은 것(h0) 그대로 — 끄는 동안 막대가 튀지 않게 */
+export function toHsv(h, h0) {
+  const [r, g, b] = [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16) / 255), M = Math.max(r, g, b), d = M - Math.min(r, g, b);
+  const H = !d ? h0 || 0 : (60 * (M === r ? (g - b) / d : M === g ? (b - r) / d + 2 : (r - g) / d + 4) + 360) % 360;
+  return [H, M ? d / M : 0, M];
+}
+export function fromHsv(h, s, v) { return '#' + [5, 3, 1].map((n) => { const k = (n + h / 60) % 6; return Math.round(255 * (v - v * s * Math.max(0, Math.min(k, 4 - k, 1)))).toString(16).padStart(2, '0'); }).join('').toUpperCase(); }
+/* 학원이 더한 색 → 칩의 { bg 연한 바탕, ink 잘 읽히는 진한 글자 } (원본: tools/menus/parts/core/04-js.txt clDerive) */
+export function soft(h) {
+  const bg = '#' + [1, 3, 5].map((k) => { const v = parseInt(h.slice(k, k + 2), 16); return Math.round(v + (255 - v) * 0.85).toString(16).padStart(2, '0'); }).join('').toUpperCase();
+  const [H, s, v] = toHsv(h), l = v * (1 - s / 2), S = Math.min(0.6, (l > 0 && l < 1 ? (v - l) / Math.min(l, 1 - l) : 0) + 0.1), V = 0.24 * (1 + S);   /* 글자: 밝기 24% */
+  return { bg, ink: fromHsv(H, 2 * (1 - 0.24 / V), V) };
+}
+
 /* 이름 · 색코드 겹침 판정 한 곳: 이름 = 대소문자 구분, 색코드 = 대소문자 무시, 사용 중지한 색도 견줌. 겹치지 않으면 빈 글 */
 export function dup(s, n, h) {
   const N = str(n).trim(), H = hex(h);
@@ -33,19 +47,20 @@ export function dup(s, n, h) {
   return '';
 }
 
-/* o = { v 지금 색 이름, fixed [정해진 색 이름…](없으면 고정 10색), fixedHex [정해진 색의 색코드…](겹침 판정용 — 값 원본에서 자리가 넘김),
-         more [{ n 이름, hex 색코드, off 사용 중지 }](학원이 더한 색), presets [{ n, hex }](추천 색), addable + 보임(기본 켬), hex0 색 더하기의 처음 색코드,
+/* 꼴 둘: 이름으로 고름(기본) · kind '직접' = 색코드를 직접 고름(값 = '#RRGGBB')
+   o = { v 지금 색 이름, fixed [정해진 색 이름…](없으면 고정 10색), fixedHex [정해진 색의 색코드…](겹침 판정용 — 값 원본에서 자리가 넘김),
+         more [{ n 이름, hex 색코드, off 사용 중지 }] | 그것을 돌려주는 함수(학원이 더한 색), presets [{ n, hex }](추천 색), addable + 보임(기본 켬), hex0 색 추가의 처음 색코드,
          ro true | 이유 글(못 고침), roKind '자동'(계산된 값) | '고정'(기본) } */
 export function init(o) {
   o = o || {};
   return {
-    val: str(o.v),
+    direct: o.kind === '직접', val: o.kind === '직접' ? hex(o.v) || str(o.v) : str(o.v),
     fixed: (o.fixed || FIXED).map(str), fixedHex: (o.fixedHex || []).map(hex).filter(Boolean),
-    more: (o.more || []).map((x) => ({ n: str(x.n), hex: hex(x.hex), off: !!x.off })).filter((x) => x.n),
+    more: ((typeof o.more === 'function' ? o.more() : o.more) || []).map((x) => ({ n: str(x.n), hex: hex(x.hex), off: !!x.off })).filter((x) => x.n),
     presets: (o.presets || []).map((x) => ({ n: str(x.n), hex: hex(x.hex) })).filter((x) => x.n && x.hex),
     addable: o.addable !== false, hex0: hex(o.hex0),
     ro: o.ro || false, roKind: o.roKind === '자동' ? '자동' : '고정',
-    act: null, form: null,   // form = 색 더하기가 열렸을 때 { n, hex, err }
+    act: null, form: null,   // form = 색 추가가 열렸을 때 { n, hex, err }
   };
 }
 
@@ -54,6 +69,8 @@ function listOf(s) {
   return s.fixed.map((n) => ({ v: n, fixed: true, hex: '' }))
     .concat(s.more.filter((x) => !x.off || x.n === s.val).map((x) => ({ v: x.n, fixed: false, hex: x.hex })));
 }
+/* 지금 고를 수 있는 색 이름들 */
+export const names = (o) => listOf(init(o)).map((x) => x.v);
 const actOf = (s, L) => (s.act != null && L.some((x) => x.v === s.act) ? s.act : L.some((x) => x.v === s.val) ? s.val : (L[0] || {}).v);
 
 /* 못 고치는 칸: 고르기는 되고, 색을 누르거나 더하려 하면 이유 한 줄(값은 그대로) */
@@ -69,13 +86,14 @@ function pick(s, v) {
 
 function addNow(s) {
   const F = s.form, n = F.n.trim(), h = hex(F.hex);
+  if (s.direct) return h ? { s: Object.assign({}, s, { val: h }), fx: (h === s.val ? [] : [{ t: 'save', v: h }]).concat([{ t: 'done' }]) } : { s: Object.assign({}, s, { form: Object.assign({}, F, { err: T.hex }) }), fx: [] };
   const why = !n ? T.name : n.length > NAME_MAX ? T.long : !h ? T.hex : dup(s, n, h);
   if (why) return { s: Object.assign({}, s, { form: Object.assign({}, F, { err: why }) }), fx: [] };   // 틀리면 붙잡고 이유를 보임
   return { s: Object.assign({}, s, { more: s.more.concat([{ n, hex: h, off: false }]), form: null, act: n }), fx: [{ t: 'addColor', n, hex: h }] };
 }
 
 /* ev = { type:'pick', v }(색 누름) | { type:'key', key }(←→ 옮김 · Enter/Space 고름 · Esc 닫음)
-        | { type:'set', v } | { type:'clear' }(비움) | { type:'close' }(판이 닫힘) | { type:'open' }(+ 누름 = 색 더하기 열기) | { type:'input', field:'n'|'hex', text } | { type:'preset', n }(추천 색 누름) | { type:'add' }(더하기) | { type:'cancel' } */
+        | { type:'set', v } | { type:'clear' }(비움) | { type:'close' }(판이 닫힘) | { type:'open' }(+ 누름 = 색 추가 열기) | { type:'input', field:'n'|'hex', text } | { type:'preset', n }(추천 색 누름) | { type:'add' }(더하기) | { type:'cancel' } */
 export function on(s, ev) {
   ev = ev || {};
   const F = s.form;
@@ -83,18 +101,18 @@ export function on(s, ev) {
     case 'pick': return pick(s, ev.v);
     case 'set': return { s: Object.assign({}, s, { val: str(ev.v), act: null }), fx: [] };   // 밖에서 바뀐 값
     case 'clear': return s.ro ? { s, fx: why(s) } : { s: Object.assign({}, s, { val: '', act: null }), fx: s.val ? [{ t: 'save', v: '' }] : [] };   // 고른 채 Delete · × = 비움
-    case 'open': return s.ro ? { s, fx: why(s) } : s.addable && !F ? { s: Object.assign({}, s, { form: { n: '', hex: s.hex0, err: '' } }), fx: [{ t: 'focus', to: 'name' }] } : { s, fx: [] };
+    case 'open': return s.ro ? { s, fx: why(s) } : (s.addable || s.direct) && !F ? { s: Object.assign({}, s, { form: { n: '', hex: s.direct ? hex(s.val) : s.hex0, err: '' } }), fx: [{ t: 'focus', to: 'name' }] } : { s, fx: [] };
     case 'input': return F ? { s: Object.assign({}, s, { form: Object.assign({}, F, { [ev.field === 'hex' ? 'hex' : 'n']: str(ev.text), err: '' }) }), fx: [] } : { s, fx: [] };
     case 'preset': { const p = s.presets.find((x) => x.n === str(ev.n)); return F && p ? { s: Object.assign({}, s, { form: { n: p.n, hex: p.hex, err: '' } }), fx: [] } : { s, fx: [] }; }
     case 'add': return F ? addNow(s) : { s, fx: [] };
-    case 'close': return s.act == null && !F ? { s, fx: [] } : { s: Object.assign({}, s, { act: null, form: null }), fx: [] };   // 판이 닫힘 = 옮겨 둔 자리 · 색 더하기를 걷음(다음에 열면 지금 색부터)
-    case 'cancel': return F ? { s: Object.assign({}, s, { form: null }), fx: [] } : { s, fx: [] };
+    case 'close': return s.act == null && !F ? { s, fx: [] } : { s: Object.assign({}, s, { act: null, form: null }), fx: [] };   // 판이 닫힘 = 옮겨 둔 자리 · 색 추가를 걷음(다음에 열면 지금 색부터)
+    case 'cancel': return F && s.direct ? { s, fx: [{ t: 'close' }] } : F ? { s: Object.assign({}, s, { form: null }), fx: [] } : { s, fx: [] };
     case 'key': {
       if (ev.composing) return { s, fx: [] };
       const k = ev.key;
-      if (F) {   // 색 더하기 안: Enter = 더하기, Esc = 더하기만 닫음
+      if (F) {   // 색 추가 안: Enter = 추가, Esc = 추가만 닫음
         if (k === 'Enter') return addNow(s);
-        if (k === 'Escape') return { s: Object.assign({}, s, { form: null }), fx: [] };
+        if (k === 'Escape') return s.direct ? { s, fx: [{ t: 'close' }] } : { s: Object.assign({}, s, { form: null }), fx: [] };
         return { s, fx: [] };
       }
       const L = listOf(s), i = L.findIndex((x) => x.v === actOf(s, L));
@@ -116,12 +134,12 @@ export function view(s) {
   const L = listOf(s), at = actOf(s, L), F = s.form;
   const cur = L.find((x) => x.v === s.val);
   return {
-    text: cur ? cur.v : (s.val || T.none), empty: !s.val,
+    text: cur ? cur.v : (s.val || T.none), empty: !s.val, hex: s.direct ? hex(s.val) : '',
     swatches: L.map((x) => ({ v: x.v, t: x.v, fixed: x.fixed, tone: x.fixed ? x.v : '', hex: x.hex, on: x.v === s.val, act: x.v === at, line: x.v === s.val ? '회색-9' : '회색-2.2' })),
     addOn: s.addable && !F && !s.ro,
     readOnly: !!s.ro, icon: s.ro ? (s.roKind === '자동' ? '계산' : '자물쇠') : '', iconTitle: s.ro ? (typeof s.ro === 'string' ? s.ro : T.ro) : '',
     form: F ? {
-      on: true, n: F.n, hex: F.hex, hexOk: !!hex(F.hex), err: F.err, errInk: '빨강-7',
+      on: true, direct: s.direct, soft: hex(F.hex) ? soft(hex(F.hex)) : null, n: F.n, hex: F.hex, hexOk: !!hex(F.hex), err: F.err, errInk: '빨강-7',
       presets: s.presets.filter((p) => !s.more.some((x) => x.n === p.n)).map((p) => ({ n: p.n, hex: p.hex })),
     } : { on: false, n: '', hex: '', hexOk: false, err: '', errInk: '빨강-7', presets: [] },
   };

@@ -11,10 +11,10 @@
 //     키: 고른 줄에서 Tab = 단추로 · 단추에서 Tab = 다음 줄 · Shift+Tab · Esc = 값으로(입력 중 Tab 은 그대로 다음 줄)
 //   mark = 밖에서 그 줄을 고른 꼴로(표 칸을 누르면 그 칸의 줄) · refresh = 밖에서 값이 바뀜(표 · 다른 자리에서 고침)
 // 모양 원본: tools/parts/tpl/info-rows.html(.ifr 줄 높이 36 · 이름 칸 108 / 좁은 꼴 88 · 값 칸 292 · 줄 고른 바탕 · 구역 제목) · tools/menus/parts/info-lib.js(빈 값 '비어 있음')
-import { EST } from "../paste/own.mjs?v=b88b6305";
-import { css, esc, style } from "../core/dom.js?v=b88b6305";
-import { icon } from "../icons/icon.js?v=b88b6305";
-import * as L from "./logic.mjs?v=b88b6305";
+import { EST } from "../paste/own.mjs?v=7d3f2048";
+import { css, esc, style } from "../core/dom.js?v=7d3f2048";
+import { icon } from "../icons/icon.js?v=7d3f2048";
+import * as L from "./logic.mjs?v=7d3f2048";
 
 export const infoCss = css`
 .if{display:flex;flex-direction:column;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}
@@ -74,7 +74,9 @@ export function infoRows(box, o) {
       else if (f.t === "show") x.el.scrollIntoView({ block: "nearest" });
     }
   }
-  function send(ev, e) { if (dead) return; const r = L.on(s, ev); s = r.s; apply(r.fx, e); paint(); }
+  function send(ev, e) {
+    if (dead) { if (ev.type === "fx" && ev.f.t === "save") o.save(ev.row, ev.f.v); return; }   /* 걷힌 뒤에 다 올라온 파일도 그 줄에 저장 */
+    const r = L.on(s, ev); s = r.s; apply(r.fx, e); paint(); }
 
   function actBtn(x, a) {
     x.el.insertAdjacentHTML("beforeend", '<button type="button" class="if-a" tabindex="-1" aria-label="' + esc(a.tip) + '" title="' + esc(a.tip) + '">' + icon(a.icon, 16, 2) + "</button>");

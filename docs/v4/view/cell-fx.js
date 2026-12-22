@@ -4,16 +4,16 @@
 //   복사 = 글 + 우리 표 표시(paste/own.mjs)를 copy 이벤트에 담음. 붙여넣기 = 그 표시가 있으면 우리 표에서 온 것, 없으면 밖에서 온 글(대표 261223)
 //   붙여넣기는 창 없이 표에서 바로: 있는 줄에 겹치면 고치기 · 새 줄이 생기거나 이름이 덮이면 한 번만 물음 · 취소하면 아무것도 넣지 않음
 // 원본: tools/menus/parts/grid-lib.js csCopy · csPaste · csClear · csFill
-import { ask } from "../core/ask.js?v=b88b6305";
-import { check as checkText } from "../inputs/text/logic.mjs?v=b88b6305";
-import { plan } from "../paste/logic.mjs?v=b88b6305";
-import { cellFor, pack, TYPE, unpack } from "../paste/own.mjs?v=b88b6305";
-import { textRows } from "../paste/read.mjs?v=b88b6305";
+import { ask } from "../core/ask.js?v=7d3f2048";
+import { check as checkText } from "../inputs/text/logic.mjs?v=7d3f2048";
+import { plan } from "../paste/logic.mjs?v=7d3f2048";
+import { cellFor, pack, TYPE, unpack } from "../paste/own.mjs?v=7d3f2048";
+import { textRows } from "../paste/read.mjs?v=7d3f2048";
 
 const SKIP = 3;   /* 뺀 머리글을 이름으로 알리는 수 */
 const quote = (t) => (/[\t\n"]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t);
 export function cellFx(o) {
-  const unit = (o.make && o.make.unit) || "줄", check = (c, t) => (c.input === "날짜" ? { v: t, err: "" } : checkText(c, t));   /* 날짜는 paste/values.mjs 가 이미 봄 */
+  const unit = (o.make && o.make.unit) || "줄", check = (c, t) => (c.input === "날짜" ? { v: t, err: "" } : checkText(c.input === "긴글" ? Object.assign({}, c, { kind: "긴글" }) : c, t));   /* 날짜는 paste/values.mjs 가 이미 봄 */
   /* 끝 알림 · 물음에 덧붙이는 글 */
   const says = (p) => [p.dup && "이미 있는 " + o.noun + " " + p.dup + unit + " 뺌", p.pick && "고르는 칸이라 뺀 값 " + p.pick + "개", p.ro && "못 고치는 칸이라 뺀 값 " + p.ro + "개", p.skip.length && "넣지 않은 열: " + p.skip.slice(0, SKIP).join(", ") + (p.skip.length > SKIP ? " 외 " + (p.skip.length - SKIP) : "")].filter(Boolean);
   async function paste(f, clip) {

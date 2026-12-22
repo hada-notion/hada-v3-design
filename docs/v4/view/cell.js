@@ -4,12 +4,12 @@
 //   cellWidth(열 선언) → 너비를 정한 열 선언 · cellOpen(열 선언, 표가 준 req, { value 지금 값, put(값) 저장(범위면 범위의 줄 모두 — req.rows), notice, over(닫힘), esc(버리고 닫힘) }) = 그 칸의 입력기를 열어 표와 이음
 // 규칙: 서버 저장소 docs/기준/화면/상태.md 2장(추정 값 = 흐린 글 '(추정)') · docs/결정/화면/줄-아이콘.md
 // 모양 원본: tools/parts/tpl/table-grid.html(이름 칸 = 아이콘 상자 + 간격-기본 + 이름) · tools/menus/parts/info-lib.js(ivDim 흐린 글 회색-5)
-import { css, esc, style } from "../core/dom.js?v=b88b6305";
-import { rowIconCss, rowIcon } from "../icons/rowicon.js?v=b88b6305";
-import { errNote } from "../inputs/text/draw.js?v=b88b6305";
-import { EST } from "../paste/own.mjs?v=b88b6305";
-import { inputOf } from "./inputs.js?v=b88b6305";
-import { N } from "../values/values.js?v=b88b6305";
+import { css, esc, style } from "../core/dom.js?v=7d3f2048";
+import { rowIconCss, rowIcon } from "../icons/rowicon.js?v=7d3f2048";
+import { errNote } from "../inputs/text/draw.js?v=7d3f2048";
+import { EST } from "../paste/own.mjs?v=7d3f2048";
+import { inputOf } from "./inputs.js?v=7d3f2048";
+import { N } from "../values/values.js?v=7d3f2048";
 
 export const cellCss = css`
 .cl-lead{display:flex;align-items:center;gap:var(--간격-기본);min-width:0}
@@ -19,13 +19,15 @@ export const cellCss = css`
 .ed .cl-bad{display:none}
 `;
 export const cellAlign = (c) => { const I = inputOf(c); return c.align || (I.align ? I.align(c) : ""); };
-/* 너비를 정하지 않은 열 = 열 이름이 다 보이는 너비(글자 수 × 글자 크기 + 칸 여백) — 적어도 기본 너비 */
-export const cellWidth = (c) => (c.w ? c : Object.assign({}, c, { w: Math.max(N["크기-120"], String(c.label).length * N["글자-14"] + N["간격-묶음"] * 2 + N["간격-칸여백"]) }));
+/* 너비를 정하지 않은 열 = 열 이름이 다 보이는 너비(글자 수 × 글자 크기 + 칸 여백) — 적어도 그 입력기의 기본 너비. 더 좁히는 것은 끌어서 */
+export const cellWidth = (c) => (c.w ? c : Object.assign({}, c, { w: Math.max(inputOf(c).w || N["크기-120"], String(c.label).length * N["글자-14"] + N["간격-묶음"] * 2 + N["간격-칸여백"]) }));
 export function cellOpen(c, req, x) {
-  const done = (how) => { inp.destroy(); x.over(); req.close(how); };
+  const I = inputOf(c); let shut = false;
+  if (I.keyless && (req.how === "compose" || req.text !== undefined)) { x.over(); req.close("esc"); return; }   /* 글로 넣는 값이 아닌 칸: 친 글자는 버림 */
+  const done = (how) => { shut = true; inp.destroy(); x.over(); req.close(how); };
   const end = (how) => { if (req.rows) x.put(inp.value());   /* 범위 = 한꺼번에: 끝날 때 그 값을 범위 안 그 열 칸에 모두 */ done(how); };
-  const inp = inputOf(c).open(req.host, Object.assign({}, c, { v: x.value, size: "칸", label: c.label + " 수정", el: req.el }), (f) => {
-    if (f.t === "save") { if (!req.rows) x.put(f.v); }
+  const inp = I.open(req.host, Object.assign({}, c, { v: x.value, size: "칸", label: c.label + " 수정", el: req.el }), (f) => {
+    if (f.t === "save") { if (!req.rows || shut) x.put(f.v); }   /* shut = 닫은 뒤에 다 올라온 파일 */
     else if (f.t === "enter") end("enter");
     else if (f.t === "next") end("tab");
     else if (f.t === "prev") end("shift-tab");

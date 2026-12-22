@@ -9,11 +9,11 @@
 // 닫힌 모습: 옵션 = 색 칩(고정 10색 · 색 이름은 선택지의 c · '없음' = 글만) · 이어진 값(kind 가 있는 값) = 밑줄 글. 자리가 무엇인지 모른다.
 // 모양 원본: tools/parts/tpl/pick-rows.html(줄 높이 32 · 묶음 머리 · 방향키 자리 바탕 · ✓) · tools/menus/parts/opt-lib.js optChipCss(칩 24 · 좌우 8 · 모서리 6 · 12/600) · tools/menus/parts/core/04-js.txt OPTPAL0(10색)
 //   · tools/menus/parts/title-row.html 칸 목록 상자(안쪽 4 · 모서리 큰 · 팝오버 그림자 · 폭 320까지) · 찾기 칸 = 시안 Inputs ③(높이 32 · 종이 바탕)
-import { css, esc, style } from "../../core/dom.js?v=b88b6305";
-import { clipOf } from "../../core/pop.js?v=b88b6305";
-import { icon } from "../../icons/icon.js?v=b88b6305";
-import { faceCss } from "../face.js?v=b88b6305";
-import * as L from "./logic.mjs?v=b88b6305";
+import { css, esc, style } from "../../core/dom.js?v=7d3f2048";
+import { place } from "../../core/pop.js?v=7d3f2048";
+import { icon } from "../../icons/icon.js?v=7d3f2048";
+import { faceCss } from "../face.js?v=7d3f2048";
+import * as L from "./logic.mjs?v=7d3f2048";
 
 export const pickCss = css`
 .pk{border-radius:var(--모서리-4);box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-붙임);min-width:0;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);outline:none;cursor:pointer;font-size:var(--글자-14);color:var(--회색-9)}
@@ -42,7 +42,7 @@ const TONE = { "기본": ["회색-2", "회색-7"], "회색": ["칩-회색-바탕
   "초록": ["초록-2", "초록-6"], "파랑": ["파랑-1", "파랑-7-2"], "보라": ["칩-보라-바탕", "편집기-칩-글"], "분홍": ["칩-분홍-바탕", "고르기-분홍-글자"], "빨강": ["칩-빨강-바탕", "빨강-6"] };
 export const toneOf = (c) => TONE[c] || TONE["기본"];   /* 색 이름 → [바탕, 글자] 값 이름(줄 아이콘처럼 같은 뜻 색을 쓰는 자리가 가져다 씀) */
 const tone = (name) => (name === "없음" ? "transparent" : "var(--" + name + ")");
-const IC = 16, IC_S = 14, CK_W = 2.6, EDGE = 8;   /* 아이콘 크기 · ✓ 굵기 · 판과 가장자리 사이 */
+const IC = 16, IC_S = 14, CK_W = 2.6;   /* 아이콘 크기 · ✓ 굵기 */
 const list = (o) => (typeof o.opts === "function" ? o.opts() : o.opts) || [];
 const state = (o, v) => L.init(Object.assign({}, o, { v, opts: list(o) }));
 const join = (v) => (Array.isArray(v) ? v.join(", ") : v);
@@ -79,14 +79,6 @@ export function pickInput(host, o, cb) {
       + (r.meta ? '<span class="pk-meta">' + esc(r.meta) + "</span>" : "") + (r.rt ? '<span class="pk-meta">' + esc(r.rt) + "</span>" : "")
       + (r.on ? '<span class="pk-ck">' + icon("check", IC_S, CK_W) + "</span>" : "") + "</div>";
   }
-  /* 판 자리: 아래가 모자라고 위가 더 넓으면 위로 · 오른쪽으로 넘치면 왼쪽으로 당김(가장 가까운 굴림 상자 안에서) */
-  function place() {
-    pop.classList.remove("up"); pop.style.removeProperty("--pop-x");
-    const lim = clipOf(host);
-    const h = host.getBoundingClientRect(), p = pop.getBoundingClientRect();
-    if (p.bottom > lim.bottom - EDGE && h.top - lim.top > lim.bottom - h.bottom) pop.classList.add("up");
-    if (p.right > lim.right - EDGE) pop.style.setProperty("--pop-x", Math.round(lim.right - EDGE - p.right) + "px");
-  }
   function paint() {
     if (dead) return;
     const v = L.view(s);
@@ -111,7 +103,7 @@ export function pickInput(host, o, cb) {
     if (document.activeElement !== findEl && findEl.value !== v.find.text) findEl.value = v.find.text;   /* 찾기 칸에서 치는 동안은 다시 쓰지 않음(한글 조합) */
     listEl.innerHTML = v.rows.map(rowHtml).join("") + (v.none.on ? '<div class="pk-none">' + esc(v.none.text) + "</div>" : "");
     tail.hidden = !v.count; tail.textContent = v.count;
-    place();
+    place(host, pop);
   }
   function see(k) { const r = listEl && [...listEl.querySelectorAll("[data-pk]")].find((x) => x.dataset.pk === k); if (r) r.scrollIntoView({ block: "nearest" }); }
   /* 효과: 저장 · 알림은 자리로 넘기고, 닫힘은 까닭에 따라 한 가지로 알린다(고르고 닫힘 enter · 판만 닫음 cancel · 옆 칸 next/prev · 칸 밖 drop) */

@@ -4,10 +4,12 @@
 //   pack([[칸]]) → 글 · unpack(글) → [[칸]] 또는 null(우리 것이 아님 · 꼴이 틀림)
 //   take(열 선언, 칸) → 그 열에 넣을 값, 받을 수 없으면 undefined — 표시를 믿지 않고 지금 목록에 있는 값인지 다시 봄
 //     고르는 칸은 같은 종류끼리만. 열 선언의 id(값) = 값 대신 견줄 열쇠(같은 이름이 있을 수 있는 이어진 값 — 못 찾으면 "")
+//     색 = 받는 열에도 있는 색만 · 파일 · 사진은 옮기지 않음(빈 칸만)
 //     추정 날짜 = '2012(추정)' 그대로 값이 되어 추정인 채로 저장됨(열 선언에 추정 표시 칸 also 가 있을 때만)
 // 규칙: 서버 저장소 docs/결정/화면/붙여넣기-받는-칸.md
+import { names } from "../inputs/color/logic.mjs?v=7d3f2048";
 export const TYPE = "application/x-hada-cells", CHECK = "체크", GUESS = "추정", EST = "(추정)";
-export const kindOf = (c) => (c.input === "고르기" ? "고르기:" + c.key : c.input === CHECK ? CHECK : "");
+export const kindOf = (c) => (c.input === "고르기" ? "고르기:" + c.key : [CHECK, "색", "파일", "사진"].includes(c.input) ? c.input : "");
 const idOf = (c, v) => (c.id ? c.id(v) : String(v));
 export function cellFor(c, v, t, est) {
   const k = kindOf(c); if (est) return { t: est + EST, k: GUESS, v: est + EST };
@@ -25,5 +27,6 @@ export function take(c, x) {
   if (x.k === GUESS) return c.also && /^(19|20)\d\d\(추정\)$/.test(x.v) ? x.v : undefined;
   if (x.k !== kindOf(c)) return undefined;
   if (x.k === CHECK) return x.v === "true"; if (x.v === "") return "";
+  if (x.k === "색") return names(c).find((n) => n === x.v);
   const L = ((typeof c.opts === "function" ? c.opts() : c.opts) || []).map((q) => (q && typeof q === "object" ? q.v : q)); return L.find((v) => idOf(c, v) === x.v);
 }

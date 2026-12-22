@@ -4,10 +4,10 @@
 //     cb(효과) = 자리가 받을 것: save{v:{at, len, who}} · open · close · notice{text}
 //   칸 누름 = 시작 · 담당을 정함(바로 save). ← → ↑ ↓ = 칸 옮기기, Enter = 그 칸 고름, Esc · 판 밖 누름 = 닫기.
 // 모양 원본: tools/parts/tpl/confirm-box.html 시간 격자 칸(data-fd-slot) · tools/menus/parts/field-lib.js fieldSlot
-import { css, style, esc, put, on } from "../../core/dom.js?v=b88b6305";
-import { icon } from "../../icons/icon.js?v=b88b6305";
-import { popFace } from "./pop.js?v=b88b6305";
-import * as L from "./logic.mjs?v=b88b6305";
+import { css, style, esc, put, on } from "../../core/dom.js?v=7d3f2048";
+import { icon } from "../../icons/icon.js?v=7d3f2048";
+import { popFace } from "./pop.js?v=7d3f2048";
+import * as L from "./logic.mjs?v=7d3f2048";
 
 export const slotCss = css`
 .in-sg{width:var(--크기-520)}

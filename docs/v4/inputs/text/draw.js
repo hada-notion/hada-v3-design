@@ -7,8 +7,8 @@
 //   blank(이름) → 쉬는 입력 요소(보이지 않게 키만 받는 꼴). 자리가 받아 두었다가 el 로 넘기면 포커스 · 한글 조합이 끊기지 않고 그대로 입력으로 이어진다
 // 자리가 무엇인지 모른다. 자리마다 다른 것은 넘겨받는 값(size · el · 상자)뿐이다.
 // 모양 원본: tools/menus/parts/grid-lib.js ceCellE(칸 안 입력 — 안쪽 2 굵기 테두리 · 흰 바탕 · 왼쪽 16 · 오른쪽 12) · tools/parts/tpl/table-grid.html 오류 한 줄(role=alert)
-import { css, esc, style } from "../../core/dom.js?v=b88b6305";
-import * as L from "./logic.mjs?v=b88b6305";
+import { css, esc, style } from "../../core/dom.js?v=7d3f2048";
+import * as L from "./logic.mjs?v=7d3f2048";
 
 export const textCss = css`
 .in-t{border-radius:var(--모서리-4);box-sizing:border-box;display:block;width:100%;min-width:0;margin:0;border:0;outline:none;font:inherit;color:var(--ink);background:var(--bg);padding:0 var(--간격-칸여백) 0 var(--간격-묶음)}
@@ -16,6 +16,7 @@ export const textCss = css`
 .in-t.sz-m{height:var(--크기-36)}
 .in-t.sz-l{height:var(--크기-44)}
 .in-t.sz-cell{border-radius:0;position:absolute;left:0;top:0;height:100%}
+textarea.in-t{resize:none;overflow:hidden;white-space:pre;line-height:calc(var(--간격-칸여백) * 2 + var(--줄-21))}
 .in-t.right{text-align:right}
 .in-t.frame{box-shadow:inset 0 0 0 var(--선-1) var(--회색-3)}
 .in-t.on,.in-t.err{caret-color:var(--강조)}
@@ -38,10 +39,15 @@ export const textAlign = (o) => L.init(Object.assign({}, o, { size: "칸" })).al
 
 export function errNote(text) { style(textCss); return '<div class="in-t-err" role="alert">' + esc(text) + "</div>"; }
 
+/* 넘겨받은 요소를 받은 꼴(쉬는 꼴)로 돌려 둠 */
+export function rest(el) {
+  el.className = IDLE; el.value = ""; el.readOnly = false; el.placeholder = ""; el.inputMode = "text"; el.removeAttribute("style");
+  el.removeAttribute("maxlength"); el.removeAttribute("aria-invalid");
+}
 export function blank(label) {
   style(textCss);
-  const el = document.createElement("input");
-  el.type = "text"; el.className = IDLE; el.autocomplete = "off"; el.spellcheck = false;
+  const el = document.createElement("textarea");   /* 여러 줄도 받는 요소 — 긴 글 칸에서도 한글 조합이 같은 요소에서 이어짐 */
+  el.rows = 1; el.className = IDLE; el.autocomplete = "off"; el.spellcheck = false;
   if (label) el.setAttribute("aria-label", label);
   return el;
 }
@@ -88,7 +94,7 @@ export function textInput(host, o, cb) {
     const r = L.on(s, ev); s = r.s; paint(); run(r.fx, e);
   }
   const H = {
-    input: (e) => send({ type: "input", text: el.value, caret: el.selectionStart, composing: composing || !!e.isComposing }, e),
+    input: (e) => send({ type: "input", text: el.value.replace(/[\r\n]+/g, ""), caret: el.selectionStart, composing: composing || !!e.isComposing }, e),
     compositionstart: (e) => send({ type: "compose" }, e),
     compositionend: (e) => { composing = false; send({ type: "input", text: el.value, caret: el.selectionStart }, e); },
     keydown: (e) => send({ type: "key", key: e.key, ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey, alt: e.altKey, composing: composing || !!e.isComposing || e.keyCode === 229 }, e),
@@ -104,10 +110,7 @@ export function textInput(host, o, cb) {
       if (dead) return; dead = true;
       Object.keys(H).forEach((k) => el.removeEventListener(k, H[k]));
       if (errEl) errEl.remove(); if (unitEl) { unitEl.remove(); el.style.removeProperty("padding-left"); el.style.removeProperty("padding-right"); }
-      if (own) { el.remove(); return; }
-      /* 넘겨받은 요소는 받은 꼴(쉬는 꼴)로 돌려 둔다 */
-      el.className = IDLE; el.value = ""; el.readOnly = false; el.placeholder = ""; el.inputMode = "text";
-      el.removeAttribute("maxlength"); el.removeAttribute("aria-invalid"); el.style.removeProperty("--bg"); el.style.removeProperty("--ink");
+      if (own) el.remove(); else rest(el);
     },
   };
 }

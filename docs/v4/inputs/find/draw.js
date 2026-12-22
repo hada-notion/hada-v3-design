@@ -3,16 +3,16 @@
 //     host = 자리가 주는 상자(가로로 놓는 상자 — 남는 폭을 다 씀). cb = { t: "text", v 지금 글, typing 한글 조합 중 } · { t: "close" } 빈 칸에서 Esc
 //   Esc = 글 지움 → 한 번 더 = close(서버 저장소 docs/기준/화면/단축키.md 검색 줄). × = 글 지움
 // 모양 원본: tools/menus/parts/title-row.html 찾기 칸(크기 36 · 안쪽 여백 · 아이콘 16)
-import { css, esc, style } from "../../core/dom.js?v=b88b6305";
-import { icon } from "../../icons/icon.js?v=b88b6305";
+import { css, esc, style } from "../../core/dom.js?v=7d3f2048";
+import { icon } from "../../icons/icon.js?v=7d3f2048";
 export const findCss = css`
-.in-f{flex:1;min-width:0;height:100%;box-sizing:border-box;padding:0 var(--간격-기본);border:0;outline:none;background:transparent;font:inherit;color:var(--회색-9);caret-color:var(--강조)}
-.in-f-x{flex:none;width:var(--크기-28);height:100%;padding:0;border:0;background:transparent;color:var(--회색-6);display:flex;align-items:center;justify-content:center;cursor:pointer}
-.in-f-x[hidden]{display:none}
+.in-fd{flex:1;min-width:0;height:100%;box-sizing:border-box;padding:0 var(--간격-기본);border:0;outline:none;background:transparent;font:inherit;color:var(--회색-9);caret-color:var(--강조)}
+.in-fd-x{flex:none;width:var(--크기-28);height:100%;padding:0;border:0;background:transparent;color:var(--회색-6);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.in-fd-x[hidden]{display:none}
 `;
 export function findInput(host, o, cb) {
   style(findCss);
-  host.insertAdjacentHTML("beforeend", '<input type="text" class="in-f" autocomplete="off" spellcheck="false" aria-label="' + esc(o.label) + '" placeholder="' + esc(o.ph) + '"><button type="button" class="in-f-x" aria-label="찾는 글 지우기" title="찾는 글 지우기">' + icon("x", 14, 2) + "</button>");
+  host.insertAdjacentHTML("beforeend", '<input type="text" class="in-fd" autocomplete="off" spellcheck="false" aria-label="' + esc(o.label) + '" placeholder="' + esc(o.ph) + '"><button type="button" class="in-fd-x" aria-label="찾는 글 지우기" title="찾는 글 지우기">' + icon("x", 14, 2) + "</button>");
   const x = host.lastChild, el = x.previousSibling; let last = "";
   const set = (v) => { el.value = v; last = v; x.hidden = !v; };
   const say = (typing) => { const v = el.value, k = v + (typing ? "\n" : ""); x.hidden = !v; if (k !== last) { last = k; cb({ t: "text", v, typing }); } };

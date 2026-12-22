@@ -2,15 +2,15 @@
 //   checkInput(host, o, cb) → { send(ev), value(), view(), el, destroy() }
 //     host = 자리가 주는 상자(position:relative 인 상자). o = 작동 층 init 에 넘기는 값 그대로 + size '칸'(표 칸을 꽉 채움) | 그 밖(줄 높이 36)
 //     cb(효과) = 자리가 받을 것: save · undo · notice · enter · cancel(표 칸에서 열었을 때). eat 는 여기서 바로 처리한다
-//   checkCell(o, 값) → 표 칸의 닫힌 모습 글(HTML). 표 칸에서 열면({ type:'open' }) 누름과 같이 바뀌고 효과 enter 로 끝난다(글자를 친 것은 cancel)
+//   checkCell(o, 값) → 표 칸의 닫힌 모습 글(HTML). 표 칸에서 열면({ type:'open' }) 누름과 같이 바뀌고 효과 enter 로 끝난다
 //     view() = 작동 층의 그릴 값 + mode(포커스가 안에 있으면 'sel' — 정보 줄이 고른 줄을 아는 값)
 //   누름 · Space · Enter(단추의 기본 동작) = 바뀜. 못 고치는 칸은 누르면 이유(notice)만 알리고 표지(자물쇠 = 고정 · 계산 = 자동)를 옆에 둔다.
 // 자리가 무엇인지 모른다. 자리마다 다른 것은 넘겨받는 값(size · 상자)뿐이다.
 // 모양 원본: tools/parts/tpl/print-dialog.html 체크 상자(20 · 모서리 5 · 테두리 1.5 · 체크 13 굵기 3.2) · tools/menus/parts/field-lib.js 칩(optChipCss 'M' — 높이 24 · 모서리 6 · 켠 칩 = 색, 끈 칩 = 회색 테두리)
 //   · tools/parts/tpl/aside-cols.html 못 고침 표지(13 · 아이콘-흐림)
-import { css, esc, style } from "../../core/dom.js?v=b88b6305";
-import { icon } from "../../icons/icon.js?v=b88b6305";
-import * as L from "./logic.mjs?v=b88b6305";
+import { css, esc, style } from "../../core/dom.js?v=7d3f2048";
+import { icon } from "../../icons/icon.js?v=7d3f2048";
+import * as L from "./logic.mjs?v=7d3f2048";
 
 export const checkCss = css`
 .in-k{box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-붙임);min-width:0;min-height:var(--크기-36);padding:0 var(--간격-칸여백) 0 var(--간격-묶음)}

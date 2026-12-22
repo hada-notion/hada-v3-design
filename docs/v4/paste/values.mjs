@@ -4,7 +4,7 @@
 //     날짜시각(kind 날짜시각): 시각까지 적힌 것만(14:30 · 14:30:00 · 오후 2:30) → 2012.05.20 14:30
 //     전화(kind 전화): 앞의 0 이 빠진 휴대폰 번호(1012345678). 다른 번호는 어느 지역인지 모르므로 그대로 두어 꼴 검사에 걸리게
 // 규칙: 서버 저장소 docs/결정/화면/붙여넣기-날짜-읽기.md
-import { dayErr } from "../inputs/date-board/logic.mjs?v=b88b6305";
+import { dayErr } from "../inputs/date-board/logic.mjs?v=7d3f2048";
 
 const p2 = (n) => String(n).padStart(2, "0"), DAY = "2012-05-20처럼 적어 주세요", STAMP = "2012-05-20 14:30처럼 적어 주세요";
 const FORMS = [/^(\d{4})([-./]) ?(\d{1,2})\2 ?(\d{1,2})\.?$/, /^(\d{4})()년 ?(\d{1,2})월 ?(\d{1,2})일$/, /^(\d{4})()(\d{2})(\d{2})$/];
@@ -22,6 +22,7 @@ function date(c, t, now) {
   return { t: v, err: "" };
 }
 export function tidy(c, text, now) {
+  if (c.input === "긴글") return { t: String(text == null ? "" : text), err: "" };   /* 줄 바꿈 그대로 */
   const t = String(text == null ? "" : text).replace(/[\s\u00a0]+/g, " ").trim();
   if (t === "") return { t, err: "" };
   if (c.input === "날짜") return date(c, t, now || new Date());

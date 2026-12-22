@@ -70,7 +70,7 @@ function take(s, P) {
 }
 
 /* ev = { type:'drop' | 'choose' | 'paste', files }(파일을 받음) | { type:'open' }(자리를 누름 = 고르기 창) | { type:'key', key }(Enter · Space = 고르기 창)
-        | { type:'dragover' } | { type:'dragleave' } | { type:'remove', id }(×) | { type:'progress', id, pct } | { type:'uploaded', id, file }(자리가 올린 뒤) | { type:'failed', id, text? } */
+        | { type:'dragover' } | { type:'dragleave' } | { type:'remove', id }(×) | { type:'progress', id, pct } | { type:'uploaded', id, file }(자리가 올린 뒤) | { type:'failed', id, text? } | { type:'set', v }(밖에서 바뀐 값) */
 export function on(s, ev) {
   ev = ev || {};
   const browse = { t: 'browse', accept: s.accept, multiple: s.many };
@@ -82,6 +82,10 @@ export function on(s, ev) {
     case 'drop': case 'choose': case 'paste': return take(s, ev.files);
     case 'open': return { s, fx: [browse] };
     case 'key': return !ev.composing && (ev.key === 'Enter' || ev.key === ' ') ? { s, fx: [browse] } : { s, fx: [] };
+    case 'set': {   // 밖에서 바뀐 값. 올리는 중이던 줄은 그대로 이어짐
+      const n = init({ kind: s.photo ? '사진' : '', v: ev.v }).rows.map((r, i) => Object.assign(r, { id: 'f' + (s.seq + i) }));
+      return { s: Object.assign({}, s, { rows: n.concat(s.rows.filter((r) => r.up != null)), seq: s.seq + n.length }), fx: [] };
+    }
     case 'dragover': return { s: s.over ? s : Object.assign({}, s, { over: true }), fx: [] };
     case 'dragleave': return { s: s.over ? Object.assign({}, s, { over: false }) : s, fx: [] };
     case 'progress': return { s: Object.assign({}, s, { rows: s.rows.map((r) => (r.id === ev.id && r.up != null ? Object.assign({}, r, { up: Math.max(0, Math.min(100, Number(ev.pct) || 0)) }) : r)) }), fx: [] };

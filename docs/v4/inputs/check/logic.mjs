@@ -16,7 +16,7 @@ export function init(o) {
 
 function save(s, v) { return v === s.v ? { s, fx: [] } : { s: up(s, { v, last: { was: s.v } }), fx: [{ t: 'save', v }] }; }
 
-/* ev = { type:'press' } 상자 · 접힌 칩 누름 / { type:'open', text? } 표 칸에서 엶 / { type:'pick', v } 펼친 칩 누름 / { type:'key', key, ctrl, shift, composing } / { type:'set', v } 밖에서 값이 바뀜 */
+/* ev = { type:'press' } 상자 · 접힌 칩 누름 / { type:'open' } 표 칸에서 엶 / { type:'pick', v } 펼친 칩 누름 / { type:'key', key, ctrl, shift, composing } / { type:'set', v } 밖에서 값이 바뀜 */
 export function on(s, ev) {
   const none = { s, fx: [] }; if (!ev) return none;
   if (ev.type === 'set') return { s: up(s, { v: s.opts ? (ev.v == null ? '' : ev.v) : !!ev.v, last: null }), fx: [] };
@@ -26,8 +26,7 @@ export function on(s, ev) {
     if (!s.fold) return none;   /* 펼친 칩은 어느 칩인지 알아야 한다(pick) */
     const i = s.opts.findIndex((x) => x.v === s.v); return save(s, s.opts[(i + 1) % s.opts.length].v);   /* 누를 때마다 다음 값, 끝이면 처음으로 */
   }
-  if (ev.type === 'open') {   /* 표 칸(고른 칸을 한 번 더 · Enter · F2): 누름과 같이 바뀌고 그 칸에 머묾 — 펼친 칩도 다음 값으로. 글자를 친 것은 값이 아니라 버림 */
-    if (ev.text != null) return { s, fx: [{ t: 'cancel' }] };
+  if (ev.type === 'open') {   /* 표 칸(고른 칸을 한 번 더 · Enter · F2): 누름과 같이 바뀌고 그 칸에 머묾 — 펼친 칩도 다음 값으로. */
     if (s.ro) return { s, fx: why(s).concat([{ t: 'cancel' }]) };
     const i = s.opts ? s.opts.findIndex((x) => x.v === s.v) : -1, r = save(s, s.opts ? s.opts[(i + 1) % s.opts.length].v : !s.v);
     return { s: r.s, fx: r.fx.concat([{ t: 'enter' }]) };
