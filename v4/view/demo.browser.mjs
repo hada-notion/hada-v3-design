@@ -44,6 +44,7 @@ const order = () => page.evaluate(() => hadaTable.tbl.state().order.join(','));
 const width = (col) => page.evaluate((col) => hadaTable.tbl.state().cols[col].w, col);
 const rowsDrawn = () => page.locator('.tb-row').count();
 const key = (k) => page.keyboard.press(k);
+const scrollX = async (x) => { await page.locator('[data-part="메뉴 페이지"] .tbx').evaluate((e, x) => { e.scrollLeft = x; }, x); await page.waitForTimeout(80); };   /* 열이 많아 보이는 열만 그림 — 창 밖 열을 보려면 옆으로 굴림 */
 const keys = async (k, n) => { for (let i = 0; i < n; i++) await page.keyboard.press(k); };
 const mid = async (loc) => { const b = await loc.boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2, b]; };
 async function drag(x0, y0, x1, y1, steps = 8) { await page.mouse.move(x0, y0); await page.mouse.down(); await page.mouse.move(x1, y1, { steps }); await page.mouse.up(); }
@@ -80,7 +81,7 @@ await t('글자 = 덮어쓰기로 입력창 · 입력 뒤 Enter = 저장하고 �
 await t('Tab = 저장하고 옆 칸 · 줄 끝 칸의 Tab = 그 줄 첫 칸 · Shift+Tab = 아무 일 없음', async () => {
   await cell(1, 9).click(); await key('F2'); await page.keyboard.type(' 보강'); await key('Tab');
   eq(await editing(), false); yes((await val(1, 'memo')).endsWith('보강'), '저장'); eq(await sel(), [1, 10]);
-  await key('Tab'); eq(await sel(), [1, 11]); await key('Tab'); eq(await sel(), [1, 0]);
+  await key('Tab'); eq(await sel(), [1, 11]); await keys('Tab', 4); eq(await sel(), [1, 15]); await key('Tab'); eq(await sel(), [1, 0]);
   await key('ArrowRight'); await key('Shift+Tab'); eq(await sel(), [1, 1]);
   await key('F2'); await page.keyboard.type('9'); await key('Shift+Tab'); eq(await editing(), false); eq(await sel(), [1, 1]);
 });
@@ -90,7 +91,7 @@ await t('Esc = 버림(값 그대로 · 칸 고른 채)', async () => {
 });
 await t('금액 = 치는 중 쉼표 · 저장 값은 숫자 글', async () => {
   await cell(0, 6).click(); await page.keyboard.type('250000'); eq(await typed(), '250,000'); await key('Enter');
-  eq(await val(0, 'fee'), '250000'); eq(await cell(0, 6).innerText(), '250,000원'); eq(await cell(0, 11).innerText(), '750,000원');
+  eq(await val(0, 'fee'), '250000'); eq(await cell(0, 6).innerText(), '250,000원'); await scrollX(600); eq(await cell(0, 11).innerText(), '750,000원');
 });
 await t('틀린 꼴(전화) = 붙잡고 오류 글 · 다른 칸을 눌러도 안 넘어감 · Esc 로 버림', async () => {
   await cell(2, 3).click(); const v0 = await val(2, 'phone'); await page.keyboard.type('12'); await key('Enter');
@@ -111,7 +112,7 @@ await t('입력 중 다른 칸 누름 = 저장하고 그 칸 고름', async () =
 await t('방향키 이동 · 표 끝에서 멈춤', async () => {
   await cell(0, 0).click(); await key('ArrowUp'); await key('ArrowLeft'); eq(await sel(), [0, 0]);
   await key('ArrowDown'); await key('ArrowRight'); eq(await sel(), [1, 1]);
-  await keys('ArrowRight', 14); eq(await sel(), [1, 11]);
+  await keys('ArrowRight', 18); eq(await sel(), [1, 15]);
 });
 await t('아래로 끝까지 = 고른 칸이 보이게 굴림 · 보이는 줄만 그림 · 맨 끝에서 멈춤', async () => {
   await cell(0, 2).click(); await keys('ArrowDown', 60); eq(await sel(), [60, 2]);
@@ -162,9 +163,9 @@ await t('Delete = 지움 · Ctrl+Z = 되돌림 · Ctrl+Y = 다시', async () => 
   await key('Control+y'); eq(await val(0, 'memo'), '');
 });
 await t('Ctrl+C → Ctrl+V(한 칸 · 여러 줄)', async () => {
-  await cell(0, 2).click(); await key('Control+c'); await cell(1, 9).click(); await key('Control+v'); await page.waitForFunction(() => /붙여넣음/.test((document.querySelector('.toast') || {}).textContent));
+  await cell(0, 2).click(); await key('Control+c'); await scrollX(500); await cell(1, 9).click(); await key('Control+v'); await page.waitForFunction(() => /붙여넣음/.test((document.querySelector('.toast') || {}).textContent));
   eq(await val(1, 'memo'), await val(0, 'school'));
-  await cell(0, 1).click(); await keys('Shift+ArrowDown', 2); await key('Control+c'); await cell(10, 9).click(); await key('Control+v'); await page.waitForFunction(() => /붙여넣음 · 3칸/.test((document.querySelector('.toast') || {}).textContent));
+  await scrollX(0); await cell(0, 1).click(); await keys('Shift+ArrowDown', 2); await key('Control+c'); await scrollX(500); await cell(10, 9).click(); await key('Control+v'); await page.waitForFunction(() => /붙여넣음 · 3칸/.test((document.querySelector('.toast') || {}).textContent));
   eq([await val(10, 'memo'), await val(11, 'memo'), await val(12, 'memo')], [await val(0, 'grade'), await val(1, 'grade'), await val(2, 'grade')]); eq(await range(), [10, 12, 9, 9]);
 });
 await t('붙여넣기: 꼴이 안 맞는 칸 · 못 고치는 칸에는 안 들어감', async () => {
@@ -197,7 +198,7 @@ await t('열 구분선 두 번 누르기 = 내용에 맞춤', async () => {
 await t('열 머리 끌어 옮기기 · 고정 열은 안 옮겨짐 · 고정 구역 안으로 못 들어감', async () => {
   const o0 = await order(); const [x, y] = await mid(page.locator('.tb-hc[data-ci="3"]'));
   await drag(x, y, x + 170, y, 12); await page.waitForTimeout(260);
-  eq(await order(), 'name,grade,school,parent,phone,birth,fee,subject,cls,memo,state,total'); eq(await page.locator('.tb-hc[data-ci="4"] .tb-hl').innerText(), '전화');
+  eq(await order(), 'name,grade,school,parent,phone,birth,fee,subject,cls,memo,state,total,gender,route,from,joined'); eq(await page.locator('.tb-hc[data-ci="4"] .tb-hl').innerText(), '전화');
   const [x0, y0] = await mid(page.locator('.tb-hc[data-ci="0"]')); await drag(x0, y0, x0 + 300, y0, 12); await page.waitForTimeout(260); yes((await order()).startsWith('name,grade'), '고정 열 그대로');
   const [x1, y1] = await mid(page.locator('.tb-hc[data-ci="2"]')); await drag(x1, y1, x1 - 400, y1, 12); await page.waitForTimeout(260); yes((await order()).startsWith('name,school,grade'), '고정 열 바로 뒤까지만');
   yes(o0 !== await order(), '순서 바뀜'); eq(await aside(), '아직 없음', '열 머리 누름은 칸 누름이 아님');
@@ -208,7 +209,7 @@ await t('가로로 굴려도 고정 열이 남음', async () => {
   const b = await cell(2, 0).boundingBox(), h = await page.locator('.tb-hc[data-ci="0"]').boundingBox(); const g0 = await page.locator('[data-part="메뉴 페이지"] .tbx').boundingBox(); eq([Math.round(b.x), Math.round(h.x)], [Math.round(g0.x), Math.round(g0.x)]);
   await cell(2, 4).click(); await key('Alt+BracketRight'); await page.waitForTimeout(150);   /* 보조창을 닫아 표 폭을 그대로(좁은 폭에서는 고정이 풀리는 규칙이라) */
   await keys('ArrowLeft', 3); eq(await sel(), [2, 1]); const c = await cell(2, 1).boundingBox(); yes(c.x >= b.x + b.width - 1, '고른 칸이 고정 열에 안 가려짐');
-  await keys('ArrowRight', 10); const z = await cell(2, 11).boundingBox(); yes(z.x + z.width <= 901, '오른쪽 끝 칸이 다 보임');
+  await keys('ArrowRight', 14); const z = await cell(2, 15).boundingBox(); yes(z.x + z.width <= 901, '오른쪽 끝 칸이 다 보임');
   await page.setViewportSize({ width: 1280, height: 720 });
 });
 
@@ -256,7 +257,7 @@ await t('올림: 고칠 수 있는 칸만 바탕이 바뀜(테두리 없음 · �
   const b0 = await bg(4, 10), r0 = await bg(4, 11);
   await cell(4, 10).hover(); eq(await bg(4, 10), paper); yes(b0 !== paper, '올리기 전과 다름'); eq(await cell(4, 10).evaluate((e) => [getComputedStyle(e).boxShadow, getComputedStyle(e, '::before').display]), ['none', 'block']);
   await cell(4, 11).hover(); eq(await bg(4, 11), r0, '못 고치는 칸'); eq(await bg(4, 10), b0);
-  await cell(2, 1).click(); const s0 = await bg(2, 1); await cell(3, 1).hover(); await cell(2, 1).hover(); eq(await bg(2, 1), s0, '고른 칸'); await shot('7-hover');
+  await scrollX(0); await cell(2, 1).click(); const s0 = await bg(2, 1); await cell(3, 1).hover(); await cell(2, 1).hover(); eq(await bg(2, 1), s0, '고른 칸'); await shot('7-hover');
 });
 await t('머리: 높이 44 · 글자 12 · 굵기 500 · 위아래 선 · 열 구분 세로선이 머리 높이 전체 · 줄 높이 45 · 줄 아래 가로선', async () => {
   eq(await page.locator('.tb-hr').evaluate((e) => { const c = getComputedStyle(e); return [e.getBoundingClientRect().height, c.borderTopWidth, c.borderBottomWidth]; }), [44, '1px', '1px']);
@@ -282,7 +283,7 @@ await t('묶음: 처음 = 메뉴 페이지(경로 줄 · 제목 · 탭 · 도구
   await setShot('1-menu');
 });
 await t('묶음: 칸 한 번 = 보조창(그 줄 모든 칸이 정보 줄 · 누른 칸의 줄이 고른 줄)', async () => {
-  await cell(2, 3).click(); eq(await page.locator(M + '.as-t').innerText(), await val(2, 'name')); eq(await page.locator(M + '.as .if-r').count(), 12); eq(await lineOn(M + '.as '), '전화');
+  await cell(2, 3).click(); eq(await page.locator(M + '.as-t').innerText(), await val(2, 'name')); eq(await page.locator(M + '.as .if-r').count(), 16); eq(await lineOn(M + '.as '), '전화');
   eq(await page.locator(M + '.as-sub').innerText(), (await val(2, 'school')) + ' · ' + (await val(2, 'grade'))); await setShot('2-aside');
   await key('ArrowRight'); eq(await lineOn(M + '.as '), '보호자 전화'); await key('ArrowDown'); eq(await page.locator(M + '.as-t').innerText(), await val(2, 'name'), '방향키만으로는 보조창 줄이 안 바뀜');
 });
@@ -335,13 +336,13 @@ await t('묶음: 보조창 ⤢ = 개별 페이지(주소 바뀜 · 경로 세 �
   eq(await hash(), '#/학생/학생 목록/s3'); eq((await page.locator(I + '.pg-nav').innerText()).replace(/\s+/g, ' '), '학생 › 학생 목록 › ' + (await val(2, 'name')));
   eq(await h1(), await val(2, 'name')); eq(await page.locator(I + '.pg-sub').innerText(), (await val(2, 'school')) + ' · ' + (await val(2, 'grade')));
   eq(await page.locator(I + '[data-pg="close"]').count(), 1); eq(await page.locator(I + '.pt-b').allInnerTexts(), ['정보', '수강']);
-  eq(await page.locator(I + '.pl button').evaluateAll((a) => a.map((b) => b.dataset.k)), ['print', 'more']); eq(await page.locator(I + '.if-r').count(), 12); eq(await lineOn(I), '전화'); await setShot('8-item');
+  eq(await page.locator(I + '.pl button').evaluateAll((a) => a.map((b) => b.dataset.k)), ['print', 'more']); eq(await page.locator(I + '.if-r').count(), 16); eq(await lineOn(I), '전화'); await setShot('8-item');
 });
 await t('묶음: 개별 페이지 정보 탭에서 고치면 돌아왔을 때 표 · 보조창에 반영 · 고른 줄 · 굴림 그대로', async () => {
   await page.locator(M + '.tbx').evaluate((e) => { e.scrollTop = 28 * 45; }); await wait(); await cell(30, 3).click(); const top = await page.locator(M + '.tbx').evaluate((e) => e.scrollTop); await page.locator(M + '[data-pg="expand"]').click(); await wait();
   await line(I, '메모').click(); await key('Enter'); await key('Control+a'); await page.keyboard.type('from item'); await key('Enter'); eq(await val(30, 'memo'), 'from item');
   await page.locator(I + '[data-pg="close"]').click(); await wait(); eq(await hash(), '#/학생/학생 목록'); eq(await page.locator(I + '.pg').count(), 0);
-  eq(await page.locator(M + '.tbx').evaluate((e) => e.scrollTop), top); eq(await sel(), [30, 3]); eq(await cell(30, 9).innerText(), 'from item'); eq(await line(M + '.as ', '메모').locator('input').inputValue(), 'from item');
+  eq(await page.locator(M + '.tbx').evaluate((e) => e.scrollTop), top); eq(await sel(), [30, 3]); await scrollX(500); eq(await cell(30, 9).innerText(), 'from item'); eq(await line(M + '.as ', '메모').locator('input').inputValue(), 'from item');
 });
 await t('묶음: 개별 페이지 PageDown · PageUp = 표 순서의 앞 · 뒤 항목(보던 탭 · 보던 줄 그대로 · 처음에서 멈춤 · 입력 중이면 안 넘김)', async () => {
   await cell(1, 3).click(); await page.locator(M + '[data-pg="expand"]').click(); await wait();
@@ -356,7 +357,7 @@ await t('묶음: 개별 페이지 탭 바꾸기(표가 있는 탭 = 도구 단�
   eq(await page.locator(I + '.pl button').evaluateAll((a) => a.map((b) => b.dataset.k)), ['search', 'settings', 'print', 'add', 'more', 'aside']);
   await page.locator(I + '.tb-row[data-ri="1"] [data-ci="1"]').click(); eq(await page.locator(I + '.as .if-r').count(), 4); eq(await lineOn(I + '.as '), '과목'); await setShot('9-item-tab');
   await key('Escape'); eq(await page.locator(I + '.as').count(), 0); await key('PageDown'); await wait(); eq(await hash(), '#/학생/학생 목록/s3?tab=수강'); eq(await page.locator(I + '.pt-b[aria-selected="true"]').innerText(), '수강');
-  await page.locator(I + '.pt-b').nth(0).click(); await wait(); eq(await hash(), '#/학생/학생 목록/s3'); eq(await page.locator(I + '.if-r').count(), 12);
+  await page.locator(I + '.pt-b').nth(0).click(); await wait(); eq(await hash(), '#/학생/학생 목록/s3'); eq(await page.locator(I + '.if-r').count(), 16);
 });
 await t('묶음: 뒤로 · 앞으로 · 경로 앞 마디 · Esc · 주소로 바로 열기', async () => {
   await cell(2, 3).click(); await page.locator(M + '[data-pg="expand"]').click(); await wait(); eq(await hash(), '#/학생/학생 목록/s3');
@@ -366,6 +367,32 @@ await t('묶음: 뒤로 · 앞으로 · 경로 앞 마디 · Esc · 주소로 �
   await page.goBack(); await wait(); eq(await h1(), await val(2, 'name')); await key('Escape'); await wait(); if (await page.locator(I + '.pg').count()) { await key('Escape'); await wait(); } eq(await hash(), '#/학생/학생 목록');
   await page.goto(URL0 + '#/' + encodeURIComponent('학생') + '/' + encodeURIComponent('학생 목록') + '/s7?tab=' + encodeURIComponent('수강')); await page.reload(); await page.waitForSelector(I + '.tb-row');
   eq(await h1(), await val(6, 'name')); eq(await page.locator(I + '.pt-b[aria-selected="true"]').innerText(), '수강');
+});
+
+// ── 고르기 판 · 날짜 판(표 칸 · 보조창 줄 · 개별 페이지 줄이 같은 입력기) ──
+const popOn = () => page.locator('.pk-pop').count(), chip = (ri, ci) => cell(ri, ci).locator('.pk-chip,.pk-link').allInnerTexts();
+await t('고르기 판: 표 칸 = 칩 · 한 번 더 누름 = 판 · ↑↓ Enter = 고르고 그 칸에 머묾 · Esc = 판만 닫음 · 보조창 줄도 같이 바뀜', async () => {
+  await scrollX(9999); eq(await chip(1, 12), ['여']); eq(await cell(1, 14).locator('.pk-link').evaluate((e) => getComputedStyle(e).textDecorationLine), 'underline');
+  await cell(1, 12).click(); await wait(); eq(await popOn(), 0); await cell(1, 12).click(); await wait(); eq(await popOn(), 1); await setShot('9-pick-cell');
+  await key('ArrowUp'); await key('Enter'); await wait(); eq(await popOn(), 0); eq(await val(1, 'gender'), '남'); eq(await chip(1, 12), ['남']); eq(await sel(), [1, 12]);
+  eq(await line(M + '.as ', '성별').locator('.pk-chip').innerText(), '남');
+  await key('Enter'); await wait(); eq(await popOn(), 1); await key('ArrowDown'); await key('Escape'); await wait(); eq(await popOn(), 0); eq(await val(1, 'gender'), '남'); eq(await sel(), [1, 12]);
+  await key('Delete'); eq(await val(1, 'gender'), ''); await key('Control+z'); eq(await val(1, 'gender'), '남');
+});
+await t('고르기 판: 보조창 줄에서 찾기 · 없는 글 = 추가 · 표 칸도 바뀜 / 개별 페이지 줄에서도 열림', async () => {
+  await scrollX(9999); await cell(2, 13).click(); await wait(); const r = line(M + '.as ', '문의 경로');
+  await r.click(); await wait(); eq(await popOn(), 1, '표에서 누른 칸의 줄은 이미 고른 줄 — 한 번 더 = 판');  await page.keyboard.type('소개 행사'); await wait(); eq(await page.locator('.pk-row').allInnerTexts(), ["'소개 행사' 추가"]);
+  await key('Enter'); await wait(); eq(await val(2, 'route'), '소개 행사'); eq(await chip(2, 13), ['소개 행사']); eq(await popOn(), 0);
+  await page.locator(M + '[data-pg="expand"]').click(); await wait(); const q = line(I, '다니는 학교');
+  await q.click(); await wait(); await q.click(); await wait(); eq(await page.locator(I + '.pk-row').count(), 3); await page.locator(I + '.pk-row', { hasText: '하다고등학교' }).click(); await wait(); eq(await val(2, 'from'), '하다고등학교'); eq(await popOn(), 0);
+});
+await t('날짜 판: 표 칸 F2 = 달력 · 숫자 + Enter = 저장하고 그 칸에 머묾 · 숫자로 열면 글로 넣기 · 보조창 줄에서도 열림', async () => {
+  await scrollX(9999); await cell(1, 15).click(); await wait(); await key('F2'); await wait(300); eq(await page.locator('hada-range').count(), 1);
+  await page.keyboard.type('20270315'); await key('Enter'); await wait(300); eq(await val(1, 'joined'), '2027.03.15'); eq(await page.locator('hada-range').count(), 0); eq(await sel(), [1, 15]);
+  await page.keyboard.type('20270401'); await key('Enter'); await wait(); eq(await val(1, 'joined'), '2027.04.01'); eq(await cell(1, 15).innerText(), '2027.04.01');
+  await page.keyboard.type('20271340'); await key('Enter'); await wait(); eq(await val(1, 'joined'), '2027.04.01', '없는 날짜는 저장 안 됨'); await key('Escape'); await wait();
+  const r = line(M + '.as ', '등록일'); await r.click(); await wait(); await r.click(); await wait(300); eq(await page.locator(M + '.as hada-range').count(), 1);
+  await key('Escape'); await key('Escape'); await wait(300); eq(await page.locator('hada-range').count(), 0); eq(await val(1, 'joined'), '2027.04.01');
 });
 
 eq(errs, [], '쪽 오류');

@@ -11,7 +11,7 @@ iframe{flex:1;width:100%;border:0}</style></head><body>
 <!-- 입력기 시험판을 한 주소에서 탭으로 오가는 쪽(로그인 · 서버 없음). 탭마다 그 입력기의 demo.html 을 그대로 띄운다. 주소 끝 #이름 으로 탭을 기억한다. -->
 <nav id="tabs"></nav><iframe id="view" title="입력기 시험판"></iframe>
 <script>
-const TABS = [['text', '글'], ['long-text', '긴 글'], ['date-board', '날짜 판'], ['check', '체크'], ['color', '색'], ['file', '파일 · 사진'], ['slot-grid', '시간 격자'], ['week-frame', '주간 시각 틀'], ['doc', '편집기']];
+const TABS = [['text', '글'], ['long-text', '긴 글'], ['pick-board', '고르기 판'], ['date-board', '날짜 판'], ['check', '체크'], ['color', '색'], ['file', '파일 · 사진'], ['slot-grid', '시간 격자'], ['week-frame', '주간 시각 틀'], ['doc', '편집기']];
 const nav = document.getElementById('tabs'), view = document.getElementById('view');
 nav.innerHTML = TABS.map(([k, t]) => '<a href="#' + k + '" data-k="' + k + '">' + t + '</a>').join('');
 function show() {
