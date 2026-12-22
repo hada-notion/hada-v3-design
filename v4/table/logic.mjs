@@ -62,10 +62,10 @@ function setRange(s, A, B) {
   return up(s, { sel, end: same ? null : cellOf(s, B.ri, B.ci), why: null, fd: null });
 }
 
-/* 한 칸 옮김. wrap = Tab: 줄 끝이면 다음 줄 첫 칸 · 줄 처음이면 앞 줄 끝 칸. 표 가장자리에서는 그 자리 */
+/* 한 칸 옮김. wrap = Tab: 줄 끝 칸이면 그 줄 첫 칸으로 돌아감(어느 줄이든). 방향키는 표 가장자리에서 그 자리 */
 function step(p, dx, dy, wrap, nR, nC) {
   let ci = p.ci + dx, ri = p.ri + dy;
-  if (wrap) { if (ci >= nC) { ci = 0; ri++; } else if (ci < 0) { ci = nC - 1; ri--; } }
+  if (wrap && ci >= nC) ci = 0;
   return { ri: clamp(ri, 0, nR - 1), ci: clamp(ci, 0, nC - 1) };
 }
 /* 그 칸의 보조창이 이미 열려 있나(누름 · Enter · Space 로 연 칸) */
@@ -124,7 +124,7 @@ function key(s, ev) {
     const s2 = setRange(s, A, B), e = s2.end || s2.sel; return { s: s2, fx: [EAT, { t: 'scrollTo', row: e.row, col: e.col }] };
   }
   if (mv) return move(s, mv[0], mv[1], false);
-  if (K === 'Tab') return move(s, sh ? -1 : 1, 0, true);
+  if (K === 'Tab') return sh ? { s, fx: [EAT] } : move(s, 1, 0, true);   /* Shift+Tab 으로 하는 일 없음 */
   if (K === 'Enter' && sh) { const A = at(s, s.sel); return { s, fx: A.ri === s.rows.length - 1 ? [EAT, { t: 'addRow', after: s.sel.row }] : [EAT] }; }   /* 마지막 줄 = 새 줄 신호, 다른 줄은 아무 일 없음 */
   if (K === 'Enter') {   /* 누름과 같은 차례: 한 번 = 그 줄 보조창, 한 번 더 = 입력창(이어진 값 칸은 linkGo 면 그 페이지로). 범위를 잡았으면 바로 한꺼번에 넣기 */
     const c = s.sel;
@@ -191,10 +191,9 @@ export function on(s, ev) {
       const B = { ri: Math.min(R.r0 + h - 1, s.rows.length - 1), ci: Math.min(R.c0 + w - 1, s.order.length - 1) }, A = { ri: R.r0, ci: R.c0 };
       return none(up(s, { sel: cellOf(s, A.ri, A.ci), end: A.ri === B.ri && A.ci === B.ci ? null : cellOf(s, B.ri, B.ci), why: null, fd: null }));
     }
-    case 'closed': {   /* 입력창이 닫힘: Enter = 그 칸에 머묾 · Tab = 오른쪽(줄 끝이면 다음 줄 첫 칸) · Shift+Tab = 왼쪽 · Esc와 그 밖 = 고른 채 */
+    case 'closed': {   /* 입력창이 닫힘: Enter = 그 칸에 머묾 · Tab = 오른쪽(줄 끝 칸이면 그 줄 첫 칸) · Esc와 그 밖 = 고른 채 */
       if (ev.how === 'enter') return moveFrom(s, 0, 0, false);
       if (ev.how === 'tab') return moveFrom(s, 1, 0, true);
-      if (ev.how === 'shift-tab') return moveFrom(s, -1, 0, true);
       return none(up(s, { hold: null }));
     }
     case 'rowsChanged': {   /* 줄이 바뀜(정렬 · 필터 · 추가 · 삭제). 고른 칸은 줄 열쇠로 따라감. 입력 중(hold)이면 닫힐 때 자리를 정함 */

@@ -84,10 +84,10 @@ test('[1-3] 저장으로 줄 열쇠가 바뀌어도(이름 고침) Tab = 같은 
   assert.deepEqual(at(b.s), ['r4', 'grade']);
 });
 
-test('[1-4] 편집 중 Tab = 오른쪽 칸(줄 끝이면 다음 줄 첫 칸) · Shift+Tab = 왼쪽', () => {
+test('[1-4] 편집 중 Tab = 오른쪽 칸(줄 끝 칸이면 그 줄 첫 칸) · Shift+Tab 으로 닫혀도 그 칸 그대로', () => {
   assert.deepEqual(at(run(mk(['r1', 'grade']), key('F2'), { type: 'closed', how: 'tab' }).s), ['r1', 'school']);
-  assert.deepEqual(at(run(mk(['r1', 'memo']), key('F2'), { type: 'closed', how: 'tab' }).s), ['r2', 'name']);
-  assert.deepEqual(at(run(mk(['r2', 'name']), key('F2'), { type: 'closed', how: 'shift-tab' }).s), ['r1', 'memo']);
+  assert.deepEqual(at(run(mk(['r1', 'memo']), key('F2'), { type: 'closed', how: 'tab' }).s), ['r1', 'name']);
+  assert.deepEqual(at(run(mk(['r2', 'name']), key('F2'), { type: 'closed', how: 'shift-tab' }).s), ['r2', 'name']);
 });
 
 test('[1-5] 칸 밖 누름으로 닫힘 = 표는 칸을 옮기지 않음(저장 · 붙잡기는 입력기 몫)', () => {
@@ -144,15 +144,14 @@ test('[2-1] 방향키 = 칸 이동 + 그 칸이 보이게 굴림', () => {
   assert.deepEqual(at(on(mk(['r2', 'grade']), key('ArrowDown')).s), ['r3', 'grade']);
 });
 
-test('[2-1] 표 가장자리(끝 줄 · 끝 칸)에서는 그 자리 · Tab 은 줄을 넘김(표 맨 끝 칸 Tab = 그 줄 첫 칸 · 맨 처음 칸 Shift+Tab = 그 줄 끝 칸 — 지금 표 그대로)', () => {
+test('[2-1] 표 가장자리(끝 줄 · 끝 칸)에서는 그 자리 · Tab = 줄 끝 칸이면 그 줄 첫 칸(어느 줄이든) · Shift+Tab 은 없음(대표 261222)', () => {
   assert.deepEqual(at(on(mk(['r1', 'name']), key('ArrowUp')).s), ['r1', 'name']);
   assert.deepEqual(at(on(mk(['r1', 'name']), key('ArrowLeft')).s), ['r1', 'name']);
   assert.deepEqual(at(on(mk(['r4', 'memo']), key('ArrowDown')).s), ['r4', 'memo']);
   assert.deepEqual(at(on(mk(['r4', 'memo']), key('ArrowRight')).s), ['r4', 'memo']);
-  assert.deepEqual(at(on(mk(['r1', 'memo']), key('Tab')).s), ['r2', 'name']);
-  assert.deepEqual(at(on(mk(['r2', 'name']), key('Tab', { shift: true })).s), ['r1', 'memo']);
+  assert.deepEqual(at(on(mk(['r1', 'memo']), key('Tab')).s), ['r1', 'name']);
   assert.deepEqual(at(on(mk(['r4', 'memo']), key('Tab')).s), ['r4', 'name']);
-  assert.deepEqual(at(on(mk(['r1', 'name']), key('Tab', { shift: true })).s), ['r1', 'memo']);
+  for (const c of [['r2', 'name'], ['r2', 'grade']]) { const x = on(mk(c), key('Tab', { shift: true })); assert.deepEqual(at(x.s), c); assert.deepEqual(x.fx, [{ t: 'eat' }]); }
 });
 
 test('[2-2] Shift+방향키 = 고른 칸은 두고 범위 넓히기 · 줄이기(같은 열 안에서만)', () => {
