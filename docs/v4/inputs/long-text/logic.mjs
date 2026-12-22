@@ -1,7 +1,7 @@
 // 입력기 ② 긴 글 — 작동 층. 뼈대는 ① 글(../text/logic.mjs)과 한 벌이고, 여기서는 종류를 '긴글'로 못박는다.
 // 다른 점: 고른 채 치면 끝에 이어 씀 · Enter = 줄 바꿈(글자 그대로) · Ctrl+Enter = 저장 · 손잡이(오른쪽 아래)로 높이.
 // 채움 칸 꼴: fills(이름 목록)를 받으면 글 안의 #{이름} 자리를 표시하고, 입력 중에 이름을 눌러 커서 자리에 넣는다.
-import * as text from '../text/logic.mjs?v=51f21c8e';
+import * as text from '../text/logic.mjs?v=8f1a2d79';
 
 /* 보기 값(입력 전): 줄 바꿈 그대로, N 줄까지만 보이고 넘으면 '더 보기' */
 export function clip(v, expanded, N) {

@@ -1,11 +1,11 @@
 // 학생의 가족 — 딸린 목록(view/sub-list.js) 선언 둘: 보호자 연락처 · 형제/자매. 형제 = 같은 보호자 줄을 쓰는 학생.
 //   familySubs({ call 창구, STU 학생 줄(server/rows.mjs), ask 물음 창 }) → [보호자 선언, 형제 선언] — 둘은 한 학생의 값 한 벌을 같이 봄
-//   읽기 slice '연락처목록'(보호자id) · '학생목록'(보호자) · 저장 contactSave · siblingLink · 되돌리기 familyUndo. 약속 = 서버 저장소 docs/화면-창구-연결.md 판 135 · 규칙은 서버(docs/결정/db/보호자-형제-규칙.md)
+//   읽기 slice '연락처목록'(보호자id) · '학생목록'(보호자) · 저장 contactSave · siblingLink · siblingUnlink · 되돌리기 familyUndo. 약속 = 서버 저장소 docs/화면-창구-연결.md 판 135 · 규칙은 서버(docs/결정/db/보호자-형제-규칙.md)
 //   새 연락처는 번호를 적는 순간 저장. 번호가 같은 학생이 있으면 저절로 잇지 않고 묻기만. 우선 연락은 끄지 않고 다른 사람을 켜면 옮겨 감
 // 작동 원본: 서버 저장소 test/screen/v4-item.js · aside-window.html
-import { cellText, say } from "../server/rows.mjs?v=51f21c8e";
-import { shared, sideRows } from "../server/side-rows.mjs?v=51f21c8e";
-import "../server/hada-preview.js?v=51f21c8e";
+import { cellText, say } from "../server/rows.mjs?v=8f1a2d79";
+import { shared, sideRows } from "../server/side-rows.mjs?v=8f1a2d79";
+import "../server/hada-preview.js?v=8f1a2d79";
 
 const REL = window.hadaPreview.relations, num = (t) => String(t || "").replace(/\D/g, ""), PRI = "is_primary";
 const CON = [
@@ -84,6 +84,7 @@ export function familySubs({ call, STU, ask }) {
       line: (k) => { const x = sib(k); return { t: x.name, s: [x.school, x.grade].filter(Boolean).join(" · "), c: x.status }; },
       opts() { const no = new Set(B.map((x) => "srv:" + x.id).concat(row)); return STU.rows().filter((r) => !no.has(r)).map((r) => ({ v: r.slice(4), t: STU.val(r, "이름"), meta: [STU.val(r, "학교"), STU.val(r, "학년")].filter(Boolean).join(" ") })); },
       add: () => "new", change(k, c, v, run) { if (v) link(v, run); return !!v; },
+      out: { tip: "형제에서 빼기", run(k, run) { const n = sib(k).name; B = B.filter((x) => x.id !== k); commit(() => ({ op: "siblingUnlink", student: k }), "'" + n + "' 학생을 형제에서 뺐습니다 · 연락처는 양쪽에 남음", run); } },
     });
     const off = STU.watch((rows) => { if (rows.includes(row) && side.state()) side.again(); });
     return { contacts, siblings, stop: off };
