@@ -12,11 +12,11 @@
 //   표 끝 '+ 추가' 한 줄 = table-grid.html 의 rowAddOn 줄(아이콘 16 · 옆으로 굴려도 왼쪽에 남음) — 높이 40 은 서버 저장소 docs/기준/화면/표-기준-261220.md
 //   묶음 = tools/menus/parts/grid-lib.js 줄 세우기(묶은 열 맨 앞 · 묶음 첫 줄에만 값 · 묶음 사이 진한 선 · 보조창에 연 줄의 묶음만 줄마다 펼침) · core/01-markup.txt(data-gh 올리면 보임 · data-gx)
 // DOM 일 원본: tools/menus/parts/grid-lib.js csPtr(끌기 4 문턱 · 끈 직후 누름 무시 · 채우기 손잡이) · colResize(두 번 누르기 450ms · 내용 맞춤 폭) · colDown(열 끌어 옮기기 미리 보기 · 가장자리 굴림) · csFocus(키 받는 입력)
-import { css, esc, style } from "../core/dom.js?v=356086e4";
-import { menuCss, menuHtml } from "../core/menu.js?v=356086e4";
-import { icon } from "../icons/icon.js?v=356086e4";
-import { N } from "../values/values.js?v=356086e4";
-import * as L from "./logic.mjs?v=356086e4";
+import { css, esc, style } from "../core/dom.js?v=eeeaeca7";
+import { menuCss, menuHtml } from "../core/menu.js?v=eeeaeca7";
+import { icon } from "../icons/icon.js?v=eeeaeca7";
+import { N } from "../values/values.js?v=eeeaeca7";
+import * as L from "./logic.mjs?v=eeeaeca7";
 
 export const tableCss = css`
 .tbx{position:relative;overflow:auto;box-sizing:border-box;font-family:var(--글꼴-기본);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-9);background:var(--회색-1)}
@@ -40,6 +40,10 @@ button.tb-end{cursor:pointer}
 .tb-gap{grid-column:span var(--w)}
 .tb-row{position:absolute;left:0;display:grid;grid-template-columns:var(--w);align-items:center;box-sizing:border-box;height:calc(var(--간격-칸여백) * 2 + var(--줄-21));border-bottom:var(--선-구분);line-height:var(--크기-20);background:var(--회색-1);cursor:pointer}
 .tb-c{position:relative;align-self:stretch;box-sizing:border-box;min-width:0;display:flex;align-items:center;padding:0 var(--간격-묶음)}
+.tb-c{--칸선-위:calc(var(--선-1) * -1);--칸선-아래:calc(var(--선-1) * -1);--칸선-왼:calc(var(--선-1) * -1);--칸선:var(--칸선-위) 0 var(--칸선-아래) var(--칸선-왼)}   /* 입력 중 · 틀림 테두리가 놓이는 자리 = 표의 칸 선 위(옆 칸과 한 줄). 가려지는 쪽(머리 줄 · 고정 열 바로 옆)만 칸 안쪽 */
+.tb-row[data-ri="0"] .tb-c{--칸선-위:0}
+.tb-c:first-child,.tb-c.pinl+.tb-c{--칸선-왼:0}
+.tb-c.gm:not(.gn){--칸선-아래:0}
 .tb-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tb-t:has(>span){display:flex;align-items:center;gap:var(--간격-붙임)}
 .tb-hl{display:inline-block;vertical-align:top}
@@ -64,10 +68,12 @@ button.tb-end{cursor:pointer}
 .tb-c.r0{z-index:var(--층-겹침-위)}
 .tb-c.pin.r0,.tb-c.ed{z-index:var(--층-고정-위)}
 .tb-c.ed .tb-fh{display:none}
+.tb-c.ed::after{content:"";position:absolute;inset:var(--칸선);z-index:var(--층-겹침);border:var(--선-선택);pointer-events:none}
+.tb-c.ed:has([aria-invalid="true"])::after{border-color:var(--빨강-7)}
 .tb-c.mv{background:var(--강조-연한바탕);z-index:var(--층-겹침-위)}
 .tb-tr{transition:transform var(--시간-빠름) var(--시간-곡선)}
 .tb-ring{position:absolute;left:0;top:0;box-sizing:border-box;pointer-events:none}
-.tb-ring.many{border:var(--선-초점)}
+.tb-ring.many::before{content:"";position:absolute;inset:var(--칸선);border:var(--선-선택)}
 .tb-fh{position:absolute;right:calc(var(--간격-6) * -1);bottom:calc(var(--간격-6) * -1);width:var(--간격-12);height:var(--간격-12);box-sizing:border-box;background:var(--강조);border:var(--선-굵게) solid var(--회색-1);border-radius:var(--모서리-둥근);cursor:crosshair;pointer-events:auto}
 `;
 const ROW_H = N["간격-칸여백"] * 2 + N["줄-21"];   /* 줄 높이(값 이름으로 셈 — 모양 글의 줄 높이와 같은 식) */
