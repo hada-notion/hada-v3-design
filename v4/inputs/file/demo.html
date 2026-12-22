@@ -1,42 +1,17 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><title>입력기 ⑦ 파일 · 사진 — 꼴 · 빈 값 · 못 고침 · 틀린 값</title>
-<style>@import url("../../values/values.css");body{margin:0;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9);background:var(--회색-1)}.box{display:grid;grid-template-columns:repeat(3,var(--크기-320));gap:var(--간격-8) var(--간격-28);padding:var(--간격-24);align-items:start}h3{margin:var(--간격-12) 0 var(--간격-6);font-size:var(--글자-13);font-weight:var(--굵기-600)}.cell{position:relative}pre{font-family:inherit;font-size:var(--글자-12);color:var(--회색-6);margin:var(--간격-4) 0 0;min-height:var(--크기-18);white-space:pre-wrap}</style></head><body>
-<!-- 로그인 없이 보는 시험 쪽. 값은 예시. v4 폴더를 뿌리로 하는 작은 서버로 연다(file.browser.mjs 가 그렇게 엶).
-     부르는 쪽 흉내(가짜 처리기): upload 를 받으면 서버 없이 진행 40 → 다 올라옴을 돌려준다(이름이 '실패'로 시작하면 올리지 못함). window.MANUAL 을 켜면 40 에서 멈추고 window.finish(칸, id) 로 끝낸다.
-     사진 주소는 브라우저 안 주소(고른 파일) · 그려 만든 예시 그림. 효과는 아래 줄에 적는다. -->
-<div class="box" id="box"></div>
+<html lang="ko"><head><meta charset="utf-8"><title>입력기 ⑦ 파일 · 사진 — 유형마다</title><style>@import url("../../values/values.css");</style></head><body>
+<!-- 유형 보기(값은 지어낸 예시). 틀은 inputs/kinds.js, 키 하나하나 시험은 keys/demo.html -->
 <script type="module">
+import { kinds } from '../kinds.js';
 import { fileInput } from './draw.js';
-const paintPic = () => { const c = document.createElement('canvas'); c.width = 320; c.height = 180; const g = c.getContext('2d'), tone = (n) => getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim();
+const paint = () => { const c = document.createElement('canvas'), g = c.getContext('2d'), tone = (n) => getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim(); c.width = 320; c.height = 180;
   g.fillStyle = tone('파랑-2'); g.fillRect(0, 0, 320, 180); g.fillStyle = tone('상태-완료'); g.beginPath(); g.arc(160, 76, 34, 0, 7); g.fill(); g.beginPath(); g.arc(160, 190, 70, 0, 7); g.fill(); return c.toDataURL('image/png'); };
-const PIC = paintPic();
-const ROWS = [
-  ['photo', '사진 · 하나', { kind: '사진', v: PIC, name: '예시 학생', label: '사진' }],
-  ['one', '파일 · 하나', { kind: '파일', v: [{ n: '재학증명서.pdf', s: 245760 }], accept: ['pdf', 'hwp'], maxMB: 1, label: '재학증명서' }],
-  ['many', '파일 · 여럿', { kind: '파일', many: true, v: [{ n: '상담기록.hwp', s: 48128 }, { n: '성적표.xlsx', s: 1572864 }, { n: '시험지.png', s: 734003 }], maxMB: 2, label: '첨부 파일' }],
-  ['photo0', '사진 · 빈 값(이름 첫 글자 · 네모)', { kind: '사진', v: '', name: '예시 학생', square: true }],
-  ['one0', '파일 · 빈 값', { kind: '파일', accept: ['pdf'], maxMB: 1 }],
-  ['wrong', '틀린 값(이름 글 · 크기 모름)', { kind: '파일', many: true, v: '메모, 옛자료.zip' }],
-  ['photoRo', '사진 · 못 고침(고정)', { kind: '사진', v: PIC, name: '예시 학생', ro: true }],
-  ['oneRo', '파일 · 못 고침(자동)', { kind: '파일', v: [{ n: '출석부.pdf', s: 91000 }], ro: '출석에서 만들어지는 파일입니다', roKind: '자동' }],
-  ['noneRo', '못 고침 · 빈 값', { kind: '파일', v: '', ro: true }],
-];
-window.API = {}; window.LOG = {}; window.SAVED = {}; window.MANUAL = false;
-const wait = {};
-window.finish = (cell, id) => { const w = wait[cell + '/' + id]; if (w) { delete wait[cell + '/' + id]; w(); } };
-const box = document.getElementById('box');
-for (const [cell, name, o] of ROWS) {
-  box.insertAdjacentHTML('beforeend', '<div><h3>' + name + '</h3><div class="cell" id="' + cell + '"></div><pre id="o-' + cell + '"></pre></div>');
-  const out = document.getElementById('o-' + cell); window.LOG[cell] = [];
-  const api = window.API[cell] = fileInput(document.getElementById(cell), o, (f) => {
-    window.LOG[cell].push(f);
-    out.textContent = f.t + (f.t === 'save' ? ' ' + (typeof f.v === 'string' ? (f.v ? '그림 주소' : '빈 값') : JSON.stringify(f.v.map((x) => x.n))) : f.text ? ' ' + f.text : f.ids ? ' ' + f.ids.join(',') : f.id ? ' ' + f.id : '');
-    if (f.t === 'save') window.SAVED[cell] = f.v;
-    if (f.t === 'cancelUpload') delete wait[cell + '/' + f.id];
-    if (f.t === 'upload') f.files.forEach((file, i) => { const id = f.ids[i];
-      const end = () => (/^실패/.test(file.name) ? api.send({ type: 'failed', id }) : api.send({ type: 'uploaded', id, file: f.photo ? { src: URL.createObjectURL(file) } : {} }));
-      setTimeout(() => { api.send({ type: 'progress', id, pct: 40 }); if (window.MANUAL) wait[cell + '/' + id] = end; else setTimeout(end, 80); }, 40); });
-  });
-}
+/* 올리기 흉내: 서버 없이 진행 40 → 다 올라옴 */
+const input = (host, o, cb) => { const x = fileInput(host, o, (f) => { cb(f); if (f.t === 'upload') f.files.forEach((file, i) => { const id = f.ids[i]; setTimeout(() => x.send({ type: 'progress', id, pct: 40 }), 100); setTimeout(() => x.send({ type: 'uploaded', id, file: f.photo ? { src: URL.createObjectURL(file) } : {} }), 500); }); }); return x; };
+kinds(input, [
+  ['사진', paint(), { kind: '사진', name: '예시 학생' }],
+  ['파일 하나', [{ n: '재학증명서.pdf', s: 245760 }], { kind: '파일' }],
+  ['파일 여럿', [{ n: '상담기록.hwp', s: 48128 }, { n: '성적표.xlsx', s: 1572864 }], { kind: '파일', many: true }],
+]);
 </script>
 </body></html>

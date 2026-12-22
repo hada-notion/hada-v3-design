@@ -11,7 +11,7 @@ import { icon } from "../../icons/icon.js";
 import * as L from "./logic.mjs";
 
 export const fileCss = css`
-.in-f{position:relative;box-sizing:border-box;width:100%;min-width:0;display:flex;flex-direction:column;gap:var(--간격-8);border-radius:var(--모서리-4);outline:none;color:var(--회색-9)}
+.in-f{position:relative;box-sizing:border-box;width:100%;min-width:0;padding:var(--간격-붙임) 0;display:flex;flex-direction:column;gap:var(--간격-8);border-radius:var(--모서리-4);outline:none;color:var(--회색-9)}
 .in-f.ro:focus-visible{box-shadow:0 0 0 var(--선-1) var(--강조)}
 .in-f-pick{display:none}
 .in-f-drop{box-sizing:border-box;height:var(--크기-112);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--간격-4);border:var(--선-점선);border-color:var(--ink);border-radius:var(--모서리-4);background:var(--bg);color:var(--회색-6);font-size:var(--글자-13);cursor:pointer;outline:none}
@@ -89,6 +89,7 @@ export function fileInput(host, o, cb) {
   }
   function send(ev) {
     if (dead || !ev) return;
+    if (ev.type === "set") { val = ev.v == null ? "" : ev.v; s = L.init(Object.assign({}, o, { v: val })); paint(); return; }   /* 밖에서 바뀐 값 */
     const r = L.on(s, ev); s = r.s;
     const note = r.fx.find((f) => f.t === "notice");
     if (!s.ro) { if (note) why = note.text; else if (["drop", "choose", "paste", "remove", "uploaded"].includes(ev.type)) why = ""; }

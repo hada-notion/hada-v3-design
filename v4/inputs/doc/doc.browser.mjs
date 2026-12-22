@@ -1,5 +1,5 @@
 // 공용 편집기 — 부품을 브라우저로 눌러 보는 시험. 돌리기: node v4/inputs/doc/doc.browser.mjs
-// 시험 쪽(demo.html)을 v4 폴더 뿌리로 열어 자리별 겉 · 줄임 · 블록 메뉴 · 단축키 · 블록 고름 · 마크다운 붙여넣기 · 채움 칸 · 미리 보기를 확인한다.
+// 시험 쪽(keys/demo.html)을 v4 폴더 뿌리로 열어 자리별 겉 · 줄임 · 블록 메뉴 · 단축키 · 블록 고름 · 마크다운 붙여넣기 · 채움 칸 · 미리 보기를 확인한다.
 // 도면: 서버 저장소 docs/기준/화면/편집기-261219.md 3장 · 4장 · 6장 · 단축키.md 5장
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -16,7 +16,7 @@ const fresh = async () => {
   await page.route('http://v4.test/**', (route) => { const rel = decodeURIComponent(new URL(route.request().url()).pathname).replace(/^\/+/, ''), f = path.join(V4, rel);
     if (/(^|\/)\.\.(\/|$)/.test(rel) || !fs.existsSync(f)) return route.fulfill({ status: 404, body: '' }); route.fulfill({ status: 200, contentType: TYPE[path.extname(rel)] || 'text/plain', body: fs.readFileSync(f, 'utf8') }); });
   const errs = []; page.on('pageerror', (e) => errs.push(String(e)));
-  await page.goto('http://v4.test/inputs/doc/demo.html'); await page.waitForFunction(() => window.LOG && window.LOG.sent && document.getElementById('sent')._ready);
+  await page.goto('http://v4.test/inputs/doc/keys/demo.html'); await page.waitForFunction(() => window.LOG && window.LOG.sent && document.getElementById('sent')._ready);
   page.errs = errs; return page;
 };
 // 편집기 하나를 들여다보는 도우미

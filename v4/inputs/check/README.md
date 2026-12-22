@@ -9,5 +9,5 @@
 - 도면: 서버 저장소 `docs/기준/화면/시안/정보탭-시안-5판/Inputs.dc.html` ⑤ · `docs/기준/화면/결정표-입력창-표기-261219.md` B9 · B14 · `docs/기준/화면/특수속성-입력창-전수조사-261222.md` S9
 - 표 칸: 닫힌 모습은 `checkCell(o, 값)`(같은 얼굴 글 · 눌리지 않게 inert · 못 고침 표지 없음)이 그리고, 누름 · 키는 표가 받는다 — 한 번 = 고름 · 한 번 더 · Enter · F2 = 바뀜(다른 칸과 같은 규칙)
 - 그리기 층 `draw.js`: `checkInput(host, o, cb)` → `{ send, value, view, el, destroy }`(o = 위 받는 것 + `size` '칸' = 표 칸을 꽉 채움). 단추라 누름 · Space · Enter 로 바뀐다. 자기 누름은 자리로 번지지 않게 막는다(자리의 누름과 겹쳐 두 번 바뀌지 않게). `view()` 는 포커스가 안에 있으면 `mode` 'sel'. 못 고치는 칸은 표지(자물쇠 · 계산)를 옆에 두고 누르면 `notice` 만
-- 시험판 `demo.html`(꼴마다 · 빈 값 · 틀린 값 · 못 고침 · 표 칸) · 브라우저 시험 `node v4/inputs/check/check.browser.mjs`
+- 유형 보기 `demo.html` · 키 시험 쪽 `keys/demo.html`(꼴마다 · 빈 값 · 틀린 값 · 못 고침 · 표 칸) · 브라우저 시험 `node v4/inputs/check/check.browser.mjs`
 - 시험: `node --test "v4/inputs/**/*.test.mjs"`

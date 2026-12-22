@@ -1,5 +1,5 @@
 // 입력기 ⑦ 파일 · 사진 — 그리기 층을 브라우저로 눌러 보는 시험. 돌리기: node v4/inputs/file/file.browser.mjs
-// 시험 쪽(demo.html — 서버 없는 가짜 처리기)을 열어 끌어다 놓기 · 고르기 창 · 붙여넣기 · 올리는 중 막대 · × · 한도(꼴 · 크기 · 하나만) 이유 줄 · 사진 바꾸기 · 지우기 · 못 고침 · 빈 값 · 틀린 값을 확인한다.
+// 시험 쪽(keys/demo.html — 서버 없는 가짜 처리기)을 열어 끌어다 놓기 · 고르기 창 · 붙여넣기 · 올리는 중 막대 · × · 한도(꼴 · 크기 · 하나만) 이유 줄 · 사진 바꾸기 · 지우기 · 못 고침 · 빈 값 · 틀린 값을 확인한다.
 // v4 폴더를 뿌리로 연다(값 한 장 · 아이콘 부품을 읽음).
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -16,7 +16,7 @@ const fresh = async () => {
   const page = await browser.newPage({ viewport: { width: 1100, height: 900 } });
   await page.route('http://v4.test/**', (route) => { const rel = decodeURIComponent(new URL(route.request().url()).pathname).replace(/^\/+/, ''), b = /(^|\/)\.\.(\/|$)/.test(rel) ? null : readV4(rel); if (b == null) return route.fulfill({ status: 404, body: '' }); route.fulfill({ status: 200, contentType: TYPE[path.extname(rel)] || 'text/plain', body: b }); });
   const errs = [], reqs = []; page.on('pageerror', (e) => errs.push(String(e))); page.on('request', (r) => { if (!/^(http:\/\/v4\.test\/|blob:|data:)/.test(r.url())) reqs.push(r.url()); });
-  await page.goto('http://v4.test/inputs/file/demo.html'); await page.waitForFunction(() => window.API && window.API.noneRo);
+  await page.goto('http://v4.test/inputs/file/keys/demo.html'); await page.waitForFunction(() => window.API && window.API.noneRo);
   page.errs = errs; page.reqs = reqs; return page;
 };
 // 파일 = [이름, 바이트, 종류]. 끌어다 놓기 · 붙여넣기는 쪽 안에서 만든 파일로 일을 일으킨다

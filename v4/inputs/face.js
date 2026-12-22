@@ -2,7 +2,7 @@
 import { css } from "../core/dom.js";
 
 export const faceCss = css`
-.in-pf:focus-visible,.in-pf.on,.in-c:focus-visible,.in-c.open,.pk.on{background:var(--회색-1)}
-.in-pf:focus-visible,.in-pf.on,.in-c:focus-visible,.in-c.open,.pk.on:not(.sz-cell){box-shadow:inset 0 0 0 var(--선-1) var(--강조)}
+.in-pf:focus-visible,.in-pf.on,.in-c.open,.pk.on{background:var(--회색-1)}
+.in-pf:focus-visible,.in-pf.on,.in-c.open,.pk.on:not(.sz-cell){box-shadow:inset 0 0 0 var(--선-1) var(--강조)}
 .in-pf-t,.in-c-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 `;

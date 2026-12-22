@@ -1,0 +1,21 @@
+// 유형 보기 — 입력기를 유형마다 실제 정보 줄(info/rows.js)에 놓아 보는 쪽이 같이 쓰는 틀: 구역 제목 아래 '속성명 | 입력창'. 폴더마다의 demo.html 이 유형 목록만 넘긴다(로그인 · 서버 없음, 저장은 이 쪽 메모리에만).
+//   kinds(입력기, 유형 목록 [[속성명, 값, 입력기에 넘길 것] …], 빈 값에서 뺄 속성명 [])
+import { css, style } from "../core/dom.js";
+import { infoRows } from "../info/rows.js";
+
+export const kindsCss = css`
+body{margin:0;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9);background:var(--회색-1)}
+.kd{display:flex;flex-direction:column;gap:var(--간격-묶음);max-width:var(--창폭-기본);padding:var(--간격-24) var(--간격-24) var(--크기-300)}
+`;
+
+export function kinds(input, list, skip) {
+  style(kindsCss);
+  const box = document.createElement("div"), saved = {}; box.className = "kd"; document.body.appendChild(box);
+  const put = (title, rows) => {
+    const el = document.createElement("div"); box.appendChild(el);
+    rows.forEach(([label, v]) => { saved[title + label] = v; });
+    infoRows(el, { title, rows: rows.map(([label, , o]) => Object.assign({ key: title + label, label }, o)), value: (k) => saved[k], save: (k, v) => { saved[k] = v; }, input });
+  };
+  put("값이 있을 때", list);
+  put("비어 있을 때", list.filter((x) => !(skip || []).includes(x[0])).map(([label, , o]) => [label, "", o]));
+}

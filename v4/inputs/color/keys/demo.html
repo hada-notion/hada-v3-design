@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>입력기 ⑥ 색 — 꼴 · 빈 값 · 못 고침 · 틀린 값</title>
+<style>@import url("../../../values/values.css");body{margin:0;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9);background:var(--회색-1)}.box{display:grid;grid-template-columns:repeat(2,var(--크기-280));gap:var(--간격-8) var(--간격-60);padding:var(--간격-24)}h3{margin:var(--간격-12) 0 var(--간격-6);font-size:var(--글자-13);font-weight:var(--굵기-600)}.cell{position:relative}pre{font-family:inherit;font-size:var(--글자-12);color:var(--회색-6);margin:var(--간격-4) 0 0;min-height:var(--크기-18);white-space:pre-wrap}.gap{grid-column:1 / -1;height:var(--크기-280)}</style></head><body>
+<!-- 로그인 없이 보는 시험 쪽. 값은 예시. 값 한 장(v4/values/values.css) · 아이콘 부품을 읽으므로 v4 폴더를 뿌리로 하는 작은 서버로 연다(color.browser.mjs 가 그렇게 엶).
+     부르는 쪽 흉내: 효과(save · addColor · notice · close)를 받아 아래 줄에 적는다. 학원이 더한 색 · 추천 색의 색코드는 값 한 장의 고르기 색에서 읽는다. -->
+<div class="box" id="box"></div>
+<script type="module">
+import { colorInput } from '../draw.js';
+const hexOf = (name) => getComputedStyle(document.documentElement).getPropertyValue('--' + name).trim();
+const pre = (...L) => L.map((n) => ({ n, hex: hexOf('고르기-' + n) }));
+const fixedHex = ['회색-5', '상태-비활성', '고르기-갈색-점', '상태-경고', '상태-새로움', '상태-정상', '상태-완료', '고르기-보라-점', '고르기-분홍-점', '상태-끝'].map(hexOf);
+const more = () => [{ n: '하늘', hex: hexOf('고르기-하늘') }, { n: '민트', hex: hexOf('고르기-민트') }, { n: '은색', hex: hexOf('고르기-은색'), off: true }];
+const ROWS = [
+  ['fixed', '고정 색', { v: '주황', addable: false, label: '일정 색' }],
+  ['more', '고정 색 + 더한 색', { v: '하늘', more: more(), presets: pre('연두', '하늘', '라벤더', '자주', '살구', '베이지'), fixedHex, label: '옵션 색' }],
+  ['empty', '빈 값', { v: '', addable: false }],
+  ['wrong', '틀린 값(판에 없는 색)', { v: '청록', addable: false }],
+  ['auto', '못 고침 · 자동', { v: '초록', ro: '상태에 따라 정해지는 색입니다', roKind: '자동' }],
+  ['lock', '못 고침 · 고정', { v: '파랑', ro: true }],
+  ['low', '아래쪽 칸(판이 위로)', { v: '빨강', more: more(), fixedHex }],
+];
+window.API = {}; window.LOG = {};
+const box = document.getElementById('box');
+for (const [id, name, o] of ROWS) {
+  if (id === 'low') box.insertAdjacentHTML('beforeend', '<div class="gap"></div>');
+  box.insertAdjacentHTML('beforeend', '<div><h3>' + name + '</h3><div class="cell" id="' + id + '"></div><pre id="o-' + id + '"></pre></div>');
+  const out = document.getElementById('o-' + id); window.LOG[id] = [];
+  document.getElementById(id).addEventListener('mousedown', (e) => { if (window.API[id].view().mode !== 'edit') e.preventDefault(); });
+  document.getElementById(id).addEventListener('click', (e) => { const x = window.API[id]; if (x.view().mode === 'edit') return; if (o.ro) x.send({ type: 'press' }); else x.open(); });   /* 자리 흉내: 누르면 바로 엶(못 고침 = 고름 → 이유) */
+  window.API[id] = colorInput(document.getElementById(id), o, (f) => { window.LOG[id].push(f); out.textContent = f.t + (f.v != null ? ' ' + f.v : f.n ? ' ' + f.n + ' ' + f.hex : f.text ? ' ' + f.text : ''); });
+}
+</script>
+</body></html>

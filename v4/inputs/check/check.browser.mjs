@@ -1,5 +1,5 @@
 // 입력기 ⑤ 체크 — 그리기 층을 브라우저로 눌러 보는 시험. 돌리기: node v4/inputs/check/check.browser.mjs
-// 작은 시험 쪽(demo.html)을 열어 꼴마다(체크 상자 · 상태 칩 줄 · 접힌 칩 · 빈 값 · 틀린 값 · 못 고침 · 표 칸) 누름 · Space · Ctrl+Z · 이유 한 줄을 확인한다. v4 폴더를 뿌리로 연다.
+// 작은 시험 쪽(keys/demo.html)을 열어 꼴마다(체크 상자 · 상태 칩 줄 · 접힌 칩 · 빈 값 · 틀린 값 · 못 고침 · 표 칸) 누름 · Space · Ctrl+Z · 이유 한 줄을 확인한다. v4 폴더를 뿌리로 연다.
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -15,7 +15,7 @@ const fresh = async () => {
   const page = await browser.newPage({ viewport: { width: 700, height: 1000 } });
   await page.route('http://v4.test/**', (route) => { const rel = decodeURIComponent(new URL(route.request().url()).pathname).replace(/^\/+/, ''), b = /(^|\/)\.\.(\/|$)/.test(rel) ? null : readV4(rel); if (b == null) return route.fulfill({ status: 404, body: '' }); route.fulfill({ status: 200, contentType: TYPE[path.extname(rel)] || 'text/plain', body: b }); });
   const errs = []; page.on('pageerror', (e) => errs.push(String(e)));
-  await page.goto('http://v4.test/inputs/' + path.basename(HERE) + '/demo.html'); await page.waitForFunction(() => window.READY);
+  await page.goto('http://v4.test/inputs/' + path.basename(HERE) + '/keys/demo.html'); await page.waitForFunction(() => window.READY);
   page.errs = errs; return page;
 };
 const tick = (page) => page.waitForTimeout(30);

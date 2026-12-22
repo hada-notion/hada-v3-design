@@ -115,7 +115,7 @@ export function view(s) {
     drop: { text: T.drop, over: s.over, bg: s.over ? '강조-연한바탕' : '없음', line: s.over ? '강조' : '회색-3' },
     rows: s.rows.map((r) => ({ id: r.id, t: r.n, size: sizeText(r.s), icon: iconOf(r.ext), src: str(r.src), upOn: r.up != null, up: r.up == null ? 0 : r.up, bar: '강조', ink: r.up != null ? '회색-6' : '회색-9' })),
     pic: s.photo ? { has: !!top, src: top ? top.src : '', ini: s.name.slice(0, 1), alt: s.name, square: s.square, busy } : null,
-    empty: !s.rows.length,
+    empty: !s.rows.length, clearOn: false,   /* 지우기는 줄마다의 × · 사진 지우기 단추 — 정보 줄의 ×는 없음 */
     readOnly: !!s.ro, icon: s.ro ? (s.roKind === '자동' ? '계산' : '자물쇠') : '', iconTitle: s.ro ? (typeof s.ro === 'string' ? s.ro : T.ro) : '',
   };
 }

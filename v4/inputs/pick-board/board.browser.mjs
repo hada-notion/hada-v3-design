@@ -1,5 +1,5 @@
 // 입력기 ③ 고르기 판 — 그리기 층을 브라우저로 눌러 보는 시험. 돌리기: node v4/inputs/pick-board/board.browser.mjs   (캡처도 남기려면 SHOTS=<폴더>)
-// 작은 시험 쪽(demo.html)을 열어 닫힌 모습(칩 · 밑줄 글) · 열기 · 키(↑↓ Enter Esc Tab) · 찾기 · 여럿 · 새 값 더하기 · 흐린 줄 · 못 고치는 칸 · 판 자리를 확인한다. v4 폴더를 뿌리로 연다(값 한 장 · 아이콘 부품을 읽음).
+// 작은 시험 쪽(keys/demo.html)을 열어 닫힌 모습(칩 · 밑줄 글) · 열기 · 키(↑↓ Enter Esc Tab) · 찾기 · 여럿 · 새 값 더하기 · 흐린 줄 · 못 고치는 칸 · 판 자리를 확인한다. v4 폴더를 뿌리로 연다(값 한 장 · 아이콘 부품을 읽음).
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -16,7 +16,7 @@ const fresh = async () => {
   const ctx = await browser.newContext({ viewport: { width: 900, height: 1000 }, deviceScaleFactor: 2 }), page = await ctx.newPage();
   await page.route('http://v4.test/**', (route) => { const rel = decodeURIComponent(new URL(route.request().url()).pathname).replace(/^\/+/, ''), b = /(^|\/)\.\.(\/|$)/.test(rel) ? null : readV4(rel); if (b == null) return route.fulfill({ status: 404, body: '' }); route.fulfill({ status: 200, contentType: TYPE[path.extname(rel)] || 'text/plain', body: b }); });
   const errs = []; page.on('pageerror', (e) => errs.push(String(e)));
-  await page.goto('http://v4.test/inputs/pick-board/demo.html'); await page.waitForFunction(() => window.IN && window.IN.low);
+  await page.goto('http://v4.test/inputs/pick-board/keys/demo.html'); await page.waitForFunction(() => window.IN && window.IN.low);
   page.errs = errs; return page;
 };
 const H = (page, id) => ({
