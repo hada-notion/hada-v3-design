@@ -12,16 +12,16 @@ import { icon } from "../../icons/icon.js";
 import * as L from "./logic.mjs";
 
 export const checkCss = css`
-.in-c{box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-붙임);min-width:0;min-height:var(--크기-36);padding:0 var(--간격-칸여백) 0 var(--간격-묶음)}
-.in-c.sz-cell{position:absolute;left:0;top:0;width:100%;height:100%;min-height:0}
-.in-c button{margin:0;font-family:inherit;cursor:pointer;outline:none}
-.in-c.ro button{cursor:default}
-.in-c-b{flex:none;box-sizing:border-box;width:var(--크기-20);height:var(--크기-20);display:flex;align-items:center;justify-content:center;padding:0;border:var(--선-1-5) solid var(--회색-4);border-radius:var(--모서리-5);background:transparent;color:var(--강조-위글자)}
-.in-c-b.on{border-color:var(--강조);background:var(--강조)}
-.in-c-chip{flex:none;box-sizing:border-box;display:inline-flex;align-items:center;min-width:var(--크기-32);height:var(--크기-24);padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-6);font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기);line-height:1;white-space:nowrap;background:var(--bg);color:var(--ink)}
-.in-c-chip.off{box-shadow:inset 0 0 0 var(--선-1) var(--회색-3)}
-.in-c button:focus-visible{box-shadow:0 0 0 var(--선-굵게) var(--회색-1),0 0 0 calc(var(--선-굵게) * 2) var(--강조)}
-.in-c-ro{flex:none;display:flex;align-items:center;margin-left:var(--간격-붙임);color:var(--아이콘-흐림)}
+.in-k{box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-붙임);min-width:0;min-height:var(--크기-36);padding:0 var(--간격-칸여백) 0 var(--간격-묶음)}
+.in-k.sz-cell{position:absolute;left:0;top:0;width:100%;height:100%;min-height:0}
+.in-k button{margin:0;font-family:inherit;cursor:pointer;outline:none}
+.in-k.ro button{cursor:default}
+.in-k-b{flex:none;box-sizing:border-box;width:var(--크기-20);height:var(--크기-20);display:flex;align-items:center;justify-content:center;padding:0;border:var(--선-1-5) solid var(--회색-4);border-radius:var(--모서리-5);background:transparent;color:var(--강조-위글자)}
+.in-k-b.on{border-color:var(--강조);background:var(--강조)}
+.in-k-chip{flex:none;box-sizing:border-box;display:inline-flex;align-items:center;min-width:var(--크기-32);height:var(--크기-24);padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-6);font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기);line-height:1;white-space:nowrap;background:var(--bg);color:var(--ink)}
+.in-k-chip.off{box-shadow:inset 0 0 0 var(--선-1) var(--회색-3)}
+.in-k button:focus-visible{box-shadow:0 0 0 var(--선-굵게) var(--회색-1),0 0 0 calc(var(--선-굵게) * 2) var(--강조)}
+.in-k-ro{flex:none;display:flex;align-items:center;margin-left:var(--간격-붙임);color:var(--아이콘-흐림)}
 `;
 const ICON = { "자물쇠": "lock", "계산": "calc" };
 const tone = (name) => (name === "없음" ? "transparent" : "var(--" + name + ")");
@@ -35,17 +35,17 @@ export function checkInput(host, o, cb) {
 
   function html(v) {
     const lab = v.label ? ' aria-label="' + esc(v.label) + '"' : "", dis = v.readOnly ? ' aria-disabled="true"' : "";
-    const ro = v.readOnly ? '<span class="in-c-ro" title="' + esc(v.iconTitle) + '">' + icon(ICON[v.icon], 13, 2.2) + "</span>" : "";
-    if (v.shape === "상자") return '<button type="button" class="in-c-b' + (v.on ? " on" : "") + '" role="checkbox" data-c="press" aria-checked="' + v.on + '"' + lab + dis + ">" + (v.on ? icon("check", 13, 3.2) : "") + "</button>" + ro;
-    const chip = (c, act) => '<button type="button" class="in-c-chip' + (c.on ? "" : " off") + '" data-c="' + act + '" data-v="' + esc(c.v) + '" aria-pressed="' + c.on + '" style="--bg:' + tone(c.bg) + ";--ink:" + tone(c.ink) + '"' + dis + ">" + esc(c.t) + "</button>";
-    if (v.shape === "칩-하나") return (v.empty ? '<button type="button" class="in-c-chip off" data-c="press"' + lab + dis + "></button>" : chip(v.chips[0], "press")) + ro;
+    const ro = v.readOnly ? '<span class="in-k-ro" title="' + esc(v.iconTitle) + '">' + icon(ICON[v.icon], 13, 2.2) + "</span>" : "";
+    if (v.shape === "상자") return '<button type="button" class="in-k-b' + (v.on ? " on" : "") + '" role="checkbox" data-c="press" aria-checked="' + v.on + '"' + lab + dis + ">" + (v.on ? icon("check", 13, 3.2) : "") + "</button>" + ro;
+    const chip = (c, act) => '<button type="button" class="in-k-chip' + (c.on ? "" : " off") + '" data-c="' + act + '" data-v="' + esc(c.v) + '" aria-pressed="' + c.on + '" style="--bg:' + tone(c.bg) + ";--ink:" + tone(c.ink) + '"' + dis + ">" + esc(c.t) + "</button>";
+    if (v.shape === "칩-하나") return (v.empty ? '<button type="button" class="in-k-chip off" data-c="press"' + lab + dis + "></button>" : chip(v.chips[0], "press")) + ro;
     return v.chips.map((c) => chip(c, "pick")).join("") + ro;
   }
   function paint() {
     const v = L.view(s), h = html(v);
     if (h === sig) return;
     const at = [...box.querySelectorAll("button")].indexOf(document.activeElement);   /* 다시 그려도 포커스는 같은 자리 단추에 */
-    sig = h; box.className = "in-c" + (o.size === "칸" ? " sz-cell" : "") + (v.readOnly ? " ro" : "");
+    sig = h; box.className = "in-k" + (o.size === "칸" ? " sz-cell" : "") + (v.readOnly ? " ro" : "");
     if (v.shape !== "상자") { box.setAttribute("role", "group"); if (v.label) box.setAttribute("aria-label", v.label); }
     box.innerHTML = h;
     if (at >= 0) { const b = box.querySelectorAll("button"); (b[at] || b[0]).focus({ preventScroll: true }); }

@@ -31,9 +31,9 @@ const H = (page, key) => {
     btn: (i) => page.locator(root + ' button').nth(i || 0),
     label: () => page.locator(root + ' .if-l'),
     checked: () => all('button', (el) => el.getAttribute('aria-checked')).then((x) => x[0]),
-    mark: () => all('.in-c-b svg', () => 1).then((x) => x.length),
+    mark: () => all('.in-k-b svg', () => 1).then((x) => x.length),
     chips: () => all('button', (el) => el.textContent + (el.getAttribute('aria-pressed') === 'true' ? '*' : '')).then((x) => x.join(' ')),
-    ro: () => all('.in-c-ro', (el) => el.title).then((x) => x[0] || null),
+    ro: () => all('.in-k-ro', (el) => el.title).then((x) => x[0] || null),
     disabled: () => all('button', (el) => el.getAttribute('aria-disabled')).then((x) => x.join()),
     focused: () => all('button', (el) => document.activeElement === el).then((x) => x.indexOf(true)),
     saved: () => page.evaluate((k) => window.SAVED[k], key),
@@ -51,7 +51,7 @@ await T('체크 상자: Space 로 바뀜(포커스는 그대로) · Ctrl+Z = 방
 await T('체크 상자: 줄 이름 쪽을 눌러도 바뀜', async (p) => { const h = H(p, 'no'); await click(p, h.label()); eq(await h.checked(), 'true'); eq(await h.log(), 'save:true'); });
 await T('못 고치는 칸: 눌러도 · Space 로도 그대로 + 이유 한 줄 + 표지(고정 = 자물쇠 · 자동 = 계산)', async (p) => { const h = H(p, 'lock'); eq(await h.ro(), '수강료 설정에서 바꿉니다'); eq(await h.disabled(), 'true'); await click(p, h.btn()); eq(await h.checked(), 'true'); eq(await h.saved(), true); eq(await h.log(), 'notice'); eq(await h.why(), '수강료 설정에서 바꿉니다');
   const a = H(p, 'auto'); eq(await a.ro(), '수납 기록으로 계산한 값입니다'); await a.btn().focus(); await K(p, 'Space'); eq(await a.checked(), 'false'); eq(await a.why(), '수납 기록으로 계산한 값입니다'); eq(await H(p, 'yes').ro(), null);
-  const d = await p.evaluate(() => [...document.querySelectorAll('#rows .in-c-ro svg path')].map((x) => x.getAttribute('d'))); eq(d.length, 3); assert.notEqual(d[0], d[1]); eq(d[0], d[2]); });
+  const d = await p.evaluate(() => [...document.querySelectorAll('#rows .in-k-ro svg path')].map((x) => x.getAttribute('d'))); eq(d.length, 3); assert.notEqual(d[0], d[1]); eq(d[0], d[2]); });
 await T('상태 칩 줄: 목록을 열지 않고 칩을 바로 누름 = 저장 · 켜진 칩을 다시 눌러도 아무 일 없음', async (p) => { const h = H(p, 'chips'); eq(await h.chips(), '재원* 휴원 퇴원'); await click(p, h.btn(1)); eq(await h.chips(), '재원 휴원* 퇴원'); eq(await h.saved(), 'rest'); eq(await h.focused(), 1); await click(p, h.btn(1)); eq(await h.log(), 'save:rest');
   await h.btn(2).focus(); await K(p, 'Space'); eq(await h.saved(), 'off'); eq(await h.focused(), 2); await K(p, 'Control+z'); eq(await h.chips(), '재원 휴원* 퇴원'); eq(await h.saved(), 'rest'); });
 await T('상태 칩 줄: 빈 값 · 틀린 값(옵션에 없는 값) = 켜진 칩 없음, 누르면 그 값으로 · 못 고침 = 그대로', async (p) => { eq(await H(p, 'chips0').chips(), '재원 휴원 퇴원'); const h = H(p, 'bad'); eq(await h.chips(), '재원 휴원 퇴원'); eq(await h.saved(), '졸업'); await click(p, h.btn(0)); eq(await h.chips(), '재원* 휴원 퇴원'); eq(await h.saved(), 'on');
@@ -59,7 +59,7 @@ await T('상태 칩 줄: 빈 값 · 틀린 값(옵션에 없는 값) = 켜진 �
 await T('접힌 칩: 누를 때마다 다음 값 · 끝이면 처음으로 · 빈 값이면 첫 값부터', async (p) => { const h = H(p, 'fold'); eq(await h.chips(), '출석*'); await click(p, h.btn()); eq(await h.chips(), '지각*'); await K(p, 'Space'); eq(await h.chips(), '결석*'); await K(p, 'Space'); eq(await h.chips(), '출석*'); eq(await h.log(), 'save:지각,save:결석,save:출석');
   const e = H(p, 'fold0'); eq(await e.chips(), ''); await click(p, e.btn()); eq(await e.chips(), '출석*'); eq(await e.saved(), '출석'); });
 await T('칩 색은 옵션이 준 값 이름 · 꺼진 칩은 바탕 없음', async (p) => { const c = await p.evaluate(() => { const g = (s) => getComputedStyle(document.querySelector(s)), v = (n) => getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim(); const on = g('#rows [data-if="8"] button'), off = g('#rows [data-if="4"] button:nth-child(2)'); const t = document.createElement('i'); t.style.color = v('초록-6'); document.body.appendChild(t); const ink = getComputedStyle(t).color; t.style.color = v('초록-2'); return [on.color === ink, on.backgroundColor === getComputedStyle(t).color, off.backgroundColor, on.height]; }); assert.deepEqual(c, [true, true, 'rgba(0, 0, 0, 0)', '24px']); });
-await T('표 칸: 칸을 꽉 채움 · 누름 = 저장', async (p) => { const h = H(p, 'c-box'); const m = await p.evaluate(() => { const b = document.querySelector('#c-box .in-c'), c = document.getElementById('c-box'); return [b.offsetHeight === c.clientHeight, b.offsetWidth === c.clientWidth, document.querySelector('#c-box button').offsetWidth]; }); assert.deepEqual(m, [true, true, 20]);
+await T('표 칸: 칸을 꽉 채움 · 누름 = 저장', async (p) => { const h = H(p, 'c-box'); const m = await p.evaluate(() => { const b = document.querySelector('#c-box .in-k'), c = document.getElementById('c-box'); return [b.offsetHeight === c.clientHeight, b.offsetWidth === c.clientWidth, document.querySelector('#c-box button').offsetWidth]; }); assert.deepEqual(m, [true, true, 20]);
   await click(p, h.btn()); eq(await h.saved(), true); const a = H(p, 'c-att'); eq(await a.chips(), '지각*'); await click(p, a.btn()); eq(await a.saved(), '결석'); await K(p, 'Control+z'); eq(await a.saved(), '지각'); eq(await a.chips(), '지각*'); });
 
 await browser.close();

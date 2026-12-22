@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>입력기 ① 글 — 꼴마다</title>
+<style>@import url("../../values/values.css");
+body{margin:0;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}.box{width:460px;padding:var(--간격-24)}h3{margin:var(--간격-20) 0 var(--간격-6);font-size:var(--글자-13);font-weight:var(--굵기-600)}
+.cells{display:flex}.cell{position:relative;width:150px;height:45px;border:var(--선-테두리)}pre{font-size:var(--글자-12);margin:var(--간격-4) 0 0;min-height:var(--크기-16);white-space:pre-wrap}</style></head><body>
+<!-- 글 입력기를 꼴마다 띄우는 작은 시험 쪽(로그인 · 서버 없음, 값은 지어낸 예시).
+     자리 둘: 정보 줄(v4/info/rows.js) · 표 칸 흉내(size '칸'). 저장 · 되돌리기는 입력기가 낸 효과를 받아 이 쪽 메모리에만 둔다. -->
+<div class="box"><h3>정보 줄</h3><div id="rows"></div><pre id="o-rows"></pre>
+<h3>표 칸</h3><div class="cells"><div class="cell" id="c-text"></div><div class="cell" id="c-won"></div><div class="cell" id="c-tel"></div></div><pre id="o-cell"></pre></div>
+<script type="module">
+import { infoRows } from '../../info/rows.js';
+import { textInput } from './draw.js';
+const ROWS = [
+  { key: 'text', label: '이름', v: '예시 학생', kind: '글', req: true },
+  { key: 'text0', label: '주소(빈 값)', v: '', kind: '글', ph: '주소' },
+  { key: 'num', label: '정원', v: '1250', kind: '숫자' },
+  { key: 'won', label: '수강료', v: '250000', kind: '금액' },
+  { key: 'tel', label: '연락처', v: '010-0000-0001', kind: '전화' },
+  { key: 'tel0', label: '연락처(빈 값)', v: '', kind: '전화' },
+  { key: 'code', label: '학생 번호', v: 'A-0012', kind: '번호' },
+  { key: 'mail', label: '이메일', v: 'hello@example.test', kind: '이메일' },
+  { key: 'bad', label: '이메일(틀린 값)', v: 'example', kind: '이메일' },
+  { key: 'lock', label: '학생 번호(못 고침)', v: 'A-0013', kind: '번호', ro: '학생 번호는 바꿀 수 없습니다' },
+  { key: 'auto', label: '미납 금액(자동)', v: '120000', kind: '금액', ro: '수납 기록으로 계산한 값입니다', roKind: '자동' },
+];
+window.LOG = {}; window.SAVED = { 'c-text': '예시 글', 'c-won': '250000', 'c-tel': '010-0000-0002' }; window.H = {};
+const say = (id, f) => { document.getElementById(id).textContent = f.t + (f.v != null ? ' ' + JSON.stringify(f.v) : f.text ? ' ' + f.text : ''); };
+ROWS.forEach((r) => { window.SAVED[r.key] = r.v; window.LOG[r.key] = []; });
+window.INFO = infoRows(document.getElementById('rows'), { title: '', rows: ROWS.map(({ v, ...r }) => r), value: (k) => window.SAVED[k], save: (k, v) => { window.SAVED[k] = v; },
+  input: (host, io, cb) => { const x = textInput(host, io, (f) => { window.LOG[io.key].push(f); say('o-rows', f); cb(f); }); window.H[io.key] = x; return x; } });
+for (const [id, o] of [['c-text', { label: '칸 글', kind: '글' }], ['c-won', { label: '칸 금액', kind: '금액' }], ['c-tel', { label: '칸 전화', kind: '전화' }]]) {
+  window.LOG[id] = [];
+  window.H[id] = textInput(document.getElementById(id), Object.assign({ v: window.SAVED[id], size: '칸' }, o), (f) => { window.LOG[id].push(f); say('o-cell', f); if (f.t === 'save' || f.t === 'undo') window.SAVED[id] = f.v; });
+}
+window.READY = true;
+</script>
+</body></html>

@@ -8,15 +8,14 @@
 // 모양 원본: tools/parts/color-pick-lib.js(색 점 · 고른 색 테두리 · #코드 칸 · RGB 고르기 · 안내 한 줄) · 서버 저장소 시안 Inputs.dc.html ⑥(닫힌 칸 · 다섯 칸 격자 · 점선 +)
 import { css, style, esc, put, on } from "../../core/dom.js";
 import { icon } from "../../icons/icon.js";
+import { faceCss } from "../face.js";
 import * as L from "./logic.mjs";
 
 export const colorCss = css`
 .in-c{box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-6);width:100%;min-height:var(--크기-36);margin:0;padding:var(--간격-6) var(--간격-10);border:0;border-radius:var(--모서리-8);background:transparent;font:inherit;color:var(--회색-9);text-align:left;cursor:pointer;outline:none}
-.in-c:focus-visible,.in-c.open{background:var(--회색-1);box-shadow:inset 0 0 0 var(--선-굵게) var(--강조)}
 .in-c.none{color:var(--회색-6)}
 .in-c-dot{flex:none;box-sizing:border-box;width:var(--크기-18);height:var(--크기-18);border-radius:var(--모서리-5);background:var(--bg);box-shadow:inset 0 0 0 var(--선-1) var(--그림자-검정-08)}
 .in-c-dot.none{background:transparent;box-shadow:none;border:var(--선-점선)}
-.in-c-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .in-c-ro{flex:none;display:none;color:var(--회색-6)}
 .in-c:focus .in-c-ro{display:flex}
 .in-c-pop{position:absolute;left:0;top:calc(100% + var(--간격-6));z-index:var(--층-팝오버);box-sizing:border-box;width:var(--크기-240);padding:var(--간격-10);border-radius:var(--모서리-12);background:var(--회색-1);box-shadow:var(--그림자-팝오버);display:flex;flex-direction:column;gap:var(--간격-10)}
@@ -48,7 +47,7 @@ const RO = { "계산": "calc", "자물쇠": "lock" };
 const T = { name: "색 이름", hex: "#RRGGBB", hexL: "색코드 직접 입력(#RRGGBB)", rgb: "RGB 직접 고르기", add: "색 더하기", ok: "더하기", no: "취소", pop: "색 고르기" };
 
 export function colorInput(host, o, cb) {
-  style(colorCss);
+  style(faceCss); style(colorCss);
   o = o || {};
   let s = L.init(o), open = false, dead = false, pop = null, grid = null, form = null;
   const el = document.createElement("button");
