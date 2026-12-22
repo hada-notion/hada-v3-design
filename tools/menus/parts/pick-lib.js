@@ -28,6 +28,6 @@
   optMove(L, a, b) { let hit = false; const ok = this.optPut(L, (R) => { const i = R.findIndex((x) => String(x.n) === String(a)), j = R.findIndex((x) => String(x.n) === String(b)); if (i < 0 || j < 0 || i === j) return; const [x] = R.splice(i, 1); R.splice(j, 0, x); hit = true; });
     if (!ok || !hit) { if (this.flash) this.flash('이 목록의 순서는 여기서 바꿀 수 없습니다'); return false; }
     this._puc = null; const S = { optN: (this.state.optN || 0) + 1 }, c = this.state.ce;
-    if (c && Array.isArray(c.opts)) { const o = c.opts.map((x, n) => [x, n]).sort((p, q) => (this.optRank(L, p[0]) - this.optRank(L, q[0])) || (p[1] - q[1])).map((p) => p[0]); S.ce = Object.assign({}, c, { opts: o }); S.ceA = Math.max(0, o.indexOf(String(a))); }   /* 열려 있는 칸 입력창의 목록도 바로 새 순서로 */
+    if (c && Array.isArray(c.opts)) { const LD = ((((this.COLS && this.COLS()) || []).find((y) => y && y.name === c.a) || {}).lead || []).map(String), rk = (x) => (LD.includes(String(x)) ? LD.indexOf(String(x)) - 1e6 : this.optRank(L, x)), o = c.opts.map((x, n) => [x, n]).sort((p, q) => (rk(p[0]) - rk(q[0])) || (p[1] - q[1])).map((p) => p[0]);   /* 칸 명세 lead(고정 첫 값 — 상담 단계 '상담 전')는 옵션에 없는 값이어도 맨 앞 그대로(261222) */ S.ce = Object.assign({}, c, { opts: o }); S.ceA = Math.max(0, o.indexOf(String(a))); }   /* 열려 있는 칸 입력창의 목록도 바로 새 순서로 */
     this.setState(S); if (this.notice) this.notice(L + ' 순서를 바꿨습니다'); return true; }
   // ●고르기줄
