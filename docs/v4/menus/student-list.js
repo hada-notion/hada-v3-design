@@ -2,19 +2,19 @@
 //   줄 = 서버가 준 학생 줄 전부(탭 구분 없이 전체) · 열 = 아래 COLS 에 적힌 칸만(서버 차례 그대로). 적히지 않은 칸(숨김 · 안 씀 · 서버 내부 값)은 열에 없다 — 대표 261222
 //   읽기: SRV.call slice 넷 — '학생목록'(줄) · '옵션항목'(성별 gender · 문의 경로 inquiry_source · 상태 student_status 의 값 · 색 · 순서 · 사용) · '학교목록'(학교 고르기) · '학년목록'(학년 고르기). 고치기 · 추가 · 삭제는 server/rows.mjs(학생목록 · students)가 보낸다.
 // 원본: tools/srv-stu.js(학생목록 조각 · 이름 칸 = '이름' · 문의일 = 이 기기 시각으로) · tools/menus/stu.js(열 이름표)
-import { BRANCH } from "../server/branch.js?v=aa3a778a";
-import { optionLists } from "../server/options.mjs?v=aa3a778a";
-import { rowTone, tableRules } from "../server/row-tone.mjs?v=aa3a778a";
-import { cellText, serverRows } from "../server/rows.mjs?v=aa3a778a";
-import { SRV } from "../server/server.js?v=aa3a778a";
-import { ask } from "../core/ask.js?v=aa3a778a";
-import { EST } from "../paste/own.mjs?v=aa3a778a";
-import { bare, findStudents } from "../server/students.mjs?v=aa3a778a";
-import "../server/hada-preview.js?v=aa3a778a";   /* 서버 설계에서 만든 계산(window.hadaPreview) — 서버 저장소 test/screen/hada-preview.js 를 그대로 가져옴. 손으로 고치지 않음 */
-import { MENU } from "../values/menu.js?v=aa3a778a";
-import { familySubs } from "./student-family.js?v=aa3a778a";
-import { schoolSub } from "./student-school.js?v=aa3a778a";
-import { toneOf } from "../inputs/pick-board/draw.js?v=aa3a778a";
+import { BRANCH } from "../server/branch.js?v=bfe001a9";
+import { optionLists } from "../server/options.mjs?v=bfe001a9";
+import { rowTone, tableRules } from "../server/row-tone.mjs?v=bfe001a9";
+import { cellText, serverRows } from "../server/rows.mjs?v=bfe001a9";
+import { SRV } from "../server/server.js?v=bfe001a9";
+import { ask } from "../core/ask.js?v=bfe001a9";
+import { EST } from "../paste/own.mjs?v=bfe001a9";
+import { bare, findStudents } from "../server/students.mjs?v=bfe001a9";
+import "../server/hada-preview.js?v=bfe001a9";   /* 서버 설계에서 만든 계산(window.hadaPreview) — 서버 저장소 test/screen/hada-preview.js 를 그대로 가져옴. 손으로 고치지 않음 */
+import { MENU } from "../values/menu.js?v=bfe001a9";
+import { familySubs } from "./student-family.js?v=bfe001a9";
+import { schoolSub } from "./student-school.js?v=bfe001a9";
+import { toneOf } from "../inputs/pick-board/draw.js?v=bfe001a9";
 
 const GROUP = "학생", TITLE = "학생 목록", NAME = "이름", TEL = "학생번호", BIRTH = "생년월일", GRADE = "학년";
 const AUTO = "자동으로 정해지는 값이라 여기서 바꿀 수 없습니다", GUARD = "보호자 정보는 여기서 바꿀 수 없습니다", LOCK = "바꿀 권한이 없는 칸입니다";
@@ -33,7 +33,7 @@ const option = (col, key) => ({ opts: () => ITEMS.of(key), edit: (done) => ITEMS
 /* 보이는 열: 서버 칸 이름 → 열 선언(이름표 · 입력기 · 입력기에 넘길 값 · 서버로 보낼 때 쓰는 값 as · to · at · c · also = server/rows.mjs). 입력기를 바꿀 때는 여기 한 줄
    표에 붙여 넣을 때만 보는 값: names 머리글로 볼 다른 이름(원본 = tools/menus/students/stu-block.js SYN) · past 오늘 뒤 날짜는 틀린 값 · id(값) 우리 표에서 복사해 올 때 견줄 열쇠(paste/own.mjs) */
 const COLS = {
-  "이름": { label: "이름", names: ["학생 이름", "학생명", "성명", "원생명"], c: "name", lead: true, pinned: true },
+  "이름": { label: "학생이름", names: ["이름", "학생 이름", "학생명", "성명", "원생명"], c: "name", lead: true, pinned: true },
   "상태": Object.assign(auto("상태"), { input: "고르기", opts: () => ITEMS.of("student_status").map((x) => Object.assign({ dot: true }, x)) }),   /* 점 + 글자, 색 · 순서는 서버 */
   "생년월일": { label: "생년월일", names: ["생일", "출생일", "생년월"], input: "날짜", kind: "날짜", past: true, as: "day", c: "birth", also: "생년추정", alsoC: "birth_estimated" },
   "문의일": { label: "문의 일시", names: ["문의일", "문의 날짜", "문의일자", "상담 신청일"], input: "날짜", kind: "날짜시각", as: "stamp", c: "inquired_at", w: 180 },
@@ -70,6 +70,8 @@ function load() {
 /* 줄 아이콘: 모양 = 이 메뉴 아이콘 · 색 = 서버 규칙(tables 의 students.icon.색)과 서버 상태 색(student_status) — 화면은 색을 정하지 않는다(대표 261222) */
 const vals = (row) => (k) => cellText(STU.cell(row, k)).split(", ");
 const rowIcon = (row) => ({ icon, tone: toneOf(rowTone(RULE, vals(row), "상태", ITEMS.of("student_status"))) });
+/* 이름 옆 상태 배지(대표 261223) — 정보 줄의 상태는 뺌(hide) */
+const rowState = (row) => { const v = STU.val(row, "상태"), x = ITEMS.of("student_status").find((q) => q.v === v); return v ? { t: v, c: x && x.c } : null; };
 /* 추정 생년월일(서버 칸 생년추정 = "true"): 연도만 보인다(서버는 그 해 1월 1일로 둠). 고쳐서 보내는 중이면 추정이 아니다 */
 const est = (row, col) => (col === "생년월일" && !STU.busy(row, col) && cellText(STU.cell(row, COLS[col].also)) === "true" ? STU.val(row, col).slice(0, 4) : "");
 const noAdd = () => (BRANCH.isAll() ? "전체 관에서는 추가할 수 없습니다 · 관을 먼저 골라 주세요" : BRANCH.list().length ? "" : "볼 수 있는 관이 없어 추가하지 못했습니다");
@@ -106,10 +108,10 @@ export const studentList = {
   make: { need: [NAME], unit: "명", add: STU.add, sync: STU.sync, why: noAdd, keys: (v) => sameKeys(v[NAME], [v[TEL]], String(v[BIRTH] || "").includes(EST) ? "" : v[BIRTH]), have, find: (vs) => findStudents((q) => SRV.call(q), vs.map((v) => ({ name: v[NAME], phones: [v[TEL]].filter(Boolean) }))) },
   drop: { label: "삭제", sub: "휴지통으로", done: "휴지통으로 이동했습니다" },
   jobs: [Object.assign({ label: "생년월일로 맞추기" }, fit("birth", BIRTH))],
-  rowTitle: (row) => STU.val(row, NAME), rowSub: () => "", rowIcon, est,
+  rowTitle: (row) => STU.val(row, NAME), rowSub: () => "", rowIcon, rowState, est,
   item: { tabs: [{ label: "정보", icon: "doc" }],
     /* 묶음과 차례(대표 261223 — 결정 정보-탭-묶음과-순서). 적히지 않은 열은 맨 끝에 */
-    groups: [{ title: "기본", cols: [NAME, "수강생번호", "상태", "학교", GRADE, "성별", BIRTH, TEL, "주소", "특이사항"] }, { title: "학적", subs: [SCH.D] }, { title: "가족", subs: FAM }, { title: "문의", cols: ["문의일", "문의경로", "보류", "메모"] }],
-    hide: ["형제", "보호자관계", "보호자이름", "보호자번호", "보호자메모"],
+    groups: [{ title: "기본", cols: [NAME, "수강생번호", "학교", GRADE, "성별", BIRTH, TEL, "주소", "특이사항"] }, { title: "학적", subs: [SCH.D] }, { title: "가족", subs: FAM }, { title: "문의", cols: ["문의일", "문의경로", "보류", "메모"] }],
+    hide: ["상태", "형제", "보호자관계", "보호자이름", "보호자번호", "보호자메모"],
     acts: { [BIRTH]: Object.assign({ tip: "생년월일 기준으로 학년 · 학적 맞추기" }, fit("birth", BIRTH)), [GRADE]: Object.assign({ tip: "학년 기준으로 생년월일 · 학적 맞추기" }, fit("grade", GRADE)) } },
 };

@@ -6,9 +6,9 @@
 //                       add() → 아직 목록에 없는 새 줄, change(줄, 칸, 값, run) → 창을 닫을 일이면 true, leave(줄) 창을 닫음 → 저장 안 하고 버렸으면 그 까닭, drop(줄, run) 없으면 삭제 단추 없음, out { tip, run(줄, run) } 줄 끝 ×(묻지 않고 바로 빼기 — 없으면 단추 없음) }
 //   줄을 빨리 넘기는 동안에는 읽지 않게 잠깐 머문 뒤에 읽음
 // 모양 원본: 서버 저장소 test/screen/aside-window.html(대표 261223 — 결정 정보-탭-학적-가족은-목록과-작은창)
-import { css, esc, put, style } from "../core/dom.js?v=aa3a778a";
-import { icon } from "../icons/icon.js?v=aa3a778a";
-import { LATE, subWin } from "./sub-win.js?v=aa3a778a";
+import { css, esc, put, style } from "../core/dom.js?v=bfe001a9";
+import { icon } from "../icons/icon.js?v=bfe001a9";
+import { LATE, subWin } from "./sub-win.js?v=bfe001a9";
 
 const listCss = css`
 .sl-h{padding:var(--간격-칸여백) 0 var(--간격-기본);color:var(--회색-6)}
@@ -51,7 +51,7 @@ export function subList(host, D, o) {
   }
   function open(k) {
     const fresh = k == null, me = (win = { k: fresh ? m.add() : k, fresh, w: null });
-    me.w = subWin(host, { title: D.noun + (fresh ? " 추가" : ""), value: (c) => m.value(me.k, c), rows: (m.cols && m.cols(me.k) || D.cols).map((c) => Object.assign({}, c, m.opts(me.k, c.key) ? { opts: () => m.opts(me.k, c.key) } : {})),
+    me.w = subWin(host, { notice: o.notice, title: D.noun + (fresh ? " 추가" : ""), value: (c) => m.value(me.k, c), rows: (m.cols && m.cols(me.k) || D.cols).map((c) => Object.assign({}, c, m.opts(me.k, c.key) ? { opts: () => m.opts(me.k, c.key) } : {})),
       save: (c, v) => { if (m.change(me.k, c, v, o.run)) setTimeout(me.w.close, 0); else if (!dead) setTimeout(() => { if (win === me) me.w.refresh(); }, 0); },
       link: !fresh && m.go ? { label: m.go(me.k).label, run: () => o.go(m.go(me.k).row) } : null,
       drop: !fresh && m.drop ? () => m.drop(me.k, o.run) : null,

@@ -1,15 +1,15 @@
-// 입력기 ① 글 — 작동 층(그리기 없음). 한 줄 입력 유형 일곱: 글(기본) · 숫자 · 금액 · 단위 · 전화 · 이메일 · 번호.
+// 입력기 ① 글 — 작동 층(그리기 없음). 한 줄 입력 유형 여덟: 글(기본) · 숫자 · 금액 · 단위 · 전화 · 이메일 · 번호 · URL.
 // 긴 글(②)도 같은 뼈대를 쓴다(kind '긴글' — ../long-text/logic.mjs 가 이 파일을 부른다).
 // 꼴: init(o) → s / on(s, ev) → { s, fx } / view(s) → 그릴 값. 상태는 고치지 않고 늘 새로 만든다.
 // 자리(표 칸 · 정보 줄 · 창 …)가 무엇인지 모른다. 저장 · 다음 칸 · 풀기 · 되돌리기는 효과(fx)로 알리고 자리가 한다.
 
-export const KINDS = ['글', '숫자', '금액', '단위', '전화', '이메일', '번호'];
+export const KINDS = ['글', '숫자', '금액', '단위', '전화', '이메일', '번호', 'URL'];
 /* 수로 다루는 유형(쉼표 · 오른쪽 정렬) — 번호는 수가 아니다(앞자리 0 · 글자가 그대로 남음) */
 const NUM = { '숫자': 1, '금액': 1, '단위': 1 };
 /* 빈 값일 때 흐리게 보일 예시(대표 261222). 글 · 번호는 자리가 건넨 글(ph)을 쓴다 */
-const PH = { '숫자': '1,234', '금액': '10,000', '단위': '1,234', '전화': '010-0000-0000', '이메일': 'hada@example.com' };
+const PH = { '숫자': '1,234', '금액': '10,000', '단위': '1,234', '전화': '010-0000-0000', '이메일': 'hada@example.com', 'URL': 'https://example.com' };
 const SIZES = { '작게': '높이-입력-작게', '기본': '높이-입력-기본', '크게': '높이-입력-크게', '칸': '칸-높이' };
-const IM = { '숫자': 'decimal', '금액': 'numeric', '단위': 'decimal', '전화': 'tel', '이메일': 'email' };
+const IM = { '숫자': 'decimal', '금액': 'numeric', '단위': 'decimal', '전화': 'tel', '이메일': 'email', 'URL': 'url' };
 
 // ── 꼴 계산(부품 원본의 계산을 옮김) ──
 /* 전화 숫자만: +82 는 0 으로 */
@@ -32,7 +32,7 @@ export function show(kind, v) {
   return t;
 }
 /* 꼴 검사 한 곳: 친 글 → { v: 저장할 값, err: 오류 글 }
-   저장 값 꼴: 숫자 · 금액 = 쉼표 없는 수 글자 / 전화 = 하이픈 꼴 / 번호 = 빈칸 없는 글 / 글 · 이메일 = 앞뒤 빈칸 뗀 글 / 긴 글 = 끝 빈 줄만 뗀 글 */
+   저장 값 꼴: 숫자 · 금액 = 쉼표 없는 수 글자 / 전화 = 하이픈 꼴 / 번호 = 빈칸 없는 글 / URL = http:// · https:// 로 시작하는 글(없으면 https:// 를 붙임, 500자까지 — 서버와 같은 꼴) / 글 · 이메일 = 앞뒤 빈칸 뗀 글 / 긴 글 = 끝 빈 줄만 뗀 글 */
 /* 단위 글 → [숫자 앞, 숫자 뒤]. 단위 글 속의 n = 숫자 자리('P.n' → P.120 · '제n회' → 제120회), n 이 없으면 뒤에 붙음('쪽' → 120쪽). 영어 낱말 속의 n(min)은 숫자 자리가 아님 */
 export function unitOf(o) { const u = String((typeof o.unit === 'function' ? o.unit() : o.unit) || ''), m = /^n|(?<![a-z])n(?![a-z])/.exec(u); return m ? [u.slice(0, m.index), u.slice(m.index + 1)] : ['', u]; }
 export function check(o, t) {
@@ -47,6 +47,7 @@ export function check(o, t) {
   else if (k === '전화') { const d = digits(v); if (!/^[\d\s+()-]+$/.test(v) || !(/^0\d{8,10}$/.test(d) || /^1[5-9]\d{6}$/.test(d))) err = '번호 꼴이 맞지 않습니다'; else v = phone(d); }
   else if (k === '번호') { v = v.replace(/\s+/g, ''); if (!/^[0-9A-Za-z-]+$/.test(v)) err = '번호 꼴이 맞지 않습니다'; }
   else if (k === '이메일') { if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) err = '이메일 꼴이 맞지 않습니다'; }
+  else if (k === 'URL') { const has = /^https?:\/\//i.test(v), u = has ? v : 'https://' + v; if (!/^https?:\/\/[^\s<>"]+$/i.test(u) || (!has && !/^[^/:?#]+\.[^/:?#]+([:/?#]|$)/.test(v))) err = '주소 꼴이 맞지 않습니다'; else if (u.length > 500) err = '주소는 500자까지 적을 수 있습니다'; else v = u; }
   if (!err && typeof o.check === 'function') err = String(o.check(v) || '');
   return { v, err };
 }

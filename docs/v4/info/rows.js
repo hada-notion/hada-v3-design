@@ -4,19 +4,21 @@
 //       groups [{ title 묶음 제목(빈 글이면 없음), rows [{ key, label, … 입력기에 그대로 넘길 값(kind · ro · roKind …) }], subs [딸린 목록 선언] }](logic.mjs groupsOf), sub(놓을 자리, 딸린 목록 선언, 묶음의 첫 것인가) → { editing(), destroy() } 딸린 목록을 놓는 함수,
 //       value(줄 열쇠) → 저장된 값, input(값 자리, 넘길 값, 효과 받는 함수) → { send, view, el, destroy } 입력기 여는 함수, save(줄 열쇠, 값), est(줄 열쇠) → 추정 값 글(흐린 글 '…(추정)' — 빈 글이면 추정 아님),
 //       bad(줄 열쇠) → 저장 못 한 틀린 값 { t 적힌 글, err 까닭 } 또는 null(적힌 글 그대로 + 빨간 테두리 · 고르면 아래에 까닭), fix(줄 열쇠, 비움) = 그 칸을 고른 채 Delete(비움) · Esc(원래 값으로),
-//       acts { 줄 열쇠: { icon, tip 풍선말 = 이름 } } 그 줄의 단추, act(줄 열쇠) = 눌림 }
+//       acts { 줄 열쇠: { icon, tip 풍선말 = 이름 } } 그 줄의 단추, act(줄 열쇠) = 눌림, notice(글) 알림 }
 //   값 칸 테두리는 입력 중 파랑 · 오류 빨강 둘뿐이고 입력기가 그린다(대표 261222). 줄의 연한 바탕은 고른 동안만 — 입력창이 열리면 빠짐(대표 261223, 표 칸과 같음)
 //   정보 줄은 어떤 입력기인지 모른다 — input 으로 받은 것에 이벤트(press · focus · blur · set)를 넣고 효과만 받는다.
 //   값 지우기 × = 값 칸 바로 밖, 마우스를 올린 줄 · 고른 줄에만(대표 261223). 고른 채 Delete 와 같은 일(틀린 값도 비움). 빈 값 · 못 고치는 줄 · 꼭 넣는 줄 · 제목 줄(lead — 이름은 비우지 않음) · 추정 값 · 입력 중 · 비울 것이 없는 입력기(view().clearOn === false)에는 없음
 //   단추 자리(대표 261223): 값 → × → 단추, 단추는 줄마다 하나. 늘 흐리게 보이고 값이 비었거나 틀린 값이면 못 누름. acts 가 있으면 모든 줄이 자리를 비워 값 칸 · ×가 세로로 맞음(없으면 자리 없음). 입력 중에 누르면 그 값이 저장된 뒤에 눌림(틀린 꼴로 붙잡혀 있으면 안 눌림)
+//     acts 에 없는 전화 · 이메일 · URL 줄은 그 자리에 ↗ 열기(open.mjs) — 열 것이 있을 때만 보임. 보조창 · 개별 페이지 · 작은 창 모두 같음(대표 261223)
 //     키: 고른 줄에서 Tab = 단추로 · 단추에서 Tab = 다음 줄 · Shift+Tab · Esc = 값으로(입력 중 Tab 은 그대로 다음 줄)
 //   mark = 밖에서 그 줄을 고른 꼴로(표 칸을 누르면 그 칸의 줄) · refresh = 밖에서 값이 바뀜(표 · 다른 자리에서 고침)
 // 모양 원본: tools/parts/tpl/info-rows.html(.ifr 줄 높이 36 · 이름 칸 108 / 좁은 꼴 88 · 값 칸 292 · 줄 고른 바탕 · 구역 제목) · tools/menus/parts/info-lib.js(빈 값 '비어 있음')
-import { EST } from "../paste/own.mjs?v=aa3a778a";
-import { css, esc, style } from "../core/dom.js?v=aa3a778a";
-import { icon } from "../icons/icon.js?v=aa3a778a";
-import { mateOf } from "../inputs/date-board/logic.mjs?v=aa3a778a";
-import * as L from "./logic.mjs?v=aa3a778a";
+import { EST } from "../paste/own.mjs?v=bfe001a9";
+import { css, esc, style } from "../core/dom.js?v=bfe001a9";
+import { icon } from "../icons/icon.js?v=bfe001a9";
+import { mateOf } from "../inputs/date-board/logic.mjs?v=bfe001a9";
+import { OPENS, openOf } from "./open.mjs?v=bfe001a9";
+import * as L from "./logic.mjs?v=bfe001a9";
 
 export const infoCss = css`
 .if{display:flex;flex-direction:column;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}
@@ -39,6 +41,7 @@ export const infoCss = css`
 .if.act .if-v{margin-right:var(--간격-틀)}
 .if-a{position:absolute;right:var(--간격-기본);top:var(--간격-붙임);width:var(--크기-28);height:var(--크기-28);padding:0;border:0;border-radius:var(--모서리-4);background:transparent;color:var(--회색-5);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .if-a:hover:enabled,.if-a:focus-visible{background:var(--회색-2);color:var(--회색-9)}
+.if-a[hidden]{display:none}
 .if-a:disabled{color:var(--회색-3);cursor:default}
 .if.nar .if-r,.if.nar .if-sub{max-width:none}
 .if.nar .if-l{width:var(--정보-이름-폭-좁은)}
@@ -51,21 +54,22 @@ export function infoRows(box, o) {
   style(infoCss);
   const R = new Map();   /* 줄 열쇠 → { r 줄 선언, el, inp, v, dim 추정 값의 흐린 글, clr 값 지우기 ×, act 단추(없으면 null) } */
   const estOf = (key) => (o.est && o.est(key)) || "", badOf = (key) => (o.bad && o.bad(key)) || null;
+  const touch = matchMedia("(pointer: coarse)").matches, own = (r) => (o.acts && o.acts[r.key]) || null, actOf = (r) => own(r) || (OPENS[r.kind] ? { icon: "go", tip: OPENS[r.kind](touch) } : null);
   const rows = o.groups.flatMap((g) => g.rows), subs = [];   /* subs = 놓은 딸린 목록 */
   let s = L.init({ rows: rows.map((r) => r.key) }), whyEl = null, dead = false;
-  box.innerHTML = '<section class="if' + (o.nar ? " nar" : "") + (o.acts ? " act" : "") + '" aria-label="정보">' + o.groups.map((g) => '<div class="if-g">' + (g.title ? '<div class="if-h">' + esc(g.title) + "</div>" : "") +
+  box.innerHTML = '<section class="if' + (o.nar ? " nar" : "") + (rows.some(actOf) ? " act" : "") + '" aria-label="정보">' + o.groups.map((g) => '<div class="if-g">' + (g.title ? '<div class="if-h">' + esc(g.title) + "</div>" : "") +
     g.rows.map((r) => '<div class="if-r" data-if="' + rows.indexOf(r) + '"><span class="if-l" title="' + esc(r.label) + '">' + esc(r.label) + '</span><div class="if-v"></div></div>').join("") + g.subs.map((D) => '<div class="if-sub" data-sub="' + esc(D.key) + '"></div>').join("") + "</div>").join("") + "</section>";
   const sec = box.firstChild;
   const modeOf = (x) => x.inp.view().mode;
   const clears = (x) => !x.r.ro && !x.r.req && !x.r.lead && modeOf(x) !== "edit" && (!!badOf(x.r.key) || (x.v != null && String(x.v) !== "" && x.inp.view().clearOn !== false));
 
-  const idle = (x) => !!badOf(x.r.key) || x.v == null || String(x.v) === "";   /* 단추가 할 일이 없음 */
+  const idle = (x) => !!badOf(x.r.key) || x.v == null || String(x.v) === "" || (!own(x.r) && !openOf(x.r.kind, x.v, touch));   /* 단추가 할 일이 없음 */
 
   function paint() {
     const v = L.view(s);
     R.forEach((x, key) => x.el.classList.toggle("on", (modeOf(x) === "sel" && !(s.why && s.why.row === key)) || (!!x.act && x.act === document.activeElement)));   /* 못 고치는 줄에 까닭을 알리는 동안은 고른 바탕 없음(대표 261223) */
     R.forEach((x, key) => { const b = modeOf(x) === "edit" ? null : badOf(key), t = b || modeOf(x) ? "" : estOf(key); x.dim.hidden = !b && !t; x.dim.classList.toggle("bad", !!b); x.dim.textContent = b ? b.t : t ? t + EST : ""; });   /* 추정 값: 흐린 글 '…(추정)'이 값 자리를 덮음 · 고르거나 입력하는 동안은 입력기가 제 값을 보임 */
-    R.forEach((x) => { x.clr.hidden = !clears(x); if (x.act) x.act.disabled = modeOf(x) !== "edit" && idle(x); });
+    R.forEach((x) => { x.clr.hidden = !clears(x); if (x.act) { x.act.disabled = modeOf(x) !== "edit" && idle(x); if (!own(x.r)) x.act.hidden = idle(x); } });
     const b = s.cur != null && modeOf(R.get(s.cur)) !== "edit" ? badOf(s.cur) : null, w = b ? { key: s.cur, why: b.err } : v.rows.find((q) => q.why);
     if (w) { if (!whyEl) { whyEl = document.createElement("div"); whyEl.className = "if-why"; whyEl.setAttribute("role", "status"); } whyEl.classList.toggle("bad", !!b); whyEl.textContent = w.why; R.get(w.key).el.after(whyEl); }
     else if (whyEl) { whyEl.remove(); whyEl = null; }
@@ -85,11 +89,16 @@ export function infoRows(box, o) {
     if (dead) { if (ev.type === "fx" && ev.f.t === "save") o.save(ev.row, ev.f.v); return; }   /* 걷힌 뒤에 다 올라온 파일도 그 줄에 저장 */
     const r = L.on(s, ev); s = r.s; apply(r.fx, e); paint(); }
 
+  function openGo(x) {
+    const g = openOf(x.r.kind, x.v, touch);
+    if (g.copy) return navigator.clipboard.writeText(g.copy).then(() => o.notice("번호를 복사했습니다"), () => o.notice("번호를 복사하지 못했습니다"));
+    const a = document.createElement("a"); a.href = g.href; if (g.tab) { a.target = "_blank"; a.rel = "noopener"; } a.click();
+  }
   function actBtn(x, a) {
     x.el.insertAdjacentHTML("beforeend", '<button type="button" class="if-a" tabindex="-1" aria-label="' + esc(a.tip) + '" title="' + esc(a.tip) + '">' + icon(a.icon, 16, 2) + "</button>");
     const b = x.el.lastElementChild, row = x.r.key;
     /* 초점을 가져와 입력 중이던 줄을 먼저 저장시킴(날짜 칸은 한 박자 뒤에 저장) */
-    b.addEventListener("click", (e) => { e.stopPropagation(); b.focus({ preventScroll: true }); setTimeout(() => { if (!dead && !idle(x) && ![...R.values()].some((q) => modeOf(q) === "edit")) o.act(row); }, 0); });
+    b.addEventListener("click", (e) => { e.stopPropagation(); b.focus({ preventScroll: true }); setTimeout(() => { if (!dead && !idle(x) && ![...R.values()].some((q) => modeOf(q) === "edit")) { if (own(x.r)) o.act(row); else openGo(x); } }, 0); });
     b.addEventListener("keydown", (e) => {
       const to = e.key === "Escape" || (e.key === "Tab" && e.shiftKey) ? "" : e.key === "Tab" ? "ArrowDown" : /^Arrow(Up|Down)$/.test(e.key) ? e.key : null; if (to == null) return;
       e.preventDefault(); e.stopPropagation(); if (to) send({ type: "key", row, key: to }); else apply([{ t: "focus", row }]);
@@ -114,7 +123,7 @@ export function infoRows(box, o) {
     x.dim = document.createElement("span"); x.dim.className = "if-est"; host.append(x.dim);
     host.insertAdjacentHTML("beforeend", '<button type="button" class="if-x" tabindex="-1" aria-label="' + esc(r.label) + ' 지우기" title="값 지우기" hidden>' + icon("x", 12, 2) + "</button>"); x.clr = host.lastElementChild;
     x.clr.addEventListener("click", (e) => { e.stopPropagation(); send({ type: "mark", row: r.key }); x.inp.el.focus({ preventScroll: true }); x.inp.el.dispatchEvent(new KeyboardEvent("keydown", { key: "Delete", bubbles: true, cancelable: true })); });
-    if (o.acts && o.acts[r.key]) x.act = actBtn(x, o.acts[r.key]);
+    if (actOf(r)) x.act = actBtn(x, actOf(r));
   });
   paint();
   o.groups.forEach((g) => g.subs.forEach((D, i) => subs.push(o.sub(sec.querySelector('[data-sub="' + D.key + '"]'), D, i === 0 && !g.rows.length))));
