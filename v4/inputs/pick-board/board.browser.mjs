@@ -89,7 +89,17 @@ await T('고른 채 글자 = 그 글자로 열림 · Tab = 옮겨 둔 줄을 고
 });
 await T('열린 목록: 없는 글 = 추가 줄 → Enter 로 새 값을 더하고 고름(다시 열면 목록에 있음)', async (p) => {
   const h = H(p, 'open'); await h.press(); await K(p, 'Enter'); await p.keyboard.type('소개 행사'); await tick(p); same(await h.rows(), ["'소개 행사' 추가"]); await K(p, 'Enter');
-  eq(await h.saved(), '소개 행사'); eq(await h.log(), 'add,save,enter'); same(await h.chips(), ['chip:소개 행사']); await K(p, 'Enter'); eq((await h.rows()).includes('소개 행사'), true); same(await h.checked(), ['소개 행사']);
+  eq(await h.saved(), '소개 행사'); eq(await h.log(), 'save,enter'); same(await h.chips(), ['chip:소개 행사']); await K(p, 'Enter'); eq((await h.rows()).includes('소개 행사'), true); same(await h.checked(), ['소개 행사']);
+});
+await T('옵션 고치기: 입력창 · 검색창 · 줄(손잡이 · 이름 · ✓ · ⋯) · 손잡이를 끌면 순서 · ⋯ = 색 · 이름', async (p) => {
+  const h = H(p, 'open'); await h.press(); await h.press(); await tick(p); eq(await h.find(), true); const q = (x) => p.locator('#open ' + x), n0 = await h.rows(); eq(await q('.pk-grip').count(), n0.length); eq(await q('.pk-more').count(), n0.length); await shot(p, 'pick-edit');
+  const a = await q('.pk-grip').nth(0).boundingBox(), c = await q('.pk-row').nth(2).boundingBox(); await p.mouse.move(a.x + 5, a.y + 5); await p.mouse.down(); await p.mouse.move(a.x + 5, c.y + 10, { steps: 4 }); await shot(p, 'pick-drag'); await p.mouse.up(); await tick(p);
+  same((await h.rows()).slice(0, 3), [n0[1], n0[2], n0[0]]); eq(await h.saved() || '', '', '값은 그대로'); eq(await h.open(), true);
+  await q('.pk-more').nth(0).click(); await tick(p); eq(await h.focus(), 'pk-name'); await shot(p, 'pick-menu'); await q('[data-c="빨강"]').click(); await tick(p); eq(await q('[data-c="빨강"]').getAttribute('aria-checked'), 'true');
+  await p.keyboard.press('Control+a'); await p.keyboard.type(n0[2]); await K(p, 'Enter'); eq(await q('.pk-menu').count(), 1, '겹친 이름은 그대로 열어 둠'); eq((await h.log()).endsWith('notice'), true);
+  await p.keyboard.press('Control+a'); await p.keyboard.type('찾아옴'); await K(p, 'Enter'); eq(await q('.pk-menu').count(), 0); eq((await h.rows())[0], '찾아옴'); eq(await h.focus(), 'pk-find');
+  await q('.pk-more').nth(1).click(); await tick(p); await p.keyboard.type('버림'); await K(p, 'Escape'); eq((await h.rows())[1], n0[2]); eq(await h.open(), true, '⋯ 판만 닫힘');
+  await h.row('찾아옴'); eq(await h.saved(), '찾아옴'); eq(await h.open(), false);
 });
 await T('고른 채 Delete = 값 비우기 · 못 고치는 칸 = 열리지 않고 이유', async (p) => {
   const h = H(p, 'one'); await h.press(); await K(p, 'Delete'); eq(await h.saved(), ''); same(await h.chips(), ['ph:비어 있음']);

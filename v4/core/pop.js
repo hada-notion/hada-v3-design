@@ -17,8 +17,8 @@ function put(host, pop, xEl) {
   S.top = Math.round(on ? h.top - GAP - t : clamp(h.bottom + GAP, t, H)) + "px";
 }
 export function unplace(pop) {
-  const off = live.get(pop); if (!off) return;
-  live.delete(pop); off(); if (pop.isConnected) pop.hidePopover();
+  const l = live.get(pop); if (!l) return;
+  live.delete(pop); l.off(); if (pop.isConnected) pop.hidePopover();
 }
 export function place(host, pop, xEl) {
   if (!pop.isConnected) return;
@@ -26,11 +26,13 @@ export function place(host, pop, xEl) {
     pop.setAttribute("popover", "manual");
     Object.assign(pop.style, { position: "fixed", inset: "auto", margin: "0", border: "0", color: "var(--회색-9)" });   /* 브라우저가 popover 에 주는 모양을 지움 */
     pop.classList.remove("up"); pop.showPopover();
-    const again = () => { if (pop.isConnected) put(host, pop, xEl); else unplace(pop); };
+    const l = { host, xEl }, again = () => { if (pop.isConnected) put(l.host, pop, l.xEl); else unplace(pop); };
     const size = new ResizeObserver(again); size.observe(pop); size.observe(host);
     window.addEventListener("scroll", again, true); window.addEventListener("resize", again);
-    live.set(pop, () => { size.disconnect(); window.removeEventListener("scroll", again, true); window.removeEventListener("resize", again); });
+    l.off = () => { size.disconnect(); window.removeEventListener("scroll", again, true); window.removeEventListener("resize", again); };
+    live.set(pop, l);
   }
+  Object.assign(live.get(pop), { host, xEl });   /* 다시 그려져 요소가 바뀌었으면 새 요소를 따라감 */
   put(host, pop, xEl);
 }
 export function nudge(host, el) {
