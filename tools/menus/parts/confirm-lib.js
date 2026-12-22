@@ -3,7 +3,7 @@
   //   메서드: openConfirm(선언, 제목) · asBtns(단추줄 + 확인 창 값) · asRun(여러 건 차례 처리) · cfmOpenVals() · cfmApply(v). 기대는 것 = fieldMake(입력칸 블록 field-lib.js) · setState.
   //   마크업 = tools/parts/tpl/confirm-box.html(값 이름 ah.cf*). Full 바탕 화면에 꽂기: 매니페스트 methods에 menus/parts/field-lib.js · menus/parts/confirm-lib.js, 본문 자리 끝에 parts/tpl/confirm-box.html, renderVals 끝(return 앞)에 this.cfmApply(v).
   // 줄 없이 확인 창 열기(수업 세션 요청 261212): this.openConfirm(선언 | (vals)=>선언 [, 제목]) — 선언 = 단추줄 confirm과 같은 객체. 표 머리 `+ 추가` · 보조창 em 목록 `add: { t, confirm }`이 이 호출로 열림.
-  openConfirm(decl, title) { this._cfx = { decl, title: title || '' }; this.setState({ cf: { pk: '__open', id: '__open', step: 'ask' }, bto: null, cfPv: 0 }); }
+  openConfirm(decl, title) { try { const a = typeof document !== 'undefined' ? document.activeElement : null; if (a && a.blur && a.closest && a.closest('input,textarea') && !a.closest('[role=dialog]')) a.blur(); } catch (e) { }   /* 창 뒤 입력 칸(검색 칸)에 초점이 남아 첫 Esc가 창이 아니라 그 칸을 닫았음(261222 검수) — 창이 뜨면 뒤 칸 초점을 뗌 */ this._cfx = { decl, title: title || '' }; this.setState({ cf: { pk: '__open', id: '__open', step: 'ask' }, bto: null, cfPv: 0 }); }
   // 동작 성격(4-05, 대표 261214): kind = '되돌릴 수 있음' | '되돌릴 수 없음' | '학부모 발송'. 되돌릴 수 없음 · 학부모 발송은 확인 창 없이는 실행되지 않는다(모듈이 막음).
   //   되돌릴 수 있음은 확인 창을 띄우지 않는다 — 바로 하고 알림 [되돌리기](notice · undoPut). 학부모 발송 예외(확인 없이 자동) = 키오스크 등하원 · 상담 접수 안내뿐(이 함수를 지나지 않음).
   //   줄 없이 하는 동작은 actDo({ kind, t, go, confirm }) 한 길로: 확인이 필요하면 openConfirm(confirm), 아니면 go().

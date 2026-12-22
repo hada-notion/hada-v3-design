@@ -10,7 +10,7 @@
       '파일 종류': { type: 'text', get: (r) => r.typ, key: undefined, ph: undefined, ro: true },
       '크기': { type: 'text', get: (r) => r.size, key: undefined, ph: undefined, ro: true } };
     s.cols = s.cols.map((c) => Object.assign({}, c, X[c.name] || {})); s.xcols = [];
-    s.tabs = s.tabs.map((t) => (t.status === '운영 자료' ? Object.assign({}, t, { label: '전체' }) : t));   /* 운영 자료 화면 = 탭 하나 '전체'(구분 운영 자료) */
+    s.tabs = s.tabs.map((t) => (t.status === '운영 자료' ? Object.assign({}, t, { label: '전체' }) : t)); if (s.tabs.length === 1 && s.tabs[0].label === '전체') s.noAll = true;   /* 탭이 '전체' 하나뿐이면 엔진의 모두 보기 탭('전체')을 끔 — '전체' 탭이 둘 나왔음(261222 검수) */   /* 운영 자료 화면 = 탭 하나 '전체'(구분 운영 자료) */
     Object.assign(s, { add: { ways: '한 개' }, rows: () => this.mtRows(), store: { key: 'hada-v3-files', undoKey: '__mt', seed: () => this.mtSeed() },   /* 저장 = 선언 store(읽기 · 쓰기 · 처음 예시 · 되돌리기 꾸러미 열쇠) */ cover: (r) => this.optColMap('자료 구분')[r.kind], rowMenu: () => [], rowAct: () => {},   /* 파일 업로드 = 파일 칸 · 파일 탭 [파일 업로드](규칙 '메뉴 검토 판단 기준' 1, 261210) */
       perm: { make: { v: '가능' }, edit: { v: '일부', why: '자기가 업로드한 자료만 수정합니다' }, trash: { v: '가능' }, trashKind: 'trash', cascade: ['material_files'] },
       addTip: '자료를 생성한 뒤 줄 메뉴에서 파일을 업로드합니다', mvText: '이 탭 구분으로 추가합니다', cardNote: '구분 색 표지',

@@ -47,7 +47,7 @@
     const to = order.map((stu) => { const L = M[stu], lines = L.map(({ r, B }) => { const amt = Number(String(B.f['금액'] || '').replace(/[^0-9]/g, '')) || 0, mon = (String(r.name || '').match(/^(\d{4}\.\d{2})/) || [])[1] || '', cls = String(r.name || '').split(' · ')[1] || ''; return mon + ' ' + cls + ' ' + W(Math.max(amt - (Number(B.got) || 0), 0)); });
       return { name: stu + ' 보호자', tel: this.billTel(stu), body: stu + ' 학생 수강료 안내입니다.\n' + lines.join('\n') + '\n확인 부탁드립니다.', source: 'bill|' + L.map((x) => x.r.bid).join(','), warn: L.length > 1 ? '수강료 ' + L.length + '건을 한 통에 안내' : '' }; });
     return Object.assign(this.asSendBtn({ kind: '청구 안내', to, label: '안내 발송' }), { tone: 'plain' }); }
-  plBulk() { return [{ id: 'notice', label: '안내 발송', unit: '건', d: 'M22 2 11 13M22 2l-7 20-4-9-9-4z', can: (r) => r.status === '미납', confirm: (rows) => this.billNoticeBtn(rows).confirm }]; }
+  plBulk() { return [{ id: 'notice', label: '안내 발송', unit: '건', rowT: (r) => { const B = this.srcData0().find((x) => x.x.bid === r.bid), stu = B ? String(B.f['학생'] || '') : ''; return (stu ? stu + ' · ' : '') + String(r.name || ''); },   /* 대상 줄 이름 = 학생 + 청구 이름(같은 반 두 학생 구분 · 학생 이름으로 찾아 더하기) */ d: 'M22 2 11 13M22 2l-7 20-4-9-9-4z', can: (r) => r.status === '미납', confirm: (rows) => this.billNoticeBtn(rows).confirm }]; }
   billPayRecv(bid, stu, mon, amt, day, mth, memo) {   /* 받은 돈을 쌓음 — 합이 청구액 이상이면 완납(넘으면 과오납), 모자라면 부분 납부(청구는 미납 탭에 남아 결제 받기를 또 받을 수 있음) */
     try {
       const o = JSON.parse(localStorage.getItem('hada-v3-bill') || 'null') || { v: 1, L: [] }, b = (o.L || []).find((x) => x.id === bid);
