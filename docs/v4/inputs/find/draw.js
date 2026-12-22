@@ -3,8 +3,8 @@
 //     host = 자리가 주는 상자(가로로 놓는 상자 — 남는 폭을 다 씀). cb = { t: "text", v 지금 글, typing 한글 조합 중 } · { t: "close" } 빈 칸에서 Esc
 //   Esc = 글 지움 → 한 번 더 = close(서버 저장소 docs/기준/화면/단축키.md 검색 줄). × = 글 지움
 // 모양 원본: tools/menus/parts/title-row.html 찾기 칸(크기 36 · 안쪽 여백 · 아이콘 16)
-import { css, esc, style } from "../../core/dom.js?v=5d01d087";
-import { icon } from "../../icons/icon.js?v=5d01d087";
+import { css, esc, style } from "../../core/dom.js?v=680cef95";
+import { icon } from "../../icons/icon.js?v=680cef95";
 export const findCss = css`
 .in-fd{flex:1;min-width:0;height:100%;box-sizing:border-box;padding:0 var(--간격-기본);border:0;outline:none;background:transparent;font:inherit;color:var(--회색-9);caret-color:var(--강조)}
 .in-fd-x{flex:none;width:var(--크기-28);height:100%;padding:0;border:0;background:transparent;color:var(--회색-6);display:flex;align-items:center;justify-content:center;cursor:pointer}
