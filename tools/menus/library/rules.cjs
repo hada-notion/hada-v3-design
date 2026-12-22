@@ -7,5 +7,7 @@ module.exports = [
   {"id": "lib-price", "screen": "lib", "t": "교재비는 교재비 항목 금액을 읽기만 함. 금액을 바꾸면 확정 전 달부터 바뀌고 확정한 달은 그대로", "src": "서버", "at": "library/lib-extra.js:42"},
   {"id": "lib-classes", "screen": "lib", "t": "교재를 사용 클래스=교재에 적은 클래스+반 교재+진도 줄의 클래스(개별 학생 줄 포함)", "src": "서버", "at": "library/lib-extra.js:164"},
   {"id": "lib-publisher", "screen": "lib", "t": "교재에 새로 적은 출판사는 저장 때 출판사 옵션 목록에 자동 추가", "src": "서버", "at": "library/lib-extra.js:171"},
-  {"id": "prog-rate", "screen": "prog", "t": "progress = least(1, round(현재/전체, 4)) 0~1(서버 계산). ×100 표시는 화면", "src": "서버", "at": "library/prog-extra.js:8"},
+  {"id": "prog-rate", "screen": "prog", "t": "진도율 = 체크한 칸 수 ÷ 전체 칸 수 0~1(서버 계산 진행도 · 판 122 — 마지막 위치가 아님). ×100 · 체크칸/전체칸 표시는 화면", "src": "서버", "at": "library/prog-extra.js:18"},
+  {"id": "prog-state", "screen": "prog", "t": "진행상태는 서버가 스스로: 다음 → 진행 중(첫 학습활동 · 손 표기) → 완료(다 체크). 미사용 · 손으로 정한 완료는 서버가 건드리지 않음 — 화면은 상태를 맞추지 않음", "src": "서버", "at": "library/prog-extra.js:72"},
+  {"id": "prog-mark", "screen": "prog", "t": "손 표기(체크 · 진행 중 · 풀기)는 근거 없는 표기만 고침 — 학습활동이 체크한 칸이 범위에 있으면 풀기 전부 거절(그 학습기록에서 고침). 전체 분량 없는 교재는 표기 거절", "src": "서버", "at": "library/prog-cells.js:24"},
 ];
