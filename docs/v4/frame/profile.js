@@ -2,11 +2,11 @@
 //   profileBtn({ name, init, img, open }) · profileMenu({ name, init, img, mail, role, tone, where }) → 글
 //   눌림 이름(data-act): prof(단추) · profx(닫기 바탕 · 내 프로필 · 내 알림 설정 · 하다에 문의하기) · logout
 // 원본: project/Full.dc.html ▼틀:위 122줄(prof-btn) · 126~141줄(prof-menu)
-import { css, esc } from "../core/dom.js?v=75944f77";
-import { icon } from "../icons/icon.js?v=75944f77";
-import { shut, box, line } from "./popover.js?v=75944f77";
+import { css, esc } from "../core/dom.js?v=a913827e";
+import { icon } from "../icons/icon.js?v=a913827e";
+import { shut, box, line } from "./popover.js?v=a913827e";
 export const profileCss = css`
-.pf-btn{height:var(--크기-44);display:flex;align-items:center;gap:var(--간격-기본);padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-기본);background:transparent;cursor:pointer;font-family:inherit}
+.pf-btn{height:var(--크기-44);display:flex;align-items:center;gap:var(--간격-기본);padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-4);background:transparent;cursor:pointer;font-family:inherit}
 .pf-btn[aria-expanded="true"]{background:var(--회색-2)}
 .pf-btn>svg{color:var(--회색-6)}
 .pf-face{--img:none;width:var(--크기-32);height:var(--크기-32);border-radius:var(--모서리-둥근);background:var(--강조);background-image:var(--img);background-size:cover;background-position:center;color:var(--회색-1);display:flex;align-items:center;justify-content:center;font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기)}

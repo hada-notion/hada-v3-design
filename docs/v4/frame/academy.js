@@ -2,12 +2,12 @@
 //   눌림 이름(data-act): aca(칸) · acax(닫기 바탕) · br(관 줄, data-v = 관 번호)
 // 원본: project/Full.dc.html ▼틀:위 107~111줄(학원 칸) · ▼틀:채팅 363~379줄(학원 · 관 전환 메뉴)
 // 지금 눌러도 일이 없는 줄(단추만 제자리에): 전체 관 · 관 추가 · 관 정보 · '<관> 외관 사진'(전체 관일 때는 없음) · 관 순서 · 숨김 관리
-import { css, esc } from "../core/dom.js?v=75944f77";
-import { icon } from "../icons/icon.js?v=75944f77";
-import { shut, box, line } from "./popover.js?v=75944f77";
+import { css, esc } from "../core/dom.js?v=a913827e";
+import { icon } from "../icons/icon.js?v=a913827e";
+import { shut, box, line } from "./popover.js?v=a913827e";
 export const academyCss = css`
 .ac{border:0;font-family:inherit;text-align:left;cursor:pointer;grid-column:1;grid-row:1;box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-칸여백);padding:0 var(--간격-틀);background:var(--회색-1);border-right:var(--선-구분);border-bottom:var(--선-구분);justify-content:flex-start}
-.ac-logo{width:var(--크기-32);height:var(--크기-32);flex:none;box-sizing:border-box;border-radius:var(--모서리-기본);background:var(--회색-1);box-shadow:var(--고리-안쪽);display:flex;align-items:center;justify-content:center}
+.ac-logo{width:var(--크기-32);height:var(--크기-32);flex:none;box-sizing:border-box;border-radius:var(--모서리-4);background:var(--회색-1);box-shadow:var(--고리-안쪽);display:flex;align-items:center;justify-content:center}
 .ac-logo img{width:var(--크기-22);height:var(--크기-22);display:block}
 .ac-txt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
 .ac-txt b{font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기);white-space:nowrap}
@@ -16,14 +16,14 @@ export const academyCss = css`
 [data-root][data-side="fold"]:not([data-nar="1"]) .ac-txt,[data-root][data-side="fold"]:not([data-nar="1"]) .ac>svg{display:none}
 .ac-menu{left:var(--간격-칸여백);top:var(--간격-60);width:var(--크기-340);gap:var(--간격-붙임)}
 .ac-cap{padding:var(--간격-기본) var(--간격-칸여백) var(--간격-기본);font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기);color:var(--회색-6)}
-.ac-br{width:100%;box-sizing:border-box;height:var(--크기-48);display:flex;align-items:center;gap:var(--간격-칸여백);padding:0 var(--간격-칸여백);border:0;border-radius:var(--모서리-기본);background:transparent;cursor:pointer;text-align:left;color:var(--회색-9);font-family:inherit}
+.ac-br{width:100%;box-sizing:border-box;height:var(--크기-48);display:flex;align-items:center;gap:var(--간격-칸여백);padding:0 var(--간격-칸여백);border:0;border-radius:var(--모서리-4);background:transparent;cursor:pointer;text-align:left;color:var(--회색-9);font-family:inherit}
 .ac-sub{position:relative;padding-left:var(--틀-가지-들여)}
 .ac-sub>i{position:absolute;left:var(--틀-가지-자리);background:var(--틀-가지선)}
 .ac-sub>i.v{top:0;height:100%;width:var(--선-1)}
 .ac-sub>i.v.end{height:var(--크기-24)}
 .ac-sub>i.h{top:var(--크기-24);width:var(--간격-10);height:var(--선-1)}
 .ac-br[aria-checked="true"]{background:var(--강조-연한바탕)}
-.ac-ini{width:var(--크기-28);height:var(--크기-28);flex:none;box-sizing:border-box;border-radius:var(--모서리-기본);background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기)}
+.ac-ini{width:var(--크기-28);height:var(--크기-28);flex:none;box-sizing:border-box;border-radius:var(--모서리-4);background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기)}
 .ac-ini.logo{background:var(--회색-1);box-shadow:var(--고리-안쪽)}
 .ac-ini img{width:var(--크기-20);height:var(--크기-20);display:block}
 .ac-nm{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}

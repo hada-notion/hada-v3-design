@@ -6,8 +6,8 @@
 //   눌림 이름(data-pg): fold · close · crumb(data-i) · icon · help
 // 모양 원본: tools/menus/parts/title-row.html(화면 머리 — 이동경로 줄 높이 32 · 경로 접기 · 페이지 닫기 · 표지 40 · 제목 두 줄 · 이 화면 안내 · 탭 줄 높이)
 // 자리 기준: 서버 저장소 docs/기준/화면/시안/개별페이지-단추-시안-2판.html(경로 줄 오른쪽 끝 ^ · X, 접어도 같은 자리) · docs/결정/화면/머리접기-보조창-단추.md
-import { css, esc } from "../core/dom.js?v=75944f77";
-import { icon } from "../icons/icon.js?v=75944f77";
+import { css, esc } from "../core/dom.js?v=a913827e";
+import { icon } from "../icons/icon.js?v=a913827e";
 export const pageCss = css`
 .pg{position:absolute;inset:0;display:flex;flex-direction:column;min-height:0;background:var(--회색-1);color:var(--회색-9);font-family:var(--글꼴-기본)}
 .pg-slot{display:contents}
@@ -19,14 +19,14 @@ button.pg-cr{cursor:pointer}
 .pg-cr.cur{font-weight:var(--굵기-600);color:var(--회색-9)}
 .pg-ci{width:var(--크기-16);height:var(--크기-16);flex:none;border-radius:var(--모서리-4);background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center}
 .pg-sep{padding:0 var(--간격-붙임);color:var(--회색-4)}
-.pg-pb{width:var(--크기-32);height:var(--크기-32);flex:none;padding:0;border:0;border-radius:var(--모서리-기본);background:transparent;color:var(--회색-6);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pg-pb{width:var(--크기-32);height:var(--크기-32);flex:none;padding:0;border:0;border-radius:var(--모서리-4);background:transparent;color:var(--회색-6);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .pg-pb[aria-expanded="false"]{background:var(--회색-2)}
 .pg-title{display:flex;align-items:center;gap:var(--간격-칸여백);min-height:var(--크기-40)}
-.pg-ic{width:var(--크기-40);height:var(--크기-40);flex:none;padding:0;border:0;border-radius:var(--모서리-12);background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pg-ic{width:var(--크기-40);height:var(--크기-40);flex:none;padding:0;border:0;border-radius:var(--모서리-4);background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .pg-tt{min-width:0;display:flex;flex-direction:column;justify-content:center}
 .pg-h1{margin:0;font-size:var(--글자꼴-제목-크기);font-weight:var(--글자꼴-제목-굵기);line-height:var(--크기-22);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pg-sub{font-size:var(--글자-14);line-height:var(--크기-18);color:var(--회색-7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pg-help{width:var(--크기-24);height:var(--크기-24);flex:none;padding:0;border:0;border-radius:var(--모서리-기본);background:transparent;color:var(--회색-4);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pg-help{width:var(--크기-24);height:var(--크기-24);flex:none;padding:0;border:0;border-radius:var(--모서리-4);background:transparent;color:var(--회색-4);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .pg-row{display:flex;align-items:flex-end;gap:var(--간격-기본);height:calc(var(--크기-44) - var(--선-1))}
 .pg-main{flex:1;min-height:0;display:flex}
 .pg-body{position:relative;flex:1;min-width:0;min-height:0}

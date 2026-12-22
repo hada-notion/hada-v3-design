@@ -11,15 +11,15 @@
 //     키: 고른 줄에서 Tab = 단추로 · 단추에서 Tab = 다음 줄 · Shift+Tab · Esc = 값으로(입력 중 Tab 은 그대로 다음 줄)
 //   mark = 밖에서 그 줄을 고른 꼴로(표 칸을 누르면 그 칸의 줄) · refresh = 밖에서 값이 바뀜(표 · 다른 자리에서 고침)
 // 모양 원본: tools/parts/tpl/info-rows.html(.ifr 줄 높이 36 · 이름 칸 108 / 좁은 꼴 88 · 값 칸 292 · 줄 고른 바탕 · 구역 제목) · tools/menus/parts/info-lib.js(빈 값 '비어 있음')
-import { EST } from "../paste/own.mjs?v=75944f77";
-import { css, esc, style } from "../core/dom.js?v=75944f77";
-import { icon } from "../icons/icon.js?v=75944f77";
-import * as L from "./logic.mjs?v=75944f77";
+import { EST } from "../paste/own.mjs?v=a913827e";
+import { css, esc, style } from "../core/dom.js?v=a913827e";
+import { icon } from "../icons/icon.js?v=a913827e";
+import * as L from "./logic.mjs?v=a913827e";
 
 export const infoCss = css`
 .if{display:flex;flex-direction:column;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}
 .if-h{padding:var(--간격-붙임) 0 var(--간격-기본);font-weight:var(--굵기-600);color:var(--강조)}
-.if-r{display:flex;align-items:flex-start;column-gap:var(--간격-붙임);box-sizing:content-box;min-height:var(--크기-36);max-width:calc(var(--정보-이름-폭) + var(--간격-칸여백) + var(--정보-값-폭) + var(--간격-틀));padding:0 var(--간격-기본);margin:0 calc(var(--간격-기본) * -1);border-radius:var(--모서리-6);cursor:pointer}
+.if-r{display:flex;align-items:flex-start;column-gap:var(--간격-붙임);box-sizing:content-box;min-height:var(--크기-36);max-width:calc(var(--정보-이름-폭) + var(--간격-칸여백) + var(--정보-값-폭) + var(--간격-틀));padding:0 var(--간격-기본);margin:0 calc(var(--간격-기본) * -1);border-radius:var(--모서리-4);cursor:pointer}
 .if-est[hidden]{display:none}
 .if-est.bad{color:var(--회색-9);box-shadow:inset 0 0 0 var(--선-1) var(--빨강-7)}
 .if-why.bad{color:var(--빨강-7)}
@@ -32,7 +32,7 @@ export const infoCss = css`
 .if-x:hover{background:var(--회색-2);color:var(--회색-9)}
 .if.act .if-r{position:relative;padding-right:calc(var(--간격-기본) + var(--크기-28) + var(--간격-붙임))}
 .if.act .if-v{margin-right:var(--간격-틀)}
-.if-a{position:absolute;right:var(--간격-기본);top:var(--간격-붙임);width:var(--크기-28);height:var(--크기-28);padding:0;border:0;border-radius:var(--모서리-6);background:transparent;color:var(--회색-5);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.if-a{position:absolute;right:var(--간격-기본);top:var(--간격-붙임);width:var(--크기-28);height:var(--크기-28);padding:0;border:0;border-radius:var(--모서리-4);background:transparent;color:var(--회색-5);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .if-a:hover:enabled,.if-a:focus-visible{background:var(--회색-2);color:var(--회색-9)}
 .if-a:disabled{color:var(--회색-3);cursor:default}
 .if.nar .if-r{max-width:none}
