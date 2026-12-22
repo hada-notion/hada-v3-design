@@ -3,8 +3,8 @@
 //   눌림 이름(data-act): rail(data-i) · sub(data-j) · menuedit · drawerx(좁은 꼴 서랍 바깥)
 // 원본: project/Full.dc.html ▼틀:위 144~164줄(서랍 바깥 · 사이드 칸 · 메인 메뉴 · 서브 메뉴 · 메뉴 편집) · ▼틀:css 69~80줄(좁은 꼴 서랍)
 // 지금 없는 것: 서브 메뉴 줄 오른쪽 '처리할 것 n건' 표시(메뉴 화면이 세는 값 — 그 화면을 붙일 때) · 메뉴 편집(눌러도 일 없음)
-import { css, esc } from "../core/dom.js?v=0b6e63e9";
-import { icon } from "../icons/icon.js?v=0b6e63e9";
+import { css, esc } from "../core/dom.js?v=1894f8ec";
+import { icon } from "../icons/icon.js?v=1894f8ec";
 export const sidebarCss = css`
 .sd{grid-column:1;grid-row:2;box-sizing:border-box;display:flex;min-height:0;border-right:var(--선-구분);overflow:hidden}
 .sd-rail{width:var(--크기-80);flex:none;box-sizing:border-box;padding:var(--간격-칸여백) var(--간격-기본) var(--간격-기본);display:flex;flex-direction:column;gap:var(--간격-붙임);background:var(--회색-1);border-right:var(--선-1) solid var(--틀-고리);overflow-y:auto}
@@ -13,7 +13,7 @@ export const sidebarCss = css`
 .sd-r[aria-current="page"]{font-weight:var(--굵기-700);color:var(--강조);background:var(--강조-연한바탕)}
 .sd-dot{position:absolute;top:var(--간격-기본);right:var(--간격-칸여백);width:var(--크기-6);height:var(--크기-6);border-radius:var(--모서리-둥근);background:var(--강조)}
 .sd-sub{width:var(--크기-200);flex:none;display:flex;flex-direction:column;box-sizing:border-box;padding:var(--간격-묶음) var(--간격-칸여백) var(--간격-칸여백);background:var(--바탕-종이)}
-[data-root][data-side="fold"]:not([data-nar="1"]) .sd-sub{display:none}
+[data-root][data-side="fold"]:not([data-nar="1"]) .sd .sd-sub{display:none}
 .sd-head{padding:var(--간격-붙임) var(--간격-칸여백) var(--간격-칸여백);font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기);color:var(--회색-6);white-space:nowrap}
 .sd-prog{flex:none;display:flex;align-items:center;gap:var(--간격-기본);padding:0 var(--간격-칸여백) var(--간격-칸여백)}
 .sd-prog div{flex:1;min-width:0;height:var(--크기-4);border-radius:var(--모서리-작은);background:var(--회색-2);overflow:hidden}

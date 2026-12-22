@@ -4,20 +4,18 @@
 // 자리 기준: 서버 저장소 docs/결정/화면/머리접기-보조창-단추.md(보조창 머리 = ⤢ · ⋯ · X 를 제목 줄 끝)
 // 폭: 왼쪽 끝을 끌어 기본(380) ~ 본문의 절반(대표 261223). ← → = 한 칸씩 · 두 번 누르면 기본. 이 브라우저에 기억하고 모든 메뉴가 같은 폭을 씀. asideGrip(자리) = 손잡이를 받는 일(자리마다 한 번)
 // 지금 없는 것: 정보 말고 다른 탭(그 메뉴를 만들 때)
-import { css, esc } from "../core/dom.js?v=0b6e63e9";
-import { icon } from "../icons/icon.js?v=0b6e63e9";
-import { tabs } from "./tabs.js?v=0b6e63e9";
+import { css, esc } from "../core/dom.js?v=1894f8ec";
+import { slideIn, slideOut, still } from "../core/move.js?v=1894f8ec";
+import { icon } from "../icons/icon.js?v=1894f8ec";
+import { tabs } from "./tabs.js?v=1894f8ec";
 export const asideCss = css`
 .as{position:relative;width:clamp(var(--보조창-폭-최소),var(--as-w,var(--보조창-폭-기본)),max(var(--보조창-폭-최소),50%));flex:none;box-sizing:border-box;display:flex;flex-direction:column;min-height:0;background:var(--회색-1);border-left:var(--선-구분)}
 .as-rs{position:absolute;z-index:var(--층-겹침);top:0;bottom:0;left:calc(var(--간격-9) / -2);width:var(--간격-9);cursor:col-resize;touch-action:none;outline:none}
 .as-rs::after{content:"";position:absolute;top:0;bottom:0;left:calc(50% - var(--선-굵게) / 2);width:var(--선-굵게);background:var(--강조);opacity:0;transition:opacity var(--시간-빠름)}
 .as-rs:hover::after,.as-rs:focus-visible::after,.as-rs.on::after{opacity:1}
-.as.in{animation:as-slide var(--시간-서랍) var(--시간-곡선)}
-.as.out{position:absolute;top:0;right:0;bottom:0;z-index:var(--층-겹침);pointer-events:none;animation:as-slide var(--시간-서랍) var(--시간-곡선) reverse forwards}
 .as.go .as-id,.as.go .as-body>*{animation:as-turn var(--시간-서랍) var(--시간-곡선)}
-@keyframes as-slide{from{transform:translateX(100%)}}
 @keyframes as-turn{from{transform:translateX(var(--as-from));opacity:0}}
-@media (prefers-reduced-motion:reduce){.as.in,.as.go .as-id,.as.go .as-body>*{animation:none}}
+@media (prefers-reduced-motion:reduce){.as.go .as-id,.as.go .as-body>*{animation:none}}
 .as-slot{display:contents}
 .as-head{flex:none;padding:var(--간격-기본) var(--간격-틀) 0;border-bottom:var(--선-구분)}
 .as-bar{height:var(--크기-32);display:flex;align-items:center}
@@ -40,15 +38,11 @@ export const asideHead = (o) => '<div class="as-head"><div class="as-bar">' + (o
   '<div class="as-id"><span class="as-ic" style="--bg:var(--' + o.tone[0] + ");--ink:var(--" + o.tone[1] + ')">' + icon(o.icon, 22) + "</span>" +
   '<div class="as-tt"><div class="as-t">' + esc(o.title) + "</div>" + (o.sub ? '<div class="as-sub">' + esc(o.sub) + "</div>" : "") + "</div>" + (o.state ? '<span class="as-st">' + o.state + "</span>" : "") + "</div>" +
   (o.tab ? tabs({ tabs: [{ label: o.tab }], cur: 0 }) : "") + "</div>";
-/* 움직임(대표 261223): asideMove(보조창 자리, 'in' 오른쪽에서 나옴 | 'out' 지우기 직전 — 그 모습의 사본이 오른쪽으로 들어감(표는 바로 넓어짐) | 'deep' 한 단계 들어감 | 'back' 돌아옴). 움직임 줄이기를 켠 기기에서는 없음 */
+/* 움직임(대표 261223): asideMove(보조창 자리, 'in' 열 때 | 'out' 지우기 직전 | 'deep' 한 단계 들어감 | 'back' 돌아옴) */
 export function asideMove(slot, how) {
-  const el = slot.querySelector(".as"); if (!el || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
-  const end = (x, f) => x.addEventListener("animationend", f, { once: true });
-  if (how === "out") {
-    const g = el.cloneNode(true), I = g.querySelectorAll("input,textarea"), b = el.querySelector(".as-body").scrollTop; el.querySelectorAll("input,textarea").forEach((x, i) => { I[i].value = x.value; });
-    g.classList.remove("in", "go"); g.classList.add("out"); g.setAttribute("aria-hidden", "true"); g.inert = true; slot.parentElement.append(g); g.querySelector(".as-body").scrollTop = b; end(g, () => g.remove()); return;
-  }
-  const c = how === "in" ? "in" : "go"; el.style.setProperty("--as-from", how === "back" ? "calc(var(--간격-틀) * -1)" : "var(--간격-틀)"); el.classList.remove(c); void el.offsetWidth; el.classList.add(c); end(el, () => el.classList.remove(c));
+  const el = slot.querySelector(".as"); if (how === "in") return slideIn(el, "r"); if (how === "out") return slideOut(el, slot.parentElement, "r");
+  if (!el || still()) return;
+  el.style.setProperty("--as-from", how === "back" ? "calc(var(--간격-틀) * -1)" : "var(--간격-틀)"); el.classList.remove("go"); void el.offsetWidth; el.classList.add("go"); el.addEventListener("animationend", () => el.classList.remove("go"), { once: true });
 }
 const KEY = "hada-v4-aside-w", STEP = 16, root = document.documentElement.style;
 const wide = (w) => { if (w) root.setProperty("--as-w", Math.round(w) + "px"); else root.removeProperty("--as-w"); };

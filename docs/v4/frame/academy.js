@@ -2,9 +2,9 @@
 //   눌림 이름(data-act): aca(칸) · acax(닫기 바탕) · br(관 줄, data-v = 관 번호)
 // 원본: project/Full.dc.html ▼틀:위 107~111줄(학원 칸) · ▼틀:채팅 363~379줄(학원 · 관 전환 메뉴)
 // 지금 눌러도 일이 없는 줄(단추만 제자리에): 전체 관 · 관 추가 · 관 정보 · '<관> 외관 사진'(전체 관일 때는 없음) · 관 순서 · 숨김 관리
-import { css, esc } from "../core/dom.js?v=0b6e63e9";
-import { icon } from "../icons/icon.js?v=0b6e63e9";
-import { shut, box, line } from "./popover.js?v=0b6e63e9";
+import { css, esc } from "../core/dom.js?v=1894f8ec";
+import { icon } from "../icons/icon.js?v=1894f8ec";
+import { shut, box, line } from "./popover.js?v=1894f8ec";
 export const academyCss = css`
 .ac{border:0;font-family:inherit;text-align:left;cursor:pointer;grid-column:1;grid-row:1;box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-칸여백);padding:0 var(--간격-틀);background:var(--회색-1);border-right:var(--선-구분);border-bottom:var(--선-구분);justify-content:flex-start}
 .ac-logo{width:var(--크기-32);height:var(--크기-32);flex:none;box-sizing:border-box;border-radius:var(--모서리-4);background:var(--회색-1);box-shadow:var(--고리-안쪽);display:flex;align-items:center;justify-content:center}
@@ -13,7 +13,7 @@ export const academyCss = css`
 .ac-txt b{font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기);white-space:nowrap}
 .ac-txt span{font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-6)}
 .ac>svg{flex:none;color:var(--회색-6)}
-[data-root][data-side="fold"]:not([data-nar="1"]) .ac-txt,[data-root][data-side="fold"]:not([data-nar="1"]) .ac>svg{display:none}
+[data-root][data-side="fold"]:not([data-nar="1"]) .fr-slot :is(.ac-txt,.ac>svg){display:none}   /* .fr-slot = 접히는 움직임의 사본은 펴진 모습 그대로 */
 .ac-menu{left:var(--간격-칸여백);top:var(--간격-60);width:var(--크기-340);gap:var(--간격-붙임)}
 .ac-cap{padding:var(--간격-기본) var(--간격-칸여백) var(--간격-기본);font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기);color:var(--회색-6)}
 .ac-br{width:100%;box-sizing:border-box;height:var(--크기-48);display:flex;align-items:center;gap:var(--간격-칸여백);padding:0 var(--간격-칸여백);border:0;border-radius:var(--모서리-4);background:transparent;cursor:pointer;text-align:left;color:var(--회색-9);font-family:inherit}

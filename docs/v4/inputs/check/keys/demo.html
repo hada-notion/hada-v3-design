@@ -1,36 +1,28 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>입력기 ⑤ 체크 — 꼴마다</title>
-<style>@import url("../../../values/values.css?v=0b6e63e9");
+<style>@import url("../../../values/values.css?v=1894f8ec");
 body{margin:0;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}.box{width:460px;padding:var(--간격-24)}h3{margin:var(--간격-20) 0 var(--간격-6);font-size:var(--글자-13);font-weight:var(--굵기-600)}
 .cells{display:flex}.cell{position:relative;width:120px;height:45px;border:var(--선-테두리)}pre{font-size:var(--글자-12);margin:var(--간격-4) 0 0;min-height:var(--크기-16);white-space:pre-wrap}</style></head><body>
 <!-- 체크 입력기를 꼴마다 띄우는 작은 시험 쪽(로그인 · 서버 없음, 값은 지어낸 예시). v4 폴더를 뿌리로 하는 작은 서버로 연다(check.browser.mjs 가 그렇게 엶).
      자리 둘: 정보 줄(v4/info/rows.js) · 표 칸 흉내(size '칸'). 저장 · 되돌리기는 입력기가 낸 효과를 받아 이 쪽 메모리에만 둔다. -->
 <div class="box"><h3>정보 줄</h3><div id="rows"></div><pre id="o-rows"></pre>
-<h3>표 칸</h3><div class="cells"><div class="cell" id="c-box"></div><div class="cell" id="c-att"></div></div><pre id="o-cell"></pre></div>
+<h3>표 칸</h3><div class="cells"><div class="cell" id="c-box"></div></div><pre id="o-cell"></pre></div>
 <script type="module">
-import { infoRows } from '../../../info/rows.js?v=0b6e63e9';
-import { checkInput } from '../draw.js?v=0b6e63e9';
-const ATT = [{ v: '출석', t: '출석', bg: '초록-2', ink: '초록-6' }, { v: '지각', t: '지각', bg: '주황-2', ink: '주황-7' }, { v: '결석', t: '결석', bg: '빨강-2', ink: '빨강-7' }];
-const STATE = [{ v: 'on', t: '재원' }, { v: 'rest', t: '휴원' }, { v: 'off', t: '퇴원' }];
+import { infoRows } from '../../../info/rows.js?v=1894f8ec';
+import { checkInput } from '../draw.js?v=1894f8ec';
 const ROWS = [
   { key: 'yes', label: '문자 수신', v: true },
   { key: 'no', label: '차량 이용', v: false },
   { key: 'lock', label: '형제 할인', v: true, ro: '수강료 설정에서 바꿉니다' },
   { key: 'auto', label: '미납 있음', v: false, ro: '수납 기록으로 계산한 값입니다', roKind: '자동' },
-  { key: 'chips', label: '상태', v: 'on', opts: STATE },
-  { key: 'chips0', label: '상태(빈 값)', v: '', opts: STATE },
-  { key: 'bad', label: '상태(틀린 값)', v: '졸업', opts: STATE },
-  { key: 'chipsro', label: '상태(못 고침)', v: 'rest', opts: STATE, ro: true },
-  { key: 'fold', label: '출결', v: '출석', opts: ATT, fold: true },
-  { key: 'fold0', label: '출결(빈 값)', v: '', opts: ATT, fold: true },
 ];
-window.LOG = { 'c-box': [], 'c-att': [] }; window.SAVED = { 'c-box': false, 'c-att': '지각' }; window.H = {};
+window.LOG = { 'c-box': [] }; window.SAVED = { 'c-box': false }; window.H = {};
 const say = (id, f) => { document.getElementById(id).textContent = f.t + (f.v != null ? ' ' + JSON.stringify(f.v) : f.text ? ' ' + f.text : ''); };
 ROWS.forEach((r) => { window.SAVED[r.key] = r.v; window.LOG[r.key] = []; });
 window.INFO = infoRows(document.getElementById('rows'), { groups: [{ title: '', subs: [], rows: ROWS.map(({ v, ...r }) => r) }], value: (k) => window.SAVED[k], save: (k, v) => { window.SAVED[k] = v; },
   input: (host, io, cb) => { const x = checkInput(host, io, (f) => { window.LOG[io.key].push(f); say('o-rows', f); cb(f); }); window.H[io.key] = x; return x; } });
-for (const [id, o] of [['c-box', { label: '칸 체크' }], ['c-att', { label: '칸 출결', opts: ATT, fold: true }]])
-  window.H[id] = checkInput(document.getElementById(id), Object.assign({ v: window.SAVED[id], size: '칸' }, o), (f) => { window.LOG[id].push(f); say('o-cell', f); if (f.t === 'save' || f.t === 'undo') window.SAVED[id] = f.v; });
+const id = 'c-box';
+window.H[id] = checkInput(document.getElementById(id), { v: false, size: '칸', label: '칸 체크' }, (f) => { window.LOG[id].push(f); say('o-cell', f); if (f.t === 'save' || f.t === 'undo') window.SAVED[id] = f.v; });
 window.READY = true;
 </script>
 </body></html>
