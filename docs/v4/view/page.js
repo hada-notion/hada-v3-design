@@ -130,7 +130,7 @@ export function page(box, o, hk) {
       else {
         t.st = "ok"; t.rows = r.rows; t.cols = r.cols.map(width); t.colOf = Object.fromEntries(t.cols.map((c) => [c.key, c]));
         t.box.innerHTML = '<div class="pv-grid" aria-label="' + esc(L.noun) + ' 표"></div>';
-        t.tbl = table(t.box.firstChild, { rows: r.rows, cols: t.cols, text: L.text, keys: idle(L.noun + " 표"), open: (req) => openCell(i, req), fx: (f) => fx(i, f), onSel: (sel) => moved(i, sel) });
+        t.tbl = table(t.box.firstChild, { rows: r.rows, cols: t.cols, text: L.text, html: (row, col) => { const c = t.colOf[col], I = inputOf(c); return I.cell ? I.cell(c, L.value(row, col)) : null; }, keys: idle(L.noun + " 표"), open: (req) => openCell(i, req), fx: (f) => fx(i, f), onSel: (sel) => moved(i, sel) });
       }
       t.wait.splice(0).forEach((f) => f());
       if (i === P.tab) { asideSync(); if (t.tbl && box.getClientRects().length && (!document.activeElement || document.activeElement === document.body)) t.tbl.focus(); }

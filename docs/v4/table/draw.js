@@ -1,7 +1,7 @@
 // 빈 표 — 그리기 층. 작동 층(logic.mjs)의 그릴 값을 표로 그리고, DOM 일(누름 · 키 · 끌기 · 열 구분선 · 열 머리 · 굴림)을 이벤트로 넣고, 효과를 처리한다.
 //   table(box, o) → { send(ev), redraw(), focus(), show(줄, 열) 그 칸이 보이게 굴림, state() }
 //     box = 표가 들어갈 상자(크기는 자리 몫). o = { rows [줄 열쇠], cols [작동 층 cols + label 열 이름 · align '오른쪽' · lead 이름 열(조금 굵게)], sel, multiCol, linkGo,
-//       text(줄 열쇠, 열 열쇠) → 칸에 보일 글, keys = 키를 받을 요소(입력기가 만든 쉬는 입력 요소 — 표는 고른 칸에 놓고 키만 듣는다),
+//       text(줄 열쇠, 열 열쇠) → 칸에 보일 글, html(줄 열쇠, 열 열쇠) → 칸에 그릴 글(HTML — 입력기의 닫힌 모습) 또는 null(= text 그대로), keys = 키를 받을 요소(입력기가 만든 쉬는 입력 요소 — 표는 고른 칸에 놓고 키만 듣는다),
 //       open(req) = 입력기 여는 함수, onSel(고른 칸) = 고른 칸이 바뀔 때, fx(효과) = 자리가 받을 효과(aside · copy · paste · clear · fill · undo · redo · notice · colWidth · colOrder …) }
 //     req = { row, col, how, text?, rows?, host 그 칸 상자, el 키 받는 요소, close(how: enter | tab | shift-tab | esc | blur) }
 //   표는 입력기를 모른다. 값도 모른다(글은 text 로 물어 그리기만 하고, 바꾸는 일은 효과로 알린다).
@@ -29,6 +29,7 @@ export const tableCss = css`
 .tb-row{position:absolute;left:0;display:grid;grid-template-columns:var(--w);align-items:center;box-sizing:border-box;height:calc(var(--간격-칸여백) * 2 + var(--줄-21));border-bottom:var(--선-구분);line-height:var(--크기-20);background:var(--회색-1);cursor:pointer}
 .tb-c{position:relative;align-self:stretch;box-sizing:border-box;min-width:0;display:flex;align-items:center;padding:0 var(--간격-묶음)}
 .tb-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tb-t:has(>span){display:flex;align-items:center;gap:var(--간격-붙임)}
 .tb-hl{display:inline-block;vertical-align:top}
 .tb-c.right{justify-content:flex-end}
 .tb-c.lead{font-weight:var(--굵기-500);line-height:calc(var(--간격-칸여백) * 2 + var(--줄-21) - var(--선-1))}
@@ -85,7 +86,8 @@ export function table(box, o) {
         + (v.pair && v.pair.row === key && v.pair.col === c.key ? " pair" : "");
       /* 범위 테두리 · 채우기 손잡이는 범위 첫 칸에 얹은 상자 하나(그 칸과 같이 굴러가고, 고정 열이면 같이 붙음) */
       const ring = first && (many || v.handle) ? '<span class="tb-ring' + (many ? " many" : "") + '" data-ring="' + (R.r1 - R.r0) + "x" + (R.c1 - R.c0) + '">' + (v.handle ? '<span class="tb-fh" data-fh="1"></span>' : "") + "</span>" : "";
-      h += '<div class="' + cls + '" role="gridcell" data-ci="' + ci + '"><span class="tb-t">' + esc(o.text ? o.text(key, c.key) : "") + "</span>" + ring + "</div>";
+      const own = o.html ? o.html(key, c.key) : null;   /* 입력기가 그린 닫힌 모습(칩 등) — 없으면 글 */
+      h += '<div class="' + cls + '" role="gridcell" data-ci="' + ci + '"><span class="tb-t">' + (own != null ? own : esc(o.text ? o.text(key, c.key) : "")) + "</span>" + ring + "</div>";
     }
     return h;
   }

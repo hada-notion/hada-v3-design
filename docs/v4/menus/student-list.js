@@ -1,30 +1,58 @@
 // 학생 › 학생 목록 — 보기 묶음(view/set.js)에 넘기는 명세 한 장. 화면 코드는 없다(틀 · 표 · 보조창 · 개별 페이지는 묶음 몫).
-//   줄 = 서버가 준 학생 줄 전부(탭 구분 없이 전체) · 열 = 서버가 준 칸 전부(서버 차례 그대로) · 칸 값은 글 그대로 · 입력기는 모두 글
-//   읽기: SRV.call({ op: 'slice', name: '학생목록' }) 하나. 저장(save)은 지금 화면 값만 바꾼다 — 서버에 쓰지 않는다.
-// 원본: tools/srv-stu.js(학생목록 조각 · 이름 칸 = '이름') · tools/srv-rows.js(srvLoad · srvT 칸 → 글 · srvSay 못 읽은 까닭 문구 · 줄 열쇠 'srv:' + 줄 id) · tools/menus/stu.js(열 이름표)
+//   줄 = 서버가 준 학생 줄 전부(탭 구분 없이 전체) · 열 = 아래 COLS 에 적힌 칸만(서버 차례 그대로). 적히지 않은 칸(숨김 · 안 씀 · 서버 내부 값)은 열에 없다 — 대표 261222
+//   읽기: SRV.call slice 셋 — '학생목록'(줄) · '옵션항목'(성별 gender · 문의 경로 inquiry_source 의 값 · 색 · 순서 · 사용) · '학교목록'(학교 고르기). 저장(save)은 지금 화면 값만 바꾼다 — 서버에 쓰지 않는다.
+// 원본: tools/srv-stu.js(학생목록 조각 · 이름 칸 = '이름' · 문의일 = 이 기기 시각으로) · tools/srv-rows.js(srvLoad · srvT 칸 → 글 · srvSay 못 읽은 까닭 문구 · 줄 열쇠 'srv:' + 줄 id) · tools/menus/stu.js(열 이름표)
 import { SRV } from "../server/server.js";
 import { MENU } from "../values/menu.js";
 
-const GROUP = "학생", TITLE = "학생 목록";
-/* 서버 칸 이름 → 열 이름표(화면에 보이는 이름이 서버 이름과 다른 칸만) */
-const LABEL = { "학생번호": "학생 연락처", "보호자번호": "보호자 연락처", "문의경로": "문의 경로", "희망시작일": "희망 시작일", "메모": "특이사항", "수강생번호": "학생 번호" };
-/* 열마다 입력기 — 이름이 없는 열은 글. 입력기를 바꿀 때는 여기 한 줄: 예) "학생번호": { input: "글", kind: "전화" } */
-const INPUT = {};
-const NAME = "이름";
+const GROUP = "학생", TITLE = "학생 목록", NAME = "이름";
+const AUTO = "자동으로 정해지는 값이라 여기서 바꿀 수 없습니다", GUARD = "보호자 정보는 여기서 바꿀 수 없습니다";
+const OPT = { gender: [], inquiry_source: [], school: [] };   /* 고르기 판 선택지 — 읽을 때마다 서버 값으로 채움 */
+const auto = (label) => ({ label, ro: AUTO, roKind: "자동" }), guard = (label) => ({ label, ro: GUARD });
+/* 보이는 열: 서버 칸 이름 → 열 선언(이름표 · 입력기 · 입력기에 넘길 값). 입력기를 바꿀 때는 여기 한 줄 */
+const COLS = {
+  "이름": { label: "이름", lead: true, pinned: true },
+  "상태": auto("상태"),
+  "생년월일": { label: "생년월일", input: "날짜", kind: "날짜", as: "day" },
+  "문의일": { label: "문의 일시", input: "날짜", kind: "날짜시각", as: "stamp", w: 180 },
+  "학생번호": { label: "학생 연락처", kind: "전화" },
+  "보류": { label: "등록 보류" },
+  "보호자관계": guard("보호자 관계"), "보호자이름": guard("보호자 이름"), "보호자번호": guard("보호자 연락처"),
+  "학교": { label: "학교", input: "고르기", kind: "학교", opts: () => OPT.school },
+  "학년": auto("학년"),
+  "성별": { label: "성별", input: "고르기", opts: () => OPT.gender },
+  "주소": { label: "주소" },
+  "문의경로": { label: "문의 경로", input: "고르기", opts: () => OPT.inquiry_source, find: true, add: (t) => { OPT.inquiry_source.push({ v: t, t }); } },
+  "수강생번호": auto("학생 번호"), "형제": auto("형제"), "남은보강": auto("남은 보강"),
+  "보호자메모": guard("보호자 메모"),
+};
 
 /* 서버 칸 → 글(tools/srv-rows.js srvT): 여러 값은 쉼표로 한 줄, 묶음 값은 읽을 수 있는 한 줄 */
 const one = (v) => (v == null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v));
 const cellText = (c) => (!c ? "" : c.many ? (c.items || []).map((x) => one(x.text != null ? x.text : x.v)).filter((x) => x !== "").join(", ") : one(c.text != null ? c.text : c.v));
 const say = (why) => (why === "net" ? "연결에 문제가 있습니다. 잠시 뒤 다시 시도해 주세요." : why || "처리하지 못했습니다. 다시 시도해 주세요.");
+/* 서버 날짜 → 날짜 판의 값 글: '2012-12-15' → '2012.12.15' · 때(시각 + 시간대) → 이 기기 시각 '2026.11.20 10:30' */
+const p2 = (n) => String(n).padStart(2, "0");
+const AS = {
+  day: (t) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t); return m ? m[1] + "." + m[2] + "." + m[3] : t; },
+  stamp: (t) => { const d = new Date(t.replace(" ", "T").replace(/([+-]\d{2})$/, "$1:00")); return isNaN(d) ? t : d.getFullYear() + "." + p2(d.getMonth() + 1) + "." + p2(d.getDate()) + " " + p2(d.getHours()) + ":" + p2(d.getMinutes()); },
+};
 
 const D = new Map();   /* 줄 열쇠 → { 칸 이름: 글 } — 화면 값 한 곳(표 · 보조창 · 개별 페이지가 같이 봄) */
 const val = (row, col) => { const r = D.get(row); return r && r[col] != null ? r[col] : ""; };
+const slice = (name) => SRV.call({ op: "slice", name });
+const cells = (r) => (r && r.ok ? r.rows || [] : []).map((x) => x.cells || {});
+/* 옵션 목록 하나: 쓰는 값만 · 순서대로 · 색은 이름 그대로(칩 색은 입력기가 정함) */
+const optsOf = (L, key) => L.filter((c) => cellText(c["목록"]) === key && cellText(c["사용"]) !== "false").sort((a, b) => Number(cellText(a["순서"])) - Number(cellText(b["순서"]))).map((c) => ({ v: cellText(c["값"]), t: cellText(c["값"]), c: cellText(c["색"]) }));
 function load() {
-  return SRV.call({ op: "slice", name: "학생목록" }).then((r) => {
+  return Promise.all([slice("학생목록"), slice("옵션항목"), slice("학교목록")]).then(([r, o, sc]) => {
     if (!r || !r.ok) return { ok: false, why: say(r && r.why) };
+    const L = cells(o);
+    OPT.gender = optsOf(L, "gender"); OPT.inquiry_source = optsOf(L, "inquiry_source");
+    OPT.school = cells(sc).filter((c) => cellText(c["사용"]) !== "false").map((c) => ({ v: cellText(c["이름"]), t: cellText(c["이름"]), meta: cellText(c["학교구분"]) }));
     const names = []; D.clear();
-    (r.rows || []).forEach((x) => { const o = {}; Object.keys(x.cells || {}).forEach((k) => { if (!names.includes(k)) names.push(k); o[k] = cellText(x.cells[k]); }); D.set("srv:" + x.row, o); });
-    const cols = names.map((k) => Object.assign({ key: k, label: LABEL[k] || k, input: "글", kind: "글", lead: k === NAME, pinned: k === NAME }, INPUT[k]));
+    (r.rows || []).forEach((x) => { const row = {}; Object.keys(x.cells || {}).forEach((k) => { const c = COLS[k]; if (!c) return; if (!names.includes(k)) names.push(k); const t = cellText(x.cells[k]); row[k] = t && c.as ? AS[c.as](t) : t; }); D.set("srv:" + x.row, row); });
+    const cols = names.map((k) => Object.assign({ key: k, input: "글" }, COLS[k]));
     return { ok: true, rows: [...D.keys()], cols };
   }, () => ({ ok: false, why: say("net") }));
 }
