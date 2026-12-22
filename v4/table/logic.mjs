@@ -20,7 +20,7 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
 /* o = { rows [줄 열쇠…], cols [{ key, kind 칸 종류 이름, ro 못 고침 이유 글, pinned 고정, w 너비, minW 최소 너비(열 이름 폭), maxW,
                                 link 이어진 값 칸, bulk false = 범위 한꺼번에 넣기에서 뺌, pair 짝 열 열쇠(기간 시작 · 끝),
-                                lead 이름 열(늘 보임 — 못 숨김), group 묶을 수 있는 열(선택 칸) }],
+                                lead 이름 열(늘 보임 — 못 숨김), group 묶을 수 있는 열(자리가 정함) }],
          sel { row, col } 처음 고른 칸, multiCol true = 범위가 여러 열에 걸침(기본 = 같은 열 안에서만), linkGo true = 이어진 값 칸의 누름 · Enter 한 번 더 = 그 페이지로(기본 끔 · F2 는 늘 입력창),
          rowH 줄 높이(보이는 줄 계산용 숫자) } */
 export function init(o) {

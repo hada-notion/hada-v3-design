@@ -406,7 +406,7 @@ const chips = () => page.locator(M + '.ps-chip .ps-ct').allInnerTexts(), chipX =
 const vp = (q) => page.locator(M + '.vp ' + (q || '')), vpOn = () => page.locator(M + '.vp').count();
 const sortShot = async (n) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'sort-' + n + '.png') }); };
 await t('정렬: 열 머리를 누르면 메뉴 · 정렬 = 오름 → 내림 → 없음(메뉴는 열린 채) · 빈 값은 맨 아래 · 켜진 것 칩 × = 끔', async () => {
-  await hc(6).click(); await wait(); eq(await page.locator(M + '.tb-hmb .tb-hml').allInnerTexts(), ['정렬', '여기까지 고정', '이 열 숨기기']);
+  await hc(6).click(); await wait(); eq(await page.locator(M + '.tb-hmb .tb-hml').allInnerTexts(), ['정렬', '여기까지 고정', '이 열 숨기기', '그룹화']);
   await hm('정렬').click(); await wait(); eq((await vs()).sort, [['fee', 'asc']]); eq(await hmSub('정렬'), '오름차순'); eq([...new Set(await colVals('fee', 29))], ['180000']);
   await hm('정렬').click(); await wait(); eq((await vs()).sort, [['fee', 'desc']]); eq(await hmSub('정렬'), '내림차순'); eq((await colVals('fee', 3)), ['300000', '300000', '300000']);
   yes(await hm('정렬').evaluate((e) => e.classList.contains('on')), '켜진 줄 강조');
@@ -448,9 +448,10 @@ await t('보기 설정 줄: 정렬 판 — 칸 고르기 · 차례 바꾸기 · 
   await vb('sort').click(); await wait(); await cell(0, 2).click(); await wait(); eq(await vpOn(), 0, '판 밖을 누르면 닫힘');
   await page.locator(M + '.ps-t[data-k="reset"]').click(); await wait(); eq((await vs()).sort, []); eq(await chips(), []); eq((await vs()).rows.slice(0, 2), ['s1', 's2']);
 });
-await t('그룹화: 선택 칸만 · 한 단계 · 묶은 열이 맨 앞 · 묶음 첫 줄에만 값 · 묶음 사이 진한 선 · 보조창에 연 줄의 묶음만 펼침', async () => {
-  await tool('settings').click(); await vb('group').click(); await wait(); eq(await vp('.vp-h').innerText(), '그룹화 기준 (하나만)'); eq(await vp('.vp-gb').allInnerTexts(), ['그룹화 없음', '성별', '문의 경로']);
-  await vp('.vp-gb').nth(1).click(); await wait(); const S = await vs(); eq(S.group, 'gender'); eq(S.order.slice(0, 3), ['gender', 'name', 'grade']); eq(await chips(), ['그룹화 · 성별']);
+await t('그룹화: 이름 열 빼고 모두 · 한 단계 · 묶은 열이 맨 앞 · 묶음 첫 줄에만 값 · 묶음 사이 진한 선 · 보조창에 연 줄의 묶음만 펼침', async () => {
+  await tool('settings').click(); await vb('group').click(); await wait(); eq(await vp('.vp-h').innerText(), '그룹화 기준 (하나만)'); { const g = await vp('.vp-gb').allInnerTexts(); eq(g[0], '그룹화 없음'); yes(!g.includes('이름'), '이름 열은 못 묶음'); yes(['학년', '학교', '상태', '성별', '문의 경로'].every((x) => g.includes(x)), '같은 값끼리 모을 수 있는 열은 모두'); }
+  await vp('.vp-gb').filter({ hasText: '학년' }).first().click(); await wait(); eq((await vs()).group, 'grade'); eq(new Set(await colVals('grade', 200)).size, 3, '학년 값마다 한 묶음');
+  await vp('.vp-gb').filter({ hasText: '성별' }).click(); await wait(); const S = await vs(); eq(S.group, 'gender'); eq(S.order.slice(0, 3), ['gender', 'name', 'grade']); eq(await chips(), ['그룹화 · 성별']);
   eq(await vp('.vp-gb[aria-checked="true"]').innerText(), '성별'); eq(await hc(0).innerText(), '성별');
   eq([...new Set(await colVals('gender', 200))], ['남', '여', ''], '옵션 순서대로 · 빈 값은 맨 뒤'); eq(S.rows.slice(0, 3), ['s1', 's3', 's7'], '묶음 안은 앞 차례 그대로');
   yes(await cell(0, 0).evaluate((e) => e.classList.contains('gf')), '묶음 첫 줄'); eq(await cell(0, 0).locator('.pk-chip').innerText(), '남');
@@ -482,7 +483,7 @@ await t('열 숨기기: 열 머리 메뉴 · 숨기기 판(눈 단추 · 모두 
 });
 await t('열 머리 메뉴: 여기까지 고정 · 고정 풀기 / 열 머리를 끌면 메뉴 없이 순서만 바뀜', async () => {
   await hc(1).click(); await wait(); await hm('여기까지 고정').click(); await wait(); eq(await page.evaluate(() => { const s = hadaTable.tbl.state(); return s.order.filter((k) => s.cols[k].pinned); }), ['name', 'grade']);
-  eq(await page.locator(M + '.tb-hmb .tb-hml').allInnerTexts(), ['정렬', '고정 풀기', '이 열 숨기기']); await hm('고정 풀기').click(); await wait(); eq(await page.evaluate(() => { const s = hadaTable.tbl.state(); return s.order.filter((k) => s.cols[k].pinned); }), []);
+  eq(await page.locator(M + '.tb-hmb .tb-hml').allInnerTexts(), ['정렬', '고정 풀기', '이 열 숨기기', '그룹화']); await hm('고정 풀기').click(); await wait(); eq(await page.evaluate(() => { const s = hadaTable.tbl.state(); return s.order.filter((k) => s.cols[k].pinned); }), []);
   await cell(0, 0).click(); await wait(); eq(await page.locator(M + '.tb-hm').count(), 0);
   const [x, y, b] = await mid(hc(2)); await drag(x, y, x + 320, y, 12); await wait(400); eq(await page.locator(M + '.tb-hm').count(), 0); yes((await vs()).order.indexOf('school') > 2, '끌어 옮김');
 });
