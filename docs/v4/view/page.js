@@ -1,5 +1,5 @@
 // 보기 묶음의 페이지 한 장 — 페이지 틀에 탭 줄 · 도구 단추 · 보기 설정 줄 · 본문(표 또는 정보 줄) · 보조창을 엮는 조립 규칙. 메뉴 페이지도 개별 페이지도 이 한 장이다(다른 것은 넘겨받는 값뿐).
-//   page(host, o, hk) → { setTab, tabName, rows, cols, ready, change, refresh, focus, editing, asideOpen, asideToggle, asideClose, asideStep, infoCur, table, destroy }
+//   page(host, o, hk) → { setTab, tabName, rows, cols, ready, change, refresh, focus, editing, asideOpen, asideToggle, asideClose, asideStep, infoCur, table, hist, back, drafting, destroy }
 //     o = { path [{ label(글 또는 함수), icon, go }], close, icon, tone, badge() → 한 줄의 페이지면 그 줄 아이콘 { icon, tone }, title(글 또는 함수), sub, tab 처음 탭 번호, mark 처음 고를 정보 줄,
 //           tabs [{ label, icon, keys [도구 단추 이름], list 또는 info }],
 //           place 화면 자리 글자(뒤에 '/탭 이름'을 붙여 저장 자리가 됨), prefs 보기 설정 저장 길 { get(자리) → Promise 값 또는 없음, set(자리, 값) → Promise{ ok, why } · 연결 끊김 = 거절된 Promise }(없으면 저장 안 함) }
@@ -10,30 +10,30 @@
 //                        icon(줄) → 줄 아이콘 { icon, tone [바탕, 글자] }(이름 열 앞 · 보조창 머리 — 없으면 메뉴 아이콘), est(줄, 열) → 추정 값 글(그 칸이 추정 값이면 — 값 대신 흐린 글 '…(추정)') }
 //       info = 정보 탭: { title 구역 제목, rows [열 선언], value(열), save(열, 값), est(열) }
 //       열 선언 = { key, label, input 입력기 이름(inputs.js), kind · ro · roKind … 입력기에 그대로 넘길 값, pinned · lead · w · align 표 열 값 }
-//     hk = { close(), crumb(i), expand(줄, 열), tab(i), notice(글, 되돌리는 함수), changed() 값이 바뀜 }
+//     hk = { close(), crumb(i), expand(줄, 열), tab(i), notice(글, 되돌리는 함수), changed() 값이 바뀜, hist() 되돌리기 목록이 바뀜 }
 //   값은 한 곳: 표 칸 · 보조창 정보 줄 · 정보 탭이 모두 list.value 로 읽고 change → list.save 로 고친다. 고치면 hk.changed 로 알려 다른 자리도 다시 그린다.
 // 원본: 표와 입력기 잇기 · 값 묶음 바꾸기(지우기 · 붙여넣기 · 채우기 · 되돌리기) = 표 시험판이 하던 일(tools/menus/parts/grid-lib.js 의 ce* · csClear · csPaste · csFill 와 같은 일)
 //   정렬 · 그룹화 · 숨기기 = 표 작동 층의 보기 상태를 설정 줄(칩 · 판)과 잇는 일. 열 머리 메뉴와 설정 줄은 같은 상태를 쓴다(서버 저장소 docs/기준/화면/보기-어긋남-261219.md 7장). 줄 차례는 arrange(표 작동 층)로 세워 표에 넘긴다 — 원본 tools/menus/parts/grid-lib.js 줄 세우기 · core/06-js.txt 판 값
 //     고친 줄은 그 줄을 고르는 동안 그 자리, 다른 줄로 옮기면 정렬 자리로(묶음이 있으면 바로) — 보기-어긋남-261219.md 11장. [초기화] · [저장]은 저장한 꼴에서 바뀐 것이 있을 때만 보인다(원본 core/06-js.txt dAny). 저장 = o.prefs 로 건네받은 길(서버가 됐다고 답한 뒤에만 알림) · 초기화 = 마지막에 저장한 꼴로(원본 resetCfg)
-//   추가 = 머리 + 단추 · 표 끝 '+ 추가' · 마지막 줄 Shift+Enter 가 모두 addOpen 하나: 보조창이 새 줄의 정보 줄(고칠 수 있는 열만)이 되고 [저장]을 눌러야 줄이 생김. 줄이 있고 없음은 명세의 답을 받은 뒤 T[i].rows 에
+//   추가 = 머리 + 단추 · 표 끝 '+ 추가' · 마지막 줄 Shift+Enter 가 모두 addOpen 하나: 보조창이 새 줄의 정보 줄(고칠 수 있는 열만)이 되고 [저장]을 눌러야 줄이 생김. 줄 빼기는 T[i].rows 에서 먼저(거절 · 취소면 제자리로), 넣기는 명세의 답을 받은 뒤 T[i].rows 에
 //     글 · 동작 원본 = tools/menus/students/stu-block.js nwCommit · nwTemp · nwCancel · endNew(저장 · 임시 저장 · 버림) · grid-lib.js nwPh('새 ○○'). 임시 저장한 글은 이 화면이 떠 있는 동안만 남음
 //   줄 메뉴 = 표 우클릭 · 보조창 머리 ⋯ 가 rowMenu 하나: 열기 · 지우기(명세가 준 것만). 글 원본 = tools/menus/parts/core/06-js.txt 줄 메뉴 · trashPlan
 //   빈 자리 문구 = tools/menus/parts/core/06-js.txt slotSay(불러오는 중… · 아직 …이 없습니다 · 목록을 읽지 못했습니다) · tools/srv-rows.js srvEmpty(다시 읽기) · 빈 줄 모양 = tools/parts/tpl/table-grid.html role=status 줄
-import { css, esc, style, put, on } from "../core/dom.js?v=bb42534a";
-import { iconBtnCss } from "../core/iconbtn.js?v=bb42534a";
-import { popMenu } from "../core/menu.js?v=bb42534a";
-import { ask } from "../core/ask.js?v=bb42534a";
-import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=bb42534a";
-import { tabsCss, tabs } from "../page/tabs.js?v=bb42534a";
-import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=bb42534a";
-import { asideCss, asideFrame, asideHead, asideFoot } from "../page/aside.js?v=bb42534a";
-import { viewPopCss, sortPop, groupPop, hidePop } from "../page/viewpop.js?v=bb42534a";
-import { table } from "../table/draw.js?v=bb42534a";
-import { arrange, viewValue, SORT_MAX, GROUP_MAX } from "../table/logic.mjs?v=bb42534a";
-import { infoRows } from "../info/rows.js?v=bb42534a";
-import { inputOf, idle } from "./inputs.js?v=bb42534a";
-import { cellAlign, cellHtml } from "./cell.js?v=bb42534a";
-import { N } from "../values/values.js?v=bb42534a";
+import { css, esc, style, put, on } from "../core/dom.js?v=fed11ccb";
+import { iconBtnCss } from "../core/iconbtn.js?v=fed11ccb";
+import { popMenu } from "../core/menu.js?v=fed11ccb";
+import { ask } from "../core/ask.js?v=fed11ccb";
+import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=fed11ccb";
+import { tabsCss, tabs } from "../page/tabs.js?v=fed11ccb";
+import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=fed11ccb";
+import { asideCss, asideFrame, asideHead, asideFoot } from "../page/aside.js?v=fed11ccb";
+import { viewPopCss, sortPop, groupPop, hidePop } from "../page/viewpop.js?v=fed11ccb";
+import { table } from "../table/draw.js?v=fed11ccb";
+import { arrange, viewValue, SORT_MAX, GROUP_MAX } from "../table/logic.mjs?v=fed11ccb";
+import { infoRows } from "../info/rows.js?v=fed11ccb";
+import { inputOf, idle } from "./inputs.js?v=fed11ccb";
+import { cellAlign, cellHtml } from "./cell.js?v=fed11ccb";
+import { N } from "../values/values.js?v=fed11ccb";
 
 export const viewPageCss = css`
 .pv{display:contents}
@@ -67,7 +67,7 @@ export function page(box, o, hk) {
   const P = { fold: false, tools: false, aside: false, tab: o.tab || 0, pop: null, draft: null };   /* pop = 설정 줄에서 열린 판(sort · group · hide) · draft = 보조창에서 등록하는 중인 새 줄 { i 탭, v 적은 값, tried [저장]을 눌러 봄, busy 저장 답을 기다리는 중, need 지금 꼭 넣는 칸을 검사하는 중(그 밖에는 비워 두고 다른 줄로 갈 수 있음) } */
   let A = null, dead = false;
   const T = o.tabs.map((tab, i) => { const box = document.createElement("div"); box.className = "pv-tab off" + (tab.list ? " list" : ""); bodyEl.appendChild(box);
-    const t = { box, st: "", tbl: null, rows: [], cols: [], colOf: {}, undo: [], redo: [], arow: null, acol: null, edit: false, info: null, wait: [], held: null, temp: null, busy: false }; return t; });   /* held = 고친 뒤 제자리에 붙잡아 둔 줄 · temp = 임시 저장한 새 줄의 값 · busy = 줄을 넣고 빼는 답을 기다리는 중 */
+    const t = { box, st: "", tbl: null, rows: [], cols: [], colOf: {}, undo: [], redo: [], arow: null, acol: null, edit: false, info: null, wait: [], held: null, temp: null, busy: 0, queue: Promise.resolve() }; return t; });   /* held = 고친 뒤 제자리에 붙잡아 둔 줄 · temp = 임시 저장한 새 줄의 값 · busy = 줄을 넣고 빼는 일의 남은 수 · queue = 그 일의 줄(차례대로 보냄) */
   const listOf = (i) => o.tabs[i].list || null;
 
   // ── 머리 ──
@@ -139,13 +139,14 @@ export function page(box, o, hk) {
   function fresh(i, rows) { if (dead) return; if (sorted(i)) reorder(i, rows); hk.changed(); }
   /* 되돌리기 · 다시 하기. one = 알림 띠의 [되돌리기]가 가리키는 그 묶음(없으면 맨 뒤). 묶음 = 칸 값들 또는 줄 하나의 있고 없음(col 없음 · was · now = 있음 · at = 자리) */
   function back(i, from, to, k, one) {
+    const t = T[i]; if (t.busy) { t.queue.then(() => back(i, from, to, k, one)); return; }   /* 넣고 빼는 답이 온 다음에(방금 지운 줄도 그때 목록에 있음) */
     const b = one || from[from.length - 1], x = b && b[0], done = (n) => hk.notice((k === "was" ? "되돌림 · " : "다시 함 · ") + n);
     if (!from.includes(b)) { if (!one) hk.notice(k === "was" ? "되돌릴 것이 없습니다" : "다시 할 것이 없습니다"); return; }
     if (x.col != null) { from.splice(from.indexOf(b), 1); to.push(b); store(i, b, k); done(b.length + "칸"); return; }
-    rowGo(i, x.row, x[k], x.at).then((r) => { if (r.ok || (r.why && !r.net)) from.splice(from.indexOf(b), 1); if (r.ok) { to.push(b); done("1줄"); } });   /* 연결 끊김 · 확인 창 취소 = 목록에 그대로 */
+    rowGo(i, x.row, x[k], x.at).then((r) => { if (r.ok || (r.why && !r.net)) from.splice(from.indexOf(b), 1); if (r.ok) { to.push(b); done("1줄"); } hk.hist(); });   /* 연결 끊김 · 확인 창 취소 = 목록에 그대로 */
   }
 
-  // ── 줄의 있고 없음: 명세의 답을 기다린 뒤 표에서 넣고 뺌 ──
+  // ── 줄의 있고 없음: 빼는 것은 표에서 먼저(거절 · 취소면 제자리로) · 넣는 것은 답을 받은 뒤 ──
   const leadOf = (t) => (t.cols.find((c) => c.lead === true) || t.cols[0]).key;
   function rowSet(i, row, on, at) {
     const t = T[i]; if (dead) return;
@@ -156,15 +157,19 @@ export function page(box, o, hk) {
     hk.changed(); if (!document.activeElement.matches("input,textarea")) t.tbl.focus();   /* 답을 기다리는 동안 다른 칸을 적고 있으면 빼앗지 않음 */
   }
   /* 줄 하나를 넣거나(on) 뺌 → Promise{ ok, why, net }. 확인이 필요하다는 답이면 확인 창을 거쳐 다시 */
-  async function rowGo(i, row, on, at) {
-    const t = T[i], L = listOf(i); if (t.busy) { hk.notice(BUSY); return { ok: false }; }
-    t.busy = true; let r = await (on ? L.restore(row) : L.trash(row));
-    if (r.ask) r = (await ask(r.ask)) ? await L.trash(row, true) : { ok: false };
-    t.busy = false; if (r.ok) rowSet(i, row, on, at); else if (r.why) hk.notice(r.why);
-    return r;
+  function rowGo(i, row, on, at) {
+    const t = T[i], L = listOf(i); t.busy++;
+    if (!on) { at = t.rows.indexOf(row); rowSet(i, row, false); }
+    return (t.queue = t.queue.then(async () => {
+      let r = await (on ? L.restore(row) : L.trash(row));
+      if (r.ask) r = (await ask(r.ask)) ? await L.trash(row, true) : { ok: false };
+      t.busy--; if (r.ok === on) rowSet(i, row, true, at);
+      if (r.why && !r.ok) hk.notice(r.why);
+      return r;
+    }));
   }
   /* 표에 이미 반영된 줄의 있고 없음을 되돌리기 한 번으로 적음 → 되돌리는 함수(알림 띠) */
-  function rowNote(i, row, on, at) { const t = T[i], b = [{ row, was: !on, now: on, at }]; t.undo.push(b); t.redo.length = 0; return () => back(i, t.undo, t.redo, "was", b); }
+  function rowNote(i, row, on, at) { const t = T[i], b = [{ row, was: !on, now: on, at }]; t.undo.push(b); t.redo.length = 0; hk.hist(); return () => back(i, t.undo, t.redo, "was", b); }
 
   // ── 줄 메뉴(표 우클릭 · 보조창 머리 ⋯) ──
   function rowMenu(i, row, at) {
@@ -370,6 +375,10 @@ export function page(box, o, hk) {
   setTab(P.tab);
 
   return {
+    /* 되돌리기 목록(i 번 탭 — 표 탭만): 있는지 · 한 번 되돌리기(k = "was") · 다시 하기("now") */
+    hist: (i = P.tab) => (listOf(i) ? { undo: T[i].undo.length > 0, redo: T[i].redo.length > 0 } : null),
+    back: (k, i = P.tab) => { const t = T[i]; if (k === "was") back(i, t.undo, t.redo, k); else back(i, t.redo, t.undo, k); },
+    drafting: () => !!P.draft,
     setTab, tabName: () => o.tabs[P.tab].label, focus, asideToggle, asideClose, asideStep, asideOpen: () => P.aside && !!A,
     rows: (i) => (T[i].tbl ? T[i].tbl.state().rows : T[i].rows), cols: (i) => T[i].cols, table: (i) => T[i].tbl,
     ready: (i) => new Promise((ok) => { const t = T[i]; ensure(i); if (t.st && t.st !== "loading") ok(t.st); else t.wait.push(() => ok(t.st)); }),
