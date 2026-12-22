@@ -10,10 +10,10 @@
  *   size="sm"(32) | "md"(36) | "lg"(44) | "cell"(자리 높이에 꼭 맞춤 — 표 칸) · step="10"(시각 분 단위, 기본 5) · min · max("YYYY-MM-DD" — 밖의 날은 못 고름) · autofocus="0" = 끔
  *   사건 range-done 의 kind 에 pick(달 판에서 달을 눌러 고름 — 판 닫힘) 더함
  * 몸짓: 입력 모드(클릭·Tab, 보드 열림) ⇄ 선택 모드(Esc, 칸만 선택) · Enter = 완료+선택 모드, 선택 모드 Enter = 다시 입력 · ↑↓←→ · Shift+방향 = 기간 · Shift+Enter = 시작↔종료 뒤집기 · 숫자 YYYYMMDD · HHmm */
-import { css } from '../../core/dom.js?v=54754d9a';
-import { place as float, unplace } from '../../core/pop.js?v=54754d9a';
-import { icon } from '../../icons/icon.js?v=54754d9a';
-import { fieldErr } from './logic.mjs?v=54754d9a';
+import { css } from '../../core/dom.js?v=dc0e309e';
+import { place as float, unplace } from '../../core/pop.js?v=dc0e309e';
+import { icon } from '../../icons/icon.js?v=dc0e309e';
+import { fieldErr } from './logic.mjs?v=dc0e309e';
 (function () {
   if (typeof customElements === 'undefined' || customElements.get('hada-range')) return;
   const CSS = css`

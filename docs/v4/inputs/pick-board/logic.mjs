@@ -47,7 +47,7 @@ function valsOf(v) {
 }
 
 /* o = { v 지금 값(여럿이면 목록 또는 쉼표 글), opts 선택지, multi 여럿, kind 이어진 값 종류(줄마다 따로 주지 않을 때),
-         find 'auto'(기본 — 후보 8개 넘으면 찾기 칸) | true | false, recent [최근 값…](자리가 기억해 둔 것 — 넘기면 최근 줄을 보임),
+         find 'auto'(기본 — 후보 8개 넘거나 이어진 값이면 찾기 칸) | true | false, recent [최근 값…](자리가 기억해 둔 것 — 넘기면 최근 줄을 보임),
          add 목록 밖 글을 새 값으로 받음(옵션 칸), make 이어진 값 칸의 '○○ 새로 만들기' 줄(true 또는 { kind }), all 필터의 맨 위 '전체' 줄(true 또는 { t }),
          lead [고정 첫 값…], edit 옵션을 여기서 고침 — 손잡이(순서) · ⋯(색 · 이름) · 늘 찾기 칸, named 이름 고치기 · 삭제도 됨, label 목록 이름(알림 글), empty 후보 없음 글,
          ro true | 이유 글(못 고침), roKind '자동'(계산된 값) | '고정'(기본) } */
@@ -67,7 +67,7 @@ export function init(o) {
   };
 }
 
-const findOn = (s) => s.find === true || (s.find !== false && (s.edit || s.opts.length > FIND_OVER));
+const findOn = (s) => s.find === true || (s.find !== false && (s.edit || !!s.kind || s.opts.length > FIND_OVER));   /* 이어진 값(kind)은 자꾸 늘어나는 목록이라 늘 찾기 칸(대표 261223) */
 const has = (s, v) => (s.multi ? s.val.includes(v) : s.val === v);
 const hit = (x, lo) => (x.t + ' ' + x.meta + ' ' + x.sub).toLowerCase().indexOf(lo) >= 0;
 

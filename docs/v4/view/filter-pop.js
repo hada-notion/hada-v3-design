@@ -4,12 +4,12 @@
 // 값 꼴 · 조건 목록 = table/filter.mjs. 열 · 조건 · 값 모두 정보 줄과 같은 입력기(inputs.js)
 // 원본: tools/parts/tpl/tool-filter.html(조건 줄 · '모두 · 하나라도' · + 조건 추가 · 전체 해제 · 빈 필터 = 바로 칸 고르기) · 값 = tools/menus/parts/core/06-js.txt(fRows)
 //   원본과 다르게 한 곳: 조건은 8개까지(판 안을 굴리면 그 안에서 열리는 목록 · 달력이 잘림)
-import { css, esc, on, style } from "../core/dom.js?v=54754d9a";
-import { viewPopCss, vpPick } from "../page/viewpop.js?v=54754d9a";
-import { FILTER_MAX, first, kindOf, OPS, shape, withOp } from "../table/filter.mjs?v=54754d9a";
-import { check } from "../inputs/text/logic.mjs?v=54754d9a";
-import { inputOf } from "./inputs.js?v=54754d9a";
-import { propFind } from "./prop-find.js?v=54754d9a";
+import { css, esc, on, style } from "../core/dom.js?v=dc0e309e";
+import { viewPopCss, vpPick } from "../page/viewpop.js?v=dc0e309e";
+import { FILTER_MAX, first, kindOf, OPS, shape, withOp } from "../table/filter.mjs?v=dc0e309e";
+import { check } from "../inputs/text/logic.mjs?v=dc0e309e";
+import { inputOf } from "./inputs.js?v=dc0e309e";
+import { propFind } from "./prop-find.js?v=dc0e309e";
 
 export const filterPopCss = css`
 .vp.filter{width:var(--크기-320)}

@@ -1,27 +1,27 @@
 // 앱 — 입구(로그인 → 관 고르기)를 띄우고, 들어오면 공용 틀을 그린다. 틀의 상태는 여기 한 곳, 부품은 값을 받아 그리기만 한다.
 // 작동 원본: project/Full.dc.html ▼틀:코드(frSide · frFit · 메뉴 누름 · 프로필 · 학원 칸 · 채팅 여닫기) · tools/build-app.cjs(주소 ↔ 메뉴 · Alt 키 · 관 바꾸기)
-import { style, put, on } from "./core/dom.js?v=54754d9a";
-import { iconBtnCss } from "./core/iconbtn.js?v=54754d9a";
-import { RAIL, MENU } from "./values/menu.js?v=54754d9a";
-import { N } from "./values/values.js?v=54754d9a";
-import { BRANCH } from "./server/branch.js?v=54754d9a";
-import { SRV } from "./server/server.js?v=54754d9a";
-import { viewPrefs } from "./server/view-prefs.mjs?v=54754d9a";
-import { ROLE } from "./server/role.js?v=54754d9a";
-import { startGate, logout, switchBr, inApp, G } from "./entry/gate.js?v=54754d9a";
-import { routeOf, urlOf, home, see, subOrder, firstSub } from "./route.js?v=54754d9a";
-import { layout, place, layoutCss, fit } from "./frame/layout.js?v=54754d9a";
-import { academy, academyMenu, academyCss } from "./frame/academy.js?v=54754d9a";
-import { topbar, topbarCss } from "./frame/topbar.js?v=54754d9a";
-import { profileMenu, profileCss } from "./frame/profile.js?v=54754d9a";
-import { popoverCss } from "./frame/popover.js?v=54754d9a";
-import { sidebar, sidebarCss } from "./frame/sidebar.js?v=54754d9a";
-import { chat, chatCss } from "./frame/chat.js?v=54754d9a";
-import { bottombar, bottombarCss, BASE_KEYS } from "./frame/bottombar.js?v=54754d9a";
-import { toast } from "./frame/toast.js?v=54754d9a";
-import { ask } from "./core/ask.js?v=54754d9a";
-import { viewSet } from "./view/set.js?v=54754d9a";
-import { studentList } from "./menus/student-list.js?v=54754d9a";
+import { style, put, on } from "./core/dom.js?v=dc0e309e";
+import { iconBtnCss } from "./core/iconbtn.js?v=dc0e309e";
+import { RAIL, MENU } from "./values/menu.js?v=dc0e309e";
+import { N } from "./values/values.js?v=dc0e309e";
+import { BRANCH } from "./server/branch.js?v=dc0e309e";
+import { SRV } from "./server/server.js?v=dc0e309e";
+import { viewPrefs } from "./server/view-prefs.mjs?v=dc0e309e";
+import { ROLE } from "./server/role.js?v=dc0e309e";
+import { startGate, logout, switchBr, inApp, G } from "./entry/gate.js?v=dc0e309e";
+import { routeOf, urlOf, home, see, subOrder, firstSub } from "./route.js?v=dc0e309e";
+import { layout, place, layoutCss, fit } from "./frame/layout.js?v=dc0e309e";
+import { academy, academyMenu, academyCss } from "./frame/academy.js?v=dc0e309e";
+import { topbar, topbarCss } from "./frame/topbar.js?v=dc0e309e";
+import { profileMenu, profileCss } from "./frame/profile.js?v=dc0e309e";
+import { popoverCss } from "./frame/popover.js?v=dc0e309e";
+import { sidebar, sidebarCss } from "./frame/sidebar.js?v=dc0e309e";
+import { chat, chatCss } from "./frame/chat.js?v=dc0e309e";
+import { bottombar, bottombarCss, BASE_KEYS } from "./frame/bottombar.js?v=dc0e309e";
+import { toast } from "./frame/toast.js?v=dc0e309e";
+import { ask } from "./core/ask.js?v=dc0e309e";
+import { viewSet } from "./view/set.js?v=dc0e309e";
+import { studentList } from "./menus/student-list.js?v=dc0e309e";
 
 // 메뉴 자리 → 그 화면의 명세(보기 묶음에 넘김). 화면은 메뉴가 바뀔 때 한 번 놓고, 틀이 다시 그려져도 그대로 둔다.
 const SCREEN = { "학생/학생 목록": studentList };
@@ -57,7 +57,7 @@ const leave = () => { const n = view ? view.left() : 0; return n ? ask({ title: 
 function screen(fresh) {
   const key = keyOf(S.rs, S.ss), spec = SCREEN[key], body = appEl.querySelector(".fr-body");
   if (fresh || key !== viewKey) { if (view) view.destroy(); viewKey = key; hist({});
-    view = spec ? viewSet(body, spec, { hist, notice: toast, prefs: PREFS, go: (loc, swap) => { const u = urlOf(S.rs, S.ss, loc.row, loc.tab); if (swap) { history.replaceState(null, "", u); fromHash(); } else location.hash = u; } }) : null; }
+    view = spec ? viewSet(body, spec, { hist, sign: () => ({ place: who().where, name: who().name }), notice: toast, prefs: PREFS, go: (loc, swap) => { const u = urlOf(S.rs, S.ss, loc.row, loc.tab); if (swap) { history.replaceState(null, "", u); fromHash(); } else location.hash = u; } }) : null; }
   if (view) view.show({ row: S.row, tab: S.tab });
 }
 // 주소 → 지금 메뉴. 잘못된 주소 · 못 보는 칸이면 첫 화면(첫 메뉴의 첫 칸)

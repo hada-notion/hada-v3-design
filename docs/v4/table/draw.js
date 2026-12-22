@@ -7,23 +7,23 @@
 //     req = { row, col, how, text?, rows?, host 그 칸 상자, el 키 받는 요소, close(how: enter | tab | shift-tab | esc | blur) }
 //   표는 입력기를 모른다. 값도 모른다(글은 text 로 물어 그리기만 하고, 바꾸는 일은 효과로 알린다).
 // 모양 원본: tools/parts/tpl/table-grid.html(머리 줄 · 줄 · 칸) · tools/menus/parts/core/01-markup.txt(.tbx-* 모양) · tools/menus/parts/grid-lib.js(줄 높이 · 고정 열 선)
-//   원본과 다르게 한 곳(대표 261222 "규칙은 공용표 규칙, 화면은 설정 표처럼"): 머리 글자 = 글자-12 · 굵기-500 · 머리 위 선(선-구분) · 아래 선(선-테두리) · 줄마다 아래 가로선(선-구분) · 고칠 수 있는 칸에 올리면 그 칸 바탕만 바탕-종이(테두리 없음 · 못 고치는 칸은 올려도 그대로). 높이(머리 44 · 줄 45) · 머리 칸의 열 구분 세로선은 그대로
+//   원본과 다르게 한 곳(대표 261222 "규칙은 공용표 규칙, 화면은 설정 표처럼"): 머리 글자 = 글자-12 · 굵기-500 · 머리 위 선(선-테두리 — 위가 더 진함, 대표 261223) · 아래 선(선-구분) · 줄마다 아래 가로선(선-구분) · 고칠 수 있는 칸에 올리면 그 칸 바탕만 바탕-종이(테두리 없음 · 못 고치는 칸은 올려도 그대로). 높이(머리 44 · 줄 45) · 머리 칸의 열 구분 세로선은 그대로
 //   열 머리 메뉴 = tools/parts/tpl/table-grid.html 의 열 머리 메뉴(판 모양 = core/menu.js) — 필터 줄 · 막대 줄은 아직 없음(필터는 보기 설정 줄에서)
 //   표 끝 '+ 추가' 한 줄 = table-grid.html 의 rowAddOn 줄(아이콘 16 · 옆으로 굴려도 왼쪽에 남음) — 높이 40 은 서버 저장소 docs/기준/화면/표-기준-261220.md
 //   묶음 = tools/menus/parts/grid-lib.js 줄 세우기(묶은 열 맨 앞 · 묶음 첫 줄에만 값 · 묶음 사이 진한 선 · 보조창에 연 줄의 묶음만 줄마다 펼침) · core/01-markup.txt(data-gh 올리면 보임 · data-gx)
 // DOM 일 원본: tools/menus/parts/grid-lib.js csPtr(끌기 4 문턱 · 끈 직후 누름 무시 · 채우기 손잡이) · colResize(두 번 누르기 450ms · 내용 맞춤 폭) · colDown(열 끌어 옮기기 미리 보기 · 가장자리 굴림) · csFocus(키 받는 입력)
-import { css, esc, style } from "../core/dom.js?v=54754d9a";
-import { menuCss, menuHtml } from "../core/menu.js?v=54754d9a";
-import { icon } from "../icons/icon.js?v=54754d9a";
-import { N } from "../values/values.js?v=54754d9a";
-import * as L from "./logic.mjs?v=54754d9a";
+import { css, esc, style } from "../core/dom.js?v=dc0e309e";
+import { menuCss, menuHtml } from "../core/menu.js?v=dc0e309e";
+import { icon } from "../icons/icon.js?v=dc0e309e";
+import { N } from "../values/values.js?v=dc0e309e";
+import * as L from "./logic.mjs?v=dc0e309e";
 
 export const tableCss = css`
 .tbx{position:relative;overflow:auto;box-sizing:border-box;font-family:var(--글꼴-기본);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-9);background:var(--회색-1)}
 .tb-in{position:relative;width:max-content;min-width:0}
-.tb-hr{display:grid;grid-template-columns:var(--w);box-sizing:border-box;height:var(--크기-44);position:sticky;top:0;z-index:var(--층-겹침);background:var(--바탕-종이);border-top:var(--선-구분);border-bottom:var(--선-테두리)}
+.tb-hr{display:grid;grid-template-columns:var(--w);box-sizing:border-box;height:var(--크기-44);position:sticky;top:0;z-index:var(--층-겹침);background:var(--바탕-종이);border-top:var(--선-테두리);border-bottom:var(--선-구분)}
 .tb-hc{position:relative;box-sizing:border-box;display:flex;align-items:center;padding:0 var(--간격-묶음);font-size:var(--글자-12);font-weight:var(--굵기-500);color:var(--회색-6);white-space:nowrap;cursor:pointer;user-select:none;touch-action:none}
-.tb-sum{display:grid;grid-template-columns:var(--w);box-sizing:border-box;height:var(--크기-36);position:sticky;top:var(--크기-44);z-index:var(--층-겹침);background:var(--회색-1);border-bottom:var(--선-테두리);font-weight:var(--굵기-600)}
+.tb-sum{display:grid;grid-template-columns:var(--w);box-sizing:border-box;height:var(--크기-36);position:sticky;top:var(--크기-44);z-index:var(--층-겹침);background:var(--회색-1);border-bottom:var(--선-구분);font-weight:var(--굵기-600)}
 .tb-sum[hidden]{display:none}
 .tb-hr:has(+.tb-sum){z-index:var(--층-겹침-위)}   /* 열 머리 메뉴가 합계 줄에 가리지 않게 */
 .tb-sc{box-sizing:border-box;min-width:0;display:flex;align-items:center;padding:0 var(--간격-묶음);white-space:nowrap;overflow:hidden}
