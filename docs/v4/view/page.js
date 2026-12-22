@@ -11,18 +11,18 @@
 //   정렬 · 그룹화 · 숨기기 = 표 작동 층의 보기 상태를 설정 줄(칩 · 판)과 잇는 일. 열 머리 메뉴와 설정 줄은 같은 상태를 쓴다(서버 저장소 docs/기준/화면/보기-어긋남-261219.md 7장). 줄 차례는 arrange(표 작동 층)로 세워 표에 넘긴다 — 원본 tools/menus/parts/grid-lib.js 줄 세우기 · core/06-js.txt 판 값
 //     고친 줄은 그 줄을 고르는 동안 그 자리, 다른 줄로 옮기면 정렬 자리로(묶음이 있으면 바로) — 보기-어긋남-261219.md 11장. 상태는 화면에만 둔다(저장 없음)
 //   빈 자리 문구 = tools/menus/parts/core/06-js.txt slotSay(불러오는 중… · 아직 …이 없습니다 · 목록을 읽지 못했습니다) · tools/srv-rows.js srvEmpty(다시 읽기) · 빈 줄 모양 = tools/parts/tpl/table-grid.html role=status 줄
-import { css, esc, style, put, on } from "../core/dom.js?v=ca6a1bb0";
-import { iconBtnCss } from "../core/iconbtn.js?v=ca6a1bb0";
-import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=ca6a1bb0";
-import { tabsCss, tabs } from "../page/tabs.js?v=ca6a1bb0";
-import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=ca6a1bb0";
-import { asideCss, asideFrame, asideHead } from "../page/aside.js?v=ca6a1bb0";
-import { viewPopCss, sortPop, groupPop, hidePop } from "../page/viewpop.js?v=ca6a1bb0";
-import { table } from "../table/draw.js?v=ca6a1bb0";
-import { arrange, SORT_MAX } from "../table/logic.mjs?v=ca6a1bb0";
-import { infoRows } from "../info/rows.js?v=ca6a1bb0";
-import { inputOf, idle } from "./inputs.js?v=ca6a1bb0";
-import { N } from "../values/values.js?v=ca6a1bb0";
+import { css, esc, style, put, on } from "../core/dom.js?v=9da8862e";
+import { iconBtnCss } from "../core/iconbtn.js?v=9da8862e";
+import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=9da8862e";
+import { tabsCss, tabs } from "../page/tabs.js?v=9da8862e";
+import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=9da8862e";
+import { asideCss, asideFrame, asideHead } from "../page/aside.js?v=9da8862e";
+import { viewPopCss, sortPop, groupPop, hidePop } from "../page/viewpop.js?v=9da8862e";
+import { table } from "../table/draw.js?v=9da8862e";
+import { arrange, SORT_MAX, GROUP_MAX } from "../table/logic.mjs?v=9da8862e";
+import { infoRows } from "../info/rows.js?v=9da8862e";
+import { inputOf, idle } from "./inputs.js?v=9da8862e";
+import { N } from "../values/values.js?v=9da8862e";
 
 export const viewPageCss = css`
 .pv{display:contents}
@@ -71,9 +71,9 @@ export function page(box, o, hk) {
     const t = T[P.tab], S = t.tbl ? t.tbl.state() : null, nm = (k) => t.colOf[k].label, col = (k) => ({ key: k, label: nm(k) });
     if (!S) return toolRow({ chips: [], on: {}, open: null });
     const pop = P.pop === "sort" ? sortPop({ rows: S.sort.map((x) => ({ label: nm(x[0]), dir: x[1] })), cols: t.cols.map((c) => col(c.key)), max: SORT_MAX })
-      : P.pop === "group" ? groupPop({ cur: S.group, cols: t.cols.filter(canGroup).map((c) => col(c.key)) })
-      : P.pop === "hide" ? hidePop({ rows: S.order.concat(S.all.filter((k) => S.cols[k].hidden)).map((k) => ({ key: k, label: nm(k), on: !S.cols[k].hidden, fixed: S.cols[k].lead || k === S.group })) }) : "";
-    return toolRow({ chips: t.tbl.chips(), on: { sort: S.sort.length > 0, group: !!S.group }, open: P.pop }) + pop;
+      : P.pop === "group" ? groupPop({ cur: S.group, max: GROUP_MAX, cols: t.cols.filter(canGroup).map((c) => col(c.key)) })
+      : P.pop === "hide" ? hidePop({ rows: S.order.concat(S.all.filter((k) => S.cols[k].hidden)).map((k) => ({ key: k, label: nm(k), on: !S.cols[k].hidden, fixed: S.cols[k].lead || S.group.includes(k) })) }) : "";
+    return toolRow({ chips: t.tbl.chips(), on: { sort: S.sort.length > 0, group: S.group.length > 0 }, open: P.pop }) + pop;
   }
   const popKey = (e) => { if (e.key !== "Escape" || !box.getClientRects().length) return; e.preventDefault(); e.stopPropagation(); popSet(null); };   /* Esc = 가장 안쪽 겹(판)부터 */
   const popAway = (e) => { if (!e.target.closest || !e.target.closest(".vp,.ps")) popSet(null); };
@@ -85,12 +85,12 @@ export function page(box, o, hk) {
   function reorder(i, touched) {
     const t = T[i], L = listOf(i), S = t.tbl.state(), sel = S.sel, info = {};
     t.cols.forEach((c) => { info[c.key] = sortInfo(c); });
-    if (touched && sel && !S.group && touched.includes(sel.row)) t.held = sel.row; else if (!touched || !sel || sel.row !== t.held) t.held = null;
+    if (touched && sel && !S.group.length && touched.includes(sel.row)) t.held = sel.row; else if (!touched || !sel || sel.row !== t.held) t.held = null;
     const r = arrange(t.rows, { sort: S.sort, group: S.group, cols: info, keep: t.held == null ? null : { row: t.held, at: S.rows.indexOf(t.held) },
       text: (row, col) => { const v = L.value(row, col); return v == null ? "" : Array.isArray(v) ? v.join(", ") : String(v); } });
-    t.tbl.send({ type: "rowsChanged", rows: r.rows, heads: S.group ? r.heads : null });
+    t.tbl.send({ type: "rowsChanged", rows: r.rows, heads: S.group.length ? r.heads : null });
   }
-  const sorted = (i) => { const t = T[i], S = t.tbl ? t.tbl.state() : null; return !!S && (S.sort.length > 0 || !!S.group); };
+  const sorted = (i) => { const t = T[i], S = t.tbl ? t.tbl.state() : null; return !!S && (S.sort.length > 0 || S.group.length > 0); };
   const tsend = (ev) => { const t = T[P.tab]; if (t.tbl) t.tbl.send(ev); };
   const sortSet = (fn) => { const t = T[P.tab]; if (!t.tbl) return; const list = t.tbl.state().sort.map((x) => x.slice()); fn(list, t.cols.map((c) => c.key).filter((k) => !list.some((x) => x[0] === k))); tsend({ type: "sort", list }); };   /* fn(목록, 아직 안 건 열) */
 
@@ -230,7 +230,7 @@ export function page(box, o, hk) {
     tab: (el) => { const i = +el.dataset.i; if (i === P.tab) return; setTab(i); hk.tab(i); },
     tool: (el) => { const k = el.dataset.k; if (k === "settings") { P.tools = !P.tools; if (P.pop) popSet(null); else head(); } else if (k === "aside") asideToggle(); },
     view: (el) => { const k = el.dataset.k; if (k === "reset") tsend({ type: "viewReset" }); else if (T[P.tab].tbl && (k === "sort" || k === "group" || k === "hide")) popSet(P.pop === k ? null : k); },
-    chipx: (el) => { const k = el.dataset.k; tsend(k === "sort" ? { type: "sort", list: [] } : k === "group" ? { type: "group", col: null } : { type: "colHideAll", hide: false }); },
+    chipx: (el) => { const k = el.dataset.k; tsend(k === "sort" ? { type: "sort", list: [] } : k === "group" ? { type: "group", col: el.dataset.c } : { type: "colHideAll", hide: false }); },
     expand: () => { const t = T[P.tab]; if (t.arow != null) hk.expand(t.arow, t.acol); }, asidex: asideClose,
     again: () => load(P.tab),
   });
@@ -241,7 +241,7 @@ export function page(box, o, hk) {
     sortpick: (el) => sortSet((L) => { L.push([el.dataset.k, "asc"]); }),
     sortadd: () => sortSet((L, free) => { if (free.length) L.push([free[0], "asc"]); }),
     sortclear: () => sortSet((L) => { L.length = 0; }),
-    group: (el) => { const k = el.dataset.k || null, S = T[P.tab].tbl.state(); tsend({ type: "group", col: k === S.group ? null : k }); },   /* 고르면 바꿈 · 고른 것을 다시 누르면 풂 */
+    group: (el) => tsend({ type: "group", col: el.dataset.k || null }),   /* 고른 순서대로 1 · 2단계 · 고른 것을 다시 누르면 풂 · 그룹화 없음 = 모두 풂 */
     eye: (el) => { const k = el.dataset.k; tsend({ type: "colHide", col: k, hide: !T[P.tab].tbl.state().cols[k].hidden }); },
     showall: () => tsend({ type: "colHideAll", hide: false }), hideall: () => tsend({ type: "colHideAll" }),
   });
