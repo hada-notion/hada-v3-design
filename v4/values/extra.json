@@ -247,5 +247,65 @@
  "층-입구-머리": {
   "값": "6",
   "쓰는 곳": "입구 머리줄(프로필 단추 자리)"
+ },
+ "날짜판-흐린글": {
+  "값": "#A3A09A",
+  "쓰는 곳": "날짜 판(inputs/date-board/hada-range.js)"
+ },
+ "날짜판-자리글": {
+  "값": "#B9B6AF",
+  "쓰는 곳": "날짜 판(inputs/date-board/hada-range.js)"
+ },
+ "날짜판-지우기": {
+  "값": "#9B988F",
+  "쓰는 곳": "날짜 판(inputs/date-board/hada-range.js)"
+ },
+ "날짜판-올림": {
+  "값": "#F0EFEC",
+  "쓰는 곳": "날짜 판(inputs/date-board/hada-range.js)"
+ },
+ "날짜판-기간띠": {
+  "값": "#E8EEFB",
+  "쓰는 곳": "날짜 판(inputs/date-board/hada-range.js)"
+ },
+ "날짜판-칸선": {
+  "값": "#EEECE8",
+  "쓰는 곳": "날짜 판(inputs/date-board/hada-range.js)"
+ },
+ "날짜판-활성칸": {
+  "값": "rgba(47,79,168,0.06)",
+  "쓰는 곳": "날짜 판(inputs/date-board/hada-range.js)"
+ },
+ "날짜판-고리": {
+  "값": "0 0 0 3px rgba(47,79,168,0.12)",
+  "쓰는 곳": "날짜 판(inputs/date-board/hada-range.js)"
+ },
+ "날짜판-고리-뜬": {
+  "값": "0 0 0 3px rgba(47,79,168,0.16),0 6px 16px rgba(31,30,27,0.10)",
+  "쓰는 곳": "날짜 판(inputs/date-board/hada-range.js)"
+ },
+ "크기-34": {
+  "값": "34px",
+  "쓰는 곳": "날짜 판(inputs/date-board/hada-range.js)"
+ },
+ "크기-60": {
+  "값": "60px",
+  "쓰는 곳": "날짜 판(inputs/date-board/hada-range.js)"
+ },
+ "크기-76": {
+  "값": "76px",
+  "쓰는 곳": "날짜 판(inputs/date-board/hada-range.js)"
+ },
+ "크기-112": {
+  "값": "112px",
+  "쓰는 곳": "날짜 판(inputs/date-board/hada-range.js)"
+ },
+ "크기-240": {
+  "값": "240px",
+  "쓰는 곳": "날짜 판(inputs/date-board/hada-range.js)"
+ },
+ "크기-292": {
+  "값": "292px",
+  "쓰는 곳": "날짜 판(inputs/date-board/hada-range.js)"
  }
 }

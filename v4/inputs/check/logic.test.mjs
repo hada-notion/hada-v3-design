@@ -24,9 +24,9 @@ test('2–4개 상태: 목록을 열지 않고 칩을 바로 누름 = 즉시 저
   assert.deepEqual(view(r.s).chips.filter((c) => c.on).map((c) => c.v), ['지각']);
 });
 
-test('켜진 칩을 다시 눌러도 · 없는 값을 골라도 저장하지 않는다', () => {
+test('펼친 칩: 켜진 칩을 다시 눌러도 아무 일 없음(대표 261222) · 없는 값을 골라도 저장하지 않는다', () => {
   const s = init({ v: '출석', opts: ATT });
-  assert.deepEqual(on(s, { type: 'pick', v: '출석' }).fx, []);
+  const r = on(s, { type: 'pick', v: '출석' }); assert.deepEqual(r.fx, []); assert.equal(r.s, s); assert.equal(r.s.last, null);
   assert.deepEqual(on(s, { type: 'pick', v: '조퇴' }).fx, []);
 });
 
@@ -70,6 +70,16 @@ test('못 고치는 칸: 눌러도 저장하지 않고 이유 한 줄 (B14)', ()
       if (r.fx.length) assert.deepEqual(r.fx, [{ t: 'notice', text: '다른 선생님 반입니다' }]);
     }
     assert.equal(view(init(o)).readOnly, true);
+  }
+});
+
+test('못 고치는 칸의 표지: 자동 = 계산 · 고정(기본) = 자물쇠 (B14 · 대표 261222)', () => {
+  for (const o of [{ v: true }, { v: '출석', opts: ATT }, { v: '출석', opts: ATT, fold: true }]) {
+    let v = view(init(Object.assign({ ro: '출결에서 계산한 값입니다', roKind: '자동' }, o)));
+    assert.equal(v.icon, '계산'); assert.equal(v.roKind, '자동'); assert.equal(v.iconTitle, '출결에서 계산한 값입니다');
+    v = view(init(Object.assign({ ro: true }, o))); assert.equal(v.icon, '자물쇠'); assert.equal(v.roKind, '고정');
+    v = view(init(Object.assign({ ro: true, roKind: '모름' }, o))); assert.equal(v.icon, '자물쇠');
+    v = view(init(Object.assign({ roKind: '자동' }, o))); assert.equal(v.icon, ''); assert.equal(v.roKind, ''); assert.equal(v.readOnly, false);
   }
 });
 

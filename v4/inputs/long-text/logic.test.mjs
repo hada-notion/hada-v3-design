@@ -27,9 +27,25 @@ test('Enter: 줄 바꿈 — 저장하지 않고 글자 그대로 둔다(Shift+En
   assert.equal(view(r.s).text.split('\n').length, 2);
 });
 
-test('Ctrl+Enter: 저장(줄 바꿈 그대로, 끝 빈 줄만 뗌) · 고른 채', () => {
+test('Ctrl+Enter: 저장(줄 바꿈 그대로, 끝 빈 줄만 뗌) · 저장 뒤 고른 채(대표 261222)', () => {
   const r = run(sel({ v: '' }), [{ type: 'press' }, typed('첫 줄\n둘째 줄\n\n'), key('Enter', { ctrl: true })]);
-  assert.deepEqual(saves(r.fx), ['첫 줄\n둘째 줄']); assert.equal(r.s.mode, 'sel');
+  assert.deepEqual(saves(r.fx), ['첫 줄\n둘째 줄']); assert.equal(r.s.mode, 'sel'); assert.ok(r.names.includes('enter')); assert.ok(!r.names.includes('drop'));
+});
+
+test('고른 채 Delete · Backspace: 값 비우기 — ① 글과 같음(대표 261222)', () => {
+  for (const K of ['Delete', 'Backspace']) {
+    const r = on(sel({ v: MEMO }), key(K));
+    assert.deepEqual(r.fx, [{ t: 'eat' }, { t: 'save', v: '' }]); assert.equal(r.s.mode, 'sel'); assert.equal(view(r.s).text, '');
+  }
+  const ro = sel({ v: MEMO, ro: '지난 달 기록은 바꿀 수 없습니다' });
+  assert.deepEqual(on(ro, key('Delete')).fx, [{ t: 'eat' }, { t: 'notice', text: '지난 달 기록은 바꿀 수 없습니다' }]);
+  const q = on(sel({ v: '사유', req: '사유를 적어 주세요' }), key('Delete'));
+  assert.equal(q.s.mode, 'edit'); assert.equal(view(q.s).err, '사유를 적어 주세요'); assert.deepEqual(saves(q.fx), []);
+  const e = on(on(sel({ v: MEMO }), { type: 'press' }).s, key('Backspace')); assert.deepEqual(e.fx, []);   /* 입력 중에는 글자 지우기 그대로 */
+});
+
+test('못 고치는 칸의 표지: 자동 = 계산 · 고정(기본) = 자물쇠 (B14)', () => {
+  assert.equal(view(sel({ v: MEMO, ro: true, roKind: '자동' })).icon, '계산'); assert.equal(view(sel({ v: MEMO, ro: true })).icon, '자물쇠');
 });
 
 test('칸 밖: 저장하고 풀림', () => {

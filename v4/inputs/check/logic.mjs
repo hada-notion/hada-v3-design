@@ -6,12 +6,12 @@
 const up = (s, p) => Object.assign({}, s, p);
 const why = (s) => [{ t: 'notice', text: typeof s.ro === 'string' ? s.ro : '바꿀 수 없는 값입니다' }];
 
-/* o = { v 값(예/아니오 = true | false, 상태 = 옵션 값), label 이름, ro true | 이유 글,
+/* o = { v 값(예/아니오 = true | false, 상태 = 옵션 값), label 이름, ro true | 이유 글, roKind '자동'(계산 값) | '고정'(기본),
         opts [{ v, t 보일 글, bg 바탕 값 이름, ink 글자 값 이름 }] 2~4개(없으면 예/아니오), fold true = 칩 하나로 접어 누를 때마다 다음 값 } */
 export function init(o) {
   o = o || {}; const opts = Array.isArray(o.opts) ? o.opts.map((x) => ({ v: x.v, t: x.t == null ? String(x.v) : String(x.t), bg: x.bg || '옵션-기본-바탕', ink: x.ink || '옵션-기본-글자' })) : null;
   if (opts && (opts.length < 2 || opts.length > 4)) throw new Error('체크의 상태는 2~4개입니다(더 많으면 고르기 판): ' + opts.length);
-  return { opts, fold: !!(opts && o.fold), v: opts ? (o.v == null ? '' : o.v) : !!o.v, label: o.label || '', ro: o.ro || false, last: null };
+  return { opts, fold: !!(opts && o.fold), v: opts ? (o.v == null ? '' : o.v) : !!o.v, label: o.label || '', ro: o.ro || false, roKind: o.roKind === '자동' ? '자동' : '고정', last: null };
 }
 
 function save(s, v) { return v === s.v ? { s, fx: [] } : { s: up(s, { v, last: { was: s.v } }), fx: [{ t: 'save', v }] }; }
@@ -40,8 +40,9 @@ export function on(s, ev) {
 /* 그릴 값. 색 · 모서리는 값 이름 */
 export function view(s) {
   const ro = !!s.ro;
-  if (!s.opts) return { shape: '상자', on: !!s.v, label: s.label, readOnly: ro, mark: s.v ? '체크' : '', bg: s.v ? '강조' : '없음', border: s.v ? '강조' : '회색-4', ink: '강조-위글자', corner: '모서리-5' };
+  const lock = { readOnly: ro, roKind: ro ? s.roKind : '', icon: ro ? (s.roKind === '자동' ? '계산' : '자물쇠') : '', iconTitle: ro ? (typeof s.ro === 'string' ? s.ro : '바꿀 수 없는 값') : '' };   /* 못 고치는 칸의 표지(B14): 자동 = 계산 · 고정 = 자물쇠 */
+  if (!s.opts) return { shape: '상자', on: !!s.v, label: s.label, ...lock, mark: s.v ? '체크' : '', bg: s.v ? '강조' : '없음', border: s.v ? '강조' : '회색-4', ink: '강조-위글자', corner: '모서리-5' };
   const chip = (x) => ({ v: x.v, t: x.t, on: x.v === s.v, bg: x.v === s.v ? x.bg : '없음', ink: x.v === s.v ? x.ink : '회색-5', border: x.v === s.v ? '없음' : '회색-3', corner: '모서리-6' });
   const cur = s.opts.find((x) => x.v === s.v);
-  return { shape: s.fold ? '칩-하나' : '칩-줄', label: s.label, readOnly: ro, empty: !cur, chips: s.fold ? (cur ? [chip(cur)] : []) : s.opts.map(chip) };
+  return { shape: s.fold ? '칩-하나' : '칩-줄', label: s.label, ...lock, empty: !cur, chips: s.fold ? (cur ? [chip(cur)] : []) : s.opts.map(chip) };
 }
