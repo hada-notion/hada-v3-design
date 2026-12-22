@@ -1,6 +1,6 @@
 // 페이지 틀 — 메뉴 페이지와 개별 페이지가 같이 쓰는 한 장: 머리(경로 줄 · 제목 줄 · 탭 줄 · 보기 설정 줄) + 본문 자리 + 보조창 자리. 어떤 페이지인지 모른다 — 다른 것은 넘겨받는 값뿐.
 //   pageFrame() → 뼈대 글(머리 자리 · 본문 자리 · 보조창 자리) — 한 번만 놓는다(본문에 놓인 표 · 정보 줄은 머리가 다시 그려져도 그대로)
-//   pageHead({ path [{ label, icon, go }], close, fold, icon, tone [바탕, 글자], title, sub, row, under }) → 머리 글
+//   pageHead({ path [{ label, icon, go }], close, fold, icon, tone [바탕, 글자], badge 제목 옆 아이콘이 메뉴와 다르면 { icon, tone }, title, sub, row, under }) → 머리 글
 //     path = 경로 마디(마지막 = 지금 자리, go = 누를 수 있는 마디) · close = 경로 줄 끝 닫기 X 를 둘지 · fold = 머리 접힘(제목 줄만 사라짐) · sub = 제목 둘째 줄(넘긴 글이 있을 때만)
 //     row = 탭 줄에 놓을 글(탭 + 단추 — tabs.js · tools.js) · under = 그 아래 보기 설정 줄(있을 때만)
 //   눌림 이름(data-pg): fold · close · crumb(data-i) · icon · help
@@ -40,7 +40,7 @@ export const pageHead = (o) => '<div class="pg-head" aria-label="화면 머리(�
   '<div class="pg-path" data-part="이동경로"><nav class="pg-nav" aria-label="이동경로">' + o.path.map((c, i) => crumb(c, i, i === o.path.length - 1, o.tone)).join("") + "</nav>" +
   '<button type="button" class="pg-pb" data-pg="fold" data-part="경로 접기" aria-expanded="' + (o.fold ? "false" : "true") + '" aria-label="' + (o.fold ? "머리 펴기" : "머리 접기") + '" title="' + (o.fold ? "머리 펴기" : "머리 접기") + '">' + icon(o.fold ? "down" : "chevup", 18, 2) + "</button>" +
   (o.close ? '<button type="button" class="pg-pb" data-pg="close" data-part="페이지 닫기" aria-label="닫기 (Esc)" title="닫기 (Esc)">' + icon("x", 18, 2) + "</button>" : "") + "</div>" +
-  (o.fold ? "" : '<div class="pg-title"><button type="button" class="pg-ic" data-pg="icon" aria-label="아이콘 바꾸기" title="아이콘 바꾸기"' + tone(o.tone) + ">" + icon(o.icon, 22) + "</button>" +
+  (o.fold ? "" : '<div class="pg-title"><button type="button" class="pg-ic" data-pg="icon" aria-label="아이콘 바꾸기" title="아이콘 바꾸기"' + tone((o.badge || o).tone) + ">" + icon((o.badge || o).icon, 22) + "</button>" +
     '<div class="pg-tt" data-part="제목 두 줄"><h1 class="pg-h1">' + esc(o.title) + "</h1>" + (o.sub ? '<div class="pg-sub" data-part="제목 소속">' + esc(o.sub) + "</div>" : "") + "</div>" +
     '<button type="button" class="pg-help" data-pg="help" aria-label="이 화면 안내" title="이 화면 안내">' + icon("help", 15) + "</button></div>") +
   '<div class="pg-row">' + o.row + "</div>" + (o.under || "") + "</div>";

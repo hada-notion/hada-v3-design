@@ -1,0 +1,32 @@
+// 확인 창 부품 — 되묻는 창 하나. 무엇을 묻는지는 모른다(글은 부르는 쪽).
+//   ask({ title, sub, lines [글], ok 단추 글 }) → Promise(확인 = true · 취소 · Esc · 바깥 누름 = false)
+// 모양 원본: tools/parts/tpl/confirm-box.html(제목 · 줄 목록 · 단추 36 · 폭 창폭-작은 · 가림막)
+import { css, esc, style } from "./dom.js";
+import { icon } from "../icons/icon.js";
+
+const askCss = css`
+.ak{position:fixed;inset:0;z-index:var(--층-창);background:var(--그림자-회색9-32);display:flex;align-items:center;justify-content:center;font-family:var(--글꼴-기본);color:var(--회색-9)}
+.ak-w{width:min(var(--창폭-작은),calc(100vw - 2 * var(--간격-묶음)));box-sizing:border-box;background:var(--회색-1);border-radius:var(--모서리-큰);box-shadow:var(--그림자-창);padding:var(--간격-틀);display:flex;flex-direction:column;gap:var(--간격-묶음)}
+.ak-t{font-size:var(--글자꼴-소제목-크기);font-weight:var(--글자꼴-소제목-굵기);line-height:var(--글자꼴-소제목-줄높이)}
+.ak-s{font-size:var(--글자꼴-세부설명-크기);color:var(--회색-6)}
+.ak-l{margin:0;padding:0 0 0 var(--간격-묶음);display:flex;flex-direction:column;gap:var(--간격-붙임);font-size:var(--글자꼴-본문-크기)}
+.ak-f{display:flex;justify-content:flex-end;gap:var(--간격-기본)}
+.ak-b{height:var(--크기-36);padding:0 var(--간격-묶음);border:var(--선-테두리);border-radius:var(--모서리-기본);background:var(--회색-1);color:var(--회색-8);font-family:inherit;font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기);display:inline-flex;align-items:center;gap:var(--간격-붙임);cursor:pointer}
+.ak-b.ok{border-color:var(--강조);background:var(--강조);color:var(--회색-1)}
+`;
+export function ask(o) {
+  style(askCss);
+  const el = document.createElement("div"), was = document.activeElement; el.className = "ak";
+  el.innerHTML = '<div class="ak-w" role="dialog" aria-modal="true" aria-label="' + esc(o.title) + '"><div class="ak-t">' + esc(o.title) + '</div><div class="ak-s">' + esc(o.sub) + '</div><ul class="ak-l">' + o.lines.map((l) => "<li>" + esc(l) + "</li>").join("") +
+    '</ul><div class="ak-f"><button type="button" class="ak-b">' + icon("x", 16, 2) + '취소</button><button type="button" class="ak-b ok">' + icon("check", 16, 2) + esc(o.ok) + "</button></div></div>";
+  const [no, ok] = el.querySelectorAll(".ak-b"); document.body.appendChild(el); ok.focus();
+  return new Promise((done) => {
+    const end = (v) => { el.remove(); if (was && was.isConnected) was.focus({ preventScroll: true }); done(v); };
+    no.onclick = () => end(false); ok.onclick = () => end(true); el.onclick = (e) => { if (e.target === el) end(false); };
+    el.addEventListener("keydown", (e) => {
+      e.stopPropagation();
+      if (e.key === "Escape") { e.preventDefault(); end(false); }
+      else if (e.key === "Tab") { e.preventDefault(); (document.activeElement === ok ? no : ok).focus(); }
+    });
+  });
+}

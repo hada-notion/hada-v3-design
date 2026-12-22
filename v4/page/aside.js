@@ -19,6 +19,7 @@ export const asideCss = css`
 .as-foot{flex:none;display:flex;align-items:center;gap:var(--간격-기본);padding:var(--간격-칸여백) var(--간격-틀);border-top:var(--선-구분)}
 .as-msg{flex:1;min-width:0;font-size:var(--글자꼴-세부설명-크기);color:var(--빨강-7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .as-f{height:var(--크기-36);flex:none;box-sizing:border-box;padding:0 var(--간격-묶음);border:0;border-radius:var(--모서리-기본);background:transparent;color:var(--회색-7);font-family:inherit;font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기);cursor:pointer}
+.as-f[disabled]{opacity:.6;cursor:default}
 .as-f.drop{padding:0 var(--간격-칸여백)}
 .as-f.temp{border:var(--선-테두리);background:var(--회색-1);color:var(--회색-9)}
 .as-f.save{background:var(--강조);color:var(--회색-1)}

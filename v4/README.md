@@ -12,6 +12,7 @@
 | `values/` | `tools/parts/values/values.json`(값) · `tools/parts/p21-menu.json`(메뉴 · 아이콘) |
 | `server/server.js · role.js · branch.js` | `tools/server.js` · `tools/role.js` · `tools/branch.js` |
 | `server/view-prefs.mjs` | 새로 만듦(보기 설정 저장 자리 — 서버 저장소 `docs/화면-창구-연결.md` 판 128) |
+| `server/rows.mjs` | `tools/srv-rows.js`(칸 → 글 · 문구) · `tools/srv-stu.js` — 보내기는 새로 만듦(서버 저장소 `docs/화면-창구-연결.md` edits · create · trash · restore) |
 | `entry/gate.js · gate-parts.js` | `tools/build-app.cjs` 입구 글 · 입구 모양 · `tools/app/gate-parts.js` · `gate-branch.js` |
 | `frame/layout · topbar · sidebar · bottombar · chat · academy · profile · popover` | 틀 원본 `project/Full.dc.html`(▼틀:위 · 본문 · 채팅 · css · 코드) |
 | `frame/toast.js` | `tools/menus/parts/core/02-markup.txt` 알림 띠 · `tools/build-app.cjs` 띠 자리 |
@@ -24,6 +25,7 @@
 | `view/set.js · page.js · inputs.js` | 새로 만듦(보기 묶음 = 페이지 틀 · 탭 · 도구 · 표 · 보조창 · 정보 줄의 조립 규칙). 값 묶음 바꾸기 = `tools/menus/parts/grid-lib.js` 와 같은 일 · 빈 자리 문구 = `core/06-js.txt` slotSay · `tools/srv-rows.js` srvEmpty |
 | `menus/student-list.js` | `tools/srv-stu.js` · `tools/srv-rows.js`(학생목록 조각 읽기 · 칸 → 글) — 명세만 |
 | `core/iconbtn.js` | 틀 원본 ▼틀:css(.tbn 아이콘 단추 — 상단바 · 채팅창 · 페이지 도구 단추 공용) |
+| `core/ask.js` | `tools/parts/tpl/confirm-box.html`(확인 창) |
 | `inputs/pick-board/draw.js` | `tools/parts/tpl/pick-rows.html`(고르기 줄) · `tools/menus/parts/pick-lib.js` · `opt-lib.js`(칩) · `core/04-js.txt` OPTPAL0(고정 10색) · `title-row.html` 칸 목록 상자 |
 | `inputs/date-board/draw.js` · `core/pop.js` | 새로 만듦(날짜 판을 입력기 꼴로 잇기 · 띄우는 판의 보이는 테두리 재기) |
 | `view/cell.js` | 새로 만듦(표 칸 조립) |
