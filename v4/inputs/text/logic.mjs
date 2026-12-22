@@ -53,17 +53,19 @@ export function live(kind, t, c) {
 
 // ── 상태 ──
 /* o = { v 저장된 값, kind, ph 빈 값 흐린 글, label 화면 읽기 이름, unit 단위(금액 기본 '원'), align '왼쪽' | '오른쪽'(금액 기본 오른쪽),
-        size '작게' | '기본' | '크게' | '칸'(칸 높이를 따름), frame 늘 테두리, max 글자 수, req true | 글(비우면 오류), ro true | 이유 글(못 고침), check(값) → 오류 글 } */
+        size '작게' | '기본' | '크게' | '칸'(칸 높이를 따름), frame 늘 테두리, max 글자 수, req true | 글(비우면 오류), ro true | 이유 글(못 고침), roKind '자동'(계산 값) | '고정'(기본), check(값) → 오류 글 } */
 export function init(o) {
   o = o || {}; const kind = o.kind || '글';
   if (kind !== '긴글' && !KINDS.includes(kind)) throw new Error('모르는 종류: ' + kind);
   return { kind, v: String(o.v == null ? '' : o.v), mode: '', t: '', err: '', last: null, h: 0,
     ph: o.ph || '', label: o.label || '', unit: o.unit || (kind === '금액' ? '원' : ''), align: o.align || (kind === '금액' ? '오른쪽' : '왼쪽'),
-    size: SIZES[o.size] ? o.size : '기본', frame: !!o.frame, max: o.max ? Number(o.max) : 0, req: o.req || false, ro: o.ro || false, check: typeof o.check === 'function' ? o.check : null };
+    size: SIZES[o.size] ? o.size : '기본', frame: !!o.frame, max: o.max ? Number(o.max) : 0, req: o.req || false, ro: o.ro || false, roKind: o.roKind === '자동' ? '자동' : '고정', check: typeof o.check === 'function' ? o.check : null };
 }
 
 const long = (s) => s.kind === '긴글';
 const up = (s, p) => Object.assign({}, s, p);
+/* 못 고치는 칸의 표지(B14): 자동 = 계산 · 고정 = 자물쇠 */
+export const roIcon = (s) => (s.roKind === '자동' ? '계산' : '자물쇠');
 const why = (s) => [{ t: 'notice', text: typeof s.ro === 'string' ? s.ro : '바꿀 수 없는 값입니다' }];
 /* 입력 시작. first = 처음 친 글자(한 줄 = 덮어쓰기 · 긴 글 = 끝에 이어 씀) */
 function open(s, first) {
@@ -130,6 +132,12 @@ export function on(s, ev) {
   if (K === 'Escape') return { s: up(s, { mode: '' }), fx: [{ t: 'eat' }, { t: 'drop' }] };
   if (K === 'Enter' && !mod && !ev.shift) { if (s.ro) return { s, fx: [{ t: 'eat' }].concat(why(s)) }; const r = open(s); return { s: r.s, fx: [{ t: 'eat' }].concat(r.fx) }; }
   if (K === 'Tab' && !mod) return { s: up(s, { mode: '' }), fx: [{ t: 'eat' }, { t: ev.shift ? 'prev' : 'next' }] };
+  if ((K === 'Delete' || K === 'Backspace') && !mod && !ev.shift && !ev.alt) {   /* 고른 채 지우기 = 값 비우기(대표 261222). 비울 수 없는 칸이면 꼴 검사가 붙잡는다 */
+    if (s.ro) return { s, fx: [{ t: 'eat' }].concat(why(s)) };
+    const c = commit(up(s, { t: '' }));
+    if (!c.ok) return { s: up(c.s, { mode: 'edit' }), fx: [{ t: 'eat' }, { t: 'focus' }] };
+    return { s: c.s, fx: [{ t: 'eat' }].concat(c.fx) };
+  }
   if (mod && !ev.shift && (K === 'z' || K === 'Z')) {   /* 방금 저장 되돌리기 — 되돌리는 일은 자리 몫 */
     if (!s.last || s.ro) return none;
     return { s: up(s, { v: s.last.was, last: null }), fx: [{ t: 'eat' }, { t: 'undo', v: s.last.was }] };
@@ -150,7 +158,7 @@ export function view(s) {
     bg: (edit || err || s.frame) ? '회색-1' : sel ? (ro ? '회색-2' : '강조-연한바탕') : '없음',
     ring: err ? '초점-고리-오류' : (edit || (sel && s.frame)) ? '초점-고리' : '없음',
     ink: s.v === '' && !edit ? '회색-5' : '회색-9', caret: edit ? '강조' : '없음',
-    icon: sel ? (ro ? '자물쇠' : '연필') : '', iconTitle: sel && ro ? (typeof s.ro === 'string' ? s.ro : '바꿀 수 없는 값') : '',
+    icon: sel ? (ro ? roIcon(s) : '연필') : '', roKind: ro ? s.roKind : '', iconTitle: sel && ro ? (typeof s.ro === 'string' ? s.ro : '바꿀 수 없는 값') : '',
     gripOn: L && edit, grip: L ? '오른쪽-아래' : '',
   };
 }

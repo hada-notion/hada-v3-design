@@ -158,6 +158,50 @@ test('못 고치는 칸: 고르기는 됨, 한 번 더 누름 · Enter · 글자
   }
 });
 
+test('못 고치는 칸의 표지: 자동 = 계산 · 고정(기본) = 자물쇠 (B14 · 대표 261222)', () => {
+  let v = view(sel({ v: '360000', kind: '금액', ro: '수강료에서 계산한 값입니다', roKind: '자동' }));
+  assert.equal(v.icon, '계산'); assert.equal(v.roKind, '자동'); assert.equal(v.iconTitle, '수강료에서 계산한 값입니다');
+  v = view(sel({ v: '가', ro: true })); assert.equal(v.icon, '자물쇠'); assert.equal(v.roKind, '고정');
+  assert.equal(view(sel({ v: '가', ro: true, roKind: '고정' })).icon, '자물쇠'); assert.equal(view(sel({ v: '가', ro: true, roKind: '모름' })).icon, '자물쇠');
+  v = view(sel({ v: '가', roKind: '자동' })); assert.equal(v.icon, '연필'); assert.equal(v.roKind, '');   /* 고칠 수 있는 칸에는 표지가 없다 */
+  assert.equal(view(init({ v: '가', ro: true, roKind: '자동' })).icon, '');   /* 고르기 전에는 안 보임 */
+});
+
+test('고른 채 Delete · Backspace: 값 비우기 — 저장 효과 하나 · 고른 채 (대표 261222)', () => {
+  for (const K of ['Delete', 'Backspace']) {
+    const r = on(sel({ v: '봄내시 새솔로 12' }), key(K));
+    assert.deepEqual(r.fx, [{ t: 'eat' }, { t: 'save', v: '' }]); assert.equal(r.s.mode, 'sel'); assert.equal(view(r.s).text, ''); assert.equal(view(r.s).empty, true);
+    const z = on(r.s, key('z', { ctrl: true }));   /* 다른 저장과 같은 길: 방금 저장 되돌리기 */
+    assert.deepEqual(z.fx.filter((x) => x.t === 'undo'), [{ t: 'undo', v: '봄내시 새솔로 12' }]);
+  }
+  assert.deepEqual(saves(on(sel({ v: '360000', kind: '금액' }), key('Delete')).fx), ['']);
+});
+
+test('고른 채 Delete: 이미 빈 값 · 고르지 않은 채 · 보조키와 함께면 저장하지 않는다', () => {
+  assert.deepEqual(on(sel({ v: '' }), key('Delete')).fx, [{ t: 'eat' }]);
+  const s0 = init({ v: '가' }); assert.deepEqual(on(s0, key('Delete')), { s: s0, fx: [] });
+  const s = sel({ v: '가' });
+  for (const m of [{ ctrl: true }, { shift: true }, { alt: true }, { composing: true }]) { const r = on(s, key('Delete', m)); assert.equal(r.s, s); assert.deepEqual(r.fx, []); }
+});
+
+test('고른 채 Delete: 못 고치는 칸은 비우지 않고 이유 한 줄 (B14)', () => {
+  const s = sel({ v: '자동 값', ro: '수강료에서 계산한 값입니다', roKind: '자동' });
+  for (const K of ['Delete', 'Backspace']) { const r = on(s, key(K)); assert.equal(r.s, s); assert.deepEqual(r.fx, [{ t: 'eat' }, { t: 'notice', text: '수강료에서 계산한 값입니다' }]); }
+});
+
+test('고른 채 Delete: 비울 수 없는 칸은 저장하지 않고 오류 글로 붙잡음 — 입력 중 비운 것과 같은 길 (B8)', () => {
+  const r = on(sel({ v: '사유', req: '사유를 적어 주세요' }), key('Delete'));
+  assert.deepEqual(r.fx, [{ t: 'eat' }, { t: 'focus' }]); assert.equal(r.s.mode, 'edit'); assert.equal(r.s.v, '사유');
+  const v = view(r.s); assert.equal(v.err, '사유를 적어 주세요'); assert.equal(v.text, '');
+  const b = on(r.s, { type: 'blur' }); assert.equal(b.s.mode, 'edit'); assert.ok(b.fx.some((x) => x.t === 'hold'));   /* 칸 밖도 붙잡음 */
+  const e = on(r.s, key('Escape')); assert.equal(e.s.mode, 'sel'); assert.equal(view(e.s).text, '사유');   /* Esc 로만 버림 */
+});
+
+test('입력 중의 Delete · Backspace 는 글자 지우기 그대로(키로 보지 않는다)', () => {
+  const s = on(sel({ v: '가나' }), { type: 'press' }).s;
+  for (const K of ['Delete', 'Backspace']) { const r = on(s, key(K)); assert.equal(r.s, s); assert.deepEqual(r.fx, []); }
+});
+
 test('자리별 갈래 없음: 크기 · 늘 테두리는 o 값으로만 바뀐다', () => {
   assert.equal(view(init({})).height, '높이-입력-기본');
   assert.equal(view(init({ size: '작게' })).height, '높이-입력-작게');
