@@ -1,0 +1,99 @@
+// 입력기 ① 글 — 그리기 층. 작동 층(logic.mjs)의 그릴 값을 입력칸 하나로 그리고, DOM 일을 이벤트로 넣고, 효과를 처리한다.
+//   textInput(host, o, cb) → { send(ev), value(), view(), el, destroy() }
+//     host = 자리가 주는 상자(위치 · 크기는 자리 몫 — position:relative 인 상자). o = 작동 층 init 에 넘기는 값 그대로 + el(자리가 이미 가진 입력 요소 — 있으면 그것을 쓰고, 없으면 만든다)
+//     cb(효과) = 자리가 받을 것: save · cancel · enter · next · prev · drop · hold · undo · notice. focus · select · caret · eat 는 여기서 바로 처리한다
+//   blank(이름) → 쉬는 입력 요소(보이지 않게 키만 받는 꼴). 자리가 받아 두었다가 el 로 넘기면 포커스 · 한글 조합이 끊기지 않고 그대로 입력으로 이어진다
+// 자리가 무엇인지 모른다. 자리마다 다른 것은 넘겨받는 값(size · el · 상자)뿐이다.
+// 모양 원본: tools/menus/parts/grid-lib.js ceCellE(칸 안 입력 — 안쪽 2 굵기 테두리 · 흰 바탕 · 왼쪽 16 · 오른쪽 12) · tools/parts/tpl/table-grid.html 오류 한 줄(role=alert)
+import { css, style } from "../../core/dom.js";
+import * as L from "./logic.mjs";
+
+export const textCss = css`
+.in-t{box-sizing:border-box;display:block;width:100%;min-width:0;margin:0;border:0;outline:none;font:inherit;color:var(--ink);background:var(--bg);padding:0 var(--간격-칸여백) 0 var(--간격-묶음);border-radius:var(--모서리-8)}
+.in-t.sz-s{height:var(--크기-32)}
+.in-t.sz-m{height:var(--크기-36)}
+.in-t.sz-l{height:var(--크기-44)}
+.in-t.sz-cell{position:absolute;left:0;top:0;height:100%;border-radius:0}
+.in-t.right{text-align:right}
+.in-t.frame{box-shadow:inset 0 0 0 var(--선-1) var(--회색-3)}
+.in-t.on{box-shadow:inset 0 0 0 var(--선-굵게) var(--강조);caret-color:var(--강조)}
+.in-t.err{box-shadow:inset 0 0 0 var(--선-굵게) var(--빨강-7);caret-color:var(--강조)}
+.in-t.unit{padding-right:var(--크기-32)}
+.in-t.idle{position:absolute;left:0;top:0;height:100%;padding:0;border-radius:0;background:transparent;color:transparent;caret-color:transparent;box-shadow:none;pointer-events:none}
+.in-t-unit{position:absolute;right:var(--간격-칸여백);top:0;height:100%;display:flex;align-items:center;color:var(--회색-6);pointer-events:none}
+.in-t-err{position:absolute;left:0;top:calc(100% + var(--간격-6));z-index:var(--층-팝오버);max-width:var(--크기-320);box-sizing:border-box;padding:var(--간격-붙임) var(--간격-기본);border-radius:var(--모서리-기본);background:var(--회색-1);font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);line-height:var(--글자꼴-세부설명-줄높이);color:var(--빨강-7);white-space:nowrap;cursor:default}
+`;
+const SZ = { "작게": "sz-s", "기본": "sz-m", "크게": "sz-l", "칸": "sz-cell" };
+const IDLE = "in-t idle";
+const tone = (name) => (name === "없음" ? "transparent" : "var(--" + name + ")");
+
+export function blank(label) {
+  style(textCss);
+  const el = document.createElement("input");
+  el.type = "text"; el.className = IDLE; el.autocomplete = "off"; el.spellcheck = false;
+  if (label) el.setAttribute("aria-label", label);
+  return el;
+}
+
+export function textInput(host, o, cb) {
+  style(textCss);
+  o = o || {};
+  const own = !o.el, el = o.el || document.createElement("input");
+  let s = L.init(o), composing = false, dead = false, errEl = null, unitEl = null;
+  if (own) { el.type = "text"; el.autocomplete = "off"; el.spellcheck = false; host.appendChild(el); }
+
+  function paint() {
+    const v = L.view(s), edit = v.mode === "edit";
+    el.className = "in-t " + SZ[s.size] + (v.align === "오른쪽" ? " right" : "") + (v.invalid ? " err" : v.border === "강조" ? " on" : v.border === "없음" ? "" : " frame") + (v.unitOn && edit ? " unit" : "");
+    el.style.setProperty("--bg", tone(v.bg)); el.style.setProperty("--ink", tone(v.ink));
+    if (!composing && (edit || own) && el.value !== v.text) el.value = v.text;   /* 한글 조합 중에는 입력칸 값을 다시 쓰지 않는다 */
+    el.readOnly = v.readOnly; el.inputMode = v.inputMode; el.placeholder = v.ph || "";
+    if (v.max) el.maxLength = v.max; else el.removeAttribute("maxlength");
+    if (v.label) el.setAttribute("aria-label", v.label);
+    if (v.invalid) el.setAttribute("aria-invalid", "true"); else el.removeAttribute("aria-invalid");
+    if (v.errOn) { if (!errEl) { errEl = document.createElement("div"); errEl.className = "in-t-err"; errEl.setAttribute("role", "alert"); host.appendChild(errEl); } errEl.textContent = v.err; }
+    else if (errEl) { errEl.remove(); errEl = null; }
+    if (v.unitOn && edit) { if (!unitEl) { unitEl = document.createElement("span"); unitEl.className = "in-t-unit"; unitEl.setAttribute("aria-hidden", "true"); host.appendChild(unitEl); } unitEl.textContent = v.unit; }
+    else if (unitEl) { unitEl.remove(); unitEl = null; }
+  }
+  const focus = () => { if (!dead && document.activeElement !== el) el.focus({ preventScroll: true }); };
+  const caret = (at) => { try { el.setSelectionRange(at, at); } catch (e) { /* 글 칸이 아닌 꼴은 커서 자리를 못 정함 */ } };
+  function run(fx, e) {
+    for (const f of fx) {
+      if (f.t === "eat") { if (e && e.preventDefault) e.preventDefault(); continue; }
+      if (dead) continue;
+      if (f.t === "focus") { focus(); if (f.caret === "end") caret(el.value.length); }
+      else if (f.t === "select") { if (f.how === "all") el.select(); else caret(el.value.length); }
+      else if (f.t === "caret") caret(f.at);
+      else { if (f.t === "hold") setTimeout(focus, 0);   /* 틀린 꼴로 붙잡음: 칸 밖 누름이 포커스를 가져간 뒤에도 다시 입력칸으로 */ if (cb) cb(f); }
+    }
+  }
+  function send(ev, e) {
+    if (dead || !ev) return;
+    if (ev.type === "compose") composing = true;
+    const r = L.on(s, ev); s = r.s; paint(); run(r.fx, e);
+  }
+  const H = {
+    input: (e) => send({ type: "input", text: el.value, caret: el.selectionStart, composing: composing || !!e.isComposing }, e),
+    compositionstart: (e) => send({ type: "compose" }, e),
+    compositionend: (e) => { composing = false; send({ type: "input", text: el.value, caret: el.selectionStart }, e); },
+    keydown: (e) => send({ type: "key", key: e.key, ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey, alt: e.altKey, composing: composing || !!e.isComposing || e.keyCode === 229 }, e),
+    focus: (e) => send({ type: "focus" }, e),
+    blur: (e) => { if (document.activeElement === el) return;   /* 창이 뒤로 간 것은 칸 밖이 아니다 */ composing = false; send({ type: "blur" }, e); },
+  };
+  Object.keys(H).forEach((k) => el.addEventListener(k, H[k]));
+  paint();
+
+  return {
+    el, send, value: () => s.v, view: () => L.view(s),
+    destroy() {
+      if (dead) return; dead = true;
+      Object.keys(H).forEach((k) => el.removeEventListener(k, H[k]));
+      if (errEl) errEl.remove(); if (unitEl) unitEl.remove();
+      if (own) { el.remove(); return; }
+      /* 넘겨받은 요소는 받은 꼴(쉬는 꼴)로 돌려 둔다 */
+      el.className = IDLE; el.value = ""; el.readOnly = false; el.placeholder = ""; el.inputMode = "text";
+      el.removeAttribute("maxlength"); el.removeAttribute("aria-invalid"); el.style.removeProperty("--bg"); el.style.removeProperty("--ink");
+    },
+  };
+}

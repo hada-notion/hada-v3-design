@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>표 시험판</title>
+<link rel="stylesheet" href="../values/values.css">
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap");   /* 글꼴은 공용 틀이 싣는 것과 같은 것(틀 없이 여는 쪽이라 여기서 실음) */
+/* 시험판 쪽의 틀(표 상자 + 아래 한 줄 띠). 표 · 입력기 모양은 부품이 가진다 */
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--회색-1);font-family:var(--글꼴-기본)}
+#grid{flex:1;min-height:0}
+#strip{flex:none;display:flex;align-items:center;gap:var(--간격-틀);height:var(--크기-36);box-sizing:border-box;padding:0 var(--간격-묶음);border-top:var(--선-구분);background:var(--회색-1);color:var(--회색-7);font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);white-space:nowrap;overflow:hidden}
+#strip b{font-weight:var(--글자꼴-세부설명-강조-굵기);color:var(--회색-9)}
+</style>
+</head>
+<body>
+<div id="grid" aria-label="학생 표"></div>
+<div id="strip" role="status"><span>보조창: <b id="aside-t">아직 없음</b></span><span>알림: <b id="note-t">없음</b></span><span>값은 이 쪽 안에만 있습니다(새로 고치면 처음으로)</span></div>
+<script type="module">
+// 표 시험판 — 표 하나만. 고칠 수 있는 칸의 입력기는 모두 글 입력기 하나(kind 만 다름). 값은 메모리에만 둔다.
+import { table } from "./draw.js";
+import { textInput, blank } from "../inputs/text/draw.js";
+import { show, check } from "../inputs/text/logic.mjs";
+
+// ── 예시 줄 200개(지어낸 이름 · 전화는 010-0000-000n) ──
+const FAM = ["김", "이", "박", "최", "정", "강", "조", "윤", "장", "임"];
+const GIV = ["하다", "하루", "나래", "다온", "라온", "마루", "보람", "새봄", "아름", "우리", "이든", "한결", "가람", "누리", "도담", "미르", "바다", "소리", "여름", "지음"];
+const SCH = ["하다초등학교", "하다중학교", "하다고등학교"], GRD = [["초4", "초5", "초6"], ["중1", "중2", "중3"], ["고1", "고2", "고3"]];
+const SUB = ["수학", "영어", "국어", "과학"], CLS = ["기초반", "정규반", "심화반"], STA = ["재원", "휴원", "문의"];
+const data = {}, rows = [];
+for (let i = 0; i < 200; i++) {
+  const k = "s" + (i + 1), g = i % 3;
+  rows.push(k);
+  data[k] = { name: FAM[i % 10] + GIV[Math.floor(i / 10)], grade: GRD[g][i % 3], school: SCH[g], phone: "010-0000-000" + (i % 10), parent: "010-0000-000" + ((i + 5) % 10),
+    birth: String(2008 + (i % 9)), fee: String(180000 + (i % 7) * 20000), subject: SUB[i % 4], cls: CLS[i % 3], memo: i % 6 === 0 ? "상담 뒤 반 옮김" : "", state: STA[i % 7 === 6 ? 1 : i % 11 === 10 ? 2 : 0] };
+}
+const COLS = [
+  { key: "name", label: "이름", kind: "글", pinned: true, w: 140, lead: true },
+  { key: "grade", label: "학년", kind: "글", w: 90 },
+  { key: "school", label: "학교", kind: "글", w: 150 },
+  { key: "phone", label: "전화", kind: "전화", w: 150 },
+  { key: "parent", label: "보호자 전화", kind: "전화", w: 150 },
+  { key: "birth", label: "생년", kind: "번호", w: 100 },
+  { key: "fee", label: "수강료", kind: "금액", w: 130, align: "오른쪽" },
+  { key: "subject", label: "과목", kind: "글", w: 100 },
+  { key: "cls", label: "반", kind: "글", w: 110 },
+  { key: "memo", label: "메모", kind: "글", w: 220 },
+  { key: "state", label: "상태", kind: "글", w: 100 },
+  { key: "total", label: "석 달 합계", kind: "금액", w: 140, align: "오른쪽", ro: "수강료로 자동 계산되는 값이라 바꿀 수 없습니다" },
+];
+const colOf = (k) => COLS.find((c) => c.key === k);
+const raw = (row, col) => (col === "total" ? (data[row].fee === "" ? "" : String(Number(data[row].fee) * 3)) : data[row][col]);
+const text = (row, col) => { const c = colOf(col), t = show(c.kind, raw(row, col)); return t && c.kind === "금액" ? t + "원" : t; };
+const say = (id, t) => { document.getElementById(id).textContent = t; };
+
+// ── 값 바꾸기(한 묶음 = 되돌리기 한 번) ──
+const undo = [], redo = [];
+function change(list, keep) {   /* list = [{ row, col, v }] — 못 고치는 칸 · 같은 값은 뺌 */
+  const done = list.filter((x) => !colOf(x.col).ro && data[x.row][x.col] !== x.v).map((x) => ({ row: x.row, col: x.col, was: data[x.row][x.col], now: x.v }));
+  if (!done.length) return 0;
+  done.forEach((x) => { data[x.row][x.col] = x.now; });
+  undo.push(done); if (!keep) redo.length = 0;
+  return done.length;
+}
+function back(from, to, k) { const b = from.pop(); if (!b) { say("note-t", k === "was" ? "되돌릴 것이 없습니다" : "다시 할 것이 없습니다"); return; } b.forEach((x) => { data[x.row][x.col] = x[k]; }); to.push(b); say("note-t", (k === "was" ? "되돌림 · " : "다시 함 · ") + b.length + "칸"); }
+
+// ── 입력기 여는 함수(표는 이 함수만 안다) ──
+function open(req) {
+  const c = colOf(req.col);
+  const put = (v) => change((req.rows || [req.row]).map((row) => ({ row, col: req.col, v })));
+  const end = (how) => { if (req.rows) put(inp.value());   /* 범위 = 한꺼번에: 끝날 때 그 값을 범위 안 그 열 칸에 모두 */ inp.destroy(); req.close(how); };
+  const inp = textInput(req.host, { v: data[req.row][req.col], kind: c.kind, size: "칸", label: c.label + " 수정", el: req.el }, (f) => {
+    if (f.t === "save") { if (!req.rows) put(f.v); }
+    else if (f.t === "enter") end("enter");
+    else if (f.t === "next") end("tab");
+    else if (f.t === "prev") end("shift-tab");
+    else if (f.t === "drop") end("blur");
+    else if (f.t === "cancel") { inp.destroy(); req.close("esc"); }
+    else if (f.t === "notice") say("note-t", f.text);
+  });
+  if (req.how === "compose") { inp.send({ type: "focus" }); inp.send({ type: "compose" }); }   /* 한글 조합이 이미 시작됨: 같은 요소에서 그대로 이어 받음 */
+  else inp.send({ type: "open", text: req.text });
+}
+
+// ── 표가 내는 효과 받기 ──
+let clip = "";
+const grid = (a) => a.rows.map((r) => a.cols.map((c) => text(r, c)));
+function pasteText(f, t) {
+  const g = String(t || "").replace(/\r\n?/g, "\n").replace(/\n$/, "").split("\n").map((l) => l.split("\t"));
+  const S = tbl.state(), r0 = S.rows.indexOf(f.row), c0 = S.order.indexOf(f.col), one = g.length === 1 && g[0].length === 1;
+  const list = []; let bad = 0;
+  const at = (ri, ci, v) => { const row = S.rows[ri], col = S.order[ci]; if (row === undefined || col === undefined) return; const c = colOf(col); if (c.ro) { bad++; return; } const z = check({ kind: c.kind }, c.kind === "금액" ? String(v).replace(/원$/, "") : v); if (z.err) { bad++; return; } list.push({ row, col, v: z.v }); };
+  if (one) f.rows.forEach((row) => f.cols.forEach((col) => at(S.rows.indexOf(row), S.order.indexOf(col), g[0][0])));   /* 값 하나 = 고른 범위에 모두 */
+  else g.forEach((line, i) => line.forEach((v, j) => at(r0 + i, c0 + j, v)));
+  const n = change(list);
+  say("note-t", "붙여넣음 · " + n + "칸" + (bad ? " · 못 넣은 칸 " + bad : ""));
+  if (!one) tbl.send({ type: "pasted", rows: g.length, cols: g[0].length });
+  tbl.redraw();
+}
+function fx(f) {
+  const nm = (row, col) => data[row].name + " · " + colOf(col).label;
+  if (f.t === "aside") say("aside-t", nm(f.row, f.col));
+  else if (f.t === "notice") say("note-t", f.text);
+  else if (f.t === "copy") { clip = grid(f).map((l) => l.join("\t")).join("\n"); if (navigator.clipboard) navigator.clipboard.writeText(clip).catch(() => {}); say("note-t", "복사함 · " + f.n + "칸"); }
+  else if (f.t === "paste") { const go = (t) => pasteText(f, t); if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then((t) => go(t || clip), () => go(clip)); else go(clip); }
+  else if (f.t === "clear") { const n = change(f.rows.flatMap((row) => f.cols.map((col) => ({ row, col, v: "" })))); say("note-t", "지움 · " + n + "칸"); }
+  else if (f.t === "fill") { const src = f.from.rows, m = src.length, list = [];   /* 원본 범위의 값을 같은 차례로 되풀이 */
+    f.to.rows.forEach((row, i) => f.to.cols.forEach((col) => { const k = f.dir === "down" ? i % m : (m - 1) - ((f.to.rows.length - 1 - i) % m); list.push({ row, col, v: data[src[k]][col] }); }));
+    say("note-t", "채움 · " + change(list) + "칸"); }
+  else if (f.t === "undo") back(undo, redo, "was");
+  else if (f.t === "redo") back(redo, undo, "now");
+  else if (f.t === "colWidth" || f.t === "colOrder" || f.t === "colPin") return;
+  else say("note-t", "신호 · " + f.t);   /* 이 쪽에 받을 곳이 없는 신호(줄 지우기 · 새 줄 · 고름 풀기 …)는 이름만 보여 줌 */
+  tbl.redraw();
+}
+
+const tbl = table(document.getElementById("grid"), { rows, cols: COLS, text, keys: blank("표"), open, fx });
+tbl.focus();
+window.hadaTable = { tbl, data, raw };   /* 눌러 보는 시험이 값을 읽는 자리 */
+</script>
+</body>
+</html>

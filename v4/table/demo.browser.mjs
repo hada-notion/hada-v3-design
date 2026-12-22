@@ -1,0 +1,255 @@
+// 표 시험판을 브라우저로 눌러 보는 시험. 돌리기: node v4/table/demo.browser.mjs   (캡처도 남기려면 SHOTS=<폴더>)
+// 작은 정적 서버를 띄워 demo.html 을 열고, 단축키 문서의 줄을 실제 누름 · 키로 확인한다. 한글은 조합(IME)을 브라우저에 직접 넣어 흉내 낸다(실제 한글 자판은 아님).
+import http from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
+const server = http.createServer(async (q, r) => {
+  try { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT)) throw 0; const b = await readFile(f); r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); r.end(b); }
+  catch (e) { r.writeHead(404); r.end(); }
+});
+await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+const URL0 = 'http://127.0.0.1:' + server.address().port + '/v4/table/demo.html';
+const SHOTS = process.env.SHOTS || '';
+
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 });
+await ctx.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+const page = await ctx.newPage();
+const errs = []; page.on('pageerror', (e) => errs.push(String(e)));
+
+let pass = 0, fail = 0; const bad = [];
+const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error((what || '값') + ': ' + JSON.stringify(a) + ' ≠ ' + JSON.stringify(b)); };
+const yes = (v, what) => { if (!v) throw new Error(what + ' 가 아님'); };
+async function t(name, fn) {
+  await page.goto(URL0); await page.waitForSelector('.tb-row');
+  try { await fn(); pass++; console.log('  통과  ' + name); } catch (e) { fail++; bad.push(name); console.log('  실패  ' + name + '\n        ' + String(e.message).split('\n')[0]); }
+}
+const shot = async (n) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'table-try-' + n + '.png') }); };
+const cell = (ri, ci) => page.locator('.tb-row[data-ri="' + ri + '"] [data-ci="' + ci + '"]');
+const sel = () => page.evaluate(() => { const s = hadaTable.tbl.state(); return s.sel ? [s.rows.indexOf(s.sel.row), s.order.indexOf(s.sel.col)] : null; });
+const range = () => page.evaluate(() => { const s = hadaTable.tbl.state(); return s.end ? [s.rows.indexOf(s.sel.row), s.rows.indexOf(s.end.row), s.order.indexOf(s.sel.col), s.order.indexOf(s.end.col)] : null; });
+const val = (ri, col) => page.evaluate(([ri, col]) => hadaTable.data['s' + (ri + 1)][col], [ri, col]);
+const editing = () => page.evaluate(() => { const a = document.activeElement; return !!a && a.classList.contains('in-t') && !a.classList.contains('idle'); });
+const typed = () => page.evaluate(() => document.activeElement.value);
+const aside = () => page.locator('#aside-t').innerText();
+const note = () => page.locator('#note-t').innerText();
+const order = () => page.evaluate(() => hadaTable.tbl.state().order.join(','));
+const width = (col) => page.evaluate((col) => hadaTable.tbl.state().cols[col].w, col);
+const rowsDrawn = () => page.locator('.tb-row').count();
+const key = (k) => page.keyboard.press(k);
+const keys = async (k, n) => { for (let i = 0; i < n; i++) await page.keyboard.press(k); };
+const mid = async (loc) => { const b = await loc.boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2, b]; };
+async function drag(x0, y0, x1, y1, steps = 8) { await page.mouse.move(x0, y0); await page.mouse.down(); await page.mouse.move(x1, y1, { steps }); await page.mouse.up(); }
+
+console.log('표 시험판 · ' + URL0);
+
+// ── 1장: 한 번 = 고름 + 보조창 신호, 한 번 더 = 입력창 ──
+await t('처음: 줄 200개인데 보이는 줄만 그림', async () => { yes(await rowsDrawn() < 60, '그린 줄 수 60 미만'); eq(await page.evaluate(() => hadaTable.tbl.state().rows.length), 200); await shot('1-first'); });
+await t('누름 한 번 = 칸 고름 + 띠에 보조창 신호(입력창 아님)', async () => {
+  await cell(2, 1).click(); eq(await sel(), [2, 1]); eq(await aside(), (await val(2, 'name')) + ' · 학년'); eq(await editing(), false);
+  yes(await cell(2, 1).evaluate((e) => e.classList.contains('sel')), '고른 칸 바탕'); await shot('2-picked');
+});
+await t('고른 칸을 한 번 더 누름 = 입력창(값 그대로) · Esc = 버림', async () => {
+  const g0 = await val(2, 'grade'); await cell(2, 1).click(); await page.waitForTimeout(700); await cell(2, 1).click();
+  eq(await editing(), true); eq(await typed(), await val(2, 'grade'));
+  await page.keyboard.type('zz'); await key('Escape'); eq(await editing(), false); eq(await val(2, 'grade'), g0); eq(await sel(), [2, 1]);
+});
+await t('두 번 누르기(더블클릭) = 입력창', async () => { await cell(3, 2).dblclick(); eq(await editing(), true); eq(await sel(), [3, 2]); });
+await t('Enter 한 번 = 보조창 신호, 한 번 더 = 입력창', async () => {
+  await cell(2, 1).click(); await key('ArrowDown'); eq(await sel(), [3, 1]);
+  await key('Enter'); eq(await editing(), false); eq(await aside(), (await val(3, 'name')) + ' · 학년');
+  await key('Enter'); eq(await editing(), true); eq(await typed(), await val(3, 'grade'));
+});
+await t('F2 = 바로 입력창(보조창 신호 없이)', async () => {
+  await cell(2, 1).click(); await key('ArrowDown'); const a0 = await aside();
+  await key('F2'); eq(await editing(), true); eq(await aside(), a0);
+});
+await t('글자 = 덮어쓰기로 입력창 · 입력 뒤 Enter = 저장하고 그 칸에 머묾', async () => {
+  await cell(2, 7).click(); await key('ArrowDown'); await page.keyboard.type('논술');
+  eq(await editing(), true); eq(await typed(), '논술'); await shot('3-typing');
+  await key('Enter'); eq(await editing(), false); eq(await val(3, 'subject'), '논술'); eq(await sel(), [3, 7]);
+  eq(await cell(3, 7).innerText(), '논술');
+});
+await t('Tab = 저장하고 옆 칸 · 줄 끝 칸의 Tab = 그 줄 첫 칸 · Shift+Tab = 아무 일 없음', async () => {
+  await cell(1, 9).click(); await key('F2'); await page.keyboard.type(' 보강'); await key('Tab');
+  eq(await editing(), false); yes((await val(1, 'memo')).endsWith('보강'), '저장'); eq(await sel(), [1, 10]);
+  await key('Tab'); eq(await sel(), [1, 11]); await key('Tab'); eq(await sel(), [1, 0]);
+  await key('ArrowRight'); await key('Shift+Tab'); eq(await sel(), [1, 1]);
+  await key('F2'); await page.keyboard.type('9'); await key('Shift+Tab'); eq(await editing(), false); eq(await sel(), [1, 1]);
+});
+await t('Esc = 버림(값 그대로 · 칸 고른 채)', async () => {
+  await cell(4, 8).click(); const v0 = await val(4, 'cls'); await page.keyboard.type('없는반'); await key('Escape');
+  eq(await editing(), false); eq(await val(4, 'cls'), v0); eq(await sel(), [4, 8]);
+});
+await t('금액 = 치는 중 쉼표 · 저장 값은 숫자 글', async () => {
+  await cell(0, 6).click(); await page.keyboard.type('250000'); eq(await typed(), '250,000'); await key('Enter');
+  eq(await val(0, 'fee'), '250000'); eq(await cell(0, 6).innerText(), '250,000원'); eq(await cell(0, 11).innerText(), '750,000원');
+});
+await t('틀린 꼴(전화) = 붙잡고 오류 글 · 다른 칸을 눌러도 안 넘어감 · Esc 로 버림', async () => {
+  await cell(2, 3).click(); const v0 = await val(2, 'phone'); await page.keyboard.type('12'); await key('Enter');
+  eq(await editing(), true); eq(await page.locator('.in-t-err').innerText(), '번호 꼴이 맞지 않습니다'); await shot('5-error-held');
+  await cell(5, 1).click(); await page.waitForTimeout(50); eq(await editing(), true); eq(await sel(), [2, 3]); eq(await val(2, 'phone'), v0);
+  await key('Escape'); eq(await editing(), false); eq(await page.locator('.in-t-err').count(), 0);
+});
+await t('틀린 꼴(번호) = 붙잡음 · 고치면 저장', async () => {
+  await cell(2, 5).click(); await page.keyboard.type('20가'); await key('Tab'); eq(await editing(), true); eq(await sel(), [2, 5]);
+  await key('Backspace'); await page.keyboard.type('11'); await key('Enter'); eq(await editing(), false); eq(await val(2, 'birth'), '2011');
+});
+await t('입력 중 다른 칸 누름 = 저장하고 그 칸 고름', async () => {
+  await cell(2, 8).click(); await page.keyboard.type('새반'); await cell(4, 2).click();
+  eq(await editing(), false); eq(await val(2, 'cls'), '새반'); eq(await sel(), [4, 2]);
+});
+
+// ── 2장: 이동 · 굴림 ──
+await t('방향키 이동 · 표 끝에서 멈춤', async () => {
+  await cell(0, 0).click(); await key('ArrowUp'); await key('ArrowLeft'); eq(await sel(), [0, 0]);
+  await key('ArrowDown'); await key('ArrowRight'); eq(await sel(), [1, 1]);
+  await keys('ArrowRight', 14); eq(await sel(), [1, 11]);
+});
+await t('아래로 끝까지 = 고른 칸이 보이게 굴림 · 보이는 줄만 그림 · 맨 끝에서 멈춤', async () => {
+  await cell(0, 2).click(); await keys('ArrowDown', 60); eq(await sel(), [60, 2]);
+  const inView = async (ri) => { const b = await cell(ri, 2).boundingBox(), g = await page.locator('#grid').boundingBox(); return b && b.y >= g.y + 40 && b.y + b.height <= g.y + g.height + 1; };
+  yes(await inView(60), '60째 줄이 보임'); yes(await rowsDrawn() < 60, '그린 줄 수 60 미만'); eq(await cell(0, 2).count(), 0, '첫 줄은 안 그림');
+  await keys('ArrowDown', 150); eq(await sel(), [199, 2]); yes(await inView(199), '끝 줄이 보임'); yes(await rowsDrawn() < 60, '그린 줄 수 60 미만'); await shot('6-scrolled');
+  await key('F2'); eq(await editing(), true); await page.keyboard.type('끝'); await key('Enter'); yes((await val(199, 'school')).endsWith('끝'), '끝 줄 저장');
+});
+await t('마우스로 굴려 고른 줄이 멀어져도 키가 살아 있음', async () => {
+  await cell(1, 1).click(); await page.mouse.wheel(0, 3000); await page.waitForTimeout(150);
+  yes(await cell(1, 1).count() === 1, '고른 줄은 남겨 둠'); await key('ArrowDown'); eq(await sel(), [2, 1]);
+  const b = await cell(2, 1).boundingBox(), g = await page.locator('#grid').boundingBox(); yes(b.y >= g.y && b.y < g.y + g.height, '고른 칸으로 다시 굴림');
+});
+
+// ── 범위 ──
+await t('Shift+방향키 = 같은 열 범위(옆으로는 안 넓어짐) · Esc = 범위 풀기', async () => {
+  await cell(1, 8).click(); await keys('Shift+ArrowDown', 2); await key('Shift+ArrowRight');
+  eq(await range(), [1, 3, 8, 8]); eq(await page.locator('.tb-c.rg').count(), 3); await shot('4-range');
+  const g = await page.locator('.tb-ring.many').boundingBox(), c = await cell(1, 8).boundingBox(); eq([Math.round(g.width), Math.round(g.height)], [Math.round(c.width), 45 * 3 - 1], '범위 테두리 크기');
+  await key('Escape'); eq(await range(), null); eq(await sel(), [1, 8]);
+});
+await t('Shift+누름으로는 범위를 안 잡음', async () => { await cell(1, 8).click(); await cell(4, 8).click({ modifiers: ['Shift'] }); eq(await range(), null); eq(await sel(), [1, 8]); });
+await t('끌기 = 같은 열 범위 · 끈 직후 누름은 무시', async () => {
+  const [x0, y0] = await mid(cell(1, 7)), [x1, y1] = await mid(cell(4, 8));
+  await drag(x0, y0, x1, y1); eq(await range(), [1, 4, 7, 7]); eq(await editing(), false); eq(await aside(), '아직 없음');
+});
+await t('범위에서 Enter = 한꺼번에 넣기', async () => {
+  const b0 = [await val(1, 'cls'), await val(2, 'cls'), await val(3, 'cls'), await val(4, 'cls')]; await cell(1, 8).click(); await keys('Shift+ArrowDown', 2); await key('Enter'); eq(await editing(), true);
+  await page.keyboard.press('Control+A'); await page.keyboard.type('특별반'); await key('Enter');
+  eq([await val(1, 'cls'), await val(2, 'cls'), await val(3, 'cls'), await val(4, 'cls')], ['특별반', '특별반', '특별반', b0[3]]);
+  await key('Control+z'); eq([await val(1, 'cls'), await val(2, 'cls'), await val(3, 'cls')], b0.slice(0, 3), '한 번에 되돌림');
+});
+await t('범위에서 글자 = 한꺼번에 넣기', async () => {
+  await cell(5, 7).click(); await key('Shift+ArrowDown'); await page.keyboard.type('코딩'); await key('Enter');
+  eq([await val(5, 'subject'), await val(6, 'subject')], ['코딩', '코딩']);
+});
+await t('채우기 손잡이 끌기 = 아래 칸에 같은 값', async () => {
+  await cell(0, 8).click(); const v0 = await val(0, 'cls');
+  const h = await page.locator('.tb-fh').boundingBox(), [, y1] = await mid(cell(3, 8));
+  await drag(h.x + h.width / 2, h.y + h.height / 2, h.x + h.width / 2, y1);
+  eq([await val(1, 'cls'), await val(2, 'cls'), await val(3, 'cls'), await val(4, 'cls')], [v0, v0, v0, await val(4, 'cls')]); eq(await range(), [0, 3, 8, 8]);
+});
+await t('Delete = 지움 · Ctrl+Z = 되돌림 · Ctrl+Y = 다시', async () => {
+  await cell(2, 9).click(); await key('Shift+ArrowUp'); const a = [await val(1, 'memo'), await val(2, 'memo')];
+  await cell(0, 9).click(); await key('Shift+ArrowDown'); const v0 = await val(0, 'memo'); yes(v0 !== '', '메모가 있는 줄');
+  await key('Delete'); eq([await val(0, 'memo'), await val(1, 'memo')], ['', '']);
+  await key('Control+z'); eq([await val(0, 'memo'), await val(1, 'memo')], [v0, a[0]]);
+  await key('Control+y'); eq(await val(0, 'memo'), '');
+});
+await t('Ctrl+C → Ctrl+V(한 칸 · 여러 줄)', async () => {
+  await cell(0, 2).click(); await key('Control+c'); await cell(1, 9).click(); await key('Control+v'); await page.waitForFunction(() => /붙여넣음/.test(document.getElementById('note-t').textContent));
+  eq(await val(1, 'memo'), await val(0, 'school'));
+  await cell(0, 1).click(); await keys('Shift+ArrowDown', 2); await key('Control+c'); await cell(10, 9).click(); await key('Control+v'); await page.waitForFunction(() => /붙여넣음 · 3칸/.test(document.getElementById('note-t').textContent));
+  eq([await val(10, 'memo'), await val(11, 'memo'), await val(12, 'memo')], [await val(0, 'grade'), await val(1, 'grade'), await val(2, 'grade')]); eq(await range(), [10, 12, 9, 9]);
+});
+await t('붙여넣기: 꼴이 안 맞는 칸 · 못 고치는 칸에는 안 들어감', async () => {
+  await cell(0, 2).click(); await key('Control+c'); const p0 = await val(1, 'phone');
+  await cell(1, 3).click(); await key('Control+v'); await page.waitForFunction(() => /붙여넣음/.test(document.getElementById('note-t').textContent)); eq(await val(1, 'phone'), p0); yes(/못 넣은 칸 1/.test(await note()), '못 넣은 칸 알림');
+});
+await t('Ctrl+D · Ctrl+R 은 표가 먹지 않음(값도 그대로)', async () => {
+  await cell(1, 8).click(); await key('Shift+ArrowDown'); const v = [await val(1, 'cls'), await val(2, 'cls')];
+  await page.evaluate(() => { window.__kp = []; window.addEventListener('keydown', (e) => { e.preventDefault = ((f) => function () { window.__kp.push(e.key); return f.call(e); })(e.preventDefault); }, true); });
+  await key('Control+d'); await key('Control+r'); eq(await page.evaluate(() => window.__kp), []); eq([await val(1, 'cls'), await val(2, 'cls')], v);
+  await key('ArrowDown'); eq(await page.evaluate(() => window.__kp), ['ArrowDown'], '방향키는 표가 먹음');
+});
+await t('PageDown · End · Ctrl+A · Ctrl+방향키 는 표의 키가 아님', async () => {
+  await cell(3, 3).click(); for (const k of ['PageDown', 'PageUp', 'Home', 'End', 'Control+a', 'Control+ArrowDown']) await key(k); eq(await sel(), [3, 3]); eq(await range(), null);
+});
+
+// ── 열 ──
+await t('열 구분선 끌기 = 너비 · 내용보다 좁게는 안 됨', async () => {
+  const g = page.locator('.tb-rs[data-rs="2"]'); const [x, y] = await mid(g);
+  await drag(x, y, x + 60, y); eq(await width('school'), 210);
+  const [x2, y2] = await mid(g); await drag(x2, y2, x2 - 400, y2); const w = await width('school'); yes(w >= 80 && w < 150, '내용 폭에서 멈춤(' + w + ')');
+  yes(await cell(0, 2).evaluate((e) => { const t = e.querySelector('.tb-t'); return t.scrollWidth <= t.clientWidth; }), '글이 안 잘림');
+});
+await t('열 구분선 두 번 누르기 = 내용에 맞춤', async () => {
+  const [x, y] = await mid(page.locator('.tb-rs[data-rs="2"]')); eq(await width('school'), 150);
+  await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.up(); await page.mouse.down(); await page.mouse.up();
+  const w = await width('school'); yes(w < 150 && w >= 80, '좁아짐(' + w + ')');
+  yes(await cell(0, 2).evaluate((e) => { const t = e.querySelector('.tb-t'); return t.scrollWidth <= t.clientWidth; }), '글이 안 잘림');
+});
+await t('열 머리 끌어 옮기기 · 고정 열은 안 옮겨짐 · 고정 구역 안으로 못 들어감', async () => {
+  const o0 = await order(); const [x, y] = await mid(page.locator('.tb-hc[data-ci="3"]'));
+  await drag(x, y, x + 170, y, 12); await page.waitForTimeout(260);
+  eq(await order(), 'name,grade,school,parent,phone,birth,fee,subject,cls,memo,state,total'); eq(await page.locator('.tb-hc[data-ci="4"] .tb-hl').innerText(), '전화');
+  const [x0, y0] = await mid(page.locator('.tb-hc[data-ci="0"]')); await drag(x0, y0, x0 + 300, y0, 12); await page.waitForTimeout(260); yes((await order()).startsWith('name,grade'), '고정 열 그대로');
+  const [x1, y1] = await mid(page.locator('.tb-hc[data-ci="2"]')); await drag(x1, y1, x1 - 400, y1, 12); await page.waitForTimeout(260); yes((await order()).startsWith('name,school,grade'), '고정 열 바로 뒤까지만');
+  yes(o0 !== await order(), '순서 바뀜'); eq(await aside(), '아직 없음', '열 머리 누름은 칸 누름이 아님');
+});
+await t('가로로 굴려도 고정 열이 남음', async () => {
+  await page.setViewportSize({ width: 900, height: 720 }); await page.waitForTimeout(100);
+  await page.locator('#grid').evaluate((e) => { e.scrollLeft = 500; }); await page.waitForTimeout(100);
+  const b = await cell(2, 0).boundingBox(), h = await page.locator('.tb-hc[data-ci="0"]').boundingBox(); eq([Math.round(b.x), Math.round(h.x)], [0, 0]);
+  await cell(2, 4).click(); await keys('ArrowLeft', 3); eq(await sel(), [2, 1]); const c = await cell(2, 1).boundingBox(); yes(c.x >= b.x + b.width - 1, '고른 칸이 고정 열에 안 가려짐');
+  await keys('ArrowRight', 10); const z = await cell(2, 11).boundingBox(); yes(z.x + z.width <= 901, '오른쪽 끝 칸이 다 보임');
+  await page.setViewportSize({ width: 1280, height: 720 });
+});
+
+// ── 못 고치는 칸 ──
+await t('못 고치는 칸: Enter 두 번 · F2 · 글자 = 이유 한 줄(입력창 없음)', async () => {
+  const why = '수강료로 자동 계산되는 값이라 바꿀 수 없습니다';
+  await cell(2, 10).click(); await key('ArrowRight'); await key('Enter'); eq(await page.locator('.tb-whyi').count(), 0); await key('Enter');
+  eq(await editing(), false); eq(await page.locator('.tb-whyi').innerText(), why); eq(await note(), why);
+  await key('Escape'); eq(await page.locator('.tb-whyi').count(), 0); eq(await sel(), [2, 11]);
+  await key('F2'); eq(await page.locator('.tb-whyi').innerText(), why); await key('ArrowUp'); eq(await page.locator('.tb-whyi').count(), 0);
+  await page.keyboard.type('5'); eq(await editing(), false); eq(await page.locator('.tb-whyi').count(), 1);
+  await key('Delete'); eq(await cell(1, 11).innerText() !== '', true, '지워지지 않음');
+});
+
+// ── 한글(조합) ──
+await t('한글 조합(브라우저 IME 길): 고른 칸에서 치면 첫 자모부터 들어감 · 조합 중 Enter 는 저장이 아님', async () => {
+  const cdp = await ctx.newCDPSession(page);
+  await cell(3, 9).click(); eq(await editing(), false);
+  await cdp.send('Input.imeSetComposition', { text: 'ㅎ', selectionStart: 1, selectionEnd: 1 });
+  eq(await editing(), true); eq(await typed(), 'ㅎ', '첫 자모');
+  await cdp.send('Input.imeSetComposition', { text: '하', selectionStart: 1, selectionEnd: 1 }); eq(await typed(), '하');
+  await page.evaluate(() => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true, cancelable: true })));
+  eq(await editing(), true); eq(await val(3, 'memo'), '', '조합 중 Enter 는 저장 아님');
+  await cdp.send('Input.insertText', { text: '한' }); eq(await typed(), '한');
+  await cdp.send('Input.imeSetComposition', { text: 'ㄱ', selectionStart: 1, selectionEnd: 1 }); await cdp.send('Input.insertText', { text: '글' }); eq(await typed(), '한글');
+  await key('Enter'); eq(await editing(), false); eq(await val(3, 'memo'), '한글'); eq(await sel(), [3, 9]);
+});
+await t('한글 조합(이벤트 흉내): compositionstart → 입력창 · 원래 값을 덮어씀 · 조합이 끝난 뒤 Enter = 저장', async () => {
+  await cell(0, 9).click(); yes((await val(0, 'memo')) !== '', '값이 있는 칸');
+  await page.evaluate(() => { const a = document.activeElement; a.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true })); a.value = 'ㅁ'; a.dispatchEvent(new InputEvent('input', { isComposing: true, bubbles: true })); });
+  eq(await editing(), true); eq(await typed(), 'ㅁ');
+  await page.evaluate(() => { const a = document.activeElement; a.value = '메'; a.dispatchEvent(new InputEvent('input', { isComposing: true, bubbles: true })); a.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true, cancelable: true })); });
+  eq(await editing(), true);
+  await page.evaluate(() => { const a = document.activeElement; a.dispatchEvent(new CompositionEvent('compositionend', { data: '메', bubbles: true })); });
+  await key('Enter'); eq(await editing(), false); eq(await val(0, 'memo'), '메');
+});
+await t('한글 조합: 못 고치는 칸이면 이유 한 줄', async () => {
+  await cell(3, 10).click(); await key('ArrowRight');
+  await page.evaluate(() => document.activeElement.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true })));
+  eq(await editing(), false); eq(await page.locator('.tb-whyi').count(), 1);
+});
+
+eq(errs, [], '쪽 오류');
+console.log('\n통과 ' + pass + ' · 실패 ' + fail + (bad.length ? '\n실패: ' + bad.join(' / ') : ''));
+await browser.close(); server.close();
+process.exit(fail ? 1 : 0);
