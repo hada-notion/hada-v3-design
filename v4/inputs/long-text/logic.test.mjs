@@ -1,0 +1,79 @@
+// 입력기 ② 긴 글 시험 — 도면(시안 Inputs ② · 결정표 B1 · B8 · B9)의 키 규칙 한 줄 = 시험 한 개 이상.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { init, on, view, clip } from './logic.mjs';
+
+function run(s, evs) { let fx = []; for (const ev of evs) { const r = on(s, ev); s = r.s; fx = fx.concat(r.fx); } return { s, fx, names: fx.map((x) => x.t) }; }
+const key = (k, m = {}) => Object.assign({ type: 'key', key: k }, m);
+const typed = (text) => ({ type: 'input', text });
+const sel = (o) => on(init(o), { type: 'press' }).s;
+const saves = (fx) => fx.filter((x) => x.t === 'save').map((x) => x.v);
+const MEMO = '수학은 선행 중, 국어 지문 읽기가 느림.';
+
+test('글자: 고른 채 치면 끝에 이어 씀', () => {
+  const r = on(sel({ v: MEMO }), key('a'));
+  assert.equal(r.s.mode, 'edit'); assert.equal(view(r.s).text, MEMO + 'a');
+});
+
+test('글자(한글): 고른 채 조합이 시작되면 커서를 끝에 둔다(덮어쓰지 않음)', () => {
+  const r = on(sel({ v: MEMO }), { type: 'compose' });
+  assert.deepEqual(r.fx, [{ t: 'select', how: 'end' }]); assert.equal(view(r.s).text, MEMO);
+});
+
+test('Enter: 줄 바꿈 — 저장하지 않고 글자 그대로 둔다(Shift+Enter 도)', () => {
+  const s = on(sel({ v: MEMO }), { type: 'press' }).s;
+  for (const m of [{}, { shift: true }]) { const r = on(s, key('Enter', m)); assert.equal(r.s, s); assert.deepEqual(r.fx, []); }
+  const r = on(s, typed(MEMO + '\n토요일은 대회 준비로 자주 빠짐'));
+  assert.equal(view(r.s).text.split('\n').length, 2);
+});
+
+test('Ctrl+Enter: 저장(줄 바꿈 그대로, 끝 빈 줄만 뗌) · 고른 채', () => {
+  const r = run(sel({ v: '' }), [{ type: 'press' }, typed('첫 줄\n둘째 줄\n\n'), key('Enter', { ctrl: true })]);
+  assert.deepEqual(saves(r.fx), ['첫 줄\n둘째 줄']); assert.equal(r.s.mode, 'sel');
+});
+
+test('칸 밖: 저장하고 풀림', () => {
+  const r = run(sel({ v: '' }), [{ type: 'press' }, typed('메모'), { type: 'blur' }]);
+  assert.deepEqual(saves(r.fx), ['메모']); assert.equal(r.s.mode, ''); assert.ok(r.names.includes('drop'));
+});
+
+test('Esc: 버리고 고른 채 · 한 번 더 = 풀기 (B1)', () => {
+  let r = run(sel({ v: MEMO }), [{ type: 'press' }, typed('다른 글')]);
+  r = on(r.s, key('Escape')); assert.equal(r.s.mode, 'sel'); assert.equal(view(r.s).text, MEMO); assert.deepEqual(saves(r.fx), []);
+  r = on(r.s, key('Escape')); assert.equal(r.s.mode, ''); assert.ok(r.fx.some((x) => x.t === 'drop'));
+});
+
+test('한글 입력 중(composing)에는 Ctrl+Enter · Esc 를 키로 보지 않는다', () => {
+  const s = run(sel({ v: '' }), [{ type: 'compose' }, { type: 'input', text: '메', composing: true }]).s;
+  for (const ev of [key('Enter', { ctrl: true, composing: true }), key('Escape', { composing: true }), key('Process')]) {
+    const r = on(s, ev); assert.equal(r.s, s); assert.deepEqual(r.fx, []);
+  }
+  assert.deepEqual(saves(on(s, key('Enter', { ctrl: true })).fx), ['메']);
+});
+
+test('비울 수 없는 칸: 비운 채 칸 밖을 눌러도 붙잡음 (B8)', () => {
+  const r = run(sel({ v: '사유', req: '사유를 적어 주세요' }), [{ type: 'press' }, typed('  '), { type: 'blur' }]);
+  assert.equal(r.s.mode, 'edit'); assert.equal(view(r.s).err, '사유를 적어 주세요'); assert.deepEqual(r.names, ['focus', 'hold', 'focus']);
+});
+
+test('손잡이: 오른쪽 아래 모서리 · 입력 중에만 보임 · 끈 높이를 효과로 알림', () => {
+  const s = on(sel({ v: MEMO }), { type: 'press' }).s;
+  let v = view(s); assert.equal(v.gripOn, true); assert.equal(v.grip, '오른쪽-아래'); assert.equal(v.height, '높이-입력-긴글'); assert.equal(v.multiline, true);
+  assert.equal(view(sel({ v: MEMO })).gripOn, false);
+  const r = on(s, { type: 'grip', h: 160.4 });
+  assert.deepEqual(r.fx, [{ t: 'height', h: 160 }]); assert.equal(view(r.s).userHeight, 160);
+  assert.equal(view(init({ v: MEMO, h: 200 })).userHeight, 200);
+});
+
+test('보기: 3줄까지만 보이고 넘으면 더 보기 · 접기', () => {
+  const s = init({ v: '1\n2\n3\n4\n5' });
+  let v = view(s); assert.equal(v.text, '1\n2\n3'); assert.equal(v.moreOn, true); assert.equal(v.moreT, '더 보기');
+  v = view(on(s, { type: 'more' }).s); assert.equal(v.text, '1\n2\n3\n4\n5'); assert.equal(v.moreT, '접기');
+  assert.equal(clip('한 줄').moreOn, false); assert.equal(clip('').empty, true);
+  /* 입력 중에는 자르지 않는다 */
+  assert.equal(view(run(s, [{ type: 'press' }, { type: 'press' }]).s).text, '1\n2\n3\n4\n5');
+});
+
+test('단위 · 정렬은 긴 글에 없다', () => {
+  const v = view(init({ v: MEMO, unit: '원', align: '오른쪽' })); assert.equal(v.unitOn, false); assert.equal(v.align, '왼쪽');
+});
