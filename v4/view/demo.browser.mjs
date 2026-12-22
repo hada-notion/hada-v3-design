@@ -311,7 +311,7 @@ await t('묶음: 표에서 고치면 보조창 정보 줄도 바뀜(값은 한 �
   await cell(2, 1).click(); await cell(2, 1).click(); await key('Control+a'); await page.keyboard.type('G9'); await key('Enter');
   eq(await line(M + '.as ', '학년').locator('input').inputValue(), 'G9'); eq(await page.locator(M + '.as-sub').innerText(), (await val(2, 'school')) + ' · G9');
   await cell(2, 6).click(); await cell(2, 6).click(); await key('Control+a'); await page.keyboard.type('100000'); await key('Enter');
-  eq(await line(M + '.as ', '석 달 합계').locator('input').inputValue(), '300,000', '계산 칸도 따라 바뀜');
+  eq(await line(M + '.as ', '석 달 합계').locator('input').inputValue(), '300,000원', '계산 칸도 따라 바뀜');
 });
 await t('묶음: 보조창에서 PageDown · PageUp = 표의 아래 · 윗줄(보던 칸 줄 그대로 · 처음에서 멈춤 · 입력 중이면 안 넘김)', async () => {
   await cell(1, 3).click(); await key('PageDown'); eq(await page.locator(M + '.as-t').innerText(), await val(2, 'name')); eq(await lineOn(M + '.as '), '전화'); eq(await sel(), [2, 3]);

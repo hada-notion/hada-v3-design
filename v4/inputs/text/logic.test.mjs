@@ -114,7 +114,7 @@ test('한글 입력 중(composing)에는 Enter · Esc · Tab 을 키로 보지 �
 
 test('금액: 쉼표 · 단위 원 · 오른쪽 정렬, 저장 값은 쉼표 없는 수', () => {
   let s = sel({ kind: '금액', v: '120000' });
-  let v = view(s); assert.equal(v.text, '120,000'); assert.equal(v.unit, '원'); assert.equal(v.unitOn, true); assert.equal(v.align, '오른쪽');
+  let v = view(s); assert.equal(v.text, '120,000원'); assert.equal(v.unit, '원'); assert.equal(v.unitOn, true); assert.equal(v.align, '오른쪽');
   let r = on(on(s, key('Enter')).s, { type: 'input', text: '1250000', caret: 7 });
   assert.equal(view(r.s).text, '1,250,000'); assert.deepEqual(r.fx, [{ t: 'caret', at: 9 }]);
   r = on(r.s, key('Enter')); assert.deepEqual(saves(r.fx), ['1250000']);
@@ -234,4 +234,33 @@ test('F2: 고른 채 = 입력(Enter 와 같음 · 값 그대로) · 못 고치�
   assert.equal(r.s.mode, 'edit'); assert.equal(view(r.s).text, '봄내시 새솔로 12');
   const q = on(sel({ v: '1', ro: '자동 계산되는 값입니다' }), key('F2'));
   assert.equal(q.s.mode, 'sel'); assert.ok(q.fx.some((x) => x.t === 'notice'));
+});
+
+test('유형마다 빈 값 예시: 숫자 1,234 · 금액 10,000원 · 전화 · 이메일 — 글 · 번호는 자리가 건넨 글, 명세(hint)가 앞섬', () => {
+  const ph = (o) => view(init(Object.assign({ v: '', ph: '비어 있음' }, o))).ph;
+  assert.equal(ph({ kind: '글' }), '비어 있음'); assert.equal(ph({ kind: '번호' }), '비어 있음');
+  assert.equal(ph({ kind: '숫자' }), '1,234'); assert.equal(ph({ kind: '금액' }), '10,000원');
+  assert.equal(ph({ kind: '단위', unit: '쪽' }), '1,234쪽'); assert.equal(ph({ kind: '전화' }), '010-0000-0000'); assert.equal(ph({ kind: '이메일' }), 'hada@example.com');
+  assert.equal(ph({ kind: '숫자', hint: '정원' }), '정원');
+});
+test('표 칸의 빈 값은 비워 둔다 — 고르면 예시가 보인다', () => {
+  const s = init({ kind: '전화', v: '', size: '칸' });
+  assert.equal(view(s).ph, ''); assert.equal(view(on(s, { type: 'press' }).s).ph, '010-0000-0000');
+});
+test('단위: 숫자 뒤에 단위가 붙어 보임 · 쉼표 · 오른쪽 정렬 · 저장 값은 수만', () => {
+  let s = sel({ kind: '단위', unit: '분', v: '1200' });
+  let v = view(s); assert.equal(v.text, '1,200분'); assert.equal(v.align, '오른쪽');
+  let r = run(s, [key('Enter'), typed('90분'), key('Enter')]); assert.deepEqual(saves(r.fx), ['90']); assert.equal(view(r.s).text, '90분');
+  assert.equal(view(sel({ kind: '단위', unit: '쪽', v: '' })).text, '');
+});
+test('숫자: 오른쪽 정렬 · 치는 중 쉼표 · 소수 · 음수는 받고 명세로 막음', () => {
+  assert.equal(view(init({ kind: '숫자', v: '1250' })).align, '오른쪽');
+  let r = on(on(sel({ kind: '숫자', v: '' }), key('Enter')).s, { type: 'input', text: '12500', caret: 5 }); assert.equal(view(r.s).text, '12,500');
+  assert.deepEqual(saves(run(sel({ kind: '숫자', v: '' }), [key('Enter'), typed('-1.5'), key('Enter')]).fx), ['-1.5']);
+  assert.equal(view(run(sel({ kind: '숫자', v: '', int: true }), [key('Enter'), typed('1.5'), key('Enter')]).s).err, '소수 없이 적어 주세요');
+  assert.equal(view(run(sel({ kind: '숫자', v: '', neg: false }), [key('Enter'), typed('-3'), key('Enter')]).s).err, '0보다 작을 수 없습니다');
+});
+test('번호: 앞자리 0 · 글자가 그대로 남고 쉼표가 없음', () => {
+  assert.equal(view(init({ kind: '번호', v: '0012' })).text, '0012');
+  assert.deepEqual(saves(run(sel({ kind: '번호', v: '' }), [key('Enter'), typed('A-0012'), key('Enter')]).fx), ['A-0012']);
 });
