@@ -459,13 +459,16 @@ test('정렬: 선택 칸은 가나다가 아니라 옵션 순번 · 목록에 �
 });
 test('묶음: 옵션 순번대로 모으고 묶음 안은 정렬 차례 그대로 · heads = 묶음마다 첫 줄', () => {
   const r = arr({ group: ['step'] });
-  assert.deepEqual(r.rows, ['b', 'e', 'a', 'd', 'c', 'f']);   /* 묶음 차례 = 옵션 순번 · 빈 값과 목록에 없는 값은 맨 뒤(그 안은 가나다) */
-  assert.deepEqual(r.heads, [['b', 'a', 'd', 'c', 'f']]);
-  assert.deepEqual(arr({ group: ['step'], sort: [['fee', 'asc']] }).rows, ['e', 'b', 'a', 'd', 'c', 'f']);
+  assert.deepEqual(r.rows, ['b', 'e', 'a', 'd', 'f', 'c']);   /* 묶음 차례 = 옵션 순번 → 목록에 없는 값 → 빈 값(늘 맨 아래) */
+  assert.deepEqual(r.heads, [['b', 'a', 'd', 'f', 'c']]);
+  assert.deepEqual(arr({ group: ['step'], sort: [['fee', 'asc']] }).rows, ['e', 'b', 'a', 'd', 'f', 'c']);
+  assert.deepEqual(arr({ group: ['memo'] }).rows, ['c', 'b', 'e', 'a', 'd', 'f']);   /* 글 칸도 빈 값 묶음은 맨 아래 */
+  const E = { a: ['', '가'], b: ['예정', ''], c: ['예정', '가'], d: ['', ''] };   /* 2단계: 안쪽 빈 값은 바깥 묶음 안의 맨 아래 */
+  assert.deepEqual(arrange(['a', 'b', 'c', 'd'], { group: ['step', 'memo'], cols: INFO, text: (x, k) => E[x][k === 'step' ? 0 : 1] }).rows, ['c', 'b', 'a', 'd']);
 });
 test('고친 줄은 그 줄을 고르는 동안 그 자리(keep) — 묶음이 있으면 바로 제자리로', () => {
   assert.deepEqual(arr({ sort: [['name', 'asc']], keep: { row: 'f', at: 0 } }).rows, ['f', 'b', 'a', 'c', 'd', 'e']);
-  assert.deepEqual(arr({ sort: [['name', 'asc']], group: ['step'], keep: { row: 'f', at: 0 } }).rows, ['b', 'e', 'a', 'd', 'c', 'f']);
+  assert.deepEqual(arr({ sort: [['name', 'asc']], group: ['step'], keep: { row: 'f', at: 0 } }).rows, ['b', 'e', 'a', 'd', 'f', 'c']);
 });
 test('열 머리 정렬: 없음 → 오름 → 내림 → 없음 · 새로 건 열이 첫 기준 · 2단계까지 · 효과 view', () => {
   let r = on(vm(), { type: 'sortCol', col: 'name' });
