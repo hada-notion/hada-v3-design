@@ -70,6 +70,52 @@
   libShape() { return this.libWhich() === 'pgm' ? 'star' : 'book'; }
   libLx() { return this.libWhich() === 'lib' ? (this.state.lx || {}) : this.tbLx(); }   /* 교과서 · 프로그램 화면은 교재 저장(lib)을 읽고 씀 — 각 덧붙임이 이 줄을 바꿈 */
   libData() { return this.libWhich() === 'lib' ? this.libDataX(this.state.lx || {}).filter((r) => (r.bk || '교재') !== '프로그램') : this.tbRows(); }   /* 데이터 = tools/std/lib-seed.js(학교 화면도 같이 씀) */
+  // ── 서버 길(입구 서버 로그인): 줄을 서버 보기 '라이브러리목록'(이름 · 종류 · 전체단원 · 단위 · 과목 · 사용 · ISBN13 · 출판사 · 유형)에서 읽고(tools/srv-rows.js), 추가 · 고치기 · 보관 · 삭제는 예시 길과 같은 창 · 같은 줄에서 알림 때 서버로 보냄(libSrvFlush).
+  //   추가 = create books(+ 단원 이름 book_units — 값은 모두 글자) · 교재비 항목은 아직 안 만듦(registerBook custom이 개발 서버에서 거절됨 — 인계 문서 '서버에 필요한 것') · 고치기 = edit(이름 · 종류 · 전체단원 · 단위 · 출판사 · ISBN13 · 유형 · 과목 · 사용) · 삭제 = trash(휴지통). 학년 · 사용 클래스 · 사용 학교 · 정가 · 표지 · 아이콘 · 목차 고치기는 서버 칸 · 길이 아직 없어 보내지 않고 알림에 적음. 서버 길이 꺼져 있으면 아래는 모두 원래 그대로 ──
+  srvSlice() { return '라이브러리목록'; }
+  srvWatch() { return /^books/; }
+  libSrvSubj() { if (this.state.libSj === undefined && !this._sjL) { this._sjL = 1; this.srvCall({ op: 'slice', name: '과목목록' }).then((r) => { this._sjL = 0; const M = {}; ((r && r.rows) || []).forEach((x) => { const n = this.srvT((x.cells || {})['이름']); if (n) M[n] = x.row; }); this.setState({ libSj: M }); }); } return this.state.libSj || {}; }
+  libSrvKind(v) { return v === '프로그램' || v === '진도 프로그램' || v === '과정' ? '프로그램' : '교재'; }
+  libSrvRows() { this.libSrvSubj(); return this.srvRows0().map((x) => { const C = x.cells || {}, T = (k) => this.srvT(C[k]), u = T('전체단원');
+    return { k0: 'srv:' + x.row, name: T('이름'), subject: T('과목'), grade: '', pub: T('출판사'), units: u === '' ? '' : Number(u), unit: T('단위') || 'n단원', cls: '', kind: T('유형'), sch: [], isbn: T('ISBN13'), br: '', bk: this.libSrvKind(T('종류')), status: T('사용') === 'false' ? '보관' : '사용 중' }; }); }
+  libSrvFlush(msg) {
+    if (!this.srvOn() || this._libFl) return null;
+    const X = this.libLx() || {}, ED = X.ed || {}, MV = X.mv || {}, DEL = X.del || {}, ADD = (X.add || []).filter((a) => a && a.nid && !DEL['nid:' + a.nid] && !DEL[a.nid]), DUP = X.dup || [], isS = (k) => String(k).indexOf('srv:') === 0;
+    if (!Object.keys(ED).length && !Object.keys(MV).length && !Object.keys(DEL).length && !ADD.length && !DUP.length) return null;   /* 표지 · 아이콘만 바뀐 때 = 원래 알림(브라우저에만) */
+    const base = {}; (this.state.srvRows || []).forEach((x) => { base['srv:' + x.row] = x; });
+    const SJ = this.libSrvSubj(), jobs = [], steps = [], skip = [], no = (t) => { if (skip.indexOf(t) < 0) skip.push(t); }, tx = (v) => String(v == null ? '' : v).trim();
+    const subj = (id, name, old) => { const sid = name ? SJ[name] : null; if (name && !sid) { no('과목(서버 과목 목록에 없는 이름)'); return; } steps.push(() => this.srvCall({ op: 'edit', src: { t: 'books', id, c: 'subject_id' }, value: sid, expect: old || null })); };
+    const extra = (e) => { if (tx(e.grade)) no('학년'); if (this.libClsIds(e.cls).length) no('사용 클래스'); if ((Array.isArray(e.sch) ? e.sch : this.libSchIds(e.sch)).length) no('사용 학교'); if (this.libBrIds(e.br).length) no('관'); if ('unitNames' in e && !e.nid) no('목차'); };
+    Object.keys(ED).concat(Object.keys(MV).filter((k) => !ED[k])).filter(isS).forEach((k) => { const x = base[k]; if (!x) return; const K = x.cells || {}, T = (c) => this.srvT(K[c]), e = ED[k] || {};
+      const put = (col, val) => { if (K[col] && K[col].src) jobs.push({ c: K[col], col, val }); else no(col); };
+      if ('name' in e && tx(e.name) && tx(e.name) !== T('이름')) put('이름', tx(e.name));
+      if ('bk' in e && this.libSrvKind(e.bk) !== this.libSrvKind(T('종류'))) put('종류', this.libSrvKind(e.bk));
+      if ('units' in e && tx(e.units) !== T('전체단원')) put('전체단원', tx(e.units) === '' ? null : tx(e.units));
+      if ('unit' in e && tx(e.unit) && tx(e.unit) !== (T('단위') || 'n단원') && tx(e.unit).replace(/^n(?=.)/, '') !== T('단위')) put('단위', tx(e.unit).replace(/^n(?=.)/, ''));
+      if ('pub' in e && tx(e.pub) !== T('출판사')) put('출판사', tx(e.pub) || null);
+      if ('isbn' in e && tx(e.isbn) !== T('ISBN13')) put('ISBN13', tx(e.isbn) || null);
+      if ('kind' in e && tx(e.kind) !== T('유형')) put('유형', tx(e.kind) || null);
+      if ('subject' in e && tx(e.subject) !== T('과목')) subj(x.row, tx(e.subject), T('과목id'));
+      if (Number(e.price) > 0) no('정가'); extra(e);
+      if (MV[k]) { const on = MV[k] !== '보관'; if (on !== (T('사용') !== 'false')) put('사용', on ? 'true' : 'false'); } });
+    const ids = Object.keys(DEL).filter(isS).map((k) => k.slice(4)); if (DUP.length) no('복제');
+    if (ids.length) { this.setState({ srvRows: (this.state.srvRows || []).filter((x) => ids.indexOf(String(x.row)) < 0) }); steps.push(() => this.srvCall({ op: 'trash', items: ids.map((id) => ({ t: 'books', id })) })); }
+    const done = {}, U = (u) => { u = tx(u); return u.indexOf('n') === 0 && u.length > 1 ? u.slice(1) : u; };   /* 단위: 화면 'n단원' · 'n쪽' → 서버 '단원' · '쪽' */
+    ADD.forEach((a0) => { const a = Object.assign({}, a0, ED[a0.nid] || {}, MV[a0.nid] ? { status: MV[a0.nid] } : {}), nm = tx(a.name); if (!nm) return; extra(a);
+      const names = (a.unitNames || []).map(tx).filter(Boolean), v = { title: nm, kind: this.libSrvKind(a.bk) }, u = U(a.unit), sj = tx(a.subject);
+      if (tx(a.isbn)) v.isbn13 = tx(a.isbn); if (tx(a.pub)) v.publisher = tx(a.pub); if (u) v.unit = u; if (!names.length && tx(a.units) !== '') v.units = tx(a.units); if (tx(a.kind)) v.book_type = tx(a.kind); if (a.status === '보관') v.in_use = 'false';
+      if (sj) { if (SJ[sj]) v.subject_id = SJ[sj]; else no('과목(서버 과목 목록에 없는 이름)'); }
+      if (Number(a.charge) > 0) no('교재비 항목'); if (Number(a.price) > 0) no('정가');
+      const items = [{ t: 'books', as: 'b', values: v }].concat((!u || u === '단원') ? names.map((n, i) => ({ t: 'book_units', values: { book_id: '$b', ord: String(i + 1), name: n.slice(0, 100) } })) : []);
+      steps.push(() => this.srvCall({ op: 'create', items }).then((r) => { if (r && r.ok) done[a0.nid] = 1; return r; })); });
+    const after = (r) => { if (r && r.ok) return; const lost = ADD.filter((x) => !done[x.nid]); if (!lost.length) return; const L = JSON.parse(JSON.stringify(this.libLx() || {})); L.add = (L.add || []).concat(lost); this.setState({ lx: L }); };   /* 만들기가 거절되면 적은 줄을 새 줄로 되돌려 둠(다음 저장 때 다시 보냄) */
+    const L2 = Object.assign({}, X, { ed: {}, mv: {}, del: {}, dup: [], add: [] }), tail = skip.length ? ' · ' + skip.join(' · ') + ' 값은 아직 서버에 저장하지 않습니다' : '';
+    if (!jobs.length && !steps.length) { this.setState({ lx: L2 }); return { t: skip.length ? skip.join(' · ') + ' 값은 아직 서버에 저장하지 않습니다' : msg, undo: null }; }
+    this._libFl = 1;
+    try { this.setState({ lx: L2 }); this.srvEdits(jobs, (msg || '서버에 저장했습니다') + tail, steps, after); } finally { this._libFl = 0; }
+    return { undo: null };
+  }
+  static { this.srvWrap({ libData0() { return this.libSrvRows(); }, libCat() { return []; }, libClsL() { return []; }, noticeHook(o, t, undo) { return (String(t || '').indexOf('저장하지 못했습니다') === 0 ? null : this.libSrvFlush(t)) || o.call(this, t, undo); }, renderVals(o) { return this.srvEmpty(o.call(this)); } }); }
   // 아이콘 고르기(공용 표 hooks.icoSet — 'book' 같은 모양 이름 · 'img' 표지 그림 · '' 처음 모양) · 되돌리기 가능
   libIco(r, k) { const S = this.state, before = JSON.parse(JSON.stringify(this.libLx())), LX = JSON.parse(JSON.stringify(this.libLx())), key = this.rowKey(r); LX.ico = Object.assign({}, LX.ico || {});
     if (k) LX.ico[key] = k; else delete LX.ico[key]; this.setState({ lx: LX }); this.notice((r.name || '교재') + ' 아이콘을 변경했습니다', before); }
