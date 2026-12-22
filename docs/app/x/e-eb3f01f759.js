@@ -290,7 +290,10 @@ const E=[
 
 },
 {
-  srvOn() { try { return !!(typeof parent !== 'undefined' && parent !== window && parent.hadaSrv && parent.hadaMe); } catch (e) { return false; } }
+  srvW() { let w = window.__hadaSrvW; if (w === undefined) { w = null; try { let p = window; for (let i = 0; i < 6 && p.parent && p.parent !== p; i++) { p = p.parent; if (p.hadaSrv) { w = p; break; } } } catch (e) { w = null; } window.__hadaSrvW = w; } return w; }
+},
+{
+  srvOn() { try { const w = this.srvW(); return !!(w && w.hadaMe); } catch (e) { return false; } }
 },
 {
   dataCan(k) { return !this.srvOn() || !({ undo: 1, avEdit: 1 })[k]; }
@@ -300,7 +303,7 @@ const E=[
     return { make: { v: '불가', why }, edit: { v: '불가', why }, trash: { v: '불가', why }, trashKind: 'none' }; }
 },
 {
-  srvMe() { try { return parent.hadaMe || {}; } catch (e) { return {}; } }
+  srvMe() { try { return this.srvW().hadaMe || {}; } catch (e) { return {}; } }
 },
 {
   srvBrs() { return (this.srvMe().branches || []).filter((b) => b && b.id); }
@@ -315,10 +318,17 @@ const E=[
   srvSay(w) { return w === 'net' ? '연결에 문제가 있습니다. 잠시 뒤 다시 시도해 주세요.' : (w || '처리하지 못했습니다. 다시 시도해 주세요.'); }
 },
 {
-  srvCall(op) { let p = null; try { p = parent.hadaSrv.call(op); } catch (e) { p = null; } return Promise.resolve(p).then((r) => r || { ok: false, why: '확인하지 못함' }, () => ({ ok: false, why: 'net' })); }
+  srvCall(op) { let p = null; try { p = this.srvW().hadaSrv.call(op); } catch (e) { p = null; } return Promise.resolve(p).then((r) => r || { ok: false, why: '확인하지 못함' }, () => ({ ok: false, why: 'net' })); }
 },
 {
   srvT(c) { if (!c) return ''; if (c.many) return (c.items || []).map((x) => (x.text != null ? x.text : x.v)).filter((x) => x != null && x !== '').join(', '); return c.text != null ? String(c.text) : (c.v == null ? '' : String(c.v)); }
+},
+{
+  srvArr(c) { if (c && typeof c === 'object' && c.many) return (c.items || []).map((x) => String(x.v == null ? '' : x.v)).filter(Boolean);
+    const s = String(c && typeof c === 'object' ? (c.v == null ? '' : c.v) : (c == null ? '' : c)).trim(); if (!s || s === '{}') return [];
+    const t = s[0] === '{' && s.slice(-1) === '}' ? s.slice(1, -1) : s, out = []; let cur = '', q = false;
+    for (let i = 0; i < t.length; i++) { const ch = t[i]; if (q) { if (ch === '\\') { i++; cur += t[i] || ''; } else if (ch === '"') q = false; else cur += ch; } else if (ch === '"') q = true; else if (ch === ',') { out.push(cur.trim()); cur = ''; } else cur += ch; }
+    out.push(cur.trim()); return out.filter((x) => x && x !== 'NULL'); }
 },
 {
   srvYmd(s) { const d = String(s || '').replace(/\D/g, ''); return d.length >= 8 ? d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6, 8) : null; }
@@ -353,8 +363,8 @@ const E=[
 },
 {
   srvWatchOn() {
-    if (this._srvW || typeof parent === 'undefined' || parent === window || !this.srvWatch) return; this._srvW = 1;
-    const re = this.srvWatch(); parent.addEventListener('hada-srv-change', (e) => { const t = String(((e && e.detail) || {}).t || '');
+    const top = this.srvW(); if (this._srvW || !top || !this.srvWatch) return; this._srvW = 1;
+    const re = this.srvWatch(); top.addEventListener('hada-srv-change', (e) => { const t = String(((e && e.detail) || {}).t || '');
       if (!re.test(t) || this._srvN) return; clearTimeout(this._srvWt); this._srvWt = setTimeout(() => { if (!this._srvN && this.srvOn()) this.srvLoad(); }, 400); });
   }
 },
@@ -417,6 +427,9 @@ const E=[
     if (S.srvE && S.srvRows !== undefined) Object.assign(v, { emTitle: '목록을 읽지 못했습니다', emSub: S.srvE, emBtn: '다시 읽기', emAct: () => this.srvLoad() });
     return v;
   }
+},
+{
+  srvActRows(list) { const D = this.rows(); return (list || []).map((x) => (typeof x === 'string' ? (D.find((r) => this.sk(r) === x) || D.find((r) => r.name === x)) : x)).filter(Boolean); }
 },
 {
   billStView(st) { return ({ '확정 전': '청구 전', '확정': '미납', '완납': '완납', '취소': '취소' })[st] || st; }
@@ -4661,12 +4674,15 @@ const E=[
   calStaff() { return this.calLxRows('staffstd').filter((a) => a.name && a.status === '재직').map((a) => a.name); }
 },
 {
-  calRooms() { try { const L = ((JSON.parse(localStorage.getItem('hada-v3-tt') || '{}') || {}).L) || []; return L.map((x) => String(x.room || '').trim()).filter((x, i, a) => x && a.indexOf(x) === i).sort(); } catch (e) { return []; } }
+  calTT() { try { return this.srvOn && this.srvOn() && typeof this.ttSrvL === 'function' ? this.ttSrvL().filter((x) => !x.br || this.brOk({ f: { '관': x.br } })) : ((JSON.parse(localStorage.getItem('hada-v3-tt') || '{}') || {}).L) || []; } catch (e) { return []; } }
+},
+{
+  calRooms() { try { const L = this.calTT(); return L.map((x) => String(x.room || '').trim()).filter((x, i, a) => x && a.indexOf(x) === i).sort(); } catch (e) { return []; } }
 },
 {
   calOvEv(who, o0, o1) { if (!who || typeof localStorage === 'undefined') return [];
     if (/^room:/.test(who)) { const room = who.slice(5), n0 = new Date(), T = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate()), hm = (t) => { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); return m ? +m[1] + (+m[2]) / 60 : null; }, f2 = (n) => (n < 10 ? '0' : '') + n, ymd = (d) => d.getFullYear() + '-' + f2(d.getMonth() + 1) + '-' + f2(d.getDate()), DW = '일월화수목금토', out = [];
-      let NM = {}, TT = []; try { NM = JSON.parse(localStorage.getItem('hada-v3-cls') || '{}') || {}; } catch (e) { NM = {}; } try { TT = ((JSON.parse(localStorage.getItem('hada-v3-tt') || '{}') || {}).L) || []; } catch (e) { TT = []; }
+      let NM = {}, TT = []; try { NM = JSON.parse(localStorage.getItem('hada-v3-cls') || '{}') || {}; } catch (e) { NM = {}; } TT = this.calTT();
       for (let o = o0; o <= o1; o++) { const d = new Date(T.getFullYear(), T.getMonth(), T.getDate() + o), k = ymd(d); TT.forEach((x) => { if (!x || String(x.room || '').trim() !== room || DW[d.getDay()] !== x.day || (x.from && k < x.from) || (x.to && k > x.to) || (x.skip || []).includes(k.replace(/-/g, '.'))) return; const s = hm(x.s), e = hm(x.e); if (s == null) return; out.push({ d, s, e: e != null && e > s ? e : s + 1, kind: '수업', t: '수업 · ' + (NM[x.cls] || x.cls), sub: room }); }); }
       const A = this.dParse(ymd(new Date(T.getFullYear(), T.getMonth(), T.getDate() + o0))), B = this.dParse(ymd(new Date(T.getFullYear(), T.getMonth(), T.getDate() + o1)));
       this.calLxRows('cal').forEach((v) => { if (String(v.place || '').trim() !== room) return; const d = this.dParse(v.date); if (!d || d < A || d > B) return; const s = hm(v.st), e = hm(v.et); out.push({ d, s, e: s != null ? (e != null && e > s ? e : s + 1) : null, kind: '일정', t: '일정 · ' + (v.name || ''), sub: room }); });
@@ -4674,7 +4690,7 @@ const E=[
     const n0 = new Date(), T = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate()), dayOf = (o) => new Date(T.getFullYear(), T.getMonth(), T.getDate() + o), f2 = (n) => (n < 10 ? '0' : '') + n, ymd = (d) => d.getFullYear() + '-' + f2(d.getMonth() + 1) + '-' + f2(d.getDate());
     const hm = (t) => { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); return m ? +m[1] + (+m[2]) / 60 : null; }, out = [];
     let NM = {}; try { NM = JSON.parse(localStorage.getItem('hada-v3-cls') || '{}') || {}; } catch (e) { NM = {}; }
-    let TT = []; try { TT = ((JSON.parse(localStorage.getItem('hada-v3-tt') || '{}') || {}).L) || []; } catch (e) { TT = []; }
+    let TT = []; TT = this.calTT();
     const mine = {}; TT.forEach((x) => { if (x && x.cls && !(x.cls in mine)) mine[x.cls] = this.clsTch(x.cls) === who ? ((this.clsNm ? this.clsNm(x.cls) : '') || x.cls) : ''; });
     const DW = '일월화수목금토';
     for (let o = o0; o <= o1; o++) { const d = dayOf(o), k = ymd(d);

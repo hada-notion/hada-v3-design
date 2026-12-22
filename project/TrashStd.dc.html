@@ -4987,10 +4987,11 @@ class Component extends DCLogic {
   calLx(id) { try { const o = JSON.parse(localStorage.getItem('hada-v3-screen-' + id) || '{}') || {}; return (o.s || {}).lx || {}; } catch (e) { return {}; } }
   calLxRows(id) { return this.scrLxRows(id); }   /* 다른 메뉴 줄 = card-lib scrLxRows 한 길(고친 값 · 지움 포함) */
   calStaff() { return this.calLxRows('staffstd').filter((a) => a.name && a.status === '재직').map((a) => a.name); }   /* 사람 칩 = 재직 직원 */
-  calRooms() { try { const L = ((JSON.parse(localStorage.getItem('hada-v3-tt') || '{}') || {}).L) || []; return L.map((x) => String(x.room || '').trim()).filter((x, i, a) => x && a.indexOf(x) === i).sort(); } catch (e) { return []; } }   /* 시간표에 쓰인 강의실 */
+  calTT() { try { return this.srvOn && this.srvOn() && typeof this.ttSrvL === 'function' ? this.ttSrvL().filter((x) => !x.br || this.brOk({ f: { '관': x.br } })) : ((JSON.parse(localStorage.getItem('hada-v3-tt') || '{}') || {}).L) || []; } catch (e) { return []; } }   /* 시간표 줄 원본 한 곳: 예시 길 = 공용 저장(hada-v3-tt) · 서버 길의 시간표 화면 = 서버 '시간표목록' 줄(ttSrvL) — 저장을 바로 읽으면 서버 줄이 주간 격자에 안 그려짐 */
+  calRooms() { try { const L = this.calTT(); return L.map((x) => String(x.room || '').trim()).filter((x, i, a) => x && a.indexOf(x) === i).sort(); } catch (e) { return []; } }   /* 시간표에 쓰인 강의실 */
   calOvEv(who, o0, o1) { if (!who || typeof localStorage === 'undefined') return [];
     if (/^room:/.test(who)) { const room = who.slice(5), n0 = new Date(), T = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate()), hm = (t) => { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); return m ? +m[1] + (+m[2]) / 60 : null; }, f2 = (n) => (n < 10 ? '0' : '') + n, ymd = (d) => d.getFullYear() + '-' + f2(d.getMonth() + 1) + '-' + f2(d.getDate()), DW = '일월화수목금토', out = [];   /* 강의실 점유: 시간표 수업 + 장소가 이 강의실인 일정 */
-      let NM = {}, TT = []; try { NM = JSON.parse(localStorage.getItem('hada-v3-cls') || '{}') || {}; } catch (e) { NM = {}; } try { TT = ((JSON.parse(localStorage.getItem('hada-v3-tt') || '{}') || {}).L) || []; } catch (e) { TT = []; }
+      let NM = {}, TT = []; try { NM = JSON.parse(localStorage.getItem('hada-v3-cls') || '{}') || {}; } catch (e) { NM = {}; } TT = this.calTT();
       for (let o = o0; o <= o1; o++) { const d = new Date(T.getFullYear(), T.getMonth(), T.getDate() + o), k = ymd(d); TT.forEach((x) => { if (!x || String(x.room || '').trim() !== room || DW[d.getDay()] !== x.day || (x.from && k < x.from) || (x.to && k > x.to) || (x.skip || []).includes(k.replace(/-/g, '.'))) return; const s = hm(x.s), e = hm(x.e); if (s == null) return; out.push({ d, s, e: e != null && e > s ? e : s + 1, kind: '수업', t: '수업 · ' + (NM[x.cls] || x.cls), sub: room }); }); }
       const A = this.dParse(ymd(new Date(T.getFullYear(), T.getMonth(), T.getDate() + o0))), B = this.dParse(ymd(new Date(T.getFullYear(), T.getMonth(), T.getDate() + o1)));
       this.calLxRows('cal').forEach((v) => { if (String(v.place || '').trim() !== room) return; const d = this.dParse(v.date); if (!d || d < A || d > B) return; const s = hm(v.st), e = hm(v.et); out.push({ d, s, e: s != null ? (e != null && e > s ? e : s + 1) : null, kind: '일정', t: '일정 · ' + (v.name || ''), sub: room }); });
@@ -4998,7 +4999,7 @@ class Component extends DCLogic {
     const n0 = new Date(), T = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate()), dayOf = (o) => new Date(T.getFullYear(), T.getMonth(), T.getDate() + o), f2 = (n) => (n < 10 ? '0' : '') + n, ymd = (d) => d.getFullYear() + '-' + f2(d.getMonth() + 1) + '-' + f2(d.getDate());
     const hm = (t) => { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); return m ? +m[1] + (+m[2]) / 60 : null; }, out = [];
     let NM = {}; try { NM = JSON.parse(localStorage.getItem('hada-v3-cls') || '{}') || {}; } catch (e) { NM = {}; }
-    let TT = []; try { TT = ((JSON.parse(localStorage.getItem('hada-v3-tt') || '{}') || {}).L) || []; } catch (e) { TT = []; }
+    let TT = []; TT = this.calTT();
     const mine = {}; TT.forEach((x) => { if (x && x.cls && !(x.cls in mine)) mine[x.cls] = this.clsTch(x.cls) === who ? ((this.clsNm ? this.clsNm(x.cls) : '') || x.cls) : ''; });   /* 담당 강사 = 공용 core clsTch 하나(클래스 줄 tch → clscap) · 시간표 열쇠별로 한 번 → 지금 이름 */
     const DW = '일월화수목금토';
     for (let o = o0; o <= o1; o++) { const d = dayOf(o), k = ymd(d);
@@ -5298,7 +5299,7 @@ class Component extends DCLogic {
     return this.calLxRows('examstd').filter((a) => a && a.name && pd(v(a, '날짜'))).map((a) => ({ t: a.name + (a.status === '채점 중' ? ' 채점 중' : ''), d0: pd(v(a, '날짜')), d1: null, s: null, e: null, key: a.nid, who: '', scope: { 클래스: v(a, '대상 클래스') ? [v(a, '대상 클래스')] : [] }, imp: false, sb: v(a, '대상 클래스') || '테스트' })); }
   calSrc_수업() {   /* 수업 시간표(저장 hada-v3-tt의 요일 반복 줄 + hada-v3-cls 클래스 이름) — 오늘 -60일 ~ +120일을 날짜로 펼침 · 시작 일·끝 일(from·to) 안만 · 담당자 = 클래스 담당 강사 · 기본 꺼짐(원본 = 클래스 › 시간표) */
     if (typeof localStorage === 'undefined') return []; const hm = (t) => { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); return m ? +m[1] + (+m[2]) / 60 : null; }, f2 = (n) => (n < 10 ? '0' : '') + n, ymd = (d) => d.getFullYear() + '-' + f2(d.getMonth() + 1) + '-' + f2(d.getDate()), n0 = new Date(), T = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate()), DW = '일월화수목금토', out = [];
-    let NM = {}, TT = []; try { NM = JSON.parse(localStorage.getItem('hada-v3-cls') || '{}') || {}; } catch (e) { NM = {}; } try { TT = ((JSON.parse(localStorage.getItem('hada-v3-tt') || '{}') || {}).L) || []; } catch (e) { TT = []; }
+    let NM = {}, TT = []; try { NM = JSON.parse(localStorage.getItem('hada-v3-cls') || '{}') || {}; } catch (e) { NM = {}; } TT = this.calTT();
     const CP = ['파랑', '주황', '초록', '보라', '분홍', '갈색', '노랑'].map((n) => this.optClr(n)).filter(Boolean), hs = (t) => { let h = 0; String(t || '').split('').forEach((ch) => { h = (h * 31 + ch.charCodeAt(0)) >>> 0; }); return h; };   /* 클래스별 색 = 클래스 열쇠(처음 이름)로 고정 */
     const tch = {}, ccl = {}; try { this.calLxRows('clsstd').forEach((c) => { tch[c.nid || c.name] = c.tch || ''; const nm = NM[c.nid] || c.name; ccl[c.nid || c.name] = (c.colorN && this.optClr(c.colorN)) || (nm ? [this.clsFill(nm), this.valMake('dot', nm).cdot] : null); }); } catch (e) { }   /* 클래스 색 = 그 클래스가 고른 색(colorN, 비우면 클래스 자동 색) — 클래스 표지와 같은 정체성 */
     let ENR = [], SID = {}; try { ENR = this.attEnr ? this.attEnr() : []; SID = this.attStuIds ? this.attStuIds() : {}; } catch (e) { ENR = []; }   /* 수업 줄 student(판 88: 그 회차 출석 학생 id 배열 — 오늘까지 · 예정 회차는 없음) */
@@ -8662,7 +8663,9 @@ class Component extends DCLogic {
   // 입구가 서버 모드로 로그인했으면(parent.hadaSrv · parent.hadaMe) 줄을 서버 보기(slice)에서 읽고, 수정 · 추가를 edit · create로 보낸다.
   // 읽은 줄은 state.srvRows · srvE(브라우저에 남기지 않음 — build-app TRANS). 서버 모드가 꺼져 있으면 원래 함수 그대로(srvWrap).
   // 창구 원본: academy-management-v3 docs/화면-창구-연결.md 0 · 5-4 · 5-5
-  srvOn() { try { return !!(typeof parent !== 'undefined' && parent !== window && parent.hadaSrv && parent.hadaMe); } catch (e) { return false; } }
+  // 입구 창 찾기: 화면은 입구의 iframe, 개별 페이지 · 끼운 화면은 그 화면 안의 iframe(한 겹 더) — 위로 올라가며 hadaSrv 가 있는 창을 찾음(바로 위 parent 만 보면 끼운 화면은 서버를 못 찾아 빈 화면)
+  srvW() { let w = window.__hadaSrvW; if (w === undefined) { w = null; try { let p = window; for (let i = 0; i < 6 && p.parent && p.parent !== p; i++) { p = p.parent; if (p.hadaSrv) { w = p; break; } } } catch (e) { w = null; } window.__hadaSrvW = w; } return w; }
+  srvOn() { try { const w = this.srvW(); return !!(w && w.hadaMe); } catch (e) { return false; } }
   // ── 데이터 길이 할 수 있는 것: 화면은 출처(예시 · 서버)를 묻지 않고 이것만 묻는다(대표 261213 데이터 길 한 곳) ──
   //   undo = 표에서 바꾼 것을 브라우저에서 바로 되돌림(서버는 저장이 뒤에서 가므로 안 됨) · avEdit = 직원 사진 칸 고치기(서버 칸 없음)
   //   이 파일이 없는 화면은 늘 예시 길 → 부르는 쪽은 `!this.dataCan || this.dataCan(k)`
@@ -8670,15 +8673,21 @@ class Component extends DCLogic {
   // 서버에서 아직 읽기만 하는 화면의 권한(plPerm) — 메뉴는 srvWrap({ plPerm() { return this.srvReadOnly('클래스'); } })로만 씀
   srvReadOnly(what) { const why = '서버에 연결된 화면은 아직 읽기만 합니다(' + what + ' 추가 · 수정은 다음 판)';
     return { make: { v: '불가', why }, edit: { v: '불가', why }, trash: { v: '불가', why }, trashKind: 'none' }; }
-  srvMe() { try { return parent.hadaMe || {}; } catch (e) { return {}; } }
+  srvMe() { try { return this.srvW().hadaMe || {}; } catch (e) { return {}; } }
   srvBrs() { return (this.srvMe().branches || []).filter((b) => b && b.id); }
   // 새 줄의 관 = 위 관 칸에서 고른 관, 전체 관이면 첫 관
   srvBrDef() { const B = this.srvBrs(), c = this.state ? this.state.cur : -1; return (c != null && c >= 0 && B[c]) || B[0] || null; }
   srvBrId(name) { const b = this.srvBrs().find((x) => x.name === name); return b ? b.id : null; }
   srvSay(w) { return w === 'net' ? '연결에 문제가 있습니다. 잠시 뒤 다시 시도해 주세요.' : (w || '처리하지 못했습니다. 다시 시도해 주세요.'); }
-  srvCall(op) { let p = null; try { p = parent.hadaSrv.call(op); } catch (e) { p = null; } return Promise.resolve(p).then((r) => r || { ok: false, why: '확인하지 못함' }, () => ({ ok: false, why: 'net' })); }
+  srvCall(op) { let p = null; try { p = this.srvW().hadaSrv.call(op); } catch (e) { p = null; } return Promise.resolve(p).then((r) => r || { ok: false, why: '확인하지 못함' }, () => ({ ok: false, why: 'net' })); }
   // 칸 글자: {v, text} 또는 여럿 {many, items}
   srvT(c) { if (!c) return ''; if (c.many) return (c.items || []).map((x) => (x.text != null ? x.text : x.v)).filter((x) => x != null && x !== '').join(', '); return c.text != null ? String(c.text) : (c.v == null ? '' : String(c.v)); }
+  // 목록 칸 값 → 글자 목록: 여럿 {many, items} 또는 서버 배열 글자 '{a,b}'(빈 목록 '{}' — 그대로 찍으면 화면에 {} 가 보임)
+  srvArr(c) { if (c && typeof c === 'object' && c.many) return (c.items || []).map((x) => String(x.v == null ? '' : x.v)).filter(Boolean);
+    const s = String(c && typeof c === 'object' ? (c.v == null ? '' : c.v) : (c == null ? '' : c)).trim(); if (!s || s === '{}') return [];
+    const t = s[0] === '{' && s.slice(-1) === '}' ? s.slice(1, -1) : s, out = []; let cur = '', q = false;
+    for (let i = 0; i < t.length; i++) { const ch = t[i]; if (q) { if (ch === '\\') { i++; cur += t[i] || ''; } else if (ch === '"') q = false; else cur += ch; } else if (ch === '"') q = true; else if (ch === ',') { out.push(cur.trim()); cur = ''; } else cur += ch; }
+    out.push(cur.trim()); return out.filter((x) => x && x !== 'NULL'); }
   srvYmd(s) { const d = String(s || '').replace(/\D/g, ''); return d.length >= 8 ? d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6, 8) : null; }
   // 목록 읽기 — 마지막에 부른 것만 반영
   srvLoad() {
@@ -8706,8 +8715,8 @@ class Component extends DCLogic {
   srvRows0() { if (this.state.srvRows === undefined && !this._srvL) this.srvLoad(); this.srvWatchOn(); return this.state.srvRows || []; }
   // 실시간(읽기): 입구가 받은 바뀜 알림(parent 'hada-srv-change' · 값 없음)이 이 화면 표(srvWatch 정규식)면 목록을 다시 읽음. 내 저장이 진행 중이면 건너뜀(저장 끝에 읽음). 한 번만 달고, 바쁘면 0.4초 모아서
   srvWatchOn() {
-    if (this._srvW || typeof parent === 'undefined' || parent === window || !this.srvWatch) return; this._srvW = 1;
-    const re = this.srvWatch(); parent.addEventListener('hada-srv-change', (e) => { const t = String(((e && e.detail) || {}).t || '');
+    const top = this.srvW(); if (this._srvW || !top || !this.srvWatch) return; this._srvW = 1;
+    const re = this.srvWatch(); top.addEventListener('hada-srv-change', (e) => { const t = String(((e && e.detail) || {}).t || '');
       if (!re.test(t) || this._srvN) return; clearTimeout(this._srvWt); this._srvWt = setTimeout(() => { if (!this._srvN && this.srvOn()) this.srvLoad(); }, 400); });
   }
   // 칸 수정 여럿을 차례로: job = { c: 칸, col, val }. 화면은 먼저 바꾸고(칸 값을 바로 고쳐 그림) 서버는 뒤에서 — 거절되면 목록을 다시 읽어 되돌리고 그 문구
@@ -8766,13 +8775,15 @@ class Component extends DCLogic {
   srvCss(extra) { if (typeof document === 'undefined' || !document.head) return; let el = document.getElementById('srv-css'); if (!el) { el = document.createElement('style'); el.id = 'srv-css'; document.head.appendChild(el); }
     const t = '[role="status"] button:empty{display:none!important}' + (extra || ''); if (el.textContent !== t) el.textContent = t; }
   // 빈 목록 자리: 못 읽음(다시 읽기). '불러오는 중…'은 공용 상태(엔진 dataLoading → 04-js 빈 자리) — 여기는 판정만 줌
-  static { this.srvWrap({ dataLoading(o) { return this.state.srvRows === undefined; } }); }
+  static { this.srvWrap({ dataLoading(o) { return this.srvLoading ? this.srvLoading() : this.state.srvRows === undefined; } }); }   /* 줄을 srvRows 가 아닌 곳에서 읽는 화면(설정 › 휴지통 trashList)은 srvLoading() 으로 자기 판정을 줌 — 안 주면 0줄일 때 '불러오는 중…'에서 안 바뀜 */
   srvEmpty(v) {
     const S = this.state; this.srvCss(this.srvCssX ? this.srvCssX() : '');
     if (!v || String(v.emTitle || '').indexOf('아직') !== 0) return v;
     if (S.srvE && S.srvRows !== undefined) Object.assign(v, { emTitle: '목록을 읽지 못했습니다', emSub: S.srvE, emBtn: '다시 읽기', emAct: () => this.srvLoad() });
     return v;
   }
+  // 줄 동작(libAct)이 받는 목록 = 줄들(또는 줄 열쇠 · 옛 이름, 엔진 libAct 와 같은 풀이) → 줄 목록. 서버 길은 여기서 푼 줄로 id 를 찾음(이름으로 찾으면 줄을 받았을 때 아무 일도 안 일어남)
+  srvActRows(list) { const D = this.rows(); return (list || []).map((x) => (typeof x === 'string' ? (D.find((r) => this.sk(r) === x) || D.find((r) => r.name === x)) : x)).filter(Boolean); }
   // 서버 모드일 때만 바꿔 끼움: map[이름] = function(원래 함수, ...인자). 꺼져 있으면 원래 함수 그대로 부름
   static srvWrap(map) {
     const P = this.prototype;
@@ -8784,14 +8795,15 @@ class Component extends DCLogic {
     return {
       brName(o, i) { const b = this.srvBrs()[i]; return b ? b.name : undefined; },
       // 삭제 = 서버 trash(화면이 srvTrashRows(names) → { t, ids }를 주면) · 복제 = 화면이 srvDupRows(names)로 기존 create · edit만으로 할 수 있을 때만. 서버에 없는 줄(막 만든 임시 줄)이면 예시 길 그대로
-      libAct(o, act, names) {
-        if (act === 'del') { const sp = this.srvTrashRows ? this.srvTrashRows(names) : null;
+      libAct(o, act, list, opt) {
+        const R = this.srvActRows(list), names = R.map((r) => r.name);
+        if (act === 'del') { if (!(opt && opt.cf) && this.actAsk && this.actAsk(act, list, R)) return; const sp = this.srvTrashRows ? this.srvTrashRows(names, R) : null;
           if (!sp) { this.setState({ mm: null }); this.notice('이 화면은 아직 서버에서 휴지통으로 옮기지 않습니다 · 인자 확인 필요'); return; }
-          if (!sp.ids.length) return o.call(this, act, names);
-          const sel = Object.assign({}, this.state.sel || {}); names.forEach((nm) => { delete sel[nm]; });
+          if (!sp.ids.length) return o.call(this, act, list, opt);
+          const sel = Object.assign({}, this.state.sel || {}); names.forEach((nm) => { delete sel[nm]; }); R.forEach((r) => { delete sel[this.rowKey(r)]; });
           this.setState({ mm: null, sel, row: -1, none: true, aside: false }); this.srvTrash(sp.t, sp.ids, (names.length === 1 ? "'" + names[0] + "'" : names.length + '개') + ' · 휴지통으로 이동했습니다'); return; }
-        if (act === 'dup') { this.setState({ mm: null }); if (this.srvDupRows && this.srvDupRows(names)) return; this.notice('이 화면은 아직 서버에서 복제하지 않습니다 · 인자 확인 필요'); return; }
-        return o.call(this, act, names); },
+        if (act === 'dup') { this.setState({ mm: null }); if (this.srvDupRows && this.srvDupRows(names, R)) return; this.notice('이 화면은 아직 서버에서 복제하지 않습니다 · 인자 확인 필요'); return; }
+        return o.call(this, act, list, opt); },
       renderVals(o) { return this.srvEmpty(o.call(this)); },
     };
   }
@@ -8821,6 +8833,7 @@ class Component extends DCLogic {
   // ── 설정 › 휴지통 덧붙임(tools/menus/settings/trash-extra.cjs) ──
   trSrv() { return this.meSrv(); }   // 서버 길 판정 = me-extra meSrv 한 곳
   trCall(op) { return this.srvCall(op); }
+  srvLoading() { return this.state.srvTr === undefined; }   // 서버 길 '불러오는 중…' 판정 = 휴지통 줄(srvTr)을 아직 못 읽었을 때만 — 0줄이면 빈 자리 글로
   trSay(w) { return w === 'net' ? '연결에 문제가 있습니다. 잠시 뒤 다시 시도해 주세요.' : (w || '처리하지 못했습니다.'); }
   trLoad() { this._trQ = 1; return this.trCall({ op: 'trashList' }).then((r) => { this._trQ = 0; this._trAt = Date.now(); this.setState({ srvTr: r.ok ? r.rows || [] : [], srvTrE: r.ok ? '' : this.trSay(r.why) }); }); }
   trGone() { try { return JSON.parse(localStorage.getItem('hada-v3-trash-gone') || '{}') || {}; } catch (e) { return {}; } }
@@ -8829,7 +8842,7 @@ class Component extends DCLogic {
   srcData0() {
     const out = [], mk = (k0, what, tb, at, left, x) => out.push({ k0, name: what, status: '휴지통', school: '', grade: '', reg: '', att: '', enr: [], ex: [], regCount: 0, x: Object.assign({ trLeft: left }, x), f: { '표': tb, '삭제일': at, '남은 날': left + '일' } });
     if (this.trSrv()) {
-      const st = this.state || {}; if (!this._trQ && (st.srvTr === undefined || Date.now() - (this._trAt || 0) > 4000)) setTimeout(() => this.trLoad(), 0);
+      const st = this.state || {}; if (!this._trQ && (st.srvTr === undefined || Date.now() - (this._trAt || 0) > 4000)) { this._trQ = 1; setTimeout(() => this.trLoad(), 0); }   /* 읽기를 잡아 둔 동안 다시 잡지 않음(한 번 그릴 때 여러 번 불려 같은 요청이 겹쳐 나가던 것) */
       const SL = st.srvTr || [], under = {}; SL.forEach((r) => { if (r.batch && r.top === false) under[r.batch] = (under[r.batch] || 0) + 1; });   /* 묶음 = 맨 위 줄 하나 + '아래 n줄'(3-06) */
       SL.filter((r) => !(r.batch && r.top === false)).forEach((r) => mk('sv|' + r.t + '|' + r.id, r.title + (r.batch && under[r.batch] ? ' · 아래 ' + under[r.batch] + '줄' : ''), r.label, String(r.at || '').slice(0, 10).split('-').join('.'), r.left, { trK: 'sv', trT: r.t, trId: r.id, trLabel: r.label, trB: r.batch || '' }));
       return out; }

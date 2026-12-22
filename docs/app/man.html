@@ -190,9 +190,9 @@ function draw(){
   if(ap && !ae.isConnected){ const n=byPath(holder,ap); if(n&&n.focus){ n.focus(); if(sel&&n.setSelectionRange) try{ n.setSelectionRange(sel[0],sel[1]); }catch(e){} } }
 }
 
-</script><script src="x/e-28a44e6e97.js"></script><script>C = (function(){ 
+</script><script src="x/e-eb3f01f759.js"></script><script>C = (function(){ 
 class Component extends DCLogic {
-  static { __HM(this,[0,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,1506,393]); }
+  static { __HM(this,[0,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,1510,396]); }
   constructor(props) { super(props); this.state = Object.assign({ wide: true, rf: 0 }, { mTab: {}, rdT: 0, rdAt: null });  this.frameInit(11, 0); }
   rdLib() {
     if (!this._rdl) this._rdl = (function () {
@@ -401,7 +401,7 @@ comp = new C({}); if (comp.componentDidMount) setTimeout(()=>comp.componentDidMo
 </script><script>(function () {
   if (window.hadaRole) return;
   var KEY = 'hada-v3-role', PERM = 'hada-v3-perm', ROLES = ['원장', '실장', '강사', '조교'];
-  function me() { try { var m = (window.parent && window.parent.hadaMe) || window.hadaMe; return m && m.role ? String(m.role) : ''; } catch (e) { return ''; } }
+  function me() { try { var m = window.hadaMe, p = window; for (var i = 0; i < 6 && !m && p.parent && p.parent !== p; i++) { p = p.parent; m = p.hadaMe; } return m && m.role ? String(m.role) : ''; } catch (e) { return ''; } }
   var rMemo = null;
   function role() { if (rMemo != null) return rMemo; rMemo = role0(); Promise.resolve().then(function () { rMemo = null; }); return rMemo; }
   function role0() { var r = me(); if (!r) { try { r = (localStorage.getItem(KEY) || '').trim(); } catch (e) { r = ''; } } return ROLES.indexOf(r) >= 0 ? r : '원장'; }
@@ -424,7 +424,7 @@ comp = new C({}); if (comp.componentDidMount) setTimeout(()=>comp.componentDidMo
 </script><script>
 (function(){
 const ID="man", SKEY='hada-v3-screen-'+"man", VER=7, OWNER={"3,0":"stu","3,1":"stu","3,2":"stu","3,3":"stu","3,4":"stu","3,7":"stu","1,1":"dash","9,4":"dash","6,0":"clsstd","7,1":"attck","9,0":"feestd","3,5":"cnstd","8,4":"snstd","2,4":"flstd","12,6":"igstd","7,5":"rtstd","2,3":"notestd","2,0":"noticestd","1,0":"todaystd","12,3":"menustd","2,5":"legalstd","8,2":"reportstd","7,3":"slogstd","7,6":"examstd","4,2":"schcalstd","5,1":"pgmstd","5,2":"currstd","5,6":"currstd","7,4":"taskstd","4,3":"schexamstd","8,0":"planstd","8,1":"letterstd","8,3":"certstd","9,2":"paystd","9,3":"coststd","9,1":"billstd","10,1":"leavestd","10,2":"shiftstd","10,3":"tperfstd","2,2":"todostd","6,2":"ttstd","7,0":"lessonstd","7,2":"makeupstd","12,4":"optstd","4,1":"gradestd","6,1":"enrstd","10,0":"staffstd","4,0":"slstd","2,1":"cal","0,0":"basebranch","0,1":"basecolor","6,3":"seasonstd","6,4":"roomstd","9,5":"finschedstd","5,5":"materialstd","1,2":"homecalstd","1,3":"brhomestd","8,5":"sendcalstd","3,6":"stuschedstd","12,0":"set","12,1":"set","11,0":"man","11,1":"man","11,2":"man","11,3":"man","11,4":"man","11,5":"man","11,6":"man","11,7":"man","11,8":"man","12,5":"notifstd","12,8":"trashstd","12,2":"permstd","12,7":"dbmstd","5,0":"lib","5,4":"textbook","5,3":"prog","0,2":"optstd","0,3":"slstd","0,4":"staffstd","0,5":"lib","0,6":"currstd","0,7":"clsstd","0,8":"seasonstd","0,9":"stu"}; const SHARED=SKEY!=='hada-v3-screen-'+ID||/^base/.test(ID)||["optstd","slstd","staffstd","lib","currstd","clsstd","seasonstd","stu","ttstd","pgmstd"].indexOf(ID)>=0;
-const TRANS=["wz","cf","bto","pop","prof","bell","pres","open","search","searchOn","tsOn","tsq","prOpen","prShow","menu","hm","mm","fm","colDrag","colRs","colDx","colSettle","colB","eDrag","eDy","eSettle","eB","dg","dgA","dgO","ex","undo","adding","plus","selMsg","showRes","anc","nwId","replyTo","rpick","csOn","csq","csi","vw","none","sel","key","cfg","ask","stack","mode","f_open","nwu","nt","atT","flashNid","mv","cbFl","am","bk","flashSet","popAt","tHide","tmOpen","rdAt","rdT","drag","over","vTk","enrGo","enrV","em","ie","ed","srvInv","srvInvE","srvStaff","srvRows","srvTr","srvTrE","srvE","chm","infSel","infEd","infV","infOpen","infFail","opPk"], SYNC=["wide","suser","side","chat","chatAuto","ctab","openId","added","draft","cs","rres","rexp","resolved"], POS=['rs','ss','row','aside','pg'];
+const TRANS=["wz","cf","bto","pop","prof","bell","pres","open","search","searchOn","tsOn","tsq","prOpen","prShow","menu","hm","mm","fm","colDrag","colRs","colDx","colSettle","colB","eDrag","eDy","eSettle","eB","dg","dgA","dgO","ex","undo","adding","plus","selMsg","showRes","anc","nwId","replyTo","rpick","csOn","csq","csi","vw","none","sel","key","cfg","ask","stack","mode","f_open","nwu","nt","atT","flashNid","mv","cbFl","am","bk","flashSet","popAt","tHide","tmOpen","rdAt","rdT","drag","over","vTk","enrGo","enrV","em","ie","ed","srvInv","srvInvE","srvStaff","srvRows","srvEnr","srvRegAt","srvSch","srvTr","srvTrE","srvE","chm","infSel","infEd","infV","infOpen","infFail","opPk"], SYNC=["wide","suser","side","chat","chatAuto","ctab","openId","added","draft","cs","rres","rexp","resolved"], POS=['rs','ss','row','aside','pg'];
 const send=(m)=>{ try{ parent.postMessage(Object.assign({hada:1,from:ID},m),'*'); }catch(e){} };
 const LOC=["stab","tab","dtab","sTab","mTab","per","pm","view","a","dayOff","months","row","aside","none","stack","lesson","clsSel","drill","sel","pg"], BASE=JSON.parse(JSON.stringify((()=>{ const o={}; LOC.forEach(k=>{ if(comp.state[k]!==undefined) o[k]=comp.state[k]; }); return o; })()));
 const encV=v=>v===true?'true':v===false?'false':v===null?'null':typeof v==='number'?String(v):typeof v==='string'?v:JSON.stringify(v);
@@ -598,7 +598,9 @@ draw(); send({ready:1, rs:comp.state.rs, ss:comp.state.ss});
   }
   function isAll() { return cur() === -1; }
   var lsRaw = null, lsOut = [];
+  function srvList() { try { var m = window.hadaMe, p = window; for (var i = 0; i < 6 && !m && p.parent && p.parent !== p; i++) { p = p.parent; m = p.hadaMe; } var B = m && m.branches; if (!B || !B.length) return null; return B.map(function (b, i) { return { i: i, name: String(b.name), closed: false }; }); } catch (e) { return null; } }
   function list() {
+    var sv = srvList(); if (sv) return sv;
     var raw = null; try { raw = localStorage.getItem('hada-v3-screen-brhomestd'); } catch (e) { raw = null; }
     if (raw !== lsRaw) {
       var out = [];
