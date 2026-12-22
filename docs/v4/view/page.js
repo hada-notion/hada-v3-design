@@ -11,18 +11,18 @@
 //   정렬 · 그룹화 · 숨기기 = 표 작동 층의 보기 상태를 설정 줄(칩 · 판)과 잇는 일. 열 머리 메뉴와 설정 줄은 같은 상태를 쓴다(서버 저장소 docs/기준/화면/보기-어긋남-261219.md 7장). 줄 차례는 arrange(표 작동 층)로 세워 표에 넘긴다 — 원본 tools/menus/parts/grid-lib.js 줄 세우기 · core/06-js.txt 판 값
 //     고친 줄은 그 줄을 고르는 동안 그 자리, 다른 줄로 옮기면 정렬 자리로(묶음이 있으면 바로) — 보기-어긋남-261219.md 11장. 상태는 화면에만 둔다(저장 없음)
 //   빈 자리 문구 = tools/menus/parts/core/06-js.txt slotSay(불러오는 중… · 아직 …이 없습니다 · 목록을 읽지 못했습니다) · tools/srv-rows.js srvEmpty(다시 읽기) · 빈 줄 모양 = tools/parts/tpl/table-grid.html role=status 줄
-import { css, esc, style, put, on } from "../core/dom.js?v=9da8862e";
-import { iconBtnCss } from "../core/iconbtn.js?v=9da8862e";
-import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=9da8862e";
-import { tabsCss, tabs } from "../page/tabs.js?v=9da8862e";
-import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=9da8862e";
-import { asideCss, asideFrame, asideHead } from "../page/aside.js?v=9da8862e";
-import { viewPopCss, sortPop, groupPop, hidePop } from "../page/viewpop.js?v=9da8862e";
-import { table } from "../table/draw.js?v=9da8862e";
-import { arrange, SORT_MAX, GROUP_MAX } from "../table/logic.mjs?v=9da8862e";
-import { infoRows } from "../info/rows.js?v=9da8862e";
-import { inputOf, idle } from "./inputs.js?v=9da8862e";
-import { N } from "../values/values.js?v=9da8862e";
+import { css, esc, style, put, on } from "../core/dom.js?v=8c63c686";
+import { iconBtnCss } from "../core/iconbtn.js?v=8c63c686";
+import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=8c63c686";
+import { tabsCss, tabs } from "../page/tabs.js?v=8c63c686";
+import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=8c63c686";
+import { asideCss, asideFrame, asideHead } from "../page/aside.js?v=8c63c686";
+import { viewPopCss, sortPop, groupPop, hidePop } from "../page/viewpop.js?v=8c63c686";
+import { table } from "../table/draw.js?v=8c63c686";
+import { arrange, SORT_MAX, GROUP_MAX } from "../table/logic.mjs?v=8c63c686";
+import { infoRows } from "../info/rows.js?v=8c63c686";
+import { inputOf, idle } from "./inputs.js?v=8c63c686";
+import { N } from "../values/values.js?v=8c63c686";
 
 export const viewPageCss = css`
 .pv{display:contents}
