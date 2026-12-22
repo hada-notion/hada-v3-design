@@ -525,15 +525,26 @@
     if (o.isN) o.name = v || this.nwPh(); else if (o.isM) { o.isM = false; o.isX = true; o.text = v; } else if (o.isG || o.isB) { if (v) o.text = v; else { o.isG = false; o.isB = false; o.isX = true; o.text = ''; } } else { o.isX = true; o.isV = false; o.text = v; }
     return o;
   }
+  /* 칸 누름 규칙(대표 261222 — 서버 저장소 docs/결정/화면/칸-한번-보조창-두번-입력.md): 어느 칸이든 한 번 = 고름 + 그 줄 보조창(정보 줄은 info-lib '표 칸 잇기'가 같은 칸을 고름),
+     한 번 더(이미 고른 칸 · 더블클릭) = 기본 입력기 칸은 입력창 · 이어진 값 칸(학교 · 학생 · 클래스 · 직원 · 교재 — 값 하나)은 그 페이지로(cellGo). 이름 칸은 그 줄을 여는 칸이라 이동하지 않음.
+     첫 누름에 보조창이 열려 표 폭이 줄면 더블클릭의 둘째 누름이 옆 칸에 떨어지므로, 0.6초 안의 둘째 누름은 첫 누름의 칸으로 본다(_cp). Enter · F2 · 글자 키는 그대로 입력창(이어진 값을 표에서 바꾸는 길 — 대표 261222 "엔터는 그대로") */
   cellPick(e, r, a) {
     if (this._noClick || !r || (e && (e.shiftKey || e.ctrlKey || e.metaKey))) return;
     if (this.state.ce) this.ceCommit();
-    const was = !!(this.state.cs && this.state.cs.key === this.sk(r) && this.state.cs.a === a);   /* 공용 표 규칙(대표 261214): 첫 누름 = 고르기만 · 이미 고른 칸을 한 번 더 누름(더블클릭 포함) = 그 칸 편집 + 보조창 같이 — 편집이 없는 칸(상태 배지 · 읽기 전용 · 롤업)은 보조창만(ceOpen이 가름) · 이름 칸은 첫 누름에 보조창 */
-    this._csKeep = a !== this.SPEC().tn;   // 이름 칸만 보조창을 엶 — 다른 칸은 고르기만(열린 보조창은 그 줄 그대로). 첫 누름에 보조창이 열려 표 폭이 줄면 두 번째 누름이 다른 칸에 떨어지므로
+    const now = Date.now(), lp = this._cp;
+    if (e && e.detail >= 2 && lp && now - lp.t < 600 && (lp.key !== this.sk(r) || lp.a !== a)) { const r1 = (this._flat || []).find((x) => this.sk(x) === lp.key); if (r1) { r = r1; a = lp.a; if (e.stopPropagation) e.stopPropagation(); } }   /* 밀린 칸의 줄이 다른 줄이면 그 줄의 pick이 보조창을 바꾸지 않게 */
+    const was = !!(this.state.cs && this.state.cs.key === this.sk(r) && this.state.cs.a === a);
+    this._cp = { key: this.sk(r), a, t: now };
+    this._csKeep = false;   /* 어느 칸이든 줄 pick이 보조창을 엶 */
     this.setState({ cs: { rk: r.name, a, key: this.sk(r) } });
-    if ((e && e.detail >= 2) || this.actEmpty(r, a) || was) { this.ceOpen(e, r, a); if (!this.state.ce) this.csFocus(); } else this.csFocus();   /* 칸 누름은 보조창을 열지 않음(B7 · Q8) — 줄 열기 = 이름 칸 · '열기' 단추 · Space */
+    if ((e && e.detail >= 2) || this.actEmpty(r, a) || was) { /* 이어진 값 칸의 이동(cellGo)은 아직 안 붙임 — 더블클릭 뒤 홈으로 튕기는 일이 있어 입력창 통일 때 같이(대표 261222 "이동은 빼고 먼저"). 지금은 이어진 값 칸도 입력창, 이동은 ↗ */ this.ceOpen(e, r, a); if (!this.state.ce) this.csFocus(); } else this.csFocus();
     if (typeof requestAnimationFrame !== 'undefined' && typeof document !== 'undefined') requestAnimationFrame(() => this.cellFit(document.querySelector('[data-cs="1"]'), 0));
   }
+  /* 이어진 값 칸의 '한 번 더' = 그 값의 페이지로. 갈 곳을 못 찾거나(줄 열쇠 없음) 값이 비었거나 여럿이면 false → 입력창 */
+  cellGo(r, a) { if (!r || r.draft || a === this.SPEC().tn || typeof this.lxKind !== 'function' || typeof this.infGo !== 'function') return false;
+    const col = (this.COLS() || []).find((x) => x && x.name === a), k = this.lxKind(a, col); if (!k) return false;
+    const v = this.attrText(r, a); if (!v || (k !== '학생' && k !== '직원' && this.lxParts(v).length > 1)) return false;
+    const L = this.lxOf(k, v, true), go = L && L.go; if (!go) return false; if (typeof setTimeout === 'undefined') this.infGo(go, null); else setTimeout(() => this.infGo(go, null), 320);   /* 더블클릭의 첫 누름이 연 보조창의 주소(?id=)가 앱 틀에 적힌 뒤에 이동 — 바로 가면 늦게 온 옛 주소가 새 화면에 덮여 홈으로 튕김 */ return true; }
   actEmpty(r, a) { const c = (this.SPEC().cols || []).find((x) => x.name === a); if (!c || !c.act) return false; let v = ''; try { v = typeof c.get === 'function' ? c.get(r) : ''; } catch (x) { v = ''; } return /^\s*[+＋]\s/.test(String(v == null ? '' : v)); }   /* 동작(act) 칸이 빈 값 안내('+ …')로 보이면 한 번 누름으로 바로 실행 — 값이 있는 칸은 그대로(한 번 = 칸 선택, 두 번 · Enter = 실행), 261213 대표 */
   // 칸 → 보조창 수정 열쇠: 이름 = name, 공용 보조창 화면 = c0…, 학생 표 = 학생 칸 이름
   cellKey(r, a) {

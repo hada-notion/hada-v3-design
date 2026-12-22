@@ -28,7 +28,7 @@
     return { lxK: L.kind || '', lxMkOn: !!M, lxMd: M ? M.d : '', lxMink: M ? M.ink : 'transparent',
       lxPpOn: P.length > 0, lxPp: P.map((q) => ({ t: q.t, ini: q.ini, bg: q.bg, bgi: q.bgi, ink: q.ink, fs: q.fs || 11 })), lxTOn: !P.length && String(L.t == null ? '' : L.t) !== '', lxT: P.length ? '' : String(L.t == null ? '' : L.t),
       lxTS: c ? this.optChipCss('M') + 'background:' + c[0] + ';color:' + c[1] : 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' + (o.ink ? ';color:' + o.ink : '') + (o.bold ? ';font-weight:⟦값:굵기-600⟧' : ''),
-      lxMeta: L.meta || '', lxGoOn: !!go, lxGoT: go ? (L.t || '') + ' 페이지 열기 (Ctrl+클릭)' : '', lxStop: stop, lxGoAct: (e) => { stop(e); if (go && this.infGo) this.infGo(go, null); } }; }
+      lxMeta: L.meta || '', lxGoOn: !!go, lxGoT: go ? (L.t || '') + ' 페이지 열기' : '', lxStop: stop, lxGoAct: (e) => { stop(e); if (go && this.infGo) this.infGo(go, null); } }; }
   /* 여러 값 이어진 칸(261222 검수): 값마다 이어진 값 한 꼴 — 표지(메뉴 아이콘 · 주인 색) + 칩(클래스 = 그 클래스 색) 또는 글(학교 · 학생 · 교재). 표의 여러 값 칸 틀(table-grid c.isM 의 칩 줄)이 받는 꼴.
      lxMselKind(칸) = 여러 값 칸(type msel)이 가리키는 종류: 명세 lx → clsChip → 칸 이름 끝말(…클래스 · …학교 · …학생 · …교재) */
   lxMselKind(col) { if (!col) return ''; if (col.lx) return String(col.lx); if (col.clsChip) return '클래스'; const m = /(클래스|학교|학생|교재)$/.exec(String(col.name || '')); return m ? m[1] : ''; }
