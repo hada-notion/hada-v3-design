@@ -25,6 +25,7 @@
 | `table/logic.mjs · draw.js` 의 정렬 · 묶음 · 열 숨기기 | `tools/menus/parts/core/05-js.txt`(hmItems · onChips · cmpA) · `tools/menus/parts/grid-lib.js`(줄 세우기) · `tools/parts/tpl/table-grid.html`(열 머리 메뉴) |
 | `table/filter.mjs · view/filter-pop.js` | `tools/menus/parts/core/06-js.txt`(조건 맞추기) · `05-js.txt`(칩 글) — 필터 판의 조건 줄 |
 | `inputs/find/draw.js` | 새로 만듦(찾기 글칸 — Esc 한 번 = 지움 · 한 번 더 = 닫힘) |
+| `cal/source.mjs · logic.mjs · draw.js` · `view/cal.js` | 새로 만듦(캘린더 하나로 메뉴 여덟: 서버 줄 → 일정 · 날짜 셈 · 월간 · 주간 그리기 · 표와의 전환 · 공통 보조창) |
 | `info/logic.mjs · rows.js` | `tools/parts/tpl/info-rows.html` · `tools/menus/parts/info-lib.js`(정보 줄) |
 | `view/set.js · page.js · inputs.js` | 새로 만듦(보기 묶음 = 페이지 틀 · 탭 · 도구 · 표 · 보조창 · 정보 줄의 조립 규칙). 값 묶음 바꾸기 = `tools/menus/parts/grid-lib.js` 와 같은 일 · 빈 자리 문구 = `core/06-js.txt` slotSay · `tools/srv-rows.js` srvEmpty |
 | `server/menu-spec.mjs` · `menus/fields.mjs · server-list.js · index.js` | 새로 만듦 — 메뉴 구성(메뉴 · 탭 · 묶음 · 항목)을 서버에서 받아 목록 화면을 세움(서버 저장소 `docs/화면-창구-연결.md` 판 145 · `docs/결정/화면/메뉴-구성은-서버-메뉴-DB.md`). `menus/menu-spec.sample.json` = 시험에 쓰는 서버 답(배포 안 함) |

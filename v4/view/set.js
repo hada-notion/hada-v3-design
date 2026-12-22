@@ -55,11 +55,12 @@ export function viewSet(host, spec, env) {
       { close: () => toMenu(), crumb: () => toMenu(), front() {}, hist: () => hist(), sign: env.sign, notice: env.notice, changed, expand: (r, col, n) => { if (LS[n]) goRow(LS[n], r, col); }, tab: (k) => env.go({ row, tab: k ? tabKey(T[k]) : "" }, true) });
     carry = null; menuEl.classList.add("off"); itemEl.classList.remove("off");
   }
+  const toDay = (day) => { if (spec.span && (day < spec.span.now().from || day > spec.span.now().to)) menu.setSpan(day); };
   /* 주소가 가리키는 자리를 보여 줌. 줄 목록을 읽은 뒤에 그 줄을 찾고, 없는 줄이면 메뉴 페이지로 */
   function show(loc) {
     const row = loc && loc.row != null ? loc.row : null, tab = (loc && loc.tab) || "";
-    if (row == null) { at = { row: null, tab: "" }; closeItem(); const n = (CUT.length ? CUT : spec.tabs).findIndex((t) => t.key === tab); if (n >= 0) { if (CUT.length) menu.setCut(n); else if (spec.tabs.length > 1) menu.setTab(n); } hist(); menu.focus(); return; }
-    if (loc.day && spec.span && (loc.day < spec.span.now().from || loc.day > spec.span.now().to)) menu.setSpan(loc.day);
+    if (row == null) { at = { row: null, tab: "" }; closeItem(); const n = (CUT.length ? CUT : spec.tabs).findIndex((t) => t.key === tab); if (n >= 0) { if (CUT.length) menu.setCut(n); else if (spec.tabs.length > 1) menu.setTab(n); } hist(); if (loc && loc.day) toDay(loc.day); menu.focus(); return; }
+    if (loc.day) toDay(loc.day);
     menu.ready(0).then(() => {
       if (dead) return;
       if (!menu.has(0, row) || !spec.item.tabs.length) { toMenu(true); return; }

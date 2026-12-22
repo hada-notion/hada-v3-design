@@ -1,7 +1,7 @@
 // 서버가 준 메뉴 구성 → 열 선언 · 정보 묶음 · 탭(계산만 — 그리기 · 창구 없음).
 //   columns(m, o) → { 보기의 열: 열 선언 } 서버 차례대로. o = { opts(목록, 열) → 옵션 칸에 얹을 { opts, edit }, lists([목록], 열) 여러 목록을 이은 것, pick(보기, 열) → 줄 고르기 칸에 얹을 { opts, to, id … }, more { 열: 얹을 값 } 화면이 가진 것(붙여 넣기 이름 · 부품) }
 //   groups(m, 자리, subs) → { groups, hide } 정보 줄의 묶음과 거기 두지 않는 열. 자리 = panel(보조창) | page(개별 페이지) · subs { 부품 이름: 딸린 목록 선언 }
-//   cuts(m) → [{ key, label, 조건(core/cond.mjs) }] 목록의 탭(조건으로 나눔) · pages(m, at) → 개별 페이지의 탭 · sheets(m) → 탭마다 보기가 따로인 메뉴의 탭
+//   cuts(m) → [{ key, label, 조건(core/cond.mjs) }] 목록의 탭(조건으로 나눔) · pages(m, at) → 개별 페이지의 탭 · way(m, at, 줄, 칸 값) → ⤢ 가 가는 곳 · calViews(m) → 캘린더로 그릴 보기 · sheets(m) → 탭마다 보기가 따로인 메뉴의 탭
 //   모르는 입력기 · 종류면 그것만 빼고 나머지는 그대로 만든다 · 모르는 부품은 { wait 이름 }(그 자리에 준비 중)
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 145 · 146
 import { KINDS } from "../inputs/text/logic.mjs";
@@ -66,5 +66,13 @@ export const pages = (m, at) => seen(m.pages).map((p) => {
   const y = x && Object.assign({}, x, { views: p.views || x.views }, p.open ? { nav: ["day", "week", "month"].includes(x.nav) ? (m.nav === "tab" ? "month" : "tab") : "tab" } : {});   /* 끼운 날짜 메뉴 = 한 달씩 · 주인이 날짜 하나짜리(수업 회차)면 넘길 것이 없음 */
   return y && p.by && drawable(Object.assign({}, y, { tabs: [] })) ? Object.assign(T, { menu: p.open ? owned(y, p.by) : y, by: p.by }) : Object.assign(T, { wait: true });
 }).filter(Boolean);
+/* ⤢ 가 가는 곳: { key 메뉴, row 그 개별 페이지의 줄, tab, open 거기서 보조창으로 펼 줄 } 또는 null(갈 곳이 없음 · 볼 수 없는 메뉴). cell(칸) → 그 줄의 값 */
+export function way(m, at, row, cell) {
+  const G = m.go || {}, key = G.page ? m.page || m.key : G.menu, id = G.page ? row : !G.self && G.by && cell(G.by) && "srv:" + cell(G.by), to = key === m.key ? m : key && at(key); if (!to || !id) return null;
+  const P = pages(to, at); if (!P.length) return null;
+  const tab = G.tab && P.find((p) => p.label === G.tab || p.key === "page:" + G.tab); return { key, row: id, tab: tab && !tab.info ? tab.key : "", open: tab && tab.menu ? row : null };
+}
+/* 월간 · 주간으로 그릴 메뉴 */
+export const calViews = (m) => (m.view && ["week", "month"].includes(m.nav) ? (m.views || []).filter((v) => v === "월간" || v === "주간") : []);
 /* 탭마다 보기가 따로인 메뉴(법정서류) → 탭 [{ key, label, menu | wait }] */
 export const sheets = (m) => (m.nav === "tab" && !m.view && seen(m.tabs).some((t) => t.view && t.cols) ? seen(m.tabs).map((t) => Object.assign({ key: t.key, label: t.name }, t.view && t.cols && (t.views || ["표"]).includes("표") ? { menu: sheet(m, t) } : { wait: true })) : null);

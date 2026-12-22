@@ -75,8 +75,8 @@ export const viewPageCss = css`
 .pv-tab.off{visibility:hidden}
 /* 표가 보이는 탭: 탭 줄 아래 연한 선 대신 표의 진한 윗선 하나(대표 261223) — 본문이 선 자리까지 1px 올라와 고른 탭의 파란 줄에 붙음. 표가 없으면(정보 · 불러오는 중) 연한 선 그대로 */
 .pg:has(.pv-tab.list:not(.off) .tb-hr)>.pg-slot>.pg-head{border-color:transparent}
-.pg-body:has(.pv-tab.list:not(.off) .tb-hr),.pg-body:has(.pv-tab.list:not(.off) .tb-hr)~.pg-slot>.as{margin-top:calc(var(--선-1) * -1)}
-.pg-body:has(.pv-tab.list:not(.off) .tb-hr)~.pg-slot>.as{border-top:var(--선-테두리)}   /* 보조창 위로도 같은 선이 이어짐 */
+.pg-body:has(.pv-tab.list:not(.off) :is(.tb-hr,.ca-h)),.pg-body:has(.pv-tab.list:not(.off) :is(.tb-hr,.ca-h))~.pg-slot>.as{margin-top:calc(var(--선-1) * -1)}
+.pg-body:has(.pv-tab.list:not(.off) :is(.tb-hr,.ca-h))~.pg-slot>.as{border-top:var(--선-테두리)}   /* 보조창 위로도 같은 선이 이어짐 */
 .pv-grid{flex:1;min-width:0;min-height:0}
 .pv-fl{position:relative;flex:none;height:0;z-index:var(--층-팝오버)}
 .pv-find{position:absolute;right:var(--pop-x);top:var(--pop-y);width:var(--크기-320);height:var(--크기-36);box-sizing:border-box;display:flex;align-items:center;border-radius:var(--모서리-4);background:var(--회색-1);font-size:var(--글자-14)}
@@ -132,7 +132,7 @@ export function page(box, o, hk) {
   asideGrip(asideEl);
 
   // ── 머리 ──
-  const nav = (s) => spanNav({ unit: s.unit, label: s.label() }), spanOf = () => o.span || o.tabs[P.tab].span;
+  const nav = (s) => spanNav({ unit: s.unit, label: s.label(), seg: s.seg }), spanOf = () => o.span || o.tabs[P.tab].span;
   function head() {
     const tab = o.tabs[P.tab], t = T[P.tab]; t.dirty = isDirty(P.tab);
     put(headEl, pageHead({ path: o.path.map((c) => ({ label: val(c.label), icon: c.icon, go: c.go })), close: o.close, fold: P.fold, icon: o.icon, tone: o.tone, badge: val(o.badge), title: val(o.title), state: stateHtml(val(o.state)), sub: val(o.sub),
@@ -672,7 +672,7 @@ export function page(box, o, hk) {
     tab: (el) => { const i = +el.dataset.i; if (C) { setCut(i); return hk.tab(i); } if (i === P.tab) return; setTab(i); hk.tab(i); },
     tool: (el) => { const k = el.dataset.k; if (k === "search") { if (T[P.tab].tbl) { if (P.find && !P.q) findSet(false); else findSet(true); } } else if (k === "settings") { P.tools = !P.tools; if (P.pop) popSet(null); else head(); } else if (k === "aside") asideToggle(); else if (k === "print") printNow(); else if (k === "add") addRow(P.tab); },
     view: (el) => { const k = el.dataset.k; if (k === "save") viewSave(); else if (k === "reset") viewReset(); else if (T[P.tab].tbl && (k === "filter" || k === "sort" || k === "group" || k === "hide")) popSet(P.pop === k ? null : k); },
-    span: (el) => spanGo(+el.dataset.d), cut: () => cutSet(!P.cutOn), fchip: (el) => chipOpen(+el.dataset.i, el), unsieve,
+    span: (el) => spanGo(+el.dataset.d), seg: (el) => spanOf().seg.pick(el.dataset.k), cut: () => cutSet(!P.cutOn), fchip: (el) => chipOpen(+el.dataset.i, el), unsieve,
     chipx: (el) => { const k = el.dataset.k; if (k === "filter") ruleSet(T[P.tab], (R) => R.filter((_, n) => n !== +el.dataset.i)); else tsend(k === "sort" ? { type: "sort", list: [] } : k === "group" ? { type: "group", col: el.dataset.c } : { type: "colHideAll", hide: false }); },
     expand: () => { const t = T[P.tab]; if (t.arow != null) hk.expand(t.arow, t.acol, P.tab); }, asidex: asideClose, asideback: asideBack,
     asidemore: (el) => { const t = T[P.tab]; rowMenu(P.tab, t.arow, { from: el, col: t.acol }); },

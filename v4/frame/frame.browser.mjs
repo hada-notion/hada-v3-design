@@ -29,9 +29,9 @@ let bad = 0; const t = async (name, f) => { try { await f(); console.log('  통�
 await t('처음 놓을 때는 움직이지 않음', async () => assert.equal(await page.evaluate(() => document.getAnimations().length), 0));
 await t('서브 메뉴: 접으면 사본이 들어가고 본문은 바로 넓어짐 · 펴면 밀려 나옴 · 끝나면 아무것도 안 남음', async () => {
   assert.deepEqual(await act({ side: false, chat: false }, 'side-out'), [['mv-l 사본', 'mv-w 사본'], 1400 - 81 - 64, 0]); assert.deepEqual(await act({ side: true, chat: false }, 'side-in'), [['mv-l', 'mv-w'], 1400 - 281 - 64, 0]); });
-await t('채팅: 펴면 오른쪽에서 나오고 접으면 들어감 · 적던 글도 사본에 그대로', async () => {
+await t('채팅: 펴면 오른쪽에서 나오고 접으면 들어감 · 적던 글 · 입력창 자리도 사본에 그대로', async () => {
   assert.deepEqual(await act({ side: true, chat: true }, 'chat-in'), [['mv-r'], 1400 - 281 - 380, 0]); await page.fill('.ch-in', '적던 글');
-  assert.equal(await page.evaluate(() => { go({ side: true, chat: false }); return document.querySelector('.mv-out .ch-in').value; }), '적던 글'); await page.waitForTimeout(400); assert.equal(await page.locator('.ch-in').count(), 0); });
+  assert.equal(await page.evaluate(() => { const at = (e) => Math.round(e.getBoundingClientRect().top), was = at(document.querySelector('.ch-write')); go({ side: true, chat: false }); const g = document.querySelector('.mv-out'); return [g.querySelector('.ch-in').value, at(g.querySelector('.ch-write')) - was]; }).then((x) => x.join(' ')), '적던 글 0'); await page.waitForTimeout(400); assert.equal(await page.locator('.ch-in').count(), 0); });
 await t('같은 상태로 다시 그리거나 좁은 꼴로 바뀔 때는 움직이지 않음 · 좁은 꼴의 채팅은 움직임', async () => {
   assert.deepEqual((await act({ side: true, chat: false }, 'same'))[0], []); assert.deepEqual((await act({ side: false, chat: false, nar: true }, 'nar'))[0].filter((x) => /^mv/.test(x)), []); assert.deepEqual((await act({ side: false, chat: true, nar: true }, 'nar-chat'))[0], ['mv-r']); });
 await t('움직임 줄이기를 켠 기기에서는 없음 · 쪽 오류 없음', async () => { await page.emulateMedia({ reducedMotion: 'reduce' }); await act({ side: true, chat: true }, 'still'); assert.deepEqual((await act({ side: false, chat: false }, 'still'))[0], []); assert.deepEqual(errs, []); });

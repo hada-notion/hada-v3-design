@@ -1,0 +1,46 @@
+// 캘린더 계산 — 달의 주, 주마다 막대가 놓일 줄, 겹치는 시간 나누기. 무슨 일정인지는 모른다.
+//   일정 하나 = { from, to 'YYYY-MM-DD', s, e 분(시각이 없으면 null), pri 우선순위(작을수록 위), title … }
+//   monthWeeks(날짜) → [[날짜 7]](월요일 시작 · 그 달이 걸친 주만) · weekOf(날짜) → [날짜 7]
+//   lanes(일정들, 날짜 7, 줄 수) → { bars [{ e, c 시작 칸, n 칸 수, r 줄, prev · next 앞뒤 주로 이어짐 }], more [날마다 못 보인 수] } — 우선순위 → 여러 날 → 시각 → 이름 차례. 넘치는 날은 마지막 줄을 비움
+//   split(그날 시각 있는 일정들) → [{ e, i 몇째 칸, n 칸 수 }] 겹치면 나란히 · bundle(일정들, 묶을 것인가, 이름) → 겹치는 것끼리 하나({ list 묶인 것 })
+import { span, step } from "../core/span.mjs";
+
+export const HOUR = 60, DAY = 24 * HOUR;
+export const weekOf = (day) => { const { from } = span("week", day); return Array.from({ length: 7 }, (_, i) => step("day", from, i)); };
+export function monthWeeks(day) {
+  const m = span("month", day), out = [];
+  for (let d = weekOf(m.from); d[0] <= m.to; d = weekOf(step("week", d[0], 1))) out.push(d);
+  return out;
+}
+const long = (e) => (e.to > e.from ? 0 : 1);
+const order = (a, b) => a.pri - b.pri || long(a) - long(b) || (a.s ?? -1) - (b.s ?? -1) || (a.from < b.from ? -1 : a.from > b.from ? 1 : 0) || a.title.localeCompare(b.title, "ko");
+export const onDay = (E, day) => E.filter((e) => e.from <= day && e.to >= day).sort(order);
+export function lanes(E, days, max) {
+  const used = [], all = [];
+  E.filter((e) => e.from <= days[6] && e.to >= days[0]).sort(order).forEach((e) => {
+    const c = Math.max(0, days.indexOf(e.from)), z = e.to > days[6] ? 6 : days.indexOf(e.to); let r = 0;
+    while (used[r] && used[r].slice(c, z + 1).some(Boolean)) r++;
+    (used[r] = used[r] || Array(7).fill(false)).fill(true, c, z + 1);
+    all.push({ e, c, n: z - c + 1, r, prev: e.from < days[0], next: e.to > days[6] });
+  });
+  const over = days.map((_, i) => used.some((u, r) => r >= max && u[i])), fits = (b) => { for (let i = b.c; i < b.c + b.n; i++) if (b.r >= max - (over[i] ? 1 : 0)) return false; return true; };
+  const bars = all.filter(fits), more = days.map((_, i) => all.filter((b) => !bars.includes(b) && b.c <= i && b.c + b.n > i).length);
+  return { bars, more };
+}
+/* 이어서 겹치는 무리 */
+const end = (e) => (e.e == null ? Math.min(DAY, e.s + HOUR) : e.e <= e.s ? DAY : e.e);   /* 끝이 없으면 한 시간으로 그림 · 자정을 넘으면 그날 끝까지 */
+function groups(E) {
+  const out = []; let to = -1;
+  E.slice().sort((a, b) => a.s - b.s || end(b) - end(a) || order(a, b)).forEach((e) => { if (e.s >= to) { out.push([]); to = -1; } out[out.length - 1].push(e); to = Math.max(to, end(e)); });
+  return out;
+}
+export const split = (E) => groups(E).flatMap((g) => {
+  const ends = [], L = g.map((e) => { let i = ends.findIndex((x) => x <= e.s); if (i < 0) i = ends.length; ends[i] = end(e); return { e, i, top: e.s, bottom: end(e) }; });
+  return L.map((x) => Object.assign(x, { n: ends.length }));
+});
+export function bundle(E, hit, name) {
+  return E.filter((e) => !hit(e)).concat(groups(E.filter(hit)).map((g) => (g.length === 1 ? g[0] : Object.assign({}, g[0], { id: g.map((e) => e.id).join(","), title: name + " " + g.length + "개", s: g[0].s, e: Math.max(...g.map(end)), list: g, off: g.every((e) => e.off), plan: g.every((e) => e.plan) }))));
+}
+const p2 = (n) => String(n).padStart(2, "0");
+export const clock = (m) => (m == null ? "" : p2(Math.floor(m / HOUR)) + ":" + p2(m % HOUR));
+export const minutes = (t) => { const m = /(?:^|[ T])(\d{1,2}):(\d{2})/.exec(t || ""); return m ? +m[1] * HOUR + +m[2] : null; };

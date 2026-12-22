@@ -1,0 +1,38 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { bundle, clock, lanes, minutes, monthWeeks, split, weekOf } from "./logic.mjs";
+import { events, needs, subsOf, tones } from "./source.mjs";
+
+const D = weekOf("2026-12-23"), e = (title, from, o) => Object.assign({ id: title, title, from, to: from, s: null, e: null, pri: 0 }, o), H = (h) => h * 60;
+test("한 주 = 월요일부터 · 달 = 그 달이 걸친 주만", () => {
+  assert.deepEqual([D[0], D[6]], ["2026-12-21", "2026-12-27"]);
+  const M = monthWeeks("2026-12-23"); assert.deepEqual([M.length, M[0][0], M[4][6]], [5, "2026-11-30", "2027-01-03"]); assert.equal(monthWeeks("2027-02-10").length, 4);
+});
+test("줄 나누기: 여러 날 먼저 · 우선순위 먼저 · 넘치면 마지막 줄을 비우고 수를 셈 · 앞뒤 주로 이어짐", () => {
+  const E = [e("다", D[2]), e("가", D[1]), e("긴", "2026-12-18", { to: D[2] }), e("뒤", D[1], { pri: 1, s: H(9) })];
+  const L = lanes(E, D, 5); assert.deepEqual(L.bars.map((b) => [b.e.title, b.c, b.n, b.r, b.prev]), [["긴", 0, 3, 0, true], ["가", 1, 1, 1, false], ["다", 2, 1, 1, false], ["뒤", 1, 1, 2, false]]); assert.deepEqual(L.more, [0, 0, 0, 0, 0, 0, 0]);
+  const S = lanes(E, D, 2); assert.deepEqual(S.bars.map((b) => b.e.title), ["긴", "다"]); assert.deepEqual(S.more, [0, 2, 0, 0, 0, 0, 0]);
+});
+test("겹치는 시각은 나란히 · 끝이 없으면 한 시간 · 묶음은 겹치는 것끼리", () => {
+  const E = [e("가", D[0], { s: H(16), e: H(18) }), e("나", D[0], { s: H(17) }), e("다", D[0], { s: H(18), e: H(19) })];
+  assert.deepEqual(split(E).map((x) => [x.e.title, x.i, x.n, x.bottom]), [["가", 0, 2, H(18)], ["나", 1, 2, H(18)], ["다", 0, 1, H(19)]]);
+  const B = bundle(E.concat(e("회의", D[0], { s: H(16), k: 1 })), (x) => !x.k, "수업"); assert.deepEqual(B.map((x) => [x.title, x.s, x.e]), [["회의", H(16), null], ["수업 2개", H(16), H(18)], ["다", H(18), H(19)]]);
+  assert.deepEqual([clock(H(9) + 5), minutes("2026-12-22 17:10:00"), minutes("08:30:00"), minutes("")], ["09:05", 1030, 510, null]);
+});
+const rows = (L) => ({ ok: true, rows: L.map(({ row, ...c }) => ({ row, cells: Object.fromEntries(Object.entries(c).map(([k, v]) => [k, { v }])) })) });
+const OPT = rows([["event_kind_academy", "학원 행사", "파랑"], ["event_kind_work", "청소", null], ["event_kind_work", "직원 회의", "노랑"], ["school_event_kind", "시험", "빨강"], ["student_event_kind", "수강 시작 · 종료", "주황"]].map((x, i) => ({ row: "o" + i, 목록: x[0], 값: x[1], 색: x[2], 순서: String(i) })));
+const all = (kind, t, id, o) => Object.assign({ kind, date: "2026-12-22", end: null, title: kind, extra: {}, src: { t, id, c: "c" } }, o);
+test("통합일정: 분류는 줄이 온 표로 · 학원 · 업무와 세부 · 시각은 같이 읽은 목록으로 · 예정 회차", () => {
+  const m = { view: "통합캘린더", chips: ["학원", "업무", "근무", "학생", "학사", "수업", "재무", "발송"] };
+  assert.deepEqual(needs(m), ["옵션항목", "통합캘린더", "일정목록", "학사일정목록"]);
+  const got = { "옵션항목": OPT, "일정목록": rows([{ row: "e1", 제목: "회의", 구분: "직원 회의", 날짜: "2026-12-22", 시작시각: "10:00:00", 끝시각: "11:00:00" }]), "학사일정목록": { ok: false }, "통합캘린더": { ok: true, rows: [all("일정", "events", "e1"), all("학사일정", "school_events", "k1", { end: "2026-12-24" }), all("수강 종료", "enrollments", "n1"), all("결제", "cash_entries", "c1"), all("수업", "timetables", "t1", { planned: true, extra: { start_time: "16:00:00", end_time: "19:00:00" } }), all("모름", "nowhere", "z")] } };
+  const E = events(m, got); assert.deepEqual(E.map((x) => [x.top, x.sub, x.s, x.plan || false, x.to]), [["업무", "직원 회의", 600, false, "2026-12-22"], ["학사", "학사일정", null, false, "2026-12-24"], ["학생", "종료", null, false, "2026-12-22"], ["재무", "비용", null, false, "2026-12-22"], ["수업", "정규", 960, true, "2026-12-22"]].map((x) => x));
+  const c = tones(got, E); assert.deepEqual(E.map((x) => c(x)), ["노랑", "파랑", "주황", "파랑", "파랑"]); assert.equal(c(E[0], true), "갈색"); assert.deepEqual(subsOf(m, got, E.slice(0, 1)), ["직원 회의"]);
+});
+test("메뉴 캘린더: 칩에 있는 세부만 · 늘 거는 조건 · 수업은 예정 회차도", () => {
+  const got = { "옵션항목": OPT, "통합캘린더": { ok: true, rows: [all("문의", "students", "s1", { date: "2026-12-22 01:30:00+00" }), all("생일", "students", "s1"), all("수업", "timetables", "t1", { planned: true })] },
+    "일정목록": rows([{ row: "e1", 제목: "가", 구분: "할일", 날짜: "2026-12-22" }, { row: "e2", 제목: "나", 구분: "학원 행사", 날짜: "2026-12-22" }]), "수업목록": rows([{ row: "l1", 이름: null, 클래스: "예시 A", 클래스id: "c1", 날짜: "2026-12-22", 시작: "17:00:00", 휴강: "true" }, { row: "l2", 이름: "보충", 클래스: null, 클래스id: null, 날짜: "2026-12-22", 휴강: "false" }]) };
+  const stu = { view: "통합캘린더", chips: ["상담", "신규문의", "수강 시작", "종료", "휴원"] }, E = events(stu, got); assert.deepEqual(E.map((x) => x.sub), ["신규문의"]); assert.deepEqual(subsOf(stu, got, E), stu.chips);
+  assert.deepEqual(events({ view: "일정목록", table: "events", title: "제목", chips: ["학원", "업무"], where: { not: { 구분: "할일" } } }, got).map((x) => [x.title, x.top, x.pri]), [["나", "학원", 0]]);
+  assert.deepEqual(events({ view: "수업목록", table: "lessons", title: "이름", chips: ["정규", "보강", "휴강"] }, got).map((x) => [x.title, x.sub, x.pri]), [["예시 A", "휴강", 2], ["보충", "보강", 1], ["수업", "정규", 0]]);
+});
