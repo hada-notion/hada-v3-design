@@ -405,3 +405,12 @@ test('굴리기 계산: 가려진 칸만큼 옆으로 밀기(cellFit) · 안 그
   assert.equal(rowScroll(50, 45, { top: 0, h: 450, hh: 41 }), 41 + 50 * 45 + 45 - 450);
   assert.equal(rowScroll(2, 45, { top: 900, h: 450, hh: 41 }), 90);
 });
+
+test('[1-2] 한글 조합이 시작되면(compose) 덮어쓰기로 입력창 — 조합 중의 키는 키로 오지 않아 따로 받음', () => {
+  const s = mk(['r1', 'grade']);
+  assert.deepEqual(on(s, key('Process')).fx, []);
+  assert.deepEqual(on(s, { type: 'compose' }).fx, [{ t: 'eat' }, { t: 'open', row: 'r1', col: 'grade', how: 'compose' }]);
+  assert.deepEqual(on(mk(), { type: 'compose' }).fx, []);   /* 고른 칸이 없으면 아무 일 없음 */
+  const ro = COLS.find((c) => c.ro);
+  if (ro) assert.equal(pick(on(mk(['r1', ro.key]), { type: 'compose' }).fx, 'notice').row, 'r1');   /* 못 고치는 칸 = 이유 한 줄 */
+});
