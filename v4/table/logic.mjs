@@ -37,8 +37,8 @@ export function init(o) {
   const ord = order.filter((k) => cols[k].pinned).concat(order.filter((k) => !cols[k].pinned));
   const rows = (o.rows || []).slice();
   const sel = o.sel && rows.includes(o.sel.row) && cols[o.sel.col] ? { row: o.sel.row, col: o.sel.col } : null;
-  /* all = 사람이 정한 열 차례(숨긴 열 포함) · order = 보이는 열 차례(묶은 열이 맨 앞) · sort [[열, asc | desc]] · group [묶은 열 — 고른 순서대로 1 · 2단계] · heads [단계마다 묶음 첫 줄(줄 열쇠)] — 자리가 rowsChanged 로 넘김 */
-  return { rows, cols, all: ord, order: ord, sort: [], group: [], heads: null, sel, end: null, fd: null, cp: null, as: null, hold: null, esc: null, vp: null,
+  /* all = 사람이 정한 열 차례(숨긴 열 포함) · order = 보이는 열 차례(묶은 열이 맨 앞) · sort [[열, asc | desc]] · group [묶은 열 — 고른 순서대로 1 · 2단계] · heads [단계마다 묶음 첫 줄(줄 열쇠)] — 자리가 rowsChanged 로 넘김 · base = 선언한 처음 꼴(열 · 차례 — 저장한 보기 읽기 · 초기화가 여기서 시작) */
+  return { rows, cols, base: { cols, all: ord }, all: ord, order: ord, sort: [], group: [], heads: null, sel, end: null, fd: null, cp: null, as: null, hold: null, esc: null, vp: null,
     multiCol: !!o.multiCol, linkGo: !!o.linkGo, rowH: o.rowH || 0 };
 }
 
@@ -183,10 +183,32 @@ function review(s, p) {
   return { s: s2, fx: [{ t: 'view', sort: s2.sort, group: s2.group, hidden: s2.all.filter((k) => s2.cols[k].hidden) }] };
 }
 const hide = (s, on) => { const cols = {}; s.all.forEach((k) => { cols[k] = Object.assign({}, s.cols[k], { hidden: on(k, s.cols[k]) }); }); return cols; };
+/* 정렬 목록 다듬기: 없는 열 · 겹친 열은 빼고 SORT_MAX 단계까지 */
+const isCol = (C, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(C, k);
+const list = (x) => (Array.isArray(x) ? x : []);
+function sortList(C, L) {
+  const seen = new Set(), out = [];
+  list(L).forEach((x) => { if (Array.isArray(x) && isCol(C, x[0]) && !seen.has(x[0])) { seen.add(x[0]); out.push([x[0], x[1] === 'desc' ? 'desc' : 'asc']); } });
+  return out.slice(0, SORT_MAX);
+}
+/* 저장할 보기 값: { sort [[열, asc | desc]], group [열], hidden [열], order [열 — 숨긴 열까지], pinned 고정한 끝 열(없으면 null), width { 열: 폭 — 선언한 폭에서 바꾼 열만 } } */
+export function viewValue(s) {
+  const width = {}; s.all.forEach((k) => { if (s.cols[k].w !== s.base.cols[k].w) width[k] = s.cols[k].w; });
+  return { sort: s.sort.map((x) => x.slice()), group: s.group.slice(), hidden: s.all.filter((k) => s.cols[k].hidden), order: s.all.slice(), pinned: s.all.filter((k) => s.cols[k].pinned).pop() || null, width };
+}
+/* 저장한 보기 값 → 보기 상태. 늘 선언한 꼴에서 시작: 지금 없는 열은 버리고, 값에 없는 열(새로 생긴 열)은 선언에서 앞에 있던 열 바로 뒤에 보이게, 모르는 칸 · 망가진 칸은 선언한 꼴 그대로 */
+function loadView(s, v) {
+  v = v && typeof v === 'object' ? v : {};
+  const { cols: C, all } = s.base, W = v.width || {}, own = (L, ok) => [...new Set(list(L).filter((k) => isCol(C, k) && ok(C[k])))];
+  const order = own(v.order, () => true); all.forEach((k, i) => { if (!order.includes(k)) order.splice(order.indexOf(all[i - 1]) + 1, 0, k); });
+  const group = own(v.group, (c) => c.group).slice(0, GROUP_MAX), hidden = own(v.hidden, (c) => !c.lead && !group.includes(c.key)), end = order.indexOf(v.pinned), cols = {};
+  order.forEach((k, i) => { const c = C[k]; cols[k] = Object.assign({}, c, { hidden: hidden.includes(k), pinned: end >= 0 ? i <= end : v.pinned !== null && c.pinned, w: Number.isFinite(W[k]) ? clamp(Math.round(W[k]), c.minW, c.maxW) : c.w }); });
+  return review(s, { sort: sortList(C, v.sort), group, cols, all: order });
+}
 const canHide = (s, k) => !s.cols[k].lead && !s.group.includes(k);   /* 이름 열 · 묶은 열은 늘 보임 */
 
 /* ev.type: key · press · compose · asideClosed · pressOut · drag · fillDrag · fillDrop · pasted · closed · rowsChanged · colResize · colAutoFit · colMove · colPin · viewport
-            · sortCol · sort · group · colHide · colHideAll · viewReset */
+            · sortCol · sort · group · colHide · colHideAll · viewLoad · viewReset */
 export function on(s, ev) {
   if (!ev) return none(s);
   switch (ev.type) {
@@ -246,11 +268,7 @@ export function on(s, ev) {
       const cur = s.sort.find((x) => x[0] === ev.col), rest = s.sort.filter((x) => x[0] !== ev.col);
       return review(s, { sort: (!cur ? [[ev.col, 'asc']].concat(rest) : cur[1] === 'asc' ? [[ev.col, 'desc']].concat(rest) : rest).slice(0, SORT_MAX) });
     }
-    case 'sort': {   /* 정렬 판이 넘긴 목록 그대로(없는 열 · 겹친 열은 뺌) */
-      const seen = {}, list = [];
-      (ev.list || []).forEach((x) => { if (x && s.cols[x[0]] && !seen[x[0]]) { seen[x[0]] = true; list.push([x[0], x[1] === 'desc' ? 'desc' : 'asc']); } });
-      return review(s, { sort: list.slice(0, SORT_MAX) });
-    }
+    case 'sort': return review(s, { sort: sortList(s.cols, ev.list) });   /* 정렬 판이 넘긴 목록 그대로(없는 열 · 겹친 열은 뺌) */
     case 'group': {   /* 고른 순서대로 2단계까지: 묶은 열을 다시 고르면 풂(첫 기준을 풀면 둘째가 첫째로) · 셋째는 안 됨 · col 없음 = 묶음 없음. 묶은 열은 맨 앞으로 오고 늘 보임 */
       const k = ev.col == null ? null : ev.col;
       if (k === null) return s.group.length ? review(s, { group: [] }) : none(s);
@@ -261,7 +279,8 @@ export function on(s, ev) {
     }
     case 'colHide': { const c = s.cols[ev.col], on = ev.hide !== false; if (!c || c.hidden === on || (on && !canHide(s, ev.col))) return none(s); return review(s, { cols: hide(s, (k, x) => (k === ev.col ? on : x.hidden)) }); }
     case 'colHideAll': return review(s, { cols: hide(s, (k) => ev.hide !== false && canHide(s, k)) });   /* 모두 숨기기도 이름 열 · 묶은 열은 남김 */
-    case 'viewReset': return review(s, { sort: [], group: [], cols: hide(s, () => false) });
+    case 'viewLoad': return loadView(s, ev.value);   /* 저장한 보기 값(viewValue 꼴)대로 */
+    case 'viewReset': return loadView(s, null);   /* 선언한 처음 꼴로(정렬 · 묶음 · 숨김 · 차례 · 고정 · 너비 모두) */
     case 'viewport': return none(up(s, { vp: { top: ev.top || 0, left: ev.left || 0, h: ev.h || 0, w: ev.w || 0, hh: ev.hh || 0 } }));   /* 표 상자의 굴림 · 크기(hh = 머리 줄 높이) */
     default: return none(s);
   }

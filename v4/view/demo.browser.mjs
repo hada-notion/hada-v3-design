@@ -518,6 +518,48 @@ await t('열 머리 메뉴: 여기까지 고정 · 고정 풀기 / 열 머리를
   const [x, y, b] = await mid(hc(2)); await drag(x, y, x + 320, y, 12); await wait(400); eq(await page.locator(M + '.tb-hm').count(), 0); yes((await vs()).order.indexOf('school') > 2, '끌어 옮김');
 });
 
+// ── 보기 설정 저장 · 초기화(가짜 답 — demo.html FAKE. 서버를 부르지 않음) ──
+const PLACE = '학생/학생 목록/전체', viewV = () => page.evaluate(() => { const s = hadaTable.tbl.state(); return { sort: s.sort, group: s.group, hidden: s.all.filter((k) => s.cols[k].hidden), all: s.all, order: s.order, pinned: s.order.filter((k) => s.cols[k].pinned), grade: s.cols.grade.w }; });
+const again = async (b = '1') => { await page.evaluate((b) => hadaTable.open(b), b); await wait(); };   /* 관에 다시 들어온 것과 같음: 저장 값을 다시 읽고 화면을 새로 놓음 */
+const barB = (k) => page.locator(M + '.ps-t[data-k="' + k + '"]'), says = (x) => page.waitForFunction((x) => { const e = document.querySelector('.toast.on'); return !!e && e.textContent === x; }, x, { timeout: 2000 });
+const how = (x) => page.evaluate((x) => { hadaTable.FAKE.how = x; }, x), sent = () => page.evaluate(() => hadaTable.FAKE.sent.map((q) => q.op + ' ' + q.branch + (q.place ? ' ' + q.place : '')));
+const saveShot = async (n) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'save-' + n + '.png') }); };
+/* 보기 바꾸기: 학년 묶음 · 수강료 내림 · 보호자 전화 숨김 · 학교를 뒤로 · 학년 너비 · 학년까지 고정 */
+async function mess() { await page.evaluate(() => { const T = hadaTable.tbl; [{ type: 'colMove', col: 'school', to: 4 }, { type: 'colPin', col: 'grade' }, { type: 'colResize', col: 'grade', w: 133 }, { type: 'colHide', col: 'parent' }, { type: 'sort', list: [['fee', 'desc']] }, { type: 'group', col: 'gender' }].forEach((e) => T.send(e)); }); await wait(); }
+await t('저장: 바꿈 → [저장] → 알림 → 더 바꿈 → 새로 엶 = 저장한 꼴(기본 꼴이 먼저 보이지 않음)', async () => {
+  const v0 = await viewV(); await tool('settings').click(); await mess(); const v1 = await viewV(); yes(JSON.stringify(v0) !== JSON.stringify(v1), '바뀜'); const rows = (await vs()).rows.slice(0, 5);
+  await barB('save').click(); await says('설정 저장'); await saveShot('1-saved'); eq(await sent(), ['viewPrefs 1', 'setViewPref 1 ' + PLACE]);
+  eq(await page.evaluate((p) => { const v = hadaTable.FAKE.kept[1][p]; return [v.sort, v.group, v.hidden, v.pinned, v.width]; }, PLACE), [[['fee', 'desc']], ['gender'], ['parent'], 'grade', { grade: 133 }]);
+  await page.evaluate(() => { hadaTable.tbl.send({ type: 'group', col: null }); hadaTable.tbl.send({ type: 'sort', list: [] }); hadaTable.tbl.send({ type: 'colHideAll' }); }); await wait(); yes(JSON.stringify(await viewV()) !== JSON.stringify(v1), '저장 뒤 더 바꿈');
+  /* 새로 여는 동안 화면에 그려진 첫 열 이름을 프레임마다 적음 */
+  await page.evaluate(() => { window.seen = []; const f = () => { const e = document.querySelector('.tb-hc .tb-hl'); const x = e ? e.textContent : ''; if (x && seen[seen.length - 1] !== x) seen.push(x); if (window.seen) requestAnimationFrame(f); }; hadaTable.open('1'); requestAnimationFrame(f); }); await wait(300);
+  eq(await page.evaluate(() => seen), ['성별'], '기본 꼴이 먼저 보이지 않음'); eq(await viewV(), v1); eq((await vs()).rows.slice(0, 5), rows, '줄 차례도 같음'); await tool('settings').click(); await wait(); eq(await chips(), ['정렬 · 수강료 ↓', '그룹화 · 성별', '숨김 열 1']); await saveShot('2-reopened');
+});
+await t('초기화: 저장한 줄을 지움 → 명세의 기본 꼴(정렬 · 묶음 · 숨김 · 차례 · 고정 · 너비) · 새로 열어도 기본 꼴', async () => {
+  const v0 = await viewV(); await tool('settings').click(); await mess(); await barB('save').click(); await says('설정 저장');
+  await barB('reset').click(); await says('설정 초기화'); await wait(); eq(await viewV(), v0); eq(await chips(), []); eq((await vs()).rows.slice(0, 3), ['s1', 's2', 's3']); await saveShot('3-reset');
+  eq((await sent()).slice(-1), ['clearViewPref 1 ' + PLACE]); eq(await page.evaluate(() => hadaTable.FAKE.kept[1]), {}); await again(); eq(await viewV(), v0);
+});
+await t('저장 · 초기화 거절 = 서버 글 그대로 · 연결 끊김 = 정한 글 · 보기 상태는 그대로', async () => {
+  await tool('settings').click(); await mess(); const v1 = await viewV();
+  await how('이 관의 직원이 아님'); await barB('save').click(); await says('이 관의 직원이 아님'); eq(await viewV(), v1); await saveShot('4-refused'); await how('보기 설정이 너무 큼(16KB까지)'); await barB('reset').click(); await says('보기 설정이 너무 큼(16KB까지)'); eq(await viewV(), v1);
+  await how('net'); await barB('save').click(); await says('저장하지 못했어요 · 인터넷 연결을 확인해 주세요'); eq(await viewV(), v1); await saveShot('5-offline'); await barB('reset').click(); await says('초기화하지 못했어요 · 인터넷 연결을 확인해 주세요'); eq(await viewV(), v1);
+  await how(''); await barB('save').click(); await says('설정 저장');
+});
+await t('관 바꿈: 관마다 따로 · 바꿀 때마다 다시 읽음', async () => {
+  const v0 = await viewV(); await tool('settings').click(); await mess(); const v1 = await viewV(); await barB('save').click(); await says('설정 저장');
+  await again('2'); eq(await viewV(), v0, '다른 관 = 기본 꼴'); await again('1'); eq(await viewV(), v1); eq((await sent()).filter((x) => x.startsWith('viewPrefs')), ['viewPrefs 1', 'viewPrefs 2', 'viewPrefs 1']);
+});
+await t('읽기 실패 · 망가진 값 = 기본 꼴로 쓸 수 있음', async () => {
+  const v0 = await viewV(); await how('net'); await again(); eq(await viewV(), v0); await cell(0, 1).click(); await wait(); eq(await sel(), [0, 1]);
+  await how(''); await page.evaluate((p) => { hadaTable.FAKE.kept[1] = { [p]: { sort: 'x', group: [1], hidden: ['name', 'gone'], order: { a: 1 }, pinned: 9, width: [] } }; }, PLACE); await again(); eq(await viewV(), v0);
+});
+await t('개별 페이지의 표 탭도 같은 길(자리 = 큰 메뉴/메뉴/개별 페이지/탭) · 어느 학생이든 같은 꼴', async () => {
+  await cell(2, 3).click(); await page.locator(M + '[data-pg="expand"]').click(); await wait(); await page.locator(I + '.pt-b').nth(1).click(); await wait(); await page.locator(I + '[data-pg="tool"][data-k="settings"]').click(); await wait();
+  await page.locator(I + '[data-pg="view"][data-k="hide"]').click(); await wait(); await page.locator(I + '[data-vp="eye"][data-k="memo"]').click(); await wait(); await key('Escape'); await page.locator(I + '.ps-t[data-k="save"]').click(); await says('설정 저장');
+  eq((await sent()).slice(-1), ['setViewPref 1 학생/학생 목록/개별 페이지/수강']); await key('PageDown'); await wait(); eq(await hash(), '#/학생/학생 목록/s4?tab=수강'); eq(await page.locator(I + '.tb-hc .tb-hl').allInnerTexts(), ['반', '과목', '수강료']);
+});
+
 eq(errs, [], '쪽 오류');
 console.log('\n통과 ' + pass + ' · 실패 ' + fail + (bad.length ? '\n실패: ' + bad.join(' / ') : ''));
 await browser.close(); server.close();
