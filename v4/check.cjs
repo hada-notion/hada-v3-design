@@ -1,0 +1,58 @@
+// node v4/check.cjs — V4 규칙 검사(브라우저 없이, 몇 초). 하나라도 걸리면 끝 값 1.
+// 규칙은 아래 RULES 한 곳 — 이름 · 한 줄 설명 · 검사 함수. 규칙을 더할 때도 여기에만 더한다.
+const fs = require("fs"), path = require("path");
+const V4 = __dirname, t0 = Date.now();
+const walk = (d, out) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f, out); else out.push(path.relative(V4, f).split(path.sep).join("/")); } return out; };
+const ALL = walk(V4, []);
+const TOOL = new Set(["check.cjs", "build.cjs", "README.md"]);
+// 검사 대상 = 화면에 실리는 원본(값 한 장 · 그림 파일 · 도구 · 설명 글은 뺌)
+const SRC = ALL.filter((f) => !TOOL.has(f) && !f.startsWith("values/") && !f.startsWith("assets/") && /\.(js|html|css)$/.test(f));
+const read = (f) => fs.readFileSync(path.join(V4, f), "utf8");
+// 설명 글(주석)은 검사에서 뺌: 줄 주석 · 덩이 주석 · HTML 주석
+const code = (f) => read(f).replace(/\/\*[\s\S]*?\*\//g, "").replace(/<!--[\s\S]*?-->/g, "").replace(/(^|[^:"'`\\])\/\/[^\n]*/g, "$1");
+const CODE = Object.fromEntries(SRC.map((f) => [f, code(f)]));
+const cssOf = (s) => (s.match(/css`[\s\S]*?`/g) || []).join("\n");
+const hits = (re, pick) => { const out = []; for (const f of SRC) { if (pick && !pick(f)) continue; const m = CODE[f].match(re); if (m) out.push(f + " → " + [...new Set(m)].slice(0, 4).join(" , ")); } return out; };
+const VARS = new Set((read("values/values.css").match(/--[^:;\s]+(?=:)/g) || []).map((x) => x.slice(2)));
+const LOCAL = new Set(["bg", "ink", "w", "img", "chat-w"]);   // 부품이 값(이름)을 건네받는 자리 — 값 자체는 늘 값 이름
+
+const RULES = [
+  ["날 색 0", "색은 값 이름으로만 — #hex · rgb() · hsl() 을 원본에 직접 적지 않는다(값 한 장 v4/values/ 와 그림 파일만 예외)",
+    () => hits(/#[0-9A-Fa-f]{6}\b|#[0-9A-Fa-f]{3}\b(?![0-9A-Za-z_-])|\b(?:rgba?|hsla?)\(/g)],
+  ["날 치수 0", "간격 · 크기 · 모서리 · 선 · 글자 크기는 값 이름으로만 — 모양 글(css)에 px 숫자를 직접 적지 않는다",
+    () => SRC.map((f) => { const m = cssOf(CODE[f]).match(/-?\d*\.?\d+px\b/g); return m ? f + " → " + [...new Set(m)].slice(0, 6).join(" , ") : null; }).filter(Boolean)],
+  ["날 굵기 · 층 · 시간 0", "굵기(font-weight) · 층(z-index) · 시간(ms · s)은 값 이름으로만(0 은 됨)",
+    () => SRC.map((f) => { const m = cssOf(CODE[f]).match(/font-weight:\s*\d+|z-index:\s*-?\d+|(?<![\w.-])(?!0s\b)\d*\.?\d+m?s\b/g); return m ? f + " → " + [...new Set(m)].slice(0, 6).join(" , ") : null; }).filter(Boolean)],
+  ["자리에 박은 모양 0", "글(HTML) 안 style 속성에는 값 이름을 건네는 변수(--이름)만 — 모양은 부품의 모양 글(css)에",
+    () => SRC.map((f) => { const bad = (CODE[f].match(/style="[^"]*"/g) || []).filter((s) => !/^style="(\s*--[\w가-힣-]+:[^;"]*;?)+"$/.test(s.replace(/&quot;/g, ""))); return bad.length ? f + " → " + bad.slice(0, 3).join(" , ") : null; }).filter(Boolean)],
+  ["없는 값 이름 0", "쓰는 값 이름(var(--이름))은 모두 값 한 장에 있어야 한다",
+    () => SRC.map((f) => { const bad = [...new Set((CODE[f].match(/var\(--[^),\s]+/g) || []).map((x) => x.slice(6)))].filter((n) => !VARS.has(n) && !LOCAL.has(n) && !/['"+]/.test(n)); return bad.length ? f + " → " + bad.slice(0, 6).join(" , ") : null; }).filter(Boolean)],
+  ["마크업 사본 0", "같은 마크업 덩어리(40자 넘는 태그)가 두 군데에 있으면 안 된다 — 부품 하나를 불러 쓴다",
+    () => { const seen = new Map(), out = []; for (const f of SRC) for (const t of CODE[f].match(/<[a-zA-Z][^<>]{39,}>/g) || []) { const k = t.replace(/\s+/g, " "); if (seen.has(k)) out.push(f + (seen.get(k) === f ? " (같은 파일 안)" : " = " + seen.get(k)) + " → " + k.slice(0, 70) + "…"); else seen.set(k, f); } return out; }],
+  ["모양 사본 0", "같은 모양 규칙(60자 넘는 선언 덩이)이 두 파일에 있으면 안 된다 — 같은 모양은 한 부품에",
+    () => { const seen = new Map(), out = []; for (const f of SRC) for (const m of cssOf(CODE[f]).matchAll(/\{([^{}]{60,})\}/g)) { const k = m[1].trim().replace(/font-size:var\(--(글자꼴-[^)]+)-크기\);font-weight:var\(--\1-굵기\)/g, "$1"); if (k.length < 60) continue; if (seen.has(k) && seen.get(k) !== f) out.push(f + " = " + seen.get(k) + " → " + k.slice(0, 70) + "…"); else seen.set(k, f); } return out; }],
+  ["입력칸은 정한 곳만", "<input · <textarea · <select 는 입력기(v4/inputs/)와 입구 폼(entry/gate-parts.js) · 채팅 댓글 칸(frame/chat.js)에만",
+    () => hits(/<(?:input|textarea|select)\b/g, (f) => !f.startsWith("inputs/") && f !== "entry/gate-parts.js" && f !== "frame/chat.js")],
+  ["임시 안내 0", "'준비 중' 같은 임시 안내 · 임시 화면을 두지 않는다 — 아직 일이 없는 단추는 단추만 제자리에",
+    () => hits(/준비 중|준비중|coming soon/gi)],
+  ["아이콘은 아이콘 부품만", "<svg 는 아이콘 부품(v4/icons/)에만 — 다른 곳은 icon() 을 부른다",
+    () => hits(/<svg\b/g, (f) => !f.startsWith("icons/"))],
+  ["부품 안 자리 분기 0", "틀 · 입력기 · 아이콘 부품은 지금 주소 · 메뉴를 스스로 읽지 않는다 — 값은 부르는 쪽이 건넨다",
+    () => hits(/\blocation\.|\brouteOf\b|values\/menu\.js|route\.js/g, (f) => /^(frame|input|icons|core)\//.test(f))],
+  ["예시 데이터 길 0", "데이터 길은 서버 하나 — 예시 데이터 조각 · 예시 길 판정(srv=0 · hadaMode · demo · seed · 기기 저장 예시 표)을 두지 않는다",
+    () => hits(/srv=0|hadaMode|\bdemo\b|\bseed\b|hada-v3-screen-|샘플|SAMPLE/gi)],
+  ["실제 이름 · 연락처 꼴 0", "전화 꼴은 010-0000-000n, 메일은 example.test 만 — 실제 연락처 꼴을 원본에 적지 않는다",
+    () => hits(/01[016789][-. ]?\d{3,4}[-. ]?\d{4}(?<!010-0000-000\d)|[\w.+-]+@(?!example\.test\b)[\w-]+\.[a-z]{2,}/g)],
+  ["조립 결과물 불러 쓰기 0", "옛 조립 결과물(docs/app · project/ · docs/parts)과 v4 밖 파일을 불러 쓰지 않는다 — import 는 v4 안의 있는 파일만",
+    () => { const out = hits(/docs\/app|docs\/parts|project\/|\.dc\.html|\.\.\/tools\//g); for (const f of SRC) for (const m of CODE[f].matchAll(/(?:from|import)\s*["'](\.[^"']+)["']/g)) { const p = path.join(V4, path.dirname(f), m[1]); if (!p.startsWith(V4 + path.sep) || !fs.existsSync(p)) out.push(f + " → " + m[1]); } return out; }],
+  ["이모지 0", "화면 글 · 이름에 이모지를 쓰지 않는다",
+    () => hits(/\p{Extended_Pictographic}/gu)],
+  ["파일 이름 영문", "v4 의 파일 · 폴더 이름은 영문 소문자 · 숫자 · - · . 만",
+    () => ALL.filter((f) => !/^[a-z0-9./-]+$/.test(f.replace(/README\.md$/, "readme.md")))],
+];
+let bad = 0; const lines = [];
+for (const [name, why, fn] of RULES) { const r = fn(); if (r.length) { bad += r.length; lines.push("✗ " + name + " — " + why + "\n    " + r.slice(0, 12).join("\n    ") + (r.length > 12 ? "\n    … 그 밖 " + (r.length - 12) + "곳" : "")); } else lines.push("○ " + name + " — " + why); }
+console.log(lines.join("\n"));
+const sec = ((Date.now() - t0) / 1000).toFixed(2);
+console.log(bad ? "\n✗ " + bad + "곳이 규칙에 걸림 · 파일 " + SRC.length + "개 · " + sec + "초" : "\n모두 맞음 · 규칙 " + RULES.length + "개 · 파일 " + SRC.length + "개 · " + sec + "초");
+process.exit(bad ? 1 : 0);
