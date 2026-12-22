@@ -1,17 +1,17 @@
 // 보기 묶음 — 메뉴 페이지 ↔ 보조창 ↔ 개별 페이지를 한 벌로 엮는 조립 규칙. 명세 하나를 받아 두 페이지(같은 페이지 틀)와 그 사이의 이동을 모두 맡는다. 어느 메뉴인지 모른다.
 //   viewSet(host, spec, env) → { show(자리), back("was" 되돌리기 | "now" 다시 하기), asideToggle(), left() 저장 안 된 줄 · 칸 수(0 이 아니면 떠나기 전에 되물을 것), menu, destroy() }
-//     spec(명세) = { key 메뉴 열쇠(보기 설정 자리 — 없으면 '큰 메뉴/메뉴'), group 큰 메뉴 이름, title 메뉴 이름, cuts 나눔 탭(page.js — 있으면 tabs 는 하나), span 기간 전환(page.js — 탭 대신), expand false = 개별 페이지가 없는 메뉴(⤢ 없음), icon, tone [바탕, 글자], noun 줄 이름, tabs [{ label, icon }] 보기 탭,
+//     spec(명세) = { key 메뉴 열쇠(보기 설정 자리 — 없으면 '큰 메뉴/메뉴'), group 큰 메뉴 이름, title 메뉴 이름, cuts 나눔 탭(page.js — 있으면 tabs 는 하나), span 기간 전환(page.js — 탭 대신), expand(줄) → ⤢ 를 둘지 · goTo(줄) → 갈 자리(없으면 이 메뉴의 개별 페이지), icon, tone [바탕, 글자], noun 줄 이름, tabs [{ key, label, icon, spec 그 탭만의 명세, wait }] 보기 탭,
 //                   load() → Promise{ ok, why, rows [줄 열쇠], cols [열 선언] }, text(줄, 열), value(줄, 열), save(묶음), rowTitle(줄), rowSub(줄), rowIcon(줄) → 줄 아이콘 { icon, tone [바탕, 글자] }, rowState(줄) → 이름 옆 상태 배지 { t 글, c 색 이름 } | null(없음 — 보조창 · 개별 페이지 머리, 읽기만), est(줄, 열) → 추정 값 글, make 추가할 수 있으면 { need, add, why } · drop 지울 수 있으면 · trash · restore · watch · renamed · sum · jobs(모두 page.js list),
-//                   aside { groups, hide, acts } 보조창의 정보 줄(없으면 item 것), item { tabs [{ key, label, icon, list(줄) → 표 탭 명세(page.js list) }] } — 첫 탭은 늘 정보(list 없음 = 그 줄의 모든 칸을 정보 줄로), groups [{ title, cols [열 열쇠] | subs [딸린 목록 선언 — sub-list.js] }] 정보 줄의 묶음과 차례 · hide [거기에 정보 줄로 두지 않는 열], acts { 열: 일 } 정보 줄의 단추(page.js 의 일 + tip 풍선말) — 개별 페이지 · 보조창(표 칸에는 없음) }
-//     env = { hist({ undo, redo }) 되돌릴 것 · 다시 할 것이 있는지 알림, go({ row, tab }, 바꿔치기) 주소를 바꿔 달라는 부탁, sign() 인쇄물 머리글(page.js hk), notice(글, 되돌리는 함수), prefs 보기 설정 저장 길(page.js prefs — 화면 자리 = 메뉴 key/탭 key) }. 자리(loc) = { row 줄 열쇠 또는 없음, tab 개별 페이지 탭 key · 줄이 없으면 나눔 탭 key }
+//                   aside { groups, hide, acts } 보조창의 정보 줄(없으면 item 것), item { tabs [{ key, label, icon, list(줄) → 표 탭 명세(page.js list) | spec(줄) → 이 명세와 같은 꼴 | wait 아직 못 그림 }] } — 첫 탭은 늘 정보(list 없음 = 그 줄의 모든 칸을 정보 줄로), groups [{ title, cols [열 열쇠] | subs [딸린 목록 선언 — sub-list.js] }] 정보 줄의 묶음과 차례 · hide [거기에 정보 줄로 두지 않는 열], acts { 열: 일 } 정보 줄의 단추(page.js 의 일 + tip 풍선말) — 개별 페이지 · 보조창(표 칸에는 없음) }
+//     env = { hist({ undo, redo }) 되돌릴 것 · 다시 할 것이 있는지 알림, go({ key 다른 메뉴, row, tab, open 거기서 보조창으로 펼 줄, day 기간을 맞출 날짜 }, 바꿔치기) 주소를 바꿔 달라는 부탁, sign() 인쇄물 머리글(page.js hk), notice(글, 되돌리는 함수), prefs 보기 설정 저장 길(page.js prefs — 화면 자리 = 메뉴 key/탭 key) }. 자리(loc) = { row 줄 열쇠 또는 없음, tab 개별 페이지 탭 key · 줄이 없으면 나눔 탭 key }
 //   이동은 한 방향: 묶음은 env.go 로 주소만 바꾸고, 부르는 쪽이 주소가 바뀔 때마다 show(자리)를 부른다 — 그래서 뒤로 · 앞으로가 그대로 돈다.
 //   메뉴 페이지는 개별 페이지가 떠 있는 동안에도 그대로 있다(가려 둘 뿐) — 닫고 돌아오면 고른 줄 · 굴림 자리 · 보조창이 그대로.
 // 규칙: 표 칸 한 번 = 보조창(그 줄) · 보조창 ⤢ = 개별 페이지 · 개별 페이지 X · Esc · 경로 앞 마디 = 메뉴 페이지 · Alt+] = 보조창 · Ctrl+F = 찾기 칸 · PageUp · PageDown = 앞 · 뒤 항목(표의 순서 · 보던 탭 · 보던 줄 그대로 · 처음과 끝에서 멈춤 · 입력 중이면 넘기지 않음)
 // 근거: 서버 저장소 docs/결정/화면/칸-한번-보조창-두번-입력.md · 머리접기-보조창-단추.md · 메뉴-채팅-단축키.md · 개별페이지-주인만.md · docs/기준/화면/단축키.md 3장(Esc = 가장 안쪽 겹 하나)
-import { css, style } from "../core/dom.js?v=a1a53e4b";
-import { groupsOf } from "../info/logic.mjs?v=a1a53e4b";
-import { page } from "./page.js?v=a1a53e4b";
-import { subList } from "./sub-list.js?v=a1a53e4b";
+import { css, style } from "../core/dom.js?v=7dce8ba6";
+import { groupsOf } from "../info/logic.mjs?v=7dce8ba6";
+import { page } from "./page.js?v=7dce8ba6";
+import { subList } from "./sub-list.js?v=7dce8ba6";
 
 export const viewSetCss = css`
 .vs{position:absolute;inset:0}
@@ -28,36 +28,43 @@ export function viewSet(host, spec, env) {
   const changed = () => { menu.refresh(); if (item) item.refresh(); hist(); };
   /* 되돌리기 목록의 주인: 개별 페이지의 표 탭이면 그 표, 그 밖(메뉴 페이지 · 정보 탭)은 메뉴의 표 */
   const owner = () => (item && item.hist() ? [item] : [menu, item ? 0 : undefined]);
-  const hist = () => { if (dead) return; const [pg, i] = owner(); env.hist(pg.hist(i)); };
+  const hist = () => { if (dead) return; const [pg, i] = owner(); env.hist(pg.hist(i) || {}); };
   const back = (k) => { const [pg, i] = owner(); pg.back(k, i); };
   const place = spec.key || spec.group + "/" + spec.title, AS = spec.aside || spec.item, CUT = spec.cuts || [], tabKey = (t) => t.key || t.label;
   const toMenu = (swap) => env.go({ row: null, tab: CUT.length && menu.cut() ? CUT[menu.cut()].key : "" }, swap);
-  const list = { noun: spec.noun, load: spec.load, text: spec.text, value: spec.value, save: spec.save, title: spec.rowTitle, sub: spec.rowSub, icon: spec.rowIcon, est: spec.est, make: spec.make, drop: spec.drop, jobs: spec.jobs, preview: spec.preview, trash: spec.trash, restore: spec.restore, watch: spec.watch, renamed: spec.renamed, sum: spec.sum, expand: spec.expand !== false, groups: AS.groups, hide: AS.hide, acts: AS.acts, state: spec.rowState };
+  /* 명세 하나 → 표 탭 하나(page.js list) */
+  const listOf = (x) => ({ noun: x.noun, load: x.load, text: x.text, value: x.value, save: x.save, title: x.rowTitle, sub: x.rowSub, icon: x.rowIcon, est: x.est, make: x.make, drop: x.drop, jobs: x.jobs, preview: x.preview, trash: x.trash, restore: x.restore, watch: x.watch, renamed: x.renamed, sum: x.sum, groupBy: x.groupBy, expand: x.expand || (() => true), groups: (x.aside || x.item).groups, hide: (x.aside || x.item).hide, acts: (x.aside || x.item).acts, state: x.rowState });
+  const tabOf = (t, x, keys) => (t.wait ? { key: t.key, label: t.label, icon: t.icon, keys: [], wait: true } : { key: t.key, label: t.label, icon: t.icon, keys, span: x.span, list: listOf(x) });
+  /* ⤢ = 그 줄의 개별 페이지 또는 주인 페이지의 탭 */
+  const goRow = (x, row, col) => { const to = x.goTo ? x.goTo(row) : { row, tab: "" }; if (!to) return; if (to.row === row) carry = col; env.go(to); };
+  const MT = spec.tabs.map((t) => t.spec || spec);
   const menu = page(menuEl, { path: [{ label: spec.group, icon: spec.icon }, { label: spec.title }], close: false, icon: spec.icon, tone: spec.tone, title: spec.title,
-    place, prefs: env.prefs, cuts: CUT, span: spec.span, tabs: spec.tabs.map((t) => ({ key: t.key, label: t.label, icon: t.icon, keys: MENU_KEYS, list })) },
-    { close() {}, crumb() {}, front: () => { if (item) toMenu(); }, tab: (k) => { hist(); if (CUT.length) env.go({ row: null, tab: CUT[k].key }, true); }, hist: () => hist(), sign: env.sign, notice: env.notice, changed, expand: (row, col) => { carry = col; env.go({ row, tab: "" }); } });
+    place, prefs: env.prefs, cuts: CUT, span: spec.span, tabs: spec.tabs.map((t, i) => tabOf(t, MT[i], MENU_KEYS)) },
+    { close() {}, crumb() {}, front: () => { if (item) toMenu(); }, tab: (k) => { hist(); if (CUT.length) env.go({ row: null, tab: CUT[k].key }, true); else if (spec.tabs.length > 1) env.go({ row: null, tab: spec.tabs[k].key }, true); }, hist: () => hist(), sign: env.sign, notice: env.notice, changed, expand: (row, col, i) => goRow(MT[i], row, col) });
 
   function closeItem() { if (item) { item.destroy(); item = null; } itemEl.classList.add("off"); menuEl.classList.remove("off"); }
-  function openItem(row, tab) {
+  function openItem(row, tab, open, day) {
     if (item) item.destroy();
-    const T = spec.item.tabs, i = Math.max(0, T.findIndex((t) => tabKey(t) === tab));
+    const T = spec.item.tabs, LS = T.map((t) => (t.spec ? t.spec(row) : null)), i = Math.max(0, T.findIndex((t) => tabKey(t) === tab));
+    if (day && LS[i] && LS[i].span) LS[i].span.go(day);
     item = page(itemEl, { path: [{ label: spec.group, icon: spec.icon, go: true }, { label: spec.title, go: true }, { label: () => spec.rowTitle(row) }], close: true, icon: spec.icon, tone: spec.tone, badge: spec.rowIcon && (() => spec.rowIcon(row)),
-      title: () => spec.rowTitle(row), state: spec.rowState && (() => spec.rowState(row)), sub: () => spec.rowSub(row), tab: i, mark: carry, place, prefs: env.prefs,
-      tabs: T.map((t) => (t.list ? { key: t.key, label: t.label, icon: t.icon, keys: ITEM_LIST_KEYS, list: t.list(row) }
+      title: () => spec.rowTitle(row), state: spec.rowState && (() => spec.rowState(row)), sub: () => spec.rowSub(row), tab: i, open, mark: carry, place, prefs: env.prefs,
+      tabs: T.map((t, n) => (LS[n] || t.wait ? tabOf(t, LS[n], ITEM_LIST_KEYS) : t.list ? { key: t.key, label: t.label, icon: t.icon, keys: ITEM_LIST_KEYS, list: t.list(row) }
         : { label: t.label, icon: t.icon, keys: ITEM_INFO_KEYS, info: { row, groups: groupsOf(menu.cols(0), spec.item.groups, spec.item.hide, t.label),
           sub: (el, D, first) => subList(el, D, { row, first, notice: env.notice, run: (job) => menu.runJob(0, job, [row]), go: (to) => (menu.has(0, to) ? env.go({ row: to, tab: "" }) : env.notice("이 목록에 없는 " + spec.noun + "입니다")) }), value: (c) => menu.value(0, row, c), bad: (c) => menu.bad(0, row, c), fix: (c, blank) => menu.fix(0, row, c, blank), est: spec.est && ((c) => spec.est(row, c)), save: (c, v) => menu.change(0, [{ row, col: c, v }]), acts: spec.item.acts, act: (c) => menu.runJob(0, spec.item.acts[c], [row]) } })) },
-      { close: () => toMenu(), crumb: () => toMenu(), front() {}, hist: () => hist(), sign: env.sign, notice: env.notice, changed, expand() {}, tab: (k) => env.go({ row, tab: k ? tabKey(T[k]) : "" }, true) });
+      { close: () => toMenu(), crumb: () => toMenu(), front() {}, hist: () => hist(), sign: env.sign, notice: env.notice, changed, expand: (r, col, n) => { if (LS[n]) goRow(LS[n], r, col); }, tab: (k) => env.go({ row, tab: k ? tabKey(T[k]) : "" }, true) });
     carry = null; menuEl.classList.add("off"); itemEl.classList.remove("off");
   }
   /* 주소가 가리키는 자리를 보여 줌. 줄 목록을 읽은 뒤에 그 줄을 찾고, 없는 줄이면 메뉴 페이지로 */
   function show(loc) {
     const row = loc && loc.row != null ? loc.row : null, tab = (loc && loc.tab) || "";
-    if (row == null) { at = { row: null, tab: "" }; closeItem(); const n = CUT.findIndex((t) => t.key === tab); if (n >= 0) menu.setCut(n); hist(); menu.focus(); return; }
+    if (row == null) { at = { row: null, tab: "" }; closeItem(); const n = (CUT.length ? CUT : spec.tabs).findIndex((t) => t.key === tab); if (n >= 0) { if (CUT.length) menu.setCut(n); else if (spec.tabs.length > 1) menu.setTab(n); } hist(); menu.focus(); return; }
+    if (loc.day && spec.span && (loc.day < spec.span.now().from || loc.day > spec.span.now().to)) menu.setSpan(loc.day);
     menu.ready(0).then(() => {
       if (dead) return;
-      if (spec.expand === false || !menu.has(0, row)) { toMenu(true); return; }
+      if (!menu.has(0, row) || !spec.item.tabs.length) { toMenu(true); return; }
       if (item && at.row === row) { if (at.tab !== tab) { at.tab = tab; item.setTab(Math.max(0, spec.item.tabs.findIndex((t) => tabKey(t) === tab))); hist(); } return; }
-      at = { row, tab }; openItem(row, tab); hist();
+      at = { row, tab }; openItem(row, tab, loc.open, loc.day); hist();
     });
   }
   /* 개별 페이지를 표의 순서대로 앞 · 뒤 항목으로(보던 탭 · 보던 정보 줄 그대로) */
