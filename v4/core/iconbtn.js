@@ -2,7 +2,7 @@
 // 원본: project/Full.dc.html ▼틀:위(상단 바 단추) · ▼틀:css 82~85줄(.tbn 올림 · 눌림)
 import { css } from "./dom.js";
 export const iconBtnCss = css`
-.tbn{flex:none;border:0;border-radius:var(--모서리-기본);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--회색-8);transition:background var(--시간-빠름),transform var(--시간-빠름)}
+.tbn{flex:none;border:0;border-radius:var(--모서리-4);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--회색-8);transition:background var(--시간-빠름),transform var(--시간-빠름)}
 .tbn.big{width:var(--크기-40);height:var(--크기-40)}
 .tbn.mid{width:var(--크기-36);height:var(--크기-36)}
 .tbn.flat{padding:0}

@@ -32,7 +32,7 @@ export const longCss = css`
 .in-lt.ed .in-lt-foot.on{display:flex}
 .in-lt.ed.sz-cell .in-lt-foot{padding:var(--간격-붙임) var(--간격-기본) var(--간격-기본)}
 .in-lt-fs{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:var(--간격-붙임)}
-.in-lt-f{box-sizing:border-box;height:var(--크기-24);padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-6);background:var(--회색-1);box-shadow:inset 0 0 0 var(--선-1) var(--회색-3);color:var(--강조-진함);font-family:inherit;font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기);line-height:1;white-space:nowrap;cursor:pointer}
+.in-lt-f{box-sizing:border-box;height:var(--크기-24);padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-4);background:var(--회색-1);box-shadow:inset 0 0 0 var(--선-1) var(--회색-3);color:var(--강조-진함);font-family:inherit;font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기);line-height:1;white-space:nowrap;cursor:pointer}
 .in-lt-n{flex:none;margin-left:auto;font-size:var(--글자-11);color:var(--회색-6)}
 `;
 const tone = (name) => (name === "없음" ? "transparent" : "var(--" + name + ")");
