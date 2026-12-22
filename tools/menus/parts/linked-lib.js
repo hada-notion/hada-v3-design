@@ -29,6 +29,12 @@
       lxPpOn: P.length > 0, lxPp: P.map((q) => ({ t: q.t, ini: q.ini, bg: q.bg, bgi: q.bgi, ink: q.ink, fs: q.fs || 11 })), lxTOn: !P.length && String(L.t == null ? '' : L.t) !== '', lxT: P.length ? '' : String(L.t == null ? '' : L.t),
       lxTS: c ? this.optChipCss('M') + 'background:' + c[0] + ';color:' + c[1] : 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' + (o.ink ? ';color:' + o.ink : '') + (o.bold ? ';font-weight:⟦값:굵기-600⟧' : ''),
       lxMeta: L.meta || '', lxGoOn: !!go, lxGoT: go ? (L.t || '') + ' 페이지 열기 (Ctrl+클릭)' : '', lxStop: stop, lxGoAct: (e) => { stop(e); if (go && this.infGo) this.infGo(go, null); } }; }
+  /* 여러 값 이어진 칸(261222 검수): 값마다 이어진 값 한 꼴 — 표지(메뉴 아이콘 · 주인 색) + 칩(클래스 = 그 클래스 색) 또는 글(학교 · 학생 · 교재). 표의 여러 값 칸 틀(table-grid c.isM 의 칩 줄)이 받는 꼴.
+     lxMselKind(칸) = 여러 값 칸(type msel)이 가리키는 종류: 명세 lx → clsChip → 칸 이름 끝말(…클래스 · …학교 · …학생 · …교재) */
+  lxMselKind(col) { if (!col) return ''; if (col.lx) return String(col.lx); if (col.clsChip) return '클래스'; const m = /(클래스|학교|학생|교재)$/.exec(String(col.name || '')); return m ? m[1] : ''; }
+  lxParts(v) { return (Array.isArray(v) ? v : String(v == null ? '' : v).split(/\s*,\s*/)).map((x) => String(x == null ? '' : x).trim()).filter(Boolean); }
+  lxChips(k, vals) { return this.lxParts(vals).map((v) => { const X = k === '직원' ? null : this.lxOf(k, v, true), c = X && X.c && X.c[0] && X.c[0] !== 'transparent' ? X.c : null;
+    return { lxK: X ? k : '', t: X ? X.t : v, bg: c ? c[0] : 'transparent', ink: c ? c[1] : '⟦값:회색-9|글자⟧', xs: c ? '' : 'padding:0;font:inherit', mkOn: !!(X && X.mark), md: X && X.mark ? X.mark.d : '', mink: X && X.mark ? X.mark.ink : 'transparent', gone: false }; }); }
   /* 표 이름 칸이 이어진 값일 때(수강 표의 학생 · 명세 tn = 학생 등): 이름 칸은 그 줄을 열고, 옆 ↗가 그 값의 페이지로(같은 틀 linked-val — 표지 · 글은 이름 칸이 그림) */
   lxNameVals(r) { const P = this.SPEC ? this.SPEC() : {}, k = this.lxKind(P.tn || ''), nm = r && r.name ? String(r.name) : ''; if (!k || !nm || k === '직원') return { nLxOn: false }; const go = this.lxGo(k, nm);
     return go ? Object.assign({ nLxOn: true }, this.lxVals({ kind: k, t: '', go })) : { nLxOn: false }; }
