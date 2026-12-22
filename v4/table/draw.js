@@ -1,5 +1,5 @@
 // 빈 표 — 그리기 층. 작동 층(logic.mjs)의 그릴 값을 표로 그리고, DOM 일(누름 · 키 · 끌기 · 열 구분선 · 열 머리 · 굴림)을 이벤트로 넣고, 효과를 처리한다.
-//   table(box, o) → { send(ev), redraw(), focus(), show(줄, 열) 그 칸이 보이게 굴림, state() }
+//   table(box, o) → { send(ev), redraw(), focus(), show(줄, 열) 그 칸이 보이게 굴림, state(), chips() 켜진 것 칩(정렬 · 그룹화 · 숨김) }
 //     box = 표가 들어갈 상자(크기는 자리 몫). o = { rows [줄 열쇠], cols [작동 층 cols + label 열 이름 · align '오른쪽' · lead 이름 열(조금 굵게)], sel, multiCol, linkGo,
 //       text(줄 열쇠, 열 열쇠) → 칸에 보일 글, html(줄 열쇠, 열 열쇠) → 칸에 그릴 글(HTML — 입력기의 닫힌 모습) 또는 null(= text 그대로), keys = 키를 받을 요소(입력기가 만든 쉬는 입력 요소 — 표는 고른 칸에 놓고 키만 듣는다),
 //       open(req) = 입력기 여는 함수, onSel(고른 칸) = 고른 칸이 바뀔 때, fx(효과) = 자리가 받을 효과(aside · copy · paste · clear · fill · undo · redo · notice · colWidth · colOrder …) }
@@ -7,8 +7,11 @@
 //   표는 입력기를 모른다. 값도 모른다(글은 text 로 물어 그리기만 하고, 바꾸는 일은 효과로 알린다).
 // 모양 원본: tools/parts/tpl/table-grid.html(머리 줄 · 줄 · 칸 · 이유 한 줄) · tools/menus/parts/core/01-markup.txt(.tbx-* 모양) · tools/menus/parts/grid-lib.js(줄 높이 · 고정 열 선)
 //   원본과 다르게 한 곳(대표 261222 "규칙은 공용표 규칙, 화면은 설정 표처럼"): 머리 글자 = 글자-12 · 굵기-500 · 머리 위 선(선-구분) · 아래 선(선-테두리) · 줄마다 아래 가로선(선-구분) · 고칠 수 있는 칸에 올리면 그 칸 바탕만 바탕-종이(테두리 없음 · 못 고치는 칸은 올려도 그대로). 높이(머리 44 · 줄 45) · 머리 칸의 열 구분 세로선은 그대로
+//   열 머리 메뉴 = tools/parts/tpl/table-grid.html 의 열 머리 메뉴(폭 200 · 줄 36 · 아이콘 16 · 켜진 것 강조 글자 · 못 누르는 것 흐린 글자) — 필터 · 막대 줄은 아직 없음
+//   묶음 = tools/menus/parts/grid-lib.js 줄 세우기(묶은 열 맨 앞 · 묶음 첫 줄에만 값 · 묶음 사이 진한 선 · 보조창에 연 줄의 묶음만 줄마다 펼침) · core/01-markup.txt(data-gh 올리면 보임 · data-gx)
 // DOM 일 원본: tools/menus/parts/grid-lib.js csPtr(끌기 4 문턱 · 끈 직후 누름 무시 · 채우기 손잡이) · colResize(두 번 누르기 450ms · 내용 맞춤 폭) · colDown(열 끌어 옮기기 미리 보기 · 가장자리 굴림) · csFocus(키 받는 입력)
 import { css, esc, style } from "../core/dom.js";
+import { icon } from "../icons/icon.js";
 import { N } from "../values/values.js";
 import * as L from "./logic.mjs";
 
@@ -18,6 +21,13 @@ export const tableCss = css`
 .tb-hr{display:grid;grid-template-columns:var(--w);box-sizing:border-box;height:var(--크기-44);position:sticky;top:0;z-index:var(--층-겹침);background:var(--회색-1);border-top:var(--선-구분);border-bottom:var(--선-테두리)}
 .tb-hc{position:relative;box-sizing:border-box;display:flex;align-items:center;padding:0 var(--간격-묶음);font-size:var(--글자-12);font-weight:var(--굵기-500);color:var(--회색-6);white-space:nowrap;cursor:pointer;user-select:none;touch-action:none}
 .tb-hc.pin{position:sticky;z-index:var(--층-고정);background:var(--회색-1)}
+.tb-hc.hm{z-index:var(--층-고정-위)}
+.tb-hm{position:absolute;left:0;top:100%;margin-top:var(--간격-붙임);width:var(--크기-200);box-sizing:border-box;background:var(--회색-1);border-radius:var(--모서리-큰);box-shadow:var(--그림자-팝오버);padding:var(--간격-기본);display:flex;flex-direction:column;cursor:default}
+.tb-hmb{height:var(--크기-36);flex:none;display:flex;align-items:center;gap:var(--간격-칸여백);padding:0 var(--간격-칸여백);border:0;border-radius:var(--모서리-기본);background:transparent;font-family:inherit;font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-9);text-align:left;cursor:pointer}
+.tb-hmb.on{color:var(--강조)}
+.tb-hmb.off{color:var(--회색-4)}
+.tb-hml{flex:1}
+.tb-hms{font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-6)}
 .tb-hc.mv{background:var(--강조-연한바탕);color:var(--회색-9);z-index:var(--층-겹침-위)}
 .tb-hc::before,.tb-c::before{content:"";position:absolute;top:0;bottom:0;right:0;width:var(--선-1);background:var(--회색-2);pointer-events:none}
 .tb-rs{position:absolute;top:0;right:0;width:var(--간격-9);height:100%;cursor:col-resize;touch-action:none;display:flex;justify-content:center;opacity:0;transition:opacity var(--시간-빠름)}
@@ -34,6 +44,13 @@ export const tableCss = css`
 .tb-c.right{justify-content:flex-end}
 .tb-c.lead{font-weight:var(--굵기-500);line-height:calc(var(--간격-칸여백) * 2 + var(--줄-21) - var(--선-1))}
 .tb-c.pin{position:sticky;z-index:var(--층-고정);background-color:inherit}
+.tb-row.gl{border-bottom-color:var(--회색-3)}
+.tb-c.gm{margin-bottom:calc(var(--선-1) * -1);background-color:inherit}
+.tb-c.gf,.tb-c.ga,.tb-row:hover .tb-c.gx{font-weight:var(--굵기-600);color:var(--회색-8)}
+.tb-c.gh>.tb-t{visibility:hidden}
+.tb-row:hover .tb-c.gh>.tb-t{visibility:visible}
+.tb-c.gx>.tb-t{opacity:.45}
+.tb-row:hover .tb-c.gx>.tb-t{opacity:1}
 .tb-c.can:hover{background-color:var(--바탕-종이)}
 .tb-c.pinl,.tb-hc.pinl{box-shadow:inset calc(var(--선-1) * -1) 0 0 var(--회색-2-2)}
 .tb-c.sel,.tb-c.sel:hover,.tb-c.rg,.tb-c.rg:hover{background:var(--강조-연한바탕)}
@@ -53,6 +70,7 @@ export const tableCss = css`
 `;
 const ROW_H = N["간격-칸여백"] * 2 + N["줄-21"];   /* 줄 높이(값 이름으로 셈 — 모양 글의 줄 높이와 같은 식) */
 const PAD_X = N["간격-묶음"];
+const HM_ICON = { sort: "swap", pin: "pin", hide: "eyeoff", group: "layers" };
 const DRAG_MIN = 4, COL_MIN = 3, AGAIN_RS = 450, EDGE = 56, EDGE_STEP = 18, SETTLE = 170, HANDLE_HIT = 8;   /* 끌기 문턱 · 구분선 두 번 누르기 · 가장자리 굴림 — 부품 원본 그대로 */
 
 export function table(box, o) {
@@ -60,7 +78,7 @@ export function table(box, o) {
   o = o || {};
   const meta = {}; (o.cols || []).forEach((c) => { meta[c.key] = { label: c.label == null ? c.key : c.label, align: c.align || "", lead: !!c.lead }; });
   let s = L.init({ rows: o.rows, cols: o.cols, sel: o.sel, multiCol: o.multiCol, linkGo: o.linkGo, rowH: ROW_H });
-  let V = null, edit = null, noClick = false, cd = null, lastRs = null, raf = 0, headSig = "", whyEl = null;
+  let V = null, edit = null, noClick = false, cd = null, lastRs = null, raf = 0, headSig = "", whyEl = null, hm = null, away = null;   /* hm = 메뉴가 열린 열 */
   const keys = o.keys || null, rowEls = new Map();
   box.classList.add("tbx");   /* 상단바(.tb)와 이름이 겹치지 않게 */
   box.innerHTML = '<div class="tb-in"><div class="tb-hr" role="row"></div><div class="tb-body" role="rowgroup"></div></div>';
@@ -72,7 +90,24 @@ export function table(box, o) {
   const riOf = (key) => s.rows.indexOf(key);
   function cellEl(row, col) { const r = rowEls.get(row), ci = V ? V.cols.findIndex((c) => c.key === col) : -1; return r && ci >= 0 ? r.el.querySelector('[data-ci="' + ci + '"]') : null; }
   function headHtml(v) {
-    return v.cols.map((c, ci) => '<div class="tb-hc' + (c.pinned ? " pin" : "") + (c.lastPinned ? " pinl" : "") + '" role="columnheader" data-ci="' + ci + '"><span class="tb-hl">' + esc(meta[c.key].label) + '</span><span class="tb-rs" data-rs="' + ci + '" title="끌어서 열 너비 변경, 두 번 누르면 자동 맞춤"><i></i></span></div>').join("");
+    return v.cols.map((c, ci) => '<div class="tb-hc' + (c.pinned ? " pin" : "") + (c.lastPinned ? " pinl" : "") + (hm === c.key ? " hm" : "") + '" role="columnheader" data-ci="' + ci + '" title="누르면 메뉴, 끌어서 열 순서 변경"><span class="tb-hl">' + esc(meta[c.key].label) + "</span>" + (hm === c.key ? menuHtml(c.key) : "") + '<span class="tb-rs" data-rs="' + ci + '" title="끌어서 열 너비 변경, 두 번 누르면 자동 맞춤"><i></i></span></div>').join("");
+  }
+  /* 열 머리 메뉴: 줄은 작동 층(headMenu)이 정함 */
+  function menuHtml(key) {
+    return '<div class="tb-hm" role="menu" aria-label="' + esc(meta[key].label) + ' 열 메뉴">' + L.headMenu(s, key).map((m) => '<button type="button" role="menuitem" class="tb-hmb' + (m.on ? " on" : "") + (m.off ? " off" : "") + '" data-hm="' + m.k + '">' + icon(HM_ICON[m.k], 16, 2) + '<span class="tb-hml">' + m.label + '</span><span class="tb-hms">' + m.sub + "</span></button>").join("") + "</div>";
+  }
+  function menuOff() { hm = null; if (away) { window.removeEventListener("pointerdown", away, true); away = null; } }
+  function menuSet(key) {
+    menuOff(); hm = key;
+    if (key != null) { away = (e) => { if (!e.target.closest || !e.target.closest(".tb-hc")) menuSet(null); }; window.addEventListener("pointerdown", away, true); }   /* 메뉴 · 열 머리 밖을 누르면 닫힘 */
+    draw();
+  }
+  function menuPick(k) {
+    const col = hm, m = L.headMenu(s, col).find((x) => x.k === k); if (!m || m.off) return;
+    if (k === "sort") send({ type: "sortCol", col });
+    else if (k === "pin") send({ type: "colPin", col: m.on ? null : col });
+    else if (k === "hide") send({ type: "colHide", col });
+    else if (k === "group") send({ type: "group", col: m.on ? null : col });
   }
   function rowHtml(v, ri, key) {
     const R = v.range, cw = v.win.cols; let h = "";
@@ -81,7 +116,8 @@ export function table(box, o) {
     for (let ci = cw.on ? 0 : cw.a; ci < cw.b; ci++) {
       if (cw.on && ci >= np && ci < a) { if (ci === np) h += '<span class="tb-gap" style="--w:' + (a - np) + '"></span>'; continue; }
       const c = v.cols[ci], m = meta[c.key], q = L.cellAt(v, ri, ci), many = !!q.edge, first = !!R && ri === R.r0 && ci === R.c0;
-      const cls = "tb-c" + (c.pinned ? " pin" : "") + (c.lastPinned ? " pinl" : "") + (m.align === "오른쪽" ? " right" : "") + (m.lead ? " lead" : "") + (c.ro ? "" : " can")   /* can = 고칠 수 있는 칸(작동 층의 열 값 ro) — 올림 바탕은 이 칸에만 */
+      const g = q.g, gc = !g ? "" : (g.open ? (g.act ? " ga" : " gx") : (g.first ? " gf" : " gh")) + (g.last || g.open ? "" : " gm");   /* 묶은 열 칸: 묶음 첫 줄에만 값 · 묶음 안에는 가로선 없음 · 보조창에 연 줄의 묶음은 줄마다 펼침 */
+      const cls = "tb-c" + gc + (c.pinned ? " pin" : "") + (c.lastPinned ? " pinl" : "") + (m.align === "오른쪽" ? " right" : "") + (m.lead ? " lead" : "") + (c.ro ? "" : " can")   /* can = 고칠 수 있는 칸(작동 층의 열 값 ro) — 올림 바탕은 이 칸에만 */
         + (q.sel && !many && v.selBg ? " sel" : "") + (many ? " rg" + (q.sel ? " rga" : "") : "") + (first ? " r0" : "")
         + (v.pair && v.pair.row === key && v.pair.col === c.key ? " pair" : "");
       /* 범위 테두리 · 채우기 손잡이는 범위 첫 칸에 얹은 상자 하나(그 칸과 같이 굴러가고, 고정 열이면 같이 붙음) */
@@ -98,7 +134,8 @@ export function table(box, o) {
   }
   function draw() {
     const had = !!keys && document.activeElement === keys;
-    const v = V = L.view(s), n = s.rows.length;
+    if (hm != null && !s.order.includes(hm)) menuOff();
+    const v = V = L.view(s), n = s.rows.length, G = v.group;
     inn.style.setProperty("--w", v.cols.map((c) => px(c.w)).join(" "));
     body.style.height = px(n * ROW_H);
     const hs = headHtml(v);
@@ -114,10 +151,11 @@ export function table(box, o) {
       let r = rowEls.get(key);
       if (!r) { r = { el: document.createElement("div"), sig: "" }; r.el.className = "tb-row"; r.el.setAttribute("role", "row"); rowEls.set(key, r); body.appendChild(r.el); }
       if (edit && edit.row === key && r.sig) { r.el.style.top = px(ri * ROW_H); r.el.dataset.ri = ri; return; }   /* 입력 중인 줄은 다시 그리지 않음(입력칸 · 조합이 끊기지 않게) — 닫힌 뒤에 그림 */
-      const html = rowHtml(v, ri, key), sig = ri + "|" + html;
+      const gl = !!G && ri < n - 1 && G.start[ri + 1] === ri + 1;   /* 묶음 끝 줄 = 아래 선을 진하게 */
+      const html = rowHtml(v, ri, key), sig = ri + "|" + gl + "|" + html;
       if (sig === r.sig) return;
       if (keys && r.el.contains(keys)) inn.appendChild(keys);
-      r.sig = sig; r.el.innerHTML = html; r.el.style.top = px(ri * ROW_H); r.el.dataset.ri = ri; fitRow(v, r);
+      r.sig = sig; r.el.innerHTML = html; r.el.classList.toggle("gl", gl); r.el.style.top = px(ri * ROW_H); r.el.dataset.ri = ri; fitRow(v, r);
     });
     rowEls.forEach((r, key) => { if (live.has(key)) return; if (keys && r.el.contains(keys)) inn.appendChild(keys); r.el.remove(); rowEls.delete(key); });
     /* 못 고치는 이유 한 줄: 그 줄 바로 아래에 뜸(줄을 밀지 않음) */
@@ -188,6 +226,7 @@ export function table(box, o) {
   box.addEventListener("pointerdown", (e) => {
     if (e.button !== 0) return;
     const t = e.target, rs = t.closest(".tb-rs"), hc = t.closest(".tb-hc");
+    if (t.closest(".tb-hm")) return;
     if (rs) return colResize(e, +rs.dataset.rs);
     if (hc) return colDown(e, +hc.dataset.ci);
     if (edit || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
@@ -210,6 +249,7 @@ export function table(box, o) {
     });
   });
   box.addEventListener("click", (e) => {
+    const mb = e.target.closest("[data-hm]"); if (mb) return menuPick(mb.dataset.hm);
     if (noClick || edit || e.target.closest(".tb-hr")) return;
     const h = hit(e.target); if (!h) return;
     send({ type: "press", row: h.row, col: h.col, detail: e.detail, shift: e.shiftKey, ctrl: e.ctrlKey, meta: e.metaKey, alt: e.altKey, touch: e.pointerType === "touch", t: Date.now() }, e);
@@ -250,7 +290,7 @@ export function table(box, o) {
     requestAnimationFrame(tick);
     track((ev) => { lastX = ev.clientX; if (!fixed && Math.abs(lastX - x0) > COL_MIN) d.moved = true; if (d.moved) calc(); }, () => {
       alive = false;
-      if (!d.moved) { cd = null; return; }
+      if (!d.moved) { cd = null; menuSet(hm === col.key ? null : col.key); return; }   /* 끌지 않고 누름 = 열 머리 메뉴 여닫기 */
       const left = d.b > a ? pre[d.b] + W[d.b] - W[a] : pre[d.b]; d.dx = d.b === a ? 0 : left - pre[a]; d.settle = true; colPaint();   /* 놓으면 제자리로 미끄러진 뒤 순서를 바꿈 */
       setTimeout(() => { cd = null; colClear(); send({ type: "colMove", col: col.key, to: d.b }); }, SETTLE);
     });
@@ -267,5 +307,6 @@ export function table(box, o) {
   const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(onView) : null; if (ro) ro.observe(box);
 
   draw(); s = L.on(s, viewport()).s; draw();
-  return { el: box, send, redraw: draw, focus, show: scrollToCell, state: () => s, destroy() { if (ro) ro.disconnect(); box.removeEventListener("scroll", onView); } };
+  return { el: box, send, redraw: draw, focus, show: scrollToCell, state: () => s, chips: () => L.chips(s, (k) => meta[k].label),
+    destroy() { if (ro) ro.disconnect(); box.removeEventListener("scroll", onView); menuOff(); } };
 }
