@@ -3,9 +3,9 @@
 //   읽기 slice '연락처목록'(보호자id) · '학생목록'(보호자) · 저장 contactSave · siblingLink · siblingUnlink · 되돌리기 familyUndo. 약속 = 서버 저장소 docs/화면-창구-연결.md 판 135 · 규칙은 서버(docs/결정/db/보호자-형제-규칙.md)
 //   새 연락처는 번호를 적는 순간 저장. 번호가 같은 학생이 있으면 저절로 잇지 않고 묻기만. 우선 연락은 끄지 않고 다른 사람을 켜면 옮겨 감
 // 작동 원본: 서버 저장소 test/screen/v4-item.js · aside-window.html
-import { cellText, say } from "../server/rows.mjs?v=b0f88f76";
-import { shared, sideRows } from "../server/side-rows.mjs?v=b0f88f76";
-import "../server/hada-preview.js?v=b0f88f76";
+import { cellText, say } from "../server/rows.mjs?v=d44ac78d";
+import { shared, sideRows } from "../server/side-rows.mjs?v=d44ac78d";
+import "../server/hada-preview.js?v=d44ac78d";
 
 const REL = window.hadaPreview.relations, num = (t) => String(t || "").replace(/\D/g, ""), PRI = "is_primary";
 const CON = [
@@ -16,6 +16,7 @@ const CON = [
   { key: PRI, label: "우선 연락", input: "체크" },
 ];
 const SIB = [{ key: "who", label: "학생", input: "고르기", kind: "학생" }];
+const SEEN = ["name:이름", "school:학교", "grade:학년", "status:상태"].map((t) => { const [key, label] = t.split(":"); return { key, label, input: "글", ro: "이 학생의 페이지에서 고칩니다" }; });   /* 이은 형제의 작은 창 = 보기만 */
 const KO = { school: "학교", grade: "학년", status: "상태" };
 let made = 0;   /* 새 연락처의 임시 열쇠 */
 export function familySubs({ call, STU, ask }) {
@@ -80,7 +81,7 @@ export function familySubs({ call, STU, ask }) {
       drop(k, run) { const g = con(k).id; D = D.filter((x) => x.id !== g); if (D.length && !D.some((x) => x[PRI])) first(sorted(D)[0].id); commit(() => S.rows.some((x) => x.id === real(k)) && save({ id: real(k), trash: true }), "연락처를 휴지통으로 보냈습니다", run); },
     });
     const sib = (k) => B.find((x) => x.id === k), siblings = Object.assign({}, side, {
-      rows: () => B.map((x) => x.id), now: (k) => k, value: () => "", go: (k) => "srv:" + k, leave: () => "",
+      rows: () => B.map((x) => x.id), now: (k) => k, value: (k, c) => (sib(k) || {})[c] || "", cols: (k) => (sib(k) ? SEEN : null), go: (k) => ({ label: "학생 페이지 열기", row: "srv:" + k }), leave: () => "",
       line: (k) => { const x = sib(k); return { t: x.name, s: [x.school, x.grade].filter(Boolean).join(" · "), c: x.status }; },
       opts() { const no = new Set(B.map((x) => "srv:" + x.id).concat(row)); return STU.rows().filter((r) => !no.has(r)).map((r) => ({ v: r.slice(4), t: STU.val(r, "이름"), meta: [STU.val(r, "학교"), STU.val(r, "학년")].filter(Boolean).join(" ") })); },
       add: () => "new", change(k, c, v, run) { if (v) link(v, run); return !!v; },

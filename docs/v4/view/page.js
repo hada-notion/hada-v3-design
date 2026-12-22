@@ -33,30 +33,30 @@
 //   일(runJob) = 정보 줄 단추 · 고른 줄 메뉴가 같이 씀: 저장 중인 칸 · 넣고 빼는 일이 끝난 뒤에 보냄(저장이 거절되면 하지 않음) · 저장 안 된 새 줄은 뺌 · 되돌리기 한 번에 전부
 //   줄 메뉴 = 표 우클릭 · 보조창 머리 ⋯ 가 rowMenu 하나: 열기 · 지우기(명세가 준 것만). 고른 줄 위에서 열면 고른 줄 모두의 메뉴. 글 원본 = tools/menus/parts/core/06-js.txt 줄 메뉴 · trashPlan
 //   빈 자리 문구 = tools/menus/parts/core/06-js.txt slotSay(불러오는 중… · 아직 …이 없습니다 · 목록을 읽지 못했습니다) · tools/srv-rows.js srvEmpty(다시 읽기) · 빈 줄 모양 = tools/parts/tpl/table-grid.html role=status 줄
-import { css, esc, style, put, on } from "../core/dom.js?v=b0f88f76";
-import { iconBtnCss } from "../core/iconbtn.js?v=b0f88f76";
-import { popMenu } from "../core/menu.js?v=b0f88f76";
-import { ask } from "../core/ask.js?v=b0f88f76";
-import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=b0f88f76";
-import { tabsCss, tabs } from "../page/tabs.js?v=b0f88f76";
-import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=b0f88f76";
-import { asideCss, asideFrame, asideHead } from "../page/aside.js?v=b0f88f76";
-import { viewPopCss, sortPop, groupPop, hidePop } from "../page/viewpop.js?v=b0f88f76";
-import { table } from "../table/draw.js?v=b0f88f76";
-import { arrange, viewValue, SORT_MAX, GROUP_MAX } from "../table/logic.mjs?v=b0f88f76";
-import { filterTest, findTest, kindOf, live, sayRule, ymd } from "../table/filter.mjs?v=b0f88f76";
-import { findInput } from "../inputs/find/draw.js?v=b0f88f76";
-import { filterPop } from "./filter-pop.js?v=b0f88f76";
-import { propFind } from "./prop-find.js?v=b0f88f76";
-import { infoRows } from "../info/rows.js?v=b0f88f76";
-import { groupsOf } from "../info/logic.mjs?v=b0f88f76";
-import { subList } from "./sub-list.js?v=b0f88f76";
-import { inputOf, idle } from "./inputs.js?v=b0f88f76";
-import { pickInput } from "../inputs/pick-board/draw.js?v=b0f88f76";
-import { cellAlign, cellHtml, cellOpen, cellWidth } from "./cell.js?v=b0f88f76";
-import { cellFx } from "./cell-fx.js?v=b0f88f76";
-import { EST } from "../paste/own.mjs?v=b0f88f76";
-import { isWrong, unsaved, wrong } from "./unsaved.mjs?v=b0f88f76";
+import { css, esc, style, put, on } from "../core/dom.js?v=d44ac78d";
+import { iconBtnCss } from "../core/iconbtn.js?v=d44ac78d";
+import { popMenu } from "../core/menu.js?v=d44ac78d";
+import { ask } from "../core/ask.js?v=d44ac78d";
+import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=d44ac78d";
+import { tabsCss, tabs } from "../page/tabs.js?v=d44ac78d";
+import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=d44ac78d";
+import { asideCss, asideFrame, asideHead } from "../page/aside.js?v=d44ac78d";
+import { viewPopCss, sortPop, groupPop, hidePop } from "../page/viewpop.js?v=d44ac78d";
+import { table } from "../table/draw.js?v=d44ac78d";
+import { arrange, viewValue, SORT_MAX, GROUP_MAX } from "../table/logic.mjs?v=d44ac78d";
+import { filterTest, findTest, kindOf, live, sayRule, ymd } from "../table/filter.mjs?v=d44ac78d";
+import { findInput } from "../inputs/find/draw.js?v=d44ac78d";
+import { filterPop } from "./filter-pop.js?v=d44ac78d";
+import { propFind } from "./prop-find.js?v=d44ac78d";
+import { infoRows } from "../info/rows.js?v=d44ac78d";
+import { groupsOf } from "../info/logic.mjs?v=d44ac78d";
+import { subList } from "./sub-list.js?v=d44ac78d";
+import { inputOf, idle } from "./inputs.js?v=d44ac78d";
+import { pickInput } from "../inputs/pick-board/draw.js?v=d44ac78d";
+import { cellAlign, cellHtml, cellOpen, cellWidth } from "./cell.js?v=d44ac78d";
+import { cellFx } from "./cell-fx.js?v=d44ac78d";
+import { EST } from "../paste/own.mjs?v=d44ac78d";
+import { isWrong, unsaved, wrong } from "./unsaved.mjs?v=d44ac78d";
 
 export const viewPageCss = css`
 .pv{display:contents}

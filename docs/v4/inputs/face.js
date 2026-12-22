@@ -1,5 +1,5 @@
 // 닫힌 입력기 얼굴이 같이 쓰는 모양 — 초점 · 열림 고리, 한 줄 말줄임(색 · 고르기 판)
-import { css } from "../core/dom.js?v=b0f88f76";
+import { css } from "../core/dom.js?v=d44ac78d";
 
 export const faceCss = css`
 .in-c.open,.pk.on{background:var(--회색-1)}
