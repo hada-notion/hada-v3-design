@@ -10,6 +10,7 @@
 | V4 파일 | 가져온 부품 원본 |
 |---|---|
 | `values/` | `tools/parts/values/values.json`(값) |
+| `report/` 학부모 보고서(로그인 없음 · `index.html?t=` · 시험판 `demo.html`) | `docs/report`(수강료 · 영수증은 그쪽에 그대로) |
 | `server/server.js · role.js · branch.js` | `tools/server.js` · `tools/role.js` · `tools/branch.js` |
 | `server/view-prefs.mjs` | 새로 만듦(보기 설정 저장 자리 — 서버 저장소 `docs/화면-창구-연결.md` 판 128) |
 | `server/rows.mjs` | `tools/srv-rows.js`(칸 → 글 · 문구) · `tools/srv-stu.js` — 보내기는 새로 만듦(서버 저장소 `docs/화면-창구-연결.md` edits · create · trash · restore) |
