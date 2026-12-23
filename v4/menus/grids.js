@@ -5,9 +5,9 @@ import { clock, weekOf, minutes } from "../cal/logic.mjs";
 import { calCss, weekHtml } from "../cal/draw.js";
 import { DEF } from "../cal/look.mjs";
 import { style } from "../core/dom.js";
-import { card, crossCss, crossHtml, mark } from "../cross/draw.js";
+import { blank, card, crossCss, crossHtml, mark } from "../cross/draw.js";
 const DAYS = ["월", "화", "수", "목", "금", "토", "일"], uniq = (L) => [...new Set(L)];
-export const PICKS = { "과목지도": ["코스목록", "단계목록"] }, LINK = { "주간시간표": "클래스", "과목지도": "라이브러리" };
+export const PICKS = { "과목지도": ["코스목록", "단계목록", "과목목록"] }, LINK = { "주간시간표": "클래스", "과목지도": "라이브러리" };
 const WEEK0 = weekOf("2024-01-01"), SLOT = ["요일", "시작", "끝"];   /* 날짜 없이 요일만 있는 한 주 = 아무 한 주에 놓고 그림 */
 /* 격자에서 끌기: at(줄) → 그 줄의 자리(옮길 수 없으면 null) · put(자리) → { 열: 값 } · gap 눈금 분 */
 export const DRAGS = {
@@ -25,9 +25,10 @@ export const GRIDS = {
   /* 과목마다 지도 하나: 줄 = 코스 · 열 = 단계 · 칸 = 교재 한 권 */
   "과목지도": (h) => (rows, cut) => {
     style(crossCss);
-    const axis = (view, no) => h.lists(view).filter((x) => !cut || h.at(x, "과목") === cut).sort((a, b) => h.at(a, "순서") - h.at(b, "순서")).map((x, i) => ({ k: x.row, t: (no ? i + 1 + ". " : "") + h.at(x, "이름"), s: cut ? "" : h.at(x, "과목") }));
-    const ys = axis("코스목록"), xs = axis("단계목록", true), at = new Map(rows.map((row) => [h.id(row, "코스id") + "|" + h.id(row, "단계id"), row])); if (!ys.length || !xs.length) return "";
-    return crossHtml({ name: "과목 지도", wide: true, corner: "코스", say: [cut && cut + " 지도", "코스 " + ys.length, "단계 " + xs.length, "칸 " + rows.length + "/" + ys.length * xs.length + " 채움"].filter(Boolean).join(" · "), ys, xs, cell: (y, x) => { const row = at.get(y.k + "|" + x.k); return row ? card(row, h.val(row, "라이브러리"), [h.val(row, "전체단원") && h.val(row, "전체단원") + h.val(row, "단위"), "클래스 " + (h.val(row, "클래스수") || 0) + "곳"].filter(Boolean).join(" · ")) : ""; } });
+    const own = h.branch(), free = h.edits && !!cut && !!own;   /* 지도는 관 × 과목마다 하나 — 고치기도 그 하나를 볼 때만 */
+    const axis = (view, no) => h.lists(view).filter((x) => (!cut || h.at(x, "과목") === cut) && (!own || h.at(x, "관id") === own)).sort((a, b) => h.at(a, "순서") - h.at(b, "순서")).map((x, i) => ({ k: x.row, t: (no ? i + 1 + ". " : "") + h.at(x, "이름"), s: cut ? "" : h.at(x, "과목") }));
+    const ys = axis("코스목록"), xs = axis("단계목록", true), at = new Map(rows.map((row) => [h.id(row, "코스id") + "|" + h.id(row, "단계id"), row])); if (!free && (!ys.length || !xs.length)) return "";
+    return crossHtml({ more: free ? { x: "+ 단계", y: "+ 코스" } : null, name: "과목 지도", wide: true, corner: "코스", say: [cut && cut + " 지도", "코스 " + ys.length, "단계 " + xs.length, ys.length && xs.length ? "칸 " + ys.reduce((n, y) => n + xs.filter((x) => at.has(y.k + "|" + x.k)).length, 0) + "/" + ys.length * xs.length + " 채움" : "코스와 단계를 추가하면 칸에 교재를 넣을 수 있습니다"].filter(Boolean).join(" · "), ys, xs, cell: (y, x) => { const row = at.get(y.k + "|" + x.k); return row ? card(row, h.val(row, "라이브러리"), [h.val(row, "전체단원") && h.val(row, "전체단원") + h.val(row, "단위"), "클래스 " + (h.val(row, "클래스수") || 0) + "곳"].filter(Boolean).join(" · ")) : free ? blank(y.k + "|" + x.k, "+ 교재") : ""; } });
   },
   /* 줄 = 학생 · 열 = 수업이 있는 날 · 칸 = 결과 첫 글자(하루 여럿이면 여럿) · 끝 열과 끝 줄 = 결과마다 센 수 */
   "출석부": (h) => (rows) => {
