@@ -341,11 +341,11 @@ await t('묶음: 보조창 단추 · Alt+] · Esc 로 여닫기 — 닫은 뒤 �
   await page.locator(M + '[data-pg="asidex"]').click(); eq(await aside(), '아직 없음');
 });
 await t('묶음: 머리 접기(제목 줄만 사라지고 경로 · 탭 줄은 남음) · 설정 단추 = 보기 설정 줄', async () => {
-  const hh = () => page.locator(M + '.pg-head').evaluate((e) => e.getBoundingClientRect().height); eq(await hh(), 164);
-  await page.locator(M + '[data-pg="fold"]').click(); eq(await hh(), 100); eq(await page.locator(M + '.pg-title').count(), 0); eq(await page.locator(M + '.pg-path').count(), 1); eq(await page.locator(M + '.pt').count(), 1); await setShot('6-fold');
-  await page.locator(M + '[data-pg="fold"]').click(); eq(await hh(), 164);
-  await page.locator(M + '[data-k="settings"]').click(); eq(await hh(), 210); eq(await page.locator(M + '.ps button').evaluateAll((a) => a.map((b) => b.dataset.k)), ['filter', 'sort', 'group', 'hide', 'layout']); await setShot('7-tools');
-  await page.locator(M + '[data-k="settings"]').click(); eq(await hh(), 164);
+  const hh = () => page.locator(M + '.pg-head').evaluate((e) => e.getBoundingClientRect().height); eq(await hh(), 140);
+  await page.locator(M + '[data-pg="fold"]').click(); eq(await hh(), 88); eq(await page.locator(M + '.pg-title').count(), 0); eq(await page.locator(M + '.pg-path').count(), 1); eq(await page.locator(M + '.pt').count(), 1); await setShot('6-fold');
+  await page.locator(M + '[data-pg="fold"]').click(); eq(await hh(), 140);
+  await page.locator(M + '[data-k="settings"]').click(); eq(await hh(), 174); eq(await page.locator(M + '.ps button').evaluateAll((a) => a.map((b) => b.dataset.k)), ['filter', 'sort', 'group', 'hide', 'layout']); await setShot('7-tools');
+  await page.locator(M + '[data-k="settings"]').click(); eq(await hh(), 140);
 });
 await t('묶음: 보조창 ⤢ = 개별 페이지(주소 바뀜 · 경로 두 마디 · X · 둘째 줄 · 첫 탭 정보 · 보던 칸 줄이 고른 줄)', async () => {
   await cell(2, 3).click(); await page.locator(M + '[data-pg="expand"]').click(); await wait();
@@ -694,7 +694,7 @@ await t('줄 메뉴: 보조창 머리 ⋯ 도 같은 메뉴 · 한 번 더 누�
 // ── 표 칸 안의 긴 글 · 색 · 파일 · 사진 ──
 const lastCols = async () => { await scrollX(9999); const o = (await order()).split(','); return (k) => o.indexOf(k); };
 await t('긴 글 칸: 한 줄 말줄임 · 한글을 이어 치면 끝에 붙음(첫 글자부터) · Enter = 줄 바꿈 · Ctrl+Enter = 저장 뒤 그 칸 · Esc = 버림', async () => {
-  const at = await lastCols(), c = cell(0, at('note')), was = await val(0, 'note'), ta = page.locator('textarea.in-lt-a.cell'); await c.click(); eq((await c.boundingBox()).height < 50, true, '한 줄 높이'); eq(await width('note'), 240, '너비를 정하지 않은 긴 글 열');
+  const at = await lastCols(), c = cell(0, at('note')), was = await val(0, 'note'), ta = page.locator('textarea.in-lt-a.cell'); await c.click(); eq((await c.boundingBox()).height < 50, true, '한 줄 높이'); eq(await width('note') > 240, true, '너비를 정하지 않은 긴 글 열 = 글이 더 보이게');
   const cdp = await ctx.newCDPSession(page); for (const x of ['ㅎ', '하']) await cdp.send('Input.imeSetComposition', { text: x, selectionStart: 1, selectionEnd: 1 });
   eq(await ta.inputValue(), was + '하', '조합 중에도 이어짐'); eq(await ta.evaluate((e) => parseFloat(getComputedStyle(e).paddingLeft) >= 16), true, '글이 칸 글 자리에서 열림'); yes(await ta.evaluate((e) => e.getBoundingClientRect().right <= e.closest('.tbx').getBoundingClientRect().right), '오른쪽이 안 잘림'); await cdp.send('Input.insertText', { text: '한' }); await key('Enter'); await page.keyboard.type('zz'); eq(await val(0, 'note'), was, '아직 저장 아님'); await shot('9-long');
   yes((await ta.boundingBox()).height > (await c.boundingBox()).height, '칸 위로 펼쳐짐'); await key('Control+Enter'); eq(await val(0, 'note'), was + '한\nzz'); eq(await sel(), [0, at('note')]); eq(await ta.count(), 0);

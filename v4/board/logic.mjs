@@ -11,7 +11,7 @@ const S = (what, L) => L.map(([k, label]) => ({ k, label, what }));
 const ROWS = S("front", [["fr", "앞 칸"]]).concat(S("info", INFO), S("back", BACK));
 export const KINDS = {
   "목록": { slots: ROWS, group: 1 }, "카드": { slots: ROWS, group: 1 },
-  "갤러리": { slots: S("info", [["tl", "표지 왼쪽 위"], ["tr", "표지 오른쪽 위"], ["bt", "제목 아래"]]), group: 1 },
+  "갤러리": { slots: S("info", [["tl", "표지 왼쪽 위"], ["tr", "표지 오른쪽 위"], ["bt", "제목 아래"], ["p1", "표지 아래 1"], ["p2", "표지 아래 2"], ["p3", "표지 아래 3"]]), group: 1 },
   "피드": { slots: S("info", [["x1", "덧붙일 항목 1"], ["x2", "덧붙일 항목 2"]]), group: 0, sort: true },
 };
 const BIG = ["긴글", "파일", "사진", "색", "편집기"];
@@ -20,12 +20,12 @@ const isTime = (c) => c.input === "날짜" || c.as === "clock" || c.kind === "�
 function first(kind, cols, h) {
   const free = cols.filter((c) => canPlace(c) && !c.hidden).map((c) => c.key), has = (k) => (free.includes(k) ? k : ""), out = {};
   if (kind === "피드") return { x1: "", x2: "" };
-  if (kind === "갤러리") return { tl: "", tr: has(h.state), bt: has(h.date) || (h.sub || []).map(has).find(Boolean) || "" };
-  out.fr = has(h.date) || ICON; out.b1 = has(h.state); out.b2 = "";
-  const used = [out.fr, out.b1], rest = [...new Set((h.sub || []).filter(has).concat(free))].filter((k) => !used.includes(k) && ((h.sub || []).includes(k) || !isTime(cols.find((c) => c.key === k))) && cols.find((c) => c.key === k).input !== "체크").filter((k) => (h.sub || []).includes(k) || !cols.some((c) => c.loose || (c.owner && c.key === k)));
-  INFO.forEach(([k], i) => { out[k] = rest[i] || ""; });
+  if (kind === "갤러리") { out.tl = ""; out.tr = has(h.state); out.bt = has(h.date); } else { out.fr = has(h.date) || ICON; out.b1 = has(h.state) || has(h.who); out.b2 = has(h.state) && has(h.who); }
+  const used = Object.values(out), rest = [...new Set((h.sub || []).filter(has).concat(free))].filter((k) => !used.includes(k) && ((h.sub || []).includes(k) || !isTime(cols.find((c) => c.key === k))) && cols.find((c) => c.key === k).input !== "체크").filter((k) => (h.sub || []).includes(k) || !cols.some((c) => c.loose || (c.owner && c.key === k)));
+  (kind === "갤러리" ? ["p1", "p2", "p3"] : INFO.map(([k]) => k)).forEach((k, i) => { out[k] = rest[i] || ""; });
   return out;
 }
+export const ratioOf = (slots) => (slots && slots.ratio) || "세로";   /* 표지 비율 — 표지가 있는 자료는 책이라 처음은 세로 */
 export function slotsOf(kind, cols, hint, saved, group) {
   const K = KINDS[kind].slots, base = first(kind, cols, hint || {}), out = {}, seen = new Set(), ok = (k) => cols.some((c) => c.key === k && canPlace(c));
   K.forEach(({ k, what }) => { let v = saved && typeof saved[k] === "string" ? saved[k] : base[k]; if (v === ICON ? what !== "front" : v && !ok(v)) v = ""; if (v && v !== ICON) { if (seen.has(v)) v = ""; else seen.add(v); } out[k] = (group || []).includes(v) ? "" : v; });

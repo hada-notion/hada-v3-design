@@ -5,8 +5,8 @@ const C = (key, input = "글", o = {}) => Object.assign({ key, label: key, input
 const H = { date: "일시", state: "상태", sub: ["학생", "일시"] };
 test("처음 자리: 앞 칸 = 날짜, 정보 = 메뉴의 작은 글 먼저, 뒷 칸 1 = 상태", () => {
   assert.deepEqual(slotsOf("목록", cols, H), { fr: "일시", i1: "학생", i2: "구분", i3: "방식", b1: "상태", b2: "" });
-  assert.equal(slotsOf("목록", cols, {}).fr, ICON);
-  assert.deepEqual(slotsOf("갤러리", cols, H), { tl: "", tr: "상태", bt: "일시" });
+  assert.equal(slotsOf("목록", cols, {}).fr, ICON); const w = slotsOf("목록", cols, Object.assign({ who: "상대" }, H)); assert.deepEqual([w.b1, w.b2], ["상태", "상대"]); assert.equal(slotsOf("목록", cols, { who: "상대" }).b1, "상대");   /* 상태가 없으면 담당이 뒷 칸 1 */
+  assert.deepEqual(slotsOf("갤러리", cols, H), { tl: "", tr: "상태", bt: "일시", p1: "학생", p2: "구분", p3: "방식" });
 });
 test("같은 열은 한 자리에만 · 묶은 열 자리는 비움 · 없어진 열은 비움", () => {
   const n = place(slotsOf("목록", cols, H), "i3", "학생"); assert.equal(n.i1, ""); assert.equal(n.i3, "학생");

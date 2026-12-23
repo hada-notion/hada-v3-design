@@ -61,7 +61,7 @@ export function calView(host, spec, env) {
     const L = E.filter(inTop), color = tones(got, E); shown = L.filter(inSub).map((e) => { const t = toneOf(color(e)); return Object.assign({}, e, { tone: two ? [t[0], t[1], toneOf(color(e, true))[2]] : t }); });
     return { subs: subsOf(m, got, L).map((s) => { const e = L.find((x) => x.sub === s && !x.off); return { v: s, t: s, c: e ? color(e) : "" }; }) };
   }
-  const CHIPS = () => [two && { k: "top", name: "분류", opts: m.chips.map((t) => ({ v: t, t, c: TOPS[t] })) }, { k: "sub", name: two ? "세부" : "구분", opts: subs }].filter(Boolean);
+  const CHIPS = () => [two && { k: "top", name: "분류", opts: m.chips.map((t) => ({ v: t, t, c: TOPS[t] })) }, (!two || now.top.length) && { k: "sub", name: two ? "세부" : "구분", opts: subs }].filter(Boolean);
   let subs = [], seenY = false;
 
   // ── 그리기 ──
@@ -150,7 +150,7 @@ export function calView(host, spec, env) {
   const size = new ResizeObserver(() => { if (!dead && read && now.cal !== WEEK && !why) draw(); }); size.observe(box);
   window.addEventListener("pointerdown", away, true); window.addEventListener("keydown", key); window.addEventListener("focus", renew);
   head(); box.innerHTML = "";
-  const ready = env.prefs.get(prefAt).catch(() => null).then((v) => { if (dead || !v || now.kept) return; now.kept = true; if (V.includes(v.cal)) { if (now.mode === now.cal) now.mode = v.cal; now.cal = v.cal; } if (v.top) now.top = v.top; if (v.sub) now.sub = v.sub; }).then(() => { if (!dead) { draw(); return load(); } });
+  const ready = env.prefs.get(prefAt).catch(() => null).then((v) => { if (dead || !v || now.kept) return; now.kept = true; if (V.includes(v.cal)) { if (now.mode === now.cal) now.mode = v.cal; now.cal = v.cal; } if (v.top) now.top = v.top; if (v.sub && (!two || now.top.length)) now.sub = v.sub;   /* 세부는 분류를 골랐을 때만 */ }).then(() => { if (!dead) { draw(); return load(); } });
   return {
     show(loc) { if (loc.row == null && loc.day && loc.day !== now.day) { now.day = loc.day; if (now.mode === TABLE) now.mode = now.cal; ready.then(() => move(now.day)); } face(loc); },
     left: () => (table ? table.left() : 0), editing: () => !!FC || (!listEl.hidden && table.editing()), back: (k) => { if (!listEl.hidden) table.back(k); },

@@ -38,4 +38,6 @@
 | `inputs/date-board/draw.js` · `core/pop.js` | 새로 만듦(날짜 판을 입력기 꼴로 잇기 · 띄우는 판의 보이는 테두리 재기) |
 | `view/cell.js` | 새로 만듦(표 칸 조립) |
 | `icons/rowicon.js` | `tools/parts/tpl/table-grid.html`(이름 칸 앞 아이콘 상자) · `tools/parts/values/values.json` 표지-줄 · `tools/menus/parts/core/04-js.txt`(iconOf · iconColor) |
+| `icons/avatar.js` | `tools/menus/parts/chartfeed-lib.js`(사람 동그라미 색 셈) |
+| `server/thread.mjs` · `talk/draw.js` | `tools/menus/parts/chartfeed-lib.js`(글 밑 댓글) — 주고받기는 새로 만듦(서버 저장소 `docs/화면-창구-연결.md` thread) |
 | `core/dom.js` · `build.cjs` · `check.cjs` | 새로 만듦(그리기 도구 · 조립 · 규칙 검사) |

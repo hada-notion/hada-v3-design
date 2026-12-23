@@ -16,7 +16,7 @@ const SIB = [{ key: "who", label: "학생", input: "고르기", kind: "학생" }
 const SEEN = ["name:이름", "school:학교", "grade:학년", "status:상태"].map((t) => { const [key, label] = t.split(":"); return { key, label, input: "글", ro: "이 학생의 페이지에서 고칩니다" }; });   /* 이은 형제의 작은 창 = 보기만 */
 const KO = { school: "학교", grade: "학년", status: "상태" };
 let made = 0;   /* 새 연락처의 임시 열쇠 */
-export function familySubs({ call, STU, ask, rel }) {
+export function familySubs({ call, STU, ask, rel, mine }) {
   const LIVE = new Set(), named = (from, to) => LIVE.forEach((f) => f(from, to)), COLS = [{ key: "relation", label: "관계", input: "고르기", opts: rel.opts, edit: () => rel.edit(named) }].concat(CON);   /* LIVE = 열려 있는 가족들 — 관계 이름을 바꾸면 그 줄도 같이 바뀜(서버와 같게) */
   const send = (op) => Promise.resolve(call(op)).then((r) => r || { ok: false, why: "net" }, () => ({ ok: false, why: "net" }));
   const sorted = (L, R = rel.opts().map((o) => o.v), rank = (x) => (R.indexOf(x.relation) + R.length + 1) % (R.length + 1)) => L.slice().sort((a, b) => rank(a) - rank(b) || (a.id < b.id ? -1 : 1));   /* 관계 목록 차례 · 목록 밖은 맨 뒤 */
@@ -81,7 +81,7 @@ export function familySubs({ call, STU, ask, rel }) {
     const sib = (k) => B.find((x) => x.id === k), siblings = Object.assign({}, side, {
       rows: () => B.map((x) => x.id), now: (k) => k, value: (k, c) => (sib(k) || {})[c] || "", cols: (k) => (sib(k) ? SEEN : null), go: (k) => ({ label: "학생 페이지 열기", row: "srv:" + k }), leave: () => "",
       line: (k) => { const x = sib(k); return { t: x.name, s: [x.school, x.grade].filter(Boolean).join(" · "), c: x.status }; },
-      opts() { const no = new Set(B.map((x) => "srv:" + x.id).concat(row)); return STU.rows().filter((r) => !no.has(r)).map((r) => ({ v: r.slice(4), t: STU.val(r, "이름"), meta: [STU.val(r, "학교"), STU.val(r, "학년")].filter(Boolean).join(" ") })); },
+      opts() { const no = new Set(B.map((x) => "srv:" + x.id).concat(row)); return STU.rows().filter((r) => !no.has(r)).map((r) => ({ v: r.slice(4), t: STU.val(r, "이름"), ...mine(r), meta: [STU.val(r, "학교"), STU.val(r, "학년")].filter(Boolean).join(" ") })); },
       add: () => "new", change(k, c, v, run) { if (v) link(v, run); return !!v; },
       out: { tip: "형제에서 빼기", run(k, run) { const n = sib(k).name; B = B.filter((x) => x.id !== k); commit(() => ({ op: "siblingUnlink", student: k }), "'" + n + "' 학생을 형제에서 뺐습니다 · 연락처는 양쪽에 남음", run); } },
     });

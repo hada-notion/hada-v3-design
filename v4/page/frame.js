@@ -11,8 +11,8 @@ import { icon } from "../icons/icon.js";
 export const pageCss = css`
 .pg{position:absolute;inset:0;display:flex;flex-direction:column;min-height:0;background:var(--회색-1);color:var(--회색-9);font-family:var(--글꼴-기본)}
 .pg-slot{display:contents}
-.pg-head{position:relative;flex:none;box-sizing:border-box;padding:var(--간격-묶음) var(--간격-틀) 0;display:flex;flex-direction:column;gap:var(--간격-틀);border-bottom:var(--선-구분)}
-.pg-path{display:flex;align-items:center;gap:var(--간격-기본);height:var(--크기-32);margin-bottom:calc(var(--간격-묶음) * -1)}
+.pg-head{position:relative;flex:none;box-sizing:border-box;padding:var(--간격-기본) var(--간격-틀) 0;display:flex;flex-direction:column;gap:var(--간격-칸여백);border-bottom:var(--선-구분)}
+.pg-path{display:flex;align-items:center;gap:var(--간격-기본);height:var(--크기-32);margin-bottom:calc(var(--간격-기본) * -1)}
 .pg-nav{flex:1;min-width:0;display:flex;align-items:center;gap:var(--간격-붙임);font-size:var(--글자-12);color:var(--회색-6);overflow:hidden;white-space:nowrap}
 .pg-cr{flex:none;height:var(--크기-24);box-sizing:border-box;padding:0 var(--간격-붙임);border:0;border-radius:var(--모서리-4);background:transparent;display:flex;align-items:center;gap:var(--간격-붙임);font:inherit;color:inherit}
 button.pg-cr{cursor:pointer}

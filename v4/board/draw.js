@@ -2,17 +2,19 @@
 //   board(box, o) → { send(ev), redraw(), focus(), show(줄), state(), chips(), destroy() } — 상태(정렬 · 필터 · 묶음 · 자리 · 고른 줄)는 표의 작동 층(table/logic.mjs)
 //     o = { kind 보기 이름(logic.mjs KINDS), rows, cols(표에 넘기는 것과 같은 꼴 + 열 선언), noun, unit 세는 말, hint 처음 자리의 힌트(logic.mjs slotsOf),
 //       title(줄), icon(줄) → { icon, tone }, note(줄) → 아직 저장 안 된 까닭 글, off(줄) → 취소된 줄인가, say(줄, 열) → 보이는 글, value(줄, 열), html(줄, 열) → 표 칸과 같은 모습, opts(열) → [{ v, t, c }], cover(줄) → 표지 그림 주소,
-//       set([줄], 열, 값) 값 바꾸기, open(req) 그 자리에 입력기 열기(표와 같은 req), write(놓을 자리) → { destroy } 피드 맨 위 쓰기 상자(추가할 수 있을 때만), add 끝에 '+ 추가'를 둘지, none() 줄이 없을 때의 글, onSel(고른 것), fx(효과, 일) }
+//       set([줄], 열, 값) 값 바꾸기, open(req) 그 자리에 입력기 열기(표와 같은 req), write(놓을 자리) → { destroy } 피드 맨 위 쓰기 상자(추가할 수 있을 때만), talk(놓을 자리, 줄) → { destroy } | null 피드의 글 밑 댓글(댓글이 있는 자료만 · 저장 안 된 줄은 null), add 끝에 '+ 추가'를 둘지, none() 줄이 없을 때의 글, onSel(고른 것), fx(효과, 일) }
 //   누름: 줄 어디든 한 번 = 보조창 · 뒷 칸의 단추 · 체크 = 바로 바뀜 · 칩 = 고르는 목록. 키: 방향키 = 줄 옮김 · Space · Enter = 보조창 · Delete = 지우기 물음 · Ctrl+Z · Ctrl+Y · 메뉴 키 = 줄 메뉴
 //   묶음 머리 = 값 · n건 + 뒷 칸 1 이 단추 · 체크면 모두 바꾸는 단추(목록 = 오른쪽 끝, 카드 = 글 바로 옆 · 갤러리는 없음)
 // 규칙 · 모양 원본: 서버 저장소 docs/기준/화면/조립-넘김-목록-카드-261219.md · 보기-어긋남-261219.md 15 · 16 · 19장 · 시안/보기-시안-41판.html
-import { css, esc, style } from "../core/dom.js";
+//   피드의 틀(한 판 안에 선으로 이어짐)은 이전 보드 · 갤러리의 표지 아래 줄(이름 + 값)도 이전 보드(대표 261223)
+import { css, esc, put, style } from "../core/dom.js";
 import { icon } from "../icons/icon.js";
+import { people } from "../icons/avatar.js";
 import { rowIcon, rowIconCss } from "../icons/rowicon.js";
 import { toneOf } from "../inputs/pick-board/draw.js";
 import { checkCell } from "../inputs/check/draw.js";
 import * as T from "../table/logic.mjs";
-import { ICON, KINDS, bar, shape, slotsOf, thin, when } from "./logic.mjs";
+import { ICON, KINDS, bar, ratioOf, shape, slotsOf, thin, when } from "./logic.mjs";
 
 export const boardCss = css`
 .bd{height:100%;overflow-y:auto;outline:none;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9);--칸-왼:0}
@@ -61,28 +63,43 @@ export const boardCss = css`
 .bd.t2 .bd-br,.bd.card .bd-br{width:var(--크기-36)}
 .bd-gr{display:grid;gap:var(--간격-칸여백);grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--크기-240)),1fr));padding:var(--간격-묶음) var(--간격-틀) 0 0}
 .bd-g+.bd-gr{padding-top:0}
-.bd.card .bd-r,.bd.feed .bd-r,.bw{border:var(--선-테두리);border-radius:var(--모서리-8);background:var(--회색-1)}
+.bd.card .bd-r,.bd-fd:has(>:not(:empty)){border:var(--선-테두리);border-radius:var(--모서리-8);background:var(--회색-1)}
 .bd.card .bd-r{flex-direction:column;gap:var(--간격-기본);min-width:0;padding:var(--간격-칸여백)}
-.bd.card .bd-r:hover,.bd.feed .bd-r:hover{border-color:var(--회색-4)}
-.bd.card .bd-r.on,.bd.feed .bd-r.on,.bd.gal .bd-r.on{border-color:var(--강조);box-shadow:inset 0 0 0 var(--선-1) var(--강조)}
+.bd.card .bd-r:hover{border-color:var(--회색-4)}
+.bd.card .bd-r.on,.bd.gal .bd-r.on>.bd-cv{border-color:var(--강조);box-shadow:inset 0 0 0 var(--선-1) var(--강조)}
 .bd.card .bd-fr{font-size:var(--글자-12);color:var(--회색-6)}
 .bd-h{display:flex;align-items:center;min-width:0;gap:var(--간격-칸여백)}
 .bd.card .bd-bk{flex-direction:row;justify-content:space-between;margin-top:auto;padding-top:var(--간격-기본);border-top:var(--선-구분);min-height:var(--크기-32)}
 .bd.card .bd-bk>.bd-v{max-width:50%}
 .bd.card .bd-g .bd-sg{height:var(--크기-24)}
 .bd.card .bd-g .bd-sg>button{font-size:var(--글자-12);padding:0 var(--간격-기본)}
-.bd.gal .bd-r{aspect-ratio:16/9;flex-direction:column;justify-content:flex-end;gap:var(--간격-2);min-width:0;padding:var(--간격-칸여백);border:var(--선-1) solid transparent;border-radius:var(--모서리-8);background:var(--회색-2);overflow:hidden}
+.bd.gal .bd-r{flex-direction:column;gap:var(--간격-기본);min-width:0}
+.bd.gal .bd-gr{gap:var(--간격-20) var(--간격-묶음)}
+.bd-cv{position:relative;box-sizing:border-box;aspect-ratio:16/9;display:flex;flex-direction:column;justify-content:flex-end;gap:var(--간격-2);padding:var(--간격-칸여백);border:var(--선-1) solid transparent;border-radius:var(--모서리-8);background:var(--회색-2);overflow:hidden}
+.bd.gal .bd-r:hover>.bd-cv{border-color:var(--회색-4)}
+.bd-pl{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:var(--간격-붙임) var(--간격-칸여백);padding:0 var(--간격-붙임);font-size:var(--글자-13)}
+.bd-pl>small{font-size:var(--글자-12);color:var(--회색-6)}
+.bd-pl>span{display:flex;align-items:center;gap:var(--간격-붙임);min-width:0;min-height:var(--크기-24);overflow:hidden;white-space:nowrap}
+.bd-new{box-sizing:border-box;aspect-ratio:16/9;border:var(--선-점선);border-radius:var(--모서리-8);background:transparent;display:flex;align-items:center;justify-content:center;gap:var(--간격-기본);font-family:inherit;font-size:var(--글자-14);font-weight:var(--굵기-600);color:var(--회색-7);cursor:pointer}
+.bd-new:hover{background:var(--바탕-종이)}
 .bd.gal.tall .bd-gr{grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--크기-200)),1fr))}
-.bd.gal.tall .bd-r{aspect-ratio:3/4}
-.bd.gal .bd-r.pic{background:var(--그늘-사진-아래),var(--img) center/cover;color:var(--회색-1)}
-.bd.gal .bd-r.pic .bd-i{color:var(--회색-1)}
-.bd-no{position:absolute;left:0;right:0;top:36%;text-align:center;font-size:var(--글자-13);color:var(--회색-6)}
+.bd.gal.tall :is(.bd-cv,.bd-new){aspect-ratio:3/4}
+.bd.gal .pic>.bd-cv{background:var(--그늘-사진-아래),var(--img) center/cover;color:var(--회색-1)}
+.bd.gal .pic>.bd-cv .bd-i{color:var(--회색-1)}
+.bd-no{position:absolute;left:0;right:0;top:30%;display:flex;flex-direction:column;align-items:center;gap:var(--간격-붙임);font-size:var(--글자-12);color:var(--회색-6)}
 .bd-bg{position:absolute;top:var(--간격-기본);max-width:45%;height:var(--크기-20);box-sizing:border-box;padding:0 var(--간격-6);border-radius:var(--모서리-4);background:var(--회색-1);display:flex;align-items:center;font-size:var(--글자-12);color:var(--회색-9);white-space:nowrap;overflow:hidden}
 .bd-bg.tl{left:var(--간격-기본)}
 .bd-bg.tr{right:var(--간격-기본)}
 .bd.feed .bd-in{padding:var(--간격-묶음) var(--간격-틀) var(--간격-틀) 0}
-.bd-fd{width:100%;max-width:calc(var(--크기-320) * 2);margin:0 auto;display:flex;flex-direction:column;gap:var(--간격-칸여백)}
-.bd.feed .bd-r{gap:var(--간격-칸여백);padding:var(--간격-20)}
+.bd-fd{width:100%;max-width:calc(var(--크기-320) * 2);box-sizing:border-box;margin:0 auto}
+.bd.feed .bd-r{flex-direction:column;gap:var(--간격-기본);padding:var(--간격-묶음) var(--간격-20)}
+.bd.feed .bd-r+.bd-r,.bd-fd>:not(:empty)+.bd-ls{border-top:var(--선-구분)}
+.bd.feed .bd-r:hover{background:var(--바탕-종이)}
+.bd.feed .bd-r.on{background:var(--강조-연한바탕)}
+.bd.feed .bd-r:last-child{border-radius:0 0 var(--모서리-8) var(--모서리-8)}
+.bd-fc{display:flex;gap:var(--간격-칸여백)}
+.bd-tk{margin-left:calc(var(--크기-40) + var(--간격-칸여백))}
+.bd.feed.t5 .bd-tk{margin-left:0}
 .bd.feed .bd-t{font-size:var(--글자-16)}
 .bd-top{display:flex;align-items:center;gap:var(--간격-칸여백)}
 .bd-top>.bd-t{flex:1;min-width:0}
@@ -91,7 +108,7 @@ export const boardCss = css`
 .bd-meta b{font-weight:var(--굵기-500);color:var(--회색-9)}
 .bd-body{margin-top:var(--간격-6);line-height:var(--줄높이-긴글);white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .bd.feed.t3 .bd-r{padding:var(--간격-묶음)}
-.bd.feed.t3 .bd-who>span{display:none}
+.bd.feed.t3 .bd-who .av-n{display:none}
 .bd.feed.t5 .bd-r>.ri{display:none}
 `;
 const CLS = { "목록": "list", "카드": "card", "갤러리": "gal", "피드": "feed" };
@@ -102,8 +119,8 @@ export function board(box, o) {
   const K = KINDS[o.kind], C = Object.fromEntries(o.cols.map((c) => [c.key, c])), lead = (o.cols.find((c) => c.lead) || o.cols[0]).key, small = () => o.kind === "카드" || size >= 2;
   let s = T.init({ rows: o.rows, cols: o.cols, groupMax: K.group }), size = 0, edit = null, els = new Map(), W = null, sig = "", dead = false;
   box.className += " bd " + CLS[o.kind]; box.tabIndex = 0; box.setAttribute("role", "listbox"); box.setAttribute("aria-label", o.noun + " " + o.kind);
-  box.innerHTML = '<div class="bd-in">' + (o.kind === "피드" ? '<div class="bd-fd"><div></div><div class="bd-fd"></div></div>' : "<div></div>") + '<div class="bd-end"><span role="status"></span>' + (o.add ? '<button type="button" class="bd-add" data-bk="add">' + icon("plus", 16, 2) + "<span>추가</span></button>" : "") + "</div></div>";
-  const body = o.kind === "피드" ? box.querySelector(".bd-fd>.bd-fd") : box.firstChild.firstChild, none = box.querySelector(".bd-end>span");
+  box.innerHTML = '<div class="bd-in">' + (o.kind === "피드" ? '<div class="bd-fd"><div></div><div class="bd-ls"></div></div>' : "<div></div>") + '<div class="bd-end"><span role="status"></span>' + (o.add && o.kind !== "갤러리" ? '<button type="button" class="bd-add" data-bk="add">' + icon("plus", 16, 2) + "<span>추가</span></button>" : "") + "</div></div>";
+  const body = o.kind === "피드" ? box.querySelector(".bd-fd>.bd-ls") : box.firstChild.firstChild, none = box.querySelector(".bd-end>span");
   if (o.write) W = o.write(body.previousElementSibling);
 
   // ── 줄 하나 ──
@@ -130,10 +147,11 @@ export function board(box, o) {
       return (d ? '<span class="bd-fr">' + esc(d.d) + (d.t ? "<small>" + esc(d.t) + "</small>" : "") + "</span>" : "") + (P.fr ? rowIcon(o.icon(row)) : "") + '<span class="bd-m">' + title(row) + info(row, keep) + '</span><span class="bd-bk">' + back(row, P.b1, true) + (size >= 4 ? "" : back(row, P.b2)) + "</span>"; },
     "카드": (row, P) => { const d = P.fr && P.fr !== ICON ? at(row, P.fr) : null, b = [back(row, P.b1, true), back(row, P.b2)];
       return (d ? '<span class="bd-fr">' + esc([d.d, d.t].filter(Boolean).join(" ") || "–") + "</span>" : "") + '<span class="bd-h">' + (P.fr ? rowIcon(o.icon(row)) : "") + '<span class="bd-m">' + title(row) + info(row, [P.i1, P.i2, P.i3]) + "</span></span>" + (P.b1 || P.b2 ? '<span class="bd-bk">' + b.map((x) => x || "<span></span>").join("") + "</span>" : ""); },
-    "갤러리": (row, P) => ["tl", "tr"].map((k) => { const h = P[k] && (C[P[k]].input === "체크" ? (o.value(row, P[k]) === true ? esc(C[P[k]].label) : "") : face(row, P[k])); return h ? '<span class="bd-bg ' + k + '">' + h + "</span>" : ""; }).join("") + (o.cover(row) ? "" : '<span class="bd-no">표지 없음</span>') + title(row) + (P.bt || o.note(row) ? info(row, [P.bt]) : ""),
+    "갤러리": (row, P) => '<span class="bd-cv">' + ["tl", "tr"].map((k) => { const h = P[k] && (C[P[k]].input === "체크" ? (o.value(row, P[k]) === true ? esc(C[P[k]].label) : "") : face(row, P[k])); return h ? '<span class="bd-bg ' + k + '">' + h + "</span>" : ""; }).join("") + (o.cover(row) ? "" : '<span class="bd-no">' + icon("image", 20) + "표지 없음</span>") + title(row) + (P.bt || o.note(row) ? info(row, [P.bt]) : "") + "</span>" +
+      (P.p1 || P.p2 || P.p3 ? '<span class="bd-pl">' + [P.p1, P.p2, P.p3].filter(Boolean).map((k) => "<small>" + esc(C[k].label) + "</small><span>" + ((C[k].input === "체크" ? (o.value(row, k) === true ? "예" : "") : face(row, k)) || "–") + "</span>").join("") + "</span>" : ""),
     "피드": (row, P) => { const H = o.hint, who = H.who && o.say(row, H.who), d = H.date && at(row, H.date), part = (k) => k && C[k] && face(row, k), X = [P.x1, P.x2].filter(Boolean), text = H.body && C[H.body] ? String(o.value(row, H.body) || "") : "", used = [H.who, H.date, H.kind, H.state];
       const meta = [part(H.kind)].concat((H.sub || []).filter((k) => C[k] && !used.includes(k)).map(part), d && d.d ? esc([d.d, d.t].filter(Boolean).join(" ")) : "", part(H.state)).filter(Boolean);
-      return rowIcon(o.icon(row)) + '<span class="bd-m"><span class="bd-top">' + title(row) + (who ? '<span class="bd-who">' + icon("user", 16) + "<span>" + esc(who) + "</span></span>" : "") + '</span><span class="bd-meta">' + meta.map((h) => "<span>" + h + "</span>").join("") + "</span>" +
+      return rowIcon(o.icon(row)) + '<span class="bd-m"><span class="bd-top">' + title(row) + (who ? '<span class="bd-who">' + people(who) + "</span>" : "") + '</span><span class="bd-meta">' + meta.map((h) => "<span>" + h + "</span>").join("") + "</span>" +
         (X.length ? '<span class="bd-meta">' + X.map((k) => "<span>" + esc(C[k].label) + " <b>" + (C[k].input === "체크" ? (o.value(row, k) === true ? "예" : "아니오") : esc(o.say(row, k) || "–")) + "</b></span>").join("") + "</span>" : "") + (o.note(row) ? info(row, []) : "") + (text ? '<span class="bd-body">' + esc(text) + "</span>" : "") + "</span>"; },
   };
   /* 묶음 머리: 모두 바꾸기는 바로 바꿀 수 있는 뒷 칸 1 에만 */
@@ -147,23 +165,25 @@ export function board(box, o) {
     if (dead) return; const P = slots(), G = s.group.length && s.heads ? s.heads[0] : null, grid = o.kind === "카드" || o.kind === "갤러리", live = new Set();
     if (edit && !s.rows.includes(edit.row)) return close("blur");
     top = {}; [P.b1, P.b2].forEach((k) => { if (k && form(k) === "막대") top[k] = Math.max(0, ...s.rows.map((r) => Number(o.value(r, k)) || 0)); });
-    [1, 2, 3, 4, 5].forEach((n) => box.classList.toggle("t" + n, size >= n)); if (o.kind === "갤러리") box.classList.toggle("tall", !!s.slots && s.slots.ratio === "세로");
+    [1, 2, 3, 4, 5].forEach((n) => box.classList.toggle("t" + n, size >= n)); if (o.kind === "갤러리") box.classList.toggle("tall", ratioOf(s.slots) === "세로");
     const parts = !G ? [s.rows] : G.map((first, i) => { const a = s.rows.indexOf(first), b = i + 1 < G.length ? s.rows.indexOf(G[i + 1]) : s.rows.length; return s.rows.slice(a, b); });
-    const shapeSig = parts.length + "|" + !!G; if (shapeSig !== sig) { sig = shapeSig; els.forEach((r) => r.el.remove()); body.innerHTML = parts.map(() => (G ? '<div class="bd-g"></div>' : "") + '<div class="' + (grid ? "bd-gr" : o.kind === "피드" ? "bd-fd" : "bd-ls") + '" role="group"></div>').join(""); }
+    const shapeSig = parts.length + "|" + !!G; if (shapeSig !== sig) { sig = shapeSig; els.forEach((r) => r.el.remove()); body.innerHTML = parts.map(() => (G ? '<div class="bd-g"></div>' : "") + '<div class="' + (grid ? "bd-gr" : "bd-ls") + '" role="group"></div>').join(""); }
     parts.forEach((rows, i) => {
       if (G) { const h = body.children[i * 2], t = headHtml(rows, P); h.dataset.g = i; if (h.innerHTML !== t) h.innerHTML = t; }
       const host = body.children[G ? i * 2 + 1 : i];
       rows.forEach((row, n) => {
         live.add(row); let r = els.get(row);
-        if (!r) { r = { el: document.createElement("div"), sig: "" }; r.el.setAttribute("role", "option"); els.set(row, r); }
+        if (!r) { r = { el: document.createElement("div"), sig: "" }; r.face = r.el; if (o.kind === "피드") { r.face = document.createElement("div"); r.face.className = "bd-fc"; r.el.append(r.face); } r.el.setAttribute("role", "option"); els.set(row, r); }
         if (host.children[n] !== r.el) host.insertBefore(r.el, host.children[n] || null);
         r.el.dataset.row = row; const on = !!s.sel && s.sel.row === row, img = o.kind === "갤러리" ? o.cover(row) : "";
         r.el.className = "bd-r" + (on ? " on" : "") + (s.dim && s.dim.has(row) ? " dm" : "") + (o.off(row) ? " no" : "") + (img ? " pic" : ""); r.el.setAttribute("aria-selected", String(on)); if (img) r.el.style.setProperty("--img", 'url("' + encodeURI(img) + '")');
-        if (edit && edit.row === row) return; const h = DRAW[o.kind](row, P); if (h !== r.sig) { r.sig = h; r.el.innerHTML = h; }
+        if (edit && edit.row === row) return; const h = DRAW[o.kind](row, P); if (h !== r.sig) { r.sig = h; r.face.innerHTML = h; }
+        if (o.talk && !r.talk) { const at = document.createElement("div"); at.className = "bd-tk"; r.el.append(at); r.talk = o.talk(at, row); if (!r.talk) at.remove(); }
       });
     });
-    els.forEach((r, row) => { if (!live.has(row)) { r.el.remove(); els.delete(row); } });
-    const t = s.rows.length ? "" : o.none(); if (none.innerHTML !== t) none.innerHTML = t;
+    if (o.add && o.kind === "갤러리") { const G1 = body.lastElementChild; if (!G1.querySelector(":scope>.bd-new")) G1.insertAdjacentHTML("beforeend", '<button type="button" class="bd-new" data-bk="add">' + icon("plus", 18, 2) + "추가</button>"); }
+    els.forEach((r, row) => { if (!live.has(row)) { if (r.talk) r.talk.destroy(); r.el.remove(); els.delete(row); } });
+    put(none, s.rows.length ? "" : o.none());
   }
 
   // ── 상태 · 효과 ──
@@ -188,10 +208,10 @@ export function board(box, o) {
   };
   const H = {
     click(e) {
-      if (W && e.target.closest(".bw")) return; const b = e.target.closest("[data-bk]"), row = rowAt(e.target); if (edit && edit.host.contains(e.target)) return;
+      if (e.target.closest(".bw,.tk")) return; const b = e.target.closest("[data-bk]"), row = rowAt(e.target); if (edit && edit.host.contains(e.target)) return;
       if (b) { focus(); return ACT[b.dataset.bk](b, row); } if (row !== undefined) { focus(); return aside(row); } if (!e.target.closest(".bd-g")) send({ type: "away" });
     },
-    contextmenu(e) { const row = e.target === box && s.sel ? s.sel.row : rowAt(e.target); if (row === undefined || edit) return; e.preventDefault(); pick(row); const q = els.get(row).el.getBoundingClientRect(), key = e.target === box; o.fx({ t: "rowMenu", row, col: lead, x: key ? q.left : e.clientX, y: key ? q.bottom : e.clientY }); },
+    contextmenu(e) { const row = e.target === box && s.sel ? s.sel.row : rowAt(e.target); if (row === undefined || edit || e.target.closest(".tk")) return; e.preventDefault(); pick(row); const q = els.get(row).el.getBoundingClientRect(), key = e.target === box; o.fx({ t: "rowMenu", row, col: lead, x: key ? q.left : e.clientX, y: key ? q.bottom : e.clientY }); },
     keydown(e) {
       if (e.target !== box || edit || e.isComposing) return; const mod = e.ctrlKey || e.metaKey;
       if (mod && /^[zZyY]$/.test(e.key)) return send({ type: "key", key: e.key, ctrl: true, shift: e.shiftKey }, e); if (mod || e.altKey) return;
@@ -206,5 +226,5 @@ export function board(box, o) {
   };
   Object.keys(H).forEach((k) => box.addEventListener(k, H[k]));
   const ro = new ResizeObserver(() => { const n = thin(box.clientWidth); if (n !== size) { size = n; draw(); } }); size = thin(box.clientWidth); ro.observe(box); draw();
-  return { el: box, send, redraw: draw, focus, show, state: () => s, slots, chips: () => T.chips(s, (k) => C[k].label).filter((c) => c.k !== "hide"), destroy() { dead = true; ro.disconnect(); if (W) W.destroy(); Object.keys(H).forEach((k) => box.removeEventListener(k, H[k])); } };
+  return { el: box, send, redraw: draw, focus, show, state: () => s, slots, chips: () => T.chips(s, (k) => C[k].label).filter((c) => c.k !== "hide"), destroy() { dead = true; ro.disconnect(); if (W) W.destroy(); els.forEach((r) => { if (r.talk) r.talk.destroy(); }); Object.keys(H).forEach((k) => box.removeEventListener(k, H[k])); } };
 }

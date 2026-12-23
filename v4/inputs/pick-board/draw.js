@@ -13,6 +13,8 @@
 import { css, esc, put, style } from "../../core/dom.js";
 import { place } from "../../core/pop.js";
 import { icon } from "../../icons/icon.js";
+import { linked } from "../../icons/rowicon.js";
+import { people } from "../../icons/avatar.js";
 import { colorCss, colorHead, colorRow } from "../color/draw.js";
 import { faceCss } from "../face.js";
 import * as L from "./logic.mjs";
@@ -69,9 +71,11 @@ const editOf = (o) => (typeof o.edit === "function" ? o.edit() : o.edit) || null
 const state = (o, v) => { const E = editOf(o); return L.init(Object.assign({}, o, { v, opts: list(o), edit: !!E, named: !!(E && E.name), add: !!(E && E.add) })); };
 const join = (v) => (Array.isArray(v) ? v.join(", ") : v);
 
-/* 값 하나: 이어진 값 = 밑줄 글 · 상태(선택지의 dot) = 점 + 글자(대표 261223) · 옵션 = 색 칩(색 '없음' = 칩 없이 글 — 열 이름 · 조건처럼 옵션이 아닌 목록) */
+export const PERSON = "사람";   /* 선택지의 mark 가 이것이면 아이콘 대신 사람 동그라미 */
+/* 값 하나: 이어진 값 = 표지(mark 아이콘 이름 · c 주인 색) + 밑줄 글 · 상태(선택지의 dot) = 점 + 글자(대표 261223) · 옵션 = 색 칩(색 '없음' = 칩 없이 글 — 열 이름 · 조건처럼 옵션이 아닌 목록) */
 function one(p) {
-  if (p.kind) return '<span class="pk-link">' + esc(p.t) + "</span>";
+  if (p.mark === PERSON) return people(p.t);
+  if (p.kind) { const name = '<span class="pk-link">' + esc(p.t) + "</span>"; return p.mark ? linked({ icon: p.mark, tone: toneOf(p.c) }, name) : name; }
   if (p.c === "없음") return '<span class="pk-t">' + esc(p.t) + "</span>";
   const c = toneOf(p.c);
   if (p.dot) return '<span class="pk-st"><span class="pk-dot" style="--bg:' + tone(c[2]) + '"></span><span class="pk-t">' + esc(p.t) + "</span></span>";
