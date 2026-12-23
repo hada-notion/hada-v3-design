@@ -25,7 +25,7 @@ export const sidebarCss = css`
 .sd-s[aria-current="page"]{font-weight:var(--굵기-700);background:var(--틀-고리)}
 .sd-s>svg{flex:none;display:block}
 .sd-s>b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:inherit}
-.sd-num{width:var(--크기-18);height:var(--크기-18);flex:none;border-radius:var(--모서리-작은);background:var(--회색-2);color:var(--회색-6);font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기);display:flex;align-items:center;justify-content:center}
+.sd-num{min-width:var(--크기-18);box-sizing:border-box;padding:0 var(--간격-붙임);height:var(--크기-18);flex:none;border-radius:var(--모서리-작은);background:var(--회색-2);color:var(--회색-6);font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기);display:flex;align-items:center;justify-content:center}
 .sd-s[aria-current="page"] .sd-num{background:var(--강조);color:var(--회색-1)}
 .sd-mark{flex:none;font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-6);display:inline-flex;align-items:center}
 .sd-tip{flex:none;margin:var(--간격-칸여백) var(--간격-기본) 0 var(--간격-칸여백);font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);line-height:1.5;color:var(--회색-5);white-space:nowrap;letter-spacing:var(--자간-좁힘)}

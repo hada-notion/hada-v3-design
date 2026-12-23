@@ -32,6 +32,8 @@ export const SRV = (function () {
   }
   // 로그인이 끊김(261208 대표 "로그인 끊기면 로그인 화면으로") — 입구가 받아 로그인 화면을 띄움
   function lost() { try { window.dispatchEvent(new Event('hada-srv-lost')); } catch (e) {} }
+  // 무엇이 바뀌었음(답의 seq = 알림 번호는 저장한 답에만 있음) — 왼쪽 메뉴의 숫자 배지가 받아 다시 셈
+  function wrote() { try { window.dispatchEvent(new Event('hada-srv-wrote')); } catch (e) {} }
   function j(r) { if (r.status === 401) lost(); return r.json().catch(function () { return { ok: false, why: '확인하지 못함' }; }); }
   // 구글에서 돌아온 주소의 거절 문구(초대 안 된 계정 등) — 읽고 주소에서 지움
   // keys: 지울 칸(code는 supabase-js가 세션으로 바꾼 뒤에만 지움)
@@ -59,7 +61,7 @@ export const SRV = (function () {
     call: function (op) {
       return load().then(function () { return sb.auth.getSession(); }).then(function (r) {
         var s = r.data.session; if (!s) { lost(); return { ok: false, why: '로그인 정보 없음' }; }
-        return fetch(fn('academy-window'), { method: 'POST', headers: { authorization: 'Bearer ' + s.access_token, apikey: KEY, 'content-type': 'application/json' }, body: JSON.stringify(op) }).then(j);
+        return fetch(fn('academy-window'), { method: 'POST', headers: { authorization: 'Bearer ' + s.access_token, apikey: KEY, 'content-type': 'application/json' }, body: JSON.stringify(op) }).then(j).then(function (x) { if (x && x.ok && x.seq != null) wrote(); return x; });
       }, function () { return { ok: false, why: 'net' }; });
     },
     // 탭으로 돌아올 때 세션 확인(만료면 supabase-js가 갱신, 못 하면 끊김)
