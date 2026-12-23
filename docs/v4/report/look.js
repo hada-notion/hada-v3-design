@@ -2,13 +2,13 @@
 //   sec(제목, 옆 글, 안) 구역 · li({ icon, tone, title, sub, right, more, act, v }) 줄 · mark(색, 그림, 글) 꼬리표 · nums([{ label, text, unit, sub, up }]) 숫자 셋 · note(누구, 글) · blank(없음, 언제) · go(글, 누름, 값) 이어 보기
 //   누름 이름 = data-a(값 data-v). 크기는 손가락 기준(누르는 칸 44), post({ av, title, sub, big 크게 보일 글, body 이어지는 글, facts [작은 줄], id }) 소식의 게시물 하나 · 구역 사이는 넓게 · 구역 안은 선 하나로 나눔(상자 없음)
 // 규칙: 서버 저장소 docs/결정/화면/학부모-보고서-HTML-작업.md · 학부모-보고서-말투-날짜-단추.md. 모양 원본: docs/report
-import { css, esc } from "../core/dom.js?v=18c94596";
-import { icon } from "../icons/icon.js?v=18c94596";
-import { segCss } from "../page/seg.js?v=18c94596";
-import { tabsCss } from "../page/tabs.js?v=18c94596";
-import { stateCss } from "../page/state.js?v=18c94596";
-import { docCss } from "./doc.js?v=18c94596";
-import { chartCss } from "./chart.js?v=18c94596";
+import { css, esc } from "../core/dom.js?v=832abe80";
+import { icon } from "../icons/icon.js?v=832abe80";
+import { segCss } from "../page/seg.js?v=832abe80";
+import { tabsCss } from "../page/tabs.js?v=832abe80";
+import { stateCss } from "../page/state.js?v=832abe80";
+import { docCss } from "./doc.js?v=832abe80";
+import { chartCss } from "./chart.js?v=832abe80";
 export const fontCss = '@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap")';
 export const reportCss = segCss + tabsCss + stateCss + docCss + chartCss + css`
 body{margin:0;background:var(--회색-1);color:var(--회색-9);font-family:var(--글꼴-기본);font-size:var(--글자-16);-webkit-text-size-adjust:100%}
@@ -100,8 +100,7 @@ button.rp-c{cursor:pointer}
 .rp-wk{padding:var(--간격-붙임) 0 var(--간격-기본);border-bottom:var(--선-구분)}
 .rp-wk .rp-c{height:var(--크기-34)}
 .rp-br{height:var(--크기-20);margin:var(--간격-1) var(--간격-1) 0;padding:0 var(--간격-5);border-radius:var(--모서리-2);background:var(--bg);color:var(--ink);font-size:var(--글자-11);font-weight:var(--굵기-600);line-height:var(--크기-20);text-align:left;overflow:hidden;white-space:nowrap;grid-column:var(--s)/span var(--n)}
-/* 소식 — 받은 보고서마다 게시물 하나(대표 261224 "SNS 피드 같은 느낌") */
-.rp-fd{max-width:var(--창폭-작은);margin:0 auto}
+/* 소식 — 비교과만, 받은 보고서마다 게시물 하나(대표 261224) */
 .rp-av{flex:none;width:var(--크기-36);height:var(--크기-36);border-radius:var(--모서리-원);background:var(--강조-연함);color:var(--강조-진함);display:flex;align-items:center;justify-content:center;font-size:var(--글자-13);font-weight:var(--굵기-700)}
 .rp-ft,.rp-p>header{display:flex;align-items:center;gap:var(--간격-칸여백)}
 .rp-ft{padding-bottom:var(--간격-틀)}

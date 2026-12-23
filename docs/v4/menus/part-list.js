@@ -2,12 +2,12 @@
 //   partList(부품 이름, P 구성, { call 창구, H 물을 창의 재료(form.js), branch(), sync(주인 줄) 주인 줄을 다시 읽음 }) → 선언
 //     줄은 첫 열이 윗줄, 나머지가 아랫줄. 열의 꼴(날짜 · 금액 · 크기)은 추가 칸의 kind, 없으면 서버 칸 이름(…_on 날짜 · …_month 달 · …_at 시각)이나 값의 꼴(칸 주소가 없는 것)로 앎 — 고칠 수 있는 것은 이 표의 제 칸뿐(이어진 이름은 보기만)
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 160 · 161(subs)
-import { sizeText } from "../inputs/file/logic.mjs?v=18c94596";
-import { openFile, pickFile, putFile } from "../server/files.js?v=18c94596";
-import { CODEC, cellText, say } from "../server/rows.mjs?v=18c94596";
-import { shared, sideRows } from "../server/side-rows.mjs?v=18c94596";
-import { columns } from "./fields.mjs?v=18c94596";
-import { askForm } from "./form.js?v=18c94596";
+import { sizeText } from "../inputs/file/logic.mjs?v=832abe80";
+import { openFile, pickFile, putFile } from "../server/files.js?v=832abe80";
+import { CODEC, cellText, say } from "../server/rows.mjs?v=832abe80";
+import { shared, sideRows } from "../server/side-rows.mjs?v=832abe80";
+import { columns } from "./fields.mjs?v=832abe80";
+import { askForm } from "./form.js?v=832abe80";
 
 const RO = "여기서는 보기만 합니다", KIND = [[/_on$|_(start|end)$/, "날짜"], [/_month$/, "달"], [/_at$/, "날짜시각"]];
 export function partList(key, P, X) {

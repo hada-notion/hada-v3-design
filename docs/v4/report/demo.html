@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>학습 리포트 시험판</title>
-<style>@import url("../values/values.css?v=18c94596");</style>
+<style>@import url("../values/values.css?v=832abe80");</style>
 </head>
 <body>
 <div id="app"></div>
 <script type="module">
 // 학부모 보고서 시험판 — 서버 없이 지어낸 값으로 같은 화면을 봄(실제 학원 · 학생 아님). 답의 꼴은 서버 academy-guardian 과 같음.
 //   ?open=report-<id> · letter-YYYY-MM · ?t=gone(꺼진 링크) · busy(요청 많음) · edge(숨김 · 꺾쇠 · 겹치는 일정) · old(옛 보고서 — 새 키 없음) · new(보고서가 아직 없는 학생) · soon(수강 시작 전) · art(비교과 클래스 하나)
-import { start } from "./app.js?v=18c94596";
+import { start } from "./app.js?v=832abe80";
 let answer;
 (function () {
   var n = 0;
@@ -152,7 +152,7 @@ let answer;
     }
     // 비교과 — 과제 · 평가 없이 글과 한 일만(사진 · 영상 값은 서버에 생기면 더함)
     if (q.t === 'art') {
-      var C = '초등 수채화 B반', D = [['2026-12-08', '저녁 풍경 그리기', '물을 먼저 칠하고 색을 떨어뜨리는 순서를 스스로 지켰어요. 노을 부분의 번짐이 특히 자연스러웠어요.'], ['2026-12-03', '마른 종이에 겹쳐 칠하기', '색이 마를 때까지 기다렸다가 한 겹 더 올렸어요. 서두르지 않는 모습이 좋았어요.'], ['2026-12-01', '물 조절하기', null]].map(function (d, i) { return { id: 'art-' + i, cycle: '일일', from: d[0], to: d[0], class: C, summary: { 결과: '출석', 한마디: d[2], 학습준비: [], 학습기록: [{ title: '예시 수채화 기초', kind: '프로그램', range: null, content: d[1] }], 숨김: ['평가'] }, memo: null, class_memo: null, sent_at: sent(d[0], '18:20') }; }).concat({ id: 'art-m', cycle: '월간', from: '2026-11-01', to: '2026-11-30', class: C, summary: { 출석률: 100, 출석: '8/8', 진도: [{ title: '예시 수채화 기초', kind: '프로그램', unit: '회', units: 12, current: 5, 진도: 42 }], 학습기록: [], 숨김: ['평가'] }, memo: '한 달 동안 물 조절이 눈에 띄게 늘었어요.', class_memo: null, sent_at: sent('2026-12-01', '18:50') });
+      var C = '초등 수채화 B반', D = [['2026-12-08', '저녁 풍경 그리기', '물을 먼저 칠하고 색을 떨어뜨리는 순서를 스스로 지켰어요. 노을 부분의 번짐이 특히 자연스러웠어요.'], ['2026-12-03', '마른 종이에 겹쳐 칠하기', '색이 마를 때까지 기다렸다가 한 겹 더 올렸어요. 서두르지 않는 모습이 좋았어요.'], ['2026-12-01', '물 조절하기', null]].concat(['11-26', '11-24', '11-19', '11-17', '11-12', '11-10', '11-05', '11-03'].map(function (d, i) { return ['2026-' + d, '붓 연습 ' + (8 - i), '한 획씩 천천히 그어 보며 힘을 고르게 쓰는 연습을 했어요.']; })).map(function (d, i) { return { id: 'art-' + i, cycle: '일일', from: d[0], to: d[0], class: C, summary: { 결과: '출석', 한마디: d[2], 학습준비: [], 학습기록: [{ title: '예시 수채화 기초', kind: '프로그램', range: null, content: d[1] }], 숨김: ['평가'] }, memo: null, class_memo: null, sent_at: sent(d[0], '18:20') }; }).concat({ id: 'art-m', cycle: '월간', from: '2026-11-01', to: '2026-11-30', class: C, summary: { 출석률: 100, 출석: '8/8', 진도: [{ title: '예시 수채화 기초', kind: '프로그램', unit: '회', units: 12, current: 5, 진도: 42 }], 학습기록: [], 숨김: ['평가'] }, memo: '한 달 동안 물 조절이 눈에 띄게 늘었어요.', class_memo: null, sent_at: sent('2026-12-01', '18:50') });
       if (q.op === 'reportView') { var a = q.report ? D.filter(function (x) { return x.id === q.report; })[0] : D[0]; return a ? { status: 200, body: { ok: true, report: Object.assign({ student: S }, a), list: D.map(function (x) { return { id: x.id, cycle: x.cycle, from: x.from, to: x.to, class: x.class, sent_at: x.sent_at, 결과: '출석' }; }) } } : GONE; }
       return q.month && q.month !== '2026-12' ? GONE : { status: 200, body: { ok: true, academy: '하다학원(예시)', branch: BR, student: S, classes: [C], month: '2026-12', letter: null, plans: [], months: [] } };
     }

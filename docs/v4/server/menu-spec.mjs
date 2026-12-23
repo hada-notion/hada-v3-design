@@ -14,6 +14,7 @@ export function menuSpec(call, disk, all) {
   try { use(disk.getItem(KEY)); } catch (e) { raw = ""; now = wide = []; }
   return {
     all: !!all, menus: () => now, across: () => wide, icon: (key) => icons[key] || "", at: (key, off) => every().flatMap((g) => g.menus).find((m) => m.key === key) || (off === true ? raws.get(key) : undefined),
+    twinOf: (key) => now.flatMap((g) => g.menus).find((m) => m.weekly && m.weekly.twin === key),   /* 제목 스위치의 짝(weekly.twin)을 거꾸로 */
     homeOf: (view) => (now.flatMap((g) => g.menus).filter((m) => m.view === view).sort((a, b) => !!a.where - !!b.where)[0] || {}).key || "",   /* 그 보기의 자료가 사는 메뉴 */
     async read() {
       const r = (await Promise.resolve(call({ op: "menuSpec" })).catch(() => null)) || { ok: false, why: "net" }; if (!r.ok || !Array.isArray(r.menus)) return { ok: false, why: r.why };

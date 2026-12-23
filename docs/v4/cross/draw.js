@@ -1,8 +1,8 @@
 // 교차표 — 줄(Y) × 열(X) 칸을 그리는 마스터 하나. 값을 받아 글만 돌려준다(어느 메뉴인지 모른다). 출석부 · 과목 지도가 같이 쓴다.
-//   crossHtml({ name, corner 왼쪽 위 글, say 위의 한 줄, ys [{ k, t, s 작은 글 }], xs [{ k, t, s, hue 요일 색 }], cell(y, x) → 칸 글, wide 넓은 칸(두 줄 글), ends [{ t, at(y) → 글 }] 끝 열, foot [{ t, at(x) → 글 }] 끝 줄, more { x · y 더하기 단추 글 } 있으면 머리를 누를 수 있음(data-ax · data-k)과 끝에 더하기 단추(data-more) }) → 글
+//   crossHtml({ name, corner 왼쪽 위 글, say 위의 한 줄, ys [{ k, t, s 작은 글, face 이름 대신 놓을 글(표지 + 이름) }], xs [{ k, t, s, hue 요일 색 }], cell(y, x) → 칸 글, wide 넓은 칸(두 줄 글), full 카드를 쌓는 칸(폭을 고르게 다 씀), add(y, x) → 칸의 빈 곳을 누를 때의 열쇠, ends [{ t, at(y) → 글 }] 끝 열, foot [{ t, at(x) → 글 }] 끝 줄, more { x · y 더하기 단추 글 } 있으면 머리를 누를 수 있음(data-ax · data-k)과 끝에 더하기 단추(data-more) }) → 글
 //   mark(글, [바탕, 글자], 도움말) → 좁은 칸의 한 글자 · card(줄 열쇠, 제목, 작은 글) → 넓은 칸의 두 줄 · blank(열쇠, 글) → 채울 수 있는 빈 칸(data-put)
 // 규칙: 서버 저장소 docs/기준/화면/조립/레이아웃-확정-261215.md 3-1(합계 = 끝 열 · 끝 줄, 날짜 열은 좁게 · 옵션은 첫 글자 + 색) · docs/결정/화면/커리큘럼-지도-배치.md(칸 폭 고정 · 왼쪽 정렬)
-import { css, esc } from "../core/dom.js?v=18c94596";
+import { css, esc } from "../core/dom.js?v=832abe80";
 export const crossCss = css`
 .cr{border-collapse:separate;border-spacing:0;font-size:var(--글자-13);color:var(--회색-9)}
 .cr th,.cr td{box-sizing:border-box;height:var(--크기-40);padding:0;border-bottom:var(--선-구분);border-right:var(--선-구분);background:var(--회색-1);text-align:center;font-weight:var(--굵기-400);white-space:nowrap}
@@ -14,10 +14,15 @@ export const crossCss = css`
 .cr .x{min-width:var(--크기-28)}
 .cr .sun,.cr .sun small{color:var(--빨강-6)}
 .cr .sat,.cr .sat small{color:var(--파랑-7)}
+.cr .now,.cr .now small{color:var(--강조);font-weight:var(--굵기-700)}
 .cr .n{min-width:var(--크기-44);padding:0 var(--간격-기본);background:var(--바탕-종이)}
 .cr-m{display:inline-flex;align-items:center;justify-content:center;width:var(--크기-20);height:var(--크기-20);margin:var(--간격-1);border-radius:var(--모서리-4);background:var(--bg);color:var(--ink);font-size:var(--글자-12);font-weight:var(--굵기-500)}
 .cr.wide .x{width:var(--크기-200);min-width:var(--크기-200);max-width:var(--크기-200);padding:var(--간격-붙임);text-align:left}
 .cr.wide thead .x{padding:0 var(--간격-칸여백);color:var(--회색-9);font-weight:var(--굵기-500)}
+.cr.full{width:100%}
+.cr.full .x{width:calc(100% / var(--n));min-width:var(--크기-120);padding:var(--간격-붙임);text-align:left;vertical-align:top;white-space:normal}
+.cr.full thead .x{padding:0 var(--간격-칸여백);vertical-align:middle}
+.cr.full tbody :is(th:first-child,.n){padding-top:var(--간격-칸여백);vertical-align:top}
 .cr-c{width:100%;padding:var(--간격-6) var(--간격-기본);border:0;border-radius:var(--모서리-4);background:transparent;font-family:inherit;font-size:var(--글자-13);color:inherit;text-align:left;cursor:pointer}
 .cr-c b,.cr-c small{display:block;overflow:hidden;text-overflow:ellipsis}
 .cr-c b{font-weight:var(--굵기-500)}
@@ -35,7 +40,7 @@ export const blank = (id, t) => '<button type="button" class="cr-c cr-p" data-pu
 export function crossHtml(o) {
   const ax = (a, k) => (o.more ? ' tabindex="0" data-ax="' + a + '" data-k="' + esc(k) + '"' : ""), more = (a) => '<button type="button" class="cr-a" data-more="' + a + '">' + esc(o.more[a]) + "</button>", last = o.more ? '<td class="x"></td>' : "";
   const E = o.ends || [], th = (x) => '<th class="x' + (x.hue || "") + '" scope="col"' + ax("x", x.k) + ">" + esc(x.t) + small(x.s) + "</th>", n = (t) => '<td class="n">' + esc(t) + "</td>";
-  return (o.say ? '<div class="cr-s">' + esc(o.say) + "</div>" : "") + '<table class="cr' + (o.wide ? " wide" : "") + '" aria-label="' + esc(o.name) + '"><thead><tr><th scope="col">' + esc(o.corner) + "</th>" + o.xs.map(th).join("") + E.map((x) => '<th class="n" scope="col">' + esc(x.t) + "</th>").join("") + (o.more ? '<td class="x">' + more("x") + "</td>" : "") + "</tr></thead><tbody>" +
-    o.ys.map((y) => '<tr><th scope="row"' + ax("y", y.k) + ">" + esc(y.t) + small(y.s) + "</th>" + o.xs.map((x) => '<td class="x">' + o.cell(y, x) + "</td>").join("") + E.map((e) => n(e.at(y))).join("") + last + "</tr>").join("") + (o.more ? '<tr><td class="x" colspan="' + (o.xs.length + 2) + '">' + more("y") + "</td></tr>" : "") +
+  return (o.say ? '<div class="cr-s">' + esc(o.say) + "</div>" : "") + '<table class="cr' + (o.wide ? " wide" : o.full ? " full" : "") + '" style="--n:' + o.xs.length + '" aria-label="' + esc(o.name) + '"><thead><tr><th scope="col">' + esc(o.corner) + "</th>" + o.xs.map(th).join("") + E.map((x) => '<th class="n" scope="col">' + esc(x.t) + "</th>").join("") + (o.more ? '<td class="x">' + more("x") + "</td>" : "") + "</tr></thead><tbody>" +
+    o.ys.map((y) => '<tr><th scope="row"' + ax("y", y.k) + ">" + (y.face || esc(y.t)) + small(y.s) + "</th>" + o.xs.map((x) => '<td class="x"' + (o.add && o.add(y, x) ? ' data-add="' + esc(o.add(y, x)) + '"' : "") + ">" + o.cell(y, x) + "</td>").join("") + E.map((e) => n(e.at(y))).join("") + last + "</tr>").join("") + (o.more ? '<tr><td class="x" colspan="' + (o.xs.length + 2) + '">' + more("y") + "</td></tr>" : "") +
     (o.foot || []).map((f) => '<tr><th scope="row">' + esc(f.t) + "</th>" + o.xs.map((x) => n(f.at(x))).join("") + E.map(() => n("")).join("") + "</tr>").join("") + "</tbody></table>";
 }

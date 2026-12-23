@@ -1,40 +1,40 @@
 // 앱 — 입구(로그인 → 관 고르기)를 띄우고, 들어오면 공용 틀을 그린다. 틀의 상태는 여기 한 곳, 부품은 값을 받아 그리기만 한다.
 // 작동 원본: project/Full.dc.html ▼틀:코드(frSide · frFit · 메뉴 누름 · 프로필 · 학원 칸 · 채팅 여닫기) · tools/build-app.cjs(주소 ↔ 메뉴 · Alt 키 · 관 바꾸기)
-import { FACES } from "./icons/faces.js?v=18c94596";
-import { css, style, put, on } from "./core/dom.js?v=18c94596";
-import { iconBtnCss } from "./core/iconbtn.js?v=18c94596";
-import { N } from "./values/values.js?v=18c94596";
-import { BRANCH } from "./server/branch.js?v=18c94596";
-import { SRV } from "./server/server.js?v=18c94596";
-import { say } from "./server/rows.mjs?v=18c94596";
-import { viewPrefs } from "./server/view-prefs.mjs?v=18c94596";
-import { menuSpec } from "./server/menu-spec.mjs?v=18c94596";
-import { ROLE } from "./server/role.js?v=18c94596";
-import { LOGOS } from "./icons/logos.js?v=18c94596";
-import { startGate, logout, reBranch, switchBr, inApp, G, ACA } from "./entry/gate.js?v=18c94596";
-import { routes } from "./route.js?v=18c94596";
-import { layout, place, layoutCss, fit } from "./frame/layout.js?v=18c94596";
-import { academy, academyMenu, academyCss } from "./frame/academy.js?v=18c94596";
-import { topbar, topbarCss } from "./frame/topbar.js?v=18c94596";
-import { profileMenu, profileCss } from "./frame/profile.js?v=18c94596";
-import { popoverCss } from "./frame/popover.js?v=18c94596";
-import { sidebar, sidebarCss } from "./frame/sidebar.js?v=18c94596";
-import { chat, chatCss } from "./frame/chat.js?v=18c94596";
-import { bottombar, bottombarCss, BASE_KEYS } from "./frame/bottombar.js?v=18c94596";
-import { toast } from "./frame/toast.js?v=18c94596";
-import { josa } from "./core/josa.mjs?v=18c94596";
-import { env } from "./frame/env.js?v=18c94596";
-import { skin } from "./frame/skin.js?v=18c94596";
-import { ask } from "./core/ask.js?v=18c94596";
-import { SOON, loadingBox, stateBox, stateCss } from "./page/state.js?v=18c94596";
-import { viewSet } from "./view/set.js?v=18c94596";
-import { calView } from "./view/cal.js?v=18c94596";
-import { cardsView } from "./view/cards.js?v=18c94596";
-import { docView } from "./view/doc.js?v=18c94596";
-import { skinView } from "./view/skin.js?v=18c94596";
-import { soonView } from "./view/soon.js?v=18c94596";
-import { screenOf } from "./menus/index.js?v=18c94596";
-import { badges } from "./menus/badges.mjs?v=18c94596";
+import { FACES } from "./icons/faces.js?v=832abe80";
+import { css, style, put, on } from "./core/dom.js?v=832abe80";
+import { iconBtnCss } from "./core/iconbtn.js?v=832abe80";
+import { N } from "./values/values.js?v=832abe80";
+import { BRANCH } from "./server/branch.js?v=832abe80";
+import { SRV } from "./server/server.js?v=832abe80";
+import { say } from "./server/rows.mjs?v=832abe80";
+import { viewPrefs } from "./server/view-prefs.mjs?v=832abe80";
+import { menuSpec } from "./server/menu-spec.mjs?v=832abe80";
+import { ROLE } from "./server/role.js?v=832abe80";
+import { LOGOS } from "./icons/logos.js?v=832abe80";
+import { startGate, logout, reBranch, switchBr, inApp, G, ACA } from "./entry/gate.js?v=832abe80";
+import { routes } from "./route.js?v=832abe80";
+import { layout, place, layoutCss, fit } from "./frame/layout.js?v=832abe80";
+import { academy, academyMenu, academyCss } from "./frame/academy.js?v=832abe80";
+import { topbar, topbarCss } from "./frame/topbar.js?v=832abe80";
+import { profileMenu, profileCss } from "./frame/profile.js?v=832abe80";
+import { popoverCss } from "./frame/popover.js?v=832abe80";
+import { sidebar, sidebarCss } from "./frame/sidebar.js?v=832abe80";
+import { chat, chatCss } from "./frame/chat.js?v=832abe80";
+import { bottombar, bottombarCss, BASE_KEYS } from "./frame/bottombar.js?v=832abe80";
+import { toast } from "./frame/toast.js?v=832abe80";
+import { josa } from "./core/josa.mjs?v=832abe80";
+import { env } from "./frame/env.js?v=832abe80";
+import { skin } from "./frame/skin.js?v=832abe80";
+import { ask } from "./core/ask.js?v=832abe80";
+import { SOON, loadingBox, stateBox, stateCss } from "./page/state.js?v=832abe80";
+import { viewSet } from "./view/set.js?v=832abe80";
+import { calView } from "./view/cal.js?v=832abe80";
+import { cardsView } from "./view/cards.js?v=832abe80";
+import { docView } from "./view/doc.js?v=832abe80";
+import { skinView } from "./view/skin.js?v=832abe80";
+import { soonView } from "./view/soon.js?v=832abe80";
+import { screenOf } from "./menus/index.js?v=832abe80";
+import { badges } from "./menus/badges.mjs?v=832abe80";
 
 // 주소에 ?menus=all 이면 아직 켜지 않은 메뉴도 보임(대표 검토용 — 서버 저장소 넘김 뒤 47)
 // 메뉴 구성 = 서버가 주는 것 하나(이름 · 차례 · 탭 · 항목). 기기에 둔 마지막 구성으로 먼저 그리고, 새로 받은 것이 다르면 바꾼다(syncMenus)
@@ -79,11 +79,11 @@ function screen(fresh) {
   const spec = screenOf(SPEC.at(key), R.group(key).name, SPEC);
   if (fresh || key !== viewKey) { if (view) view.destroy(); viewKey = key; hist({}); body.innerHTML = "";
     view = !spec ? soonView(body, SPEC.at(key), R.group(key).name) : (spec.cal ? calView : spec.cards ? cardsView : spec.doc ? docView : spec.skin ? skinView : viewSet)(body, spec, { hist, sign: () => ({ place: who().where, name: who().name }), notice: toast, prefs: PREFS, go: (loc, swap) => {
-      const u = R.url(loc.key || S.m, loc.row, loc.tab), day = loc.day || (swap && loc.row ? (history.state || {}).day : null), to = { open: loc.open, day, only: loc.only }, br = loc.branch ? numOf(loc.branch) : BRANCH.cur();
+      const u = R.url(loc.key || S.m, loc.row, loc.tab), day = loc.day || (swap && loc.row ? (history.state || {}).day : null), to = { open: loc.open, day, only: loc.only, five: loc.five }, br = loc.branch ? numOf(loc.branch) : BRANCH.cur();
       if (swap) { history.replaceState(to, "", u); return fromHash(); } if (location.hash === u && br === BRANCH.cur()) return;
-      history.replaceState(Object.assign({}, history.state, { spot: view.spot ? view.spot() : null }), ""); history.pushState(Object.assign(to, { br: loc.branch || idNow() }), "", u); moved();   /* 뒤로 돌아오면 보던 줄 그대로 */
+      history.replaceState(Object.assign({}, history.state, { spot: view.spot ? view.spot() : null }, view.keep && view.keep()), ""); history.pushState(Object.assign(to, { br: loc.branch || idNow() }), "", u); moved();   /* 뒤로 돌아오면 보던 줄 그대로 */
     } }); }
-  const to = history.state || {}; if (view) view.show({ row: S.row, tab: S.tab, open: to.open, day: to.day, spot: to.spot, only: to.only }); if (to.open || to.spot) history.replaceState({ day: S.row ? to.day : null, only: to.only, br: to.br }, ""); paint();   /* 펼 줄 · 고를 줄은 한 번만. 날짜는 새로 고침해도 그 줄을 찾게 남김 */
+  const to = history.state || {}; if (view) view.show({ row: S.row, tab: S.tab, open: to.open, day: to.day, spot: to.spot, only: to.only, five: to.five }); if (to.open || to.spot) history.replaceState({ day: S.row || to.five ? to.day : null, only: to.only, five: to.five, br: to.br }, ""); paint();   /* 펼 줄 · 고를 줄은 한 번만. 날짜는 새로 고침해도 그 줄을 찾게 남김 */
 }
 /* 주소마다 그때의 관(id · 전체 관 "all")을 적어 둠 — 뒤로 가서 다른 관의 자리에 닿으면 그 관으로 바꿈. 안 적힌 주소 = 지금 관(전체 관의 메뉴면 전체 관) */
 const brOf = () => window.hadaMe.branches, idNow = () => (BRANCH.isAll() ? "all" : (brOf()[BRANCH.cur()] || {}).id), numOf = (id) => (id === "all" ? -1 : brOf().findIndex((b) => b.id === id));
