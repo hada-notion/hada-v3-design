@@ -1,14 +1,14 @@
-// 줄 아이콘 — 줄의 얼굴(둥근 사각 · 메뉴 모양 · 연한 바탕 + 진한 선). 표 첫 칸 앞에 놓는다.
+// 줄 아이콘 — 줄의 얼굴(메뉴 모양 · 바탕 없이 주인 색 선만). 표 첫 칸 · 목록 · 카드 앞에 놓는다. 이어진 값의 표지와 같은 꼴(대표 261224 — 상자 바탕은 페이지 · 보조창 머리뿐).
 //   rowIcon({ icon 아이콘 이름, tone [바탕, 글자] 값 이름 }) → 글(HTML). 어떤 모양 · 어떤 색인지는 부르는 쪽(명세)이 건넨다 — 여기는 메뉴 · 상태를 모른다.
 //   linked(같은 꼴, 이름 글) → 칸 안 이어진 값 = 표지 16(바탕 없이 색 선만) + 이름 · linkMark(같은 꼴) → 그 표지만
 // 규칙: docs/기준/화면/아이콘-제목-경로.md 2장(크기 넷) · 서버 저장소 docs/결정/화면/줄-아이콘.md(모양 = 그 메뉴 사이드 아이콘 · 색 = 보기 색, 학생 줄만 상태 색)
-// 모양 원본: tools/parts/tpl/table-grid.html 이름 칸 앞 아이콘 상자 · tools/parts/values/values.json 표지-줄(20 · 모서리-작은) · 표지-줄-그림(12 · 굵기 2)
 import { css, esc, style } from "../core/dom.js";
 import { icon } from "./icon.js";
 import { avatar } from "./avatar.js";
 
 export const rowIconCss = css`
-.ri{flex:none;box-sizing:border-box;width:var(--크기-20);height:var(--크기-20);display:inline-flex;align-items:center;justify-content:center;overflow:hidden;border-radius:var(--모서리-작은);background:var(--bg);color:var(--ink)}
+.ri{flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--ink)}
+.ri.pic{box-sizing:border-box;width:var(--크기-20);height:var(--크기-20);overflow:hidden;border-radius:var(--모서리-작은)}
 `;
 const picCss = css`.lg-pic{display:block;width:100%;height:100%;border-radius:inherit;object-fit:cover}`;
 const markCss = css`
@@ -23,4 +23,4 @@ export const linked = (o, name) => '<span class="lk">' + linkMark(o) + name + "<
 /* face = 직원 이름: 둥근 사각 대신 사람 동그라미 */
 /* pic = 올린 로고(학원 · 관): 상자를 빈 곳 없이 채움 · 모서리는 상자 것(4) · 테두리 없음(대표 261223). 로고 자리는 모두 이것 하나 */
 export const picOf = (url) => { style(picCss); return '<img src="' + esc(url) + '" alt="" class="lg-pic">'; };
-export const rowIcon = (o) => o.face ? avatar(o.face) : o.pic ? '<span class="ri" aria-hidden="true" style="--bg:transparent">' + picOf(o.pic) + "</span>" : '<span class="ri" aria-hidden="true" style="--bg:var(--' + o.tone[0] + ");--ink:var(--" + o.tone[1] + ')">' + icon(o.icon, 12, 2) + "</span>";
+export const rowIcon = (o) => o.face ? avatar(o.face) : o.pic ? '<span class="ri pic" aria-hidden="true">' + picOf(o.pic) + "</span>" : '<span class="ri" aria-hidden="true" style="--ink:var(--' + o.tone[1] + ')">' + icon(o.icon, 16, 2) + "</span>";

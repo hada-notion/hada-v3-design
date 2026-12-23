@@ -15,7 +15,7 @@ import { inputOf } from "./inputs.js";
 import { N } from "../values/values.js";
 
 export const cellCss = css`
-.cl-lead{display:flex;align-items:center;gap:var(--간격-기본);min-width:0}
+.cl-lead{min-width:0;display:flex;align-items:center;gap:var(--간격-붙임)}
 .cl-t{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .cl-hot{color:var(--주황-7)}
 .cl-dim{color:var(--회색-5)}
@@ -60,7 +60,7 @@ export function cellHtml(c, v, x) {
   if (x.bad) h = '<span class="cl-t">' + esc(x.bad.t) + "</span>";
   else if (est) h = '<span class="cl-t cl-dim">' + esc(est + EST) + "</span>";
   else { if (h == null) h = esc(x.text); if (!h.includes("<")) h = '<span class="cl-t">' + h + "</span>"; }
-  if (x.icon) h = '<span class="cl-lead">' + rowIcon(x.icon) + h + "</span>";
+  if (x.icon && !/class="(lk-m|av)[" ]/.test(h)) h = '<span class="cl-lead">' + rowIcon(x.icon) + h + "</span>";   /* 값에 이미 표지가 있으면(이어진 자료가 이름인 표) 하나만 */
   if (x.bad) h += '<span class="cl-bad">' + (x.bad.on ? errNote(x.bad.err) : "") + "</span>";
   return h;
 }

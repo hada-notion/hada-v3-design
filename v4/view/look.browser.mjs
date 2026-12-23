@@ -60,12 +60,12 @@ await t('체크 칸: 체크 모양으로 보임 · 한 번 = 고름 · 한 번 �
   await line(M + '.as ', '등록 보류').locator('.in-k-b').click(); await wait(); eq(await val(0, 'hold'), true, '보조창 줄'); eq(await d.locator('.in-k-b.on').count(), 1);
   await key('Control+z'); await wait(); eq(await val(0, 'hold'), false, '되돌리기');
 });
-await t('줄 아이콘: 이름 칸 앞 둥근 사각(20) · 메뉴 모양 · 색은 명세가 건넨 상태 색', async () => {
+await t('줄 아이콘: 이름 칸 앞 바탕 없는 선(16) · 메뉴 모양 · 색은 명세가 건넨 상태 색', async () => {
   const a = (await cell(0, 'name')).locator('.ri'), b = (await cell(6, 'name')).locator('.ri');   /* 첫 줄 = 재원 · 일곱째 줄 = 퇴원 */
-  const bx = await a.boundingBox(), tx = await (await cell(0, 'name')).locator('.cl-t').boundingBox(); eq([bx.width, bx.height], [20, 20]); eq(await a.locator('svg').count(), 1);
+  const bx = await a.boundingBox(), tx = await (await cell(0, 'name')).locator('.cl-t').boundingBox(); eq([bx.width, bx.height], [16, 16]); eq(await css(a, 'backgroundColor'), 'rgba(0, 0, 0, 0)'); eq(await a.locator('svg').count(), 1);
   yes(Math.abs(bx.y + bx.height / 2 - (tx.y + tx.height / 2)) <= 1, '아이콘과 이름이 세로 가운데');
   eq(await (await cell(0, 'name')).innerText(), await val(0, 'name'));
-  yes((await css(a, 'backgroundColor')) !== (await css(b, 'backgroundColor')), '상태마다 다른 색');
+  yes((await css(a, 'color')) !== (await css(b, 'color')), '상태마다 다른 색');
 });
 const flat = async (l) => { eq(await css(l, 'boxShadow'), 'none'); eq(await css(l, 'outlineStyle'), 'none'); };
 await t('정상 저장 = 아무 표시 없음(표 칸 · 보조창 줄 · 되돌리기)', async () => {
