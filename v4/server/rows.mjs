@@ -33,6 +33,8 @@ export const CODEC = {
     to: (t) => { const m = DAY.exec(t); return m ? { v: new Date(+m[1], m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)).toISOString() } : { why: DATE }; } },
 };
 
+/* 비율(0 ~ 1) = 퍼센트로 보임. 계산 값이라 고치지 않음 */
+CODEC.rate = { as: (t) => (isNaN(Number(t)) ? t : Math.round(Number(t) * 100) + "%"), to: () => ({ why: "계산된 값입니다" }) };
 /* 달 = 그 달 1일로 저장 */
 CODEC.month = { as: (t) => t.slice(0, 7).replace("-", "."), to: (t) => { const m = /^(\d{4})\D(\d{1,2})$/.exec(t); return m ? { v: m[1] + "-" + p2(m[2]) + "-01" } : { why: DATE }; } };
 

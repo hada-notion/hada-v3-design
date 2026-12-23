@@ -17,6 +17,7 @@ import { SRV } from "../server/server.js";
 import { threads } from "../server/thread.mjs";
 import { talk } from "../talk/draw.js";
 import { actJobs } from "./acts.js";
+import { cellParts } from "./cell-parts.js";
 import { askForm, startOf } from "./form.js";
 import { partList } from "./part-list.js";
 import { countOf } from "./counts.mjs";
@@ -94,7 +95,7 @@ export function serverList(m, own, SPEC, whose) {
   const branch = rows.branch, me = () => [].concat((window.hadaMe || {}).staff || [])[0] || "";
   /* 물을 창(form.js)의 재료 */
   const HF = { list: (key) => ITEMS.of(key), face, get me() { return me(); }, async rows(view, range) { const r = await call(Object.assign({ op: "slice", name: view }, range ? { range, month: range.from.slice(0, 7), branch: branch() } : {})).catch(() => null); if (!r || !r.ok) return null; if (!range) picks[view] = r.rows; await Promise.all(needsOf([view]).filter((v) => v !== view && !picks[v]).map((v) => slice(v).then((q) => { picks[v] = q && q.ok ? q.rows : []; }))); return r.rows; } };
-  const subs = Object.assign(talks ? { [TALK]: { key: TALK, draw: (host, o) => roomOf(host, o, true) } } : {}, Object.fromEntries(Object.entries(m.subs || {}).map(([k, P]) => [k, partList(k, P, { call, H: HF, branch, sync: (row) => STU.sync([row]) })])), X.subs);
+  const subs = Object.assign(talks ? { [TALK]: { key: TALK, draw: (host, o) => roomOf(host, o, true) } } : {}, Object.fromEntries(Object.entries(m.subs || {}).map(([k, P]) => [k, partList(k, P, { call, H: HF, branch, sync: (row) => STU.sync([row]) })])), cellParts({ call, id: (row, k) => cellOf(row, k), sync: (row) => STU.sync([row]) }), X.subs);
   const jobs = actJobs(m.acts, { STU, call, H: HF, branch }).concat(X.jobs || []);
   /* 추가할 때의 처음 값(make.start) · 다른 항목을 따라가는 값 · 겹침 알림(same) · 창구 말로 추가(op) */
   const MK = m.make || {}, need = m.need || [], follow = Object.fromEntries(Object.entries(MK.start || {}).filter(([k, x]) => x && x.of && COLS[k]).map(([k, x]) => [k, x.of]));

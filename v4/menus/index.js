@@ -4,11 +4,14 @@
 import { calViews, drawable, sheets, sums } from "./fields.mjs";
 import { serverList, sheetSet } from "./server-list.js";
 import { studentParts } from "./student-list.js";
+import { trashList } from "./trash-list.js";
+import { SRV } from "../server/server.js";
 
 const OWN = { "학생/학생 목록": studentParts }, KEEP = new Map();
 export function screenOf(m, group, SPEC) {
-  const parts = m && sheets(m, SPEC.at); if (!m || (!parts && !drawable(m) && !calViews(m).length && !sums(m))) return null;
+  const parts = m && sheets(m, SPEC.at); if (!m || (m.part !== "휴지통" && !parts && !drawable(m) && !calViews(m).length && !sums(m))) return null;
   const others = [...(m.pages || []).map((p) => p.open), (m.go || {}).menu, m.page].filter(Boolean).map(SPEC.at), t = JSON.stringify([m, group, others]), env = { all: SPEC.all, at: SPEC.at, icon: SPEC.icon, own: OWN }, was = KEEP.get(m.key); if (was && was.t === t) return was.spec;
+  if (m.part === "휴지통") { const spec = Object.assign(trashList(m, { call: (op) => SRV.call(op) }), { group }); KEEP.set(m.key, { t, spec }); return spec; }
   if (sums(m)) { const spec = { group, key: m.key, cards: { m, listOf: (key) => { const x = SPEC.at(key); return x ? screenOf(x, "", SPEC) : null; }, now: {} } }; KEEP.set(m.key, { t, spec }); return spec; }
   const forms = new Map(), form = (key) => { const x = SPEC.at(key); if (!x || !x.view || !x.fields.length || !x.table) return null; if (!forms.has(x)) forms.set(x, serverList(x, OWN[key], env)); return forms.get(x); };
   const spec = Object.assign(parts ? sheetSet(m, parts, env) : drawable(m) ? serverList(m, OWN[m.key], env) : {}, { group }, calViews(m).length ? { cal: { m, at: SPEC.at, form, now: {} } } : {}); KEEP.set(m.key, { t, spec }); return spec;

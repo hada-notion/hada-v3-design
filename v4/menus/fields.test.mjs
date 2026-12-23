@@ -45,3 +45,4 @@ test('표의 첫 열: 고정한 주인 먼저 · 제목이 항목에 없으면 �
   const x = { key: '가/수강', view: '수강', nav: 'tab', title: '수강', sub: ['영역'], tabs: [], fields: F }, [p, q] = pages({ key: '가/나', nav: 'tab', pages: [{ key: 'page:수강', name: '수강', open: '가/수강', by: '학생id', title: '클래스', sub: ['시작'] }, { key: 'page:시간', name: '시간', view: '블록', by: 'id', cols: ['시작'], inputs: { 시작: ['시각'] } }] }, () => x);
   assert.deepEqual([p.menu.title, p.menu.sub, headKey(p.menu)], ['클래스', ['시작'], '클래스']); assert.equal(q.menu.fields[0].input, '시각');
 });
+test('비율 칸: 0 ~ 1 을 퍼센트로 보임', () => { const c = columns({ key: 'x', fields: [{ key: 'a', name: '진도율', input: '글', kind: '비율', ro: '자동으로 셈' }] }, {}).a; assert.deepEqual([c.kind, c.as], ['숫자', 'rate']); assert.equal(CODEC.rate.as('0.1522'), '15%'); });
