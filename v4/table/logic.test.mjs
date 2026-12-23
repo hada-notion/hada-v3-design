@@ -625,3 +625,7 @@ test('처음에 숨긴 열 · 못 숨기는 열: 저장한 보기가 없으면 �
   assert.deepEqual(s.order, ['n', 'y', 'z']); assert.deepEqual(go(null), ['n', 'y', 'z']); assert.deepEqual(go({ order: ['n', 'z'], hidden: ['y', 'z'] }), ['n', 'y']); assert.deepEqual(go({ order: ['n', 'x', 'y', 'z'], hidden: [] }), ['n', 'x', 'y', 'z']);
   assert.deepEqual(on(s, { type: 'colHide', col: 'y' }).s.order, ['n', 'y', 'z']);
 });
+test('정렬: 값이 여럿인 선택 칸도 옵션 순서(오름 · 내림 모두 가나다 아님 — 대표 261223)', () => {
+  const V = { a: '가', b: '다, 나', c: '나', d: '', e: '모름' }, go = (dir) => arrange(Object.keys(V), { sort: [['k', dir]], text: (r) => V[r], cols: { k: { opts: ['다', '나', '가'] } } }).rows;
+  assert.deepEqual(go('asc'), ['b', 'c', 'a', 'e', 'd']); assert.deepEqual(go('desc'), ['e', 'a', 'c', 'b', 'd']);
+});

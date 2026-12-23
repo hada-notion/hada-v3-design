@@ -1,9 +1,9 @@
 // 옵션 목록 — 보기 '옵션항목'(목록 · 값 · 순서 · 사용 · 색)의 줄을 들고, 새 값 · 이름 · 색 · 순서 고치기를 창구 말로 바꿔 보낸다. 어느 메뉴의 어느 칸인지 모른다.
-//   optionLists(call) → { take(답의 줄들), of(목록) → [{ v, t, c, id 서버 번호 }] 쓰는 값만 순서대로, edit(목록, closed, 바뀜) → 고르기 판의 edit 또는 null }
+//   optionLists(call) → { take(답의 줄들), of(목록) → [{ v, t, c, id 서버 번호 }] 쓰는 값만 순서대로 · off(목록) → 쓰지 않는 값만, edit(목록, closed, 바뀜) → 고르기 판의 edit 또는 null }
 //     closed = 서버가 값을 정한 목록(tables 답의 optionLists[목록].closed): 색 · 순서만. 고칠 권한이 없으면(칸에 src 가 없음) null = 고르기만
 //     바뀜(앞 이름, 새 이름) = 서버에 들어간 뒤 부름(색 = 같은 이름 둘 · 순서 = 없음) — 이름을 바꾸면 그 값을 쓰는 줄의 글자도 서버가 같이 바꾼다(판 81)
 //     remove = 사용 끄기(서버는 옵션 줄을 지우지 않음) — 그 값을 쓰던 줄의 글자는 남고, 같은 이름을 더하면 색 · 순서째로 돌아옴
-//   spare(쓴 색들) → 안 쓴 색(쓴 색에 더함) · tint(목록, 값들) → 일정 세부의 빈 색을 채운 값들
+//   spare(쓴 색들) → 안 쓴 색(쓴 색에 더함)
 //   고치면 여기 목록이 바로 바뀌고, 보내기는 한 줄로 세운다. 거절이면 되돌리고 { ok: false, why }
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 67 · 81 · 116 · 124
 import { cellText, say } from "./rows.mjs";
@@ -13,7 +13,7 @@ const COL = { 값: "name", 순서: "ord", 사용: "in_use", 색: "color" };
 /* 일정 세부 목록은 색을 비워 둔 값도 서로 다른 색 — 그 목록에서 안 쓴 색을 차례대로(캘린더 · 표 칸 · 필터가 모두 이 색) */
 const SPARE = ["파랑", "초록", "주황", "보라", "분홍", "노랑", "빨강", "갈색", "회색"], EVENTS = ["event_kind_academy", "event_kind_work", "school_event_kind", "student_event_kind", "send_kind"];
 export const spare = (used) => { const c = SPARE.find((x) => !used.includes(x)) || "회색"; used.push(c); return c; };
-export const tint = (key, L) => { if (!EVENTS.includes(key)) return L; const used = L.map((x) => x.c).filter(Boolean); return L.map((x) => (x.c ? x : Object.assign({}, x, { c: spare(used) }))); };
+const tint = (key, L) => { if (!EVENTS.includes(key)) return L; const used = L.map((x) => x.c).filter(Boolean); return L.map((x) => (x.c ? x : Object.assign({}, x, { c: spare(used) }))); };
 export function optionLists(call) {
   let L = [], tail = Promise.resolve();
   const keep = (x) => { const C = x.cells, at = (k) => (C[k] ? cellText(C[k]) : ""); return { id: x.row, key: at("목록"), 값: at("값"), 순서: at("순서"), 사용: at("사용"), 색: at("색"), can: !!(C["색"] && C["색"].src) }; };
@@ -49,5 +49,6 @@ export function optionLists(call) {
     const E = { order: (vs) => put(vs.map((v, n) => [X(v), "순서", String(n + 1)]), () => done()), color: (v, c) => put([[X(v), "색", c]], () => done(v, v)) };
     return closed ? E : Object.assign(E, { add: (t) => add(key, t), remove: (v) => put([[X(v), "사용", "false"]], () => done(v, v)), name: (v, t) => put([[X(v), "값", t]], () => done(v, t)) });
   }
-  return { take, edit, of: (key) => tint(key, live(key).map((x) => ({ v: x.값, t: x.값, c: x.색, id: x.id }))) };
+  const face = (x) => ({ v: x.값, t: x.값, c: x.색, id: x.id });
+  return { take, edit, of: (key) => tint(key, live(key).map(face)), off: (key) => all(key).filter((x) => x.사용 === "false").map(face) };
 }

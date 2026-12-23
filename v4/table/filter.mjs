@@ -1,7 +1,7 @@
 // 필터 · 찾기 — 순수 계산(그리기 없음). 표가 받은 줄에서 무엇을 보일지만 정한다. 어느 메뉴의 표인지 모른다.
 //   필터 값(보기 설정과 같이 저장) = { any 하나라도 맞으면(기본 = 모두 맞아야), rules [[열, 조건 이름, 값]] } — 값 = 글 · 고르기는 [값 …] · 사이 · 기간은 [처음, 끝](한쪽은 비워도 됨)
 //   kindOf(열 선언) → 열 성격 text · num · date · sel · check · ""(거를 수 없음) · OPS[성격] = [[조건 이름, 글]] · first(열, 성격) → 처음 조건
-//   clean(값, 성격(열)) → 다듬은 필터 값(없는 열 · 모르는 조건 · 망가진 칸은 버림) · live(조건) = 값이 다 적혀 실제로 거르는 조건인가
+//   clean(값, 성격(열)) → 다듬은 필터 값(없는 열 · 모르는 조건 · 망가진 칸은 버림) · alike(값, 성격(열)) → 견줄 꼴 · live(조건) = 값이 다 적혀 실제로 거르는 조건인가
 //   filterTest(필터 값, 성격(열), 값(줄, 열), 오늘 'YYYYMMDD') → (줄 → 맞음) 또는 null(거르지 않음) · sayRule(조건, 성격, 열 이름) → 칩 글
 //   findTest(찾는 글, 조합 중) → ([{ t 칸에 보이는 글, name 이름 열, date 날짜 열 }] → 맞음) 또는 null
 //   pinIds(필터 값, 선택지(열)) → 저장할 값(고른 옵션의 서버 번호를 넷째 칸에) · byIds(저장한 값, 선택지(열)) → 번호로 지금 이름을 찾은 값 · renamed(필터 값, 열, 앞 이름, 새 이름) — 옵션 이름을 바꿔도 저장한 필터가 따라감
@@ -42,6 +42,8 @@ export function clean(v, kind) {
 }
 export const live = (r) => BARE.includes(r[1]) || (Array.isArray(r[2]) ? r[2].some(Boolean) : r[2] !== '');
 
+/* 견줄 때의 꼴: 같은 조건이면 고른 차례 · 조건 차례가 달라도 같은 값. 조건이 없으면 null */
+export const alike = (f, kind) => (f && f.rules.length ? { any: f.rules.length > 1 && !!f.any, rules: f.rules.map((r) => (shape(kind(r[0]), r[1]) === 'many' ? [r[0], r[1], r[2].slice().sort()] : r)).map((r) => JSON.stringify(r)).sort() } : null);
 const eachRule = (f, fn) => Object.assign({}, f, { rules: (f && Array.isArray(f.rules) ? f.rules : []).map(fn) }), idOf = (o) => (o && o.id) || '';
 export const pinIds = (f, opts) => eachRule(f, (r) => { const L = Array.isArray(r[2]) ? opts(r[0]) || [] : [], ids = L.length ? r[2].map((v) => idOf(L.find((o) => o.v === v))) : []; return ids.some(Boolean) ? r.slice(0, 3).concat([ids]) : r; });
 export const byIds = (f, opts) => eachRule(f, (r) => { if (!Array.isArray(r) || !Array.isArray(r[3]) || !Array.isArray(r[2])) return r; const L = opts(r[0]) || []; return [r[0], r[1], r[2].map((v, i) => { const o = r[3][i] && L.find((x) => x.id === r[3][i]); return o ? o.v : v; })]; });

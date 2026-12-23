@@ -12,6 +12,6 @@ test("상태 색은 한 곳: 같은 뜻 = 같은 색 · 글로 온 칸도 점 + 
 });
 test("일정 세부: 색을 비워 둔 값도 고르기 판과 캘린더가 같은 색", () => {
   const cell = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { v }])), rows = [["직원 회의", "노랑"], ["할일", ""], ["청소", ""]].map(([v, c], i) => ({ row: "o" + i, cells: cell({ 목록: "event_kind_work", 값: v, 순서: String(i), 사용: "true", 색: c }) }));
-  const O = optionLists(async () => ({ ok: true })); O.take(rows); const L = O.of("event_kind_work"), of = tones({ "옵션항목": { ok: true, rows } }, []);
+  const O = optionLists(async () => ({ ok: true })); O.take(rows); const L = O.of("event_kind_work"), of = tones(O, []);
   assert.deepEqual(L.map((x) => x.c), ["노랑", "파랑", "초록"]); L.forEach((x) => assert.equal(of({ top: "업무", sub: x.v }), x.c));
 });

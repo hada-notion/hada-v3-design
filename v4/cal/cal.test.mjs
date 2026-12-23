@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { bundle, clock, lanes, minutes, monthWeeks, split, weekOf } from "./logic.mjs";
-import { events, needs, subsOf, tones } from "./source.mjs";
+import { WHOLE, editor, events, homes, needs, subsOf, tones, tops } from "./source.mjs";
+import { optionLists } from "../server/options.mjs";
 
 const D = weekOf("2026-12-23"), e = (title, from, o) => Object.assign({ id: title, title, from, to: from, s: null, e: null, pri: 0, tone: [] }, o), H = (h) => h * 60;
 test("한 주 = 월요일부터 · 달 = 그 달이 걸친 주만", () => {
@@ -20,31 +21,44 @@ test("겹치는 시각은 나란히 · 끝이 없으면 한 시간 · 묶음은 
   assert.deepEqual([clock(H(9) + 5), minutes("2026-12-22 17:10:00"), minutes("08:30:00"), minutes("")], ["09:05", 1030, 510, null]);
 });
 const rows = (L) => ({ ok: true, rows: L.map(({ row, ...c }) => ({ row, cells: Object.fromEntries(Object.entries(c).map(([k, v]) => [k, { v }])) })) });
-const OPT = rows([["event_kind_academy", "학원 행사", "파랑"], ["event_kind_work", "청소", null], ["event_kind_work", "직원 회의", "노랑"], ["school_event_kind", "시험", "빨강"], ["student_event_kind", "수강 시작 · 종료", "주황"]].map((x, i) => ({ row: "o" + i, 목록: x[0], 값: x[1], 색: x[2], 순서: String(i) })));
+const OPT = rows([["event_kind_academy", "학원 행사", "파랑"], ["event_kind_work", "청소", null], ["event_kind_work", "직원 회의", "노랑"], ["school_event_kind", "시험", "빨강"], ["student_event_kind", "수강 시작 · 종료", "주황"]].map((x, i) => ({ row: "o" + i, 목록: x[0], 값: x[1], 색: x[2], 순서: String(i), 사용: "true" })));
+const opt = (r, how) => { const O = optionLists(how || (async () => ({ ok: true }))); O.take(r.rows); return O; }, O = opt(OPT), subs = (...a) => subsOf(...a).map((x) => x.v), order = (E) => E.slice().sort((a, b) => a.pri - b.pri);
 const all = (kind, t, id, o) => Object.assign({ kind, date: "2026-12-22", end: null, title: kind, extra: {}, src: { t, id, c: "c" } }, o);
 test("통합일정: 분류는 줄이 온 표로 · 학원 · 업무와 세부 · 시각은 같이 읽은 목록으로 · 예정 회차", () => {
-  const m = { view: "통합캘린더", chips: ["학원", "업무", "근무", "학생", "학사", "수업", "재무", "발송"] };
-  assert.deepEqual(needs(m), ["옵션항목", "통합캘린더", "일정목록", "학사일정목록", "수업목록", "근무목록"]);
+  const m = { key: WHOLE, view: "통합캘린더", chips: ["학원", "업무", "근무", "학생", "학사", "수업", "재무", "발송"] }; assert.deepEqual(homes(m), ["학원", "업무", "학사"]);
+  assert.deepEqual(needs(), ["옵션항목", "통합캘린더", "일정목록", "학사일정목록", "수업목록", "근무목록"]);
   const got = { "옵션항목": OPT, "일정목록": rows([{ row: "e1", 제목: "회의", 구분: "직원 회의", 날짜: "2026-12-22", 시작시각: "10:00:00", 끝시각: "11:00:00" }]), "학사일정목록": { ok: false }, "통합캘린더": { ok: true, rows: [all("일정", "events", "e1"), all("학사일정", "school_events", "k1", { end: "2026-12-24" }), all("수강 종료", "enrollments", "n1"), all("결제", "cash_entries", "c1"), all("수업", "timetables", "t1", { planned: true, extra: { start_time: "16:00:00", end_time: "19:00:00" } }), all("모름", "nowhere", "z")] } };
-  const E = events(m, got); assert.deepEqual(E.map((x) => [x.top, x.sub, x.s, x.plan || false, x.to]), [["업무", "직원 회의", 600, false, "2026-12-22"], ["학사", "학사일정", null, false, "2026-12-24"], ["학생", "종료", null, false, "2026-12-22"], ["재무", "비용", null, false, "2026-12-22"], ["수업", "정규", 960, true, "2026-12-22"]].map((x) => x));
-  const c = tones(got, E); assert.deepEqual(E.map((x) => c(x)), ["노랑", "파랑", "주황", "주황", "초록"]); assert.equal(c(E[0], true), "갈색"); assert.deepEqual(subsOf(m, got, E.slice(0, 1)), ["직원 회의"]);
+  const E = events(m, got, O); assert.deepEqual(E.map((x) => [x.top, x.sub, x.s, x.plan || false, x.to]), [["업무", "직원 회의", 600, false, "2026-12-22"], ["학사", "학사일정", null, false, "2026-12-24"], ["학생", "종료", null, false, "2026-12-22"], ["재무", "비용", null, false, "2026-12-22"], ["수업", "정규", 960, true, "2026-12-22"]].map((x) => x));
+  const c = tones(O, E); assert.deepEqual(E.map((x) => c(x)), ["노랑", "파랑", "주황", "주황", "초록"]); assert.equal(c(E[0], true), "갈색"); assert.deepEqual(subs(O, E, ["수업", "업무"]), ["청소", "직원 회의", "정규", "보강", "휴강"]);
+  assert.deepEqual(order(E).map((x) => x.top), ["업무", "학생", "학사", "수업", "재무"]);
 });
-test("메뉴 캘린더: 칩에 있는 세부만 · 늘 거는 조건 · 수업은 예정 회차도", () => {
-  const got = { "옵션항목": OPT, "통합캘린더": { ok: true, rows: [all("문의", "students", "s1", { date: "2026-12-22 01:30:00+00" }), all("생일", "students", "s1"), all("수업", "timetables", "t1", { planned: true })] },
+test("메뉴 캘린더: 전체 일정에서 처음 켜 둘 분류만 다름(대표 261223) · 늘 거는 조건은 자기 목록에만 · 자기 목록에만 있는 줄도", () => {
+  const got = { "옵션항목": OPT, "통합캘린더": { ok: true, rows: [all("문의", "students", "s1", { date: "2026-12-22 01:30:00+00" }), all("일정", "events", "e1"), all("수업", "timetables", "t1", { planned: true })] },
     "일정목록": rows([{ row: "e1", 제목: "가", 구분: "할일", 날짜: "2026-12-22" }, { row: "e2", 제목: "나", 구분: "학원 행사", 날짜: "2026-12-22" }]), "수업목록": rows([{ row: "l1", 이름: null, 클래스: "예시 A", 클래스id: "c1", 날짜: "2026-12-22", 시작: "17:00:00", 휴강: "true" }, { row: "l2", 이름: "보충", 클래스: null, 클래스id: null, 날짜: "2026-12-22", 휴강: "false" }]) };
-  const stu = { view: "통합캘린더", chips: ["상담", "신규문의", "수강 시작", "종료", "휴원"] }, E = events(stu, got); assert.deepEqual(E.map((x) => x.sub), ["신규문의"]); assert.deepEqual(subsOf(stu, got, E), stu.chips);
-  assert.deepEqual(events({ view: "일정목록", table: "events", title: "제목", chips: ["학원", "업무"], where: { not: { 구분: "할일" } } }, got).map((x) => [x.title, x.top, x.pri]), [["나", "학원", 0]]);
-  assert.deepEqual(events({ view: "수업목록", table: "lessons", title: "이름", chips: ["정규", "보강", "휴강"] }, got).map((x) => [x.title, x.sub, x.pri]), [["예시 A", "휴강", 2], ["보충", "보강", 1], ["수업", "정규", 0]]);
+  const M = [{ view: "통합캘린더", chips: ["상담", "신규문의", "수강 시작", "종료", "휴원"] }, { view: "일정목록", table: "events", chips: ["학원", "업무"], where: { not: { 구분: "할일" } } }, { view: "수업목록", table: "lessons", chips: ["정규", "보강", "휴강"] }, { view: "통합캘린더", chips: ["청구", "결제", "비용"] }, { view: "통합캘린더", chips: ["수강료 안내", "보고서", "가정통신문"] }, { view: "근무목록", table: "work_logs", chips: ["근무", "휴가"] }];
+  assert.deepEqual(M.map(homes), [["학생"], ["학원", "업무"], ["수업"], ["재무"], ["발송"], ["근무"]]);
+  assert.deepEqual(M.slice(0, 3).map((m) => order(events(m, got, O)).map((x) => [x.title, x.sub].join(" "))), [["가 할일", "문의 신규문의", "수업 정규"], ["나 학원 행사", "문의 신규문의", "수업 정규"], ["가 할일", "문의 신규문의", "수업 정규", "보충 보강", "예시 A 휴강"]]);
+  assert.deepEqual(subs(O, events(M[0], got, O), ["학생"]), ["수강 시작", "종료", "신규문의"]);
 });
 test("같은 일정 = 어느 캘린더에서나 같은 구분 · 같은 색(대표 261223): 통합일정 ↔ 메뉴 캘린더 · 그 달에 무엇이 있든 그대로", () => {
   const day = "2026-12-22", got = { "옵션항목": OPT, "일정목록": rows([{ row: "e1", 제목: "가", 구분: "학원 행사", 날짜: day }, { row: "e2", 제목: "나", 구분: "청소", 날짜: day }]), "학사일정목록": rows([{ row: "k1", 이름: "다", 구분: "시험", 날짜: day }]), "근무목록": rows([{ row: "w1", 직원: "예시 강사", 날짜: day, 출근: "13:00:00", 퇴근: "22:00:00" }]),
     "수업목록": rows([{ row: "l1", 이름: null, 클래스: "예시 A", 클래스id: "c1", 날짜: day, 시작: "16:00:00", 끝: "18:00:00", 휴강: "false" }, { row: "l2", 이름: "보충", 클래스: null, 클래스id: null, 날짜: day, 시작: "13:00:00", 끝: "14:00:00", 휴강: "false" }, { row: "l3", 이름: null, 클래스: "예시 B", 클래스id: "c2", 날짜: day, 휴강: "true" }]),
     "통합캘린더": { ok: true, rows: [["일정", "events", "e1"], ["일정", "events", "e2"], ["학사일정", "school_events", "k1"], ["근무", "work_logs", "w1"], ["수업", "lessons", "l1"], ["수업", "lessons", "l2"], ["수업", "lessons", "l3"], ["문의", "students", "s1"], ["수강 시작", "enrollments", "n1"], ["수강 종료", "enrollments", "n2"], ["휴원", "enrollment_pauses", "p1"], ["청구 달", "class_charges", "g1"], ["결제", "payments", "g2"], ["결제", "cash_entries", "g3"]].map((x) => all(...x)) } };
-  const TOP = ["학원", "업무", "근무", "학생", "학사", "수업", "재무", "발송"], A = events({ view: "통합캘린더", chips: TOP }, got), face = (E, c) => (e) => [e.id, e.top, e.sub, e.title, e.s, e.e, c(e)], whole = new Map(A.map((e) => [e.src.id, face(A, tones(got, A))(e).slice(1)])); assert.equal(A.length, 14);
+  const TOP = ["학원", "업무", "근무", "학생", "학사", "수업", "재무", "발송"], A = events({ view: "통합캘린더", chips: TOP }, got, O), face = (E, c) => (e) => [e.id, e.top, e.sub, e.title, e.s, e.e, c(e)], whole = new Map(A.map((e) => [e.src.id, face(A, tones(O, A))(e).slice(1)])); assert.equal(A.length, 14);
   const MENUS = [["일정목록", "events", "제목", ["학원", "업무"]], ["학사일정목록", "school_events", "이름", ["시험"]], ["근무목록", "work_logs", "직원", ["근무", "휴가"]], ["수업목록", "lessons", "이름", ["정규", "보강", "휴강"]], ["통합캘린더", "", "", ["상담", "신규문의", "수강 시작", "종료", "휴원"]], ["통합캘린더", "", "", ["청구", "결제", "비용"]]]; let n = 0;
-  MENUS.forEach(([view, table, title, chips]) => { const E = events({ view, table, title, chips }, got); E.forEach((e) => { n++; assert.deepEqual(face(E, tones(got, [e]))(e).slice(1), whole.get(e.src.id), view + " " + e.sub); }); }); assert.equal(n, 14);
+  MENUS.forEach(([view, table, title, chips]) => { const E = events({ view, table, title, chips }, got, O).filter((e) => homes({ view, chips }).includes(e.top)); E.forEach((e) => { n++; assert.deepEqual(face(E, tones(O, [e]))(e).slice(1), whole.get(e.src.id), view + " " + e.sub); }); }); assert.equal(n, 14);
 });
 test("묶음의 색: 모두 같으면 그 색 · 섞이면 기본색 · 휴강은 빼고 봄(대표 261223)", () => {
   const x = (n, tone, off) => e(n, D[0], { s: H(16), tone: [tone], off }), of = (...L) => bundle(L, () => true, "수업", ["기본"])[0].tone[0];
   assert.deepEqual([of(x("가", "초록"), x("나", "초록")), of(x("가", "초록"), x("나", "파랑")), of(x("가", "회색", true), x("나", "초록")), of(x("가", "회색", true), x("나", "회색", true))], ["초록", "기본", "초록", "회색"]);
+});
+test("분류 · 세부의 순서 = 보이는 차례: 옵션 순서를 바꾸면 그대로 · 안 보이는 값은 제자리 · 옵션 하나에 세부 둘 · 목록에 없는 값은 까닭(대표 261223)", async () => {
+  const sent = [], L = (key, vs) => vs.map((v, i) => ({ row: key + i, cells: Object.fromEntries(Object.entries({ 목록: key, 값: v, 순서: String(i + 1), 사용: "true", 색: "파랑" }).map(([k, x]) => [k, { v: x, src: {} }])) }));
+  const P = opt({ rows: [...L("event_top", ["수업", "학생"]), ...L("student_event_kind", ["상담", "신규문의", "수강 시작 · 종료", "휴원"]), ...L("send_kind", ["기타"])] }, async (q) => { sent.push(q); return { ok: true }; });
+  const m = { view: "통합캘린더", chips: ["학원", "학생", "수업"] }, got = { "통합캘린더": { ok: true, rows: [all("수강 종료", "enrollments", "n1"), all("문의", "students", "s1"), all("생일", "students", "s2"), all("수업", "timetables", "t1")] } }, seen = () => order(events(m, got, P)).map((e) => e.sub);
+  assert.deepEqual(tops(P).slice(0, 3).map((x) => [x.v, x.c]), [["수업", "파랑"], ["학생", "파랑"], ["학원", "파랑"]]); assert.deepEqual(seen(), ["정규", "신규문의", "종료", "생일"]);
+  let n = 0; const E = editor(P, ["student_event_kind", "lesson_event_kind"], () => n++); assert.equal(E.add, undefined);
+  assert.deepEqual(await E.order(["종료", "수강 시작", "신규문의", "상담", "생일"]), { ok: true }); assert.equal(n, 1); assert.deepEqual(P.of("student_event_kind").map((o) => o.v), ["수강 시작 · 종료", "신규문의", "상담", "휴원"]); assert.deepEqual(seen(), ["정규", "종료", "신규문의", "생일"]);
+  await E.color("종료", "빨강"); assert.equal(P.of("student_event_kind")[0].c, "빨강"); assert.equal(sent.length, 2); assert.equal((await E.color("생일", "빨강")).ok, false); assert.equal((await E.order(["생일", "수강 시작", "종료", "신규문의", "상담"])).ok, false); assert.equal(sent.length, 2);
+  assert.equal(editor(P, ["lesson_event_kind"], () => {}), null);
 });
