@@ -1,6 +1,6 @@
 // 캘린더 일정의 속성 — 거르기 · 겹칠 때 차례 · 묶기 · 미리보기가 같이 쓴다. 어느 메뉴인지 · 어떻게 그리는지는 모른다.
 //   일정의 속성 값 = source.mjs 가 준 것(분류 · 세부 · 제목 · 날짜 · 시각 + info { 담당 · 클래스 · 강의실 · 학교 · 장소 · 메모 } — 서버가 준 칸만, 없으면 "")
-//   SORTS · GROUPS · CARDS = 정렬 · 그룹화 · 미리보기에 고를 수 있는 속성 이름 · columns(일정들) → 필터 판의 열 선언(고르기의 선택지 = 지금 읽은 일정에 있는 값)
+//   ROWS = 주간 「표」의 줄 기준(빈 값 = 요일별) · SORTS · GROUPS · CARDS = 정렬 · 그룹화 · 미리보기에 고를 수 있는 속성 이름 · columns(일정들) → 필터 판의 열 선언(고르기의 선택지 = 지금 읽은 일정에 있는 값)
 //   sift(필터 값, 오늘) → (일정들 → 맞는 일정들) · ranked(일정들, 정렬, { 분류, 세부 옵션 순서 }) → 정렬 차례가 pri 에 든 일정들(정렬이 없으면 옵션 순서 그대로 · 같은 값끼리는 옵션 순서)
 //   card(일정, 숨긴 속성들) → { title, rows [[이름, 값]] } · toolChips(보기 설정, 필터 값) → 설정 줄의 켜진 것 칩
 import { arrange } from "../table/logic.mjs";
@@ -8,7 +8,7 @@ import { filterTest, live, sayRule } from "../table/filter.mjs";
 import { clock, order } from "./logic.mjs";
 
 const PICKS = ["담당", "클래스", "강의실", "학교"], WORDS = ["제목", "장소", "메모"];
-export const GROUPS = ["분류", "세부", "담당"], SORTS = ["제목", "시각", "분류", "세부"].concat(PICKS, "장소"), CARDS = ["날짜", "분류", "세부"].concat(PICKS, "장소", "메모");
+export const GROUPS = ["분류", "세부", "담당"], ROWS = [""].concat(PICKS), SORTS = ["제목", "시각", "분류", "세부"].concat(PICKS, "장소"), CARDS = ["날짜", "분류", "세부"].concat(PICKS, "장소", "메모");
 export const propName = (k) => (k === "제목" ? "일정명" : k);   /* 화면에 보이는 이름(대표 261224) — 열쇠는 그대로라 저장한 보기 설정이 이어짐 */
 const dot = (d) => d.replace(/-/g, "."), when = (e) => dot(e.from) + (e.open ? " –" : e.to > e.from ? " – " + dot(e.to) : "") + (e.s == null ? "" : " · " + clock(e.s) + (e.e == null ? "" : "–" + clock(e.e)));
 export const valueOf = (e, k) => ({ 분류: e.top, 세부: e.sub, 제목: e.title, 날짜: when(e), 시각: clock(e.s) })[k] ?? (e.info[k] || "");
