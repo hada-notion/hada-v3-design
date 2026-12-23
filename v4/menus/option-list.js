@@ -1,9 +1,9 @@
-// 설정 › 옵션 — 고르기 칸의 목록을 한 표로: 줄 하나 = 목록 하나(값의 색 칩이 정한 순서대로), 보조창 = 값 판(고르기 판을 펼친 것 — 끌어서 순서 · 색 · 이름 · 새 값 · 사용 중지)
+// 설정 › 옵션 — 고르기 칸의 목록을 한 표로: 줄 하나 = 목록 하나(값의 색 칩이 정한 순서대로), 보조창 = 값 판(고르기 판을 펼친 것 — 끌어서 순서 · 색 · 이름 · 새 값 · 사용 중지 · 삭제)
 //   optionList(m 메뉴 구성, { call 창구 }) → 명세(server-list.js 와 같은 꼴). 줄 열쇠 = 'opt:목록 코드'
 //   어떤 목록이 있고 이름 · 묶음(탭) · 값까지 고칠 수 있는가는 서버의 표 정보(tables 의 optionLists: label · group · closed)가 정함
 // 정한 것: 서버 저장소 docs/결정/화면/옵션-화면-요약표.md(대표 261221)
 import { css, esc, put, style } from "../core/dom.js";
-import { pickCell, pickInput } from "../inputs/pick-board/draw.js";
+import { dropAsk, pickCell, pickInput } from "../inputs/pick-board/draw.js";
 import { colorInput, hint } from "../inputs/color/draw.js";
 import { optionLists } from "../server/options.mjs";
 import { say } from "../server/rows.mjs";
@@ -34,10 +34,10 @@ export function optionList(m, { call }) {
     host.innerHTML = '<div class="op-h"></div><div class="op-p" data-part="값 판"></div><div></div><div class="op-r" data-part="사용 중지한 값"></div>'; const [head, body, extra, off] = host.children;
     function rest() {
       const L = O.off(k); put(head, "값 " + O.of(k).length + "개 · " + (names ? "끌면 순서, 누르면 이름" + (k === COLOR ? "을" : "과 색을") + " 바꿉니다" : E ? "정해진 값이라 색과 순서만 바꿉니다" : "보기만 합니다"));
-      put(off, L.length ? '<div class="sl-h">사용 중지한 값</div>' + L.map((x) => '<div class="sl-r"><span class="sl-m">' + esc(x.t) + "</span>" + (names ? '<button type="button" class="op-o" data-v="' + esc(x.v) + '">다시 쓰기</button>' : "") + "</div>").join("") : "");
+      put(off, L.length ? '<div class="sl-h">사용 중지한 값</div>' + L.map((x) => '<div class="sl-r"><span class="sl-m">' + esc(x.t) + "</span>" + (names ? '<button type="button" class="op-o" data-v="' + esc(x.v) + '">다시 쓰기</button><button type="button" class="op-o" data-del="' + esc(x.v) + '">삭제</button>' : "") + "</div>").join("") : "");
     }
     const show = () => { if (P) P.destroy(); P = pickInput(body, { flat: true, multi: true, opts: () => O.of(k), edit: E && Object.assign({}, E, names && { add: k === COLOR ? null : (t) => E.add(t).then((r) => { done(); return r; }) }), label: META[k].label, find: !!names }, (f) => { if (f.t === "notice") o.notice(f.text); }); };
-    off.addEventListener("click", (e) => { const b = e.target.closest("[data-v]"); if (b) E.add(b.dataset.v).then((r) => { if (!r.ok) o.notice(r.why); done(); show(); }); });
+    off.addEventListener("click", (e) => { const d = e.target.closest("[data-del]"), v = d && d.dataset.del; if (d) return dropAsk(E, v).then((y) => { if (y === true) E.remove(v).then((r) => { if (!r.ok) o.notice(r.why); done(); }); }); const b = e.target.closest("[data-v]"); if (b) E.add(b.dataset.v).then((r) => { if (!r.ok) o.notice(r.why); done(); show(); }); });
     show(); rest();
     const fresh = () => { if (C) C.destroy(); C = colorInput(extra, { flat: true, fixed: [], more: [], presets: hint(), add: (n, hex) => E.add(n, hex).then((r) => { if (r.ok) { done(); show(); fresh(); } return r; }) }, () => {}); };
     if (k === COLOR && names) fresh();

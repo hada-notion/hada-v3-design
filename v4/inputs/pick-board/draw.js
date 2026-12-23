@@ -1,7 +1,7 @@
 // 입력기 ③ 고르기 판 — 그리기 층. 작동 층(logic.mjs)의 그릴 값을 닫힌 칸(칩 · 밑줄 글)과 열린 판(찾기 칸 · 목록)으로 그리고, DOM 일을 이벤트로 넣고, 효과를 처리한다.
 //   pickInput(host, o, cb) → { send(ev), value(), view(), el, destroy() }
 //     host = 자리가 주는 상자(position:relative). o = 작동 층 init 에 넘기는 값 그대로 + size('칸' = 표 칸에 꼭 맞춤 · 그 밖 = 줄 높이 36) · el(자리가 이미 가진 키 받는 요소 — 표 칸) · ph(빈 값 흐린 글)
-//       opts 는 목록 또는 목록을 돌려주는 함수(열 때마다 다시 읽음) · edit = 옵션을 여기서 고치는 자리(값 또는 돌려주는 함수, 없으면 고르기만): { add(글) 새 값 · order([값]) · color(값, 색 이름) · name(값, 새 이름) · remove(값) 목록에서 뺌 — add · name · remove 는 셋이 같이 있거나 없음(서버가 정한 목록 = 색 · 순서만) }
+//       opts 는 목록 또는 목록을 돌려주는 함수(열 때마다 다시 읽음) · edit = 옵션을 여기서 고치는 자리(값 또는 돌려주는 함수, 없으면 고르기만): { add(글) 새 값 · order([값]) · color(값, 색 이름) · name(값, 새 이름) · off(값) 사용 중지(없어도 됨) · remove(값) 아주 삭제 · check(값) 지울 수 있는지 → Promise{ ok, why }(있으면 지우기 전에 한 번 물음) — add · name · remove 는 셋이 같이 있거나 없음(서버가 정한 목록 = 색 · 순서만) }
 //         모두 부르는 즉시 opts 가 바뀌고 Promise{ ok, why } 를 준다. 거절이면 opts 를 되돌려 둔 채 why
 //       flat = 칸 없이 목록을 펼친 채로 놓음(옵션 화면의 값 판): 고르지 않고 · 줄을 누르면 ⋯ 판 · 닫히지 않음
 //     cb(효과) = 자리가 받을 것: save{v 글 — 여럿이면 ', ' 로 이은 글} · enter(고르고 닫힘) · cancel(Esc · 칸 누름으로 판만 닫힘) · next · prev · drop(고름 풀림) · notice · make · recent
@@ -12,6 +12,7 @@
 // 모양 원본: tools/parts/tpl/pick-rows.html(줄 높이 32 · 묶음 머리 · 방향키 자리 바탕 · ✓) · tools/menus/parts/opt-lib.js optChipCss(칩 24 · 좌우 8 · 모서리 6 · 12/600) · tools/menus/parts/core/04-js.txt OPTPAL0(10색)
 //   · tools/menus/parts/title-row.html 칸 목록 상자(안쪽 4 · 모서리 큰 · 팝오버 그림자 · 폭 320까지) · 찾기 칸 · 손잡이 · ✓ · ⋯ = 시안 Inputs ③(대표 261223). ⋯ 판의 색 줄 = 색 입력기와 같은 것
 import { css, esc, put, style } from "../../core/dom.js";
+import { ask } from "../../core/ask.js";
 import { place } from "../../core/pop.js";
 import { icon } from "../../icons/icon.js";
 import { linked } from "../../icons/rowicon.js";
@@ -100,6 +101,8 @@ export function pickCell(o, v) { style(faceCss); style(pickCss); return many(L.v
 
 export const pickSay = (o, v) => L.view(state(o, v)).text;
 
+/* 삭제 전에 한 번 물음: 쓰는 값이면 까닭만 보이고 단추가 꺼짐(옵션 화면의 사용 중지한 값도 이것) */
+export const dropAsk = (E, v) => ask({ title: "「" + v + "」 값을 삭제할까요?", sub: "목록에서 완전히 없어지고 휴지통에 남지 않습니다", ok: "삭제", wait: E.check(v).then((r) => (r.ok ? { ok: true, lines: ["쓰고 있는 곳이 없습니다"] } : r)) });
 export function pickInput(host, o, cb) {
   style(faceCss); style(pickCss);
   o = o || {};
@@ -135,7 +138,7 @@ export function pickInput(host, o, cb) {
       findEl = pop.firstChild; listEl = findEl.nextSibling; tail = pop.lastChild;
       if (s.multi) listEl.setAttribute("aria-multiselectable", "true");
       pop.addEventListener("mousedown", (e) => { if (e.target.tagName !== "INPUT") e.preventDefault(); });   /* 줄을 눌러도 초점이 칸 · 찾기 칸에 남게 */
-      pop.addEventListener("click", (e) => { e.stopPropagation(); if (menu && menu.contains(e.target)) { if (e.target.closest(".pk-del")) { step({ type: "remove" }); back(); } return; }
+      pop.addEventListener("click", (e) => { e.stopPropagation(); if (menu && menu.contains(e.target)) { const b = e.target.closest(".pk-del"); if (b) { step({ type: b.dataset.do }); back(); } return; }
         const m = e.target.closest("[data-mo]"), r = e.target.closest("[data-pk]"); if (m || menu) menuGo(m ? m.dataset.mo : null); else if (r && o.flat && r.querySelector(".pk-more")) menuGo(r.querySelector(".pk-more").dataset.mo); else if (r && (!o.flat || /^add|^make/.test(r.dataset.pk))) step({ type: "pick", key: r.dataset.pk }); });   /* 자리의 누름(고름 · 다시 엶)으로 번지지 않게 */
       findEl.addEventListener("input", (e) => { if (!composing && !e.isComposing) step({ type: "input", text: findEl.value }); });
       findEl.addEventListener("compositionend", () => step({ type: "input", text: findEl.value }));
@@ -157,7 +160,7 @@ export function pickInput(host, o, cb) {
     if (fresh) {
       if (menu) menu.remove();
       menu = document.createElement("div"); menu.className = "pk-menu"; menu.dataset.v = m.v; menu.setAttribute("role", "dialog"); menu.setAttribute("aria-label", m.t + " 이름 · 색");
-      menu.innerHTML = (m.named ? '<input class="pk-name" type="text" autocomplete="off" spellcheck="false" aria-label="옵션 이름"><button type="button" class="pk-del" tabindex="-1">' + icon("trash", IC) + "삭제</button>" : "");
+      menu.innerHTML = (m.named ? '<input class="pk-name" type="text" autocomplete="off" spellcheck="false" aria-label="옵션 이름">' + (editOf(o).off ? '<button type="button" class="pk-del" data-do="off" tabindex="-1">' + icon("eyeoff", IC) + "사용 중지</button>" : "") + '<button type="button" class="pk-del" data-do="remove" tabindex="-1">' + icon("trash", IC) + "삭제</button>" : "");
       nameEl = menu.querySelector(".pk-name"); pop.appendChild(menu);
       if (nameEl) { nameEl.value = m.t; nameEl.addEventListener("keydown", nameKey); nameEl.addEventListener("focusout", out); }
     }
@@ -209,7 +212,8 @@ export function pickInput(host, o, cb) {
       else if (f.t === "see") see(f.key);
       else if (f.t === "add") send1((E) => E.add(f.text));
       else if (f.t === "reorder") send1((E) => E.order(f.order));
-      else if (f.t === "remove") send1((E) => E.remove(f.v));
+      else if (f.t === "off") send1((E) => E.off(f.v));
+      else if (f.t === "remove") { /* 초점이 판으로 돌아온 뒤에 물음 — 창이 닫히면 그 자리로 */ const E = editOf(o); Promise.resolve().then(() => !E.check || dropAsk(E, f.v)).then((y) => { if (y === true) send1((E) => E.remove(f.v)); }); }
       else if (f.t === "edit") send1((E) => (f.name ? E.name(f.v, f.name) : E.color(f.v, f.c)), f.name && f.v, f.name);
       else if (f.t === "make" && o.make && o.make.run) o.make.run(f.text);   /* 없는 이름 = 그 자리에서 더하고 고름(자리가 함) */
       else if (f.t === "notice") note(f.text);
@@ -256,7 +260,7 @@ export function pickInput(host, o, cb) {
     else if (K === "F2") { e.preventDefault(); step({ type: "open" }); }
     else if (K === "Delete" || K === "Backspace") { e.preventDefault(); clear(); }
   }
-  function out() { setTimeout(() => { if (dead) return; const a = document.activeElement; if (a === el || (pop && pop.contains(a))) return; send({ type: "blur" }); }, 0); }
+  function out() { setTimeout(() => { if (dead) return; const a = document.activeElement; if (a === el || (pop && pop.contains(a)) || (a && a.closest(".ak"))) return;   /* .ak = 삭제를 묻는 창 — 닫히면 초점이 돌아옴 */ send({ type: "blur" }); }, 0); }
   /* 키 받는 요소에 키 없이 들어온 글자(화면 자판 · 한글 조합이 끝난 글자) = 그 글자를 친 것으로 */
   const typed = () => { if (own) return; const t = el.value; el.value = ""; for (const c of t) step({ type: "key", key: c }); };
   const H = { keydown: key, focusout: out, input: (e) => { if (!composing && !e.isComposing) typed(); }, compositionstart: () => { composing = true; }, compositionend: () => { composing = false; typed(); } };

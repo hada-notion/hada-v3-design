@@ -331,6 +331,7 @@ test('⋯ 판: 옵션을 고치는 자리만 · 여닫기 · 색은 바로 · �
   assert.deepEqual(run(s, { type: 'menu', text: '학원' }).fx, []); assert.deepEqual(run(s, { type: 'menu', text: ' ' }).fx, []);
   for (const text of ['업무', '가'.repeat(31)]) { const d = run(s, { type: 'menu', text }); assert.deepEqual(ts(d.fx), ['notice']); assert.equal(view(d.s).menu.v, '학원'); }
   assert.deepEqual(run(Object.assign({}, s, { named: false }), { type: 'menu', text: '우리 학원' }).fx, []);
+  assert.deepEqual(run(s, { type: 'off' }).fx, [{ t: 'off', v: '학원' }]);
   const d = run(s, { type: 'remove' }); assert.deepEqual(d.fx, [{ t: 'remove', v: '학원' }]); assert.equal(view(d.s).menu, null); assert.deepEqual(run(Object.assign({}, s, { named: false }), { type: 'remove' }).fx, []);
   assert.equal(view(run(s, { type: 'menu', v: '학원' }).s).menu, null); assert.equal(view(run(s, { type: 'menu', v: '업무' }).s).menu.v, '업무');
 });

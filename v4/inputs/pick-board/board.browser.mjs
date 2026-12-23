@@ -55,7 +55,7 @@ await T('고정 10색 칩이 모두 값 이름으로 칠해짐', async (p) => {
 });
 await T('한 번 누름 = 고름 · 한 번 더 = 판 열림(지금 값에 ✓ · 방향키 자리)', async (p) => {
   const h = H(p, 'one'); await h.press(); eq(await h.mode(), 'sel'); eq(await h.open(), false); await h.press(); await tick(p); eq(await h.mode(), 'edit'); eq(await h.open(), true);
-  same(await h.rows(), ['남학생', '여학생']); same(await h.checked(), ['여학생']); eq(await h.act(), '여학생'); eq(await h.find(), false);
+  same(await h.rows(), ['남학생', '여학생']); same(await h.checked(), ['여학생']); eq(await h.act(), '여학생'); eq(await h.find(), true);
   await shot(p, 'pick-open-option', { x: 0, y: 0, width: 460, height: 260 });
 });
 await T('↑↓ 옮김 · Enter = 고르는 즉시 저장 + 닫힘(칸은 고른 채)', async (p) => {
@@ -81,7 +81,7 @@ await T('상태: 흐린 줄은 방향키가 건너뛰고, 누르면 이유만 �
 });
 await T('상태 = 점 + 글자 · ⋯ 를 누르거나 손잡이를 끌면 까닭만 알리고 색 · 순서는 그대로', async (p) => {
   const h = H(p, 'state'), q = (x) => p.locator('#state ' + x); same(await h.chips(), ['st:재원']); eq(await h.css('.pk-dot', 'backgroundColor'), 'rgb(46, 158, 87)'); await h.press(); await h.press(); await tick(p);
-  const n0 = await h.rows(); eq(await q('.pk-row .pk-chip').count(), 0); eq(await q('.pk-row .pk-dot').count(), 4); eq(await q('.pk-more').count(), 4); eq(await h.find(), false);
+  const n0 = await h.rows(); eq(await q('.pk-row .pk-chip').count(), 0); eq(await q('.pk-row .pk-dot').count(), 4); eq(await q('.pk-more').count(), 4); eq(await h.find(), true);
   await q('.pk-more').nth(1).click(); await tick(p); eq(await q('.pk-menu').count(), 0); eq(await h.note(), '색은 시스템이 정한 대로 따릅니다'); await shot(p, 'pick-state', { x: 0, y: 0, width: 460, height: 560 });
   const a = await q('.pk-grip').nth(0).boundingBox(), c = await q('.pk-row').nth(2).boundingBox(); await p.mouse.move(a.x + 5, a.y + 5); await p.mouse.down(); await p.mouse.move(a.x + 5, c.y + 10, { steps: 4 }); await p.mouse.up(); await tick(p);
   same(await h.rows(), n0); eq(await q('.pk-row.mv, .pk-row.to-a').count(), 0); eq(await h.note(), '순서는 시스템이 정한 대로 따릅니다'); eq(await h.saved(), '재원'); await K(p, 'ArrowDown'); eq(await h.note(), '', '다음 동작에 사라짐'); eq(await h.open(), true);
