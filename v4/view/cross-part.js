@@ -15,9 +15,10 @@ import { spanCss, spanNav } from "../page/span.js";
 import { morePop } from "./more-pop.js";
 import { plain } from "./plain.js";
 const partCss = css`
-.pn.xp{overflow:hidden}
+.pn.xp{overflow:hidden;padding-top:var(--간격-칸여백)}
+.pv-tab .xp{padding-right:var(--간격-틀)}
 .xp>.pd{padding:0 0 var(--간격-기본);margin:0}
-.xp-b{min-height:0;overflow:auto}
+.xp-b{align-self:flex-start;box-sizing:border-box;max-width:100%;min-height:0;overflow:auto;border:var(--선-구분)}   /* 둘레선은 굴리는 틀에 — 표가 좁으면 표만큼만 */
 .xp-l{height:var(--크기-24);padding:0;border:0;background:none;font:inherit;color:var(--강조);text-decoration:underline;cursor:pointer}
 .xp-in{position:fixed;z-index:var(--층-겹침-위);min-width:var(--크기-120);height:var(--크기-36);background:var(--회색-1)}
 `;
