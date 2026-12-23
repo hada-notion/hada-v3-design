@@ -4,11 +4,11 @@
 //   cuts(m) → [{ key, label, 조건(core/cond.mjs) }] 목록의 탭(조건으로 나눔) · pages(m, at) → 개별 페이지의 탭 · way(m, at, 줄, 칸 값) → ⤢ 가 가는 곳 · calViews(m) → 캘린더로 그릴 보기 · sheets(m) → 탭마다 보기가 따로인 메뉴의 탭
 //   모르는 입력기 · 종류면 그것만 빼고 나머지는 그대로 만든다 · 모르는 부품은 { wait 이름 }(그 자리에 준비 중)
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 145 · 146
-import { KINDS as TEXTS } from "../inputs/text/logic.mjs?v=49a316b8";
-import { KINDS } from "../board/logic.mjs?v=49a316b8";
-import { listCodec } from "../server/rows.mjs?v=49a316b8";
-import { seen } from "../server/menu-spec.mjs?v=49a316b8";
-import { states } from "./states.mjs?v=49a316b8";
+import { KINDS as TEXTS } from "../inputs/text/logic.mjs?v=b94e885a";
+import { KINDS } from "../board/logic.mjs?v=b94e885a";
+import { listCodec } from "../server/rows.mjs?v=b94e885a";
+import { seen } from "../server/menu-spec.mjs?v=b94e885a";
+import { states } from "./states.mjs?v=b94e885a";
 
 const AUTO = /^자동으로/;   /* 읽기만 하는 까닭 글 — 저절로 정해지는 값은 자물쇠 대신 계산 표지 */
 const THERE = "그 관으로 들어가서 고칩니다";   /* 여러 관을 한 번에 보는 자리(readonly) */
@@ -77,9 +77,9 @@ export function look(m) {
 export const drawable = (m) => !!m.view && m.fields.length > 0 && rowViews(m).length > 0 && (m.self ? true : m.nav === "tab" ? cuts(m).length > 0 || !seen(m.tabs).length || (!!m.readonly && seen(m.tabs).length === 1) : ["day", "week", "month"].includes(m.nav) && !!m.date);
 export const cuts = (m) => seen(m.tabs).filter((t) => t.col || t.period).map((t) => Object.assign({}, t, { label: t.name }));
 const inputOf = ([input = "글", kind] = []) => Object.assign({ input }, kind ? { kind } : {});
-/* 메뉴가 없는 자료(탭의 view + cols + names + inputs [입력기, 유형]) → 보기만 하는 표 하나의 메뉴 구성 */
-const sheet = (m, p) => ({ key: m.key + "/" + p.key, name: p.name, icon: m.icon, tone: m.tone, noun: p.name, nav: "tab", view: p.view, views: p.views, where: p.where, title: p.cols.includes("제목") ? "제목" : p.cols[0], sections: [{ key: "기본", name: "기본" }], tabs: [], pages: [],
-  fields: p.cols.map((k, i) => Object.assign({ key: k, name: (p.names || {})[k] || k, ro: LATER, section: "기본", seq: i }, inputOf((p.inputs || {})[k]), (p.links || {})[k] && { link: p.links[k][0], at: p.links[k][1] })) });
+/* 메뉴가 없는 자료(탭의 view + cols + names + inputs [입력기, 유형]) → 표 하나의 메뉴 구성. 보기만이고, 탭에 table 이 있으면 puts { 열: 서버 칸 } 에 든 열은 고침 · own(주인 칸) 또는 rel(이음 표)과 need 가 있으면 추가 · picks { 열: [고를 보기, id 열] } */
+const sheet = (m, p) => Object.assign(p.table ? { table: p.table, own: p.own, tie: tieOf({ rel: p.rel }), need: p.need, set: p.set, make: p.make, sort: p.sort, unit: p.unit } : {}, { key: m.key + "/" + p.key, name: p.name, icon: m.icon, tone: m.tone, noun: p.noun || p.name, nav: "tab", view: p.view, views: p.views, where: p.where, title: p.cols.includes("제목") ? "제목" : p.cols[0], sections: [{ key: "기본", name: "기본" }], tabs: [], pages: [],
+  fields: p.cols.map((k, i) => Object.assign({ key: k, name: (p.names || {})[k] || k, section: "기본", seq: i }, inputOf((p.inputs || {})[k]), (p.puts || {})[k] ? { c: p.puts[k] } : { ro: LATER }, (p.picks || {})[k] && { input: "고르기", pick: p.picks[k][0], at: p.picks[k][1] }, (p.links || {})[k] && { link: p.links[k][0], at: p.links[k][1] })) });
 /* 여는 메뉴를 주인 하나의 것으로: 주인 열은 빼고 · 탭으로 나누지 않고 · 늘 거는 조건에 주인을 더함(값은 줄을 열 때) */
 function owned(x, by) {
   const mine = x.fields.filter((f) => f.at === by || f.key === by), fields = x.fields.filter((f) => !mine.includes(f)), gone = mine.map((f) => f.key);

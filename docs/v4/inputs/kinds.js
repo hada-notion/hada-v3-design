@@ -1,7 +1,7 @@
 // 유형 보기 — 입력기를 유형마다 실제 정보 줄(info/rows.js)에 놓아 보는 쪽이 같이 쓰는 틀: 구역 제목 아래 '속성명 | 입력창'. 폴더마다의 demo.html 이 유형 목록만 넘긴다(로그인 · 서버 없음, 저장은 이 쪽 메모리에만).
 //   kinds(입력기, 유형 목록 [[속성명, 값, 입력기에 넘길 것] …], 빈 값에서 뺄 속성명 [])
-import { css, style } from "../core/dom.js?v=49a316b8";
-import { infoRows } from "../info/rows.js?v=49a316b8";
+import { css, style } from "../core/dom.js?v=b94e885a";
+import { infoRows } from "../info/rows.js?v=b94e885a";
 
 export const kindsCss = css`
 body{margin:0;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9);background:var(--회색-1)}

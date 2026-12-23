@@ -3,8 +3,8 @@
 //   눌림 이름(data-act): rail(data-i) · sub(data-j) · menuedit · drawerx(좁은 꼴 서랍 바깥)
 // 원본: project/Full.dc.html ▼틀:위 144~164줄(서랍 바깥 · 사이드 칸 · 메인 메뉴 · 서브 메뉴 · 메뉴 편집) · ▼틀:css 69~80줄(좁은 꼴 서랍)
 // 지금 없는 것: 서브 메뉴 줄 오른쪽 '처리할 것 n건' 표시(메뉴 화면이 세는 값 — 그 화면을 붙일 때) · 메뉴 편집(눌러도 일 없음)
-import { css, esc } from "../core/dom.js?v=49a316b8";
-import { icon } from "../icons/icon.js?v=49a316b8";
+import { css, esc } from "../core/dom.js?v=b94e885a";
+import { icon } from "../icons/icon.js?v=b94e885a";
 export const sidebarCss = css`
 .sd{grid-column:1;grid-row:2;box-sizing:border-box;display:flex;min-height:0;border-right:var(--선-구분);overflow:hidden}
 .sd-rail{width:var(--크기-80);flex:none;box-sizing:border-box;padding:var(--간격-칸여백) var(--간격-기본) var(--간격-기본);display:flex;flex-direction:column;gap:var(--간격-붙임);background:var(--회색-1);border-right:var(--선-1) solid var(--틀-고리);overflow-y:auto}
@@ -25,7 +25,7 @@ export const sidebarCss = css`
 .sd-s[aria-current="page"]{font-weight:var(--굵기-700);background:var(--틀-고리)}
 .sd-s>svg{flex:none;display:block}
 .sd-s>b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:inherit}
-.sd-num{width:var(--크기-18);height:var(--크기-18);flex:none;border-radius:var(--모서리-작은);background:var(--회색-2);color:var(--회색-6);font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기);display:flex;align-items:center;justify-content:center}
+.sd-num{min-width:var(--크기-18);box-sizing:border-box;padding:0 var(--간격-붙임);height:var(--크기-18);flex:none;border-radius:var(--모서리-작은);background:var(--회색-2);color:var(--회색-6);font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기);display:flex;align-items:center;justify-content:center}
 .sd-s[aria-current="page"] .sd-num{background:var(--강조);color:var(--회색-1)}
 .sd-mark{flex:none;font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-6);display:inline-flex;align-items:center}
 .sd-tip{flex:none;margin:var(--간격-칸여백) var(--간격-기본) 0 var(--간격-칸여백);font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);line-height:1.5;color:var(--회색-5);white-space:nowrap;letter-spacing:var(--자간-좁힘)}
