@@ -55,6 +55,13 @@ test('[1-2] 터치는 첫 탭에 바로 입력', () => {
   assert.deepEqual(ts(r.fx), ['aside', 'open']);
 });
 
+test('[1-2] 체크 상자를 누름(box) = 한 번에 바뀜 · 닫힌 보조창은 안 열고, 열려 있으면 그 줄로', () => {
+  const r = on(mk(), press('r2', 'grade', { box: true }));
+  assert.deepEqual(at(r.s), ['r2', 'grade']); assert.deepEqual(ts(r.fx), ['open']); assert.equal(pick(r.fx, 'open').how, 'again');
+  const q = run(mk(), press('r1', 'grade'), press('r2', 'grade', { box: true, t: 5000 })); assert.deepEqual(ts(q.fx).slice(-2), ['aside', 'open']);
+  assert.deepEqual(ts(on(mk(), press('r1', 'total', { box: true })).fx), ['notice']);
+});
+
 test('[1-2] 한글 조합 중(composing · Process)의 Enter · Esc · 글자는 키로 보지 않음', () => {
   const s = mk(['r1', 'grade']);
   for (const ev of [key('Enter', { composing: true }), key('Escape', { composing: true }), key('Process'), key('ㄱ', { composing: true })]) {

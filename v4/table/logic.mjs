@@ -170,6 +170,7 @@ function press(s, ev) {
   if (!s.rows.includes(row) || !s.cols[col]) return none(s);
   const was = !!(s.sel && !s.line && s.sel.row === row && s.sel.col === col);
   const s2 = up(s, { sel: { row, col }, end: null, fd: null, cp: { row, col, t }, as: { row, col }, line: null, hold: null });
+  if (ev.box) { const r = open(s.as ? s2 : up(s2, { as: null }), 'again'); return { s: r.s, fx: (s.as ? [{ t: 'aside', row, col }] : []).concat(r.fx.filter((x) => x !== EAT)) }; }   /* 체크 상자를 누름 = 한 번에 바뀜(대표 261224). 닫힌 보조창은 열지 않고, 열려 있으면 그 줄로 */
   const fx = [{ t: 'aside', row, col }];   /* 어느 칸이든 한 번 = 고름 + 그 줄 보조창 */
   if (!((ev.detail || 1) >= 2 || was || ev.touch)) return { s: s2, fx };   /* 터치는 첫 탭에 바로 입력 */
   if (s.linkGo && s.cols[col].link) return { s: s2, fx: fx.concat([{ t: 'go', row, col }]) };

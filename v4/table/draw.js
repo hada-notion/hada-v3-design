@@ -242,6 +242,8 @@ export function table(box, o) {
 
   // ── 누름 · 끌기 ──
   function hit(el) { const c = el && el.closest ? el.closest(".tb-c") : null; if (!c || !body.contains(c)) return null; const ri = +c.parentElement.dataset.ri, ci = +c.dataset.ci, col = V.cols[ci]; return col && s.rows[ri] !== undefined ? { ri, ci, row: s.rows[ri], col: col.key } : null; }
+  /* 누른 자리가 그 칸의 체크 상자 안인가(상자는 inert 라 자리로 잼 — 손가락 · 빗누름을 위해 둘레 6px 까지) */
+  function onBox(h, e) { const el = e.detail && cellEl(h.row, h.col), k = el && el.querySelector(".in-k-b"); if (!k) return false; const b = k.getBoundingClientRect(); return e.clientX >= b.left - 6 && e.clientX <= b.right + 6 && e.clientY >= b.top - 6 && e.clientY <= b.bottom + 6; }
   function hitAt(x, y) { for (const el of document.elementsFromPoint(x, y)) { const h = hit(el); if (h) return h; } return null; }
   function track(mv, up) { const end = (ev) => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", end); window.removeEventListener("pointercancel", end); up(ev); }; window.addEventListener("pointermove", mv); window.addEventListener("pointerup", end); window.addEventListener("pointercancel", end); }
   function dragged() { noClick = true; setTimeout(() => { noClick = false; }, 0); focus(); }   /* 끈 직후의 누름(click)은 무시 */
@@ -293,7 +295,7 @@ export function table(box, o) {
     if (e.target.closest("[data-add]")) { if (!edit) apply([{ t: "addRow" }]); return; }
     if (noClick || edit || e.target.closest(".tb-hr")) return;
     const h = hit(e.target); if (!h) return;
-    send({ type: "press", row: h.row, col: h.col, detail: e.detail, shift: e.shiftKey, ctrl: e.ctrlKey, meta: e.metaKey, alt: e.altKey, touch: e.pointerType === "touch", t: Date.now() }, e);
+    send({ type: "press", row: h.row, col: h.col, box: onBox(h, e), detail: e.detail, shift: e.shiftKey, ctrl: e.ctrlKey, meta: e.metaKey, alt: e.altKey, touch: e.pointerType === "touch", t: Date.now() }, e);
     focus();
   });
 

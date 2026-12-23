@@ -25,6 +25,7 @@ import { talk } from "../talk/draw.js";
 import { actJobs } from "./acts.js";
 import { cellParts } from "./cell-parts.js";
 import { askForm, startOf } from "./form.js";
+import { ask } from "../core/ask.js";
 import { partList } from "./part-list.js";
 import { countOf } from "./counts.mjs";
 import { columns, cuts, groups, headKey, look, pages, rowViews, way } from "./fields.mjs";
@@ -173,6 +174,14 @@ export function serverList(m, own, SPEC, whose) {
   }
   const subOf = (row) => (m.sub || []).flatMap((k) => { const L = linksOf(row, k), t = words(row, k); return (L.length > 1 ? t.split(/ · |, /) : [t]).map((label, i) => ({ label, go: L[i] || null })); }).filter((x) => x.label);
   /* 표 첫 열의 표지 = 그 열이 다른 자료(주인)면 주인 메뉴의 아이콘 */
+  /* 켜기 전에 한 번 묻는 체크(항목 sure { title, note, ok }): 그만두면 옛 값 그대로 · 저장되면 같은 칸이 켜져 있던 줄도 다시 읽음(하나만 켜지는 값) */
+  const SURE = Object.fromEntries(m.fields.filter((f) => f.sure).map((f) => [f.key, f.sure]));
+  async function sureSave(items, back) {
+    const x = back ? null : items.find((q) => SURE[q.col] && q.v === true); if (!x) return STU.save(items, back);
+    const Q = SURE[x.col], was = STU.rows().filter((row) => row !== x.row && STU.val(row, x.col) === true);
+    if (!(await ask({ title: Q.title, sub: [words(x.row, m.title), Q.note].filter(Boolean).join(" · "), ok: Q.ok }))) return { ok: false, why: "", lost: items.map((_, n) => n) };
+    const r = await STU.save(items); if (r.ok) await STU.sync([x.row].concat(was)); return r;
+  }
   const headIs = m.fields.find((f) => f.key === headKey(m)), ownIs = headIs && headIs.key !== m.title && headIs.link && SPEC.at(headIs.link);
   /* 개별 페이지의 탭: 정보 · 이 줄의 것만 담은 다른 메뉴의 표 */
   const itemTab = (p) => Object.assign({ key: p.key, label: p.label }, p.info ? INFO : TABLE, p.wait ? { wait: true } : p.days ? { spec: (row) => dayList(p.days, SPEC, { by: p.by, id: row.slice(4) }, { call, branch }) } : p.menu ? { spec: (row) => { const d = dayAt(row); return serverList(p.menu, SPEC.own[p.menu.key], SPEC, { by: p.by, id: row.slice(4), row, key: m.key, range: d ? { from: d, to: d } : null }); } } : {});
@@ -183,7 +192,7 @@ export function serverList(m, own, SPEC, whose) {
   const when = COLS[m.date] && !COLS[m.date].ro && COLS[m.date].input === "날짜";
   return {
     key: m.key, title: m.name, icon: m.icon, tone, noun: m.noun, cuts: parts.map((c) => Object.assign({ count: countOf(m.key, c.label) }, TABLE, c)), tabs: [Object.assign({ key: "list", label: m.name }, TABLE)],
-    load, text: val, value: val, save: X.save || STU.save, preview: STU.preview, trash: STU.trash, restore: STU.restore, watch: (f) => { const A = [STU.watch(f), PH.watch(f)].concat(BR.includes(m.view) ? [LOGOS.watch(() => f([]))] : []); return () => A.forEach((x) => x()); }, photo: SHOT, newOf, narrow, inside: m.inside && inside, self: !!m.self, renamed: (f) => { NAMED.add(f); return () => NAMED.delete(f); },
+    load, text: val, value: val, save: X.save || (Object.keys(SURE).length ? sureSave : STU.save), preview: STU.preview, trash: STU.trash, restore: STU.restore, watch: (f) => { const A = [STU.watch(f), PH.watch(f)].concat(BR.includes(m.view) ? [LOGOS.watch(() => f([]))] : []); return () => A.forEach((x) => x()); }, photo: SHOT, newOf, narrow, inside: m.inside && inside, self: !!m.self, renamed: (f) => { NAMED.add(f); return () => NAMED.delete(f); },
     make: adds && !m.self ? Object.assign({ need, unit: m.unit, add: STU.add, sync: STU.sync, why: blocked, fit, follow, twin, ask: MK.ask, name: MK.name, seek: FOUND[MK.find] && finder(MK.find, { call, form: HF, noun: m.noun }) }, X.make) : null, adder: (issue && Object.assign({ popup: true }, issue)) || adder || newOne, chips, sort: m.sort, todo: m.todo, get bare() { return !BRANCH.list().length; }, empty: m.self && wide() ? "관을 하나 골라 주세요" : m.empty, help: m.help,
     span: unit && { get unit() { return unit; }, now: () => rows.span, day: () => day, label: () => rows.span.label, go(n) { day = typeof n === "string" ? n : n ? step(unit, day, n) : now(); rows.span = termOf(); }, wide(from, to) { rows.span = { from, to, label: "" }; } /* 요약 화면이 여러 달을 한 번에 읽을 때만 — 읽은 뒤 go 로 되돌림 */, fit(v) { const was = JSON.stringify(rows.span); view = v; unit = { "주간": "week", "월간": "month", "일정목록": "month" }[v] || home; rows.span = termOf(); return JSON.stringify(rows.span) !== was; } }, expand: (row) => !!goTo(row), goTo,
     groupBy: m.groupBy, views: rowViews(m), viewFrom: parts.length ? null : m.viewFrom, grid, gridDrag, gridLink: LINK[m.part], gridTool: mapped ? mapEdit({ call, lists: all, at, branch, form: HF }) : null, hint, talk: talks ? roomOf : null, loose: (m.sub || []).filter((k) => !COLS[k]).map((key) => ({ key, label: key, input: "글", ro: LOCK, loose: true })), owner: headKey(m) !== m.title, cover: m.image && ((row) => { const v = val(row, m.image); return /^(https?|blob):/.test(v) ? v : ""; }), unit: m.unit, drop: m.table && !m.readonly ? { label: "삭제", sub: "휴지통으로", done: "휴지통으로 이동했습니다" } : null,
