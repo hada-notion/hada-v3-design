@@ -4,11 +4,11 @@
 //   복사 = 글 + 우리 표 표시(paste/own.mjs)를 copy 이벤트에 담음. 붙여넣기 = 그 표시가 있으면 우리 표에서 온 것, 없으면 밖에서 온 글(대표 261223)
 //   붙여넣기는 창 없이 표에서 바로: 있는 줄에 겹치면 고치기 · 새 줄이 생기거나 이름이 덮이면 한 번만 물음 · 취소하면 아무것도 넣지 않음
 // 원본: tools/menus/parts/grid-lib.js csCopy · csPaste · csClear · csFill
-import { ask } from "../core/ask.js?v=db6a5360";
-import { check as checkText } from "../inputs/text/logic.mjs?v=db6a5360";
-import { plan } from "../paste/logic.mjs?v=db6a5360";
-import { cellFor, pack, TYPE, unpack } from "../paste/own.mjs?v=db6a5360";
-import { textRows } from "../paste/read.mjs?v=db6a5360";
+import { ask } from "../core/ask.js?v=dd2b4a92";
+import { check as checkText } from "../inputs/text/logic.mjs?v=dd2b4a92";
+import { plan } from "../paste/logic.mjs?v=dd2b4a92";
+import { cellFor, pack, TYPE, unpack } from "../paste/own.mjs?v=dd2b4a92";
+import { textRows } from "../paste/read.mjs?v=dd2b4a92";
 
 const SKIP = 3;   /* 뺀 머리글을 이름으로 알리는 수 */
 const quote = (t) => (/[\t\n"]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t);

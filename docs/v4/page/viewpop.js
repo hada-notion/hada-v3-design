@@ -7,8 +7,8 @@
 //   눌림 이름(data-vp): sortcol(data-i 그 단계의 열을 다음 열로) · sortdir(data-i) · sortdel(data-i) · sortpick(data-k 열) · sortadd · sortclear · group(data-k 열 · 빈 값 = 그룹화 없음) · eye(data-k 열) · showall · hideall
 // 원본: tools/parts/tpl/tool-sort.html(폭 320 · 단계 줄 32 · 차례 단추 72 · 빈 정렬 = 바로 칸 고르기 · + 정렬 추가 · 초기화) · tool-group.html(폭 280 · 줄 36 · 동그라미 16 · 줄 끝 'n단계') · tool-eye.html(폭 300 · 줄 32 · 눈 단추 28 · 모두 보이기 · 모두 숨기기) · 값 = tools/menus/parts/core/06-js.txt(sRows · sPick · gOpts · eRows)
 //   원본과 다르게 한 곳: 숨기기 판의 끄는 손잡이(순서 바꾸기)와 판 안 속성 찾기 칸은 아직 없음 — 열 순서는 표의 열 머리를 끌어 바꾼다
-import { css, esc } from "../core/dom.js?v=db6a5360";
-import { icon } from "../icons/icon.js?v=db6a5360";
+import { css, esc } from "../core/dom.js?v=dd2b4a92";
+import { icon } from "../icons/icon.js?v=dd2b4a92";
 export const viewPopCss = css`
 .vp{position:absolute;z-index:var(--층-팝오버);right:var(--pop-x);top:100%;max-height:calc(100vh - var(--pop-y) - var(--간격-12));overflow-y:auto;margin-top:var(--간격-1);overscroll-behavior:contain;box-sizing:border-box;background:var(--회색-1);border-radius:var(--모서리-4);box-shadow:var(--그림자-메뉴);padding:var(--간격-묶음);display:flex;flex-direction:column;gap:var(--간격-칸여백);color:var(--회색-9)}
 .vp.sort{width:var(--크기-320)}
@@ -64,12 +64,16 @@ export const hidePop = (o) => '<div class="vp-eh" data-nf><span class="vp-et">�
   o.rows.map((r) => '<div class="vp-er' + (r.on ? "" : " off") + '" data-n="' + esc(r.label) + '" data-eid="' + esc(r.key) + '"><span class="vp-en">' + esc(r.label) + "</span>" + (r.fixed ? '<span class="vp-fix">항상 표시</span>'
     : '<button type="button" class="vp-eye" data-vp="eye" data-k="' + esc(r.key) + '" aria-pressed="' + (r.on ? "true" : "false") + '" aria-label="' + esc(r.label + (r.on ? " 숨기기" : " 표시")) + '" title="' + esc(r.label + (r.on ? " 숨기기" : " 표시")) + '">' + icon(r.on ? "eye" : "eyeoff", 18, 2) + "</button>") + "</div>").join("");
 /* 줄 보기의 자리 고르기: 자리마다 놓인 항목 하나. 자리를 누르면 항목 목록(다른 자리에 있는 항목은 자리 이름을 붙임 — 고르면 옮겨 옴) */
+export const slotLine = (label, say, k) => '<div class="vp-slot"><span>' + esc(label) + '</span><button type="button" class="vp-sb" data-vp="slot" data-k="' + k + '"><span class="vp-el">' + esc(say) + "</span>" + icon("down", 14) + "</button></div>";
 export function slotPop(o) {
   const where = (k) => { const s = o.slots.find((x) => o.now[x.k] === k); return s ? s.label : ""; }, say = (v) => (v === "*" ? "아이콘" : v ? o.name(v) : "없음"), s = o.at && o.slots.find((x) => x.k === o.at);
   const row = (k, label, note, find) => '<button type="button" class="vp-pb" ' + (find ? 'data-n="' + esc(label) + '"' : "data-nf") + ' data-vp="slotpick" data-k="' + esc(k) + '">' + esc(label) + (note ? '<span class="vp-lv note">' + esc(note) + "</span>" : "") + "</button>";
   if (s) return '<div class="vp-h" data-nf>' + esc(s.label) + '</div><div class="vp-pick">' + row("", "없음") + (s.what === "front" ? row("*", "아이콘") : "") + o.cols.filter((c) => !c.off).map((c) => row(c.key, c.label, where(c.key), true)).join("") + "</div>";
-  return '<div class="vp-say">이 보기에만 적용</div><div class="vp-slot"><span>제목</span><span class="vp-fix">' + esc(o.title) + "</span></div>" + o.slots.map((x) => '<div class="vp-slot"><span>' + esc(x.label) + '</span><button type="button" class="vp-sb" data-vp="slot" data-k="' + x.k + '"><span class="vp-el">' + esc(say(o.now[x.k]) + (o.group.includes(o.now[x.k]) ? " (묶는 동안 비움)" : "")) + "</span>" + icon("down", 14) + "</button></div>").join("");
+  return '<div class="vp-say">이 보기에만 적용</div><div class="vp-slot"><span>제목</span><span class="vp-fix">' + esc(o.title) + "</span></div>" + o.slots.map((x) => slotLine(x.label, say(o.now[x.k]) + (o.group.includes(o.now[x.k]) ? " (묶는 동안 비움)" : ""), x.k)).join("");
 }
 const LAY = { "표": "table", "목록": "side", "카드": "layers", "갤러리": "cam", "피드": "chat" };
-export const layoutPop = (o) => '<div class="vp-h">보기</div><div class="vp-lay">' + o.list.map((k) => '<button type="button" class="vp-lb" data-vp="layout" data-k="' + k + '" aria-pressed="' + (k === o.cur) + '">' + icon(LAY[k], 18) + k + "</button>").join("") + "</div>" +
+const layBtn = (k, ic, on, name) => '<button type="button" class="vp-lb" data-vp="layout" data-k="' + k + '" aria-pressed="' + on + '">' + icon(ic, 18) + (name || k) + "</button>";
+/* 첫 줄 = 그릇(데이터베이스 · 대시보드), 그 아래 = 고른 그릇의 것(서버 저장소 docs/결정/화면/레이아웃-이름.md). base = 데이터베이스를 누르면 갈 보기 */
+export const layoutPop = (o) => (o.dash ? '<div class="vp-lay">' + layBtn(o.base, "table", o.cur !== o.dash, "데이터베이스") + layBtn(o.dash, "grid", o.cur === o.dash) + "</div>" : "") +
+  (o.dash && o.cur === o.dash ? '<div class="vp-say">필터 · 정렬 · 크기는 카드마다 오른쪽 위 설정 단추에서 고릅니다</div>' : '<div class="vp-h">보기</div><div class="vp-lay">' + o.list.map((k) => layBtn(k, LAY[k], k === o.cur)).join("") + "</div>") +
   (o.ratio ? '<div class="vp-h">표지</div><div class="vp-lay">' + [["가로", "가로 16:9"], ["세로", "세로 3:4"]].map(([k, t]) => '<button type="button" class="vp-lb" data-vp="ratio" data-k="' + k + '" aria-pressed="' + (k === o.ratio) + '">' + t + "</button>").join("") + "</div>" : "");

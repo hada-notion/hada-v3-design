@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>입력기 ① 글 — 꼴마다</title>
-<style>@import url("../../values/values.css?v=db6a5360");
+<style>@import url("../../values/values.css?v=dd2b4a92");
 body{margin:0;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}.box{width:480px;padding:var(--간격-24)}h3{margin:var(--간격-20) 0 var(--간격-6);font-size:var(--글자-13);font-weight:var(--굵기-600)}
 .cells{display:flex}.cell{position:relative;width:150px;height:45px;border:var(--선-테두리)}.cell:has(.on)::after,.cell:has(.err)::after{content:"";position:absolute;inset:calc(var(--선-1) * -1);border:var(--선-선택);pointer-events:none}.cell:has(.err)::after{border-color:var(--빨강-7)}pre{font-size:var(--글자-12);margin:var(--간격-4) 0 0;min-height:var(--크기-16);white-space:pre-wrap}</style></head><body>
 <!-- 글 입력기를 꼴마다 띄우는 작은 시험 쪽(로그인 · 서버 없음, 값은 지어낸 예시).
@@ -8,9 +8,9 @@ body{margin:0;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:
 <div class="box"><div id="unit"></div><div id="kinds"></div><div id="empty"></div><div id="state"></div><pre id="o-rows"></pre>
 <h3>표 칸 — 빈 칸은 비워 두고, 고르면 예시가 보임</h3><div class="cells"><div class="cell" id="c-text"></div><div class="cell" id="c-won"></div><div class="cell" id="c-tel"></div></div><pre id="o-cell"></pre></div>
 <script type="module">
-import { infoRows } from '../../info/rows.js?v=db6a5360';
-import { textInput } from './draw.js?v=db6a5360';
-import { pickInput } from '../pick-board/draw.js?v=db6a5360';
+import { infoRows } from '../../info/rows.js?v=dd2b4a92';
+import { textInput } from './draw.js?v=dd2b4a92';
+import { pickInput } from '../pick-board/draw.js?v=dd2b4a92';
 /* 줄 이름 = 유형 이름. 괄호 안은 그 유형을 쓰는 칸의 예시 */
 const K = [['글', '기본', '예시 학생', {}], ['숫자', '숫자', '1250', {}], ['금액', '금액', '250000', {}], ['단위', '단위(분)', '90', { unit: '분' }],
   ['단위', '단위(쪽)', '120', { unit: '쪽' }], ['단위', '단위(주)', '4', { unit: '주' }],
