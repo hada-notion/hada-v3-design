@@ -2,10 +2,10 @@
 //   issuer(이름, { call 창구, form 물을 칸 창에 넘길 H(menus/form.js), branch() 지금 관, lesson() 지금 보는 수업 { id, day } 또는 없음 = 먼저 고름, noun }) → { open({ home, at, notice, done(알릴 글) }) }
 //   후보 = 그 수업의 학생이 모두 골라져 나옴(결석은 빠짐, 뺄 학생만 뺌) · 교재는 그 학생들이 하는 것만 · 이미 적은 학생은 그대로 둠
 // 정한 것: 서버 저장소 docs/결정/제품/학습기록-묶음-학습활동.md · 수업-세션-학습기록.md · 학습기록-고르기.md · 과제-제출일-자동-조정.md(제출일은 서버가 학생마다 다음 수업일로)
-import { josa } from "../core/josa.mjs?v=b51ad302";
-import { dayOf, step, ymd } from "../core/span.mjs?v=b51ad302";
-import { cellText, idsOf, say } from "../server/rows.mjs?v=b51ad302";
-import { askForm } from "./form.js?v=b51ad302";
+import { josa } from "../core/josa.mjs?v=6eccdd73";
+import { dayOf, step, ymd } from "../core/span.mjs?v=6eccdd73";
+import { cellText, idsOf, say } from "../server/rows.mjs?v=6eccdd73";
+import { askForm } from "./form.js?v=6eccdd73";
 
 const at = (x, k) => cellText(x.cells[k]), pick = (row, 이름, 순서) => ({ row, cells: { 이름: { v: 이름 }, 순서: { v: String(순서) } } }), PART = 10, BACK = 14;   /* 창구가 한 번에 받는 새 줄 · 고를 수업 = 지난 며칠 */
 const num = (key, name) => ({ key, name, input: "글", kind: "숫자", when: { col: "book", has: true } });

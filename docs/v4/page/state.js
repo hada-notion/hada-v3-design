@@ -1,8 +1,8 @@
 // 자리 상태 — 내용 대신 놓는 한 덩이: 비었음 · 조건에 맞는 것 없음 · 못 읽음(stateBox), 불러오는 중(loadingBox). 무엇의 목록인지 모른다(글은 부르는 쪽).
 //   stateBox({ icon, title, sub 없어도 됨, act { do 눌림 이름(data-pg), label } 없어도 됨 }) → 글 · loadingBox() → 글(줄 자리 막대). 잠깐이면 안 보이고 늦어질 때만 나타남
 // 규칙 원본: 서버 저장소 docs/기준/화면/모듈기획/2-01-자리상태.md · 문구 꼴 = docs/결정/화면/빈-화면-문구-틀.md. 옆으로 굴리는 표 안에서도 보이게 왼쪽에 맞춤
-import { css, esc } from "../core/dom.js?v=b51ad302";
-import { icon } from "../icons/icon.js?v=b51ad302";
+import { css, esc } from "../core/dom.js?v=6eccdd73";
+import { icon } from "../icons/icon.js?v=6eccdd73";
 export const stateCss = css`
 .st{display:flex;align-items:center;gap:var(--간격-칸여백);padding:var(--간격-틀) 0;color:var(--회색-9);font-size:var(--글자-14)}
 .st-i{width:var(--크기-40);height:var(--크기-40);flex:none;border-radius:var(--모서리-4);background:var(--회색-2);color:var(--회색-6);display:flex;align-items:center;justify-content:center}
