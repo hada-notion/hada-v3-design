@@ -1,7 +1,7 @@
 // 페이지 틀 — 메뉴 페이지와 개별 페이지가 같이 쓰는 한 장: 머리(경로 줄 · 제목 줄 · 탭 줄 · 보기 설정 줄) + 본문 자리 + 보조창 자리. 어떤 페이지인지 모른다 — 다른 것은 넘겨받는 값뿐.
 //   pageFrame() → 뼈대 글(머리 자리 · 본문 자리 · 보조창 자리) — 한 번만 놓는다(본문에 놓인 표 · 정보 줄은 머리가 다시 그려져도 그대로)
 //   pageHead({ path [{ label, icon, go }], close, fold, icon, tone [바탕, 글자], badge 제목 옆 아이콘이 메뉴와 다르면 { icon, tone }, title, state 제목 옆 상태 배지(그린 글), sub, row, under }) → 머리 글
-//     path = 경로 마디(마지막 = 지금 자리, go = 누를 수 있는 마디) · close = 경로 줄 끝 닫기 X 를 둘지 · fold = 머리 접힘(제목 줄만 사라짐) · sub = 제목 둘째 줄(넘긴 글이 있을 때만)
+//     path = 경로 마디(마지막 = 지금 자리 = 글자만 · go = 누를 수 있는 마디 = 아이콘 + 이름 · tone 그 아이콘의 색) · close = 경로 줄 끝 닫기 X 를 둘지 · fold = 머리 접힘(제목 줄만 사라짐) · sub = 제목 둘째 줄(넘긴 글이 있을 때만)
 //     row = 탭 줄에 놓을 글(탭 + 단추 — tabs.js · tools.js) · under = 그 아래 보기 설정 줄(있을 때만)
 //   눌림 이름(data-pg): fold · close · crumb(data-i) · icon · help
 // 모양 원본: tools/menus/parts/title-row.html(화면 머리 — 이동경로 줄 높이 32 · 경로 접기 · 페이지 닫기 · 표지 40 · 제목 두 줄 · 이 화면 안내 · 탭 줄 높이)
@@ -36,7 +36,7 @@ button.pg-cr{cursor:pointer}
 const tone = (t) => ' style="--bg:var(--' + t[0] + ");--ink:var(--" + t[1] + ')"';
 const crumb = (c, i, last, t) => (i ? '<span class="pg-sep" aria-hidden="true">›</span>' : "") +
   (c.go && !last ? '<button type="button" class="pg-cr" data-pg="crumb" data-i="' + i + '">' : '<span class="pg-cr' + (last ? ' cur" aria-current="page' : "") + '">') +
-  (c.icon ? '<span class="pg-ci"' + tone(t) + ">" + icon(c.icon, 11, 2.2) + "</span>" : "") + "<span>" + esc(c.label) + "</span>" + (c.go && !last ? "</button>" : "</span>");
+  (c.icon ? '<span class="pg-ci"' + tone(c.tone || t) + ">" + icon(c.icon, 11, 2.2) + "</span>" : "") + "<span>" + esc(c.label) + "</span>" + (c.go && !last ? "</button>" : "</span>");
 export const pageFrame = () => '<div class="pg" data-part="페이지 틀"><div class="pg-slot" data-pslot="head"></div><div class="pg-main"><div class="pg-body" data-part="페이지 본문"></div><div class="pg-slot" data-pslot="aside"></div></div></div>';
 export const pageHead = (o) => '<div class="pg-head" aria-label="화면 머리(제목·탭·도구)">' +
   '<div class="pg-path" data-part="이동경로"><nav class="pg-nav" aria-label="이동경로">' + o.path.map((c, i) => crumb(c, i, i === o.path.length - 1, o.tone)).join("") + "</nav>" +

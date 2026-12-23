@@ -67,7 +67,7 @@ export function calView(host, spec, env) {
   // ── 그리기 ──
   function head() {
     const seg = { list: V.concat(spec.tabs ? TABLE : []), cur: now.mode }, L = CHIPS();
-    put(headEl, pageHead({ path: [{ label: spec.group, icon: m.icon }, { label: m.name }], fold, icon: m.icon, tone, title: m.name, row: spanNav({ unit: unit(), label: span(unit(), now.day).label, seg }) + toolBtns({ keys: [], on: {}, chips: L.map((c, i) => {
+    put(headEl, pageHead({ path: [{ label: spec.group }, { label: m.name }], fold, icon: m.icon, tone, title: m.name, row: spanNav({ unit: unit(), label: span(unit(), now.day).label, seg }) + toolBtns({ keys: [], on: {}, chips: L.map((c, i) => {
       const on = now[c.k], one = on.length ? c.opts.find((o) => o.v === on[0]) || { v: on[0], t: on[0] } : ALL; return { i, name: c.name, t: c.name + " " + (on.join(", ") || ALL.t), face: pickCell({ opts: [one] }, one.v), more: on.length > 1 ? on.length - 1 : 0 }; }) }) }));
     if (FC) { const b = headEl.querySelector('[data-pg="fchip"][data-i="' + FC.i + '"]'); if (b) over(FC.el, b); }
   }
@@ -99,7 +99,7 @@ export function calView(host, spec, env) {
   function aside() {
     if (!cur) return asideOff(); const e = cur, first = !asideOn(), src = source(e); if (first) asideEl.innerHTML = asideFrame();
     const time = clock(e.s) + (e.e != null ? " ~ " + clock(e.e) : ""), val = { top: e.top, sub: e.sub, title: e.title, when: [dot(e.from) + (e.to > e.from ? " ~ " + dot(e.to) : ""), time].filter(Boolean).join(" "), sum: e.sum || (e.plan ? "예정 회차" : "") }, el = asideEl.querySelector(".as-body");
-    put(asideEl.querySelector('[data-pslot="ahead"]'), asideHead({ title: e.title, sub: [e.sub, dayName(e.from)].join(" · "), icon: m.icon, tone: toneOf(tones(got, E)(e)), expand: !!src && !!src.to.row, tab: "정보" }));
+    put(asideEl.querySelector('[data-pslot="ahead"]'), asideHead({ title: e.title, sub: [e.sub, dayName(e.from)].filter(Boolean).map((label) => ({ label })), icon: m.icon, tone: toneOf(tones(got, E)(e)), expand: !!src && !!src.to.row, tab: "정보" }));
     if (info) info.destroy(); el.innerHTML = "<div></div>" + (src ? '<button type="button" class="st-b cv-go" data-pg="expand"></button>' : ""); if (src) el.lastChild.textContent = src.name + " 열기";
     info = infoRows(el.firstChild, { nar: true, groups: [{ title: "", rows: ROWS, subs: [] }], value: (k) => val[k], est: () => "", bad: () => null, fix() {}, save() {}, notice: env.notice, input: (h, io, cb) => inputOf(io).open(h, io, cb) });
     if (first) asideMove(asideEl, "in");

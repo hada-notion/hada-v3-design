@@ -347,9 +347,9 @@ await t('묶음: 머리 접기(제목 줄만 사라지고 경로 · 탭 줄은 �
   await page.locator(M + '[data-k="settings"]').click(); eq(await hh(), 210); eq(await page.locator(M + '.ps button').evaluateAll((a) => a.map((b) => b.dataset.k)), ['filter', 'sort', 'group', 'hide', 'layout']); await setShot('7-tools');
   await page.locator(M + '[data-k="settings"]').click(); eq(await hh(), 164);
 });
-await t('묶음: 보조창 ⤢ = 개별 페이지(주소 바뀜 · 경로 세 마디 · X · 둘째 줄 · 첫 탭 정보 · 보던 칸 줄이 고른 줄)', async () => {
+await t('묶음: 보조창 ⤢ = 개별 페이지(주소 바뀜 · 경로 두 마디 · X · 둘째 줄 · 첫 탭 정보 · 보던 칸 줄이 고른 줄)', async () => {
   await cell(2, 3).click(); await page.locator(M + '[data-pg="expand"]').click(); await wait();
-  eq(await hash(), '#/학생/학생 목록/s3'); eq((await page.locator(I + '.pg-nav').innerText()).replace(/\s+/g, ' '), '학생 › 학생 목록 › ' + (await val(2, 'name')));
+  eq(await hash(), '#/학생/학생 목록/s3'); eq((await page.locator(I + '.pg-nav').innerText()).replace(/\s+/g, ' '), '학생 › ' + (await val(2, 'name')));
   eq(await h1(), await val(2, 'name')); eq(await page.locator(I + '.pg-sub').innerText(), (await val(2, 'school')) + ' · ' + (await val(2, 'grade')));
   eq(await page.locator(I + '[data-pg="close"]').count(), 1); eq(await page.locator(I + '.pt-b').allInnerTexts(), ['정보', '수강']);
   eq(await page.locator(I + '.pl button').evaluateAll((a) => a.map((b) => b.dataset.k)), ['print', 'more']); eq(await page.locator(I + '.if-r').count(), 22); eq(await lineOn(I), '전화'); await setShot('8-item');
@@ -375,11 +375,11 @@ await t('묶음: 개별 페이지 탭 바꾸기(표가 있는 탭 = 도구 단�
   await key('Escape'); eq(await page.locator(I + '.as').count(), 0); await key('PageDown'); await wait(); eq(await hash(), '#/학생/학생 목록/s3?tab=수강'); eq(await page.locator(I + '.pt-b[aria-selected="true"]').innerText(), '수강');
   await page.locator(I + '.pt-b').nth(0).click(); await wait(); eq(await hash(), '#/학생/학생 목록/s3'); eq(await page.locator(I + '.if-r').count(), 22);
 });
-await t('묶음: 뒤로 · 앞으로 · 경로 앞 마디 · Esc · 주소로 바로 열기', async () => {
+await t('묶음: 뒤로 · 앞으로 · 경로(메뉴 이름은 글자만) · Esc · 주소로 바로 열기', async () => {
   await cell(2, 3).click(); await page.locator(M + '[data-pg="expand"]').click(); await wait(); eq(await hash(), '#/학생/학생 목록/s3');
   await page.goBack(); await wait(); eq(await hash(), '#/학생/학생 목록'); eq(await page.locator(I + '.pg').count(), 0); eq(await page.locator(M + '.as-t').innerText(), await val(2, 'name'));
   await page.goForward(); await wait(); eq(await h1(), await val(2, 'name'));
-  await page.locator(I + 'button.pg-cr').nth(1).click(); await wait(); eq(await hash(), '#/학생/학생 목록');
+  eq(await page.locator(I + '.pg-cr').count(), 2); eq(await page.locator(I + 'button.pg-cr').count(), 0); await page.click(I + '[data-pg="close"]'); await wait(); eq(await hash(), '#/학생/학생 목록');
   await page.goBack(); await wait(); eq(await h1(), await val(2, 'name')); await key('Escape'); await wait(); if (await page.locator(I + '.pg').count()) { await key('Escape'); await wait(); } eq(await hash(), '#/학생/학생 목록');
   await page.goto(URL0 + '#/' + encodeURIComponent('학생') + '/' + encodeURIComponent('학생 목록') + '/s7?tab=' + encodeURIComponent('수강')); await page.reload(); await page.waitForSelector(I + '.tb-row');
   eq(await h1(), await val(6, 'name')); eq(await page.locator(I + '.pt-b[aria-selected="true"]').innerText(), '수강');

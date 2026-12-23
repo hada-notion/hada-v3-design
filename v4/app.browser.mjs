@@ -48,7 +48,8 @@ const M = '[data-part="메뉴 페이지"] ', txt = (s) => page.locator(s).evalua
 const tabs = () => txt(M + '.pt-b'), heads = () => txt(M + '.tb-hc'), names = () => page.locator(M + '.tb-row [data-ci="0"]').evaluateAll((L) => L.map((e) => [e.closest('.tb-row').offsetTop, e.textContent.trim()]).sort((a, b) => a[0] - b[0]).map((x) => x[1])), chip = () => txt(M + '.pl-c.cut'), subs = () => txt('.sd-sub [data-act="sub"]'), field = (key, k) => F.spec.flatMap((g) => g.menus).find((m) => m.key === key).fields.find((f) => f.key === k), menu = (key) => F.spec.flatMap((g) => g.menus).find((m) => m.key === key);
 const cell = async (name, col) => page.locator(M + '.tb-row', { hasText: name }).locator('[data-ci="' + (await heads()).findIndex((h) => h === col) + '"]').innerText();
 const shot = async (n) => { if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, 'app-' + n + '.png') }); };
-let bad = 0, good = 0; const t = async (name, f) => { if (process.env.ONLY && !name.includes(process.env.ONLY)) return; reset(); try { await f(); good++; console.log('  통과  ' + name); } catch (e) { bad++; console.log('  실패  ' + name + '\n        ' + String(e.message).split('\n').slice(0, 14).join('\n        ')); } };
+let bad = 0, good = 0, turn = 0; const [PART, PARTS] = (process.env.PART || '0/1').split('/').map(Number);   /* PART=0/2 = 나눠 돌리기 */
+const t = async (name, f) => { if (turn++ % PARTS !== PART || (process.env.ONLY && !name.includes(process.env.ONLY))) return; reset(); try { await f(); good++; console.log('  통과  ' + name); } catch (e) { bad++; console.log('  실패  ' + name + '\n        ' + String(e.message).split('\n').slice(0, 14).join('\n        ')); } };
 
 await t('서버 구성으로 메뉴 · 탭 · 열이 섬: ready 인 메뉴만 · 탭은 상태 다섯 · 첫 탭의 조건은 칩', async () => {
   await enter(); await ready(); eq(await subs(), ['학생 목록']); eq(await tabs(), ['신규문의', '등록보류', '등록예정', '등록', '퇴원']); eq((await heads()).slice(0, 4), ['학생이름', '상태', '생년월일', '문의 일시']); eq((await heads()).length, 18);
@@ -160,5 +161,13 @@ await t('피드: 쓰기 상자는 제목을 적어야 게시 · 한 번에 저�
   const m = menu('학교/학교 목록'); m.ready = true; m.views = ['피드']; m.need = ['이름']; await enter(at('학교', '학교 목록')); await page.waitForSelector(RW); await wait(); eq(await page.locator('.bw .go').isDisabled(), true); const n = F.sent.length;
   await page.locator('.bw input').first().click(); await page.keyboard.type('예시 새 글'); await page.keyboard.press('Tab'); await wait(); eq(await page.locator('.bw .go').isDisabled(), false); eq(F.sent.length, n); await page.click('.bw .go'); await wait(600);
   eq(F.sent.filter((q) => q.op === 'create').map((q) => q.items.map((x) => x.values.name)), [['예시 새 글']]); eq((await page.locator(RW + ' .bd-t').allTextContents())[0], '예시 새 글'); eq(await page.locator('.bw .go').isDisabled(), true); await shot('feed');
+});
+await t('서버가 준 타이틀 · 아랫줄 · 경로: 제목은 표에 없고 머리에 · 첫 열 = 주인(주인 아이콘) · 앞 마디와 아랫줄을 누르면 주인 페이지 · 못 보는 메뉴 · 빈 마디', async () => {
+  more(); const m = F.spec.flatMap((g) => g.menus).find((x) => x.key === '수업/출결'); Object.assign(m, { title: '제목', sub: ['수강'], go: { page: true }, pages: [{ key: 'page:정보', name: '정보' }], path: [{ menu: '학생/학생 목록', col: '학생', by: '학생id' }, { menu: '없는/메뉴', col: '수강', by: '학생id' }, { col: '빈칸' }] }); m.path.unshift({ menu: '학생/학생 목록', col: '수강', by: '없음' }); Object.assign(m.fields[0], { lock: true, link: '학생/학생 목록' });
+  F.DB['출석목록'].forEach((r) => { r.학생id = 's1'; r.제목 = '예시 날 출결'; r.수강 = r.학생 + ' · 예시 수학 A'; });
+  const I = '[data-part="개별 페이지"] '; await enter('?menus=all' + at('수업', '출결')); await ready(); await wait(); eq(await heads(), ['학생', '날짜', '시작', '사유']); eq(await names(), ['예시 하나', '예시 둘']); await page.locator(M + '.tb-row [data-ci="0"]').first().click(); await wait(); eq(await txt(M + '.as-t'), ['예시 날 출결']); eq(await txt(M + '.as-sub'), ['예시 하나 · 예시 수학 A']);
+  await page.click(M + '[data-pg="expand"]'); await page.waitForSelector(I + '.pg-h1'); eq(await txt(I + '.pg-cr'), ['예시 하나 · 예시 수학 A', '예시 하나', '예시 하나 · 예시 수학 A', '예시 날 출결']); eq(await txt(I + 'button.pg-cr'), ['예시 하나']); await shot('path');
+  await page.click(I + 'button.pg-cr'); await page.waitForFunction(() => decodeURIComponent(location.hash).startsWith('#/학생/학생 목록/')); await page.goBack(); await wait(400); await page.click(I + '[data-pg="close"]'); await wait();
+  await lay('목록'); eq(await txt(RW + ' .bd-t'), ['예시 날 출결', '예시 날 출결']); eq(await txt(RW + ' .bd-i'), ['예시 하나 · 예시 수학 A', '예시 둘 · 예시 수학 A']);
 });
 eq(errs, [], '쪽 오류'); console.log('\n통과 ' + good + ' · 실패 ' + bad); await browser.close(); srv.close(); process.exit(bad ? 1 : 0);

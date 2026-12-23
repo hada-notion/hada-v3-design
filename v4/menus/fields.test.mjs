@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { columns, cuts, groups, pages, sheets } from './fields.mjs';
+import { headKey, columns, cuts, groups, pages, sheets } from './fields.mjs';
 import { menuSpec } from '../server/menu-spec.mjs';
 import { CODEC, listCodec } from '../server/rows.mjs';
 const raw = readFileSync(new URL('./menu-spec.sample.json', import.meta.url), 'utf8'), at = (key) => JSON.parse(raw).flatMap((g) => g.menus).find((m) => m.key === key);
@@ -38,4 +38,10 @@ test('구성 받기: ready 만 · 기기에 둔 것 먼저 · 다르면 부르�
   const a = menuSpec(call, disk); assert.deepEqual(a.menus(), []); assert.deepEqual(await a.read(), { ok: true, fresh: false }); assert.deepEqual(a.menus().map((g) => g.menus.map((m) => m.key)), [['학생/학생 목록']]);
   const b = menuSpec(call, disk); assert.equal(b.at('학생/학생 목록').name, '학생 목록'); menus.find((g) => g.key === '학생').menus[0].name = '원생'; assert.equal((await b.read()).fresh, true); assert.equal(b.at('학생/학생 목록').name, '학생 목록'); assert.deepEqual(b.take(), ['학생/학생 목록']); assert.equal(b.at('학생/학생 목록').name, '원생'); assert.deepEqual(b.take(), []);
   ok = false; const c = menuSpec(call, disk); assert.deepEqual(await c.read(), { ok: false, why: '안 됨' }); assert.equal(c.at('학생/학생 목록').name, '원생'); box['hada-v4-menu'] = '{망가짐'; assert.deepEqual(menuSpec(call, disk).menus(), []); assert.deepEqual(menuSpec(call, { getItem() { throw 1; }, setItem() { throw 1; } }).menus(), []);
+});
+
+test('표의 첫 열: 고정한 주인 먼저 · 제목이 항목에 없으면 머리에만 · 개별 페이지 탭의 제목이 앞섬 · 탭 열의 입력기', () => {
+  const F = [{ key: '학생', name: '학생', input: '글', lock: true, at: '학생id' }, { key: '클래스', name: '클래스', input: '글' }]; assert.equal(headKey({ title: '수강', fields: F }), '학생'); assert.equal(headKey({ title: '클래스', fields: [F[1]] }), '클래스'); assert.equal(headKey({ title: '없음', fields: [F[1]] }), '클래스');
+  const x = { key: '가/수강', view: '수강', nav: 'tab', title: '수강', sub: ['영역'], tabs: [], fields: F }, [p, q] = pages({ key: '가/나', nav: 'tab', pages: [{ key: 'page:수강', name: '수강', open: '가/수강', by: '학생id', title: '클래스', sub: ['시작'] }, { key: 'page:시간', name: '시간', view: '블록', by: 'id', cols: ['시작'], inputs: { 시작: ['시각'] } }] }, () => x);
+  assert.deepEqual([p.menu.title, p.menu.sub, headKey(p.menu)], ['클래스', ['시작'], '클래스']); assert.equal(q.menu.fields[0].input, '시각');
 });

@@ -31,18 +31,20 @@ function fixed(opts, many) {
 }
 const PASS = ["c", "at", "max", "lock"];
 export function columns(m, o) {
-  const out = {}, more = o.more || {};
+  const out = {}, more = o.more || {}, lead = headKey(m);
   seen(m.fields).forEach((f) => {
     const own = INPUT[f.input] && INPUT[f.input](f, o); if (!own) return;
     const c = Object.assign({ label: f.name, input: f.input }, f.many ? { multi: true, as: "list" } : {}, own);
     PASS.forEach((k) => { if (f[k] != null) c[k] = f[k]; });
     if (f.ro || f.rel) { c.ro = f.ro || LATER; delete c.edit; if (f.ro && AUTO.test(f.ro)) c.roKind = "자동"; }
     if (f.off) c.hidden = true; if ((m.groupBy || []).some((g) => g.col === f.key)) c.groups = true;   /* 이름 열이어도 묶을 수 있음 */
-    if (f.key === m.title) { c.lead = true; c.pinned = true; }
+    if (f.key === lead) { c.lead = true; c.pinned = true; }
     out[f.key] = Object.assign(c, more[f.key]);
   });
   return out;
 }
+/* 표의 고정 첫 열 = 서버가 고정한(lock) 첫 항목(주인), 없으면 제목 열. 제목(title)은 항목에 없을 수 있음 = 표에는 없고 머리 · 목록 줄에만(대표 261223, 서버 판 157) */
+export const headKey = (m) => { const F = seen(m.fields); return ((m.head && F.find((f) => f.key === m.head)) || F.find((f) => f.lock) || F.find((f) => f.key === m.title) || F[0] || {}).key; };
 const here = (place) => (x) => !x.place || x.place === place;
 export function groups(m, place, subs) {
   const F = seen(m.fields).filter(here(place)), S = seen(m.sections).filter(here(place));
@@ -54,26 +56,26 @@ export function groups(m, place, subs) {
 export const rowViews = (m) => (m.views || ["표"]).filter((v) => v === "표" || KINDS[v]);
 /* 줄 보기의 처음 자리에 쓸 힌트: date 때 · state 상태 · body 본문 · who 쓴 사람 · kind 세부 · off 취소 표시 · sub 작은 글(board/logic.mjs) */
 export function look(m) {
-  const F = seen(m.fields).filter((f) => !f.off && f.key !== m.title), sub = m.sub || [], key = (test) => (F.find(test) || {}).key || "", time = (f) => f.input === "날짜" || f.input === "시각" || f.kind === "날짜";
+  const F = seen(m.fields).filter((f) => !f.off && f.key !== headKey(m)), sub = m.sub || [], key = (test) => (F.find(test) || {}).key || "", time = (f) => f.input === "날짜" || f.input === "시각" || f.kind === "날짜";
   const state = m.badge || key((f) => f.dot || f.key === "상태") || key((f) => f.input === "고르기" && f.opts && !f.many), who = key((f) => ["작성자", "쓴사람"].includes(f.key) || (f.link === "직원/직원 목록" && !f.many)), chip = (f) => f.input === "고르기" && !f.pick && !f.many && (f.list || f.lists || f.opts);
   return { sub, state, who, date: key((f) => time(f) && sub.includes(f.key)) || (m.nav !== "day" && m.date) || "", body: key((f) => f.input === "긴글"), kind: key((f) => chip(f) && f.key !== state), off: key((f) => f.input === "체크" && f.key === "취소") };
 }
 /* 지금 그릴 수 있는 보기가 있는가: 줄을 주는 보기 + 항목 + 표. 탭으로 나눈 메뉴는 조건을 아는 탭이, 날짜 메뉴는 거를 날짜 열이 있어야 */
 export const drawable = (m) => !!m.view && m.fields.length > 0 && rowViews(m).length > 0 && (m.nav === "tab" ? !seen(m.tabs).length || cuts(m).length > 0 : ["day", "week", "month"].includes(m.nav) && !!m.date);
 export const cuts = (m) => seen(m.tabs).filter((t) => t.col || t.period).map((t) => Object.assign({}, t, { label: t.name }));
-/* 메뉴가 없는 자료(탭의 view + cols + names) → 보기만 하는 표 하나의 메뉴 구성 */
-const OF = { "일시": { input: "날짜", kind: "날짜시각" }, "본문": { input: "긴글" } };   /* 이름만으로 종류를 아는 칸 */
+const inputOf = ([input = "글", kind] = []) => Object.assign({ input }, kind ? { kind } : {});
+/* 메뉴가 없는 자료(탭의 view + cols + names + inputs [입력기, 유형]) → 보기만 하는 표 하나의 메뉴 구성 */
 const sheet = (m, p) => ({ key: m.key + "/" + p.key, name: p.name, icon: m.icon, tone: m.tone, noun: p.name, nav: "tab", view: p.view, views: p.views, where: p.where, title: p.cols.includes("제목") ? "제목" : p.cols[0], sections: [{ key: "기본", name: "기본" }], tabs: [], pages: [],
-  fields: p.cols.map((k, i) => Object.assign({ key: k, name: (p.names || {})[k] || k, ro: LATER, section: "기본", seq: i }, OF[k] || { input: "글" })) });
+  fields: p.cols.map((k, i) => Object.assign({ key: k, name: (p.names || {})[k] || k, ro: LATER, section: "기본", seq: i }, inputOf((p.inputs || {})[k]))) });
 /* 여는 메뉴를 주인 하나의 것으로: 주인 열은 빼고 · 탭으로 나누지 않고 · 늘 거는 조건에 주인을 더함(값은 줄을 열 때) */
 function owned(x, by) {
   const mine = x.fields.filter((f) => f.at === by || f.key === by), fields = x.fields.filter((f) => !mine.includes(f)), gone = mine.map((f) => f.key);
-  return Object.assign({}, x, { fields, tabs: [], pages: [], groupBy: null, title: gone.includes(x.title) ? (fields[0] || {}).key : x.title, sub: (x.sub || []).filter((k) => !gone.includes(k)), need: x.need && x.need.filter((k) => !gone.includes(k)), own: (mine.find((f) => f.c) || {}).c });
+  return Object.assign({}, x, { fields, tabs: [], pages: [], groupBy: null, head: fields.some((f) => f.key === x.title) ? x.title : "", title: gone.includes(x.title) ? headKey({ fields }) : x.title, sub: (x.sub || []).filter((k) => !gone.includes(k)), need: x.need && x.need.filter((k) => !gone.includes(k)), own: (mine.find((f) => f.c) || {}).c });
 }
 /* m 의 탭 → [{ key, label, info 정보 탭 | menu 표로 열 메뉴 구성 + by 주인 id 열 | wait 아직 못 그림 }]. at(메뉴 key) → 볼 수 있는 메뉴 구성(없으면 그 탭을 뺌) */
 export const pages = (m, at) => seen(m.pages).map((p) => {
   const T = { key: p.key, label: p.name }, x = p.open ? at(p.open) : p.view && (p.cols || []).length ? sheet(m, p) : null; if (p.key === "page:정보") return Object.assign(T, { info: true }); if (p.open && !x) return null;
-  const y = x && Object.assign({}, x, { views: p.views || x.views }, p.open ? { nav: ["day", "week", "month"].includes(x.nav) ? (m.nav === "tab" ? "month" : "tab") : "tab" } : {});   /* 끼운 날짜 메뉴 = 한 달씩 · 주인이 날짜 하나짜리(수업 회차)면 넘길 것이 없음 */
+  const y = x && Object.assign({}, x, { views: p.views || x.views }, p.open && p.title ? { title: p.title } : {}, p.open && p.sub ? { sub: p.sub } : {}, p.open ? { nav: ["day", "week", "month"].includes(x.nav) ? (m.nav === "tab" ? "month" : "tab") : "tab" } : {});   /* 끼운 날짜 메뉴 = 한 달씩 · 주인이 날짜 하나짜리(수업 회차)면 넘길 것이 없음 */
   return y && p.by && drawable(Object.assign({}, y, { tabs: [] })) ? Object.assign(T, { menu: p.open ? owned(y, p.by) : y, by: p.by }) : Object.assign(T, { wait: true });
 }).filter(Boolean);
 /* ⤢ 가 가는 곳: { key 메뉴, row 그 개별 페이지의 줄, tab, open 거기서 보조창으로 펼 줄 } 또는 null(갈 곳이 없음 · 볼 수 없는 메뉴). cell(칸) → 그 줄의 값 */
