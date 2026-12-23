@@ -20,6 +20,7 @@ test("겹치는 시각은 나란히 · 끝이 없으면 한 시간 · 묶음은 
   const E = [e("가", D[0], { s: H(16), e: H(18) }), e("나", D[0], { s: H(17) }), e("다", D[0], { s: H(18), e: H(19) })];
   assert.deepEqual(split(E).map((x) => [x.e.title, x.i, x.n, x.bottom]), [["가", 0, 2, H(18)], ["나", 1, 2, H(18)], ["다", 0, 1, H(19)]]);
   const B = bundle(E.concat(e("회의", D[0], { s: H(16), k: 1 }), e("라", D[0], { s: H(16), e: H(18) })), (x) => (x.k ? "" : "수업")); assert.deepEqual(B.map((x) => [x.title, x.s, x.e]), [["회의", H(16), null], ["수업 2개", H(16), H(18)], ["나", H(17), null], ["다", H(18), H(19)]]);
+  const Q = [e("가", D[0]), e("나", D[0]), e("다", D[1])]; assert.deepEqual([bundle(Q, () => "등록", []).length, bundle(Q, () => "등록", [], true).map((x) => x.title)], [3, ["등록 2개", "다"]]);
   assert.deepEqual([clock(H(9) + 5), minutes("2026-12-22 17:10:00"), minutes("08:30:00"), minutes("")], ["09:05", 1030, 510, null]);
 });
 test("보기 설정: 기간 · 넘기기 · 키 · 확대 · 모르는 값은 처음 값", () => {

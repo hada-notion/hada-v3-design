@@ -19,11 +19,11 @@ const enrolls = (send, lists, face) => async (day, branch) => {
   const r = await send({ op: "slice", name: "수강목록" }); if (!r.ok) return null; const cls = new Map(lists("클래스목록").filter((x) => at(x, "관id") === branch).map((x) => [x.row, Object.assign({ v: x.row, t: at(x, "이름") }, face("클래스목록", x))]));
   return { cls, list: r.rows.map((x) => ({ k: at(x, "수강id"), name: at(x, "학생"), cls: at(x, "클래스id"), end: dayOf(at(x, "끝")), free: at(x, "시간없음") === "true" })).filter((x) => cls.has(x.cls) && (!x.end || x.end >= day)) };
 };
-/* 클래스별로 묶은 학생 체크(있는 시간 · 새 시간 공통): R = 위의 답 + { on 고른 수강 id 들, show 보일 클래스 id 들, lock } */
+/* 클래스별로 묶은 학생 체크(있는 시간 · 새 시간 공통): R = 위의 답 + { on 고른 수강 id 들, show 보일 클래스 id 들, own 먼저 놓을 클래스 id 들, lock } */
 const WHO = {
   ways: [ON], ph: "클래스 또는 학생 추가", none: () => "클래스를 고르면 그 학생이 모두, 학생을 고르면 그 학생의 클래스가 붙습니다",
-  cells: (R) => R.list.filter((x) => R.show.has(x.cls)).sort((x, y) => byName(R.cls.get(x.cls).t, R.cls.get(y.cls).t) || byName(x.cls, y.cls) || byName(x.name, y.name)).map((x) => ({ k: x.k, t: "", g: x.cls, head: R.cls.get(x.cls), name: x.name + (x.free ? " · 시간 없음" : ""), state: R.on.has(x.k) ? ON : "", tip: x.name, lock: R.lock || "" })),
-  say: (R, D) => D.filter((c) => c.state).length + "/" + D.length + "명",
+  cells: (R) => R.list.filter((x) => R.show.has(x.cls)).sort((x, y) => (R.own ? R.own.has(y.cls) - R.own.has(x.cls) : 0) || byName(R.cls.get(x.cls).t, R.cls.get(y.cls).t) || byName(x.cls, y.cls) || byName(x.name, y.name)).map((x) => ({ k: x.k, t: "", g: x.cls, head: R.cls.get(x.cls), name: x.name + (x.free ? " · 시간 없음" : ""), state: R.on.has(x.k) ? ON : "", tip: x.name, lock: R.lock || "" })),
+  say: (R, D) => D.filter((c) => c.state).length + "명",
   adds: (R, D) => { const on = new Set(D.filter((c) => c.state).map((c) => c.k)), L = R.list.filter((x) => !on.has(x.k)); return [...R.cls.values()].map((c) => Object.assign({ n: L.filter((x) => x.cls === c.v).length }, c)).filter((c) => c.n).sort((x, y) => byName(x.t, y.t)).map((c) => Object.assign(c, { group: "클래스", meta: c.n + "명" })).concat(L.sort((x, y) => byName(x.name, y.name)).map((x) => ({ v: x.k, t: x.name, c: "없음", group: "학생", meta: R.cls.get(x.cls).t }))); },
   /* 고른 것의 클래스가 보이게 하고 → 켤 수강 id 들 */
   took(R, v) { const L = R.list.filter((x) => x.cls === v || x.k === v); L.forEach((x) => R.show.add(x.cls)); return L.map((x) => x.k); },
@@ -45,7 +45,7 @@ export function cellParts({ call, id, sync, branch, lists, face }) {
   /* K = { read(줄) → 답 또는 null, cells(답) → [칸], ways, say(답, 칸들), none(답), put([{ k, v }], 줄, 답) → Promise } */
   const part = (key, title, K) => {
     const make = (row) => {
-      let R = null, D = []; const side = sideRows({ fetch: () => K.read(row), take(r) { R = r; }, reset() { D = K.cells(R); } });
+      let R = null, D = []; const side = sideRows({ fetch: () => K.read(row, R), take(r) { R = r; }, reset() { D = K.cells(R); } });
       const put = async (E, k) => { const r = await K.put(E.map((x) => ({ k: x.k, v: x[k] })), row, R); await side.read(); if (r.ok) sync(row); return r; };
       return Object.assign(side, { ways: K.ways, cells: () => D, say: () => K.say(R, D), none: () => K.none(R),
         set(E, run) {
@@ -71,10 +71,10 @@ export function cellParts({ call, id, sync, branch, lists, face }) {
     }),
     "블록학생": part("블록학생", "학생", Object.assign({}, WHO, {
       word: ["넣음", "뺌"], unit: "명",
-      async read(row) {
+      async read(row, was) {
         const day = [ymd(new Date()), dayOf(id(row, "적용시작"))].sort().pop(), [a, b] = await Promise.all([enrolled(day, id(row, "관id") || branch()), send({ op: "slice", name: "블록학생", eq: { "시간표id": row.slice(4) } })]); if (!a || !b.ok) return null;   /* 아직 시작하지 않은 시간은 시작하는 날의 학생 */
-        const on = b.rows.filter((x) => !at(x, "연결끝") || dayOf(at(x, "연결끝")) >= day), has = new Set(on.map((x) => at(x, "수강id"))), cls = new Set(a.list.filter((x) => has.has(x.k)).map((x) => x.cls));
-        return Object.assign(a, { day, on: has, show: cls.size ? cls : new Set(idsOf(id(row, "클래스ids"))), lock: on.some((x) => at(x, "연결끝") || dayOf(at(x, "연결시작")) > day) ? "시작일 · 종료일이 따로 정해진 학생이 있는 시간입니다 · 수강학생의 시간에서 바꿔 주세요" : "" });
+        const on = b.rows.filter((x) => !at(x, "연결끝") || dayOf(at(x, "연결끝")) >= day), has = new Set(on.map((x) => at(x, "수강id")));
+        return Object.assign(a, { day, on: has, show: new Set(a.cls.keys()), own: was ? was.own : new Set(idsOf(id(row, "클래스ids"))) /* 고르는 동안 묶음의 자리가 움직이지 않게 처음 것 그대로 */, lock: on.some((x) => at(x, "연결끝") || dayOf(at(x, "연결시작")) > day) ? "시작일 · 종료일이 따로 정해진 학생이 있는 시간입니다 · 수강학생의 시간에서 바꿔 주세요" : "" });
       },
       put(E, row, R) { const on = new Set(R.on); E.forEach((x) => (x.v ? on.add(x.k) : on.delete(x.k))); return on.size ? send({ op: "saveBlockStudents", timetable: row.slice(4), enrollments: [...on], from: R.day }) : Promise.resolve({ ok: false, why: NEED }); },
     })),
