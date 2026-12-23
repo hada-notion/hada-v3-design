@@ -101,7 +101,6 @@ button.rp-c{cursor:pointer}
 .rp-wk .rp-c{height:var(--크기-34)}
 .rp-br{height:var(--크기-20);margin:var(--간격-1) var(--간격-1) 0;padding:0 var(--간격-5);border-radius:var(--모서리-2);background:var(--bg);color:var(--ink);font-size:var(--글자-11);font-weight:var(--굵기-600);line-height:var(--크기-20);text-align:left;overflow:hidden;white-space:nowrap;grid-column:var(--s)/span var(--n)}
 /* 소식 — 받은 보고서마다 게시물 하나(대표 261224 "SNS 피드 같은 느낌") */
-.rp-fd{max-width:var(--창폭-작은);margin:0 auto}
 .rp-av{flex:none;width:var(--크기-36);height:var(--크기-36);border-radius:var(--모서리-원);background:var(--강조-연함);color:var(--강조-진함);display:flex;align-items:center;justify-content:center;font-size:var(--글자-13);font-weight:var(--굵기-700)}
 .rp-ft,.rp-p>header{display:flex;align-items:center;gap:var(--간격-칸여백)}
 .rp-ft{padding-bottom:var(--간격-틀)}
