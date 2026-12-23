@@ -2,9 +2,9 @@
 // 원본: 부품 tools/app/gate-parts.js(GP.*) · 모양 tools/build-app.cjs 입구 모양(.g-*, 원본 368~527줄).
 // 걷은 것: 관 외관 사진(ph · phbtn · phdlg · cam — 예시 사진과 기기 저장에 기대던 것) · 배포 매뉴얼 읽기 칸(read · ext · wait) · 꼬리표(tag).
 // 눌림 이름 = data-act, 입력 이름 = data-in. 입구의 글 칸(GP.input) · 로그인 유지 체크(GP.keep)는 여기서만 그린다.
-import { css, esc } from "../core/dom.js?v=c2c804f0";
-import { icon } from "../icons/icon.js?v=c2c804f0";
-import { LOGO } from "../icons/logo.js?v=c2c804f0";
+import { css, esc } from "../core/dom.js?v=ddc180bc";
+import { icon } from "../icons/icon.js?v=ddc180bc";
+import { LOGO } from "../icons/logo.js?v=ddc180bc";
 export const gateCss = css`
 #gate{position:fixed;inset:0;z-index:var(--층-팝오버);display:flex;align-items:center;justify-content:center;background:var(--회색-1-2);color:var(--회색-9);font-family:var(--글꼴-기본);overflow:auto}
 #gate[hidden]{display:none}
@@ -155,7 +155,7 @@ export const GP = {
   aca: (o) => '<button type="button" class="g-aca' + (o.on ? " on" : "") + '" data-act="br" data-v="' + o.v + '"><span class="g-ini" style="--bg:var(--' + o.bg + ");--ink:var(--" + o.ink + ')">' + esc(o.name.slice(0, 1)) + '</span><span class="g-am"><span class="g-an">' + esc(o.name) + '</span><span class="g-ad">' + o.meta + '</span></span><span class="g-ac" aria-hidden="true">›</span></button>',
   bnote: (t) => '<div class="g-bn">' + t + "</div>",
   // '전체 관 보기' 단추: 관 카드와 다른 단추 — 연한 바탕 · 테두리 없음 · 낮게. 늘 목록 맨 아래(쪽 점 아래) 고정
-  allbr: (meta) => '<button type="button" class="g-allbr">' + SI("grid") + '<span class="g-allt">전체 관 보기</span><span class="g-allm">' + meta + "</span></button>",
+  allbr: (meta) => '<button type="button" class="g-allbr" data-act="br" data-v="-1">' + SI("grid") + '<span class="g-allt">전체 관 보기</span><span class="g-allm">' + meta + "</span></button>",
   // 관 목록 칸: 줄 자리(.g-brows) + 아래 덧(찾기 · 쪽 점 · 전체 관 줄). 찾기 · 쪽을 바꾸면 줄 자리와 쪽 점만 다시 그림
   blist: (rows, extra) => '<div class="g-blist"><div class="g-brows">' + rows + "</div>" + (extra || "") + "</div>",
   // 쪽 넘기기: ‹ · 점(누르면 그 쪽) · ›  — ←/→ 키는 입구가 받음

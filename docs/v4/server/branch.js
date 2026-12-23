@@ -42,4 +42,4 @@ function go(i, g, n, id) {   /* 관 바꾸고 그 관의 큰 메뉴/메뉴(/줄)
   try { window.location.hash = '#/' + encodeURIComponent(g) + (n ? '/' + encodeURIComponent(n) : '') + (id ? (String(id).indexOf('=') >= 0 ? '?' + id : '?id=' + encodeURIComponent(id)) : ''); } catch (e) { /* 이동 못 하면 관만 바뀜 */ }
 }
 window.addEventListener('storage', function (e) { if (e.key === KEY) fire(); });
-export const BRANCH = { cur: cur, isAll: isAll, has: has, list: list, set: set, onChange: onChange, go: go };
+export const BRANCH = { cur: cur, isAll: isAll, has: has, list: list, set: set, onChange: onChange, go: go, fire: fire };

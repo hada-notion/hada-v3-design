@@ -4,13 +4,14 @@
 //   cuts(m) → [{ key, label, 조건(core/cond.mjs) }] 목록의 탭(조건으로 나눔) · pages(m, at) → 개별 페이지의 탭 · way(m, at, 줄, 칸 값) → ⤢ 가 가는 곳 · calViews(m) → 캘린더로 그릴 보기 · sheets(m) → 탭마다 보기가 따로인 메뉴의 탭
 //   모르는 입력기 · 종류면 그것만 빼고 나머지는 그대로 만든다 · 모르는 부품은 { wait 이름 }(그 자리에 준비 중)
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 145 · 146
-import { KINDS as TEXTS } from "../inputs/text/logic.mjs?v=c2c804f0";
-import { KINDS } from "../board/logic.mjs?v=c2c804f0";
-import { listCodec } from "../server/rows.mjs?v=c2c804f0";
-import { seen } from "../server/menu-spec.mjs?v=c2c804f0";
-import { states } from "./states.mjs?v=c2c804f0";
+import { KINDS as TEXTS } from "../inputs/text/logic.mjs?v=ddc180bc";
+import { KINDS } from "../board/logic.mjs?v=ddc180bc";
+import { listCodec } from "../server/rows.mjs?v=ddc180bc";
+import { seen } from "../server/menu-spec.mjs?v=ddc180bc";
+import { states } from "./states.mjs?v=ddc180bc";
 
 const AUTO = /^자동으로/;   /* 읽기만 하는 까닭 글 — 저절로 정해지는 값은 자물쇠 대신 계산 표지 */
+const THERE = "그 관으로 들어가서 고칩니다";   /* 여러 관을 한 번에 보는 자리(readonly) */
 const LATER = "아직 화면에서 바꿀 수 없습니다";   /* 입력기 · 저장 길이 준비 중인 칸 */
 const STAMP_W = 180;   /* 날짜 + 시각이 다 보이는 폭 */
 /* 입력기 이름 → 그 입력기에 넘길 값(없음 = 모르는 종류) */
@@ -34,14 +35,15 @@ const STAFF = "직원/직원 목록", isWho = (f) => ["작성자", "쓴사람"].
 const PASS = ["c", "at", "max", "lock", "when"];
 export function columns(m, o) {
   const out = {}, more = o.more || {}, lead = headKey(m);
-  seen(m.fields).forEach((f) => {
+  seen(m.fields).forEach((f0) => {
+    const f = m.readonly && !f0.ro ? Object.assign({}, f0, { ro: THERE }) : f0;
     let own = INPUT[f.input] && INPUT[f.input](f, o); if (!own) return;
     const st = states(f.home || m.key, f.key); if (st) own = Object.assign({}, own, { input: "고르기", opts: st });
     const c = Object.assign({ label: f.name, input: f.input }, f.many ? { multi: true, as: "list" } : {}, own);
     PASS.forEach((k) => { if (f[k] != null) c[k] = f[k]; });
     if (f.ro || f.rel) { c.ro = f.ro || LATER; delete c.edit; if (f.ro && AUTO.test(f.ro)) c.roKind = "자동"; }
     if (o.linked && o.linked(f)) c.link = true;   /* 다른 자료를 가리키는 칸 = 밑줄 글 · 누르면 그 자료로 */
-    if (isWho(f)) c.who = true;   /* 직원 이름 = 앞에 사람 동그라미 */
+    if (isWho(f) && !(f.key === lead && f.link === m.page)) c.who = true;   /* 직원 이름 = 앞에 사람 동그라미 */
     if (f.off) c.hidden = true; if ((m.groupBy || []).some((g) => g.col === f.key)) c.groups = true;   /* 이름 열이어도 묶을 수 있음 */
     if (f.key === lead) { c.lead = true; c.pinned = true; }
     out[f.key] = Object.assign(c, more[f.key]);
@@ -52,7 +54,7 @@ export function columns(m, o) {
 export const headKey = (m) => { const F = seen(m.fields); return ((m.head && F.find((f) => f.key === m.head)) || F.find((f) => f.lock) || F.find((f) => f.key === m.title) || F[0] || {}).key; };
 const here = (place) => (x) => !x.place || x.place === place;
 export function groups(m, place, subs) {
-  const F = seen(m.fields).filter(here(place)), S = seen(m.sections).filter(here(place));
+  const F = seen(m.fields).filter(here(place)), S = seen(m.sections).filter(here(place)); if (!S.length && m.readonly) return { groups: [{ title: "", cols: F.map((f) => f.key), subs: [] }], hide: [] };   /* 묶음 없이 온 읽기만 하는 자리 = 항목 모두 한 묶음 */
   const G = S.map((s) => ({ title: s.name, cols: F.filter((f) => f.section === s.key).sort((a, b) => (a.seq || 0) - (b.seq || 0)).map((f) => f.key), subs: (s.part || []).map((p) => (!subs[p] ? { key: p, wait: p } : subs[p].title === s.name ? Object.assign({}, subs[p], { title: "" }) : subs[p])) }));   /* 묶음 제목과 같은 이름은 한 번만 */
   const on = new Set(G.flatMap((g) => g.cols));
   return { groups: G, hide: (m.fields || []).map((f) => f.key).filter((k) => !on.has(k)) };
@@ -67,7 +69,7 @@ export function look(m) {
   return { look: m.look, sub, state, who, date: key((f) => time(f) && sub.includes(f.key)) || (m.nav !== "day" && m.date) || "", body: key((f) => f.input === "긴글"), kind: key((f) => chip(f) && f.key !== state), off: key((f) => f.input === "체크" && f.key === "취소") };
 }
 /* 지금 그릴 수 있는 보기가 있는가: 줄을 주는 보기 + 항목 + 표. 탭으로 나눈 메뉴는 조건을 아는 탭이, 날짜 메뉴는 거를 날짜 열이 있어야 */
-export const drawable = (m) => !!m.view && m.fields.length > 0 && rowViews(m).length > 0 && (m.self ? true : m.nav === "tab" ? !seen(m.tabs).length || cuts(m).length > 0 : ["day", "week", "month"].includes(m.nav) && !!m.date);
+export const drawable = (m) => !!m.view && m.fields.length > 0 && rowViews(m).length > 0 && (m.self ? true : m.nav === "tab" ? cuts(m).length > 0 || !seen(m.tabs).length || (!!m.readonly && seen(m.tabs).length === 1) : ["day", "week", "month"].includes(m.nav) && !!m.date);
 export const cuts = (m) => seen(m.tabs).filter((t) => t.col || t.period).map((t) => Object.assign({}, t, { label: t.name }));
 const inputOf = ([input = "글", kind] = []) => Object.assign({ input }, kind ? { kind } : {});
 /* 메뉴가 없는 자료(탭의 view + cols + names + inputs [입력기, 유형]) → 보기만 하는 표 하나의 메뉴 구성 */
@@ -86,7 +88,7 @@ export const pages = (m, at) => seen(m.pages).map((p) => {
 }).filter(Boolean);
 /* ⤢ 가 가는 곳: { key 메뉴, row 그 개별 페이지의 줄, tab, open 거기서 보조창으로 펼 줄 } 또는 null(갈 곳이 없음 · 볼 수 없는 메뉴). cell(칸) → 그 줄의 값 */
 export function way(m, at, row, cell) {
-  const G = m.go || {}, key = G.page ? m.page || m.key : G.menu, id = G.page ? row : !G.self && G.by && cell(G.by) && "srv:" + cell(G.by), to = key === m.key ? m : key && at(key); if (!to || !id) return null;
+  const G = m.go || {}, key = G.page ? m.page || m.key : G.menu, id = G.page && !G.by ? row : !G.self && G.by && cell(G.by) && "srv:" + cell(G.by), to = key === m.key ? m : key && at(key); if (to && to.self && key !== m.key) return { key, row: null, tab: "" }; if (!to || !id) return null;   /* self = 그 관의 한 줄이 바로 펼쳐지는 메뉴 */
   const P = pages(to, at); if (!P.length) return null;
   const tab = G.tab && P.find((p) => p.label === G.tab || p.key === "page:" + G.tab); return { key, row: id, tab: tab && !tab.info ? tab.key : "", open: tab && tab.menu ? row : null };
 }

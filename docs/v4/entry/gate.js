@@ -1,15 +1,15 @@
 // 입구 — 로그인 → (처음 설정) → 관 고르기 → 앱. 흐름 · 문구 · 저장 이름은 원본 그대로 옮김.
 // 원본: tools/build-app.cjs 입구 글(원본 530~860줄: G · S · paint · srvBoot · logout · 눌림 · 입력 · 키) + tools/app/gate-branch.js(관 선택 그리기).
-// 걷은 것: 예시 길 흉내(서버 없이 들어가던 로그인 · 처음 설정 시제품 코드 · 예시 관 목록 · 화면이 세어 적던 관별 숫자) · '전체 관 보기' 안내 화면(단추만 제자리에) · 실시간 알림 · 접속자 표시 · 관 외관 사진(보기 · 올리기 · 바꾸기 창) · 배포 매뉴얼 읽기 · 옛 화면(iframe) 넘기기.
+// 걷은 것: 예시 길 흉내(서버 없이 들어가던 로그인 · 처음 설정 시제품 코드 · 예시 관 목록 · 화면이 세어 적던 관별 숫자) · 실시간 알림 · 접속자 표시 · 관 외관 사진(보기 · 올리기 · 바꾸기 창) · 배포 매뉴얼 읽기 · 옛 화면(iframe) 넘기기.
 //   입구는 서버(v4/server/server.js)만 본다.
-import { style, on, esc } from "../core/dom.js?v=c2c804f0";
-import { SRV } from "../server/server.js?v=c2c804f0";
-import { BRANCH } from "../server/branch.js?v=c2c804f0";
-import { ROLE } from "../server/role.js?v=c2c804f0";
-import { GP, gateCss } from "./gate-parts.js?v=c2c804f0";
-import { profileBtn, profileMenu, profileCss } from "../frame/profile.js?v=c2c804f0";
-import { toast } from "../frame/toast.js?v=c2c804f0";
-import { popoverCss } from "../frame/popover.js?v=c2c804f0";
+import { style, on, esc } from "../core/dom.js?v=ddc180bc";
+import { SRV } from "../server/server.js?v=ddc180bc";
+import { BRANCH } from "../server/branch.js?v=ddc180bc";
+import { ROLE } from "../server/role.js?v=ddc180bc";
+import { GP, gateCss } from "./gate-parts.js?v=ddc180bc";
+import { profileBtn, profileMenu, profileCss } from "../frame/profile.js?v=ddc180bc";
+import { toast } from "../frame/toast.js?v=ddc180bc";
+import { popoverCss } from "../frame/popover.js?v=ddc180bc";
 
 const KEY = 'hada-v3-app', INK = 'hada-v3-in';
 export let G = {}; try { G = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { G = {}; }
@@ -26,6 +26,7 @@ const setupNeeded = () => !!S.need;
 // 관 목록: [번호, 이름, 설명, 바탕 색 이름, 글자 색 이름] — 서버 관 목록(me 답 branch_names) 순서 그대로
 const PAL = [['파랑-2-2', '파랑-7-2'], ['초록-2', '초록-6'], ['주황-2', '주황-7'], ['보라-2', '보라-7']];
 let BRS = [];
+const bring = (names) => { BRS = names.map((b, i) => [i, b.name, '', PAL[i % PAL.length][0], PAL[i % PAL.length][1]]); if (window.hadaMe) window.hadaMe.branches = names; };
 const d = new Date(), TODAY = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 function seenTxt(v) { if (!v) return ''; if (v === TODAY) return '최근 접속 오늘'; const p = v.split('-'); return '최근 접속 ' + (+p[1]) + '월 ' + (+p[2]) + '일'; }
 let gEl = null, hooks = {};
@@ -34,7 +35,8 @@ function profHtml() { const n = G.name || '사용자', rl = ROLE.role() === '강
   const v = { name: n, init: n.slice(0, 1), mail: G.user || '', role: rl, tone: rl === '강사' ? ['초록-2', '초록-6'] : ['파랑-1', '파랑-7-2'], where: '관을 고르기 전', open: S.prof };
   return GP.top(profileBtn(v)) + (S.prof ? profileMenu(v) : ''); }
 // 로그인 · 관 고른 뒤 = 늘 첫 화면 — 지난 주소로 가지 않음
-function enterBr(v) { try { sessionStorage.setItem(INK, '1'); } catch (e) {} S.prof = false; S.view = ''; G.br = v; G.lastBr = v; if (v >= 0) G.lastOne = v; G.seenBr = G.seenBr || {}; G.seenBr[v] = TODAY; save(); BRANCH.set(v); paint(); if (hooks.onEnter) hooks.onEnter(v, true); }
+//   keep = 주소가 가리키는 자리로 들어감(전체 관에서 그 관의 자료를 누름 · 뒤로)
+function enterBr(v, keep) { try { sessionStorage.setItem(INK, '1'); } catch (e) {} S.prof = false; S.view = ''; G.br = v; G.lastBr = v; if (v >= 0) G.lastOne = v; G.seenBr = G.seenBr || {}; G.seenBr[v] = TODAY; save(); BRANCH.set(v); paint(); if (hooks.onEnter) hooks.onEnter(v, !keep); }
 export function inApp() { return !!G.user && G.br != null; }
 function paint() {
   // 관이 하나여도 관 고르기를 거침. 전체 관 줄은 관이 2개 이상일 때만
@@ -77,7 +79,9 @@ function paint() {
 }
 export function logout() { try { sessionStorage.removeItem(INK); } catch (e) {} S.view = ''; S.prof = false; G.user = null; G.br = null; save(); SRV.logout(); window.hadaMe = null; paint(); }
 // 관 바꾸기(앱 안 학원 칸): 고른 관을 저장하고 첫 화면으로 — enterBr 과 같은 길
-export const switchBr = (v) => enterBr(v);
+export const switchBr = enterBr;
+/* 관이 늘어난 뒤: 관 목록을 다시 읽음 — 번호가 밀려도 지금 관은 그대로 */
+export const reBranch = () => SRV.call({ op: 'me' }).then((m) => { if (!m || !m.ok || !window.hadaMe) return; const id = (window.hadaMe.branches[G.br] || {}).id; bring(m.branch_names || []); if (id) { G.br = G.lastBr = G.lastOne = window.hadaMe.branches.findIndex((b) => b.id === id); save(); BRANCH.set(G.br); } BRANCH.fire(); }, () => {});
 // 시작: 돌아온 주소 처리 → 세션 있으면 me(첫 me에 초대를 받아 직원이 됨) → 관 목록을 서버 관 이름으로
 function srvBoot() {
   G.user = null; S.busy = true; S.boot = true; paint();
@@ -88,8 +92,7 @@ function srvBoot() {
     return SRV.call({ op: 'me' }).then((m) => { S.busy = false; S.boot = false;
       if (!m || !m.ok) { const w = m && m.why; if (w !== '로그인 정보 없음') S.err = MEERR[w] || '로그인을 확인하지 못했습니다. 다시 시도해 주세요.'; SRV.logout(); paint(); return; }
       const names = m.branch_names || [];
-      BRS = names.map((b, i) => [i, b.name, '', PAL[i % PAL.length][0], PAL[i % PAL.length][1]]);
-      if (G.br != null && !names[G.br]) G.br = null;
+      bring(names); if (G.br != null && !names[G.br] && !(G.br === -1 && names.length > 1)) G.br = null;
       const md = s.user.user_metadata || {};
       G.user = s.user.email; G.name = md.full_name || md.name || String(s.user.email).split('@')[0]; G.role = m.role;
       window.hadaMe = { role: m.role, admin: !!m.admin, open: !!m.open, roles: m.roles || [], branches: names, staff: m.staff, email: s.user.email, name: G.name, avatar: md.avatar_url || md.picture || '' };
@@ -101,12 +104,12 @@ function srvBoot() {
   });
 }
 function heroB() { const k = BRS.length; return GP.bhero({ hi: esc(G.name || '사용자') + '님, 어서 오세요', aca: '하다학원', stats: [[k, '관']] }); }
-/* 관 목록: 한 쪽 5개(첫 쪽 맨 위 = 마지막으로 쓴 관) · 6개부터 쪽 점 + ‹ › + ←/→ · 16개부터 점 위에 이름 찾기 · 전체 관 줄(관이 둘 이상일 때 — 아직 들어가는 길이 없어 단추만)은 점 아래 고정 */
+/* 관 목록: 한 쪽 5개(첫 쪽 맨 위 = 마지막으로 쓴 관) · 6개부터 쪽 점 + ‹ › + ←/→ · 16개부터 점 위에 이름 찾기 · 전체 관 줄(관이 둘 이상일 때)은 점 아래 고정 */
 const BPN = 5;
 function lastOne() { const l = G.lastBr; return l == null || l < 0 ? ((G.lastOne != null && G.lastOne >= 0) ? G.lastOne : 0) : l; }   // 마지막으로 쓴 관(전체 관 제외)
 function bCalc() { const last = lastOne(), all = BRS.slice().sort((a, b) => (b[0] === last) - (a[0] === last)), many = all.length >= 16, q = many ? (S.bq || '').trim() : '', L = q ? all.filter((b) => b[1].indexOf(q) >= 0) : all, n = Math.max(1, Math.ceil(L.length / BPN)), cur = Math.min(Math.max(S.bpg || 0, 0), n - 1); S.bpg = cur;
   const row = ([v, name, meta, bg, ink]) => GP.aca({ v, name, bg, ink, on: v === last, meta: [esc(meta), seenTxt((G.seenBr || {})[v])].filter(Boolean).join(' · ') });   // 설명이 있을 때만 ' · '
-  return { rows: L.slice(cur * BPN, cur * BPN + BPN).map(row).join('') + (L.length ? '' : GP.bnone('이름에 “' + esc(q) + '”가 든 관이 없습니다.')), paged: all.length > BPN, many, n, cur, tot: BRS.length > 1 ? GP.allbr('모든 관 합계') : '' }; }
+  return { rows: L.slice(cur * BPN, cur * BPN + BPN).map(row).join('') + (L.length ? '' : GP.bnone('이름에 “' + esc(q) + '”가 든 관이 없습니다.')), paged: all.length > BPN, many, n, cur, tot: BRS.length > 1 ? GP.allbr('모든 관을 한 번에') : '' }; }
 function bList() { const c = bCalc(); return GP.blist(c.rows, (c.paged ? (c.many ? GP.bfind(S.bq || '') : '') + GP.pager(c.n, c.cur) : '') + c.tot); }
 function bRefresh(focusG) { const c = bCalc(), r = gEl.querySelector('.g-brows'), w = gEl.querySelector('.g-bpgw'); if (r) r.innerHTML = c.rows; if (w) w.outerHTML = GP.pager(c.n, c.cur); if (focusG) { const f = gEl.querySelector('[data-act="' + focusG + '"]'); if (f && !f.disabled) f.focus(); } }
 function bGo(dir, focusG) { const c = bCalc(), k = Math.min(Math.max(c.cur + dir, 0), c.n - 1); if (k === c.cur) return; S.bpg = k; bRefresh(focusG); }
