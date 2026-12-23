@@ -15,7 +15,7 @@ export function calTools(o) {
     if (F) F.sync(); if (!at) return; const L = o.look(), S = L.sort, pick = at === "sort" && (!S.length || P.n != null);
     if (P) {
       put(P.body, at === "sort" ? sortPop({ pick, rows: S.map(([k, dir]) => ({ label: propName(k), dir })), cols: SORTS.filter((k) => !S.some((x, i) => x[0] === k && i !== P.n)).map(one), max: SORT_MAX })
-        : at === "group" ? groupPop({ none: "주간의 타임라인 · 월간에서만 묶습니다", cur: [L.group].filter(Boolean), max: +o.group(), cols: GROUPS.map(one) })
+        : at === "group" ? groupPop({ none: "주간 · 월간에서만 묶습니다", cur: [L.group].filter(Boolean), max: +o.group(), cols: GROUPS.map(one) })
         : at === "hide" ? hidePop({ rows: [{ key: "제목", label: propName("제목"), on: true, fixed: true }].concat(CARDS.map((k) => Object.assign(one(k), { on: !L.hide.includes(k) }))) }) : o.layout());
       P.find.show(at === "sort" ? pick : at === "hide");
     }

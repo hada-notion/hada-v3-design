@@ -2,7 +2,7 @@
 //   일정 하나 = { from, to 'YYYY-MM-DD', s, e 분(시각이 없으면 null), pri 우선순위(작을수록 위), title … }
 //   monthWeeks(날짜, 주 수(5 = 그 달이 걸친 주 모두), 요일 수) → [[날짜]] · weekOf(날짜, 요일 수(1 = 그날만 · 5 = 평일)) → [날짜]
 //   lanes(일정들, 날짜들, 줄 수) → { bars [{ e, c 시작 칸, n 칸 수, r 줄, prev · next 앞뒤 주로 이어짐 }], more [날마다 못 보인 수] } — 우선순위 → 여러 날 → 시각 → 이름 차례. 넘치는 날은 마지막 줄을 비움
-//   split(그날 시각 있는 일정들, 차례대로인가) → [{ e, i 몇째 칸, n 칸 수 }] 겹치면 나란히 — 보통은 먼저 시작한 것이 왼쪽, 차례대로면 우선순위가 앞선 것이 왼쪽 · bundle(일정들, (일정) → 묶을 값, 섞임) → 같은 날 · 같은 값이고 시각이 겹치는 것끼리 하나({ list 묶인 것 }, 제목 = 값 n개). 값이 없으면 그대로. 바탕 · 띠마다 색이 여럿 섞이면(휴강은 빼고 봄) 섞임 색(대표 261223)
+//   split(그날 시각 있는 일정들, 차례대로인가) → [{ e, i 몇째 칸, n 칸 수 }] 겹치면 나란히 — 보통은 먼저 시작한 것이 왼쪽, 차례대로면 우선순위가 앞선 것이 왼쪽 · bundle(일정들, (일정) → 묶을 값, 섞임) → 같은 날 · 같은 값이고 시작 · 끝이 똑같은 것끼리 하나(대표 261224)({ list 묶인 것 }, 제목 = 값 n개). 값이 없으면 그대로. 바탕 · 띠마다 색이 여럿 섞이면(휴강은 빼고 봄) 섞임 색(대표 261223)
 import { span, step, weekday } from "../core/span.mjs";
 
 export const HOUR = 60, DAY = 24 * HOUR;
@@ -45,8 +45,8 @@ export const split = (E, ranked) => groups(E).flatMap((g) => {
 });
 const blend = (g, mix) => { const L = g.filter((e) => !e.off), t = (L[0] || g[0]).tone; return t.map((c, i) => (L.some((e) => e.tone[i] !== c) ? mix[i] : c)); };
 export function bundle(E, by, mix) {
-  const M = new Map(), rest = []; E.forEach((e) => { const v = e.s == null || e.from !== e.to ? "" : by(e), k = e.from + "|" + v; if (!v) rest.push(e); else M.set(k, (M.get(k) || []).concat(e)); });
-  return rest.concat([...M.values()].flatMap((L) => groups(L).map((g) => (g.length === 1 ? g[0] : Object.assign({}, g[0], { id: g.map((e) => e.id).join(","), title: by(g[0]) + " " + g.length + "개", more: "", pri: Math.min(...g.map((e) => e.pri)), s: g[0].s, e: Math.max(...g.map(end)), list: g, tone: blend(g, mix), off: g.every((e) => e.off), plan: g.every((e) => e.plan) })))));
+  const M = new Map(), rest = []; E.forEach((e) => { const v = e.s == null || e.from !== e.to ? "" : by(e), k = [e.from, e.s, e.e, v].join("|"); if (!v) rest.push(e); else M.set(k, (M.get(k) || []).concat(e)); });
+  return rest.concat([...M.values()].map((g) => (g.length === 1 ? g[0] : Object.assign({}, g[0], { id: g.map((e) => e.id).join(","), title: by(g[0]) + " " + g.length + "개", more: "", pri: Math.min(...g.map((e) => e.pri)), list: g, tone: blend(g, mix), off: g.every((e) => e.off), plan: g.every((e) => e.plan) }))));
 }
 const p2 = (n) => String(n).padStart(2, "0");
 export const clock = (m) => (m == null ? "" : p2(Math.floor(m / HOUR)) + ":" + p2(m % HOUR));
