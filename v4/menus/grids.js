@@ -4,7 +4,8 @@
 //   PICKS[part] = 같이 읽어 둘 보기 · LINK[part] = 고른 칸을 한 번 더 누르면 그 자료로 가는 열
 import { clock, weekOf, minutes } from "../cal/logic.mjs";
 import { weekday } from "../core/span.mjs";
-import { calCss, pile, stackHtml, weekHtml } from "../cal/draw.js";
+import { calCss, weekHtml } from "../cal/draw.js";
+import { weekTable } from "../cal/week-table.js";
 import { DEF } from "../cal/look.mjs";
 import { style } from "../core/dom.js";
 import { blank, card, crossCss, crossHtml, mark } from "../cross/draw.js";
@@ -26,11 +27,8 @@ export const GRIDS = {
       return !day || s == null ? null : { id: row, grab: bars && SLOT.every(h.free) ? { time: true, stop: true } : null, tip: hit.length ? "겹침 " + uniq(hit.map((k) => h.val(row, k))).join(", ") : "", from: day, to: day, s, e: minutes(h.val(row, "끝")), title: h.val(row, "클래스") , more: (axis === "없음" ? ["강사"] : ["강사", "강의실"]).map((k) => h.val(row, k)).filter(Boolean).join(" · "), tone: [t[0], t[1], z ? h.tone("시즌", z)[2] : t[2]], hit: hit.length > 0 }; }).filter(Boolean);
     const days = weekOf(from).filter((d) => !by || weekday(d) % 6 || E.some((e) => e.from === d));   /* 수업이 없는 토 · 일은 접음 */
     if (bars) return weekHtml({ day: from, days, E, max: 1, plain: true, dates, today, L: DEF });
-    if (axis === "없음") return stackHtml({ days, E, dates, today, add: (d) => (free ? dayName(d) + "|" : "") });
-    style(crossCss); const who = new Map(rows.map((row) => [row, h.val(row, axis)])), has = uniq([...who.values()].filter(Boolean)), names = uniq((by.whole ? h.opts(axis) : h.opts(axis).filter((v) => has.includes(v))).concat(has)).concat(E.some((e) => !who.get(e.id)) ? "" : []), n = (L) => L.length || "";   /* 줄 = 거름에 맞는 대상 전체, 빈 것은 맨 아래 */
-    return !names.length ? "" : crossHtml({ name: axis + "별 시간표", full: true, corner: axis, ys: names.map((k) => ({ k, t: k || "미정", face: k && h.face(axis, k) })), xs: days.map((d) => ({ k: d, t: dayName(d), s: dates ? d.slice(5).replace("-", ".") : "", hue: d === today ? " now" : [" sun", , , , , , " sat"][weekday(d)] })),
-      cell: (y, x) => pile(E.filter((e) => e.from === x.k && who.get(e.id) === y.k)), add: (y, x) => (free && h.free(axis) ? dayName(x.k) + "|" + y.k : ""),
-      ends: [{ t: "합계", at: (y) => n(E.filter((e) => who.get(e.id) === y.k)) }], foot: [{ t: "합계", at: (x) => n(E.filter((e) => e.from === x.k)) }] });
+    const who = new Map(E.map((e) => [e.id, axis === "없음" ? "" : h.val(e.id, axis)])), has = [...who.values()], all = axis === "없음" ? [] : h.opts(axis);   /* 줄 = 거름에 맞는 대상 전체 */
+    return weekTable({ name: axis + "별 시간표", corner: axis === "없음" ? "" : axis, days, E, of: (e) => [who.get(e.id)], names: by.whole ? all : all.filter((v) => has.includes(v)), face: (k) => h.face(axis, k), unit: "칸", dates, today, add: (d, k) => (free && (!k || h.free(axis)) ? dayName(d) + "|" + k : "") });
   },
   /* 과목마다 지도 하나: 줄 = 코스 · 열 = 단계 · 칸 = 교재 한 권 */
   "과목지도": (h) => (rows, cut) => {
