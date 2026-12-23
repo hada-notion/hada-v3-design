@@ -18,3 +18,6 @@ export function span(unit, day) {
 export const step = (unit, day, n) => (unit === "month" || unit === "year" ? ((d) => ymd(new Date(d.getFullYear(), d.getMonth() + n * (unit === "year" ? 12 : 1), 1)))(at(day)) : plus(day, unit === "week" ? n * 7 : n));
 export const dayOf = (t) => { const s = String(t == null ? "" : t); if (/^\d{4}-\d{2}-\d{2}[ T]\d/.test(s)) { const d = new Date(s.replace(" ", "T").replace(/([+-]\d{2})$/, "$1:00")); return isNaN(d) ? "" : ymd(d); } const m = /^(\d{4})\D(\d{1,2})(?:\D(\d{1,2}))?/.exec(s); return m ? m[1] + "-" + p2(m[2]) + "-" + p2(m[3] || 1) : ""; };
 export const daysAgo = (day, n) => plus(day, -n);
+/* 서버는 한 번에 92일까지라 긴 기간은 나눠 읽음 → [{ from, to }] */
+const READ_DAYS = 92;
+export const pieces = (r) => { const L = []; for (let from = r.from; from <= r.to; from = step("day", from, READ_DAYS)) { const to = step("day", from, READ_DAYS - 1); L.push({ from, to: to < r.to ? to : r.to }); } return L; };

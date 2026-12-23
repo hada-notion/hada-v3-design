@@ -9,7 +9,7 @@
 import { css, on, put, style } from "../core/dom.js";
 import { place, unplace } from "../core/pop.js";
 import { calViews, originOf } from "../menus/fields.mjs";
-import { span, step, ymd } from "../core/span.mjs";
+import { pieces, span, step, ymd } from "../core/span.mjs";
 import { DAY, HOUR, clock, onDay } from "../cal/logic.mjs";
 import { STAFF, rosterCss, rosterHtml } from "../cal/roster.mjs";
 import { AGENDA, MONTH, ROSTER, VIEWS, WEEK, YEAR, clean, digit, frame, parts, turn, walk, zoom } from "../cal/look.mjs";
@@ -44,7 +44,7 @@ export const calViewCss = css`
 .cv-go{margin:var(--간격-칸여백) 0 0;font-size:var(--글자-14)}
 `;
 const RENEW_MS = 10000, ROLL_MS = 180, ALL = { v: "전체", t: "전체" }, LOCK = "원본 화면에서 바꿉니다";
-const ROWS = [["top", "1차 구분"], ["sub", "2차 구분"], ["title", "제목"], ["when", "날짜"], ["sum", "요약"]].map(([key, label]) => ({ key, label, input: "글", ro: LOCK })), CHIP = ["top", "sub"], KEYS = [["←→", "하루"], ["↑↓", "한 주"], ["PageUp · PageDown", "한 달"], ["Alt+휠", "확대"]], FAR = 3, ROW_MAX = 99, YEAR_MAX = 5, READ_DAYS = 92;
+const ROWS = [["top", "1차 구분"], ["sub", "2차 구분"], ["title", "제목"], ["when", "날짜"], ["sum", "요약"]].map(([key, label]) => ({ key, label, input: "글", ro: LOCK })), CHIP = ["top", "sub"], KEYS = [["←→", "하루"], ["↑↓", "한 주"], ["PageUp · PageDown", "한 달"], ["Alt+휠", "확대"]], FAR = 3, ROW_MAX = 99, YEAR_MAX = 5;
 const dot = (d) => d.replace(/-/g, ".");
 
 export function calView(host, spec, env) {
@@ -61,12 +61,11 @@ export function calView(host, spec, env) {
   const today = () => ymd(new Date()), look = () => now.look, term = () => frame(now.look, now.day);
   const range = () => { const s = term(); return look().cal === YEAR ? { from: s.from, to: s.to } : { from: span("week", s.from).from, to: span("week", s.to).to }; };
   const need = () => JSON.stringify([range(), look().cal === ROSTER]);   /* 이미 읽은 것과 다르면 다시 읽음 */
-  /* 서버는 한 번에 92일까지라 긴 기간(연간 · 앞뒤 석 달 찾기)은 나눠 읽어 이음. 두 조각에 걸친 일정은 한 번만 */
-  const cuts = (r) => { const L = []; for (let from = r.from; from <= r.to; from = step("day", from, READ_DAYS)) { const to = step("day", from, READ_DAYS - 1); L.push({ from, to: to < r.to ? to : r.to }); } return L; };
+  /* 긴 기간(연간 · 앞뒤 석 달 찾기)은 나눠 읽어 이음. 두 조각에 걸친 일정은 한 번만 */
   const once = (rows) => [...new Map(rows.map((x) => [JSON.stringify([x.row, x.src, x.date, x.kind]), x])).values()];
   function fetchAll(r) {
     const branch = (window.hadaMe.branches[BRANCH.cur()] || {}).id, ask = (q) => SRV.call(Object.assign({ op: "slice" }, q)).then((x) => x || {}, () => ({ ok: false, why: "net" }));
-    return Promise.all(needs().concat(look().cal === ROSTER ? STAFF : []).map((name) => (name === "옵션항목" || STAFF.includes(name) ? ask(name === "옵션항목" ? { name } : { name, branch }) : Promise.all(cuts(r).map((range) => ask({ name, range, month: range.from.slice(0, 7), branch }))).then((A) => A.find((x) => !x.ok) || (A.length > 1 ? Object.assign({}, A[0], { rows: once(A.flatMap((x) => x.rows)) }) : A[0]))).then((x) => [name, x]))).then(Object.fromEntries);
+    return Promise.all(needs().concat(look().cal === ROSTER ? STAFF : []).map((name) => (name === "옵션항목" || STAFF.includes(name) ? ask(name === "옵션항목" ? { name } : { name, branch }) : Promise.all(pieces(r).map((range) => ask({ name, range, month: range.from.slice(0, 7), branch }))).then((A) => A.find((x) => !x.ok) || (A.length > 1 ? Object.assign({}, A[0], { rows: once(A.flatMap((x) => x.rows)) }) : A[0]))).then((x) => [name, x]))).then(Object.fromEntries);
   }
   function load() {
     const n = ++seq; read = Date.now(); had = need();

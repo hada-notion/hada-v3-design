@@ -28,3 +28,7 @@ test('이번 달 · 지난달(해가 바뀌어도) · 눈금은 1 · 2 · 5 의 
   assert.deepEqual(monthly(ROWS, { on: '날짜' }, val, '2027.01.20'.replaceAll('.', '-')), { now: 2, was: 0 }); assert.deepEqual(monthly(ROWS, { on: '날짜', agg: '합계', num: '금액' }, val, '2026-12-05'), { now: 0, was: 100 });
   assert.deepEqual(scale(3, true), [0, 1, 2, 3]); assert.deepEqual(scale(18, true), [0, 5, 10, 15, 20]); assert.deepEqual(scale(1, false), [0, 0.5, 1]);
 });
+test('눈금은 음수면 0 아래로도 · 0 은 늘 눈금 · 올해는 지난해와 견줌 · 비율은 숫자 카드만', () => {
+  assert.deepEqual(scale(3, true, -2), [-2, 0, 2, 4]); assert.deepEqual(scale(0, true, -3), [-3, -2, -1, 0]); assert.deepEqual(scale(100, false, -300), [-300, -200, -100, 0, 100]);
+  assert.deepEqual(monthly(ROWS, { on: '날짜', term: '올해' }, val, '2027-06-01'), { now: 2, was: 1 }); assert.deepEqual(clean([{ t: '숫자', agg: '비율' }, { t: '원', by: '상태', agg: '비율' }], COLS).map((c) => c.agg), ['비율', undefined]);
+});

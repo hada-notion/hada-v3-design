@@ -46,5 +46,5 @@ export const PATH = {
 export function icon(d, size, stroke, cls) {
   return '<svg' + (cls ? ' class="' + cls + '"' : "") + ' width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (stroke || 1.8) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + esc(PATH[d] || d) + '"></path></svg>';
 }
-/* 차트의 선 — 점들은 상자의 0~100(왼쪽 · 위에서) */
-export const line = (P) => '<svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="' + P.map((p) => p.join(",")).join(" ") + '" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+/* 차트의 선 — 점들은 상자의 0~100(왼쪽 · 위에서) · ink = 선 색(값으로 건넴 --c) */
+export const line = (P, ink) => '<svg aria-hidden="true"' + (ink ? ' style="--c:' + ink + '"' : "") + ' viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="' + P.map((p) => p.join(",")).join(" ") + '" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>';
