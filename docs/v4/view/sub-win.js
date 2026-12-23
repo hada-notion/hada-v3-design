@@ -2,11 +2,11 @@
 //   subWin(home, { title, rows [열 선언], value(칸), save(칸, 값), notice(글) 알림, drop 지울 수 있으면 함수, link { label, run } 맨 아래 단추(다른 페이지로), over() 닫힌 뒤, stay 바깥을 눌러도 닫지 않음, done { label, run } 맨 아래 단추(적던 칸을 받은 뒤 부름 — 닫는 것은 부르는 쪽) }) → { at(요소) 그 요소 아래(모자라면 위)에 놓음, refresh(), editing(), close() }
 //     home = 창이 딸릴 자리(목록 상자). 닫기 = X · Esc(입력 중이면 그 칸의 Esc가 먼저) · 바깥 누름(입력 중이던 값은 저장하고 닫음 · 틀린 글이면 그대로)
 // 모양 원본: 서버 저장소 test/screen/aside-window.html(대표 261223 — 결정 정보-탭-학적-가족은-목록과-작은창)
-import { css, esc, style } from "../core/dom.js?v=a45e2278";
-import { place, unplace } from "../core/pop.js?v=a45e2278";
-import { icon } from "../icons/icon.js?v=a45e2278";
-import { infoRows } from "../info/rows.js?v=a45e2278";
-import { inputOf } from "./inputs.js?v=a45e2278";
+import { css, esc, style } from "../core/dom.js?v=6439849f";
+import { place, unplace } from "../core/pop.js?v=6439849f";
+import { icon } from "../icons/icon.js?v=6439849f";
+import { infoRows } from "../info/rows.js?v=6439849f";
+import { inputOf } from "./inputs.js?v=6439849f";
 
 const winCss = css`
 .sw{box-sizing:border-box;width:calc(var(--보조창-폭-기본) - 2 * var(--간격-틀));padding:var(--간격-칸여백) var(--간격-묶음);background:var(--회색-1);border-radius:var(--모서리-4);box-shadow:var(--그림자-팝오버);overflow:visible;font-family:var(--글꼴-기본);font-size:var(--글자-14)}

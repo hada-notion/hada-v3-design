@@ -4,15 +4,15 @@
 //     none = 일정이 없을 때 머리 아래 한 줄 · 눌림 이름(data-pg): day(data-day) 날짜 숫자 → 그 주 · ev(data-id) 일정 · bundle(data-id) 묶음 · more(data-day) 더보기
 // 모양 원본: tools/parts/tpl/cal-month.html · cal-week.html(왼쪽 띠 3 + 연한 바탕 · 제목 굵게 · 날짜 동그라미 24 · 시각 칸 64 · 이어지는 막대 ‹ ›) · tools/menus/parts/cal-lib.js
 // 규칙: 겹침 = 주간 나란히(통합일정의 수업은 하나로 묶음 — 대표 261223) · 월간 넘침 = '+n개 더보기' · 타임라인 0~24시가 화면에 가득(서버 저장소 docs/결정/화면/캘린더-눈금-간격.md) · 띠 + 바탕, 점 없음
-import { css, esc } from "../core/dom.js?v=a45e2278";
-import { icon } from "../icons/icon.js?v=a45e2278";
-import { DAY, HOUR, bundle, clock, lanes, monthWeeks, onDay, split, weekOf } from "./logic.mjs?v=a45e2278";
+import { css, esc } from "../core/dom.js?v=6439849f";
+import { icon } from "../icons/icon.js?v=6439849f";
+import { DAY, HOUR, bundle, clock, lanes, monthWeeks, onDay, split, weekOf } from "./logic.mjs?v=6439849f";
 
 export const calCss = css`
 .cx{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;overflow-y:auto}   /* 표와 같음: 제목 시작선에서 오른쪽 · 아래 끝까지 가득(대표 261223) */
 .cx-h,.cx-w,.cx-g{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
 .cx-s{flex:none;position:sticky;top:0;z-index:var(--층-고정);background:var(--회색-1)}
-.cx-h{height:var(--크기-44);box-sizing:border-box;background:var(--바탕-종이);border-top:var(--선-테두리);border-bottom:var(--선-구분)}   /* 표의 열 머리(table/draw.js .tb-hr)와 같은 높이 · 채움 · 선 · 글자 */
+.cx-h{height:var(--크기-44);box-sizing:border-box;border-bottom:var(--선-구분)}   /* 표의 열 머리(table/draw.js .tb-hr)와 같은 높이 · 선 · 글자 */
 .cx-d{display:flex;align-items:center;gap:var(--간격-붙임);padding:0 var(--간격-묶음);font-size:var(--글자-12);font-weight:var(--굵기-600);color:var(--회색-6)}
 .cx-d+.cx-d,.cx-c+.cx-c,.cx.week .cx-d{border-left:var(--선-구분)}
 .cx-n{display:inline-flex;align-items:center;justify-content:center;width:var(--크기-24);height:var(--크기-24);border-radius:var(--모서리-둥근);font-size:var(--글자-14);font-weight:var(--굵기-500);color:var(--회색-9)}
