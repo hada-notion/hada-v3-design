@@ -28,7 +28,7 @@ test('개별 페이지의 탭: 다른 메뉴를 주인 하나의 것으로(주�
   const y = P[1].menu; assert.deepEqual([y.nav, y.title, y.sub, y.need, y.own, y.tabs, y.fields.map((f) => f.key)], ['month', '클래스', ['클래스'], ['클래스'], 'student_id', [], ['클래스']]); assert.deepEqual(P[2].menu.fields.map((f) => [f.key, f.name, !!f.ro]), [['시작', '시작', true], ['끝', '복귀', true]]);
   assert.equal(pages(Object.assign({}, m, { nav: 'week' }), () => x())[1].menu.nav, 'tab');
 });
-test('탭마다 표가 따로인 메뉴', () => { const T = [{ key: 'a', name: '원부', view: '원부', cols: ['가'] }, { key: 'b', name: '출석부', view: '출석부', views: ['교차표'], part: '출석부' }]; assert.deepEqual(sheets({ key: 'k', nav: 'tab', tabs: T, fields: [] }).map((t) => [t.label, !!t.menu, !!t.wait]), [['원부', true, false], ['출석부', false, true]]); assert.equal(sheets({ key: 'k', nav: 'tab', view: 'x', tabs: T }), null); });
+test('탭마다 표가 따로인 메뉴', () => { const T = [{ key: 'a', name: '원부', view: '원부', cols: ['가'] }, { key: 'b', name: '출석부', view: '출석부', views: ['교차표'], part: '출석부' }]; assert.deepEqual(sheets({ key: 'k', nav: 'tab', tabs: T, fields: [] }).map((t) => [t.label, !!t.menu, !!t.wait]), [['원부', true, false], ['출석부', true, false]]); assert.equal(sheets({ key: 'k', nav: 'tab', view: 'x', tabs: T }), null); });
 test('여럿을 담는 칸: 서버 글 ↔ 쉼표 글 · id ↔ 이름', () => {
   assert.equal(CODEC.list.as('{출결,"가 나"}'), '출결, 가 나'); assert.equal(CODEC.list.as('{}'), ''); assert.equal(CODEC.list.to('출결, 가 나').v, '{출결,"가 나"}');
   const c = listCodec((id) => ({ g1: '중1', g2: '중2' })[id], (t) => (t === '중1' ? { v: 'g1' } : { why: '없음' })); assert.equal(c.as('{g1,g2}'), '중1, 중2'); assert.equal(c.to('중1').v, '{g1}'); assert.equal(c.to('중1, 고9').why, '없음');

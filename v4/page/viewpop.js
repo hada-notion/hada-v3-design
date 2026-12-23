@@ -71,7 +71,7 @@ export function slotPop(o) {
   if (s) return '<div class="vp-h" data-nf>' + esc(s.label) + '</div><div class="vp-pick">' + row("", "없음") + (s.what === "front" ? row("*", "아이콘") : "") + o.cols.filter((c) => !c.off).map((c) => row(c.key, c.label, where(c.key), true)).join("") + "</div>";
   return '<div class="vp-say">이 보기에만 적용</div><div class="vp-slot"><span>제목</span><span class="vp-fix">' + esc(o.title) + "</span></div>" + o.slots.map((x) => slotLine(x.label, say(o.now[x.k]) + (o.group.includes(o.now[x.k]) ? " (묶는 동안 비움)" : ""), x.k)).join("");
 }
-const LAY = { "표": "table", "목록": "side", "카드": "layers", "갤러리": "cam", "피드": "chat" };
+const LAY = { "표": "table", "목록": "side", "카드": "layers", "갤러리": "cam", "피드": "chat", "격자": "grid", "교차표": "table" };
 const layBtn = (k, ic, on, name) => '<button type="button" class="vp-lb" data-vp="layout" data-k="' + k + '" aria-pressed="' + on + '">' + icon(ic, 18) + (name || k) + "</button>";
 /* 첫 줄 = 그릇(데이터베이스 · 대시보드), 그 아래 = 고른 그릇의 것(서버 저장소 docs/결정/화면/레이아웃-이름.md). base = 데이터베이스를 누르면 갈 보기 */
 export const layoutPop = (o) => (o.dash ? '<div class="vp-lay">' + layBtn(o.base, "table", o.cur !== o.dash, "데이터베이스") + layBtn(o.dash, "grid", o.cur === o.dash) + "</div>" : "") +

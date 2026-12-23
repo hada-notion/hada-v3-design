@@ -67,7 +67,9 @@ export function serverRows(call, o) {
   const W = Object.entries(o.where || {}).filter(([k]) => k !== "not"), fits = cond(whereOf(o.where), "");   /* 이 메뉴가 늘 거는 조건 */
   /* 보는 기간 안의 줄인가. 기간을 모르는 보기는 모두 주므로 여기서 거름 */
   const inSpan = (get) => { const p = o.span; if (!p || !o.date) return true; const d = dayOf(get(o.date)); return d >= p.from && d <= p.to; };
-  const slice = (eq) => ask(Object.assign({ op: "slice", name: o.view }, o.span || o.range ? { range: { from: (o.span || o.range).from, to: (o.span || o.range).to }, month: (o.span || o.range).from.slice(0, 7), branch: o.branch() } : {}, eq ? { eq } : {})).then((r) => (r.ok && (o.where || o.span) ? Object.assign({}, r, { rows: r.rows.filter((x) => { const get = (k) => { const t = cellText(x.cells[k]); return t[0] === "{" ? CODEC.list.as(t) : t; }; return fits(get) && inSpan(get); }) }) : r));
+  /* 교차표로 온 답({ rows, cols, cells: { '줄|열': [칸들] } })은 칸 하나를 줄 하나로 */
+  const flat = (r) => (r.ok && r.cols ? Object.assign({}, r, { rows: Object.entries(r.cells).flatMap(([k, L]) => { const n = k.lastIndexOf("|"); return L.map((x, i) => ({ row: k + "|" + i, cells: Object.assign({ 학생: { v: k.slice(0, n) }, 날짜: { v: k.slice(n + 1) } }, x) })); }) }) : r);
+  const slice = (eq) => ask(Object.assign({ op: "slice", name: o.view }, o.span || o.range ? { range: { from: (o.span || o.range).from, to: (o.span || o.range).to }, month: (o.span || o.range).from.slice(0, 7), branch: o.branch() } : {}, eq ? { eq } : {})).then(flat).then((r) => (r.ok && (o.where || o.span) ? Object.assign({}, r, { rows: r.rows.filter((x) => { const get = (k) => { const t = cellText(x.cells[k]); return t[0] === "{" ? CODEC.list.as(t) : t; }; return fits(get) && inSpan(get); }) }) : r));
   function again(rows) {
     rows.forEach((r) => stale.delete(r));
     const parts = o.eq ? [] : [slice()]; if (o.eq) for (let n = 0; n < rows.length; n += MANY) parts.push(slice({ [o.eq]: rows.slice(n, n + MANY).map(idOf) }));   /* 한 줄씩 나란히 부르면 서버가 크게 느려짐(판 134) */

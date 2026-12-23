@@ -1,0 +1,35 @@
+// 메뉴의 본문 부품(part) → 격자 · 교차표 한 장. 모양은 마스터(cal/draw.js 주간 · cross/draw.js 교차표)가, 여기는 어느 열이 어느 자리인지만.
+//   GRIDS[part](h) → (줄들, 탭이 거는 값) → 글 또는 ""(그릴 것이 없음). h = { val(줄, 열) 보이는 글, id(줄, 열) 서버가 준 값, tone(열, 값) → [바탕, 글자, 띠], opts(열) → [값], lists(보기 이름) → 읽어 둔 줄 [{ row, cells }], at(줄, 칸) }
+//   PICKS[part] = 같이 읽어 둘 보기
+import { weekOf, minutes } from "../cal/logic.mjs";
+import { calCss, weekHtml } from "../cal/draw.js";
+import { style } from "../core/dom.js";
+import { card, crossCss, crossHtml, mark } from "../cross/draw.js";
+const DAYS = ["월", "화", "수", "목", "금", "토", "일"], uniq = (L) => [...new Set(L)];
+export const PICKS = { "과목지도": ["코스목록", "단계목록"] };
+export const GRIDS = {
+  /* 한 주 모양 하나: 색 = 클래스, 띠 = 시즌(없으면 클래스) · 겹치면 나란히, 같은 강의실 · 강사와 겹친 것은 빨간 테두리(서버 저장소 docs/결정/화면/시간표-한-주-캘린더.md) */
+  "주간시간표": (h) => (rows) => {
+    style(calCss); style(crossCss);
+    const W = weekOf("2024-01-01"), E = rows.map((row) => { const i = DAYS.indexOf(h.val(row, "요일")), s = minutes(h.val(row, "시작")), t = h.tone("클래스", h.val(row, "클래스")), z = h.val(row, "시즌"), hit = ["겹침", "강사겹침"].filter((k) => h.val(row, k) && h.val(row, k) !== "false");
+      return i < 0 || s == null ? null : { id: row, from: W[i], to: W[i], s, e: minutes(h.val(row, "끝")), title: h.val(row, "클래스"), more: [h.val(row, "강사"), h.val(row, "강의실")].filter(Boolean).join(" · "), tone: [t[0], t[1], z ? h.tone("시즌", z)[2] : t[2]], hit: hit.length > 0 }; }).filter(Boolean);
+    return weekHtml({ day: W[0], E, max: 1, plain: true });
+  },
+  /* 과목마다 지도 하나: 줄 = 코스 · 열 = 단계 · 칸 = 교재 한 권 */
+  "과목지도": (h) => (rows, cut) => {
+    style(crossCss);
+    const axis = (view, no) => h.lists(view).filter((x) => !cut || h.at(x, "과목") === cut).sort((a, b) => h.at(a, "순서") - h.at(b, "순서")).map((x, i) => ({ k: x.row, t: (no ? i + 1 + ". " : "") + h.at(x, "이름"), s: cut ? "" : h.at(x, "과목") }));
+    const ys = axis("코스목록"), xs = axis("단계목록", true), at = new Map(rows.map((row) => [h.id(row, "코스id") + "|" + h.id(row, "단계id"), row])); if (!ys.length || !xs.length) return "";
+    return crossHtml({ name: "과목 지도", wide: true, corner: "코스", say: [cut && cut + " 지도", "코스 " + ys.length, "단계 " + xs.length, "칸 " + rows.length + "/" + ys.length * xs.length + " 채움"].filter(Boolean).join(" · "), ys, xs, cell: (y, x) => { const row = at.get(y.k + "|" + x.k); return row ? card(row, h.val(row, "라이브러리"), [h.val(row, "전체단원") && h.val(row, "전체단원") + h.val(row, "단위"), "클래스 " + (h.val(row, "클래스수") || 0) + "곳"].filter(Boolean).join(" · ")) : ""; } });
+  },
+  /* 줄 = 학생 · 열 = 수업이 있는 날 · 칸 = 결과 첫 글자(하루 여럿이면 여럿) · 끝 열과 끝 줄 = 결과마다 센 수 */
+  "출석부": (h) => (rows) => {
+    style(crossCss);
+    if (!rows.length) return ""; const C = new Map(), key = (y, x) => y + "|" + x, day = (d) => d.replace(/\D/g, ""), hue = (d) => ["sun", , , , , , "sat"][new Date(+d.slice(0, 4), d.slice(4, 6) - 1, +d.slice(6, 8)).getDay()];
+    rows.forEach((row) => { const k = key(h.val(row, "학생"), day(h.val(row, "날짜"))); C.set(k, (C.get(k) || []).concat(row)); });
+    const res = uniq(h.opts("결과").concat(rows.map((r) => h.val(r, "결과")))).filter(Boolean), n = (L, v) => L.filter((r) => h.val(r, "결과") === v).length || "", names = uniq(rows.map((r) => h.val(r, "학생"))).sort((a, b) => a.localeCompare(b, "ko")), days = uniq(rows.map((r) => day(h.val(r, "날짜")))).sort();
+    return crossHtml({ name: "출석부", corner: "학생", ys: names.map((t) => ({ k: t, t })), xs: days.map((d) => ({ k: d, t: String(+d.slice(6, 8)), s: DAYS[(new Date(+d.slice(0, 4), d.slice(4, 6) - 1, +d.slice(6, 8)).getDay() + 6) % 7], hue: hue(d) ? " " + hue(d) : "" })),
+      cell: (y, x) => (C.get(key(y.k, x.k)) || []).map((r) => { const v = h.val(r, "결과"); return mark(v ? v[0] : "–", h.tone("결과", v), [h.val(r, "수업"), v || "아직 없음"].filter(Boolean).join(" · ")); }).join(""),
+      ends: res.map((v) => ({ t: v, at: (y) => n(rows.filter((r) => h.val(r, "학생") === y.k), v) })), foot: res.map((v) => ({ t: v, at: (x) => n(rows.filter((r) => day(h.val(r, "날짜")) === x.k), v) })) });
+  },
+};
