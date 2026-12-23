@@ -95,7 +95,7 @@ function fromHash(fresh) { let to = R.of(location.hash); if (!to || !R.see(to.ke
 /* 새로 받은 구성으로 바꿈: 지금 화면의 메뉴가 달라졌으면 그 화면도 새로 놓음. 적는 중 · 저장 안 된 것이 있으면 다음에 메뉴를 옮길 때 */
 function swapMenus() { if (view && (view.left() || view.editing())) return; const D = SPEC.take(); if (D.length) fromHash(D.includes(S.m)); }
 function syncMenus() { S.miss = ""; SPEC.read().then((r) => { if (!inApp()) return; if (r.fresh) return swapMenus(); if (S.m) return; if (!r.ok) S.miss = say(r.why); else if (!R.home()) S.miss = "볼 수 있는 메뉴가 없습니다"; fromHash(true); }); }
-function go(key) { S.drawer = false; S.aca = false; S.prof = false; const u = R.url(key); if (location.hash === u) fromHash(); else location.hash = u; }
+function go(key, stay) { if (!stay) S.drawer = false; S.aca = false; S.prof = false; const u = R.url(key); if (location.hash === u) fromHash(); else location.hash = u; }
 const sideTog = () => { const f = fit(S); if (f.nar) { S.drawer = !S.drawer; return paint(); } const wide = S.wide && !f.side; S.wide = !wide; S.suser = S.wide; paint(); };
 const chatTog = () => { const f = fit(S), onNow = f.nar ? S.chat : S.chat && !f.chat; S.chat = !onNow; S.cuser = S.chat; paint(); };
 
@@ -105,7 +105,7 @@ on(appEl, "click", "data-act", {
   side: sideTog, chat: chatTog, drawerx: () => { S.drawer = false; paint(); },
   undo: () => { if (S.hist.undo) view.back("was"); }, redo: () => { if (S.hist.redo) view.back("now"); },
   back: () => history.back(), fwd: () => history.forward(),
-  rail: (t) => { const i = +t.dataset.i, f = fit(S); if (!S.wide || f.side) { S.wide = true; S.suser = true; } go(R.first(M()[i])); },
+  rail: (t) => { const i = +t.dataset.i, f = fit(S); if (!S.wide || f.side) { S.wide = true; S.suser = true; } go(R.first(M()[i]), f.nar); },   /* 휴대폰 서랍은 열린 채 — PC처럼 하위 메뉴가 이어서 보임 */
   sub: (t) => go(R.subs(R.group(S.m))[+t.dataset.j].key),
   aca: () => { S.aca = !S.aca; if (S.aca) LOGOS.load(SRV.call); S.prof = false; paint(); }, acax: () => { S.aca = false; paint(); },
   addbr: () => { const L = SPEC.across().flatMap((g) => g.menus).filter((m) => m.make).map((m) => screenOf(m, "", SPEC)).find((x) => x && x.adder); S.aca = false; paint(); if (L) L.adder.open({ home: document.body, at: appEl.querySelector('[data-act="aca"]'), notice: toast, done: () => toast(L.noun + "을 추가했습니다") }); },

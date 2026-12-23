@@ -8,7 +8,6 @@ import { clock } from "./logic.mjs";
 import { moved, room } from "./drag.mjs";
 
 const dragCss = css`
-.cx-ev.grab{touch-action:none}
 .cx-ev.gone{opacity:.4}
 .cx-ev>.cx-z{display:block;margin:0;position:absolute;z-index:var(--층-겹침)}
 .cx-k>.cx-z{left:0;right:0;height:var(--간격-6);cursor:ns-resize}

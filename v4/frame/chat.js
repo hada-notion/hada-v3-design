@@ -33,7 +33,6 @@ export const chatCss = css`
 .ch-point{white-space:nowrap;flex:none;height:var(--크기-28);display:flex;align-items:center;gap:var(--간격-붙임);padding:0 var(--간격-9) 0 var(--간격-7);border:0;border-radius:var(--모서리-4);background:var(--강조-연한바탕);color:var(--강조);font-family:inherit;font-size:var(--글자-12);font-weight:var(--굵기-500);cursor:pointer}
 .ch-point svg{flex:none;position:relative;top:var(--간격-1)}
 .ch-send{flex:none;width:var(--크기-40);height:var(--크기-40);border:0;border-radius:var(--모서리-둥근);background:var(--틀-고리);color:var(--채팅-발송-꺼짐);cursor:default;display:flex;align-items:center;justify-content:center}
-[data-root][data-nar="1"] .ch-open{position:fixed;inset:0;width:auto;border-left:0;z-index:var(--층-시트)}
 `;
 const rail = () => '<aside class="ch-rail" aria-label="채팅 스레드 목록 (접힘)"><button type="button" class="tbn mid" data-act="chat" aria-label="채팅 펴기" title="채팅 펴기 (Alt+\\)">' + icon("unfold", 18, 2) + '</button><button type="button" class="ch-all" aria-label="전체 스레드 보기">전체</button></aside>';
 const open = (o) => '<aside class="ch-open" aria-label="채팅 · 항목별 스레드"><div class="ch-head"><div class="ch-top"><button type="button" class="ch-back">' + icon("left", 18, 2) + '채팅 목록</button><button type="button" class="tbn mid" data-act="chat" aria-label="채팅 접기" title="채팅 접기 (Alt+\\)">' + icon("fold", 18, 2) + "</button></div>" +

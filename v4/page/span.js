@@ -7,6 +7,9 @@ import { seg, segCss } from "./seg.js";
 export const spanCss = segCss + css`
 .pd{flex:none;margin-left:calc(var(--간격-기본) * -1);display:flex;align-items:center;gap:var(--간격-붙임);padding-bottom:var(--간격-붙임)}
 .pd-t{min-width:var(--크기-160);height:var(--크기-36);padding:0 var(--간격-칸여백);border:0;border-radius:var(--모서리-4);background:transparent;font-family:inherit;text-align:center;font-size:var(--글자-16);font-weight:var(--굵기-700);color:var(--회색-9);white-space:nowrap;cursor:pointer}
+[data-vw="phone"] .pd{gap:0}
+[data-vw="phone"] .pd-t{min-width:var(--크기-120);padding:0;font-size:var(--글자-14)}
+[data-vw="phone"] .pd .pg-pb{width:var(--크기-32)}
 .pd .pg-pb{width:var(--크기-36);height:var(--크기-36);color:var(--회색-8)}
 .pl>.pd{padding:0;margin:0 var(--간격-기본) 0 0}
 .pl:has(>.pd){flex-shrink:0}

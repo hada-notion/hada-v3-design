@@ -22,7 +22,9 @@ export const toolsCss = css`
 .pl-c{flex:0 1 auto;min-width:0;max-width:var(--크기-240);height:var(--크기-32);box-sizing:border-box;padding:0 var(--간격-기본) 0 var(--간격-칸여백);border:var(--선-구분);border-radius:var(--모서리-4);background:var(--회색-1);display:flex;align-items:center;gap:var(--간격-기본);font-family:inherit;font-size:var(--글자-14);font-weight:var(--굵기-600);color:var(--회색-9);white-space:nowrap;cursor:pointer}
 .pl-cn{flex:none;color:var(--회색-6)}
 .pl-cv{flex:0 1 auto;min-width:0;display:flex;align-items:center}
-[data-vw="phone"] .pl{justify-content:flex-end}
+[data-vw="phone"] .pl{flex-wrap:wrap;justify-content:flex-end;gap:var(--간격-2)}
+[data-vw="phone"] .pl-b{width:var(--크기-32)}
+[data-vw="phone"] .pl-c{padding:0 var(--간격-붙임);gap:var(--간격-붙임)}
 [data-vw="phone"] .pl-cn:first-child{display:none}
 .pl-cv *{font-size:inherit;font-weight:inherit}
 .pl-cv .pk-chip{height:var(--크기-20)}

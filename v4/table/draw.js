@@ -261,6 +261,7 @@ export function table(box, o) {
     if (!fill) { const fh = body.querySelector("[data-fh]"); if (fh) { const b = fh.parentElement.getBoundingClientRect(); fill = x >= b.right - HANDLE_HIT && x <= b.right + HANDLE_HIT && y >= b.bottom - HANDLE_HIT && y <= b.bottom + HANDLE_HIT; } }
     const st = hitAt(x, y);
     if (!fill && !st) { send({ type: "pressOut" }); return; }
+    if (!fill && e.pointerType === "touch") return;   /* 손가락으로 밀면 고르기가 아니라 굴림 */
     cd = { kind: fill ? "fill" : "sel", st, on: false, last: "" };
     if (fill) { e.preventDefault(); e.stopPropagation(); }
     track((ev) => {

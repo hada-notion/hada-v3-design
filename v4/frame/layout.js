@@ -28,6 +28,9 @@ button{font-family:inherit}
 [data-root][data-nar="1"] .drawer{position:fixed;left:0;width:min(calc(88vw / var(--hz,1)),var(--크기-320));z-index:var(--층-서랍);transform:translateX(-100%);visibility:hidden;transition:transform var(--시간-서랍) var(--시간-곡선),visibility 0s linear var(--시간-서랍)}
 [data-root][data-nar="1"][data-drawer="1"] .drawer{transform:none;visibility:visible;transition:transform var(--시간-서랍) var(--시간-곡선),visibility 0s}
 [data-root][data-nar="1"] .ac{top:0;height:var(--틀-상단)}
+[data-root][data-nar="1"] :is(.as,.ch-open){position:fixed;inset:0;width:auto;border-left:0;z-index:var(--층-시트)}   /* 좁은 꼴: 나란히 놓을 폭이 없는 보조창 · 채팅은 전체 화면 */
+[data-root][data-nar="1"] .as-rs{display:none}
+[data-root][data-nar="1"]{height:100dvh}   /* 휴대폰 주소 줄이 나오고 들어가도 맞게 */
 @media (prefers-reduced-motion:reduce){[data-root][data-nar="1"] .drawer{transition:none}}
 `;
 // 좁은 꼴(휴대폰 폭)은 저절로 접힘 규칙을 안 씀 — 서랍 · 시트가 맡음. 넓은 꼴: 본문이 좁아지면 채팅을 아이콘 줄로, 그래도 좁으면 서브 메뉴를 접음(사용자가 직접 연 것은 그대로)
