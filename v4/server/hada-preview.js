@@ -133,5 +133,18 @@
     if (d) return { birth: d[1] + '-' + p2(Number(d[2])) + '-' + p2(Number(d[3])), birth_estimated: false };
     return null;
   }
-  root.hadaPreview = { relations: ["어머니","아버지","할머니","할아버지","기타"], rule: R, schoolYear: schoolYear, gradeN: gradeN, gradeLabel: gradeLabel, currentSchool: currentSchool, student: student, school: school, history: history, sync: sync, mismatch: mismatch, pickGrade: pickGrade, parseBirth: parseBirth };
+  // 수강료(창구 판 158, 서버 fee_calc · fee_sum과 같은 절차): 조정 · 수업량을 바꾼 뒤의 금액. row = 보기 '수강료'의 줄(cells · lines · fixes · mods · days), change = { fixes?, mods?, n? }(바뀐 뒤의 목록 전체 · 수업량)
+  function fee(row, change) {
+    var c = row.cells, g = change || {}, V = function (k) { return c[k] ? c[k].v : null; }, fixes = g.fixes || row.fixes || [], mods = g.mods || row.mods || [], of = V('수업기준'), D = row.days || [0, 0], all = D[0], go = D[1];
+    if (of != null && g.n != null) { all = of; go = Math.min(Number(g.n), of); }
+    var cut = function (v) { return all ? Math.round(v * go / all) : v; }, sum = function (L, f) { return L.reduce(function (a, x) { return a + f(x); }, 0); };
+    var old = function (src, ref) { return (row.lines || []).filter(function (l) { return l.src === src && (l.ref || null) === ref; })[0]; };
+    var line = function (src, ref, full) { var l = old(src, ref); return l && l.edited ? l.value : cut(full); };
+    var up = fixes.filter(function (x) { return x.kind === '할증'; }), base = Math.max(0, (V('정가') || 0) - sum(fixes.filter(function (x) { return x.kind === '할인'; }), function (x) { return x.amount; }));
+    var full = base + sum(up, function (x) { return x.amount; }), own = line('교습비', null, base) + sum(up, function (x) { return line('수강 조정', x.id || null, x.amount); });
+    var cost = sum((row.lines || []).filter(function (l) { return ['교습비', '수강 조정', '등록 조정', '월 조정'].indexOf(l.src) < 0; }), function (l) { return l.edited || !l.prorate ? l.value : cut(l.full); });
+    var mod = cost + sum(mods, function (x) { return x.kind === '할인' ? -x.amount : x.amount * (x.qty || 1); }), total = Math.max(0, own + mod);
+    return { 학생조정: full - (V('정가') || 0), 학생수강료: full, 일할금액: own, 청구조정: mod, 청구액: total, 남은금액: V('남은금액') == null ? null : total - (V('결제액') || 0) };
+  }
+  root.hadaPreview = { fee: fee, relations: ["어머니","아버지","할머니","할아버지","기타"], rule: R, schoolYear: schoolYear, gradeN: gradeN, gradeLabel: gradeLabel, currentSchool: currentSchool, student: student, school: school, history: history, sync: sync, mismatch: mismatch, pickGrade: pickGrade, parseBirth: parseBirth };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -21,12 +21,21 @@ const INPUT = {
   "날짜": (f) => DATE(f),
   "시각": () => ({ input: "날짜", kind: "시각", as: "clock" }), "파일": (f) => (f.c ? { input: "사진", square: !!f.square } : { input: "글", as: "file", ro: LATER }),   /* 표에 칸이 있는 파일 = 그림 칸(server/photos.js) · 그 밖은 이름만 보임 */
   /* 못 고치는 고르기 = 서버가 준 이름 글 그대로 */
-  "고르기": (f, o) => (f.list ? o.opts(f.list, f.key) : f.lists ? o.lists(f.lists, f.key) : f.opts ? fixed(f.opts, !!f.many, f.tone, f.dot) : f.rel ? tied(f, o) : f.pick && (f.many || !f.ro) ? o.pick(f.pick, f.key, !!f.many) : f.ro ? { input: "글" } : null),
+  "고르기": (f, o) => (f.list ? o.opts(f.list, f.key) : f.lists ? o.lists(f.lists, f.key) : f.opts ? free(f, o, fixed(f.opts, !!f.many, f.tone, f.dot)) : f.rel ? tied(f, o) : f.pick && (f.many || !f.ro) ? o.pick(f.pick, f.key, !!f.many) : f.ro ? { input: "글" } : null),
 };
 const DATE = (f) => (!f.kind || f.kind === "날짜" ? { input: "날짜", kind: "날짜", as: "day" } : f.kind === "달" ? { input: "날짜", kind: f.kind, as: "month" } : f.kind === "날짜시각" ? { input: "날짜", kind: f.kind, as: "stamp", w: STAMP_W } : null);
-function tied(f, o) { const t = tieOf(f); if (!t || !f.pick) return { input: "글", multi: undefined, as: undefined }; const p = o.pick(f.pick, f.key, true); return { opts: p.opts, as: undefined, tie: Object.assign({}, t, p.by) }; }
+function tied(f, o) { const t = tieOf(f); if (!t || !f.pick) return { input: "글", multi: undefined, as: undefined }; const p = o.pick(f.pick, f.key, true); return { opts: p.opts, edit: p.edit, as: undefined, tie: Object.assign({}, t, p.by) }; }
 /* 값이 정해진 고르기. 요일은 차례(0 일 ~ 6 토)가 저장 값 */
 const DAYS = "일월화수목금토";
+/* 값은 고정이어도 색 · 순서는 옵션 목록(colors)에서 읽고 고침 — 시스템이 색을 정하는 것은 상태(dot)뿐(대표 261224). 요일은 차례가 저장 값이라 색만 */
+const call = (x) => (typeof x === "function" ? x() : x);
+function free(f, o, b) {
+  if (!f.colors || f.dot) return b; const g = o.opts(f.colors, f.key), all = () => call(g.opts) || [], day = !!b.as, at = (L, v) => { const i = L.findIndex((x) => x.v === v); return i < 0 ? L.length : i; };
+  return Object.assign({}, b, {
+    opts: () => { const L = all(), R = b.opts.map((x) => { const y = L[at(L, x.v)]; return y && y.c ? Object.assign({}, x, { c: y.c }) : x; }); return day ? R : R.sort((p, q) => at(L, p.v) - at(L, q.v)); },
+    edit: () => { const E = call(g.edit); if (!E) return null; return { color: E.color, order: (vs) => { let n = 0; return day ? Promise.resolve({ ok: false, why: "요일은 순서를 바꿀 수 없습니다" }) : E.order(all().map((x) => (vs.includes(x.v) ? vs[n++] : x.v))); } }; },   /* 이 칸에 안 보이는 값은 제자리에 */
+  });
+}
 function fixed(opts, many, tone = [], dot) {
   const o = { opts: opts.map((v, i) => Object.assign({ v, t: v }, tone[i] && { c: tone[i] }, dot && { dot: true })) }; if (opts.join("") !== DAYS) return o;
   const id = (t) => (opts.includes(t) ? { v: String(opts.indexOf(t)) } : { why: "고를 수 없는 요일입니다" }), name = (v) => opts[v] || v;

@@ -28,7 +28,7 @@ async function choices(H, f, of) {
 export async function askForm(H, o) {
   const F = o.fields, picked = {}, got = await Promise.all(F.map((f) => (f.pick ? choices(H, f, o.of) : []))); if (got.includes(null)) { o.notice("고를 목록을 읽지 못했습니다"); return null; } if (!o.at.isConnected) return null;
   F.forEach((f, i) => { if (f.pick) picked[f.key] = got[i]; });
-  const COLS = columns({ key: "", fields: F }, { opts: (list) => ({ opts: () => H.list(list), edit: H.edit && (() => H.edit(list)) }), pick: (view, key) => ({ opts: () => picked[key].map((x) => Object.assign({ v: x.row, t: dated(F.find((f) => f.key === key), x) }, H.face(view, x))) }) });
+  const COLS = columns({ key: "", fields: F }, { opts: (list) => ({ opts: () => H.list(list), edit: H.edit && (() => H.edit(list)) }), pick: (view, key) => ({ opts: () => picked[key].map((x) => Object.assign({ v: x.row, t: dated(F.find((f) => f.key === key), x) }, H.face(view, x))), edit: H.pickEdit && (() => H.pickEdit(view)) }) });
   const V = {}, cols = F.filter((f) => COLS[f.key]).map((f) => { const { lead, pinned, when, max, ...c } = COLS[f.key]; if (typeof max === "number") c.max = max; if (!(f.pick && when && when.col)) c.when = when; if (f.need === true) c.req = true; return Object.assign(c, { key: f.key }); });
   cols.forEach((c) => { const x = F.find((f) => f.key === c.key).start; V[c.key] = startOf(x, c, { me: (q) => (H.me && picked[q.key] && picked[q.key].some((r) => r.row === H.me) ? H.me : ""), day: o.day }); }); F.forEach((f) => { if (f.start && f.start.of) V[f.key] = V[f.start.of]; });
   Object.entries(o.at0 || {}).forEach(([k, v]) => { const x = picked[k] ? picked[k].find((q) => nameOf(q) === v) : { row: v }; if (k in V && x) V[k] = x.row; });
@@ -43,7 +43,7 @@ export async function askForm(H, o) {
   }
   let busy = false; const none = F.find((f) => f.pick && f.need && !picked[f.key].length);
   const w = subWin(o.home, { title: o.title, note: [o.note, none && "고를 수 있는 " + none.name + josa(none.name, "이", "가") + " 없습니다"].filter(Boolean).join(" · "), stay: true, flat: o.flat, subs: o.subs, rows: cols, shows, value: (k) => (V[k] == null ? "" : V[k]), save, notice: o.notice, over: o.over || (() => {}), done: { label: o.label, async run() {
-    if (busy) return; const must = (f) => f.need === true || (!!f.need && condOf(f.need)(get)), miss = seen().filter((c) => must(field(c.key)) && empty(c.key)).map((c) => c.label); if (miss.length) return o.notice(miss.join(" · ") + josa(miss[miss.length - 1], "을", "를") + " 적어 주세요");
+    if (busy) return; const must = (f) => f.need === true || (!!f.need && condOf(f.need)(get)), miss = seen().filter((c) => must(field(c.key)) && empty(c.key)); if (miss.length) return o.notice(miss.map((c) => c.label).join(" · ") + josa(miss[miss.length - 1].label, "을", "를") + (miss.every((c) => ["고르기", "날짜"].includes(c.input)) ? " 선택해 주세요" : " 적어 주세요"));
     const over = seen().map((c) => [c, typeof field(c.key).max === "string" && from(field(c.key).max)]).find(([c, m]) => m && m.t !== "" && Number(V[c.key]) > Number(m.t)); if (over) return o.notice(over[1].name + "의 신고 금액 " + Number(over[1].t).toLocaleString("ko-KR") + "원까지 적을 수 있습니다");
     const x = out(); if (x.why) return o.notice(x.why); busy = true; const r = await o.run(x); busy = false; if (r && r.ok) w.close(); else if (r && r.why) o.notice(r.why);
   } } }); w.at(o.at); return w;

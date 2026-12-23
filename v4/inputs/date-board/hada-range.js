@@ -66,7 +66,7 @@ import { fieldErr, monthTyping, timeNorm } from './logic.mjs';
 .tc button.on{background:var(--강조);color:var(--회색-1);font-weight:var(--굵기-700)}
 #pi{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pi.er{color:var(--빨강-7)}   /* 틀린 글로 붙잡은 동안의 오류 글 */
-.pf{display:flex;align-items:center;margin-top:var(--간격-8);padding-top:var(--간격-8);border-top:var(--선-구분);font-size:var(--글자-12);color:var(--회색-6);gap:var(--간격-8)}
+.pf{display:flex;align-items:center;margin-top:var(--간격-8);margin-bottom:var(--간격-8);padding-top:var(--간격-8);border-top:var(--선-구분);font-size:var(--글자-12);color:var(--회색-6);gap:var(--간격-8)}
 #pe{margin-left:calc(var(--간격-6) * -1);color:var(--강조)}
 .pf .sp{flex:1}
 .tx{white-space:nowrap;border:0;background:transparent;color:var(--회색-6);font-size:var(--글자-12);padding:var(--간격-4) var(--간격-6);border-radius:var(--모서리-4)}

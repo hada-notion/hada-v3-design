@@ -8,10 +8,10 @@ import { filterTest, live, sayRule } from "../table/filter.mjs";
 import { clock, order } from "./logic.mjs";
 
 const PICKS = ["담당", "클래스", "강의실", "학교"], WORDS = ["제목", "장소", "메모"];
-export const GROUPS = ["분류", "세부", "담당"], ROWS = [""].concat(PICKS), SORTS = ["제목", "시각", "분류", "세부"].concat(PICKS, "장소"), CARDS = ["날짜", "분류", "세부"].concat(PICKS, "장소", "메모");
+export const GROUPS = ["분류", "세부", "담당"], ROWS = [""].concat(PICKS), SORTS = ["제목", "시각", "분류", "세부"].concat(PICKS, "장소"), CARDS = ["날짜", "분류", "세부", "구분"].concat(PICKS, "장소", "메모");
 export const propName = (k) => (k === "제목" ? "일정명" : k);   /* 화면에 보이는 이름(대표 261224) — 열쇠는 그대로라 저장한 보기 설정이 이어짐 */
 const dot = (d) => d.replace(/-/g, "."), when = (e) => dot(e.from) + (e.open ? " –" : e.to > e.from ? " – " + dot(e.to) : "") + (e.s == null ? "" : " · " + clock(e.s) + (e.e == null ? "" : "–" + clock(e.e)));
-export const valueOf = (e, k) => ({ 분류: e.top, 세부: e.sub, 제목: e.title, 날짜: when(e), 시각: clock(e.s) })[k] ?? (e.info[k] || "");
+export const valueOf = (e, k) => ({ 분류: e.top, 세부: e.sub, 구분: e.made, 제목: e.title, 날짜: when(e), 시각: clock(e.s) })[k] ?? (e.info[k] || "");
 export const columns = (E) => PICKS.map((key) => ({ key, label: key, input: "고르기", opts: [...new Set(E.map((e) => valueOf(e, key)).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ko", { numeric: true })).map((v) => ({ v, t: v, c: "없음" })) })).concat(WORDS.map((key) => ({ key, label: propName(key), input: "글" })));
 const kind = (k) => (PICKS.includes(k) ? "sel" : "text");
 export const sift = (f, now) => { const ok = filterTest(f, kind, valueOf, now); return (E) => (ok ? E.filter(ok) : E); };
@@ -19,5 +19,5 @@ export function ranked(E, sort, opts) {
   if (!sort.length) return E; const cols = Object.fromEntries(Object.entries(opts).map(([k, L]) => [k, { opts: L }]));
   return arrange(E.slice().sort(order), { sort, text: valueOf, cols }).rows.map((e, pri) => Object.assign({}, e, { pri }));
 }
-export const card = (e, hide) => ({ title: e.title, rows: e.list ? e.list.map((x) => [clock(x.s), x.title]) : CARDS.filter((k) => !hide.includes(k)).map((k) => [k, valueOf(e, k)]).filter((x) => x[1]) });
+export const card = (e, hide) => ({ title: e.title, rows: e.list ? e.list.map((x) => [clock(x.s), x.title]) : CARDS.filter((k) => !hide.includes(k)).map((k) => [k, valueOf(e, k)]).filter(([k, v]) => v && !(k === "클래스" && e.subs)) });   /* 수업은 세부가 곧 클래스 */
 export const toolChips = (L, f) => [L.sort.length && { k: "sort", t: "정렬 · " + L.sort.map(([k, dir]) => propName(k) + (dir === "asc" ? " ↑" : " ↓")).join(" › ") }].concat(f.rules.map((r, i) => live(r) && { k: "filter", i, t: "필터 · " + sayRule(r, kind(r[0]), propName(r[0])) }), L.group && { k: "group", t: "그룹화 · " + L.group }, L.hide.length && { k: "hide", t: "숨김 " + L.hide.length }).filter(Boolean);
