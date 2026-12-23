@@ -33,7 +33,7 @@ export function calPart(box, o) {
   }
   function html(rows) {
     const s = frame(L, day()), t = new Date(), w = box.querySelector(".cx.week"); at = w ? w.scrollTop : 0; E = rows.map(o.event).filter(Boolean);
-    const x = { day: day(), L, still: true, today: today(), now: t.getHours() * HOUR + t.getMinutes(), E, none: E.some((e) => e.to >= s.from && e.from <= s.to) ? "" : s.label + " " + o.noun + " 없음", from: s.from, to: s.to };
+    const x = { day: day(), L, still: true, today: today(), now: t.getHours() * HOUR + t.getMinutes(), E, none: o.kind !== AGENDA || E.some((e) => e.to >= s.from && e.from <= s.to) ? "" : s.label + " " + o.noun + " 없음", from: s.from, to: s.to };
     return nav() + (o.kind === WEEK ? weekHtml(Object.assign(x, { max: 99 })) : o.kind === AGENDA ? agendaHtml(x) : monthHtml(Object.assign(x, { max: fit() })));
   }
   const top = () => { const w = box.querySelector(".cx.week"), S = E.filter((e) => e.s != null).map((e) => e.s); if (w && S.length) w.scrollTop = (Math.min(...S) / DAY) * w.lastChild.offsetHeight - N["크기-20"]; };   /* 주간은 첫 일정이 보이게 */
