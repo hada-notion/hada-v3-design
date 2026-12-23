@@ -1,15 +1,15 @@
 // 학부모 보고서 한 장 — 링크를 받은 학부모가 로그인 없이 봄. 읽기만 한다.
-//   차례: 대문(가정통신문 · 클래스 · 수강료) → 클래스를 누르면 그 클래스의 보고서 · 캘린더 · 교재(대표 261224)
+//   차례: 대문(가정통신문 · 클래스 · 수강료) → 클래스를 누르면 그 클래스의 보고서 · 캘린더 · 교재 · 학습계획(대표 261224)
 //   start({ box 자리, call(요청) → Promise({ status, body }), open 처음 열 것('report-<id>' · 'letter-YYYY-MM' · 없으면 대문), fee(달) → 수강료 화면 주소(없으면 줄 없음), day 오늘 })
 // 서버: academy-guardian 의 reportView · letterView(서버 저장소 docs/화면-창구-연결.md 5-22). 보낸 보고서는 값이 고정이라 한 번 읽으면 다시 부르지 않음 · 요청 한도 = 분당 60
-import { esc, on, put, style } from "../core/dom.js?v=a02a32f6";
-import { icon } from "../icons/icon.js?v=a02a32f6";
-import { loadingBox, stateBox } from "../page/state.js?v=a02a32f6";
-import { N } from "../values/values.js?v=a02a32f6";
-import { newest, rows, today } from "./data.mjs?v=a02a32f6";
-import { fontCss, reportCss } from "./look.js?v=a02a32f6";
-import { PAGES } from "./pages.js?v=a02a32f6";
-const OFF = "링크가 꺼졌습니다", AT_ONCE = 4, NAV = [["report", "보고서", "doc"], ["cal", "캘린더", "cal"], ["book", "교재", "book"]];
+import { esc, on, put, style } from "../core/dom.js?v=091d5afa";
+import { icon } from "../icons/icon.js?v=091d5afa";
+import { loadingBox, stateBox } from "../page/state.js?v=091d5afa";
+import { N } from "../values/values.js?v=091d5afa";
+import { newest, rows, today } from "./data.mjs?v=091d5afa";
+import { fontCss, reportCss } from "./look.js?v=091d5afa";
+import { PAGES } from "./pages.js?v=091d5afa";
+const OFF = "링크가 꺼졌습니다", AT_ONCE = 4, NAV = [["report", "보고서", "doc"], ["cal", "캘린더", "cal"], ["book", "교재", "book"], ["plan", "학습계획", "flag"]];
 export function start(o) {
   style(fontCss); style(reportCss); const S = { list: [], cls: "", student: "", pick: {}, on: {} }, reports = new Map(), letters = new Map(); let R = null, draw = null, seq = 0;
   const once = (map, key, body) => { if (!map.has(key)) map.set(key, Promise.resolve(o.call(body)).then((r) => { if (r.status === 200 && r.body.ok) return r.body; throw { status: r.status, why: r.body.why }; }).catch((e) => { map.delete(key); throw e; })); return map.get(key); };
@@ -28,7 +28,7 @@ export function start(o) {
   const paint = (html) => { const f = document.activeElement, k = f && o.box.contains(f) && f.dataset.a ? [...o.box.querySelectorAll('[data-a="' + f.dataset.a + '"]')].findIndex((e) => e === f) : -1, act = k >= 0 && f.dataset.a; put(o.box, '<div class="rp' + (inside() ? " in" : "") + '">' + html + "</div>"); if (act) { const e = o.box.querySelectorAll('[data-a="' + act + '"]')[k]; if (e) e.focus({ preventScroll: true }); } o.box.querySelectorAll('.pt-b[aria-selected="true"]').forEach((t) => { t.parentNode.scrollLeft = t.offsetLeft - N["간격-틀"]; }); };
   /* 길을 그림. 새 길이면 맨 위부터, 같은 길(고른 값만 바뀜)이면 보던 자리 그대로 */
   async function show(to, same) {
-    const my = ++seq; R = to; lost = false; if (!same) { paint(frame(loadingBox())); window.scrollTo(0, 0); }
+    const my = ++seq; R = to; lost = false; if (to.cls) S.cls = to.cls; if (!same) { paint(frame(loadingBox())); window.scrollTo(0, 0); }
     try { const d = await PAGES[to.v](C, to); if (my === seq) { draw = d; paint(frame(d())); } }
     catch (e) { if (my !== seq) return; if (!e || !e.why) console.error(e); draw = null; fail(e || {}); }
   }
@@ -37,9 +37,9 @@ export function start(o) {
   function go(to, swap) { S.pick = Object.assign({}, S.pick, { 날: undefined, 장: undefined, 기록: undefined }); S.on = Object.fromEntries(Object.entries(S.on).filter(([k]) => k !== "단원")); history[swap ? "replaceState" : "pushState"](to, ""); return show(to); }
   on(o.box, "click", "data-a", {
     home: () => go({ v: "home" }), back: () => go({ v: "book", cls: S.cls }), print: () => window.print(),
-    open: (t) => go({ v: "report", id: t.dataset.v }, R.v === "report"), class: (t) => { S.cls = t.dataset.v; go({ v: "report", id: newest(S.list, S.cls).id }); },
+    open: (t) => go({ v: "report", id: t.dataset.v }, R.v === "report"), class: (t) => { S.cls = t.dataset.v; const n = newest(S.list, S.cls); go(n ? { v: "report", id: n.id } : { v: "plan", cls: S.cls }); },
     cycle: (t) => go({ v: "report", id: rows(S.list, t.dataset.v, S.cls).at(-1).id }, true), month: (t) => go({ v: "cal", cls: S.cls, m: t.dataset.v }, true), letter: (t) => go({ v: "letter", m: t.dataset.v }, R.v === "letter"), book: (t) => go({ v: "record", cls: S.cls, title: t.dataset.v }),
-    nav: (t) => { const v = t.dataset.v; go(v === "report" ? { v, id: newest(S.list, S.cls).id } : { v, cls: S.cls }); }, fee: () => { location.href = o.fee(C.day.slice(0, 7)); },
+    nav: (t) => { const v = t.dataset.v; go({ v, cls: S.cls, id: v === "report" ? (newest(S.list, S.cls) || {}).id : undefined }); }, fee: () => { location.href = o.fee(C.day.slice(0, 7)); },
     pick: (t) => { S.pick[t.dataset.g || t.dataset.k] = t.dataset.g ? t.dataset.k : t.dataset.v; show(R, true); }, tog: (t) => { S.on[t.dataset.v] = !S.on[t.dataset.v]; paint(frame(draw())); },
   });
   on(o.box, "click", "data-pg", { again: () => show(R) });

@@ -2,13 +2,13 @@
 //   sec(제목, 옆 글, 안) 구역 · li({ icon, tone, title, sub, right, more, act, v }) 줄 · mark(색, 그림, 글) 꼬리표 · nums([{ label, text, unit, sub, up }]) 숫자 셋 · note(누구, 글) · blank(없음, 언제) · go(글, 누름, 값) 이어 보기
 //   누름 이름 = data-a(값 data-v). 크기는 손가락 기준(누르는 칸 44), 구역 사이는 넓게 · 구역 안은 선 하나로 나눔(상자 없음)
 // 규칙: 서버 저장소 docs/결정/화면/학부모-보고서-HTML-작업.md · 학부모-보고서-말투-날짜-단추.md. 모양 원본: docs/report
-import { css, esc } from "../core/dom.js?v=a02a32f6";
-import { icon } from "../icons/icon.js?v=a02a32f6";
-import { segCss } from "../page/seg.js?v=a02a32f6";
-import { tabsCss } from "../page/tabs.js?v=a02a32f6";
-import { stateCss } from "../page/state.js?v=a02a32f6";
-import { docCss } from "./doc.js?v=a02a32f6";
-import { chartCss } from "./chart.js?v=a02a32f6";
+import { css, esc } from "../core/dom.js?v=091d5afa";
+import { icon } from "../icons/icon.js?v=091d5afa";
+import { segCss } from "../page/seg.js?v=091d5afa";
+import { tabsCss } from "../page/tabs.js?v=091d5afa";
+import { stateCss } from "../page/state.js?v=091d5afa";
+import { docCss } from "./doc.js?v=091d5afa";
+import { chartCss } from "./chart.js?v=091d5afa";
 export const fontCss = '@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap")';
 export const reportCss = segCss + tabsCss + stateCss + docCss + chartCss + css`
 body{margin:0;background:var(--회색-1);color:var(--회색-9);font-family:var(--글꼴-기본);font-size:var(--글자-16);-webkit-text-size-adjust:100%}
@@ -62,6 +62,7 @@ button.rp-l{cursor:pointer}
 .rp-n>em.dn{color:var(--빨강-7)}
 .rp-w{padding:var(--간격-20) 0;border-bottom:var(--선-구분)}
 .rp-w>.rp-tg{margin-bottom:var(--간격-칸여백)}
+.rp-w>b{display:block;margin-bottom:var(--간격-붙임);font-size:var(--글자-15);font-weight:var(--굵기-600)}
 .rp-cut{max-height:calc(var(--글자-16) * 1.7 * 5);overflow:hidden}
 .rp-q{margin-top:var(--간격-칸여백);padding:var(--간격-칸여백) var(--간격-묶음);border-radius:var(--모서리-4);background:var(--바탕-종이);line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
 .rp-q>small{display:block;font-size:var(--글자-13);color:var(--회색-6)}
@@ -130,11 +131,12 @@ export const TONE = { good: ["초록-2", "초록-6"], late: ["주황-2", "주황
 export const tone = (k, more) => ' style="--bg:var(--' + TONE[k][0] + ");--ink:var(--" + TONE[k][1] + ")" + (more || "") + '"';
 export const mark = (k, ic, t) => '<span class="rp-tg"' + tone(k) + ">" + (ic ? icon(ic, 14, 2.4) : "") + esc(t) + "</span>";
 const STATE = { 출석: ["good", "check", "출석"], 보강: ["good", "check", "보강 출석"], 지각: ["late", "", "지각"], 결석: ["bad", "x", "결석"] };
+export const stateWord = (s, raw) => (STATE[s] ? STATE[s][2] : raw || "기록 없음");
 export const stateMark = (s, raw) => mark(...(STATE[s] || ["plain", "", raw || "기록 없음"]));
 export const sec = (title, side, body) => '<section class="rp-s"><h2>' + esc(title) + (side ? "<small>" + esc(side) + "</small>" : "") + "</h2>" + body + "</section>";
 export const li = (o) => { const tag = o.act ? "button" : "div"; return "<" + tag + ' class="rp-l"' + (o.act ? ' type="button" data-a="' + o.act + '" data-v="' + esc(o.v) + '"' + (o.open == null ? "" : ' aria-expanded="' + o.open + '"') : "") + ">" + (o.lead || (o.tone ? '<span class="rp-i"' + tone(o.tone) + ">" + (o.no ? esc(o.no) : icon(o.icon, 20, 1.8)) + "</span>" : "")) + '<div class="rp-x"><b>' + esc(o.title) + "</b>" + (o.sub ? "<span>" + esc(o.sub) + "</span>" : "") + (o.more || "") + "</div>" + (o.right || o.act ? '<div class="rp-r">' + (o.right || "") + (o.act ? icon(o.open == null ? "right" : o.open ? "chevup" : "down", 18, 2) : "") + "</div>" : "") + "</" + tag + ">"; };
 export const score = (n) => "<strong>" + (n == null ? "–" : esc(n) + "<small>점</small>") + "</strong>";
-export const nums = (L) => (L.length ? '<div class="rp-ns">' + L.map((c) => '<div class="rp-n"><span>' + esc(c.label) + "</span>" + (c.html ? "<b>" + c.html + "</b>" : c.text == null ? '<b class="no">없음</b>' : "<b>" + esc(c.text) + "<small>" + esc(c.unit) + "</small></b>") + "<em" + (c.up ? ' class="' + (c.up > 0 ? "up" : "dn") + '"' : "") + ">" + esc(c.sub || "") + "</em></div>").join("") + "</div>" : "");
+export const nums = (L) => (L.length ? '<div class="rp-ns">' + L.map((c) => '<div class="rp-n"><span>' + esc(c.label) + "</span>" + (c.text == null ? '<b class="no">없음</b>' : "<b>" + esc(c.text) + (c.unit ? "<small>" + esc(c.unit) + "</small>" : "") + "</b>") + "<em" + (c.up ? ' class="' + (c.up > 0 ? "up" : "dn") + '"' : "") + ">" + esc(c.sub || "") + "</em></div>").join("") + "</div>" : "");
 export const say = (who, t) => (t ? '<div class="rp-q"><small>' + esc(who) + "</small>" + esc(t) + "</div>" : "");
 export const blank = (t, sub) => '<div class="rp-e">' + esc(t) + (sub ? "<small>" + esc(sub) + "</small>" : "") + "</div>";
 export const go = (t, act, v) => '<button type="button" class="rp-go" data-a="' + act + '" data-v="' + esc(v) + '">' + esc(t) + icon("right", 16, 2) + "</button>";

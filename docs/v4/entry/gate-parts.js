@@ -2,9 +2,9 @@
 // 원본: 부품 tools/app/gate-parts.js(GP.*) · 모양 tools/build-app.cjs 입구 모양(.g-*, 원본 368~527줄).
 // 걷은 것: 관 외관 사진(ph · phbtn · phdlg · cam — 예시 사진과 기기 저장에 기대던 것) · 배포 매뉴얼 읽기 칸(read · ext · wait) · 꼬리표(tag).
 // 눌림 이름 = data-act, 입력 이름 = data-in. 입구의 글 칸(GP.input) · 로그인 유지 체크(GP.keep)는 여기서만 그린다.
-import { css, esc } from "../core/dom.js?v=a02a32f6";
-import { icon } from "../icons/icon.js?v=a02a32f6";
-import { LOGO } from "../icons/logo.js?v=a02a32f6";
+import { css, esc } from "../core/dom.js?v=091d5afa";
+import { icon } from "../icons/icon.js?v=091d5afa";
+import { LOGO } from "../icons/logo.js?v=091d5afa";
 export const gateCss = css`
 #gate{position:fixed;inset:0;z-index:var(--층-팝오버);display:flex;align-items:center;justify-content:center;background:var(--회색-1-2);color:var(--회색-9);font-family:var(--글꼴-기본);overflow:auto}
 #gate[hidden]{display:none}
@@ -87,12 +87,10 @@ html[data-vw="phone"] .g-rlogo,html[data-vw="tablet"] .g-rlogo,html[data-vw="pho
 .g-bcol{width:var(--크기-440);display:flex;flex-direction:column;gap:var(--간격-묶음)}
 html[data-vw="phone"] .g-col,html[data-vw="phone"] .g-bcol{max-width:calc(100% - var(--크기-32))}
 .g-bk{font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기);color:var(--회색-6);margin-bottom:var(--간격-붙임)}
-.g-bs{font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-6);margin-top:var(--간격-붙임)}
 .g-am{flex:1;display:flex;flex-direction:column;line-height:1.4}
 .g-an{font-size:var(--글자꼴-소제목-크기);font-weight:var(--글자꼴-소제목-굵기)}
 .g-ad{font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-6)}
 .g-ac{font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-6)}
-.g-bn{font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-6);line-height:1.6}
 .g-blist{display:flex;flex-direction:column;gap:var(--간격-묶음)}
 .g-brows{display:flex;flex-direction:column;gap:var(--간격-기본)}
 .g-dots{display:flex;gap:var(--간격-기본)}
@@ -150,10 +148,9 @@ export const GP = {
   bhero: (o) => GP.heroBox({ pitch: '<div class="g-hi">' + o.hi + '</div><div class="g-h1">' + o.aca + "</div>" + GP.stats(o.stats), bot: '<div class="g-bot">' + GP.hfoot() + "</div>" }),
   // 관 선택이 쓰는 칸: 기둥 · 머리(학원 이름 · 질문 · 설명) · 관 줄 · 아래 안내
   bcol: (inner) => '<div class="g-bcol">' + inner + "</div>",
-  bhead: (aca, title, sub) => '<div><div class="g-nar g-bk">' + aca + '</div><div class="g-hd-t">' + title + '</div><div class="g-bs">' + sub + "</div></div>",
+  bhead: (aca, title) => '<div><div class="g-nar g-bk">' + aca + '</div><div class="g-hd-t">' + title + '</div></div>',
   // 관 줄 하나: 머리글자(관 색) + 이름 · 설명 + › . 데이터 값(관 색 이름)만 변수로 넘김
   aca: (o) => '<button type="button" class="g-aca' + (o.on ? " on" : "") + '" data-act="br" data-v="' + o.v + '"><span class="g-ini" style="--bg:var(--' + o.bg + ");--ink:var(--" + o.ink + ')">' + esc(o.name.slice(0, 1)) + '</span><span class="g-am"><span class="g-an">' + esc(o.name) + '</span><span class="g-ad">' + o.meta + '</span></span><span class="g-ac" aria-hidden="true">›</span></button>',
-  bnote: (t) => '<div class="g-bn">' + t + "</div>",
   // '전체 관 보기' 단추: 관 카드와 다른 단추 — 연한 바탕 · 테두리 없음 · 낮게. 늘 목록 맨 아래(쪽 점 아래) 고정
   allbr: (meta) => '<button type="button" class="g-allbr" data-act="br" data-v="-1">' + SI("grid") + '<span class="g-allt">전체 관 보기</span><span class="g-allm">' + meta + "</span></button>",
   // 관 목록 칸: 줄 자리(.g-brows) + 아래 덧(찾기 · 쪽 점 · 전체 관 줄). 찾기 · 쪽을 바꾸면 줄 자리와 쪽 점만 다시 그림

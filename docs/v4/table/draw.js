@@ -12,11 +12,11 @@
 //   표 끝 '+ 추가' 한 줄 = table-grid.html 의 rowAddOn 줄(아이콘 16 · 옆으로 굴려도 왼쪽에 남음) — 높이 40 은 서버 저장소 docs/기준/화면/표-기준-261220.md
 //   묶음 = tools/menus/parts/grid-lib.js 줄 세우기(묶은 열 맨 앞 · 묶음 첫 줄에만 값 · 묶음 사이 진한 선 · 보조창에 연 줄의 묶음만 줄마다 펼침) · core/01-markup.txt(data-gh 올리면 보임 · data-gx)
 // DOM 일 원본: tools/menus/parts/grid-lib.js csPtr(끌기 4 문턱 · 끈 직후 누름 무시 · 채우기 손잡이) · colResize(두 번 누르기 450ms · 내용 맞춤 폭) · colDown(열 끌어 옮기기 미리 보기 · 가장자리 굴림) · csFocus(키 받는 입력)
-import { css, esc, style } from "../core/dom.js?v=a02a32f6";
-import { menuCss, menuHtml } from "../core/menu.js?v=a02a32f6";
-import { icon } from "../icons/icon.js?v=a02a32f6";
-import { N } from "../values/values.js?v=a02a32f6";
-import * as L from "./logic.mjs?v=a02a32f6";
+import { css, esc, style } from "../core/dom.js?v=091d5afa";
+import { menuCss, menuHtml } from "../core/menu.js?v=091d5afa";
+import { icon } from "../icons/icon.js?v=091d5afa";
+import { N } from "../values/values.js?v=091d5afa";
+import * as L from "./logic.mjs?v=091d5afa";
 
 export const tableCss = css`
 .tbx{position:relative;overflow:auto;box-sizing:border-box;font-family:var(--글꼴-기본);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-9);background:var(--회색-1)}
@@ -75,7 +75,7 @@ export const tableCss = css`
 .tb-c.sel::before,.tb-c.rg::before{display:none}
 .tb-c.r0{z-index:var(--층-겹침-위)}
 .tb-c.pin.r0,.tb-c.ed{z-index:var(--층-고정-위)}
-.tb-c.ed .tb-fh{display:none}
+.tb-c.ed .tb-fh,[data-vw="phone"] .tb-fh{display:none}
 .tb-c.ed::after{content:"";position:absolute;inset:var(--칸선);z-index:var(--층-겹침);box-shadow:inset 0 0 0 var(--선-1) var(--강조);pointer-events:none}   /* 모든 입력 테두리를 같은 방법(안쪽 그림자)으로 그림 — border · outline 은 화면 배율이 100% 가 아닐 때 굵기가 다르게 나옴 */
 .tb-c.ed:has([aria-invalid="true"])::after{box-shadow:inset 0 0 0 var(--선-1) var(--빨강-7)}
 .tb-c.mv{background:var(--강조-연한바탕);z-index:var(--층-겹침-위)}
@@ -258,7 +258,7 @@ export function table(box, o) {
     if (edit || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     const x = e.clientX, y = e.clientY;
     let fill = !!t.closest("[data-fh]");
-    if (!fill) { const fh = body.querySelector("[data-fh]"); if (fh) { const b = fh.parentElement.getBoundingClientRect(); fill = x >= b.right - HANDLE_HIT && x <= b.right + HANDLE_HIT && y >= b.bottom - HANDLE_HIT && y <= b.bottom + HANDLE_HIT; } }
+    if (!fill) { const fh = body.querySelector("[data-fh]"); if (fh && fh.offsetWidth) { const b = fh.parentElement.getBoundingClientRect(); fill = x >= b.right - HANDLE_HIT && x <= b.right + HANDLE_HIT && y >= b.bottom - HANDLE_HIT && y <= b.bottom + HANDLE_HIT; } }
     const st = hitAt(x, y);
     if (!fill && !st) { send({ type: "pressOut" }); return; }
     if (!fill && e.pointerType === "touch") return;   /* 손가락으로 밀면 고르기가 아니라 굴림 */

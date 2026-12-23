@@ -2,15 +2,15 @@
 // 원본: tools/build-app.cjs 입구 글(원본 530~860줄: G · S · paint · srvBoot · logout · 눌림 · 입력 · 키) + tools/app/gate-branch.js(관 선택 그리기).
 // 걷은 것: 예시 길 흉내(서버 없이 들어가던 로그인 · 처음 설정 시제품 코드 · 예시 관 목록 · 화면이 세어 적던 관별 숫자) · 실시간 알림 · 접속자 표시 · 관 외관 사진(보기 · 올리기 · 바꾸기 창) · 배포 매뉴얼 읽기 · 옛 화면(iframe) 넘기기.
 //   입구는 서버(v4/server/server.js)만 본다.
-import { style, on, esc } from "../core/dom.js?v=a02a32f6";
-import { SRV } from "../server/server.js?v=a02a32f6";
-import { BRANCH } from "../server/branch.js?v=a02a32f6";
-import { ROLE } from "../server/role.js?v=a02a32f6";
-import { GP, gateCss } from "./gate-parts.js?v=a02a32f6";
-import { profileBtn, profileMenu, profileCss } from "../frame/profile.js?v=a02a32f6";
-import { toast } from "../frame/toast.js?v=a02a32f6";
-import { academyInfo } from "../frame/academy-info.js?v=a02a32f6";
-import { popoverCss } from "../frame/popover.js?v=a02a32f6";
+import { style, on, esc } from "../core/dom.js?v=091d5afa";
+import { SRV } from "../server/server.js?v=091d5afa";
+import { BRANCH } from "../server/branch.js?v=091d5afa";
+import { ROLE } from "../server/role.js?v=091d5afa";
+import { GP, gateCss } from "./gate-parts.js?v=091d5afa";
+import { profileBtn, profileMenu, profileCss } from "../frame/profile.js?v=091d5afa";
+import { toast } from "../frame/toast.js?v=091d5afa";
+import { academyInfo } from "../frame/academy-info.js?v=091d5afa";
+import { popoverCss } from "../frame/popover.js?v=091d5afa";
 
 const KEY = 'hada-v3-app', INK = 'hada-v3-in';
 export let G = {}; try { G = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { G = {}; }
@@ -75,8 +75,7 @@ function paint() {
   }
   // 관 선택
   gEl.innerHTML = GP.page(heroB(),
-    GP.bcol(GP.bhead(esc(ACA.name() || '학원'), '어느 관으로 들어가시겠습니까?', '마지막으로 쓴 관이 맨 위에 옵니다.') + bList() +
-      GP.bnote('고르면 그 관으로 열립니다. 들어간 뒤에는 왼쪽 위 학원 칸에서 관을 바꿀 수 있습니다.'))) + profHtml();
+    GP.bcol(GP.bhead(esc(ACA.name() || '학원'), '어느 관으로 들어가시겠습니까?') + bList())) + profHtml();
   if (!gEl.contains(document.activeElement)) { gEl.tabIndex = -1; gEl.focus({ preventScroll: true }); }
 }
 export function logout() { try { sessionStorage.removeItem(INK); } catch (e) {} S.view = ''; S.prof = false; G.user = null; G.br = null; save(); SRV.logout(); window.hadaMe = null; paint(); }

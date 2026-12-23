@@ -3,12 +3,13 @@
 //   kindOf(열 선언) → 열 성격 text · num · date · sel · check · ""(거를 수 없음) · OPS[성격] = [[조건 이름, 글]] · first(열, 성격) → 처음 조건
 //   clean(값, 성격(열)) → 다듬은 필터 값(없는 열 · 모르는 조건 · 망가진 칸은 버림) · alike(값, 성격(열)) → 견줄 꼴 · live(조건) = 값이 다 적혀 실제로 거르는 조건인가
 //   filterTest(필터 값, 성격(열), 값(줄, 열), 오늘 'YYYYMMDD') → (줄 → 맞음) 또는 null(거르지 않음) · sayRule(조건, 성격, 열 이름) → 칩 글
-//   findTest(찾는 글, 조합 중) → ([{ t 칸에 보이는 글, name 이름 열, date 날짜 열 }] → 맞음) 또는 null
+//   findIn(찾는 글, 조합 중, 줄들, 줄 → 칸들) → (줄 → 맞음) 또는 null = 화면이 쓰는 것
+//   findTest(찾는 글, 조합 중, 글 그대로) → ([{ t 칸에 보이는 글, name 이름 열, date 날짜 열 }] → 맞음) 또는 null
 //   pinIds(필터 값, 선택지(열)) → 저장할 값(고른 옵션의 서버 번호를 넷째 칸에) · byIds(저장한 값, 선택지(열)) → 번호로 지금 이름을 찾은 값 · renamed(필터 값, 열, 앞 이름, 새 이름) — 옵션 이름을 바꿔도 저장한 필터가 따라감
 //   given(필터 값, 성격(열)) → { 열: 값 } 걸린 필터가 하나로 정해 주는 값(새 줄에 미리 넣을 것) — 고르기 한 개 '이다' · 글 '이다' · 숫자 '같음' · 체크함
 // 규칙: 서버 저장소 docs/기준/화면/모듈기획/3-01-검색 · 3-02-필터 · 보기-어긋남-261219.md 8장
 // 작동 원리 원본: tools/menus/parts/core/06-js.txt(defRule · 조건 맞추기 — 이후 · 이전은 그날도 듦) · 05-js.txt(칩 글)
-import { span } from "../core/span.mjs?v=a02a32f6";
+import { span } from "../core/span.mjs?v=091d5afa";
 export const FILTER_MAX = 8;
 const NUM = ['숫자', '금액', '단위'], EMPTY = [['empty', '비어 있음'], ['some', '비어 있지 않음']];
 export const OPS = {
@@ -91,8 +92,13 @@ const CHO = [...'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'], JU
 const spell = (t, fn) => t.replace(/[가-힣]/g, (c) => { const n = c.charCodeAt(0) - 0xac00; return fn(CHO[Math.floor(n / 588)], JUNG[Math.floor(n / 28) % 21], JONG[n % 28]); });
 const keys = (t) => spell(t, (a, b, c) => a + b + c), heads = (t) => spell(t, (a) => a);
 /* 띄어 쓴 낱말은 모두 들어 있어야 함(칸은 달라도 됨) · 초성만 치면 이름 열에서도 · 조합 중(typing)에는 친 자모까지만 맞으면 됨(글자가 완성되기 전에 줄이 다 사라지지 않게) */
-export function findTest(q, typing) {
-  const W = q.trim().split(/\s+/).filter(Boolean); if (!W.length) return null;
+export function findTest(q, typing, whole) {
+  const W = (whole ? [q.trim()] : q.trim().split(/\s+/)).filter(Boolean); if (!W.length) return null;
   const hit = (w) => (c) => { const t = c.date ? c.t + ' ' + c.t.replace(/^\d{4}\D(\d{1,2}).*/, (_, m) => +m + '월') : c.t; return has(t, w) || (c.name && /^[ㄱ-ㅎ]+$/.test(w) && heads(t).includes(w)) || (typing && low(keys(t)).includes(low(keys(w)))); };
   return (cells) => W.every((w) => cells.some(hit(w)));
+}
+/* 줄 여럿에서 찾기: 친 글이 띄어쓰기까지 한 칸에 그대로 든 줄이 있으면 그 줄만("학생 02"에 번호가 02인 다른 학생이 섞이지 않게), 없으면 낱말마다 */
+export function findIn(q, typing, items, cells) {
+  const all = findTest(q, typing), one = all && /\S\s+\S/.test(q) ? findTest(q, typing, true) : null, f = one && items.some((x) => one(cells(x))) ? one : all;
+  return f && ((x) => f(cells(x)));
 }

@@ -3,9 +3,9 @@
 //   SORTS · GROUPS · CARDS = 정렬 · 그룹화 · 미리보기에 고를 수 있는 속성 이름 · columns(일정들) → 필터 판의 열 선언(고르기의 선택지 = 지금 읽은 일정에 있는 값)
 //   sift(필터 값, 오늘) → (일정들 → 맞는 일정들) · ranked(일정들, 정렬, { 분류, 세부 옵션 순서 }) → 정렬 차례가 pri 에 든 일정들(정렬이 없으면 옵션 순서 그대로 · 같은 값끼리는 옵션 순서)
 //   card(일정, 숨긴 속성들) → { title, rows [[이름, 값]] } · toolChips(보기 설정, 필터 값) → 설정 줄의 켜진 것 칩
-import { arrange } from "../table/logic.mjs?v=a02a32f6";
-import { filterTest, live, sayRule } from "../table/filter.mjs?v=a02a32f6";
-import { clock, order } from "./logic.mjs?v=a02a32f6";
+import { arrange } from "../table/logic.mjs?v=091d5afa";
+import { filterTest, live, sayRule } from "../table/filter.mjs?v=091d5afa";
+import { clock, order } from "./logic.mjs?v=091d5afa";
 
 const PICKS = ["담당", "클래스", "강의실", "학교"], WORDS = ["제목", "장소", "메모"];
 export const GROUPS = ["분류", "세부", "담당"], SORTS = ["제목", "시각", "분류", "세부"].concat(PICKS, "장소"), CARDS = ["날짜", "분류", "세부"].concat(PICKS, "장소", "메모");
