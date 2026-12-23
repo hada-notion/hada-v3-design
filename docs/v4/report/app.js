@@ -1,14 +1,14 @@
 // 학부모 보고서 한 장 — 링크를 받은 학부모가 로그인 없이 봄. 읽기만 한다.
 //   start({ box 자리, call(요청) → Promise({ status, body }), open 처음 열 것('report-<id>' · 'letter-YYYY-MM' · 없으면 대문), fee(달) → 수강료 화면 주소(없으면 탭 없음), day 오늘 })
 // 서버: academy-guardian 의 reportView · letterView(서버 저장소 docs/화면-창구-연결.md 5-22). 보낸 보고서는 값이 고정이라 한 번 읽으면 다시 부르지 않음 · 요청 한도 = 분당 60
-import { esc, on, put, style } from "../core/dom.js?v=b6a31507";
-import { popMenu } from "../core/menu.js?v=b6a31507";
-import { icon } from "../icons/icon.js?v=b6a31507";
-import { loadingBox, stateBox } from "../page/state.js?v=b6a31507";
-import { N } from "../values/values.js?v=b6a31507";
-import { classes, bookWord, newest, rows, today } from "./data.mjs?v=b6a31507";
-import { fontCss, reportCss } from "./look.js?v=b6a31507";
-import { PAGES } from "./pages.js?v=b6a31507";
+import { esc, on, put, style } from "../core/dom.js?v=28ab36ad";
+import { popMenu } from "../core/menu.js?v=28ab36ad";
+import { icon } from "../icons/icon.js?v=28ab36ad";
+import { loadingBox, stateBox } from "../page/state.js?v=28ab36ad";
+import { N } from "../values/values.js?v=28ab36ad";
+import { classes, bookWord, newest, rows, today } from "./data.mjs?v=28ab36ad";
+import { fontCss, reportCss } from "./look.js?v=28ab36ad";
+import { PAGES } from "./pages.js?v=28ab36ad";
 const OFF = "링크가 꺼졌습니다", AT_ONCE = 4, NAV = [["report", "보고서", "doc"], ["cal", "캘린더", "cal"], ["book", "교재", "book"], ["letter", "가정통신문", "mail"]];
 export function start(o) {
   style(fontCss); style(reportCss); const S = { list: [], cls: "", student: "", pick: {}, on: {} }, reports = new Map(), letters = new Map(); let R = null, draw = null, seq = 0;

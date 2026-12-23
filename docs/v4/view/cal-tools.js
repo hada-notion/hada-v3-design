@@ -1,12 +1,12 @@
 // 캘린더의 보기 설정 판 — 필터 · 정렬 · 그룹화 · 보이기 숨기기 · 레이아웃. 판 하나하나는 표와 같은 부품이고, 여기서는 캘린더의 속성(cal/props.mjs)을 잇기만 한다.
 //   calTools({ root 눌림을 듣는 곳, layer 판이 놓이는 머리 아래 층, anchor() 눌린 단추, look() · set(바뀐 설정) 보기 설정, filter() · sift(필터 값), cols() 거를 열, layout() 레이아웃 판 글, group 묶을 수 있는 보기인가(), head() 머리 다시 그리기 })
 //     → { at() 열린 판 이름, open(이름 | null), draw() 머리를 다시 그린 뒤 판의 자리 · 글, clear(칩 이름, 몇째) 켜진 것 칩의 ×, destroy() }
-import { on, put, style } from "../core/dom.js?v=b6a31507";
-import { groupPop, hidePop, sortPop, viewPopCss } from "../page/viewpop.js?v=b6a31507";
-import { SORT_MAX } from "../table/logic.mjs?v=b6a31507";
-import { CARDS, GROUPS, SORTS } from "../cal/props.mjs?v=b6a31507";
-import { filterPop } from "./filter-pop.js?v=b6a31507";
-import { propFind } from "./prop-find.js?v=b6a31507";
+import { on, put, style } from "../core/dom.js?v=28ab36ad";
+import { groupPop, hidePop, sortPop, viewPopCss } from "../page/viewpop.js?v=28ab36ad";
+import { SORT_MAX } from "../table/logic.mjs?v=28ab36ad";
+import { CARDS, GROUPS, SORTS } from "../cal/props.mjs?v=28ab36ad";
+import { filterPop } from "./filter-pop.js?v=28ab36ad";
+import { propFind } from "./prop-find.js?v=28ab36ad";
 
 const NAME = { sort: "정렬", group: "그룹화", hide: "미리보기에 보일 정보", layout: "레이아웃" }, one = (k) => ({ key: k, label: k });
 export function calTools(o) {
