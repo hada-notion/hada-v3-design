@@ -1,5 +1,5 @@
 // 옵션 목록 — 보기 '옵션항목'(목록 · 값 · 순서 · 사용 · 색)의 줄을 들고, 새 값 · 이름 · 색 · 순서 고치기를 창구 말로 바꿔 보낸다. 어느 메뉴의 어느 칸인지 모른다.
-//   optionLists(call) → { take(답의 줄들), of(목록) → [{ v, t, c, id 서버 번호 }] 쓰는 값만 순서대로 · off(목록) → 쓰지 않는 값만, edit(목록, closed, 바뀜) → 고르기 판의 edit 또는 null }
+//   optionLists(call) → { take(답의 줄들), of(목록) → [{ v, t, c, id 서버 번호 }] 쓰는 값만 순서대로 · off(목록) → 쓰지 않는 값만, edit(목록, closed, 바뀜, bare) → 고르기 판의 edit 또는 null(bare = 값이 아직 없는 목록도 고침 — 권한은 다른 목록으로 앎) }
 //     closed = 서버가 값을 정한 목록(tables 답의 optionLists[목록].closed): 색 · 순서만. 고칠 권한이 없으면(칸에 src 가 없음) null = 고르기만
 //     바뀜(앞 이름, 새 이름) = 서버에 들어간 뒤 부름(색 = 같은 이름 둘 · 순서 = 없음) — 이름을 바꾸면 그 값을 쓰는 줄의 글자도 서버가 같이 바꾼다(판 81)
 //     remove = 사용 끄기(서버는 옵션 줄을 지우지 않음) — 그 값을 쓰던 줄의 글자는 남고, 같은 이름을 더하면 색 · 순서째로 돌아옴
@@ -44,8 +44,8 @@ export function optionLists(call) {
       L = L.filter((o) => o !== x); return { ok: false, why: say(r.why) };
     });
   }
-  function edit(key, closed, done) {
-    const X = (v) => live(key).find((x) => x.값 === v); if (!live(key).some((x) => x.can)) return null;
+  function edit(key, closed, done, bare) {
+    const X = (v) => live(key).find((x) => x.값 === v); if (!(bare && !all(key).length ? L : live(key)).some((x) => x.can)) return null;
     const E = { order: (vs) => put(vs.map((v, n) => [X(v), "순서", String(n + 1)]), () => done()), color: (v, c) => put([[X(v), "색", c]], () => done(v, v)) };
     return closed ? E : Object.assign(E, { add: (t) => add(key, t), remove: (v) => put([[X(v), "사용", "false"]], () => done(v, v)), name: (v, t) => put([[X(v), "값", t]], () => done(v, t)) });
   }
