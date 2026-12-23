@@ -46,10 +46,11 @@ export function bar(v, max, top) {
   const all = Number(max) || top || 0, p = all > 0 ? Math.max(0, Math.min(100, Math.round((n / all) * 100))) : 0; return { w: p, t: String(v), r: Number(max) ? p + "%" : "" };
 }
 const DAY = "일월화수목금토";
-/* '2026.12.14 16:00' → { d: '2026.12.14(월)', t: '16:00' } · 날짜가 아니면 d = 글 그대로 */
+/* '2026.12.14 16:00' → { d: '2026.12.14(월)', t: '16:00', now 오늘인가, near 좁은 자리의 날짜(오늘 · 올해면 해를 뺌) } · 날짜가 아니면 d = 글 그대로 */
 export function when(text) {
-  const m = /^(\d{4})\.(\d{2})\.(\d{2})(?:\s+(.+))?$/.exec(String(text || "")); if (!m) return { d: String(text || ""), t: "" };
-  return { d: m[1] + "." + m[2] + "." + m[3] + "(" + DAY[new Date(+m[1], m[2] - 1, +m[3]).getDay()] + ")", t: m[4] || "" };
+  const m = /^(\d{4})\.(\d{2})\.(\d{2})(?:\s+(.+))?$/.exec(String(text || "")); if (!m) return { d: String(text || ""), t: "", near: String(text || "") };
+  const D = new Date(+m[1], m[2] - 1, +m[3]), today = new Date(), day = m[2] + "." + m[3] + "(" + DAY[D.getDay()] + ")", now = D.toDateString() === today.toDateString();
+  return { d: m[1] + "." + day, t: m[4] || "", now, near: now ? "오늘" : (+m[1] === today.getFullYear() ? "" : m[1] + ".") + day };
 }
 /* 좁을 때(목록 폭) 차례로 빠지는 것: 정보 3 → 뒷 칸을 위아래로 → 정보 2 → 뒷 칸 2 → 정보 1 */
 const THIN = [600, 560, 500, 380, 340];

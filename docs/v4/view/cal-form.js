@@ -1,10 +1,10 @@
 // 캘린더에서 일정 하나를 더하거나 고치는 작은 창 — 그 자료의 메뉴 구성(칸 · 저장 길)을 그대로 쓴다(창 = sub-win.js). 어느 메뉴인지 모른다.
 //   addWin(home, from, { form 명세(server-list.js), day 처음 값 { 칸: 글 }, notice, done(새 줄 id) }) · editWin(home, from, { form, row 줄 열쇠, notice, done(), gone() 지운 뒤 }) → Promise(연 창 또는 null)
 //   더하기 = 꼭 적는 칸을 모두 적고 [추가]를 눌러야 서버로 감(바깥을 눌러도 닫히지 않음) · 고치기 = 칸마다 바로 저장
-import { condOf } from "../core/cond.mjs?v=0dac5624";
-import { ask } from "../core/ask.js?v=0dac5624";
-import { josa } from "../core/josa.mjs?v=0dac5624";
-import { subWin } from "./sub-win.js?v=0dac5624";
+import { condOf } from "../core/cond.mjs?v=1bbf0f08";
+import { ask } from "../core/ask.js?v=1bbf0f08";
+import { josa } from "../core/josa.mjs?v=1bbf0f08";
+import { subWin } from "./sub-win.js?v=1bbf0f08";
 
 async function read(o) { const r = await o.form.load(); if (!r.ok) { o.notice(r.why); return null; } return r.cols.filter((c) => !c.ro && !o.form.aside.hide.includes(c.key)); }
 export async function addWin(home, from, o) {

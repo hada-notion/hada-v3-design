@@ -39,45 +39,45 @@
 //   일(runJob) = 정보 줄 단추 · 고른 줄 메뉴가 같이 씀: 저장 중인 칸 · 넣고 빼는 일이 끝난 뒤에 보냄(저장이 거절되면 하지 않음) · 저장 안 된 새 줄은 뺌 · 되돌리기 한 번에 전부
 //   줄 메뉴 = 표 우클릭 · 보조창 머리 ⋯ 가 rowMenu 하나: 열기 · 지우기(명세가 준 것만). 고른 줄 위에서 열면 고른 줄 모두의 메뉴. 글 원본 = tools/menus/parts/core/06-js.txt 줄 메뉴 · trashPlan
 //   빈 자리 문구 = tools/menus/parts/core/06-js.txt slotSay(불러오는 중… · 아직 …이 없습니다 · 목록을 읽지 못했습니다) · tools/srv-rows.js srvEmpty(다시 읽기) · 빈 줄 모양 = tools/parts/tpl/table-grid.html role=status 줄
-import { css, esc, style, put, on } from "../core/dom.js?v=0dac5624";
-import { linkAt } from "../core/links.js?v=0dac5624";
-import { iconBtnCss } from "../core/iconbtn.js?v=0dac5624";
-import { popMenu } from "../core/menu.js?v=0dac5624";
-import { ask } from "../core/ask.js?v=0dac5624";
-import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=0dac5624";
-import { tabsCss, tabs } from "../page/tabs.js?v=0dac5624";
-import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=0dac5624";
-import { asideCss, asideFrame, asideGrip, asideHead, asideMove } from "../page/aside.js?v=0dac5624";
-import { SOON, loadingBox, stateBox, stateCss } from "../page/state.js?v=0dac5624";
-import { spanPick } from "./span-pick.js?v=0dac5624";
-import { viewPopCss, sortPop, groupPop, hidePop, slotPop, layoutPop, LAY } from "../page/viewpop.js?v=0dac5624";
-import { table } from "../table/draw.js?v=0dac5624";
-import { board } from "../board/draw.js?v=0dac5624";
-import { KINDS, canPlace, place as slotPut, ratioOf, slotsOf } from "../board/logic.mjs?v=0dac5624";
-import { writeBox } from "../board/write.js?v=0dac5624";
-import { dash } from "../dash/draw.js?v=0dac5624";
-import { DASH } from "../dash/logic.mjs?v=0dac5624";
-import { plain } from "./plain.js?v=0dac5624";
-import { arrange, viewValue, SORT_MAX } from "../table/logic.mjs?v=0dac5624";
-import { cond, condOf } from "../core/cond.mjs?v=0dac5624";
-import { ymd as isoDay } from "../core/span.mjs?v=0dac5624";
-import { spanCss, spanNav } from "../page/span.js?v=0dac5624";
-import { byIds, filterTest, findTest, given, kindOf, live, pinIds, alike, renamed, sayRule, ymd } from "../table/filter.mjs?v=0dac5624";
-import { findInput } from "../inputs/find/draw.js?v=0dac5624";
-import { filterPop } from "./filter-pop.js?v=0dac5624";
-import { printOut } from "./print.js?v=0dac5624";
-import { propFind } from "./prop-find.js?v=0dac5624";
-import { pickCell, toneOf } from "../inputs/pick-board/draw.js?v=0dac5624";
-import { infoRows } from "../info/rows.js?v=0dac5624";
-import { groupsOf } from "../info/logic.mjs?v=0dac5624";
-import { subList } from "./sub-list.js?v=0dac5624";
-import { inputOf, idle } from "./inputs.js?v=0dac5624";
-import { josa } from "../core/josa.mjs?v=0dac5624";
-import { pickInput } from "../inputs/pick-board/draw.js?v=0dac5624";
-import { cellAlign, cellHtml, cellOpen, cellWidth } from "./cell.js?v=0dac5624";
-import { cellFx } from "./cell-fx.js?v=0dac5624";
-import { EST } from "../paste/own.mjs?v=0dac5624";
-import { isWrong, unsaved, wrong } from "./unsaved.mjs?v=0dac5624";
+import { css, esc, style, put, on } from "../core/dom.js?v=1bbf0f08";
+import { linkAt } from "../core/links.js?v=1bbf0f08";
+import { iconBtnCss } from "../core/iconbtn.js?v=1bbf0f08";
+import { popMenu } from "../core/menu.js?v=1bbf0f08";
+import { ask } from "../core/ask.js?v=1bbf0f08";
+import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=1bbf0f08";
+import { tabsCss, tabs } from "../page/tabs.js?v=1bbf0f08";
+import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=1bbf0f08";
+import { asideCss, asideFrame, asideGrip, asideHead, asideMove } from "../page/aside.js?v=1bbf0f08";
+import { SOON, loadingBox, stateBox, stateCss } from "../page/state.js?v=1bbf0f08";
+import { spanPick } from "./span-pick.js?v=1bbf0f08";
+import { viewPopCss, sortPop, groupPop, hidePop, slotPop, layoutPop, LAY } from "../page/viewpop.js?v=1bbf0f08";
+import { table } from "../table/draw.js?v=1bbf0f08";
+import { board } from "../board/draw.js?v=1bbf0f08";
+import { KINDS, canPlace, place as slotPut, ratioOf, slotsOf } from "../board/logic.mjs?v=1bbf0f08";
+import { writeBox } from "../board/write.js?v=1bbf0f08";
+import { dash } from "../dash/draw.js?v=1bbf0f08";
+import { DASH } from "../dash/logic.mjs?v=1bbf0f08";
+import { plain } from "./plain.js?v=1bbf0f08";
+import { arrange, viewValue, SORT_MAX } from "../table/logic.mjs?v=1bbf0f08";
+import { cond, condOf } from "../core/cond.mjs?v=1bbf0f08";
+import { ymd as isoDay } from "../core/span.mjs?v=1bbf0f08";
+import { spanCss, spanNav } from "../page/span.js?v=1bbf0f08";
+import { byIds, filterTest, findTest, given, kindOf, live, pinIds, alike, renamed, sayRule, ymd } from "../table/filter.mjs?v=1bbf0f08";
+import { findInput } from "../inputs/find/draw.js?v=1bbf0f08";
+import { filterPop } from "./filter-pop.js?v=1bbf0f08";
+import { printOut } from "./print.js?v=1bbf0f08";
+import { propFind } from "./prop-find.js?v=1bbf0f08";
+import { pickCell, toneOf } from "../inputs/pick-board/draw.js?v=1bbf0f08";
+import { infoRows } from "../info/rows.js?v=1bbf0f08";
+import { groupsOf } from "../info/logic.mjs?v=1bbf0f08";
+import { subList } from "./sub-list.js?v=1bbf0f08";
+import { inputOf, idle } from "./inputs.js?v=1bbf0f08";
+import { josa } from "../core/josa.mjs?v=1bbf0f08";
+import { pickInput } from "../inputs/pick-board/draw.js?v=1bbf0f08";
+import { cellAlign, cellHtml, cellOpen, cellWidth } from "./cell.js?v=1bbf0f08";
+import { cellFx } from "./cell-fx.js?v=1bbf0f08";
+import { EST } from "../paste/own.mjs?v=1bbf0f08";
+import { isWrong, unsaved, wrong } from "./unsaved.mjs?v=1bbf0f08";
 
 export const viewPageCss = css`
 .pv{display:contents}
@@ -632,8 +632,8 @@ export function page(box, o, hk) {
   }
   /* 대시보드 — 카드마다 거르고 줄 세우는 것은 표와 같은 계산, 줄 보기 카드는 boardOf 그대로 */
   function dashOf(i, rows) {
-    const t = T[i], L = listOf(i), info = Object.fromEntries(t.cols.map((c) => [c.key, sortInfo(c)])), kinds = (k) => (t.colOf[k] ? kindOf(t.colOf[k]) : "");   /* 탭으로 나눈 열도 카드에서는 거를 수 있음 — 탭의 칩을 빼고 상태마다 세는 카드 */
-    return dash(t.box.firstChild, { rows, noun: L.noun, unit: unitOf(L), hint: L.hint, value: L.value, opts: (k) => val(t.colOf[k].opts) || [], cols: slotCols(i).filter((c) => t.colOf[c.key]).map((c) => Object.assign(c, { by: canGroup(c) && !c.lead && c.kind !== "전화" && c.input !== "체크" && !info[c.key].num, num: info[c.key].num, won: c.kind === "금액", time: c.input === "날짜" && c.kind !== "시각" })),
+    const t = T[i], L = listOf(i), isDay = (c) => c.input === "날짜" && c.kind !== "시각" /* 기간을 넘기는 메뉴는 그 기간 줄만 있어 달끼리 견주지 않음 */, info = Object.fromEntries(t.cols.map((c) => [c.key, sortInfo(c)])), kinds = (k) => (t.colOf[k] ? kindOf(t.colOf[k]) : "");   /* 탭으로 나눈 열도 카드에서는 거를 수 있음 — 탭의 칩을 빼고 상태마다 세는 카드 */
+    return dash(t.box.firstChild, { rows, noun: L.noun, unit: unitOf(L), hint: L.hint, value: L.value, opts: (k) => val(t.colOf[k].opts) || [], cols: slotCols(i).filter((c) => t.colOf[c.key]).map((c) => Object.assign(c, { by: canGroup(c) && !c.lead && c.kind !== "전화" && c.input !== "체크" && !info[c.key].num && !((o.span || o.tabs[i].span) && isDay(c)), num: info[c.key].num, won: c.kind === "금액", time: isDay(c) })),
       sayNum: (k, n) => inputOf(t.colOf[k]).say(t.colOf[k], String(n)), filters: () => t.cols.filter((c) => kinds(c.key)), input: inputAt, more: () => setMode(baseOf(i)),
       sift: (R, f, sort) => { const ok = f && filterTest(f, kinds, L.value, ymd(new Date())); return arrange(ok ? R.filter(ok) : R, { sort: (sort || []).filter((x) => info[x[0]]), group: [], cols: info, text: (row, col) => sortText(L, row, col) }).rows; },
       board: (el, kind, R, onSel) => boardOf(i, el, kind, R, onSel), slotsPop: (kind, now, at) => slotPick(i, kind, now, at), fx: (f, e) => fx(i, f, e), onSel: (sel) => moved(i, sel) });
@@ -642,7 +642,7 @@ export function page(box, o, hk) {
     const t = T[i], L = listOf(i), H = L.hint, cols = slotCols(i), col = (k) => t.colOf[k] || L.loose.find((c) => c.key === k), unit = unitOf(L);
     const meta = [...new Set((L.make ? L.make.need : []).concat(H.kind, H.date))].filter((k) => col(k) && !col(k).ro && k !== leadOf(t) && k !== H.body).map(col), body = H.body && col(H.body) && !col(H.body).ro ? col(H.body) : null;
     const now = () => { const d = new Date(), z = (n) => String(n).padStart(2, "0"), c = col(H.date), day = isoDay(d).replace(/-/g, "."); return c && !c.ro ? { [H.date]: c.kind === "날짜시각" ? day + " " + z(d.getHours()) + ":" + z(d.getMinutes()) : day } : {}; };
-    return board(el0, { links: L.links, go: hk.go, kind, rows, cols, noun: L.noun, unit, hint: H, title: L.title, icon: (row) => (L.icon && L.icon(row)) || { icon: o.icon, tone: o.tone }, note: (row) => { const c = t.cols.find((x) => t.U.bad(row, x.key)); return c ? t.U.bad(row, c.key).err : t.U.isNew(row) ? "아직 저장 안 됨" : ""; }, off: (row) => !!H.off && L.value(row, H.off) === true, cover: (row) => (L.cover ? L.cover(row) : ""),
+    return board(el0, { tight: !!onSel, links: L.links, go: hk.go, kind, rows, cols, noun: L.noun, unit, hint: H, title: L.title, icon: (row) => (L.icon && L.icon(row)) || { icon: o.icon, tone: o.tone }, note: (row) => { const c = t.cols.find((x) => t.U.bad(row, x.key)); return c ? t.U.bad(row, c.key).err : t.U.isNew(row) ? "아직 저장 안 됨" : ""; }, off: (row) => !!H.off && L.value(row, H.off) === true, cover: (row) => (L.cover ? L.cover(row) : ""),
       say: (row, k) => shown(L, col(k), row), value: L.value, html: (row, k) => { const h = t.colOf[k] && cellOf(i, row, k); return col(k).lead === true || h == null ? esc(shown(L, col(k), row)) : h; }, opts: (k) => val(col(k).opts) || [], none: () => noneHtml(i), add: !!(L.make || L.adder) && !onSel && kind !== "피드", open: (req) => openCell(i, req), fx: (f, e) => fx(i, f, e), onSel: onSel || ((sel) => moved(i, sel)),   /* onSel 을 받음 = 대시보드의 카드 — 추가 · 쓰기 상자는 없음 */
       set: (R, k, v) => { const n = change(i, R.map((row) => ({ row, col: k, v }))); if (n > 1) hk.notice(n + unit + "을 모두 " + (v === true ? "켰습니다" : v === false ? "껐습니다" : v + josa(v, "으로", "로") + " 바꿨습니다"), () => back(i, t.undo, t.redo, "was")); },
       talk: L.talk && !onSel ? (el, row) => (t.U.isNew(row) ? null : L.talk(el, { row, me: hk.sign().name, notice: hk.notice })) : null,

@@ -2,7 +2,7 @@
 //   설정 = { cal 주간 · 월간, wd 주간의 보이는 요일(1 · 5 · 7), gap 주간 눈금(분), md 월간의 보이는 요일(5 · 7), wk 월간의 보이는 주(5 = 한 달), time 시간 표기, term 기간 날짜 }
 //   DEF = 처음 값 · parts(설정) → 레이아웃 판의 칸 [{ k, title, note, list [[값, 이름]] }] · clean(저장된 값) → 아는 값만 · frame(설정, 날짜) → { from, to, label, unit } · turn(설정, 날짜, ±1) = ‹ › · walk(설정, 날짜, 키) → 옮긴 날짜 또는 ""(이 키가 아님) · zoom(설정, ±1) → 바뀐 { 칸: 값 } 또는 null · digit(설정, 숫자) → 같은 꼴
 // 원본: tools/menus/parts/cal-lib.js calRES · calWheel · calSet · 키(기준 서버 저장소 docs/기준/화면/단축키.md · docs/결정/화면/캘린더-눈금-간격.md)
-import { fromTo, span, step } from "../core/span.mjs?v=0dac5624";
+import { fromTo, span, step } from "../core/span.mjs?v=1bbf0f08";
 
 export const WEEK = "주간", MONTH = "월간";
 export const DEF = { cal: MONTH, wd: 7, gap: 60, md: 7, wk: 5, time: 2, term: 1 };

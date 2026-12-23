@@ -1,25 +1,26 @@
 // 대시보드의 작동 층 — 카드 목록을 다듬고, 처음 카드를 고르고, 줄을 세는 계산만(그리기 없음).
-//   카드 = { t 종류(TYPES), w 폭 1~4칸, h 높이(HEIGHTS), name 적은 이름(없으면 nameOf), by 나눌 열, agg 셈("" 줄 수 | "합계" | "평균"), num 셀 숫자 열, filter 필터 값, sort [[열, 차례]], slots 줄 보기의 자리 }
+//   카드 = { t 종류(TYPES), w 폭 1~4칸, h 높이(HEIGHTS), name 적은 이름(없으면 nameOf), by 나눌 열, agg 셈("" 줄 수 | "합계" | "평균"), num 셀 숫자 열, on 이번 달만 셀 날짜 열(숫자 카드), filter 필터 값, sort [[열, 차례]], slots 줄 보기의 자리 }
 //   clean(카드들, 열들) → 없는 종류 · 열은 버리고 최소 크기를 지킨 카드들 · firstCards(열들, 힌트) → 저장한 적 없을 때의 카드
-//   tally(줄들, 카드, 값(줄, 열), 날짜인가) → [{ k 값, n }] · calc(줄들, 카드, 값) → 수(셀 것이 없으면 null) · tones(값들, 옵션들, 색 이름 → 값 이름) → { 값: 색 값 이름 }
+//   tally(줄들, 카드, 값(줄, 열), 날짜인가) → [{ k 값, n }] · calc(줄들, 카드, 값) → 수(셀 것이 없으면 null) · monthly(줄들, 카드, 값, 오늘) → { now, was } 이번 달 · 지난달 · scale(가장 큰 값, 정수인가) → 눈금들 · tones(값들, 옵션들, 색 이름 → 값 이름) → { 값: 색 값 이름 }
 //   열 = { key, label, by 나눌 수 있음, num 숫자, time 날짜, opts 고르기 }
 // 규칙: 서버 저장소 docs/결정/화면/격자-카드-최소-크기.md · 레이아웃-이름.md · docs/기준/화면/조립/레이아웃-확정-261215.md 5장
-import { KINDS } from "../board/logic.mjs?v=0dac5624";
+import { KINDS } from "../board/logic.mjs?v=1bbf0f08";
 export const DASH = "대시보드", COLS = 4, HEIGHTS = ["작게", "보통", "크게"];
-export const TYPES = { "숫자": { w: 1, h: "작게" }, "원": { w: 1, h: "보통" }, "막대": { w: 2, h: "보통" }, "목록": { w: 1, h: "보통" }, "카드": { w: 2, h: "보통" }, "갤러리": { w: 2, h: "보통" }, "피드": { w: 2, h: "보통" } };
-export const isRows = (t) => !!KINDS[t], isChart = (t) => t === "원" || t === "막대";
+export const TYPES = { "숫자": { w: 1, h: "작게" }, "원": { w: 1, h: "보통" }, "막대": { w: 2, h: "보통" }, "선": { w: 2, h: "보통" }, "목록": { w: 1, h: "보통" }, "카드": { w: 2, h: "보통" }, "갤러리": { w: 2, h: "보통" }, "피드": { w: 2, h: "보통" } };
+export const isRows = (t) => !!KINDS[t], isChart = (t) => ["원", "막대", "선"].includes(t);
 export const fits = (c) => { const m = TYPES[c.t], at = (h) => Math.max(HEIGHTS.indexOf(m.h), HEIGHTS.indexOf(h)); return Object.assign({}, c, { w: Math.min(COLS, Math.max(m.w, c.w || 0)), h: HEIGHTS[at(c.h)] }); };
 export function clean(cards, cols) {
   const has = (k, what) => cols.some((c) => c.key === k && c[what]);
   return (Array.isArray(cards) ? cards : []).filter((c) => c && TYPES[c.t]).map((c) => {
-    const x = fits(c); if (x.agg && !has(x.num, "num")) { delete x.agg; delete x.num; }
+    const x = fits(c); if (x.agg && !has(x.num, "num")) { delete x.agg; delete x.num; } if (x.on && !has(x.on, "time")) delete x.on;
     if (isChart(x.t) && !has(x.by, "by")) { const c0 = byOf(cols); if (!c0) return null; x.by = c0.key; } return x;
   }).filter(Boolean);
 }
 const byOf = (cols) => cols.find((c) => c.by && c.opts) || cols.find((c) => c.by);
 export function firstCards(cols, hint) {
   const st = cols.find((c) => c.key === hint.state && c.by) || cols.find((c) => c.by && c.opts), num = cols.find((c) => c.num && c.won), day = cols.find((c) => c.key === hint.date && c.by);
-  const L = [{ t: "숫자", w: num ? 2 : 1 }].concat(num ? { t: "숫자", w: 2, agg: "합계", num: num.key } : [], st ? { t: "원", by: st.key } : [], day ? { t: "막대", by: day.key } : []).map(fits), used = L.reduce((a, c) => a + c.w, 0) % COLS;
+  const N = [{}].concat(day ? { on: day.key } : [], num ? { agg: "합계", num: num.key } : [], day && num ? { agg: "합계", num: num.key, on: day.key } : []);
+  const L = N.map((x) => Object.assign({ t: "숫자", w: N.length > 1 ? COLS / N.length : 1 }, x)).concat(st ? { t: "원", by: st.key } : [], day ? { t: "선", w: st ? COLS - 1 : COLS, by: day.key } : []).map(fits), used = L.reduce((a, c) => a + c.w, 0) % COLS;
   return L.concat(fits({ t: "목록", w: COLS - used, ...(hint.date ? { sort: [[hint.date, "desc"]] } : {}) }));   /* 목록이 남은 폭을 채움 */
 }
 export function calc(rows, c, value) {
@@ -27,12 +28,23 @@ export function calc(rows, c, value) {
   const V = rows.map((r) => value(r, c.num)).filter((v) => v != null && v !== "").map(Number).filter((n) => !isNaN(n)); if (!V.length) return null;
   const sum = V.reduce((a, b) => a + b, 0); return Math.round((c.agg === "평균" ? sum / V.length : sum) * 100) / 100;
 }
-/* 날짜는 달로 묶고 사이의 빈 달도 채움(끝에서 열두 달) */
+/* 이번 달과 지난달(오늘 = 'YYYY-MM-DD') */
+export function monthly(rows, c, value, today) {
+  const now = month(today), of = (k) => calc(rows.filter((r) => month(value(r, c.on)) === k), c, value) || 0;
+  return { now: of(now), was: of(prev(now)) };
+}
+/* 세로 눈금 넷 안팎: 1 · 2 · 5 의 배수, 세는 것이 줄이면 1 아래로 나누지 않음 */
+export function scale(max, whole) {
+  const raw = max / 4, p = 10 ** Math.floor(Math.log10(raw)), s = Math.max(whole ? 1 : 0, [1, 2, 5, 10].find((n) => n * p >= raw) * p);
+  return Array.from({ length: Math.ceil(max / s - 1e-9) + 1 }, (_, i) => Math.round(i * s * 100) / 100);
+}
+/* 날짜는 달로 묶고 사이의 빈 달도 채움(끝에서 여섯 달은 늘, 많아도 열두 달) */
 const month = (v) => { const d = String(v || "").replace(/\D/g, ""); return d.length >= 6 ? d.slice(0, 4) + "." + d.slice(4, 6) : ""; };
+const HALF = 6, prev = (m) => { const [y, n] = m.split(".").map(Number); return n === 1 ? y - 1 + ".12" : y + "." + String(n - 1).padStart(2, "0"); };
 const next = (m) => { const [y, n] = m.split(".").map(Number); return n === 12 ? y + 1 + ".01" : y + "." + String(n + 1).padStart(2, "0"); };
 export function tally(rows, c, value, col) {
   const G = new Map(); rows.forEach((r) => { const v = value(r, c.by); (Array.isArray(v) && v.length ? v : [v]).forEach((x) => { const k = col.time ? month(x) : x == null || Array.isArray(x) ? "" : String(x); if (!G.has(k)) G.set(k, []); G.get(k).push(r); }); });
-  if (col.time) { G.delete(""); const K = [...G.keys()].sort(); if (!K.length) return []; for (let m = K[0]; m < K[K.length - 1]; m = next(m)) if (!G.has(m)) G.set(m, []); return [...G.keys()].sort().slice(-12).map((k) => ({ k, n: calc(G.get(k), c, value) || 0 })); }
+  if (col.time) { G.delete(""); const K = [...G.keys()].sort(); if (!K.length) return []; let from = K[K.length - 1]; for (let i = 1; i < HALF; i++) from = prev(from); for (let m = from < K[0] ? from : K[0]; m < K[K.length - 1]; m = next(m)) if (!G.has(m)) G.set(m, []); return [...G.keys()].sort().slice(-12).map((k) => ({ k, n: calc(G.get(k), c, value) || 0 })); }
   const L = [...G].map(([k, R]) => ({ k, n: calc(R, c, value) || 0 })), at = (k) => { const i = (col.opts || []).findIndex((o) => o.v === k); return i < 0 ? 1e6 : i; };
   return L.sort((a, b) => at(a.k) - at(b.k) || b.n - a.n);
 }
