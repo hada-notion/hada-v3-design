@@ -1,33 +1,32 @@
 // 앱 — 입구(로그인 → 관 고르기)를 띄우고, 들어오면 공용 틀을 그린다. 틀의 상태는 여기 한 곳, 부품은 값을 받아 그리기만 한다.
 // 작동 원본: project/Full.dc.html ▼틀:코드(frSide · frFit · 메뉴 누름 · 프로필 · 학원 칸 · 채팅 여닫기) · tools/build-app.cjs(주소 ↔ 메뉴 · Alt 키 · 관 바꾸기)
-import { css, style, put, on } from "./core/dom.js?v=ddc180bc";
-import { iconBtnCss } from "./core/iconbtn.js?v=ddc180bc";
-import { N } from "./values/values.js?v=ddc180bc";
-import { BRANCH } from "./server/branch.js?v=ddc180bc";
-import { SRV } from "./server/server.js?v=ddc180bc";
-import { say } from "./server/rows.mjs?v=ddc180bc";
-import { viewPrefs } from "./server/view-prefs.mjs?v=ddc180bc";
-import { menuSpec } from "./server/menu-spec.mjs?v=ddc180bc";
-import { ROLE } from "./server/role.js?v=ddc180bc";
-import { startGate, logout, reBranch, switchBr, inApp, G } from "./entry/gate.js?v=ddc180bc";
-import { routes } from "./route.js?v=ddc180bc";
-import { layout, place, layoutCss, fit } from "./frame/layout.js?v=ddc180bc";
-import { academy, academyMenu, academyCss } from "./frame/academy.js?v=ddc180bc";
-import { topbar, topbarCss } from "./frame/topbar.js?v=ddc180bc";
-import { profileMenu, profileCss } from "./frame/profile.js?v=ddc180bc";
-import { popoverCss } from "./frame/popover.js?v=ddc180bc";
-import { sidebar, sidebarCss } from "./frame/sidebar.js?v=ddc180bc";
-import { chat, chatCss } from "./frame/chat.js?v=ddc180bc";
-import { bottombar, bottombarCss, BASE_KEYS } from "./frame/bottombar.js?v=ddc180bc";
-import { toast } from "./frame/toast.js?v=ddc180bc";
-import { ask } from "./core/ask.js?v=ddc180bc";
-import { loadingBox, stateBox, stateCss } from "./page/state.js?v=ddc180bc";
-import { viewSet } from "./view/set.js?v=ddc180bc";
-import { calView } from "./view/cal.js?v=ddc180bc";
-import { cardsView } from "./view/cards.js?v=ddc180bc";
-import { acrossView } from "./view/across.js?v=ddc180bc";
-import { soonView } from "./view/soon.js?v=ddc180bc";
-import { screenOf } from "./menus/index.js?v=ddc180bc";
+import { css, style, put, on } from "./core/dom.js?v=86faed80";
+import { iconBtnCss } from "./core/iconbtn.js?v=86faed80";
+import { N } from "./values/values.js?v=86faed80";
+import { BRANCH } from "./server/branch.js?v=86faed80";
+import { SRV } from "./server/server.js?v=86faed80";
+import { say } from "./server/rows.mjs?v=86faed80";
+import { viewPrefs } from "./server/view-prefs.mjs?v=86faed80";
+import { menuSpec } from "./server/menu-spec.mjs?v=86faed80";
+import { ROLE } from "./server/role.js?v=86faed80";
+import { startGate, logout, reBranch, switchBr, inApp, G } from "./entry/gate.js?v=86faed80";
+import { routes } from "./route.js?v=86faed80";
+import { layout, place, layoutCss, fit } from "./frame/layout.js?v=86faed80";
+import { academy, academyMenu, academyCss } from "./frame/academy.js?v=86faed80";
+import { topbar, topbarCss } from "./frame/topbar.js?v=86faed80";
+import { profileMenu, profileCss } from "./frame/profile.js?v=86faed80";
+import { popoverCss } from "./frame/popover.js?v=86faed80";
+import { sidebar, sidebarCss } from "./frame/sidebar.js?v=86faed80";
+import { chat, chatCss } from "./frame/chat.js?v=86faed80";
+import { bottombar, bottombarCss, BASE_KEYS } from "./frame/bottombar.js?v=86faed80";
+import { toast } from "./frame/toast.js?v=86faed80";
+import { ask } from "./core/ask.js?v=86faed80";
+import { loadingBox, stateBox, stateCss } from "./page/state.js?v=86faed80";
+import { viewSet } from "./view/set.js?v=86faed80";
+import { calView } from "./view/cal.js?v=86faed80";
+import { cardsView } from "./view/cards.js?v=86faed80";
+import { soonView } from "./view/soon.js?v=86faed80";
+import { screenOf } from "./menus/index.js?v=86faed80";
 
 // 주소에 ?menus=all 이면 아직 켜지 않은 메뉴도 보임(대표 검토용 — 서버 저장소 넘김 뒤 47)
 // 메뉴 구성 = 서버가 주는 것 하나(이름 · 차례 · 탭 · 항목). 기기에 둔 마지막 구성으로 먼저 그리고, 새로 받은 것이 다르면 바꾼다(syncMenus)
@@ -66,7 +65,7 @@ function screen(fresh) {
   if (!key) { if (view) view.destroy(); view = null; viewKey = ""; hist({}); body.innerHTML = '<div class="app-wait" role="status">' + (S.miss ? stateBox({ icon: "info", title: "메뉴를 읽지 못했습니다", sub: S.miss, act: { do: "menus", label: "다시 읽기" } }) : loadingBox()) + "</div>"; return; }
   const spec = screenOf(SPEC.at(key), R.group(key).name, SPEC);
   if (fresh || key !== viewKey) { if (view) view.destroy(); viewKey = key; hist({}); body.innerHTML = "";
-    view = !spec ? soonView(body, SPEC.at(key), R.group(key).name) : (spec.cal ? calView : spec.cards ? cardsView : spec.across ? acrossView : viewSet)(body, spec, { hist, sign: () => ({ place: who().where, name: who().name }), notice: toast, prefs: BRANCH.isAll() ? null : PREFS, go: (loc, swap) => {   /* 전체 관은 보기 설정을 둘 관이 없음 */
+    view = !spec ? soonView(body, SPEC.at(key), R.group(key).name) : (spec.cal ? calView : spec.cards ? cardsView : viewSet)(body, spec, { hist, sign: () => ({ place: who().where, name: who().name }), notice: toast, prefs: BRANCH.isAll() ? null : PREFS, go: (loc, swap) => {   /* 전체 관은 보기 설정을 둘 관이 없음 */
       const u = R.url(loc.key || S.m, loc.row, loc.tab), day = loc.day || (swap && loc.row ? (history.state || {}).day : null), to = { open: loc.open, day, only: loc.only }, br = loc.branch ? numOf(loc.branch) : BRANCH.cur();
       if (swap) { history.replaceState(to, "", u); return fromHash(); } if (location.hash === u && br === BRANCH.cur()) return;
       history.replaceState(Object.assign({}, history.state, { spot: view.spot ? view.spot() : null }), ""); history.pushState(Object.assign(to, { br: loc.branch || idNow() }), "", u); moved();   /* 뒤로 돌아오면 보던 줄 그대로 */

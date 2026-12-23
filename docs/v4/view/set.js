@@ -8,11 +8,11 @@
 //   메뉴 페이지는 개별 페이지가 떠 있는 동안에도 그대로 있다(가려 둘 뿐) — 닫고 돌아오면 고른 줄 · 굴림 자리 · 보조창이 그대로.
 // 규칙: 표 칸 한 번 = 보조창(그 줄) · 보조창 ⤢ = 개별 페이지 · 개별 페이지 X · Esc · 경로 앞 마디 = 메뉴 페이지 · Alt+] = 보조창 · Ctrl+F = 찾기 칸 · PageUp · PageDown = 앞 · 뒤 항목(표의 순서 · 보던 탭 · 보던 줄 그대로 · 처음과 끝에서 멈춤 · 입력 중이면 넘기지 않음)
 // 근거: 서버 저장소 docs/결정/화면/칸-한번-보조창-두번-입력.md · 머리접기-보조창-단추.md · 메뉴-채팅-단축키.md · 개별페이지-주인만.md · docs/기준/화면/단축키.md 3장(Esc = 가장 안쪽 겹 하나)
-import { css, style } from "../core/dom.js?v=ddc180bc";
-import { condOf } from "../core/cond.mjs?v=ddc180bc";
-import { groupsOf } from "../info/logic.mjs?v=ddc180bc";
-import { page } from "./page.js?v=ddc180bc";
-import { subList } from "./sub-list.js?v=ddc180bc";
+import { css, style } from "../core/dom.js?v=86faed80";
+import { condOf } from "../core/cond.mjs?v=86faed80";
+import { groupsOf } from "../info/logic.mjs?v=86faed80";
+import { page } from "./page.js?v=86faed80";
+import { subList } from "./sub-list.js?v=86faed80";
 
 export const viewSetCss = css`
 .vs{position:absolute;inset:0}
@@ -34,7 +34,7 @@ export function viewSet(host, spec, env) {
   const place = spec.key || spec.group + "/" + spec.title, AS = spec.aside || spec.item, CUT = spec.cuts || [], tabKey = (t) => t.key || t.label;
   const toMenu = (swap) => env.go({ row: null, tab: CUT.length && menu.cut() ? CUT[menu.cut()].key : "" }, swap);
   /* 명세 하나 → 표 탭 하나(page.js list) */
-  const listOf = (x) => ({ noun: x.noun, load: x.load, text: x.text, value: x.value, save: x.save, title: x.rowTitle, sub: x.rowSub, subs: x.rowSubs, icon: x.rowIcon, leadIcon: x.leadIcon, markOf: x.markOf, links: x.linksOf || (() => []), est: x.est, make: x.make, drop: x.drop, adder: x.adder, chips: x.chips, sort: x.sort, empty: x.empty, jobs: x.jobs, photo: x.photo, preview: x.preview, trash: x.trash, restore: x.restore, watch: x.watch, renamed: x.renamed, sum: x.sum, groupBy: x.groupBy, views: x.views, grid: x.grid, gridLink: x.gridLink, dash: !!x.views, hint: x.hint || {}, talk: x.talk, loose: x.loose || [], owner: !!x.owner, cover: x.cover, unit: x.unit, expand: x.expand || (() => true), groups: (x.aside || x.item).groups, hide: (x.aside || x.item).hide, acts: (x.aside || x.item).acts, state: x.rowState });
+  const listOf = (x) => ({ noun: x.noun, load: x.load, text: x.text, value: x.value, save: x.save, title: x.rowTitle, sub: x.rowSub, subs: x.rowSubs, icon: x.rowIcon, leadIcon: x.leadIcon, markOf: x.markOf, links: x.linksOf || (() => []), est: x.est, make: x.make, drop: x.drop, adder: x.adder, chips: x.chips, sort: x.sort, empty: x.empty, jobs: x.jobs, photo: x.photo, preview: x.preview, trash: x.trash, restore: x.restore, watch: x.watch, renamed: x.renamed, sum: x.sum, groupBy: x.groupBy, views: x.views, viewFrom: x.viewFrom, grid: x.grid, gridLink: x.gridLink, dash: !!x.views, hint: x.hint || {}, talk: x.talk, loose: x.loose || [], owner: !!x.owner, cover: x.cover, unit: x.unit, expand: x.expand || (() => true), groups: (x.aside || x.item).groups, hide: (x.aside || x.item).hide, acts: (x.aside || x.item).acts, state: x.rowState });
   const tabOf = (t, x, keys) => (t.wait ? { key: t.key, label: t.label, icon: t.icon, keys: [], wait: true } : { key: t.key, label: t.label, icon: t.icon, keys, span: x.span, list: listOf(x) });
   /* ⤢ = 그 줄의 개별 페이지 또는 주인 페이지의 탭 */
   const goRow = (x, row, col) => { const to = x.goTo ? x.goTo(row) : { row, tab: "" }; if (!to) return; if (to.row === row && !to.branch) carry = col; env.go(to); };
@@ -66,7 +66,7 @@ export function viewSet(host, spec, env) {
   function show(loc) {
     if (SELF) { menu.ready(0).then(() => { const row = menu.rows(0)[0]; if (!dead && row && !item) { at = { row, tab: "" }; openItem(row, ""); hist(); } }); return; }
     const row = loc && loc.row != null ? loc.row : null, tab = (loc && loc.tab) || "";
-    if (row == null) { at = { row: null, tab: "" }; closeItem(); const n = (CUT.length ? CUT : spec.tabs).findIndex((t) => t.key === tab); if (n >= 0) { if (CUT.length) menu.setCut(n); else if (spec.tabs.length > 1) menu.setTab(n); } hist(); if (loc && loc.day) toDay(loc.day); if (loc && loc.only) menu.only(loc.only); if (loc && loc.spot) seat(menu, loc.spot); menu.focus(); return; }
+    if (row == null) { at = { row: null, tab: "" }; closeItem(); const n = (CUT.length ? CUT : spec.tabs).findIndex((t) => t.key === tab); if (n >= 0) { if (CUT.length) menu.setCut(n); else if (spec.tabs.length > 1) menu.setTab(n); } else menu.setView(tab); hist(); if (loc && loc.day) toDay(loc.day); if (loc && loc.only) menu.only(loc.only); if (loc && loc.spot) seat(menu, loc.spot); menu.focus(); return; }
     if (loc.day) toDay(loc.day);
     menu.ready(0).then(() => {
       if (dead) return;
