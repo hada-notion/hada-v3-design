@@ -58,6 +58,8 @@ button.cx-n:hover{background:var(--회색-2)}
 .cx-l{position:absolute;left:0;right:0;top:calc(var(--s) * 100%);border-top:var(--선-굵게) solid var(--캘린더-지금선);pointer-events:none}
 .cx-k{position:absolute;top:calc(var(--s) * 100%);height:calc((var(--e) - var(--s)) * 100% - var(--선-1));left:calc(var(--i) / var(--n) * 100% + var(--간격-2));width:calc(100% / var(--n) - var(--간격-붙임));padding:var(--간격-1) var(--간격-붙임) 0 var(--간격-7);line-height:1.4;word-break:break-all;display:flex;align-items:flex-start}
 .cx-k i{display:block;white-space:nowrap}
+.cx-k{container-type:size}
+@container (height < 2.1em){.cx-k i{display:none}.cx-k span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}}   /* 두 줄이 다 안 들어가는 낮은 칸 = 이름 한 줄만(대표 261223), 시각은 마우스를 올리면 */
 .cx-p{width:var(--크기-280);box-sizing:border-box;max-height:var(--크기-340);display:flex;flex-direction:column;background:var(--회색-1);border-radius:var(--모서리-4);box-shadow:var(--그림자-팝오버)}
 .cx-pt{flex:none;padding:var(--간격-칸여백) var(--간격-묶음) var(--간격-기본);font-size:var(--글자-14);font-weight:var(--굵기-700)}
 .cx-pl{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:var(--간격-붙임);padding:0 var(--간격-칸여백) var(--간격-칸여백)}
