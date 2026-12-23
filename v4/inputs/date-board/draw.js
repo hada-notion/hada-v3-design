@@ -35,7 +35,7 @@ export function dateInput(host, o, cb) {
     Object.keys(a).forEach((k) => { if (k !== "value") me.setAttribute(k, a[k]); }); me.value = JSON.parse(a.value);
     /* 걷어 낸 부품이 뒤늦게 내는 사건은 받지 않음 */
     const hear = (name, of) => me.addEventListener(name, (e) => { if (rng === me) step(of(e.detail)); });
-    host.appendChild(me);
+    host.appendChild(me); me.addEventListener("click", (e) => e.stopPropagation());   /* 창 안의 누름이 정보 줄까지 가면 "고른 줄을 한 번 더 누름"이 되어 다시 열림 */
     hear("range-change", (d) => ({ type: "change", value: d.value })); hear("range-done", (d) => ({ type: "done", kind: d.kind, part: d.part, value: d.value })); hear("range-hold", (d) => ({ type: "hold", text: d.text }));
   }
   function paint() {

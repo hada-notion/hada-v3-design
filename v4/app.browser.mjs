@@ -319,6 +319,11 @@ await t('분류 · 세부 칩: 찾기 · 색 · 순서 고치기 → 보이는 �
   await page.locator('.pk-pop .pk-row', { hasText: '세미나' }).locator('[data-mo]').click(); await wait(200); await page.locator('.pk-menu [data-v="빨강"]:visible').click(); await wait(400); eq(F.DB['옵션항목'].find((x) => x.row === 'oa1').색, '빨강');
   delete VIEW['옵션항목'];
 });
+await t('정보 줄의 날짜 창: [확인] · [취소] · 날짜를 누르면 닫힌 채 있음', async () => {
+  await enter(at('학생', '학생 목록')); await ready(); await page.locator(M + '.tb-row').first().locator('[data-ci="0"]').click(); await page.waitForSelector('.as .if-l'); await wait(300);
+  const seat = page.locator('.as .if-r', { has: page.locator('.if-l', { hasText: '생년월일' }) }).locator('.if-v'), pop = page.locator('.as hada-range .pf'), open = async () => { for (let i = 0; i < 2 && !(await pop.count()); i++) { await seat.click(); await wait(200); } eq(await pop.count(), 1); };
+  for (const go of [() => page.locator('.as hada-range .tx.pri').click(), () => page.locator('.as hada-range .tx', { hasText: '취소' }).click(), () => page.locator('.as hada-range #pd button[data-k]').nth(10).click()]) { await open(); await go(); await wait(400); eq(await pop.count(), 0); }
+});
 await t('수업의 세부 = 클래스: 바탕은 클래스 색 · 띠는 수업 색 · 없거나 섞이면 회색 · 세부 칩으로 그 클래스만', async () => {
   cal(); const day = F.DB['일정목록'][0].날짜, l = (n, 시작, ids, more) => ({ row: 'k' + n, 이름: '예시 회차 ' + n, 클래스: null, 클래스id: ids[0] || null, 클래스ids: '{' + ids + '}', 날짜: day, 시작: 시작 + ':00:00', 끝: 시작 + 2 + ':00:00', 담당: '예시 나', 강의실: null, 휴강: 'false', ...more }); F.RAW['통합캘린더'] = [];
   F.DB['클래스목록'][0].색 = '초록'; Object.assign(F.DB['클래스목록'][1], { 색: '파랑', 운영상태: '운영 중' }); F.DB['수업목록'] = [l(1, 10, ['c1']), l(2, 12, ['c2']), l(3, 14, ['c1', 'c2']), l(4, 16, []), l(5, 18, ['c1'], { 휴강: 'true' })];
