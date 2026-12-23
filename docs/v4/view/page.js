@@ -39,48 +39,48 @@
 //   일(runJob) = 정보 줄 단추 · 고른 줄 메뉴가 같이 씀: 저장 중인 칸 · 넣고 빼는 일이 끝난 뒤에 보냄(저장이 거절되면 하지 않음) · 저장 안 된 새 줄은 뺌 · 되돌리기 한 번에 전부
 //   줄 메뉴 = 표 우클릭 · 보조창 머리 ⋯ 가 rowMenu 하나: 열기 · 지우기(명세가 준 것만). 고른 줄 위에서 열면 고른 줄 모두의 메뉴. 글 원본 = tools/menus/parts/core/06-js.txt 줄 메뉴 · trashPlan
 //   빈 자리 문구 = tools/menus/parts/core/06-js.txt slotSay(불러오는 중… · 아직 …이 없습니다 · 목록을 읽지 못했습니다) · tools/srv-rows.js srvEmpty(다시 읽기) · 빈 줄 모양 = tools/parts/tpl/table-grid.html role=status 줄
-import { css, esc, style, put, on } from "../core/dom.js?v=336f5da9";
-import { linkAt } from "../core/links.js?v=336f5da9";
-import { iconBtnCss } from "../core/iconbtn.js?v=336f5da9";
-import { popMenu } from "../core/menu.js?v=336f5da9";
-import { ask } from "../core/ask.js?v=336f5da9";
-import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=336f5da9";
-import { tabsCss, tabs } from "../page/tabs.js?v=336f5da9";
-import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=336f5da9";
-import { asideCss, asideFrame, asideGrip, asideHead, asideMove } from "../page/aside.js?v=336f5da9";
-import { SOON, loadingBox, stateBox, stateCss } from "../page/state.js?v=336f5da9";
-import { spanPick } from "./span-pick.js?v=336f5da9";
-import { viewPopCss, sortPop, groupPop, hidePop, slotPop, layoutPop, LAY } from "../page/viewpop.js?v=336f5da9";
-import { table } from "../table/draw.js?v=336f5da9";
-import { board } from "../board/draw.js?v=336f5da9";
-import { KINDS, canPlace, place as slotPut, ratioOf, slotsOf } from "../board/logic.mjs?v=336f5da9";
-import { writeBox } from "../board/write.js?v=336f5da9";
-import { dash } from "../dash/draw.js?v=336f5da9";
-import { numCards, numCss } from "../dash/num.js?v=336f5da9";
-import { DASH } from "../dash/logic.mjs?v=336f5da9";
-import { plain } from "./plain.js?v=336f5da9";
-import { arrange, viewValue, SORT_MAX } from "../table/logic.mjs?v=336f5da9";
-import { cond, condOf } from "../core/cond.mjs?v=336f5da9";
-import { dayOf, ymd as isoDay } from "../core/span.mjs?v=336f5da9";
-import { minutes } from "../cal/logic.mjs?v=336f5da9";
-import { spanCss, spanNav } from "../page/span.js?v=336f5da9";
-import { byIds, filterTest, findTest, given, kindOf, live, pinIds, alike, renamed, sayRule, ymd } from "../table/filter.mjs?v=336f5da9";
-import { findInput } from "../inputs/find/draw.js?v=336f5da9";
-import { filterPop } from "./filter-pop.js?v=336f5da9";
-import { printOut } from "./print.js?v=336f5da9";
-import { propFind } from "./prop-find.js?v=336f5da9";
-import { pickCell, toneOf } from "../inputs/pick-board/draw.js?v=336f5da9";
-import { infoRows } from "../info/rows.js?v=336f5da9";
-import { groupsOf } from "../info/logic.mjs?v=336f5da9";
-import { calPart } from "./cal-part.js?v=336f5da9";
-import { subList } from "./sub-list.js?v=336f5da9";
-import { inputOf, idle } from "./inputs.js?v=336f5da9";
-import { josa } from "../core/josa.mjs?v=336f5da9";
-import { pickInput } from "../inputs/pick-board/draw.js?v=336f5da9";
-import { cellAlign, cellHtml, cellOpen, cellWidth } from "./cell.js?v=336f5da9";
-import { cellFx } from "./cell-fx.js?v=336f5da9";
-import { EST } from "../paste/own.mjs?v=336f5da9";
-import { isWrong, unsaved, wrong } from "./unsaved.mjs?v=336f5da9";
+import { css, esc, style, put, on } from "../core/dom.js?v=ab1f9ed6";
+import { linkAt } from "../core/links.js?v=ab1f9ed6";
+import { iconBtnCss } from "../core/iconbtn.js?v=ab1f9ed6";
+import { popMenu } from "../core/menu.js?v=ab1f9ed6";
+import { ask } from "../core/ask.js?v=ab1f9ed6";
+import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=ab1f9ed6";
+import { tabsCss, tabs } from "../page/tabs.js?v=ab1f9ed6";
+import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=ab1f9ed6";
+import { asideCss, asideFrame, asideGrip, asideHead, asideMove } from "../page/aside.js?v=ab1f9ed6";
+import { SOON, loadingBox, stateBox, stateCss } from "../page/state.js?v=ab1f9ed6";
+import { spanPick } from "./span-pick.js?v=ab1f9ed6";
+import { viewPopCss, sortPop, groupPop, hidePop, slotPop, layoutPop, LAY } from "../page/viewpop.js?v=ab1f9ed6";
+import { table } from "../table/draw.js?v=ab1f9ed6";
+import { board } from "../board/draw.js?v=ab1f9ed6";
+import { KINDS, canPlace, place as slotPut, ratioOf, slotsOf } from "../board/logic.mjs?v=ab1f9ed6";
+import { writeBox } from "../board/write.js?v=ab1f9ed6";
+import { dash } from "../dash/draw.js?v=ab1f9ed6";
+import { numCards, numCss } from "../dash/num.js?v=ab1f9ed6";
+import { DASH } from "../dash/logic.mjs?v=ab1f9ed6";
+import { plain } from "./plain.js?v=ab1f9ed6";
+import { arrange, viewValue, SORT_MAX } from "../table/logic.mjs?v=ab1f9ed6";
+import { cond, condOf } from "../core/cond.mjs?v=ab1f9ed6";
+import { dayOf, ymd as isoDay } from "../core/span.mjs?v=ab1f9ed6";
+import { minutes } from "../cal/logic.mjs?v=ab1f9ed6";
+import { spanCss, spanNav } from "../page/span.js?v=ab1f9ed6";
+import { byIds, filterTest, findTest, given, kindOf, live, pinIds, alike, renamed, sayRule, ymd } from "../table/filter.mjs?v=ab1f9ed6";
+import { findInput } from "../inputs/find/draw.js?v=ab1f9ed6";
+import { filterPop } from "./filter-pop.js?v=ab1f9ed6";
+import { printOut } from "./print.js?v=ab1f9ed6";
+import { propFind } from "./prop-find.js?v=ab1f9ed6";
+import { pickCell, toneOf } from "../inputs/pick-board/draw.js?v=ab1f9ed6";
+import { infoRows } from "../info/rows.js?v=ab1f9ed6";
+import { groupsOf } from "../info/logic.mjs?v=ab1f9ed6";
+import { calPart } from "./cal-part.js?v=ab1f9ed6";
+import { subList } from "./sub-list.js?v=ab1f9ed6";
+import { inputOf, idle } from "./inputs.js?v=ab1f9ed6";
+import { josa } from "../core/josa.mjs?v=ab1f9ed6";
+import { pickInput } from "../inputs/pick-board/draw.js?v=ab1f9ed6";
+import { cellAlign, cellHtml, cellOpen, cellWidth } from "./cell.js?v=ab1f9ed6";
+import { cellFx } from "./cell-fx.js?v=ab1f9ed6";
+import { EST } from "../paste/own.mjs?v=ab1f9ed6";
+import { isWrong, unsaved, wrong } from "./unsaved.mjs?v=ab1f9ed6";
 
 export const viewPageCss = css`
 .pv{display:contents}
@@ -834,7 +834,7 @@ export function page(box, o, hk) {
     seat(p) { const i = P.tab, t = T[i], col = t.colOf && t.colOf[p.col] ? p.col : leadOf(t); if (!t.tbl || !t.rows.includes(p.row)) return; t.tbl.send({ type: "pick", row: p.row, col }); if (p.aside) fx(i, { t: "aside", row: p.row, col }); t.tbl.show(p.row, col); },
     left: () => T.reduce((n, t) => n + (t.U ? t.U.left(t.rows) : 0), 0),
     /* 다른 화면에서 들고 온 조건으로 거름({ label, when }) — 같은 조건의 탭이 있으면 그 탭, 없으면 탭은 풀고 칩으로 보임 */
-    only(x) { const same = (a, b) => a.col === b.col && ["is", "not", "has", "and"].every((k) => JSON.stringify(a[k]) === JSON.stringify(b[k])), n = (o.cuts || []).findIndex((c) => c.col && same(c, x.when)); if (n >= 0) return setCut(n);
+    only(x) { const same = (a, b) => a.col === b.col && ["is", "not", "has", "and", "from", "to"].every((k) => JSON.stringify(a[k]) === JSON.stringify(b[k])), n = (o.cuts || []).findIndex((c) => c.col && same(c, x.when)); if (n >= 0) return setCut(n);
       P.extra = x; P.chip = [x.label]; P.cutOn = false; if (T[P.tab].tbl) wordSet(P.chip); else head(); },
     setTab, setView(v) { if (!VT || !VT.includes(v)) return; const t = T[0]; if (t.tbl) setMode(v); else t.want = v; }, setSpan: spanGo, setCut, cut: () => P.cut, tabName: () => o.tabs[P.tab].label, focus, asideToggle, asideClose, asideStep, asideOpen: () => P.aside && !!A,
     find: () => { const t = T[P.tab]; if (!t.tbl || t.edit) return false; findSet(true); return true; }, has: (i, row) => T[i].rows.includes(row) && !T[i].U.isNew(row),
