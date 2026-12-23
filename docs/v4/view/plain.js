@@ -1,0 +1,28 @@
+// 읽는 보기 — 격자 · 교차표처럼 글로 다 그려 넣는 보기를 표(table/draw.js)와 같은 이음새로 감싼다. 어느 메뉴 · 어떤 모양인지 모른다.
+//   plain(box, o) → { send, redraw, focus, show, state, slots, chips, destroy } · o = { rows, cols, noun, name 보기 이름, lead 줄을 고를 때의 열, draw(줄들) → 글(줄 하나 = data-id), top(box) 처음 한 번 굴릴 자리, onSel, fx }
+//   누름 = 고르고 보조창 · 방향키 = 앞 · 뒤 줄 · Enter · Space = 보조창 · Esc = 풂 · Ctrl+Z · Ctrl+Y · 우클릭 = 줄 메뉴
+import * as T from "../table/logic.mjs?v=277e5066";
+import { put } from "../core/dom.js?v=277e5066";
+const STEP = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 };
+export function plain(box, o) {
+  let s = T.init({ rows: o.rows, cols: o.cols, groupMax: 0 }), seen = false; box.className += " pn"; box.tabIndex = 0; box.setAttribute("role", "group"); box.setAttribute("aria-label", o.noun + " " + o.name);
+  const all = () => [...box.querySelectorAll("[data-id]")], show = (row) => { const el = all().find((x) => x.dataset.id === row); if (el) el.scrollIntoView({ block: "nearest", inline: "nearest" }); };
+  function draw() { put(box, o.draw(s.rows)); all().forEach((el) => el.classList.toggle("on", !!s.sel && s.sel.row === el.dataset.id)); if (!seen && s.rows.length) { seen = true; if (o.top) o.top(box); } }
+  function send(ev, e) {
+    const a = s.sel, r = T.on(s, ev); s = r.s; draw(); for (const f of r.fx) { if (f.t === "eat") { if (e) e.preventDefault(); } else if (f.t === "scrollTo") show(f.row); else if (f.t !== "open") o.fx(f, e); }
+    if (a ? !s.sel || a.row !== s.sel.row : !!s.sel) o.onSel(s.sel); return r.fx;
+  }
+  const pick = (row) => send({ type: "pick", row, col: o.lead }), aside = (row) => { pick(row); o.fx({ t: "aside", row, col: o.lead }); }, idOf = (e) => { const b = e.target.closest("[data-id]"); return b && s.rows.includes(b.dataset.id) ? b.dataset.id : null; };
+  const H = {
+    click(e) { const row = idOf(e); e.stopPropagation(); box.focus({ preventScroll: true }); if (row) aside(row); else send({ type: "away" }); },
+    contextmenu(e) { const row = idOf(e); if (!row) return; e.preventDefault(); pick(row); o.fx({ t: "rowMenu", row, col: o.lead, x: e.clientX, y: e.clientY }); },
+    keydown(e) {
+      const mod = e.ctrlKey || e.metaKey; if (mod && /^[zZyY]$/.test(e.key)) return send({ type: "key", key: e.key, ctrl: true, shift: e.shiftKey }, e); if (mod || e.altKey) return;
+      if (e.key === "Escape" && s.sel) { e.preventDefault(); return send({ type: "away" }); }
+      if (STEP[e.key]) { const L = all().map((x) => x.dataset.id), i = s.sel ? L.indexOf(s.sel.row) : -1, row = L[i < 0 ? 0 : i + STEP[e.key]]; e.preventDefault(); if (row) { pick(row); show(row); } return; }
+      if (s.sel && (e.key === " " || e.key === "Enter")) { e.preventDefault(); aside(s.sel.row); } else if (s.sel && e.key === "Delete") { e.preventDefault(); o.fx({ t: "rowDelete", rows: [s.sel.row] }); }
+    },
+  };
+  Object.keys(H).forEach((k) => box.addEventListener(k, H[k])); draw();
+  return { el: box, send, redraw: draw, focus: () => { if (!box.contains(document.activeElement)) box.focus({ preventScroll: true }); }, show, state: () => s, slots: () => ({}), chips: () => [], destroy() { Object.keys(H).forEach((k) => box.removeEventListener(k, H[k])); } };
+}

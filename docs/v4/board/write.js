@@ -1,9 +1,9 @@
 // 피드 맨 위의 쓰기 상자 — 제목 · 꼭 적는 칸 · 본문을 적고 [게시]를 눌러야 서버로 간다(표의 새 줄과 달리 다 쓴 뒤 한 번에).
 //   writeBox(host, { noun, icon { icon, tone }, title 제목 열, meta [열 — 꼭 적는 칸과 세부], body 본문 열(없을 수 있음), need [열쇠], fit() → 미리 넣을 값, why() → 지금 쓸 수 없는 까닭, input(놓을 자리, 열 선언, 효과 받는 함수) 입력기 여는 함수, post(값들), notice(글) }) → { destroy }
 // 규칙 · 모양 원본: 서버 저장소 docs/기준/화면/보기-어긋남-261219.md 19장(쓰기 상자 — 제목 전까지 게시 흐림 · 빠진 것은 왼쪽 안내 한 줄)
-import { css, esc, style } from "../core/dom.js?v=dd2b4a92";
-import { josa } from "../core/josa.mjs?v=dd2b4a92";
-import { rowIcon } from "../icons/rowicon.js?v=dd2b4a92";
+import { css, esc, style } from "../core/dom.js?v=277e5066";
+import { josa } from "../core/josa.mjs?v=277e5066";
+import { rowIcon } from "../icons/rowicon.js?v=277e5066";
 export const writeCss = css`
 .bw{display:flex;flex-direction:column}
 .bw-in{display:flex;gap:var(--간격-칸여백);padding:var(--간격-20)}

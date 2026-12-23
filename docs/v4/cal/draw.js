@@ -1,12 +1,12 @@
 // 캘린더 그리기 — 월간 · 주간 한 장씩. 값을 받아 글만 돌려준다(어느 메뉴인지 모른다). 계산 = logic.mjs
-//   monthHtml({ day 보는 달의 날짜, today, E 일정들, max 한 칸에 보일 줄 수 }) · weekHtml({ day, today, now 지금 분, E, max 종일 줄 수, join 겹치면 묶을 일정인가 · name 묶음 이름 · mix 색이 섞인 묶음의 tone }) → 글
-//     일정 = logic.mjs 의 것 + { id, title, more 흐린 글, tone [바탕, 글자, 띠] 값 이름, off 휴강, plan 예정 } · listHtml(제목, 일정들) → '+n개 더보기' 판
+//   monthHtml({ day 보는 달의 날짜, today, E 일정들, max 한 칸에 보일 줄 수 }) · weekHtml({ day, today, now 지금 분, E, max 종일 줄 수, plain 날짜 없는 한 주(시간표 — 날짜 숫자 · 종일 줄 · 지금 선 없음), join 겹치면 묶을 일정인가 · name 묶음 이름 · mix 색이 섞인 묶음의 tone }) → 글
+//     일정 = logic.mjs 의 것 + { id, title, more 흐린 글, tone [바탕, 글자, 띠] 값 이름, off 휴강, plan 예정, hit 같은 강의실 · 강사와 겹침(빨간 테두리) } · listHtml(제목, 일정들) → '+n개 더보기' 판
 //     none = 일정이 없을 때 머리 아래 한 줄 · 눌림 이름(data-pg): day(data-day) 날짜 숫자 → 그 주 · ev(data-id) 일정 · bundle(data-id) 묶음 · more(data-day) 더보기
 // 모양 원본: tools/parts/tpl/cal-month.html · cal-week.html(왼쪽 띠 3 + 연한 바탕 · 제목 굵게 · 날짜 동그라미 24 · 시각 칸 64 · 이어지는 막대 ‹ ›) · tools/menus/parts/cal-lib.js
 // 규칙: 겹침 = 주간 나란히(통합일정의 수업은 하나로 묶음 — 대표 261223) · 월간 넘침 = '+n개 더보기' · 타임라인 0~24시가 화면에 가득(서버 저장소 docs/결정/화면/캘린더-눈금-간격.md) · 띠 + 바탕, 점 없음
-import { css, esc } from "../core/dom.js?v=dd2b4a92";
-import { icon } from "../icons/icon.js?v=dd2b4a92";
-import { DAY, HOUR, bundle, clock, lanes, monthWeeks, onDay, split, weekOf } from "./logic.mjs?v=dd2b4a92";
+import { css, esc } from "../core/dom.js?v=277e5066";
+import { icon } from "../icons/icon.js?v=277e5066";
+import { DAY, HOUR, bundle, clock, lanes, monthWeeks, onDay, split, weekOf } from "./logic.mjs?v=277e5066";
 
 export const calCss = css`
 .cx{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;overflow-y:auto}   /* 표와 같음: 제목 시작선에서 오른쪽 · 아래 끝까지 가득(대표 261223) */
@@ -43,6 +43,7 @@ button.cx-n:hover{background:var(--회색-2)}
 .cx-b.prev::before{display:none}
 .cx-b.prev{margin-left:0;padding-left:var(--간격-묶음);border-top-left-radius:0;border-bottom-left-radius:0}
 .cx-b.next{margin-right:0;padding-right:var(--간격-묶음);border-top-right-radius:0;border-bottom-right-radius:0}
+.cx-ev.hit{box-shadow:inset 0 0 0 var(--선-1) var(--빨강-5)}
 .cx-m{position:relative;grid-column:var(--c);grid-row:var(--r);height:var(--크기-20);margin:0 var(--간격-붙임);padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-4);background:transparent;font-family:inherit;font-size:var(--글자꼴-세부설명-크기);color:var(--회색-6);text-align:left;white-space:nowrap;overflow:hidden;cursor:pointer}
 .cx-m:hover{background:var(--회색-2)}
 .cx.week{--w:var(--크기-64)}
@@ -70,7 +71,7 @@ const md = (d) => d.slice(5).replace("-", "."), term = (b) => (b.prev ? md(b.e.f
 /* 막대 = 시각 + 제목(기획 §17) · 시간 칸 블록 = 제목 아래 시각 */
 const bar = (e, t) => "<span>" + (e.s != null ? "<i>" + clock(e.s) + "</i> " : "") + "<b>" + esc(e.title) + "</b>" + (e.more ? " <i>" + esc(e.more) + "</i>" : "") + (t ? " <i>" + t + "</i>" : "") + "</span>";
 const face = (e, time) => "<span><b>" + esc(e.title) + "</b>" + [e.more, time].filter(Boolean).map((t) => " <i>" + esc(t) + "</i>").join("") + "</span>";
-const block = (e, kind, at, inner) => '<button type="button" class="cx-ev ' + kind + (e.off ? " off" : "") + (e.plan ? " plan" : "") + '" data-pg="' + (e.list ? "bundle" : "ev") + '" data-id="' + esc(e.id) + '" title="' + esc([e.title, e.more, clock(e.s)].filter(Boolean).join(" · ")) + '" style="--bg:var(--' + e.tone[0] + ");--ink:var(--" + e.tone[2] + ");" + at + '">' + inner + "</button>";
+const block = (e, kind, at, inner) => '<button type="button" class="cx-ev ' + kind + (e.off ? " off" : "") + (e.plan ? " plan" : "") + (e.hit ? " hit" : "") + '" data-pg="' + (e.list ? "bundle" : "ev") + '" data-id="' + esc(e.id) + '" title="' + esc([e.title, e.more, clock(e.s)].filter(Boolean).join(" · ")) + '" style="--bg:var(--' + e.tone[0] + ");--ink:var(--" + e.tone[2] + ");" + at + '">' + inner + "</button>";
 /* 한 주의 막대 + 넘친 수. top = 막대가 시작하는 격자 줄 */
 function bars(E, days, max, top) {
   const L = lanes(E, days, max);
@@ -82,10 +83,10 @@ export const monthHtml = (o) => '<div class="cx" data-part="월간"><div class="
   monthWeeks(o.day).map((days) => '<div class="cx-w">' + cells(days, (d) => (d.slice(0, 7) === o.day.slice(0, 7) ? "" : " out"), (d) => num(d, o.today, true)) + bars(o.E, days, o.max, 2) + "</div>").join("") + "</div>";
 export function weekHtml(o) {
   const days = weekOf(o.day), timed = (e) => e.s != null && e.from === e.to, at = (m) => (m / DAY).toFixed(4);
-  return '<div class="cx week" data-part="주간"><div class="cx-s"><div class="cx-h">' + days.map((d) => '<div class="cx-d' + hue(dow(d)) + '">' + DOW[dow(d)] + num(d, o.today) + "</div>").join("") + "</div>" +
-    '<div class="cx-a"><div class="cx-w">' + cells(days, () => "", () => "") + bars(o.E.filter((e) => !timed(e)), days, o.max, 2) + "</div></div>" + none(o) + "</div>" +
+  return '<div class="cx week" data-part="주간"><div class="cx-s"><div class="cx-h">' + days.map((d) => '<div class="cx-d' + hue(dow(d)) + '">' + DOW[dow(d)] + (o.plain ? "" : num(d, o.today)) + "</div>").join("") + "</div>" +
+    (o.plain ? "" : '<div class="cx-a"><div class="cx-w">' + cells(days, () => "", () => "") + bars(o.E.filter((e) => !timed(e)), days, o.max, 2) + "</div></div>") + none(o) + "</div>" +
     '<div class="cx-t">' + Array.from({ length: 24 }, (_, h) => '<div class="cx-o" style="--s:' + at(h * HOUR) + '"><span>' + h + "시</span></div>").join("") +
-    days.map((d) => '<div class="cx-x">' + split(bundle(onDay(o.E.filter(timed), d), o.join, o.name, o.mix)).map((x) => block(x.e, "cx-k", "--s:" + at(x.top) + ";--e:" + at(x.bottom) + ";--i:" + x.i + ";--n:" + x.n + ";", face(x.e, clock(x.e.s)))).join("") + (d === o.today ? '<div class="cx-l" style="--s:' + at(o.now) + '"></div>' : "") + "</div>").join("") + "</div></div>";
+    days.map((d) => '<div class="cx-x">' + split(o.join ? bundle(onDay(o.E.filter(timed), d), o.join, o.name, o.mix) : onDay(o.E.filter(timed), d)).map((x) => block(x.e, "cx-k", "--s:" + at(x.top) + ";--e:" + at(x.bottom) + ";--i:" + x.i + ";--n:" + x.n + ";", face(x.e, clock(x.e.s)))).join("") + (d === o.today ? '<div class="cx-l" style="--s:' + at(o.now) + '"></div>' : "") + "</div>").join("") + "</div></div>";
 }
 export const listHtml = (title, E) => '<div class="cx-pt">' + esc(title) + '</div><div class="cx-pl">' + E.map((e) => block(e, "", "", bar(e))).join("") + "</div>";
 export const dayName = (d) => Number(d.slice(5, 7)) + "월 " + Number(d.slice(8)) + "일 (" + DOW[dow(d)] + ")";

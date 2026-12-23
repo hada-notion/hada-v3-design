@@ -4,10 +4,10 @@
 //   cuts(m) → [{ key, label, 조건(core/cond.mjs) }] 목록의 탭(조건으로 나눔) · pages(m, at) → 개별 페이지의 탭 · way(m, at, 줄, 칸 값) → ⤢ 가 가는 곳 · calViews(m) → 캘린더로 그릴 보기 · sheets(m) → 탭마다 보기가 따로인 메뉴의 탭
 //   모르는 입력기 · 종류면 그것만 빼고 나머지는 그대로 만든다 · 모르는 부품은 { wait 이름 }(그 자리에 준비 중)
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 145 · 146
-import { KINDS as TEXTS } from "../inputs/text/logic.mjs?v=dd2b4a92";
-import { KINDS } from "../board/logic.mjs?v=dd2b4a92";
-import { listCodec } from "../server/rows.mjs?v=dd2b4a92";
-import { seen } from "../server/menu-spec.mjs?v=dd2b4a92";
+import { KINDS as TEXTS } from "../inputs/text/logic.mjs?v=277e5066";
+import { KINDS } from "../board/logic.mjs?v=277e5066";
+import { listCodec } from "../server/rows.mjs?v=277e5066";
+import { seen } from "../server/menu-spec.mjs?v=277e5066";
 
 const AUTO = /^자동으로/;   /* 읽기만 하는 까닭 글 — 저절로 정해지는 값은 자물쇠 대신 계산 표지 */
 const LATER = "아직 화면에서 바꿀 수 없습니다";   /* 입력기 · 저장 길이 준비 중인 칸 */
@@ -53,7 +53,8 @@ export function groups(m, place, subs) {
   return { groups: G, hide: (m.fields || []).map((f) => f.key).filter((k) => !on.has(k)) };
 }
 /* 줄을 그리는 보기(표 · 목록 · 카드 · 갤러리 · 피드) — 서버가 적은 차례대로, 첫째가 처음 보기 */
-export const rowViews = (m) => (m.views || ["표"]).filter((v) => v === "표" || KINDS[v]);
+const GRID = { "주간시간표": "격자", "과목지도": "격자", "출석부": "교차표" };   /* 본문 부품이 그리는 보기(menus/grids.js) */
+export const rowViews = (m) => (m.views || ["표"]).filter((v) => v === "표" || KINDS[v] || (m.part && v === GRID[m.part]));
 /* 줄 보기의 처음 자리에 쓸 힌트: date 때 · state 상태 · body 본문 · who 쓴 사람 · kind 세부 · off 취소 표시 · sub 작은 글(board/logic.mjs) */
 export function look(m) {
   const F = seen(m.fields).filter((f) => !f.off && f.key !== headKey(m)), sub = m.sub || [], key = (test) => (F.find(test) || {}).key || "", time = (f) => f.input === "날짜" || f.input === "시각" || f.kind === "날짜";
@@ -87,4 +88,10 @@ export function way(m, at, row, cell) {
 /* 월간 · 주간으로 그릴 메뉴 */
 export const calViews = (m) => (m.view && ["week", "month"].includes(m.nav) ? (m.views || []).filter((v) => v === "월간" || v === "주간") : []);
 /* 탭마다 보기가 따로인 메뉴(법정서류) → 탭 [{ key, label, menu | wait }] */
-export const sheets = (m) => (m.nav === "tab" && !m.view && seen(m.tabs).some((t) => t.view && t.cols) ? seen(m.tabs).map((t) => Object.assign({ key: t.key, label: t.name }, t.view && t.cols && rowViews(t).length ? { menu: sheet(m, t) } : { wait: true })) : null);
+/* 출석부 = 한 달의 출결을 학생 × 날짜로. 결과의 이름 · 색은 출결 메뉴의 그 항목 그대로 */
+const BOOK = ["학생", "날짜", "수업", "결과"];
+function book(m, p, x) {
+  const y = sheet(m, { key: p.key, name: p.name, view: p.view, views: p.views, cols: BOOK, inputs: { 날짜: ["날짜", "날짜"] } });
+  return Object.assign(y, { part: p.part, nav: "month", date: "날짜", fields: y.fields.map((f) => Object.assign({}, f, f.key === "결과" && x && x.fields.find((q) => q.key === f.key), { ro: f.ro, c: null, section: f.section, seq: f.seq })) });
+}
+export const sheets = (m, at) => (m.nav === "tab" && !m.view && seen(m.tabs).some((t) => t.view && t.cols) ? seen(m.tabs).map((t) => Object.assign({ key: t.key, label: t.name }, t.view && t.cols && rowViews(t).length ? { menu: sheet(m, t) } : t.view && t.part === "출석부" ? { menu: book(m, t, at && at("수업/출결")) } : { wait: true })) : null);
