@@ -1,10 +1,10 @@
 // 캘린더의 보기 설정 — 고를 수 있는 값 · 보이는 기간 · 넘기기 계산. 무슨 일정인지, 어느 메뉴인지 모른다.
 //   설정 = { cal 일정목록 · 주간 · 월간 · 연간 (목록 · 연간은 더 고를 것이 없음), wd 주간의 보이는 요일(1 · 5 · 7), gap 주간 눈금(분), md 월간의 보이는 요일(5 · 7), wk 월간의 보이는 주(5 = 한 달), way 주간의 모양(타임라인 · 표), row 표의 줄 기준(빈 값 = 요일별), time 시간 표기, term 기간 날짜, sort 겹칠 때 차례 [[속성, asc | desc]], group 겹치면 묶을 속성(없으면 ""), hide 미리보기에서 숨긴 속성들 }
-//   DEF = 처음 값 · parts(설정) → 레이아웃 판의 칸 [{ k, title, note, list [[값, 이름]] }] · clean(저장된 값, 이 캘린더의 보기들, 처음 묶을 속성) → 아는 값만 · frame(설정, 날짜) → { from, to, label, unit } · turn(설정, 날짜, ±1) = ‹ › · walk(설정, 날짜, 키) → 옮긴 날짜 또는 ""(이 키가 아님) · zoom(설정, ±1) → 바뀐 { 칸: 값 } 또는 null · digit(설정, 숫자) → 같은 꼴
+//   DEF = 처음 값 · parts(설정) → 레이아웃 판의 칸 [{ k, title, note, list [[값, 이름]] }] · clean(저장된 값, 이 캘린더의 보기들, 처음 묶을 속성) → 아는 값만 · frame(설정, 날짜) → { from, to, label, unit } · turn(설정, 날짜, ±1) = ‹ › · walk(설정, 날짜, 키) → 옮긴 날짜 또는 ""(이 키가 아님) · zoom(설정, ±1) → 바뀐 { 칸: 값 } 또는 null · digit(설정, 숫자) → 같은 꼴 · lookOf(보기, 저장된 모양) → 설정(목록 메뉴의 달력)
 // 원본: tools/menus/parts/cal-lib.js calRES · calWheel · calSet · 키(기준 서버 저장소 docs/기준/화면/단축키.md · docs/결정/화면/캘린더-눈금-간격.md)
-import { fromTo, span, step } from "../core/span.mjs?v=e2413979";
-import { SORT_MAX } from "../table/logic.mjs?v=e2413979";
-import { CARDS, GROUPS, ROWS, SORTS } from "./props.mjs?v=e2413979";
+import { fromTo, span, step } from "../core/span.mjs?v=21f56107";
+import { SORT_MAX } from "../table/logic.mjs?v=21f56107";
+import { CARDS, GROUPS, ROWS, SORTS } from "./props.mjs?v=21f56107";
 
 export const WEEK = "주간", MONTH = "월간", YEAR = "연간", AGENDA = "일정목록", TIMES = "타임라인", TABLE = "표", ROW_MAX = 99, YEAR_MAX = 5;   /* 끝 둘 = 주간 종일 자리 · 연간 한 달에 보일 줄 수 */
 export const WAYS = [[TIMES, TIMES], [TABLE, TABLE]], isTable = (L) => L.cal === WEEK && L.way === TABLE;
@@ -23,6 +23,8 @@ const ALL = Object.assign({ gap: GAP, way: WAYS, row: ROWS.map((k) => [k]), wk: 
 const list = (v) => (Array.isArray(v) ? v : []);
 const OWN = { sort: (v) => list(v).filter((x) => list(x).length === 2 && SORTS.includes(x[0]) && ["asc", "desc"].includes(x[1])).slice(0, SORT_MAX), group: (v, first) => (v === "" || GROUPS.includes(v) ? v : first), hide: (v) => CARDS.filter((k) => list(v).includes(k)) };
 export const clean = (v, views, first = "") => Object.fromEntries(Object.keys(DEF).map((k) => { const x = (v || {})[k]; return [k, k === "cal" ? (views.includes(x) ? x : views[0]) : OWN[k] ? OWN[k](x, first) : ALL[k].some((y) => y[0] === x) ? x : DEF[k]]; }));
+/* 목록 메뉴의 달력 — 저장된 모양(slots)에서 이 보기의 설정만 */
+export const lookOf = (cal, slots) => clean(Object.assign({}, slots, { cal }), [cal]);
 const part = (L) => L.cal === MONTH && L.wk < 5;
 export function frame(L, day) {
   if (part(L)) { const from = span("week", day).from, to = span("week", step("week", from, L.wk - 1)).to; return { from, to, unit: "weeks", label: fromTo(from, to) }; }

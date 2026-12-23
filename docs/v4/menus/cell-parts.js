@@ -3,11 +3,11 @@
 //   newBlock({ call, branch, lists }, 클래스 id(없어도 됨) 처음부터 고른 것) → { part 아직 없는 시간의 학생 고르기(딸린 목록 선언), picked() → [수강 id] }
 //   진도칸 = 교재 전체 분량만큼의 칸(progressCells · markProgressCells) · 루틴체크 = 그 출결의 학생이 할 루틴(lessonRoutines · saveRoutineChecks) · 블록학생 = 그 시간에 오는 학생을 클래스별로(보기 블록학생 · saveBlockStudents — 오늘부터). 클래스를 고르면 그 학생 모두, 학생을 고르면 그 학생의 클래스가 붙음
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 122(진도 칸) · 루틴 체크 · docs/결정/제품/같은시간-여러클래스-블록.md · 진도-칸-체크.md(학습활동이 체크한 칸은 그 학습기록에서 고침)
-import { cellBoard } from "../cells/draw.js?v=e2413979";
-import { runs } from "../cells/logic.mjs?v=e2413979";
-import { dayOf, ymd } from "../core/span.mjs?v=e2413979";
-import { cellText, idsOf, say } from "../server/rows.mjs?v=e2413979";
-import { shared, sideRows } from "../server/side-rows.mjs?v=e2413979";
+import { cellBoard } from "../cells/draw.js?v=21f56107";
+import { runs } from "../cells/logic.mjs?v=21f56107";
+import { dayOf, ymd } from "../core/span.mjs?v=21f56107";
+import { cellText, idsOf, say } from "../server/rows.mjs?v=21f56107";
+import { shared, sideRows } from "../server/side-rows.mjs?v=21f56107";
 
 const ON = "체크", BY = { "옮김": "옮겨 온 표기", "직접": "직접 표기" };
 /* 숫자 + 단위: 3쪽 · P.3 · 3단원 */

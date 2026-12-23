@@ -1,10 +1,10 @@
 // 학원 정보 창 — 학원 전체의 이름 · 로고(서버에 한 줄뿐). 명세로 받지 않고 여기서 직접 그린다: 시스템에 하나뿐인 자리(대표 261223 — 결정 직접-그리는-자리와-명세로-그리는-자리).
 //   academyInfo(call) → { name(), logo() 작은 자리에 보일 주소(없거나 아직 모르면 빈 글), none() 로고를 안 올린 것이 확인됨, read() → Promise, open({ home, at, notice }), watch(fn) 이름 · 로고가 바뀜 }
 //     call = 창구 부르기(academyInfo · setAcademyInfo · 그림 op). 저장 · 권한은 서버(관리자만)
-import { keep, lasting, recall, thumb } from "../icons/thumb.js?v=e2413979";
-import { photos } from "../server/photos.js?v=e2413979";
-import { say } from "../server/rows.mjs?v=e2413979";
-import { subWin } from "../view/sub-win.js?v=e2413979";
+import { keep, lasting, recall, thumb } from "../icons/thumb.js?v=21f56107";
+import { photos } from "../server/photos.js?v=21f56107";
+import { say } from "../server/rows.mjs?v=21f56107";
+import { subWin } from "../view/sub-win.js?v=21f56107";
 
 const ROWS = [{ key: "name", label: "학원 이름", input: "글", lead: true, req: true }, { key: "logo", label: "학원 로고", input: "사진", square: true }];
 export function academyInfo(call) {

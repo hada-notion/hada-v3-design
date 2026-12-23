@@ -2,9 +2,9 @@
 //   눌림 이름(data-act): chat(펴기 · 접기)
 // 원본: project/Full.dc.html ▼틀:채팅 227~346줄 — 접힘 줄 337~344 · 스레드 머리 243~249 · 대화 자리 254~256 · 입력 칸 294~303
 // 지금 없는 것(모양만 · 눌러도 일 없음): 채팅 목록 · 대화 안 검색 · 알림 끄기 · 입력 도구 · 화면 가리키기 · 발송 · 폭 끌기 — 채팅 데이터를 서버에 붙이는 판에서 채움
-import { SOON } from "../page/state.js?v=e2413979";
-import { css, esc } from "../core/dom.js?v=e2413979";
-import { icon } from "../icons/icon.js?v=e2413979";
+import { SOON } from "../page/state.js?v=21f56107";
+import { css, esc } from "../core/dom.js?v=21f56107";
+import { icon } from "../icons/icon.js?v=21f56107";
 export const chatCss = css`
 .ch{grid-column:3;grid-row:2;display:flex;min-height:0;min-width:0}
 .ch-rail,.ch-open{flex:none;box-sizing:border-box;display:flex;flex-direction:column;background:var(--회색-1);border-left:var(--선-구분)}
