@@ -11,7 +11,7 @@ import { optionLists } from "../server/options.mjs";
 import { say } from "../server/rows.mjs";
 import { originOf, rowDays } from "./fields.mjs";
 
-const dot = (d) => d.replace(/-/g, "."), COLS = [["title", "제목", { lead: true, pinned: true }], ["day", "날짜", { input: "날짜", kind: "날짜" }], ["end", "끝나는 날", { input: "날짜", kind: "날짜", hidden: true }], ["from", "시작"], ["to", "끝"], ["top", "분류", { input: "고르기" }], ["sub", "세부", { input: "고르기" }], ["sum", "요약"]];
+const dot = (d) => d.replace(/-/g, "."), COLS = [["title", "일정명", { lead: true, pinned: true }], ["day", "날짜", { input: "날짜", kind: "날짜" }], ["end", "끝나는 날", { input: "날짜", kind: "날짜", hidden: true }], ["from", "시작"], ["to", "끝"], ["top", "분류", { input: "고르기" }], ["sub", "세부", { input: "고르기" }], ["sum", "요약"]];
 export function dayList(m, SPEC, whose, { call, branch }) {
   const ITEMS = optionLists(call); let day = ymd(new Date()), term = wide(day), E = [], M = new Map();
   function wide(d) { const s = span("month", d); return { from: span("week", s.from).from, to: span("week", s.to).to, label: s.label }; }

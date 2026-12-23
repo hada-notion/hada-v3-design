@@ -2,6 +2,7 @@
 //   눌림 이름(data-act): chat(펴기 · 접기)
 // 원본: project/Full.dc.html ▼틀:채팅 227~346줄 — 접힘 줄 337~344 · 스레드 머리 243~249 · 대화 자리 254~256 · 입력 칸 294~303
 // 지금 없는 것(모양만 · 눌러도 일 없음): 채팅 목록 · 대화 안 검색 · 알림 끄기 · 입력 도구 · 화면 가리키기 · 발송 · 폭 끌기 — 채팅 데이터를 서버에 붙이는 판에서 채움
+import { SOON } from "../page/state.js";
 import { css, esc } from "../core/dom.js";
 import { icon } from "../icons/icon.js";
 export const chatCss = css`
@@ -34,11 +35,11 @@ export const chatCss = css`
 .ch-point svg{flex:none;position:relative;top:var(--간격-1)}
 .ch-send{flex:none;width:var(--크기-40);height:var(--크기-40);border:0;border-radius:var(--모서리-둥근);background:var(--틀-고리);color:var(--채팅-발송-꺼짐);cursor:default;display:flex;align-items:center;justify-content:center}
 `;
-const rail = () => '<aside class="ch-rail" aria-label="채팅 스레드 목록 (접힘)"><button type="button" class="tbn mid" data-act="chat" aria-label="채팅 펴기" title="채팅 펴기 (Alt+\\)">' + icon("unfold", 18, 2) + '</button><button type="button" class="ch-all" aria-label="전체 스레드 보기">전체</button></aside>';
-const open = (o) => '<aside class="ch-open" aria-label="채팅 · 항목별 스레드"><div class="ch-head"><div class="ch-top"><button type="button" class="ch-back">' + icon("left", 18, 2) + '채팅 목록</button><button type="button" class="tbn mid" data-act="chat" aria-label="채팅 접기" title="채팅 접기 (Alt+\\)">' + icon("fold", 18, 2) + "</button></div>" +
+const rail = () => '<aside class="ch-rail" aria-label="채팅 스레드 목록 (접힘)"><button type="button" class="tbn mid" data-act="chat" aria-label="채팅 펴기" title="채팅 펴기 (Alt+\\)">' + icon("unfold", 18, 2) + '</button><button type="button" class="ch-all" data-wait="채팅" aria-label="전체 스레드 보기">전체</button></aside>';
+const open = (o) => '<aside class="ch-open" aria-label="채팅 · 항목별 스레드"><div class="ch-head"><div class="ch-top"><button type="button" class="ch-back" data-wait="채팅">' + icon("left", 18, 2) + '채팅 목록</button><button type="button" class="tbn mid" data-act="chat" aria-label="채팅 접기" title="채팅 접기 (Alt+\\)">' + icon("fold", 18, 2) + "</button></div>" +
   '<div class="ch-th"><span class="ch-ic">' + icon(o.icon, 18) + '</span><span class="ch-nm"><button type="button" class="ch-go" aria-label="' + esc(o.name) + ' 열기"><span>' + esc(o.name) + "</span>" + icon("open", 12, 2.2) + '</button><span class="ch-path">' + esc(o.path) + "</span></span>" +
-  '<button type="button" class="ch-ib" aria-pressed="false" aria-label="대화 안 검색" title="대화 안 검색">' + icon("search", 18, 2) + '</button><button type="button" class="ch-ib" aria-pressed="false" aria-label="이 스레드 알림 켜짐 (누르면 끄기)">' + icon("sound", 18) + "</button></div></div>" +
-  '<div class="ch-scroll"><div class="ch-none"><b>아직 대화가 없습니다</b>첫 댓글을 남겨 보세요.<br>@로 사람이나 정보를 연결할 수 있습니다.</div></div>' +
-  '<div class="ch-write"><div class="ch-box">' + '<textarea class="ch-in" aria-label="댓글 입력" placeholder="댓글 작성…"></textarea>' +
-  '<div class="ch-tools"><button type="button" class="ch-ib" aria-haspopup="menu" aria-expanded="false" aria-label="입력 도구 (사진·파일·멘션)">' + icon("plus", 18, 2) + '</button><button type="button" class="ch-point">' + icon("target", 14, 2) + '화면 가리키기</button><i></i><button type="button" class="ch-send" disabled aria-label="발송">' + icon("up", 18, 2) + "</button></div></div></div></aside>";
+  '<button type="button" class="ch-ib" aria-pressed="false" data-wait="채팅" aria-label="대화 안 검색" title="대화 안 검색">' + icon("search", 18, 2) + '</button><button type="button" class="ch-ib" aria-pressed="false" data-wait="채팅" aria-label="이 스레드 알림 켜짐 (누르면 끄기)">' + icon("sound", 18) + "</button></div></div>" +
+  '<div class="ch-scroll"><div class="ch-none"><b>채팅은 ' + SOON + '입니다</b>아직 글을 보낼 수 없습니다.</div></div>' +
+  '<div class="ch-write"><div class="ch-box">' + '<textarea class="ch-in" aria-label="댓글 입력" placeholder="채팅은 ' + SOON + '입니다"></textarea>' +
+  '<div class="ch-tools"><button type="button" class="ch-ib" aria-haspopup="menu" aria-expanded="false" data-wait="채팅" aria-label="입력 도구 (사진·파일·멘션)">' + icon("plus", 18, 2) + '</button><button type="button" class="ch-point" data-wait="채팅">' + icon("target", 14, 2) + '화면 가리키기</button><i></i><button type="button" class="ch-send" disabled aria-label="발송">' + icon("up", 18, 2) + "</button></div></div></div></aside>";
 export const chat = (o) => '<div class="ch" data-part="채팅 칸">' + (o.open ? open(o) : o.nar ? "" : rail()) + "</div>";

@@ -47,7 +47,7 @@ export const calViewCss = css`
 .cv-go{margin:var(--간격-칸여백) 0 0;font-size:var(--글자-14)}
 `;
 const RENEW_MS = 10000, ROLL_MS = 180, ALL = { v: "전체", t: "전체" }, LOCK = "원본 화면에서 바꿉니다";
-const ROWS = [["top", "1차 구분"], ["sub", "2차 구분"], ["title", "제목"], ["when", "날짜"], ["sum", "요약"]].map(([key, label]) => ({ key, label, input: "글", ro: LOCK })), CHIP = ["top", "sub"], KEYS = [["←→", "하루"], ["↑↓", "한 주"], ["PageUp · PageDown", "한 달"], ["Alt+휠", "확대"]], FAR = 3, ROW_MAX = 99, YEAR_MAX = 5;
+const ROWS = [["top", "1차 구분"], ["sub", "2차 구분"], ["title", "일정명"], ["when", "날짜"], ["sum", "요약"]].map(([key, label]) => ({ key, label, input: "글", ro: LOCK })), CHIP = ["top", "sub"], KEYS = [["←→", "하루"], ["↑↓", "한 주"], ["PageUp · PageDown", "한 달"], ["Alt+휠", "확대"]], FAR = 3, ROW_MAX = 99, YEAR_MAX = 5;
 const dot = (d) => d.replace(/-/g, ".");
 
 export function calView(host, spec, env) {

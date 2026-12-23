@@ -66,6 +66,7 @@ test("도구: 고른 정렬이 겹칠 때 차례 · 필터 · 묶을 값이 없�
   assert.deepEqual(card(L[1], ["분류", "세부"]), { title: "나", rows: [["날짜", D[0].replace(/-/g, ".") + " · 17:00–18:30"], ["담당", "예시 가"]] });
   const V = ["월간"], C = clean({ sort: [["담당", "desc"], ["없음", "asc"]], group: "없는 것", hide: ["메모", "없음"] }, V, "분류"); assert.deepEqual([C.sort, C.group, C.hide, clean(null, V, "분류").group, clean({ group: "" }, V, "분류").group], [[["담당", "desc"]], "분류", ["메모"], "분류", ""]);
   assert.deepEqual(toolChips(C, { any: false, rules: [["담당", "is", ["예시 가"]]] }).map((c) => c.t), ["정렬 · 담당 ↓", "필터 · 담당 예시 가", "그룹화 · 분류", "숨김 1"]);
+  assert.deepEqual(toolChips(Object.assign({}, C, { sort: [["제목", "asc"]], group: "", hide: [] }), { any: false, rules: [["제목", "has", "회의"]] }).map((c) => c.t.includes("일정명") && !c.t.includes("제목")), [true, true]);   /* 보이는 이름만 일정명 */
 });
 test("묶음의 색: 모두 같으면 그 색 · 섞이면 기본색 · 휴강은 빼고 봄(대표 261223)", () => {
   const x = (n, tone, off) => e(n, D[0], { s: H(16), tone: [tone], off }), of = (...L) => bundle(L, () => "수업", ["기본"])[0].tone[0];

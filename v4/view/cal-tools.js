@@ -4,19 +4,19 @@
 import { on, put, style } from "../core/dom.js";
 import { groupPop, hidePop, sortPop, viewPopCss } from "../page/viewpop.js";
 import { SORT_MAX } from "../table/logic.mjs";
-import { CARDS, GROUPS, SORTS } from "../cal/props.mjs";
+import { CARDS, GROUPS, SORTS, propName } from "../cal/props.mjs";
 import { filterPop } from "./filter-pop.js";
 import { propFind } from "./prop-find.js";
 
-const NAME = { sort: "정렬", group: "그룹화", hide: "미리보기에 보일 정보", layout: "레이아웃" }, one = (k) => ({ key: k, label: k });
+const NAME = { sort: "정렬", group: "그룹화", hide: "미리보기에 보일 정보", layout: "레이아웃" }, one = (k) => ({ key: k, label: propName(k) });
 export function calTools(o) {
   style(viewPopCss); let at = null, P = null, F = null; const box = document.createElement("div");   /* P = 판 { el, body, find, n 정렬에서 열을 고르는 단계 } · F = 필터 판 */
   function draw() {
     if (F) F.sync(); if (!at) return; const L = o.look(), S = L.sort, pick = at === "sort" && (!S.length || P.n != null);
     if (P) {
-      put(P.body, at === "sort" ? sortPop({ pick, rows: S.map(([label, dir]) => ({ label, dir })), cols: SORTS.filter((k) => !S.some((x, i) => x[0] === k && i !== P.n)).map(one), max: SORT_MAX })
+      put(P.body, at === "sort" ? sortPop({ pick, rows: S.map(([k, dir]) => ({ label: propName(k), dir })), cols: SORTS.filter((k) => !S.some((x, i) => x[0] === k && i !== P.n)).map(one), max: SORT_MAX })
         : at === "group" ? groupPop({ none: "주간 · 월간에서만 묶습니다", cur: [L.group].filter(Boolean), max: +o.group(), cols: GROUPS.map(one) })
-        : at === "hide" ? hidePop({ rows: [{ key: "제목", label: "제목", on: true, fixed: true }].concat(CARDS.map((k) => Object.assign(one(k), { on: !L.hide.includes(k) }))) }) : o.layout());
+        : at === "hide" ? hidePop({ rows: [{ key: "제목", label: propName("제목"), on: true, fixed: true }].concat(CARDS.map((k) => Object.assign(one(k), { on: !L.hide.includes(k) }))) }) : o.layout());
       P.find.show(at === "sort" ? pick : at === "hide");
     }
     const b = o.anchor().getBoundingClientRect(), h = o.layer.getBoundingClientRect(), s = o.layer.querySelector(".vp").style; s.setProperty("--pop-x", Math.round(h.right - b.right) + "px"); s.setProperty("--pop-y", Math.round(h.bottom) + "px");

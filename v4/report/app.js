@@ -14,7 +14,7 @@ export function start(o) {
   style(fontCss); style(reportCss); const S = { list: [], cls: "", student: "", pick: {}, on: {} }, reports = new Map(), letters = new Map(); let R = null, draw = null, seq = 0;
   const once = (map, key, body) => { if (!map.has(key)) map.set(key, Promise.resolve(o.call(body)).then((r) => { if (r.status === 200 && r.body.ok) return r.body; throw { status: r.status, why: r.body.why }; }).catch((e) => { map.delete(key); throw e; })); return map.get(key); };
   const get = (id) => once(reports, id || "", id ? { op: "reportView", report: id } : { op: "reportView" }).then((j) => { reports.set(j.report.id, Promise.resolve(j)); S.list = j.list || S.list; S.student = j.report.student || S.student; S.cls = S.cls || j.report.class; return j; });
-  const letter = (m) => once(letters, m || "", m ? { op: "letterView", month: m } : { op: "letterView" }).then((j) => { S.student = S.student || (j.letter && j.letter.student) || ""; return j; });
+  const letter = (m) => once(letters, m || "", m ? { op: "letterView", month: m } : { op: "letterView" }).then((j) => { S.student = S.student || j.student || ""; return j; });
   let lost = false;
   async function some(ids) { const L = [...new Set(ids)], out = []; for (let i = 0; i < L.length; i += AT_ONCE) out.push(...(await Promise.all(L.slice(i, i + AT_ONCE).map((id) => get(id).then((j) => j.report, () => { lost = true; return null; }))))); return out.filter(Boolean); }
   const C = { get, some, letter, list: () => S.list, student: () => S.student, day: o.day || today(), fee: !!o.fee, pick: (k, first) => S.pick[k] ?? first, on: (k) => !!S.on[k], at: (cls) => { S.cls = cls; } };
@@ -22,7 +22,7 @@ export function start(o) {
   const inside = () => R.v !== "home" && R.v !== "letter";   /* 클래스 안 — 아래 탭은 여기에만 */
   function frame(body) {
     const v = R.v === "record" ? "book" : R.v, back = '<button type="button" class="rp-ib" data-a="home" aria-label="처음 화면">' + icon("left", 22, 2) + "</button>";
-    return '<header class="rp-hd">' + (v === "home" ? "<span>학습 리포트</span>" : back + "<b>" + esc(inside() ? S.cls : "가정통신문") + "</b>" + (S.student ? "<span>" + esc(S.student) + "</span>" : "")) + "</header>" +
+    return (v === "home" ? "" : '<header class="rp-hd">' + back + "<b>" + esc(inside() ? S.cls : "가정통신문") + "</b>" + (S.student ? "<span>" + esc(S.student) + "</span>" : "") + "</header>") +
       (inside() ? '<nav class="rp-nav" aria-label="메뉴">' + NAV.map(([k, t, ic]) => '<button type="button" data-a="nav" data-v="' + k + '"' + (k === v ? ' aria-current="page"' : "") + ">" + icon(ic, 22, 1.8) + t + "</button>").join("") + "</nav>" : "") + '<main class="rp-m">' + (lost ? stateBox({ icon: "info", title: "일부를 못 불러왔어요", sub: "잠시 뒤 다시 열어 주세요" }) : "") + body + "</main>";
   }
   const paint = (html) => { const f = document.activeElement, k = f && o.box.contains(f) && f.dataset.a ? [...o.box.querySelectorAll('[data-a="' + f.dataset.a + '"]')].findIndex((e) => e === f) : -1, act = k >= 0 && f.dataset.a; put(o.box, '<div class="rp' + (inside() ? " in" : "") + '">' + html + "</div>"); if (act) { const e = o.box.querySelectorAll('[data-a="' + act + '"]')[k]; if (e) e.focus({ preventScroll: true }); } o.box.querySelectorAll('.pt-b[aria-selected="true"]').forEach((t) => { t.parentNode.scrollLeft = t.offsetLeft - N["간격-틀"]; }); };
