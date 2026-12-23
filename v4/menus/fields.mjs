@@ -64,15 +64,15 @@ export function groups(m, place, subs) {
 }
 /* 줄을 그리는 보기(표 · 목록 · 카드 · 갤러리 · 피드) — 서버가 적은 차례대로, 첫째가 처음 보기. self(지금 관 한 줄)는 목록을 그리지 않아 볼 것이 없음 */
 const CALS = ["월간", "주간", "일정목록"];   /* 줄을 날짜에 놓는 보기(view/cal-part.js) — 날짜 열이 있는 메뉴만 */
-const GRID = { "주간시간표": "격자", "과목지도": "격자", "출석부": "교차표" };   /* 본문 부품이 그리는 보기(menus/grids.js) */
-/* 다섯 묶음을 다 고를 수 있는 목록(대표 261224) — 줄을 표로 그리는 메뉴. 제 본문 부품이 있는 메뉴(시간표 …)와 한 줄뿐인 메뉴는 서버가 적은 보기만 */
-export const every = (m) => !m.self && !m.part && rowViews(m).includes("표");
+const GRID = { "과목지도": "격자", "출석부": "교차표" };   /* 본문 부품이 그리는 보기(menus/grids.js) */
+/* 다섯 묶음을 다 고를 수 있는 목록(대표 261224) — 줄을 표로 그리는 메뉴. 제 본문 부품이 있는 메뉴(과목 지도 …)와 한 줄뿐인 메뉴는 서버가 적은 보기만 */
+export const every = (m) => !m.self && (!m.part || !!m.weekly) && rowViews(m).includes("표");
 export const rowViews = (m) => ((!m.self && m.views) || ["표"]).filter((v) => v === "표" || KINDS[v] || (m.part && v === GRID[m.part]) || (CALS.includes(v) && !!m.date && m.fields.length > 0));
 /* 줄 보기의 처음 자리에 쓸 힌트: date 때 · state 상태 · body 본문 · who 쓴 사람 · kind 세부 · off 취소 표시 · sub 작은 글 · cal 달력의 자리 { date 시작 날 · to 끝 날 · s · e 시각 · title · more } · look 서버가 정한 처음 자리(board/logic.mjs) */
 export function look(m) {
   const F = seen(m.fields).filter((f) => !f.off && f.key !== headKey(m)), sub = m.sub || [], key = (test) => (F.find(test) || {}).key || "", time = (f) => f.input === "날짜" || f.input === "시각" || f.kind === "날짜";
   const state = m.badge || key((f) => f.dot || f.key === "상태") || key((f) => f.input === "고르기" && f.opts && !f.many), who = key((f) => isWho(f) && !f.many), chip = (f) => f.input === "고르기" && !f.pick && !f.many && (f.list || f.lists || f.opts);
-  const isDay = (f) => f.input === "날짜" || f.kind === "날짜", sorts = (m.sort || []).map((x) => x.col), day = m.date || key((f) => f.input === "날짜" && sub.includes(f.key)) || key((f) => isDay(f) && sorts.includes(f.key)) || key((f) => isDay(f) && f.kind === "날짜시각") || key(isDay), T = F.filter((f) => f.input === "시각"), cal = day && Object.assign({ date: day, to: key((f) => f.input === "날짜" && /^(끝|종료)/.test(f.key) && f.key !== day), s: (T[0] || {}).key, e: (T[1] || {}).key, title: m.title, more: "" }, (m.look || {})["캘린더"]);
+  const isDay = (f) => f.input === "날짜" || f.kind === "날짜", sorts = (m.sort || []).map((x) => x.col), day = (m.weekly && "요일") || m.date || key((f) => f.input === "날짜" && sub.includes(f.key)) || key((f) => isDay(f) && sorts.includes(f.key)) || key((f) => isDay(f) && f.kind === "날짜시각") || key(isDay), T = F.filter((f) => f.input === "시각"), cal = day && Object.assign({ date: day, to: key((f) => f.input === "날짜" && /^(끝|종료)/.test(f.key) && f.key !== day), s: (T[0] || {}).key, e: (T[1] || {}).key, title: m.title, more: "" }, (m.look || {})["캘린더"]);
   return { look: m.look, cal, sub, state, who, date: key((f) => time(f) && sub.includes(f.key)) || (m.nav !== "day" && m.date) || "", body: key((f) => f.input === "긴글"), kind: key((f) => chip(f) && f.key !== state), off: key((f) => f.input === "체크" && f.key === "취소") };
 }
 /* 지금 그릴 수 있는 보기가 있는가: 줄을 주는 보기 + 항목 + 표. 탭으로 나눈 메뉴는 조건을 아는 탭이, 날짜 메뉴는 거를 날짜 열이 있어야 */

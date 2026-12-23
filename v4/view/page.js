@@ -56,9 +56,7 @@ import { viewPopCss, sortPop, groupPop, hidePop, slotPop, layoutPop, crossTail, 
 import { table } from "../table/draw.js";
 import { board } from "../board/draw.js";
 import { SLOTS, UNITS, sums, axesOf, canAxis, isDay, put as putAxis } from "../cross/logic.mjs";
-import { TIMES, WAYS, weekLook, weekParts } from "../cal/look.mjs";
-import { lookDigit, lookWheel } from "./look-keys.js";
-import { morePop } from "./more-pop.js";
+import { TIMES, WAYS } from "../cal/look.mjs";
 import { crossPart } from "./cross-part.js";
 import { KINDS, canPlace, place as slotPut, ratioOf, slotsOf } from "../board/logic.mjs";
 import { writeBox } from "../board/write.js";
@@ -71,7 +69,6 @@ import { arrange, viewValue, SORT_MAX } from "../table/logic.mjs";
 import { cond, condOf } from "../core/cond.mjs";
 import { dayOf, ymd as isoDay } from "../core/span.mjs";
 import { minutes } from "../cal/logic.mjs";
-import { dayName, tall } from "../cal/draw.js";
 import { seg } from "../page/seg.js";
 import { spanCss, spanNav } from "../page/span.js";
 import { byIds, filterTest, findIn, given, kindOf, live, pinIds, alike, renamed, sayRule, ymd } from "../table/filter.mjs";
@@ -168,12 +165,11 @@ export function page(box, o, hk) {
   const faced = (x, t) => (LAY[t.mode] ? Object.assign({}, x, { icon: LAY[t.mode] }) : x);   /* 탭 아이콘 = 지금 보기 */
   /* 탭 숫자: 필터 · 찾기와 상관없이 그 탭의 줄 전부에서, 아직 저장 안 된 새 줄은 빼고 */
   const nums = () => { const t = T[0], L = listOf(0), day = isoDay(new Date()); return C.map((c) => { if (!c.count || t.st !== "ok") return null; const hit = c.count.hit(day); return { n: t.rows.filter((row) => { const get = (k) => L.value(row, k); return !t.U.isNew(row) && inCut(c, L, row) && hit(get); }).length, todo: c.count.todo, lead: c.count.lead }; }); };
-  const axisSeg = (i) => { const t = T[i], X = t.tbl && t.mode === "격자" && listOf(i).axes; return X ? seg({ label: "세로 기준", list: X.list, cur: axisOf(i)(t.tbl.state()), act: 'data-pg="seg"' }) : ""; };
   let toldAt = ""; const told = () => (C && C.some((c) => c.count) ? JSON.stringify(nums()) : "");
   function head() {
     toldAt = told();
     const tab = o.tabs[P.tab], t = T[P.tab]; t.dirty = isDirty(P.tab); t.box.classList.toggle("shut", shut());
-    put(headEl, pageHead({ path: val(o.path), close: o.close, fold: P.fold, icon: o.icon, tone: o.tone, badge: val(o.badge), title: val(o.title), twin: WK && WK.twin && WK.twin.name, help: o.help, modes: axisSeg(P.tab), state: stateHtml(val(o.state)), sub: val(o.sub),
+    put(headEl, pageHead({ path: val(o.path), close: o.close, fold: P.fold, icon: o.icon, tone: o.tone, badge: val(o.badge), title: val(o.title), twin: WK && WK.twin && WK.twin.name, help: o.help, state: stateHtml(val(o.state)), sub: val(o.sub),
       row: (o.span ? nav(o.span) : tabs(VT ? { tabs: VT.map((v) => ({ label: v, icon: LAY[v] })), cur: VT.indexOf(t.mode) } : C ? { tabs: C.map((c, i) => Object.assign(faced(c, t), { num: nums()[i] })), cur: P.cut } : { tabs: o.tabs.map((x, i) => (x.list ? faced(x, T[i]) : x)), cur: P.tab })) + toolBtns({ lead: tab.span && !o.span ? nav(tab.span) : "", keys: tab.keys.filter((k) => (k !== "add" || ((tab.list.make || tab.list.adder) && !shut())) && (k !== "search" || t.mode !== DASH)), on: { settings: P.tools, aside: P.aside, search: !!P.q }, dirty: t.dirty ? Math.max(1, Object.values(changed(t)).filter(Boolean).length) : 0, filter: !!t.tbl && t.tbl.state().filter.rules.some(live), find: P.find, chips: t.tbl ? fiveChips().concat(cutChip(t)).concat(wordChip(t), fchips(t).map((i) => chipOf(t, i))) : [], add: tab.list ? ((tab.list.make || tab.list.adder || {}).name || tab.list.noun + " 추가") : "" }), under: tab.list && P.tools ? viewRow() : "" }));
     const p = headEl.querySelector('.pt-b[aria-selected="true"]'); if (p && p.parentNode.scrollWidth > p.parentNode.clientWidth) p.parentNode.scrollLeft = p.offsetLeft - N["간격-틀"];   /* 탭이 넘치면 고른 탭이 보이게 */
     if (FP) FP.sync();
@@ -199,18 +195,18 @@ export function page(box, o, hk) {
   /* 교차표의 나머지 꼴(줄 차례 · 묶기 · 칸 모양 · 감춘 합계 열) */
   const lookOf = (S) => { const x = S.slots || {}; return { order: x.order || [], by: x.by || "", icon: x.face === "아이콘", icons: x.icons || {}, off: x.off || [] }; }, sortNow = (t) => (t.mode === CROSS ? lookOf(t.tbl.state()).order : t.tbl.state().sort);
   const sortCols = (t) => (t.mode === CROSS ? [{ key: "", label: t.colOf[axesNow(P.tab, t.tbl.state().slots).y].label + " (줄 값)" }].concat(t.tbl.ends().map((e) => ({ key: e.k, label: e.t === "합계" ? "합계" : "합계 · " + e.t }))) : t.cols.map((c) => ({ key: c.key, label: c.label })));
-  const seatNow = (i, S) => (T[i].mode === CROSS ? axesNow(i, S) || {} : { d: dayNow(i, S) }), rowsBy = (i) => slotCols(i).filter((c) => canAxis(c) && !isDay(c)), rowNow = (i, S) => { const L = rowsBy(i), k = (S || {}).row; return k === "" || L.some((c) => c.key === k) ? k : (L.find((c) => c.who) || L.find((c) => c.input === "고르기" && !c.link && !c.multi && !(cutting() && C[P.cut].col === c.key)) || L[0] || { key: "" }).key; };
+  const seatNow = (i, S) => (T[i].mode === CROSS ? axesNow(i, S) || {} : { d: dayNow(i, S) }), rowsBy = (i) => slotCols(i).filter((c) => canAxis(c) && !isDay(c) && c.key !== (listOf(i).hint.cal || {}).date), rowNow = (i, S) => { const L = rowsBy(i), k = (S || {}).row; return k === "" || L.some((c) => c.key === k) ? k : (L.find((c) => c.who) || L.find((c) => c.input === "고르기" && !c.link && !c.multi && !(cutting() && C[P.cut].col === c.key)) || L[0] || { key: "" }).key; };
   const seatPick = (i, saved, at) => slotPop({ slots: seats(i), now: seatNow(i, saved), name: (k) => (slotCols(i).find((c) => c.key === k) || {}).label, group: [], at, cols: slotCols(i), tail: T[i].mode !== CROSS ? "" : crossSeat(i) });
   const crossSeat = (i) => { const t = T[i], S = t.tbl.state(), P1 = axesNow(i, S.slots) || {}, c = t.colOf[P1.v], K = lookOf(S); return crossTail(Object.assign({}, K, { at: VP.mark, opts: c && c.input === "고르기" ? (optsOf(t)(P1.v) || []).map((x) => x.v) : [], ends: t.tbl.ends() })); };
   /* 고른 보기만의 모양: 교차표의 날짜 단위 · 빈 날, 주간의 타임라인 · 표와 줄 기준 */
-  const waysOf = (i, S) => { const G = T[i].mode === "격자" && listOf(i).axes; if (G) return weekParts(S, G, axisOf(i)({ slots: S })); if (T[i].mode === "주간") return [{ title: "주간의 모양", k: "way", list: WAYS, cur: (S || {}).way || TIMES }].concat((S || {}).way === TABLE ? { title: "줄 기준", k: "row", list: [["", "요일별"]].concat(rowsBy(i).map((c) => [c.key, c.label])), cur: rowNow(i, S) } : []);
+  const waysOf = (i, S) => { if (T[i].mode === "주간") return [{ title: "주간의 모양", k: "way", list: WAYS, cur: (S || {}).way || TIMES }].concat((S || {}).way === TABLE ? { title: "줄 기준", k: "row", list: [["", "요일별"]].concat(rowsBy(i).map((c) => [c.key, c.label + "별"])), cur: rowNow(i, S) } : []);
     const X = T[i].mode === CROSS && axesNow(i, S); return !X ? [] : ([X.y, X.x].some((k) => daysOf(i).some((c) => c.key === k)) ? [{ title: "날짜 단위", k: "unit", list: UNITS.map((u) => [u, u]), cur: X.unit }, { title: "빈 날", k: "blank", list: [["1", "보임"], ["", "숨김"]], cur: X.blank ? "1" : "" }] : []).concat({ title: "합계", k: "sum", list: sums(T[i].colOf[X.v]), cur: X.sum }); };
   function popDraw() {
     if (!VP) return; const t = T[P.tab], S = t.tbl.state(), nm = (k) => t.colOf[k].label, col = (k) => ({ key: k, label: nm(k) }), sorts = sortNow(t), sc = sortCols(t), sn = (k) => (sc.find((x) => x.key === k) || {}).label || "", pick = !sorts.length || VP.at != null, back = VP.body.contains(document.activeElement);
     put(VP.body, P.pop === "sort" ? sortPop({ pick, rows: sorts.map((x) => ({ label: sn(x[0]), dir: x[1] })), cols: sc.filter((c) => !sorts.some((x, n) => x[0] === c.key && n !== VP.at)), max: SORT_MAX })
       : P.pop === "group" && t.mode === CROSS ? groupPop({ max: 1, cur: [lookOf(S).by].filter(Boolean), cols: t.cols.filter((c) => canGroup(c) && !c.lead && ![axesNow(P.tab, S.slots).y, axesNow(P.tab, S.slots).x].includes(c.key) && t.tbl.can(c.key)).map((c) => col(c.key)) })
-      : P.pop === "group" ? groupPop({ none: t.mode + "는 묶지 않습니다 · 날짜 순서 하나로 읽습니다", cur: S.group, max: S.groupMax, cols: !S.groupMax ? [] : t.cols.filter(t.mode === "격자" ? (c) => listOf(P.tab).axes.groups.includes(c.key) : canGroup).map((c) => col(c.key)) })
-      : P.pop === "layout" ? layoutPop({ list: rowsViews(P.tab), dash: viewsOf(P.tab).includes(DASH) && DASH, base: baseOf(P.tab), cur: t.mode, moved: modeOff(t), ratio: t.mode === "갤러리" ? ratioOf(S.slots) : "", why: whyOf(P.tab), more: waysOf(P.tab, S.slots), say: listOf(P.tab).axes ? { "격자": "캘린더" } : {} })
+      : P.pop === "group" ? groupPop({ none: t.mode + "는 묶지 않습니다 · 날짜 순서 하나로 읽습니다", cur: S.group, max: S.groupMax, cols: !S.groupMax ? [] : t.cols.filter(canGroup).map((c) => col(c.key)) })
+      : P.pop === "layout" ? layoutPop({ list: rowsViews(P.tab), dash: viewsOf(P.tab).includes(DASH) && DASH, base: baseOf(P.tab), cur: t.mode, moved: modeOff(t), ratio: t.mode === "갤러리" ? ratioOf(S.slots) : "", why: whyOf(P.tab), more: waysOf(P.tab, S.slots) })
       : seats(P.tab) ? seatPick(P.tab, S.slots, VP.at)
       : board1(t) ? slotPick(P.tab, t.mode, S.slots, VP.at, S.group)
       : hidePop({ rows: S.order.concat(S.all.filter((k) => S.cols[k].hidden)).map((k) => ({ key: k, label: nm(k), on: !S.cols[k].hidden, fixed: S.cols[k].lead || S.cols[k].lock || S.group.includes(k) })) }));
@@ -713,24 +709,15 @@ export function page(box, o, hk) {
   const unitOf = (L) => (L.make && L.make.unit) || L.unit || "줄", inputAt = (el, c, cb) => inputOf(c).open(el, c, cb);
   /* 줄 보기(목록 · 카드 · 갤러리 · 피드) — 표와 같은 이음새 */
   /* 격자 · 교차표 — 그리는 글은 메뉴 구성의 본문 부품(menus/grids.js)이 줌 */
-  const axisOf = (i) => (S) => { const X = listOf(i).axes; return X ? (S.slots && S.slots.axis) || X.base : ""; };   /* 화면에서 고른 세로 기준 — 보기 설정과 같이 저장 */
   function gridOf(i, el0, kind, rows) {
-    const t = T[i], L = listOf(i), cut = () => { const n = cutting() && C[P.cut]; return n && n.is ? n.is[0] : ""; }, first = (el) => { const b = [...el.querySelectorAll(".cx-k")]; if (b.length) el.querySelector(".cx").scrollTop = Math.min(...b.map((x) => x.offsetTop)) - N["크기-20"]; };
-    const G = L.gridDrag, set = (z) => G.put(z), drag = G && { find: G.at, gap: () => G.gap, makes: () => !!(L.make || L.adder), move: (e, z) => change(i, Object.entries(set(z)).map(([col, v]) => ({ row: e.id, col, v }))), make: (z) => { if (z.s != null) { const v = set(z); addRow(i, Object.assign(v, L.weekly && L.weekly.atDay(v.요일))); } } };
-    /* 주간으로 보는 격자(시간표): 캘린더와 같은 눈금 · 단축키 · 묶음 목록 */
-    const W = L.axes, look = () => weekLook(t.tbl.state().slots, axisOf(i)(t.tbl.state())), week = () => el0.querySelector(".cx.week"); let took = [], mid = null;
-    const digits = (e) => { if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return; const v = lookDigit(e, look()); if (v && v.wd > 1) { e.preventDefault(); shape(v); } };
-    const bundled = (e) => { const b = e.target.closest('[data-pg="bundle"]'); if (!b) return; e.stopPropagation(); const M = b.dataset.id.split(",").map((id) => took.find((x) => x.id === id)); POP.open(b, L.weekly ? dayName(M[0].from) : seen(i, M[0].id, t.colOf["요일"]) + "요일", M); };
-    const POP = W && morePop(el0, (row) => { V.send({ type: "pick", row, col: leadOf(t) }); fx(i, { t: "aside", row, col: leadOf(t) }); }), keys = (el) => { const off = lookWheel(el, look, shape); el.addEventListener("keydown", digits); el.addEventListener("click", bundled, true); return { destroy() { off(); POP.destroy(); el.removeEventListener("keydown", digits); el.removeEventListener("click", bundled, true); } }; };
-    const hold = () => { const w = week(); mid = w && w.scrollHeight ? (w.scrollTop + w.clientHeight / 2) / w.scrollHeight : null; }, after = () => { const w = week(); if (!w) return; tall(w, look().gap); if (mid != null) w.scrollTop = Math.round(mid * w.scrollHeight - w.clientHeight / 2); };   /* 눈금을 바꿔도 보던 시각 그대로 */
-    const V = plain(el0, { rows, drag, cols: W ? slotCols(i).map((c) => Object.assign(c, { group: W.groups.includes(c.key) })) : slotCols(i), noun: L.noun, name: kind, lead: leadOf(t), axis: axisOf(i), groupMax: +!!W, after: W && after, draw: (R, S) => { if (W) hold(); return L.grid(R, cut(), L.axes && { axis: axisOf(i)(S), slots: S.slots, group: S.group[0] || "", took: (E) => { took = E; }, whole: !P.q && !Object.values(P.five).some((V) => V.length) && !S.filter.rules.some(live) }) || noneHtml(i); }, add: (k) => { const [day, who] = k.split("|"); addRow(i, Object.assign(L.weekly ? L.weekly.atDay(day) : { 요일: day }, who && { [axisOf(i)(t.tbl.state())]: who })); }, top: first, link: L.gridLink, tool: W ? keys : L.gridTool && ((el) => L.gridTool(el, { cut, home: flEl, notice: hk.notice, pull: () => pull(i) })), fx: (f, e) => fx(i, f, e), onSel: (sel) => moved(i, sel) });
-    return V;
+    const t = T[i], L = listOf(i), cut = () => { const n = cutting() && C[P.cut]; return n && n.is ? n.is[0] : ""; };
+    return plain(el0, { rows, cols: slotCols(i), noun: L.noun, name: kind, lead: leadOf(t), draw: (R) => L.grid(R, cut()) || noneHtml(i), link: L.gridLink, tool: L.gridTool && ((el) => L.gridTool(el, { cut, home: flEl, notice: hk.notice, pull: () => pull(i) })), fx: (f, e) => fx(i, f, e), onSel: (sel) => moved(i, sel) });
   }
   /* 달력 — 줄 하나가 일정 하나. 어느 열이 날짜 · 시각 · 제목인지는 메뉴 구성(menus/fields.mjs look)이, 색은 세부(없으면 상태)의 옵션이 정함 */
   function calOf(i, el, kind, rows, onSel) {
     const t = T[i], L = listOf(i), H0 = L.hint.cal, sp = spanOf(), at = (row, k) => (k && t.colOf[k] ? String(L.text(row, k)) : ""), hue = [L.hint.kind, L.hint.state].map((k) => t.colOf[k]).find((c) => c && val(c.opts));
-    const event = (row, S) => { const d = dayNow(i, S.slots), H = d === H0.date ? H0 : { date: d, title: H0.title, more: H0.more }, from = dayOf(at(row, H.date)); if (!from) return null; const to = dayOf(at(row, H.to)), s = minutes(at(row, H.s)) ?? minutes(at(row, H.date)), c = hue && (val(hue.opts).find((x) => x.v === L.value(row, hue.key)) || {}).c, tone = toneOf(c || "기본"), title = at(row, H.title) || L.title(row);
-      return { id: row, from, to: to > from ? to : from, s, e: s == null ? null : minutes(at(row, H.e)), title: title || L.noun, more: at(row, H.more), pri: 0, off: !!L.hint.off && L.value(row, L.hint.off) === true, tone, ...(L.about && L.about(row)) }; };
+    const event = (row, S, w) => { const d = dayNow(i, S.slots), H = d === H0.date ? H0 : { date: d, title: H0.title, more: H0.more }, one = (from) => { const to = dayOf(at(row, H.to)), s = minutes(at(row, H.s)) ?? minutes(at(row, H.date)), c = hue && (val(hue.opts).find((x) => x.v === L.value(row, hue.key)) || {}).c, tone = toneOf(c || "기본"), title = at(row, H.title) || L.title(row);
+      return { id: row, from, to: to > from ? to : from, s, e: s == null ? null : minutes(at(row, H.e)), title: title || L.noun, more: at(row, H.more), pri: 0, off: !!L.hint.off && L.value(row, L.hint.off) === true, tone, ...(L.about && L.about(row)) }; }; if (L.daysOn && d === H0.date) return L.daysOn(row, w).map(one); const from = dayOf(at(row, H.date)); return from ? one(from) : null; };
     return calPart(el, { rows, cols: slotCols(i), noun: L.noun, kind, lead: leadOf(t), day: sp && sp.day, event, value: (row, k) => String(shown(L, t.colOf[k], row) || ""), week: (S) => { if ((S.slots || {}).way !== TABLE) return null; const k = rowNow(i, S.slots), c = k && slotCols(i).find((x) => x.key === k), names = c ? optsOf(t)(k) : null; return { corner: c ? c.label : "", of: (e) => partsOf(i, e.id, k), names: (names || []).map((x) => (x && typeof x === "object" ? x.v : x)).filter((v) => rows.some((r) => partsOf(i, r, k).includes(v))) }; }, fx: (f, e) => fx(i, f, e), onSel: onSel || ((sel) => moved(i, sel)) });
   }
   /* 칸의 값들(여럿이면 하나씩) */
@@ -922,7 +909,6 @@ export function page(box, o, hk) {
     tool: (el) => { const k = el.dataset.k; if (k === "search") { if (T[P.tab].tbl) { if (P.find && !P.q) findSet(false); else findSet(true); } } else if (k === "settings") { P.tools = !P.tools; if (P.pop) popSet(null); else head(); } else if (k === "aside") asideToggle(); else if (k === "print") printNow(); else if (k === "add") addRow(P.tab); },
     view: (el) => { const k = el.dataset.k; if (k === "save") viewSave(); else if (k === "reset") viewReset(); else if (T[P.tab].tbl && (k === "filter" || k === "sort" || k === "group" || k === "hide" || k === "layout")) popSet(P.pop === k ? null : k); },
     twin: () => hk.go(Object.assign({ key: WK.twin.key, row: null, tab: "" }, keep())),
-    seg: (el) => shape({ axis: el.dataset.k === listOf(P.tab).axes.base ? null : el.dataset.k }),
     span: (el) => spanGo(+el.dataset.d), help: (el) => helpPop(el, o.help), spanpick: (el) => { const again = FC && FC.i === -1; chipOff(); if (!again) FC = spanPick(flEl, spanOf().day ? spanOf().day() : spanOf().now().from, (box) => over(box, el), (day) => { chipOff(); if (day) spanGo(day); }); }, cut: () => cutSet(!P.cutOn), fchip: (el) => chipOpen(+el.dataset.i, el), unsieve,
     chipx: (el) => { const k = el.dataset.k; if (k === "filter") ruleSet(T[P.tab], (R) => R.filter((_, n) => n !== +el.dataset.i)); else tsend(k === "sort" ? { type: "sort", list: [] } : k === "group" ? { type: "group", col: el.dataset.c } : { type: "colHideAll", hide: false }); },
     expand: () => { const t = T[P.tab], EV = A && A.side && A.side.at(); if (EV) return hk.go(EV.go); if (A && A.side && !A.inner) return hk.go({ row: t.arow, tab: P.side }); if (peekOf(t)) return hk.go(peekOf(t)); if (t.arow != null) hk.expand(t.arow, t.acol, P.tab); }, asidex: asideClose, asideback: asideBack,

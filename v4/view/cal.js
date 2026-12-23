@@ -127,7 +127,7 @@ export function calView(host, spec, env) {
   const table1 = (o) => {
     const k = look().row, days = weekOf(now.day, look().wd), of = (e) => valueOf(e, k).split(", "), color = tones(ITEMS, E), R = crew() ? rosterOf(Object.assign({ days, E }, Object.fromEntries(["staff", "hours", "leaves"].map((n, i) => [n, (got[STAFF[i]] || {}).rows || []])))) : null, all = o.E.concat(R ? finds(fits(R.plans)).map((e) => Object.assign(e, { tone: toneOf(color(e)) })) : []);
     const whole = R && !q.trim() && !now.sub.length && !now.filter.rules.some(live), names = [...new Set(all.flatMap(of).concat(whole ? R.names : []))].filter(Boolean).sort((a, b) => a.localeCompare(b, "ko", { numeric: true }));
-    return weekTable({ name: "주간 표", corner: rowName(k, WHO), days, E: all, of, names, face: k === "담당" ? (v) => pickCell({ opts: [{ v, t: v, kind: "직원", mark: PERSON }] }, v) : null, say: R ? (v) => R.say[v] || "" : null, dates: true, today: o.today, more: true, join }) || stateBox({ icon: "info", title: term().label + " 일정이 없습니다" });
+    return weekTable({ name: "주간 표", corner: rowName(k, WHO), days, E: all, of, names, face: k === "담당" ? (v) => pickCell({ opts: [{ v, t: v, kind: "직원", mark: PERSON }] }, v) : null, say: R ? (v) => R.say[v] || "" : null, today: o.today, more: true, join }) || stateBox({ icon: "info", title: term().label + " 일정이 없습니다" });
   };
   /* 한 칸에 들어가는 줄 수 = 실제로 놓인 한 주의 높이로 */
   function fit() {
