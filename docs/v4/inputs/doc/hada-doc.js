@@ -9,9 +9,9 @@
  * 몸짓: '/' 블록 메뉴 · '{' 채움 칸 · 글자를 고르면 서식 막대(굵게 · 기울임 · 밑줄 · 취소선 · 링크 · 색) · 줄임('# ' · '## ' · '- ' · '1. ' · '[] ' · '> ' · '---')
  *   Esc = 블록 고름(↑↓ · Shift+↑↓ · Enter · Del · Ctrl+D · Ctrl+C/X · Ctrl+A) · Ctrl+Shift+↑↓ 옮기기 · Ctrl+Shift+0~8 블록 종류 · Ctrl+/ 단축키 안내 · 마크다운 붙여넣기 = 블록으로
  * 원본: tools/editor/hada-doc.js · 도면: 서버 저장소 docs/기준/화면/편집기-261219.md */
-import { css } from '../../core/dom.js?v=7184d346';
-import { icon } from '../../icons/icon.js?v=7184d346';
-import { BLOCKS, TAG, COLORS, HELP, esc, colorOk, linkOk, blockName, shortcut, trigger, menuItems, menuStep, keyCmd, selCmd, selRange, selSet, selGo, selExtend, moveStep, dupSel, afterRemove, turnTo, numbers, enterRule, backToText, todoHit, callHit, dropAt, dropMoves, chipHtml, previewHtml, toMd, pasteParts, parseValue } from './logic.mjs?v=7184d346';
+import { css } from '../../core/dom.js?v=bc099de7';
+import { icon } from '../../icons/icon.js?v=bc099de7';
+import { BLOCKS, TAG, COLORS, HELP, esc, colorOk, linkOk, blockName, shortcut, trigger, menuItems, menuStep, keyCmd, selCmd, selRange, selSet, selGo, selExtend, moveStep, dupSel, afterRemove, turnTo, numbers, enterRule, backToText, todoHit, callHit, dropAt, dropMoves, chipHtml, previewHtml, toMd, pasteParts, parseValue } from './logic.mjs?v=bc099de7';
 (function () {
   if (typeof customElements === 'undefined' || customElements.get('hada-doc')) return;
   const CSS = css`

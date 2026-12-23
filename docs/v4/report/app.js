@@ -2,28 +2,28 @@
 //   차례: 대문(가정통신문 · 클래스 · 수강료) → 클래스를 누르면 그 클래스의 소식(→ 보고서 한 장) · 캘린더 · 교재 · 학습계획(대표 261224)
 //   start({ box 자리, call(요청) → Promise({ status, body }), open 처음 열 것('report-<id>' · 'letter-YYYY-MM' · 없으면 대문), fee(달) → 수강료 화면 주소(없으면 줄 없음), day 오늘 })
 // 서버: academy-guardian 의 reportView · letterView(서버 저장소 docs/화면-창구-연결.md 5-22). 보낸 보고서는 값이 고정이라 한 번 읽으면 다시 부르지 않음 · 요청 한도 = 분당 60
-import { esc, on, put, style } from "../core/dom.js?v=7184d346";
-import { icon } from "../icons/icon.js?v=7184d346";
-import { loadingBox, stateBox } from "../page/state.js?v=7184d346";
-import { N } from "../values/values.js?v=7184d346";
-import { newest, rows, today } from "./data.mjs?v=7184d346";
-import { fontCss, reportCss } from "./look.js?v=7184d346";
-import { PAGES } from "./pages.js?v=7184d346";
+import { esc, on, put, style } from "../core/dom.js?v=bc099de7";
+import { icon } from "../icons/icon.js?v=bc099de7";
+import { loadingBox, stateBox } from "../page/state.js?v=bc099de7";
+import { N } from "../values/values.js?v=bc099de7";
+import { bookKinds, bookWord, newest, rows, today } from "./data.mjs?v=bc099de7";
+import { fontCss, reportCss } from "./look.js?v=bc099de7";
+import { PAGES } from "./pages.js?v=bc099de7";
 const OFF = "링크가 꺼졌습니다", AT_ONCE = 4, NAV = [["feed", "소식", "doc"], ["cal", "캘린더", "cal"], ["book", "교재", "book"], ["plan", "학습계획", "flag"]];
 export function start(o) {
-  style(fontCss); style(reportCss); const S = { list: [], cls: "", student: "", pick: {}, on: {}, y: {} }, reports = new Map(), letters = new Map(); let R = null, draw = null, seq = 0;
+  style(fontCss); style(reportCss); const S = { list: [], cls: "", student: "", pick: {}, on: {}, y: {} }, reports = new Map(), letters = new Map(), kinds = new Map(); let R = null, draw = null, seq = 0;
   const once = (map, key, body) => { if (!map.has(key)) map.set(key, Promise.resolve(o.call(body)).then((r) => { if (r.status === 200 && r.body.ok) return r.body; throw { status: r.status, why: r.body.why }; }).catch((e) => { map.delete(key); throw e; })); return map.get(key); };
-  const get = (id) => once(reports, id || "", id ? { op: "reportView", report: id } : { op: "reportView" }).then((j) => { reports.set(j.report.id, Promise.resolve(j)); S.list = j.list || S.list; S.student = j.report.student || S.student; S.cls = S.cls || j.report.class; return j; });
+  const get = (id) => once(reports, id || "", id ? { op: "reportView", report: id } : { op: "reportView" }).then((j) => { reports.set(j.report.id, Promise.resolve(j)); kinds.set(j.report.class, (kinds.get(j.report.class) || []).concat(bookKinds(j.report))); S.list = j.list || S.list; S.student = j.report.student || S.student; S.cls = S.cls || j.report.class; return j; });
   const letter = (m) => once(letters, m || "", m ? { op: "letterView", month: m } : { op: "letterView" }).then((j) => { S.student = S.student || j.student || ""; return j; });
   let lost = false;
   async function some(ids) { const L = [...new Set(ids)], out = []; for (let i = 0; i < L.length; i += AT_ONCE) out.push(...(await Promise.all(L.slice(i, i + AT_ONCE).map((id) => get(id).then((j) => j.report, () => { lost = true; return null; }))))); return out.filter(Boolean); }
-  const C = { get, some, letter, list: () => S.list, student: () => S.student, day: o.day || today(), fee: !!o.fee, pick: (k, first) => S.pick[k] ?? first, on: (k) => !!S.on[k], at: (cls) => { S.cls = cls; } };
+  const C = { get, some, letter, list: () => S.list, student: () => S.student, day: o.day || today(), fee: !!o.fee, pick: (k, first) => S.pick[k] ?? first, on: (k) => !!S.on[k], word: () => bookWord(kinds.get(S.cls) || []), at: (cls) => { S.cls = cls; } };
 
   const inside = () => R.v !== "home" && R.v !== "letter";   /* 클래스 안 — 아래 탭은 여기에만 */
   function frame(body) {
     const v = R.v === "record" ? "book" : R.v === "report" ? "feed" : R.v, up = R.v === "report", back = '<button type="button" class="rp-ib" data-a="' + (up ? "feed" : "home") + '" aria-label="' + (up ? "소식" : "처음 화면") + '">' + icon("left", 22, 2) + "</button>";
     return (v === "home" ? "" : '<header class="rp-hd">' + back + "<b>" + esc(inside() ? S.cls : "가정통신문") + "</b>" + (S.student ? "<span>" + esc(S.student) + "</span>" : "") + "</header>") +
-      (inside() ? '<nav class="rp-nav" aria-label="메뉴">' + NAV.map(([k, t, ic]) => '<button type="button" data-a="nav" data-v="' + k + '"' + (k === v ? ' aria-current="page"' : "") + ">" + icon(ic, 22, 1.8) + t + "</button>").join("") + "</nav>" : "") + '<main class="rp-m">' + (lost ? stateBox({ icon: "info", title: "일부를 못 불러왔어요", sub: "잠시 뒤 다시 열어 주세요" }) : "") + body + "</main>";
+      (inside() ? '<nav class="rp-nav" aria-label="메뉴">' + NAV.map(([k, t, ic]) => '<button type="button" data-a="nav" data-v="' + k + '"' + (k === v ? ' aria-current="page"' : "") + ">" + icon(ic, 22, 1.8) + (k === "book" ? C.word() : t) + "</button>").join("") + "</nav>" : "") + '<main class="rp-m">' + (lost ? stateBox({ icon: "info", title: "일부를 못 불러왔어요", sub: "잠시 뒤 다시 열어 주세요" }) : "") + body + "</main>";
   }
   const paint = (html) => { const f = document.activeElement, k = f && o.box.contains(f) && f.dataset.a ? [...o.box.querySelectorAll('[data-a="' + f.dataset.a + '"]')].findIndex((e) => e === f) : -1, act = k >= 0 && f.dataset.a; put(o.box, '<div class="rp' + (inside() ? " in" : "") + '">' + html + "</div>"); if (act) { const e = o.box.querySelectorAll('[data-a="' + act + '"]')[k]; if (e) e.focus({ preventScroll: true }); } o.box.querySelectorAll('.pt-b[aria-selected="true"]').forEach((t) => { t.parentNode.scrollLeft = t.offsetLeft - N["간격-틀"]; }); };
   /* 길을 그림. 새 길이면 맨 위부터(소식은 보던 자리로), 같은 길(고른 값만 바뀜)이면 보던 자리 그대로 */
