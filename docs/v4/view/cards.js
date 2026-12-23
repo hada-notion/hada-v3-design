@@ -2,13 +2,13 @@
 //   cardsView(host, spec, env): spec = { group, cards { m 메뉴 구성, listOf(메뉴 key) → 그 메뉴의 명세(menus/server-list.js) 또는 null, now 보던 달 { day } } } · env = 보기 묶음(set.js)과 같음
 //     cardIs { 카드: { menu, when 조건, sum 더할 열(없으면 줄 수), unit } } — 화면은 세기만 하고 숫자를 지어내지 않음
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 160
-import { condOf } from "../core/cond.mjs?v=f0f780f0";
-import { css, esc, on, put, style } from "../core/dom.js?v=f0f780f0";
-import { span, step, ymd } from "../core/span.mjs?v=f0f780f0";
-import { numBody, numCss } from "../dash/num.js?v=f0f780f0";
-import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=f0f780f0";
-import { spanCss, spanNav } from "../page/span.js?v=f0f780f0";
-import { SOON, loadingBox, stateBox, stateCss } from "../page/state.js?v=f0f780f0";
+import { condOf } from "../core/cond.mjs?v=c2c804f0";
+import { css, esc, on, put, style } from "../core/dom.js?v=c2c804f0";
+import { span, step, ymd } from "../core/span.mjs?v=c2c804f0";
+import { numBody, numCss } from "../dash/num.js?v=c2c804f0";
+import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=c2c804f0";
+import { spanCss, spanNav } from "../page/span.js?v=c2c804f0";
+import { SOON, loadingBox, stateBox, stateCss } from "../page/state.js?v=c2c804f0";
 
 const cardsCss = css`
 .nc{padding:var(--간격-틀);display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--크기-220),1fr));gap:var(--간격-묶음)}
