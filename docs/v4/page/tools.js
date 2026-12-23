@@ -7,8 +7,8 @@
 // 자리 기준: 서버 저장소 docs/결정/화면/머리접기-보조창-단추.md(보조창 단추 = 도구 단추 맨 끝) · 보기설정-줄-아이콘.md(아이콘만 · 초기화 · 저장과 도구 단추가 한 줄)
 //   켜진 것 칩 = tools/menus/parts/core/02-markup.txt 설정 줄의 칩(높이 28 · 강조 연한 바탕 · 강조 글자 · × 24) — 초기화 · 저장과 도구 단추 사이 같은 줄(좁으면 말줄임)
 // 지금 일이 있는 단추: search(찾기 칸) · settings(보기 설정 줄 여닫기) · add(새 줄 등록) · aside(보조창 여닫기) · 보기 설정 줄의 초기화 · 저장 · 필터 · 정렬 · 그룹화 · 숨기기. 나머지는 단추만 제자리에 있다.
-import { css, esc } from "../core/dom.js?v=1bbf0f08";
-import { icon } from "../icons/icon.js?v=1bbf0f08";
+import { css, esc } from "../core/dom.js?v=f0f780f0";
+import { icon } from "../icons/icon.js?v=f0f780f0";
 export const toolsCss = css`
 .pl{flex:0 1 auto;min-width:0;margin-left:auto;display:flex;align-items:center;gap:var(--간격-붙임);padding-bottom:var(--간격-붙임)}
 .pl-b[aria-pressed="true"],.pl-b[aria-pressed="true"]:hover{background:var(--강조-연한바탕);color:var(--강조)}

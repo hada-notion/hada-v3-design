@@ -5,18 +5,18 @@
 //   카드 하나 = 머리(이름 · 종류 · 설정 ⋯, 아래 한 줄) + 보기 하나 + 줄 보기는 "모두 보기 ›". 숫자 카드는 작은 이름 · 큰 수 · 아랫줄(num.js). 설정 단추 = 그 카드의 이름 · 종류 · 셈 · 필터 · 정렬 · 자리 · 크기 · 차례 · 삭제
 //   칸 수 = 폭이 정함(넓으면 4 · 좁으면 2)
 // 규칙: 서버 저장소 docs/결정/화면/레이아웃-이름.md · 격자-카드-최소-크기.md · 설정-단추-순서.md
-import { css, esc, style } from "../core/dom.js?v=1bbf0f08";
-import { icon, line } from "../icons/icon.js?v=1bbf0f08";
-import { ymd } from "../core/span.mjs?v=1bbf0f08";
-import { N } from "../values/values.js?v=1bbf0f08";
-import { toneOf } from "../inputs/pick-board/draw.js?v=1bbf0f08";
-import { boardCss } from "../board/draw.js?v=1bbf0f08";
-import { place as slotPut } from "../board/logic.mjs?v=1bbf0f08";
-import { slotLine, viewPopCss, vpPick } from "../page/viewpop.js?v=1bbf0f08";
-import { filterPop } from "../view/filter-pop.js?v=1bbf0f08";
-import * as T from "../table/logic.mjs?v=1bbf0f08";
-import { numBody, numCss } from "./num.js?v=1bbf0f08";
-import { calc, clean, firstCards, fits, HEIGHTS, COLS, isChart, isRows, monthly, REST, scale, slices, tally, tones, TYPES } from "./logic.mjs?v=1bbf0f08";
+import { css, esc, style } from "../core/dom.js?v=f0f780f0";
+import { icon, line } from "../icons/icon.js?v=f0f780f0";
+import { ymd } from "../core/span.mjs?v=f0f780f0";
+import { N } from "../values/values.js?v=f0f780f0";
+import { toneOf } from "../inputs/pick-board/draw.js?v=f0f780f0";
+import { boardCss } from "../board/draw.js?v=f0f780f0";
+import { place as slotPut } from "../board/logic.mjs?v=f0f780f0";
+import { slotLine, viewPopCss, vpPick } from "../page/viewpop.js?v=f0f780f0";
+import { filterPop } from "../view/filter-pop.js?v=f0f780f0";
+import * as T from "../table/logic.mjs?v=f0f780f0";
+import { numBody, numCss } from "./num.js?v=f0f780f0";
+import { calc, clean, firstCards, fits, HEIGHTS, COLS, isChart, isRows, monthly, REST, scale, slices, tally, tones, TYPES } from "./logic.mjs?v=f0f780f0";
 
 const dashCss = css`
 .ds{height:100%;overflow-y:auto;outline:none;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}

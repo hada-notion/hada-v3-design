@@ -5,11 +5,11 @@
 //   editor(옵션, 목록들, 바뀜) → 고르기 판의 edit(색 · 순서) 또는 null — 목록이 여럿이면 바뀐 값이 든 목록만 고침. TOP = 분류의 목록, TAG = 분류마다 세부의 목록
 //   통합캘린더 줄에는 분류가 없어 줄이 온 표로 나눈다(8분류의 뜻 = 서버 저장소 docs/결정/제품/일정-분류-8가지.md). 세부 · 시각은 메뉴 목록(TWIN)을 같이 읽어 맞춤
 //   색 = 옵션 한 곳(docs/결정/화면/일정-세부-색-한-곳.md). 옵션에 색이 없는 세부 = 그 분류에서 안 쓴 색을 옵션 차례 → REST 차례로(보이는 일정과 상관없이 늘 같음)
-import { cellText } from "../server/rows.mjs?v=1bbf0f08";
-import { spare } from "../server/options.mjs?v=1bbf0f08";
-import { LESSON } from "../menus/states.mjs?v=1bbf0f08";
-import { dayOf } from "../core/span.mjs?v=1bbf0f08";
-import { minutes } from "./logic.mjs?v=1bbf0f08";
+import { plainText } from "../server/rows.mjs?v=f0f780f0";
+import { spare } from "../server/options.mjs?v=f0f780f0";
+import { LESSON } from "../menus/states.mjs?v=f0f780f0";
+import { dayOf } from "../core/span.mjs?v=f0f780f0";
+import { minutes } from "./logic.mjs?v=f0f780f0";
 
 const ALL = "통합캘린더", OPTS = "옵션항목";
 const TOPS = { "학원": "파랑", "업무": "갈색", "근무": "빨강", "학생": "초록", "학사": "보라", "수업": "주황", "재무": "노랑", "발송": "분홍" };
@@ -35,7 +35,7 @@ export const WHOLE = "홈/통합일정";   /* 다른 분류의 원본 메뉴를 
 /* 이 캘린더의 분류 = 처음 켜 둘 것(대표 261223: 어느 캘린더든 분류를 풀면 전체 일정) */
 export const homes = (m) => (m.key === WHOLE ? FIRST : byTop(m) ? m.chips : [(LIST[m.view] || {}).top || Object.keys(TOPS).find((t) => m.chips.every((c) => REST[t] && REST[t].includes(c)))].filter(Boolean));
 export const needs = () => [OPTS, ALL].concat(Object.keys(TWIN));
-const rowsOf = (r) => (r && r.ok ? r.rows : []), get = (x) => (k) => cellText(x.cells[k]);
+const rowsOf = (r) => (r && r.ok ? r.rows : []), get = (x) => (k) => plainText(x.cells[k]);
 const PART = new Set(Object.values(REST).flat()), parts = (v) => { const L = v.split(" · "); return L.every((x) => PART.has(x)) ? L : [v]; };   /* '수강 시작 · 종료' = 옵션 하나에 세부 둘 */
 export const tops = (O) => { const L = O.of(TOP).filter((o) => TOPS[o.v]), c = Object.fromEntries(L.map((o) => [o.v, o.c])); return [...new Set(L.map((o) => o.v).concat(Object.keys(TOPS)))].map((v) => ({ v, t: v, c: c[v] || TOPS[v] })); };
 /* 분류 하나의 세부들 — 옵션 순서 → REST 차례 → 그 밖(이름 차례): Map(이름 → { v, t, c, on 늘 고를 수 있는가 — 쓰는 옵션, 목록이 없는 분류면 REST 모두 }) */
