@@ -1,19 +1,25 @@
 // 메뉴의 본문 부품(part) → 격자 · 교차표 한 장. 모양은 마스터(cal/draw.js 주간 · cross/draw.js 교차표)가, 여기는 어느 열이 어느 자리인지만.
 //   GRIDS[part](h) → (줄들, 탭이 거는 값) → 글 또는 ""(그릴 것이 없음). h = { val(줄, 열) 보이는 글, id(줄, 열) 서버가 준 값, tone(열, 값) → [바탕, 글자, 띠], opts(열) → [값], lists(보기 이름) → 읽어 둔 줄 [{ row, cells }], at(줄, 칸) }
 //   PICKS[part] = 같이 읽어 둘 보기 · LINK[part] = 고른 칸을 한 번 더 누르면 그 자료로 가는 열
-import { weekOf, minutes } from "../cal/logic.mjs?v=226849c8";
-import { calCss, weekHtml } from "../cal/draw.js?v=226849c8";
-import { DEF } from "../cal/look.mjs?v=226849c8";
-import { style } from "../core/dom.js?v=226849c8";
-import { card, crossCss, crossHtml, mark } from "../cross/draw.js?v=226849c8";
+import { clock, weekOf, minutes } from "../cal/logic.mjs?v=74a7d424";
+import { calCss, weekHtml } from "../cal/draw.js?v=74a7d424";
+import { DEF } from "../cal/look.mjs?v=74a7d424";
+import { style } from "../core/dom.js?v=74a7d424";
+import { card, crossCss, crossHtml, mark } from "../cross/draw.js?v=74a7d424";
 const DAYS = ["월", "화", "수", "목", "금", "토", "일"], uniq = (L) => [...new Set(L)];
 export const PICKS = { "과목지도": ["코스목록", "단계목록"] }, LINK = { "주간시간표": "클래스", "과목지도": "라이브러리" };
+const WEEK0 = weekOf("2024-01-01"), SLOT = ["요일", "시작", "끝"];   /* 날짜 없이 요일만 있는 한 주 = 아무 한 주에 놓고 그림 */
+/* 격자에서 끌기: at(줄) → 그 줄의 자리(옮길 수 없으면 null) · put(자리) → { 열: 값 } · gap 눈금 분 */
+export const DRAGS = {
+  "주간시간표": (h) => ({ gap: 10, at(row) { const i = DAYS.indexOf(h.val(row, "요일")), s = minutes(h.val(row, "시작")), t = h.tone("클래스", h.val(row, "클래스")); return i < 0 || s == null || !SLOT.every(h.free) ? null : { id: row, from: WEEK0[i], to: WEEK0[i], s, e: minutes(h.val(row, "끝")), title: h.val(row, "클래스"), tone: t }; },
+    put: (z) => ({ 요일: DAYS[WEEK0.indexOf(z.day || z.from)], 시작: clock(z.s), 끝: clock(z.e) }) }),
+};
 export const GRIDS = {
   /* 한 주 모양 하나: 색 = 클래스, 띠 = 시즌(없으면 클래스) · 겹치면 나란히, 같은 강의실 · 강사와 겹친 것은 빨간 테두리(서버 저장소 docs/결정/화면/시간표-한-주-캘린더.md) */
   "주간시간표": (h) => (rows) => {
     style(calCss);
-    const W = weekOf("2024-01-01"), E = rows.map((row) => { const i = DAYS.indexOf(h.val(row, "요일")), s = minutes(h.val(row, "시작")), t = h.tone("클래스", h.val(row, "클래스")), z = h.val(row, "시즌"), hit = ["겹침", "강사겹침"].filter((k) => h.val(row, k) && h.val(row, k) !== "false");
-      return i < 0 || s == null ? null : { id: row, from: W[i], to: W[i], s, e: minutes(h.val(row, "끝")), title: h.val(row, "클래스"), more: [h.val(row, "강사"), h.val(row, "강의실")].filter(Boolean).join(" · "), tone: [t[0], t[1], z ? h.tone("시즌", z)[2] : t[2]], hit: hit.length > 0 }; }).filter(Boolean);
+    const W = WEEK0, E = rows.map((row) => { const i = DAYS.indexOf(h.val(row, "요일")), s = minutes(h.val(row, "시작")), t = h.tone("클래스", h.val(row, "클래스")), z = h.val(row, "시즌"), hit = ["겹침", "강사겹침"].filter((k) => h.val(row, k) && h.val(row, k) !== "false");
+      return i < 0 || s == null ? null : { id: row, grab: SLOT.every(h.free) ? { time: true, stop: true } : null, tip: hit.length ? "겹침 " + uniq(hit.map((k) => h.val(row, k))).join(", ") : "", from: W[i], to: W[i], s, e: minutes(h.val(row, "끝")), title: h.val(row, "클래스"), more: [h.val(row, "강사"), h.val(row, "강의실")].filter(Boolean).join(" · "), tone: [t[0], t[1], z ? h.tone("시즌", z)[2] : t[2]], hit: hit.length > 0 }; }).filter(Boolean);
     return weekHtml({ day: W[0], E, max: 1, plain: true, L: DEF });
   },
   /* 과목마다 지도 하나: 줄 = 코스 · 열 = 단계 · 칸 = 교재 한 권 */

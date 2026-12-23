@@ -1,8 +1,9 @@
 // 읽는 보기 — 격자 · 교차표처럼 글로 다 그려 넣는 보기를 표(table/draw.js)와 같은 이음새로 감싼다. 어느 메뉴 · 어떤 모양인지 모른다.
-//   plain(box, o) → { send, redraw, focus, show, state, slots, chips, destroy } · o = { rows, cols, noun, name 보기 이름, lead 줄을 고를 때의 열, draw(줄들) → 글(줄 하나 = data-id), top(box) 처음 한 번 굴릴 자리, after() 그릴 때마다, link 다른 자료를 가리키는 열, onSel, fx }
+//   plain(box, o) → { send, redraw, focus, show, state, slots, chips, destroy } · o = { rows, cols, noun, name 보기 이름, lead 줄을 고를 때의 열, draw(줄들) → 글(줄 하나 = data-id), top(box) 처음 한 번 굴릴 자리, after() 그릴 때마다, link 다른 자료를 가리키는 열, drag 끌기(cal/drag.js dragOn 의 것 — over 는 여기서) 있으면, onSel, fx }
 //   누름 = 고르고 보조창 · 한 번 더 = 그 자료로(link) · 방향키 = 앞 · 뒤 줄 · Enter · Space = 보조창 · Esc = 풂 · Ctrl+Z · Ctrl+Y · 우클릭 = 줄 메뉴
-import * as T from "../table/logic.mjs?v=226849c8";
-import { css, put, style } from "../core/dom.js?v=226849c8";
+import { dragOn } from "../cal/drag.js?v=74a7d424";
+import * as T from "../table/logic.mjs?v=74a7d424";
+import { css, put, style } from "../core/dom.js?v=74a7d424";
 const plainCss = css`
 .pn{height:100%;box-sizing:border-box;display:flex;flex-direction:column;overflow:auto;outline:none}
 `;
@@ -10,7 +11,8 @@ const STEP = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 };
 export function plain(box, o) {
   style(plainCss); let s = T.init({ rows: o.rows, cols: o.cols, groupMax: 0 }), seen = false; box.className += " pn"; box.tabIndex = 0; box.setAttribute("role", "group"); box.setAttribute("aria-label", o.noun + " " + o.name);
   const all = () => [...box.querySelectorAll("[data-id]")], show = (row) => { const el = all().find((x) => x.dataset.id === row); if (el) el.scrollIntoView({ block: "nearest", inline: "nearest" }); };
-  function draw() { put(box, o.draw(s.rows)); if (o.after) o.after(); all().forEach((el) => el.classList.toggle("on", !!s.sel && s.sel.row === el.dataset.id)); if (!seen && s.rows.length) { seen = true; if (o.top) o.top(box); } }
+  let late = false; const drag = o.drag && dragOn(box, Object.assign({}, o.drag, { over() { if (late) draw(); } }));
+  function draw() { if (drag && drag.busy()) { late = true; return; } late = false; const was = box.firstElementChild, y = was ? was.scrollTop : 0; put(box, o.draw(s.rows)); if (y && box.firstElementChild) box.firstElementChild.scrollTop = y;   /* 굴린 자리는 그대로 */ if (o.after) o.after(); all().forEach((el) => el.classList.toggle("on", !!s.sel && s.sel.row === el.dataset.id)); if (!seen && s.rows.length) { seen = true; if (o.top) o.top(box); } }
   function send(ev, e) {
     const a = s.sel, r = T.on(s, ev); s = r.s; draw(); for (const f of r.fx) { if (f.t === "eat") { if (e) e.preventDefault(); } else if (f.t === "scrollTo") show(f.row); else if (f.t !== "open") o.fx(f, e); }
     if (a ? !s.sel || a.row !== s.sel.row : !!s.sel) o.onSel(s.sel); return r.fx;
@@ -27,5 +29,5 @@ export function plain(box, o) {
     },
   };
   Object.keys(H).forEach((k) => box.addEventListener(k, H[k])); draw();
-  return { el: box, send, redraw: draw, focus: () => { if (!box.contains(document.activeElement)) box.focus({ preventScroll: true }); }, show, state: () => s, slots: () => ({}), chips: () => [], destroy() { Object.keys(H).forEach((k) => box.removeEventListener(k, H[k])); } };
+  return { el: box, send, redraw: draw, focus: () => { if (!box.contains(document.activeElement)) box.focus({ preventScroll: true }); }, show, state: () => s, slots: () => ({}), chips: () => [], destroy() { if (drag) drag.destroy(); Object.keys(H).forEach((k) => box.removeEventListener(k, H[k])); } };
 }
