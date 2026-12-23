@@ -3,7 +3,7 @@
 //     W = 구성의 weekly { period [시작 열, 끝 열], twin, filters [열 | { name, view, row, by }] } · h = { val(줄, 열) 보이는 글, id(줄) → 서버 id, at(받아 둔 줄, 칸), all(보기) → 받아 둔 줄들, opts(보기) → 선택지, field(열) → 항목 구성, week() → { from, to }, today() }
 //   carried(W, h, 짝 메뉴의 항목들) → { chips, test } 같은 꼴 — 들고 간 필터 중 짝에도 있는 것(같은 열 · 같은 보기에서 고르는 열). 짝은 캘린더(view/cal.js)라 h.val(일정, 칸) · h.opts(보기, 칸)
 // 정한 것: 서버 저장소 docs/결정/화면/시간표-한-주-캘린더.md
-import { dayOf, step, weekday } from "../core/span.mjs?v=94ff9348";
+import { dayOf, step, weekday } from "../core/span.mjs?v=0ed956f4";
 const DAYS = "일월화수목금토", NAME = { "강사": "담당강사" }, SEASON = "시즌목록";
 const over = (a, b, w) => (!a || a <= w.to) && (!b || b >= w.from), dayIn = (w, name) => { for (let i = 0, d = w.from; i < 7; i++, d = step("day", d, 1)) if (DAYS[weekday(d)] === name) return d; return ""; };
 const one = (h, key, col, view) => ({ key, name: NAME[key] || h.field(key).name, opts: () => h.opts(view, col), hit: (V) => (row) => V.includes(h.val(row, col)) });

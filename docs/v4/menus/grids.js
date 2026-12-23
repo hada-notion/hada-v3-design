@@ -2,13 +2,13 @@
 //   GRIDS[part](h) → (줄들, 탭이 거는 값) → 글 또는 ""(그릴 것이 없음). h = { val(줄, 열) 보이는 글, id(줄, 열) 서버가 준 값, tone(열, 값) → [바탕, 글자, 띠], opts(열) → [값], lists(보기 이름) → 읽어 둔 줄 [{ row, cells }], at(줄, 칸), face(열, 값) → 표지 + 이름, makes() 더할 수 있는가, day() 보고 있는 주의 첫날(없으면 날짜 없는 한 주), today() }
 //   AXES[part] = 화면에서 바꿔 보는 세로 기준들 [[값, 이름]] — '없음' 날마다 쌓기 · '시간' 시간대 · 열 이름 = 그 값마다 한 줄. 처음 것은 메뉴 구성의 axis(없으면 바꿔 볼 것도 없이 시간대). 그릴 때 셋째 값 { axis, whole 거르지 않았는가 }
 //   PICKS[part] = 같이 읽어 둘 보기 · LINK[part] = 고른 칸을 한 번 더 누르면 그 자료로 가는 열
-import { clock, weekOf, minutes } from "../cal/logic.mjs?v=94ff9348";
-import { weekday } from "../core/span.mjs?v=94ff9348";
-import { calCss, weekHtml } from "../cal/draw.js?v=94ff9348";
-import { weekTable } from "../cal/week-table.js?v=94ff9348";
-import { DEF } from "../cal/look.mjs?v=94ff9348";
-import { style } from "../core/dom.js?v=94ff9348";
-import { blank, card, crossCss, crossHtml, mark } from "../cross/draw.js?v=94ff9348";
+import { clock, weekOf, minutes } from "../cal/logic.mjs?v=0ed956f4";
+import { weekday } from "../core/span.mjs?v=0ed956f4";
+import { calCss, weekHtml } from "../cal/draw.js?v=0ed956f4";
+import { weekTable } from "../cal/week-table.js?v=0ed956f4";
+import { DEF } from "../cal/look.mjs?v=0ed956f4";
+import { style } from "../core/dom.js?v=0ed956f4";
+import { blank, card, crossCss, crossHtml, mark } from "../cross/draw.js?v=0ed956f4";
 const DAYS = ["월", "화", "수", "목", "금", "토", "일"], uniq = (L) => [...new Set(L)];
 export const AXES = { "주간시간표": [["없음", "요일별"], ["강사", "강사별"], ["강의실", "강의실별"], ["시간", "시간대"]] };
 export const PICKS = { "과목지도": ["코스목록", "단계목록", "과목목록"] }, LINK = { "주간시간표": "클래스", "과목지도": "라이브러리" };
