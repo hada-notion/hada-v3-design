@@ -6,42 +6,42 @@
 //   색 = 필터 칩 1단계 → 왼쪽 띠, 2단계 → 바탕(보기-색-규칙.md — 대표 261223). 휴강은 회색 · 일정을 누르면 어느 캘린더든 공통 일정 보조창 먼저(캘린더-한-모델과-단면.md) — 보기만, 고치는 것은 [이동]한 원본에서
 // 키: 화살표 = 하루 · 한 주(보조창이 열려 있으면 앞뒤 일정) · PageUp · PageDown = 한 달 · 숫자 = 보이는 요일 · Alt+휠 = 확대 · 축소 · Ctrl+F = 찾기 · Alt+] = 보조창 · Esc = 가장 안쪽 겹 하나(서버 저장소 docs/기준/화면/단축키.md)
 // 자기 일정 = 끌어 옮기기 · 끝을 끌어 늘리기 · 우클릭 메뉴 · Ctrl+Z(cal-do.js). 빈 곳을 끌거나 두 번 누르면 그 자리가 채워진 추가 창
-import { css, on, put, style } from "../core/dom.js?v=c8b0565d";
-import { place, unplace } from "../core/pop.js?v=c8b0565d";
-import { calViews, originOf } from "../menus/fields.mjs?v=c8b0565d";
-import { pieces, span, step, ymd } from "../core/span.mjs?v=c8b0565d";
-import { HOUR, bundle, clock, onDay } from "../cal/logic.mjs?v=c8b0565d";
-import { STAFF, rosterCss, rosterHtml } from "../cal/roster.mjs?v=c8b0565d";
-import { AGENDA, MONTH, ROSTER, VIEWS, WEEK, YEAR, clean, digit, frame, parts, turn, walk, zoom } from "../cal/look.mjs?v=c8b0565d";
-import { card, columns, ranked, sift, toolChips, valueOf } from "../cal/props.mjs?v=c8b0565d";
-import { tipOn } from "../cal/tip.js?v=c8b0565d";
-import { TAG, TOP, WHOLE, editor, events, homes, needs, seats, subsOf, tones, tops } from "../cal/source.mjs?v=c8b0565d";
-import { agendaHtml, calCss, dayName, hourPos, listHtml, monthHtml, weekHtml, yearHtml } from "../cal/draw.js?v=c8b0565d";
-import { findInput } from "../inputs/find/draw.js?v=c8b0565d";
-import { pickCell, pickInput, toneOf } from "../inputs/pick-board/draw.js?v=c8b0565d";
-import { infoRows } from "../info/rows.js?v=c8b0565d";
-import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=c8b0565d";
-import { asideCss, asideFrame, asideGrip, asideHead, asideMove } from "../page/aside.js?v=c8b0565d";
-import { spanCss, spanNav } from "../page/span.js?v=c8b0565d";
-import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=c8b0565d";
-import { optPop, viewPopCss } from "../page/viewpop.js?v=c8b0565d";
-import { tabsCss } from "../page/tabs.js?v=c8b0565d";
-import { stateBox } from "../page/state.js?v=c8b0565d";
-import { N } from "../values/values.js?v=c8b0565d";
-import { BRANCH } from "../server/branch.js?v=c8b0565d";
-import { optionLists } from "../server/options.mjs?v=c8b0565d";
-import { say } from "../server/rows.mjs?v=c8b0565d";
-import { findTest, live, ymd as dayNum } from "../table/filter.mjs?v=c8b0565d";
-import { SRV } from "../server/server.js?v=c8b0565d";
-import { addWin, editWin } from "./cal-form.js?v=c8b0565d";
-import { dragOn } from "../cal/drag.js?v=c8b0565d";
-import { calDo } from "./cal-do.js?v=c8b0565d";
-import { calTools } from "./cal-tools.js?v=c8b0565d";
-import { inputOf } from "./inputs.js?v=c8b0565d";
-import { viewPageCss } from "./page.js?v=c8b0565d";
-import { printOut } from "./print.js?v=c8b0565d";
-import { spanPick } from "./span-pick.js?v=c8b0565d";
-import { viewSet, viewSetCss } from "./set.js?v=c8b0565d";
+import { css, on, put, style } from "../core/dom.js?v=3bd948ba";
+import { place, unplace } from "../core/pop.js?v=3bd948ba";
+import { calViews, originOf } from "../menus/fields.mjs?v=3bd948ba";
+import { pieces, span, step, ymd } from "../core/span.mjs?v=3bd948ba";
+import { HOUR, bundle, clock, onDay } from "../cal/logic.mjs?v=3bd948ba";
+import { STAFF, rosterCss, rosterHtml } from "../cal/roster.mjs?v=3bd948ba";
+import { AGENDA, MONTH, ROSTER, VIEWS, WEEK, YEAR, clean, digit, frame, parts, turn, walk, zoom } from "../cal/look.mjs?v=3bd948ba";
+import { card, columns, ranked, sift, toolChips, valueOf } from "../cal/props.mjs?v=3bd948ba";
+import { tipOn } from "../cal/tip.js?v=3bd948ba";
+import { TAG, TOP, WHOLE, editor, events, homes, needs, seats, subsOf, tones, tops } from "../cal/source.mjs?v=3bd948ba";
+import { agendaHtml, calCss, dayName, hourPos, listHtml, monthHtml, weekHtml, yearHtml } from "../cal/draw.js?v=3bd948ba";
+import { findInput } from "../inputs/find/draw.js?v=3bd948ba";
+import { pickCell, pickInput, toneOf } from "../inputs/pick-board/draw.js?v=3bd948ba";
+import { infoRows } from "../info/rows.js?v=3bd948ba";
+import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=3bd948ba";
+import { asideCss, asideFrame, asideGrip, asideHead, asideMove } from "../page/aside.js?v=3bd948ba";
+import { spanCss, spanNav } from "../page/span.js?v=3bd948ba";
+import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=3bd948ba";
+import { optPop, viewPopCss } from "../page/viewpop.js?v=3bd948ba";
+import { tabsCss } from "../page/tabs.js?v=3bd948ba";
+import { stateBox } from "../page/state.js?v=3bd948ba";
+import { N } from "../values/values.js?v=3bd948ba";
+import { BRANCH } from "../server/branch.js?v=3bd948ba";
+import { optionLists } from "../server/options.mjs?v=3bd948ba";
+import { say } from "../server/rows.mjs?v=3bd948ba";
+import { findTest, live, ymd as dayNum } from "../table/filter.mjs?v=3bd948ba";
+import { SRV } from "../server/server.js?v=3bd948ba";
+import { addWin, editWin } from "./cal-form.js?v=3bd948ba";
+import { dragOn } from "../cal/drag.js?v=3bd948ba";
+import { calDo } from "./cal-do.js?v=3bd948ba";
+import { calTools } from "./cal-tools.js?v=3bd948ba";
+import { inputOf } from "./inputs.js?v=3bd948ba";
+import { viewPageCss } from "./page.js?v=3bd948ba";
+import { printOut } from "./print.js?v=3bd948ba";
+import { spanPick } from "./span-pick.js?v=3bd948ba";
+import { viewSet, viewSetCss } from "./set.js?v=3bd948ba";
 
 export const calViewCss = css`
 .cv-go{margin:var(--간격-칸여백) 0 0;font-size:var(--글자-14)}
@@ -101,15 +101,18 @@ export function calView(host, spec, env) {
     if (FC) { const b = headEl.querySelector('[data-pg="fchip"][data-i="' + FC.i + '"]'); if (b) over(FC.el, b); }
   }
   function draw() {
-    if (DRAG && DRAG.busy()) return; TIP.off(); pickOut();   /* 끄는 동안은 판을 그대로 — 놓으면 다시 그림 */
+    if (DRAG && DRAG.busy()) return; const was = box.querySelector(".cx"), side = was && was.at === sideKey() ? was.scrollLeft : null; TIP.off(); pickOut();   /* 끄는 동안은 판을 그대로 — 놓으면 다시 그림 */
     head(); popOff();
     if (why) { box.innerHTML = '<div role="status">' + stateBox({ icon: "info", title: "일정을 읽지 못했습니다", sub: why, act: { do: "again", label: "다시 읽기" } }) + "</div>"; return; }
     const cal = look().cal, r = cal === AGENDA ? term() : range(), has = (L) => L.some((e) => e.to >= r.from && e.from <= r.to), t = new Date(), o = { day: now.day, L: look(), at: aim ? now.day : "", today: today(), now: t.getHours() * HOUR + t.getMinutes(), E: drawn, none: !got["통합캘린더"] || has(shown) ? "" : q.trim() ? "찾는 일정이 이 기간에 없습니다 · Enter를 누르면 앞뒤 석 달에서 찾습니다" : cal !== AGENDA ? "" : has(E) ? "조건에 맞는 일정이 없습니다 · 필터를 바꿔 보세요" : term().label + " 일정이 없습니다" };
     if (cal === WEEK) { const was = box.querySelector(".cx.week"), y = was && seenY ? (was.scrollTop + was.clientHeight / 2) / was.scrollHeight : null, first = Math.min(...shown.filter((e) => e.s != null).map((e) => e.s)); put(box, weekHtml(Object.assign(o, { max: ROW_MAX })));
       const w = box.firstChild; seenY = E.length > 0; tall(w.lastChild); w.scrollTop = y != null ? Math.round(y * w.scrollHeight - w.clientHeight / 2) : (first < Infinity ? hourPos(w.lastChild, first) * w.lastChild.offsetHeight - N["크기-20"] : 0); }   /* 처음에는 첫 일정이 보이게 */
     else put(box, cal === YEAR ? yearHtml(Object.assign(o, { max: YEAR_MAX })) : cal === AGENDA ? agendaHtml(Object.assign(o, r)) : cal === ROSTER ? roster(o) : monthHtml(Object.assign(o, { max: fit() })));
-    mark();
+    mark(); sideTo(side);
   }
+  /* 옆으로 밀어 보는 폭(휴대폰): 처음에는 보는 날이 보이게, 다시 그려도 보던 자리 */
+  const sideKey = () => look().cal + term().from;
+  function sideTo(x) { const el = box.querySelector(".cx"); if (!el) return; el.at = sideKey(); if (el.scrollWidth <= el.clientWidth) return; const d = el.querySelector('.cx-n.now,[data-day="' + now.day + '"]'); el.scrollLeft = x != null ? x : d ? d.getBoundingClientRect().right - el.getBoundingClientRect().right + el.clientWidth / 2 : 0; }
   const roster = (o) => { const [staff, hours, leaves] = STAFF.map((k) => ((got[k] || {}).ok ? got[k].rows : [])); return rosterHtml(Object.assign(o, { staff, hours, leaves })) || (got[STAFF[0]] ? stateBox({ icon: "info", title: "근무하는 직원이 없습니다" }) : ""); };
   /* 눈금 사이 높이는 그대로 두고 단계만 바뀜 = 60분일 때의 높이(24시간이 화면에 가득)를 단계만큼 늘림 */
   const tall = (el) => { el.style.minHeight = ""; if (look().gap < HOUR) el.style.minHeight = (el.offsetHeight * HOUR) / look().gap + "px"; };

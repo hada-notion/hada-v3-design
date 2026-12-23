@@ -2,8 +2,8 @@
 //   눌림 이름(data-act): chat(펴기 · 접기)
 // 원본: project/Full.dc.html ▼틀:채팅 227~346줄 — 접힘 줄 337~344 · 스레드 머리 243~249 · 대화 자리 254~256 · 입력 칸 294~303
 // 지금 없는 것(모양만 · 눌러도 일 없음): 채팅 목록 · 대화 안 검색 · 알림 끄기 · 입력 도구 · 화면 가리키기 · 발송 · 폭 끌기 — 채팅 데이터를 서버에 붙이는 판에서 채움
-import { css, esc } from "../core/dom.js?v=c8b0565d";
-import { icon } from "../icons/icon.js?v=c8b0565d";
+import { css, esc } from "../core/dom.js?v=3bd948ba";
+import { icon } from "../icons/icon.js?v=3bd948ba";
 export const chatCss = css`
 .ch{grid-column:3;grid-row:2;display:flex;min-height:0;min-width:0}
 .ch-rail,.ch-open{flex:none;box-sizing:border-box;display:flex;flex-direction:column;background:var(--회색-1);border-left:var(--선-구분)}
@@ -33,7 +33,6 @@ export const chatCss = css`
 .ch-point{white-space:nowrap;flex:none;height:var(--크기-28);display:flex;align-items:center;gap:var(--간격-붙임);padding:0 var(--간격-9) 0 var(--간격-7);border:0;border-radius:var(--모서리-4);background:var(--강조-연한바탕);color:var(--강조);font-family:inherit;font-size:var(--글자-12);font-weight:var(--굵기-500);cursor:pointer}
 .ch-point svg{flex:none;position:relative;top:var(--간격-1)}
 .ch-send{flex:none;width:var(--크기-40);height:var(--크기-40);border:0;border-radius:var(--모서리-둥근);background:var(--틀-고리);color:var(--채팅-발송-꺼짐);cursor:default;display:flex;align-items:center;justify-content:center}
-[data-root][data-nar="1"] .ch-open{position:fixed;inset:0;width:auto;border-left:0;z-index:var(--층-시트)}
 `;
 const rail = () => '<aside class="ch-rail" aria-label="채팅 스레드 목록 (접힘)"><button type="button" class="tbn mid" data-act="chat" aria-label="채팅 펴기" title="채팅 펴기 (Alt+\\)">' + icon("unfold", 18, 2) + '</button><button type="button" class="ch-all" aria-label="전체 스레드 보기">전체</button></aside>';
 const open = (o) => '<aside class="ch-open" aria-label="채팅 · 항목별 스레드"><div class="ch-head"><div class="ch-top"><button type="button" class="ch-back">' + icon("left", 18, 2) + '채팅 목록</button><button type="button" class="tbn mid" data-act="chat" aria-label="채팅 접기" title="채팅 접기 (Alt+\\)">' + icon("fold", 18, 2) + "</button></div>" +

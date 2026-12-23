@@ -4,12 +4,12 @@
 //   조각 · 막대 · 점에는 data-v(그 값, 날짜면 'YYYY.MM')가 붙음 — 누르면 그 줄들을 여는 것은 쓰는 쪽의 일(pieceOf 로 조건을 얻어)
 //   lines(달들, [{ name, n, say }]) → 선 여럿 · percent(몫) → "12.5%"
 // 규칙: 서버 저장소 docs/기준/화면/조립/레이아웃-확정-261215.md 5장
-import { css, esc } from "../core/dom.js?v=c8b0565d";
-import { line } from "../icons/icon.js?v=c8b0565d";
-import { span, ymd } from "../core/span.mjs?v=c8b0565d";
-import { toneOf } from "../inputs/pick-board/draw.js?v=c8b0565d";
-import { numBody } from "./num.js?v=c8b0565d";
-import { calc, isChart, monthly, ORDER, RATIO, REST, scale, slices, tally, tones, YEAR } from "./logic.mjs?v=c8b0565d";
+import { css, esc } from "../core/dom.js?v=3bd948ba";
+import { line } from "../icons/icon.js?v=3bd948ba";
+import { span, ymd } from "../core/span.mjs?v=3bd948ba";
+import { toneOf } from "../inputs/pick-board/draw.js?v=3bd948ba";
+import { numBody } from "./num.js?v=3bd948ba";
+import { calc, isChart, monthly, ORDER, RATIO, REST, scale, slices, tally, tones, YEAR } from "./logic.mjs?v=3bd948ba";
 
 export const faceCss = css`
 .ds{height:100%;overflow-y:auto;outline:none;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}

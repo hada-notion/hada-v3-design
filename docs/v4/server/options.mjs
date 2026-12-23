@@ -3,12 +3,13 @@
 //     closed = 서버가 값을 정한 목록(tables 답의 optionLists[목록].closed): 색 · 순서만. 고칠 권한이 없으면(칸에 src 가 없음) null = 고르기만
 //     바뀜(앞 이름, 새 이름) = 서버에 들어간 뒤 부름(색 = 같은 이름 둘 · 순서 = 없음) — 이름을 바꾸면 그 값을 쓰는 줄의 글자도 서버가 같이 바꾼다(판 81)
 //     add(값, 색코드) = 학원 추가 색(목록 color)만 색코드도. 그 목록은 색을 고르는 자리들이 읽는 곳(inputs/color/own.mjs)에도 둠
-//     remove = 사용 끄기(서버는 옵션 줄을 지우지 않음) — 그 값을 쓰던 줄의 글자는 남고, 같은 이름을 더하면 색 · 순서째로 돌아옴
+//     off = 사용 중지 — 그 값을 쓰던 줄의 글자는 남고, 같은 이름을 더하면 색 · 순서째로 돌아옴
+//     remove = 아주 삭제(사용 중지한 값도) — 어디에도 안 쓴 값만, 쓰는 값이면 서버가 곳 수와 함께 거절. check(값) = 지울 수 있는지만 물어봄 → { ok, why }(서버 판 181)
 //   spare(쓴 색들) → 안 쓴 색(쓴 색에 더함)
 //   고치면 여기 목록이 바로 바뀌고, 보내기는 한 줄로 세운다. 거절이면 되돌리고 { ok: false, why }
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 67 · 81 · 116 · 124
-import { cellText, say } from "./rows.mjs?v=c8b0565d";
-import { byName, own, takeOwn } from "../inputs/color/own.mjs?v=c8b0565d";
+import { cellText, say } from "./rows.mjs?v=3bd948ba";
+import { byName, own, takeOwn } from "../inputs/color/own.mjs?v=3bd948ba";
 
 const TABLE = "option_items", COLOR = "color", MAX = 20;   /* edits 한 번에 보낼 칸 */
 const COL = { 값: "name", 순서: "ord", 사용: "in_use", 색: "color" };
@@ -48,10 +49,16 @@ export function optionLists(call) {
       L = L.filter((o) => o !== x); return { ok: false, why: say(r.why) };
     });
   }
+  /* 아주 삭제: 목록에서 먼저 빼고, 거절이면 제자리로 */
+  function drop(x, done) {
+    if (!x) return Promise.resolve({ ok: false, why: "이미 없는 값입니다" }); L = L.filter((o) => o !== x);
+    return line(async () => { const r = await ask({ op: "dropOption", id: x.id }); if (!r.ok) { L.push(x); return { ok: false, why: say(r.why) }; } if (x.key === COLOR) tell(); done(x.값, x.값); return { ok: true }; });
+  }
+  const check = (x) => line(async () => { const r = x ? await ask({ op: "dropOption", id: x.id, check: true }) : { ok: false, why: "이미 없는 값입니다" }; return r.ok ? { ok: true } : { ok: false, why: say(r.why) }; });
   function edit(key, closed, done, bare) {
-    const X = (v) => live(key).find((x) => x.값 === v); if (!(bare && !all(key).length ? L : live(key)).some((x) => x.can)) return null;
+    const X = (v) => live(key).find((x) => x.값 === v), any = (v) => all(key).find((x) => x.값 === v); if (!(bare && !all(key).length ? L : live(key)).some((x) => x.can)) return null;
     const E = { order: (vs) => put(vs.map((v, n) => [X(v), "순서", String(n + 1)]), () => done()), color: (v, c) => put([[X(v), "색", byName.to(c).v]], () => done(v, v)) }; if (key === COLOR) delete E.color;
-    return closed ? E : Object.assign(E, { add: (t, hex) => add(key, t, hex), remove: (v) => put([[X(v), "사용", "false"]], () => done(v, v)), name: (v, t) => put([[X(v), "값", t]], () => done(v, t)) });
+    return closed ? E : Object.assign(E, { add: (t, hex) => add(key, t, hex), off: (v) => put([[X(v), "사용", "false"]], () => done(v, v)), remove: (v) => drop(any(v), done), check: (v) => check(any(v)), name: (v, t) => put([[X(v), "값", t]], () => done(v, t)) });
   }
   const face = (x) => ({ v: x.값, t: x.값, c: x.key === COLOR ? x.id : byName.as(x.색), id: x.id });
   return { take, edit, of: (key) => tint(key, live(key).map(face)), off: (key) => all(key).filter((x) => x.사용 === "false").map(face) };

@@ -220,7 +220,7 @@ function onKey(s, ev) {
 }
 
 /* ev = { type:'key', key, ctrl, shift, composing } | { type:'input', text }(찾기 칸 글 전체) | { type:'open', text? } | { type:'toggle' }(칸 누름)
-        | { type:'pick', v } | { type:'pick', key }(줄 누름 — view 줄의 key) | { type:'move', v, to }(끌어 놓음) | { type:'menu', v, text }(⋯ 판 열기 · 닫기) | { type:'color', c }(⋯ 판에서 색 고름) | { type:'remove' }(⋯ 판의 삭제) | { type:'opts', opts, from, to }(선택지가 바뀜) | { type:'blur' } */
+        | { type:'pick', v } | { type:'pick', key }(줄 누름 — view 줄의 key) | { type:'move', v, to }(끌어 놓음) | { type:'menu', v, text }(⋯ 판 열기 · 닫기) | { type:'color', c }(⋯ 판에서 색 고름) | { type:'off' }(⋯ 판의 사용 중지) | { type:'remove' }(⋯ 판의 삭제) | { type:'opts', opts, from, to }(선택지가 바뀜) | { type:'blur' } */
 export function on(s, ev) {
   ev = ev || {};
   switch (ev.type) {
@@ -241,6 +241,7 @@ export function on(s, ev) {
     case 'move': return moveRow(s, ev.v, ev.to);
     case 'menu': return menuTo(s, ev);
     case 'color': { const x = s.opts.find((y) => y.v === s.menu); return { s, fx: x && x.c !== ev.c ? [{ t: 'edit', v: x.v, c: ev.c }] : [] }; }
+    case 'off': return s.named && s.menu != null ? { s: Object.assign({}, s, { menu: null }), fx: [{ t: 'off', v: s.menu }] } : { s, fx: [] };   // 사용 중지
     case 'remove': return s.named && s.menu != null ? { s: Object.assign({}, s, { menu: null }), fx: [{ t: 'remove', v: s.menu }] } : { s, fx: [] };
     case 'opts': return { s: reopt(s, ev), fx: [] };
     case 'blur': return s.open ? { s: shut(s), fx: [{ t: 'close' }] } : { s, fx: [] };   // 판 밖으로 나감 = 목록만 닫음

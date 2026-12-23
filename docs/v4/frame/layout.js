@@ -5,9 +5,9 @@
 // 원본: project/Full.dc.html ▼틀:위 104줄(격자) · ▼틀:본문 204~209줄(본문 · 하단바 자리) · ▼틀:css 21~22 · 34 · 69~80줄 · ▼틀:코드 frNar(845줄) · frFit(1050~1055줄)
 // 좁은 꼴 서랍: class="drawer" 를 단 칸(학원 칸 · 사이드 칸)이 왼쪽에서 밀려 나온다 — 서랍 규칙은 여기 한 곳
 // 본문 자리(.fr-body)에는 부르는 쪽(app.js)이 메뉴 화면을 놓는다. 본문 자리는 여백 없이 가득(머리 · 표의 여백은 화면 부품 몫 — 원본 화면 머리 · 표가 틀 가장자리까지 닿음)
-import { css, put } from "../core/dom.js?v=c8b0565d";
-import { slideIn, slideOut } from "../core/move.js?v=c8b0565d";
-import { N } from "../values/values.js?v=c8b0565d";
+import { css, put } from "../core/dom.js?v=3bd948ba";
+import { slideIn, slideOut } from "../core/move.js?v=3bd948ba";
+import { N } from "../values/values.js?v=3bd948ba";
 export const layoutCss = css`
 html,body{margin:0;height:100%}
 body{overflow-x:hidden;background:var(--회색-1)}
@@ -28,6 +28,9 @@ button{font-family:inherit}
 [data-root][data-nar="1"] .drawer{position:fixed;left:0;width:min(calc(88vw / var(--hz,1)),var(--크기-320));z-index:var(--층-서랍);transform:translateX(-100%);visibility:hidden;transition:transform var(--시간-서랍) var(--시간-곡선),visibility 0s linear var(--시간-서랍)}
 [data-root][data-nar="1"][data-drawer="1"] .drawer{transform:none;visibility:visible;transition:transform var(--시간-서랍) var(--시간-곡선),visibility 0s}
 [data-root][data-nar="1"] .ac{top:0;height:var(--틀-상단)}
+[data-root][data-nar="1"] :is(.as,.ch-open){position:fixed;inset:0;width:auto;border-left:0;z-index:var(--층-시트)}   /* 좁은 꼴: 나란히 놓을 폭이 없는 보조창 · 채팅은 전체 화면 */
+[data-root][data-nar="1"] .as-rs{display:none}
+[data-root][data-nar="1"]{height:100dvh}   /* 휴대폰 주소 줄이 나오고 들어가도 맞게 */
 @media (prefers-reduced-motion:reduce){[data-root][data-nar="1"] .drawer{transition:none}}
 `;
 // 좁은 꼴(휴대폰 폭)은 저절로 접힘 규칙을 안 씀 — 서랍 · 시트가 맡음. 넓은 꼴: 본문이 좁아지면 채팅을 아이콘 줄로, 그래도 좁으면 서브 메뉴를 접음(사용자가 직접 연 것은 그대로)

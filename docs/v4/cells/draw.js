@@ -3,10 +3,10 @@
 //     D = { title, live(주인 줄) → { m, off() } }(server/side-rows.mjs shared) · m = { state(), load(), watch(fn), ways [표기 — 첫째가 한 번 눌러 켜는 것], cells() [{ k, t 번호 글, name 이름, state, tip, lock 고칠 수 없는 까닭 }], say() 위의 한 줄, none 칸이 없을 때의 글, set([{ k, was, v }], run) }
 //   누름 = 켜고 끔 · 끌면 지나간 칸 모두(첫 칸을 따라감) · 우클릭 = 표기 고르기 · 화살표로 옮기고 Space · Enter 로 켜고 끔. 이름이 있는 칸이 하나라도 있으면 한 줄에 하나씩
 // 표기는 칸을 칠하지 않고 표시로(서버 저장소 docs/결정/제품/진도-칸-체크.md): 첫째 = ✓, 다른 표기 = 가로줄
-import { css, esc, put, style } from "../core/dom.js?v=c8b0565d";
-import { popMenu } from "../core/menu.js?v=c8b0565d";
-import { icon } from "../icons/icon.js?v=c8b0565d";
-import { next, plan } from "./logic.mjs?v=c8b0565d";
+import { css, esc, put, style } from "../core/dom.js?v=3bd948ba";
+import { popMenu } from "../core/menu.js?v=3bd948ba";
+import { icon } from "../icons/icon.js?v=3bd948ba";
+import { next, plan } from "./logic.mjs?v=3bd948ba";
 
 const boardCss = css`
 .ce-t,.ce-s{color:var(--회색-6)}
