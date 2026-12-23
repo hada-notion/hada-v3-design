@@ -48,28 +48,21 @@ const openFilter = async () => { await tool('settings').click(); await vb('filte
 console.log('필터 · 찾기 · ' + URL0);
 
 // ── 찾기 ──
-await t('찾기: 돋보기 = 펼침 · 치는 대로 거름 · 찾는 글이 있으면 주황 · Esc 한 번 = 글 지움(원래 차례) · 두 번 = 접힘', async () => {
-  const r0 = (await st()).rows; await tool('search').click(); await type('하루'); await wait(); eq((await st()).n, 10); yes(await tool('search').evaluate((e) => e.classList.contains('dty')), '주황'); await shot('1-find');
-  const b = await box().boundingBox(), s = await tool('search').boundingBox(); eq([Math.round(b.y), b.height, Math.round(b.x + b.width) <= s.x], [Math.round(s.y), 36, true], '돋보기 바로 왼쪽');
-  await key('Escape'); await wait(); eq((await st()).rows, r0); eq(await box().isVisible(), true); eq(await tool('search').evaluate((e) => e.classList.contains('dty')), false); await key('Escape'); await wait(); eq(await box().isVisible(), false);
+await t('찾기: 돋보기 = 펼침 · 치는 대로 거름 · 돋보기 자리에 섬 · Esc 한 번 = 글 지움(원래 차례) · 두 번 = 접힘', async () => {
+  const r0 = (await st()).rows; await tool('search').click(); await type('하루'); await wait(); eq((await st()).n, 10); eq(await tool('search').count(), 0); await shot('1-find');
+  const b = await box().boundingBox(), s = await tool('settings').boundingBox(); eq([Math.round(b.y), b.width, b.height, b.x + b.width <= s.x], [Math.round(s.y), 200, 36, true], '돋보기 자리');
+  await key('Escape'); await wait(); eq((await st()).rows, r0); eq(await box().isVisible(), true); await key('Escape'); await wait(); eq(await box().isVisible(), false);
   await key('ArrowDown'); await tool('settings').click(); await wait(); eq(await barB('save').count(), 0, '찾기는 보기 설정이 아님');
 });
-await t('찾기: 보이는 글(연락처 줄표 없이 · 금액 · 추정 값) · 빈 채로 밖을 누르면 접힘 · 글이 있으면 펼친 채 · Ctrl+F · × = 지움', async () => {
+await t('찾기: 보이는 글(연락처 줄표 없이 · 금액 · 추정 값) · 빈 채로 밖을 누르면 접힘 · 글이 있으면 펼친 채 · Ctrl+F · × = 지우고 접음', async () => {
   await cell(0, 1).click(); await key('Control+f'); await wait(); eq(await box().isVisible(), true);
   for (const [q, n] of [['01000000003', 40], ['240,000원', 29], ['(추정)', 25], ['ㄱㅎㄹ', 2], ['하루 중2', 4]]) { await key('Control+a'); await type(q); await wait(); eq((await st()).n, n, q); }
-  await cell(0, 1).click(); await wait(); eq(await box().isVisible(), true, '펼친 채'); await box().locator('.in-fd-x').click(); await wait(); eq((await st()).n, 200); await cell(0, 1).click(); await wait(); eq(await box().isVisible(), false);
+  await cell(0, 1).click(); await wait(); eq(await box().isVisible(), true, '펼친 채'); await box().locator('.in-fd-x').click(); await wait(); eq((await st()).n, 200); eq(await box().isVisible(), false);
 });
 await t('찾기: 한글 조합 중에도 끊기지 않고 거름(머리를 다시 그려도 같은 입력칸)', async () => {
   await tool('search').click(); await ime(async (comp, put) => {
     for (const x of ['ㅎ', '하']) await comp(x); await wait(); await comp('할'); await wait(); yes((await st()).n > 0, '글자가 완성되기 전에도 줄이 남음'); await put('하'); await comp('ㄹ'); await comp('루'); await wait(); eq((await st()).n, 10); await put('루'); await wait();
   }); eq(await page.evaluate(() => document.activeElement.value), '하루'); eq((await st()).n, 10);
-});
-await t('속성 검색: 한 열에서만 찾음 · 모든 열로 되돌림 · 목록은 보이는 열만 · Esc 는 목록만 닫음 · 숨긴 열이 되면 모든 열', async () => {
-  await tool('search').click(); await type('중'); await wait(); const all = (await st()).n; yes(all > 67, "특이사항에도 걸림");
-  eq(await box().locator('.pk').evaluate((e) => getComputedStyle(e).paddingLeft), '16px', '표 밖의 칸도 왼쪽 여백'); await box().locator('.pv-fcol').click(); await wait(); await shot('2-find-column'); await key('Escape'); await wait(); eq(await page.locator('.pk-pop').count(), 0); eq(await box().locator('.in-fd').inputValue(), '중');
-  await box().locator('.pv-fcol').click(); await opt('o:name').click(); await wait(); eq((await st()).n, 0); eq(await box().locator('.pv-fcol').innerText(), '이름');
-  await box().locator('.pv-fcol').click(); await opt('o:grade').click(); await wait(); eq((await st()).n, 67);
-  await box().locator('.pv-fcol').click(); await opt('o:memo').click(); await wait(); eq((await st()).n, 0); await send({ type: 'colHide', col: 'memo' }); eq((await st()).n, all);
 });
 
 // ── 필터 판 ──
@@ -114,7 +107,7 @@ await t('저장한 필터로 새로 엶 = 거른 채 · 주황이 아니라 강�
   await page.locator(M + '.pl-c').first().click(); await wait(); await shot('11-chip-open'); eq(await page.locator('.pv-fc .pk').evaluate((e) => [getComputedStyle(e).backgroundColor, e.offsetWidth === e.closest('.pv').querySelector('.pl-c').offsetWidth]), ['rgba(0, 0, 0, 0)', true], '판이 떠도 칩이 그대로 보임'); await opt('o:여학생').click(); await wait(); eq((await st()).filter.rules[0], ['gender', 'is', []], '다 고르면 전체'); eq(await heads(), ['성별 전체', '다니는 학교 하다중학교']); eq(await page.locator('.pk-pop [aria-selected="true"]').allInnerTexts(), ['전체']);
   eq(await kinds(), ['주황', '-', '-', '-', '머리 주황']); eq(await has(), [false, false, '보기 설정 (필터 걸림 · 저장 안 한 변경 있음)'], '둘 다면 주황'); await opt('o:여학생').click(); await wait(); eq(await heads(), ['성별 여학생', '다니는 학교 하다중학교'], '전체에서 하나 = 그것만'); await opt('all').click(); await wait(); eq((await st()).filter.rules[0], ['gender', 'is', []]);
   await key('Escape'); await wait(); eq(await page.locator('.pv-fc').count(), 0); await tool('search').click(); await wait(); await shot('12-chips-find');
-  await tool('search').click(); await send(F([['route', 'is', ['전화', '방문']]])); await barB('save').click(); await wait(500); await page.evaluate(() => hadaTable.open('1')); await wait(300); eq(await heads(), ['문의 경로 전화 외 1']); await page.locator(M + '.pl-c').first().click(); await wait(); await shot('13-chip-many'); yes(await page.locator('.pk-pop .pk-grip').count() > 1, '순서 손잡이'); yes(await page.locator('.pk-pop .pk-more').count() > 1, '⋯ 색'); await key('Escape'); await wait(); await tool('settings').click(); await wait();
+  await key('Escape'); await send(F([['route', 'is', ['전화', '방문']]])); await barB('save').click(); await wait(500); await page.evaluate(() => hadaTable.open('1')); await wait(300); eq(await heads(), ['문의 경로 전화 외 1']); await page.locator(M + '.pl-c').first().click(); await wait(); await shot('13-chip-many'); yes(await page.locator('.pk-pop .pk-grip').count() > 1, '순서 손잡이'); yes(await page.locator('.pk-pop .pk-more').count() > 1, '⋯ 색'); await key('Escape'); await wait(); await tool('settings').click(); await wait();
   await send(F([['gender', 'is', []]])); await barB('save').click(); await wait(500); eq(await has(), [false, false, '보기 설정'], '값이 빈 조건만 = 걸린 것 아님');
 });
 await t('옛 저장값(필터 없음) · 망가진 필터에서도 열림', async () => {

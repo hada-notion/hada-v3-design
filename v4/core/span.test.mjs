@@ -4,7 +4,7 @@ import { dayOf, span, step } from './span.mjs';
 import { cond, whereOf } from './cond.mjs';
 const of = (o) => (k) => o[k] == null ? '' : o[k];
 test('기간: 한 주는 월요일부터 · 해와 달이 걸친 주 · 달 끝날 · 옆 기간', () => {
-  assert.deepEqual(span('week', '2026-12-27'), { from: '2026-12-21', to: '2026-12-27', label: '2026년 12월 21일 ~ 27일' }); assert.equal(span('week', '2027-01-01').label, '2026년 12월 28일 ~ 2027년 1월 3일'); assert.equal(span('week', '2026-10-01').label, '2026년 9월 28일 ~ 10월 4일');
+  assert.deepEqual(span('week', '2026-12-27'), { from: '2026-12-21', to: '2026-12-27', label: '2026.12.21 – 12.27' }); assert.equal(span('week', '2027-01-01').label, '2026.12.28 – 2027.01.03'); assert.equal(span('week', '2026-10-01').label, '2026.09.28 – 10.04');
   assert.deepEqual(span('month', '2028-02-10'), { from: '2028-02-01', to: '2028-02-29', label: '2028년 2월' }); assert.equal(span('day', '2026-12-22').label, '2026년 12월 22일 (화)');
   assert.deepEqual([step('month', '2026-12-31', 1), step('month', '2027-01-31', -1), step('week', '2026-12-28', 1), step('day', '2026-12-31', 1)], ['2027-01-01', '2026-12-01', '2027-01-04', '2027-01-01']);
 });

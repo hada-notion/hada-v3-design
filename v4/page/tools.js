@@ -1,5 +1,5 @@
 // 도구 단추(탭 줄 오른쪽) + 보기 설정 줄(탭 줄 아래 — 설정 단추로 여닫음).
-//   toolBtns({ lead 맨 앞에 놓을 글(개별 페이지에 끼운 표의 기간 전환), keys [단추 이름 …], on { settings, aside, search }, dirty 보기 설정이 저장한 꼴에서 바뀜, filter 걸린 필터가 있음(보기 설정 단추의 아이콘만 강조 — 서버 저장소 docs/결정/화면/보기설정-단추-색.md), find 찾기 칸이 펼쳐짐, chips [{ i, t 풀어 쓴 글, name 열 이름, face 고른 값(그린 글 — 첫 값 하나 · 없으면 '전체'), more 나머지 수, dirty, cut 탭이 거는 조건(누르면 빼고 다시 누르면 걺 — ▾ 대신 ×) · on 걸려 있음 }] 필터 칩(이름 회색 + 값 칩 + ▾ — 서버 저장소 docs/기준/화면/보기-어긋남-261219.md 18장), add 추가 단추 이름표 }) → 글 · 단추 이름: search · settings · print · add · more · aside(늘 맨 끝) · 돋보기 왼쪽 = 필터 칩 · 펼친 찾기 칸의 자리(.pl-find — 칸은 부르는 쪽이 그 위에 놓음)
+//   toolBtns({ lead 맨 앞에 놓을 글(개별 페이지에 끼운 표의 기간 전환), keys [단추 이름 …], on { settings, aside, search }, dirty 저장한 꼴에서 바뀐 도구 수(단추 오른쪽 위 숫자), filter 걸린 필터가 있음(보기 설정 단추의 아이콘만 강조 — 서버 저장소 docs/결정/화면/보기설정-단추-색.md), find 찾기 칸이 펼쳐짐(돋보기 단추 대신 그 자리에 섬), chips [{ i, t 풀어 쓴 글, name 열 이름, face 고른 값(그린 글 — 첫 값 하나 · 없으면 '전체'), more 나머지 수, dirty, cut 탭이 거는 조건(누르면 빼고 다시 누르면 걺 — ▾ 대신 ×) · on 걸려 있음 }] 필터 칩(이름 회색 + 값 칩 + ▾ — 서버 저장소 docs/기준/화면/보기-어긋남-261219.md 18장), add 추가 단추 이름표 }) → 글 · 단추 이름: search · settings · print · add · more · aside(늘 맨 끝) · 돋보기 왼쪽 = 필터 칩 · 펼친 찾기 칸의 자리(.pl-find — 칸은 부르는 쪽이 그 위에 놓음)
 //   toolRow({ dirty 저장한 꼴에서 바뀜(초기화 · 저장이 보임), chips [{ k, t, col, i }] 켜진 것 칩, on { filter, sort, group } 걸린 도구, was { 도구 이름: 저장한 꼴에서 바뀜 }, open 판이 열린 도구 이름, only [이 도구만 — 대시보드는 레이아웃 하나] }) → 보기 설정 줄 글: 초기화 · 저장 | 켜진 것 칩 | 필터 · 정렬 · 그룹화 · 숨기기 · 레이아웃(글자 없이 아이콘만 — 레이아웃 고르기는 레이아웃 단추 안)
 //   주황 = 저장한 꼴에서 바뀐 도구(그 단추 · 그 칩 · 머리의 보기 설정 단추)와 찾는 글이 있는 돋보기 · 강조 = 걸려 있음(서버 저장소 docs/결정/화면/보기설정-줄-아이콘.md · 원본 core/05-js.txt headTools · sbTools)
 //   눌림 이름(data-pg): tool(data-k = 단추 이름) · view(data-k = reset · save · filter · sort · group · hide · layout) · chipx(data-k = 칩 이름 · data-c = 그 칩의 열(그룹화 칩) · data-i = 몇째 조건(필터 칩) — 그 칩을 끔) · fchip(data-i = 몇째 조건 — 머리의 필터 칩) · cut(탭 조건 칩)
@@ -14,11 +14,17 @@ export const toolsCss = css`
 .pl-b[aria-pressed="true"],.pl-b[aria-pressed="true"]:hover{background:var(--강조-연한바탕);color:var(--강조)}
 .pl-b.has{color:var(--강조)}
 .pl-b.dty,.pl-b.dty:hover,.pl-b.dty[aria-pressed="true"],.pl-b.dty[aria-pressed="true"]:hover{background:var(--주황-2);color:var(--주황-7)}
-.pl-find{flex:0 99 auto;width:var(--크기-320);min-width:var(--크기-120);height:var(--크기-36)}
-.pl-c{flex:0 1 auto;min-width:0;max-width:var(--크기-240);height:var(--크기-32);box-sizing:border-box;padding:0 var(--간격-기본) 0 var(--간격-칸여백);border:var(--선-테두리);border-radius:var(--모서리-4);background:var(--회색-1);display:flex;align-items:center;gap:var(--간격-6);font-family:inherit;font-size:var(--글자-13);color:var(--회색-9);white-space:nowrap;cursor:pointer}
+.pl-b:not([aria-pressed="true"],.dty):is(:hover,:active){background:transparent}   /* 이전 화면과 같게 — 마우스를 올려도 그대로 */
+.pl-b:active{transform:none}
+.pl-b{position:relative}
+.pl-n{position:absolute;right:0;top:0;min-width:var(--크기-14);height:var(--크기-14);box-sizing:border-box;padding:0 var(--간격-3);border-radius:var(--모서리-둥근);background:var(--주황-5);color:var(--회색-1);display:flex;align-items:center;justify-content:center;font-size:var(--글자꼴-꼬리표-크기);font-weight:var(--글자꼴-꼬리표-굵기);line-height:1}
+.pl-find{flex:0 99 auto;width:var(--크기-200);min-width:var(--크기-120);height:var(--크기-36)}
+.pl-c{flex:0 1 auto;min-width:0;max-width:var(--크기-240);height:var(--크기-32);box-sizing:border-box;padding:0 var(--간격-기본) 0 var(--간격-칸여백);border:var(--선-구분);border-radius:var(--모서리-4);background:var(--회색-1);display:flex;align-items:center;gap:var(--간격-기본);font-family:inherit;font-size:var(--글자-14);font-weight:var(--굵기-600);color:var(--회색-9);white-space:nowrap;cursor:pointer}
 .pl-cn{flex:none;color:var(--회색-6)}
 .pl-cv{flex:0 1 auto;min-width:0;display:flex;align-items:center}
-.pl-c>svg{flex:none;color:var(--회색-6)}
+.pl-cv *{font-size:inherit;font-weight:inherit}
+.pl-cv .pk-chip{height:var(--크기-20)}
+.pl-c>svg{flex:none;color:var(--회색-8)}
 .pl-c.cut{padding-right:var(--간격-칸여백)}
 .pl-c.dty{border-color:transparent;background:var(--주황-2)}
 .pl-c.dty,.pl-c.dty .pl-cn,.pl-c.dty>svg{color:var(--주황-7)}
@@ -31,8 +37,8 @@ export const toolsCss = css`
 .ps-chip{flex:0 1 auto;min-width:0;display:inline-flex;align-items:center;gap:var(--간격-2);height:var(--크기-28);box-sizing:border-box;padding:0 var(--간격-붙임) 0 var(--간격-10);border-radius:var(--모서리-4);background:var(--강조-연한바탕);color:var(--강조);font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기);white-space:nowrap}
 .ps-ct{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .ps-x{flex:none;width:var(--크기-24);height:var(--크기-24);padding:0;border:0;border-radius:var(--모서리-4);background:transparent;color:inherit;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
-.ps-t{height:var(--크기-32);box-sizing:border-box;padding:0 var(--간격-칸여백);border:0;border-radius:var(--모서리-4);background:transparent;font-family:inherit;font-size:var(--글자-13);color:var(--회색-6);white-space:nowrap;cursor:pointer}
-.ps-t.main{background:var(--강조);font-weight:var(--굵기-500);color:var(--회색-1)}
+.ps-t{height:var(--크기-32);box-sizing:border-box;padding:0 var(--간격-칸여백);border:0;border-radius:var(--모서리-4);background:transparent;font-family:inherit;font-size:var(--글자-14);color:var(--회색-6);white-space:nowrap;cursor:pointer}
+.ps-t.main{padding:0 var(--간격-묶음);background:var(--강조);font-weight:var(--굵기-600);color:var(--회색-1)}
 .ps-bar{width:var(--선-1);height:var(--크기-20);flex:none;background:var(--틀-고리);margin:0 var(--간격-기본)}
 `;
 const BTN = {
@@ -43,8 +49,8 @@ const BTN = {
   more: (o) => ["more", "더 보기", ""],
   aside: (o) => ["panel", (o.on.aside ? "보조창 닫기" : "보조창 열기") + " (Alt+])", o.on.aside],
 };
-export const toolBtns = (o) => '<div class="pl" data-part="도구 단추">' + (o.lead || "") + (o.chips || []).map((c) => '<button type="button" class="pl-c' + (c.dirty ? " dty" : "") + (c.cut ? ' cut" data-pg="cut" aria-pressed="' + !!c.on + '"' : '" data-pg="fchip" data-i="' + c.i + '" aria-haspopup="listbox"') + ' title="' + esc(c.t) + '"><span class="pl-cn">' + esc(c.name) + '</span><span class="pl-cv">' + c.face + "</span>" + (c.more ? '<span class="pl-cn">외 ' + c.more + "</span>" : "") + (c.cut ? (c.on ? icon("x", 14, 2) : "") : icon("down", 14, 2)) + "</button>").join("") + o.keys.map((k) => { const [ic, label, on, dty, has] = BTN[k](o);
-  return (k === "search" && o.find ? '<span class="pl-find"></span>' : "") + '<button type="button" class="tbn mid pl-b' + (dty ? " dty" : has ? " has" : "") + '" data-pg="tool" data-k="' + k + '" aria-label="' + esc(label) + '" title="' + esc(label) + '"' + (on === "" ? "" : ' aria-pressed="' + (on ? "true" : "false") + '"') + ">" + icon(ic, 18) + "</button>"; }).join("") + "</div>";
+export const toolBtns = (o) => '<div class="pl" data-part="도구 단추">' + (o.lead || "") + (o.chips || []).map((c) => '<button type="button" class="pl-c' + (c.dirty ? " dty" : "") + (c.cut ? ' cut" data-pg="cut" aria-pressed="' + !!c.on + '"' : '" data-pg="fchip" data-i="' + c.i + '" aria-haspopup="listbox"') + ' title="' + esc(c.t) + '"><span class="pl-cn">' + esc(c.name) + '</span><span class="pl-cv">' + c.face + "</span>" + (c.more ? '<span class="pl-cn">외 ' + c.more + "</span>" : "") + (c.cut ? (c.on ? icon("x", 12, 2.4) : "") : icon("down", 12, 2.4)) + "</button>").join("") + o.keys.map((k) => { const [ic, label, on, dty, has] = BTN[k](o);
+  return k === "search" && o.find ? '<span class="pl-find"></span>' : '<button type="button" class="tbn mid pl-b' + (dty ? " dty" : has ? " has" : "") + '" data-pg="tool" data-k="' + k + '" aria-label="' + esc(label) + '" title="' + esc(label) + '"' + (on === "" ? "" : ' aria-pressed="' + (on ? "true" : "false") + '"') + ">" + icon(ic, 18) + (k === "settings" && o.dirty ? '<span class="pl-n">' + o.dirty + "</span>" : "") + "</button>"; }).join("") + "</div>";
 const VIEW = [["filter", "filter", "필터"], ["sort", "sort", "정렬"], ["group", "layers", "그룹화"], ["hide", "eye", "숨기기"], ["layout", "table", "레이아웃"]];
 const POP = { filter: true, sort: true, group: true, hide: true, layout: true };   /* 누르면 판이 뜨는 도구 */
 export const toolRow = (o) => '<div class="ps" role="toolbar" aria-label="보기 설정">' +

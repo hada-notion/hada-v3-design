@@ -20,9 +20,6 @@ const LOCK = "바꿀 권한이 없는 칸입니다", TONE = ["파랑-1", "파랑
 const call = (op) => SRV.call(op), slice = (name) => call({ op: "slice", name }).catch(() => null);
 const rules = tableRules(call), ROOM = threads(call);
 const at = (x, k) => cellText(x.cells[k]);
-/* 새 줄에 지금 관을 붙일 표(그 밖은 서버가 채우거나 이어진 줄에서 앎). 관은 사람이 고르는 칸이 아님 — 화면에 두지 않음(대표 261223) */
-const HERE = ["records", "classes", "seasons", "letter_memos", "staff", "work_logs", "leave_requests", "cash_entries"];
-const here = (t, id) => (HERE.includes(t) ? { branch_id: id } : t === "events" ? { branch_ids: "{" + id + "}" } : {});
 const noAdd = () => (BRANCH.isAll() ? "전체 관에서는 추가할 수 없습니다 · 관을 먼저 골라 주세요" : BRANCH.list().length ? "" : "볼 수 있는 관이 없어 추가하지 못했습니다");
 
 /* 탭마다 표가 따로인 메뉴 */
@@ -54,7 +51,7 @@ export function serverList(m, own, SPEC, whose) {
   }
   /* 날짜로 넘기는 메뉴: 지금 보는 하루 · 한 주 · 한 달. 다른 메뉴에 다녀와도 그대로 */
   const unit = m.nav === "tab" ? null : m.nav, now = () => ymd(new Date()); let day = now();
-  const rows = { view: m.view, eq: m.idcol, table: m.table, where: whose ? Object.assign({}, m.where, { [whose.by]: whose.id }) : m.where, range: whose && whose.range, date: m.date, span: unit && span(unit, day), branch: () => (window.hadaMe.branches[BRANCH.cur()] || {}).id, base: () => Object.assign(here(m.table, rows.branch()), m.set, X.base ? X.base() : {}, whose && m.own ? { [m.own]: whose.id } : {}), cols: {} };
+  const rows = { view: m.view, eq: m.idcol, table: m.table, where: whose ? Object.assign({}, m.where, { [whose.by]: whose.id }) : m.where, range: whose && whose.range, date: m.date, span: unit && span(unit, day), branch: () => (window.hadaMe.branches[BRANCH.cur()] || {}).id, base: () => Object.assign({}, m.set, X.base ? X.base() : {}, whose && m.own ? { [m.own]: whose.id } : {}), cols: {} };
   const STU = H.STU = serverRows(call, rows); H.mine = (row) => ({ c: HUE.of(m.view, (k) => cellText(STU.cell(row, k))), mark: m.icon });   /* 이 메뉴의 줄을 고를 값으로 쓸 때의 표지 */
   const X = own ? own(H) : {};
   const dotted = (list, key) => { const o = option(key, list), f = m.fields.find((x) => x.key === key); return f.dot ? Object.assign(o, { opts: () => ITEMS.of(list).map((x) => Object.assign({ dot: true }, x)) }) : o; };

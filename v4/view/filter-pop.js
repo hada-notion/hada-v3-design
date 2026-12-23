@@ -12,7 +12,7 @@ import { inputOf } from "./inputs.js";
 import { propFind } from "./prop-find.js";
 
 export const filterPopCss = css`
-.vp.filter{width:var(--크기-320)}
+.vp.filter{width:var(--크기-256)}
 .vp.filter.has{width:var(--창폭-기본);max-height:none;overflow:visible}   /* 조건 줄이 있으면 안에서 열리는 목록 · 달력이 잘리지 않게 */
 .fp-h{display:flex;align-items:center;gap:var(--간격-기본);font-size:var(--글자-13);color:var(--회색-6)}
 .fp-r{display:flex;align-items:center;gap:var(--간격-기본)}
@@ -23,6 +23,7 @@ export const filterPopCss = css`
 .fp-i>.dt,.fp-i>.pk{overflow:hidden}
 .fp-no{flex:1}
 `;
+const TYPE = { sel: "선택", date: "날짜", num: "숫자" };
 export function filterPop(box, o) {
   [viewPopCss, filterPopCss].forEach(style);
   let F = null, inputs = [], quiet = false, adding = false, PF = null;   /* adding = 조건이 있는데 열 목록을 보는 중 · PF = 열 목록의 속성 찾기 칸 */
@@ -48,10 +49,10 @@ export function filterPop(box, o) {
   function draw() {
     const pick0 = adding || !F.rules.length, R = pick0 ? [] : F.rules, C = o.cols(), at = inputs.findIndex((x) => x.host.contains(document.activeElement));
     inputs.forEach((x) => x.inp.destroy()); inputs = [];
-    box.innerHTML = '<div class="vp filter' + (R.length ? " has" : "") + '" role="dialog" aria-label="필터">' + (R.length > 1 ? '<div class="fp-h">다음을<div class="fp-i op"></div>만족하는 줄</div>' : '<div class="vp-h">필터</div>') +
+    box.innerHTML = '<div class="vp filter' + (R.length ? " has" : "") + '" role="dialog" aria-label="필터">' + (R.length > 1 ? '<div class="fp-h">다음을<div class="fp-i op"></div>만족하는 줄</div>' : R.length ? '<div class="vp-h">필터</div>' : "") +
       R.map((r, i) => '<div class="fp-r" data-i="' + i + '"><div class="fp-i col"></div><div class="fp-i op"></div>' + slot(shape(kindOf(colOf(r[0])), r[1])) + '<button type="button" class="vp-del" data-fp="del" aria-label="' + esc(colOf(r[0]).label) + ' 조건 삭제">×</button></div>').join("") +
       (R.length ? '<div class="vp-foot">' + (R.length < FILTER_MAX ? '<button type="button" class="vp-fb add" data-fp="add">+ 조건 추가</button>' : "") + '<button type="button" class="vp-fb clr" data-fp="clear">전체 해제</button></div>'
-        : vpPick("필터할 칸 고르기", "고른 조건에 맞는 줄만 보입니다.", C.map((c) => ({ key: c.key, label: c.label, note: o.note(c.key) })), "filterpick")) + "</div>";
+        : vpPick("거를 칸 고르기", "거를 칸 고르기", C.map((c) => ({ key: c.key, label: c.label, note: o.note(c.key) || TYPE[kindOf(c)] || "글자" })), "filterpick")) + "</div>";
     const anyEl = box.querySelector(".fp-h>.fp-i"); if (anyEl) pick(anyEl, [plain("all", "모두"), plain("any", "하나라도")], F.any ? "any" : "all", "조건 묶는 법", (v) => put({ any: v === "any", rules: F.rules }, true));
     box.querySelectorAll(".fp-r").forEach((el, i) => {
       const r = R[i], c = colOf(r[0]), kind = kindOf(c), [h0, h1, ...rest] = el.children;
