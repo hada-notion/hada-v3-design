@@ -38,10 +38,11 @@ button.cx-n:hover{background:var(--회색-2)}
 .cx-e{flex:none;padding:var(--간격-칸여백) var(--간격-묶음);border-bottom:var(--선-구분);font-size:var(--글자-14);color:var(--회색-6)}
 .cx-b{grid-column:var(--c)/span var(--n);grid-row:var(--r);height:var(--크기-20);margin:0 var(--간격-붙임);display:flex;align-items:center;gap:var(--간격-붙임);white-space:nowrap}
 .cx-b>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.cx-b svg{flex:none;color:var(--ink)}
+.cx-b svg{position:absolute;top:var(--간격-2);right:0;color:var(--ink)}
+.cx-b svg:first-child{right:auto;left:0}
 .cx-b.prev::before{display:none}
-.cx-b.prev{margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0}
-.cx-b.next{margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
+.cx-b.prev{margin-left:0;padding-left:var(--간격-묶음);border-top-left-radius:0;border-bottom-left-radius:0}
+.cx-b.next{margin-right:0;padding-right:var(--간격-묶음);border-top-right-radius:0;border-bottom-right-radius:0}
 .cx-m{position:relative;grid-column:var(--c);grid-row:var(--r);height:var(--크기-20);margin:0 var(--간격-붙임);padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-4);background:transparent;font-family:inherit;font-size:var(--글자꼴-세부설명-크기);color:var(--회색-6);text-align:left;white-space:nowrap;overflow:hidden;cursor:pointer}
 .cx-m:hover{background:var(--회색-2)}
 .cx.week{--w:var(--크기-64)}
@@ -73,7 +74,7 @@ const block = (e, kind, at, inner) => '<button type="button" class="cx-ev ' + ki
 /* 한 주의 막대 + 넘친 수. top = 막대가 시작하는 격자 줄 */
 function bars(E, days, max, top) {
   const L = lanes(E, days, max);
-  return L.bars.map((b) => block(b.e, "cx-b" + (b.prev ? " prev" : "") + (b.next ? " next" : ""), "--c:" + (b.c + 1) + ";--n:" + b.n + ";--r:" + (b.r + top) + ";", (b.prev ? icon("left", 12, 3) : "") + bar(b.e, term(b)) + (b.next ? icon("right", 12, 3) : ""))).join("")
+  return L.bars.map((b) => block(b.e, "cx-b" + (b.prev ? " prev" : "") + (b.next ? " next" : ""), "--c:" + (b.c + 1) + ";--n:" + b.n + ";--r:" + (b.r + top) + ";", (b.prev ? icon("left", 16, 2.6) : "") + bar(b.e, term(b)) + (b.next ? icon("right", 16, 2.6) : ""))).join("")
     + L.more.map((n, i) => (n ? '<button type="button" class="cx-m" data-pg="more" data-day="' + days[i] + '" style="--c:' + (i + 1) + ";--r:" + (max + top - 1) + '">+' + n + "개 더보기</button>" : "")).join("");
 }
 const cells = (days, cls, inner) => '<div class="cx-g">' + days.map((d) => '<div class="cx-c' + cls(d) + '">' + inner(d) + "</div>").join("") + "</div>";
