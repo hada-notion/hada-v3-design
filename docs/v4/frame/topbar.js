@@ -2,9 +2,9 @@
 //   눌림 이름(data-act): side · back · fwd · undo · redo · chat · prof(프로필 부품)
 // 원본: project/Full.dc.html ▼틀:위 114~123줄(상단 바) · 아이콘 단추(.tbn) 모양은 core/iconbtn.js
 // 지금 없는 것: '지금 작업 중' 단추와 그 창(접속자가 없으면 원본도 숨김 — 접속자 표시는 다음 판)
-import { css } from "../core/dom.js?v=b5eb1b34";
-import { icon } from "../icons/icon.js?v=b5eb1b34";
-import { profileBtn } from "./profile.js?v=b5eb1b34";
+import { css } from "../core/dom.js?v=77e77a06";
+import { icon } from "../icons/icon.js?v=77e77a06";
+import { profileBtn } from "./profile.js?v=77e77a06";
 export const topbarCss = css`
 .tb{grid-column:2 / 4;grid-row:1;box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-기본);padding:0 var(--간격-틀) 0 var(--간격-칸여백);border-bottom:var(--선-구분);background:var(--회색-1)}
 .tb-grp{display:flex;align-items:center;gap:var(--간격-붙임);flex:none}

@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>입력기 ⑥ 색 — 꼴 · 빈 값 · 못 고침 · 틀린 값</title>
-<style>@import url("../../../values/values.css?v=b5eb1b34");body{margin:0;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9);background:var(--회색-1)}.box{display:grid;grid-template-columns:repeat(2,var(--크기-280));gap:var(--간격-8) var(--간격-60);padding:var(--간격-24)}h3{margin:var(--간격-12) 0 var(--간격-6);font-size:var(--글자-13);font-weight:var(--굵기-600)}.cell{position:relative}pre{font-family:inherit;font-size:var(--글자-12);color:var(--회색-6);margin:var(--간격-4) 0 0;min-height:var(--크기-18);white-space:pre-wrap}.gap{grid-column:1 / -1;height:var(--크기-280)}</style></head><body>
+<style>@import url("../../../values/values.css?v=77e77a06");body{margin:0;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9);background:var(--회색-1)}.box{display:grid;grid-template-columns:repeat(2,var(--크기-280));gap:var(--간격-8) var(--간격-60);padding:var(--간격-24)}h3{margin:var(--간격-12) 0 var(--간격-6);font-size:var(--글자-13);font-weight:var(--굵기-600)}.cell{position:relative}pre{font-family:inherit;font-size:var(--글자-12);color:var(--회색-6);margin:var(--간격-4) 0 0;min-height:var(--크기-18);white-space:pre-wrap}.gap{grid-column:1 / -1;height:var(--크기-280)}</style></head><body>
 <!-- 로그인 없이 보는 시험 쪽. 값은 예시. 값 한 장(v4/values/values.css) · 아이콘 부품을 읽으므로 v4 폴더를 뿌리로 하는 작은 서버로 연다(color.browser.mjs 가 그렇게 엶).
      부르는 쪽 흉내: 효과(save · addColor · notice · close)를 받아 아래 줄에 적는다. 학원이 더한 색 · 추천 색의 색코드는 값 한 장의 고르기 색에서 읽는다. -->
 <div class="box" id="box"></div>
 <script type="module">
-import { colorInput } from '../draw.js?v=b5eb1b34';
+import { colorInput } from '../draw.js?v=77e77a06';
 const hexOf = (name) => getComputedStyle(document.documentElement).getPropertyValue('--' + name).trim();
 const pre = (...L) => L.map((n) => ({ n, hex: hexOf('고르기-' + n) }));
 const fixedHex = ['회색-5', '상태-비활성', '고르기-갈색-점', '상태-경고', '상태-새로움', '상태-정상', '상태-완료', '고르기-보라-점', '고르기-분홍-점', '상태-끝'].map(hexOf);
