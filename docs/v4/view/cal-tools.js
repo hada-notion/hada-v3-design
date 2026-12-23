@@ -1,12 +1,12 @@
 // 캘린더의 보기 설정 판 — 필터 · 정렬 · 그룹화 · 보이기 숨기기 · 레이아웃. 판 하나하나는 표와 같은 부품이고, 여기서는 캘린더의 속성(cal/props.mjs)을 잇기만 한다.
 //   calTools({ root 눌림을 듣는 곳, layer 판이 놓이는 머리 아래 층, anchor() 눌린 단추, look() · set(바뀐 설정) 보기 설정, filter() · sift(필터 값), cols() 거를 열, layout() 레이아웃 판 글, group 묶을 수 있는 보기인가(), head() 머리 다시 그리기 })
 //     → { at() 열린 판 이름, open(이름 | null), draw() 머리를 다시 그린 뒤 판의 자리 · 글, clear(칩 이름, 몇째) 켜진 것 칩의 ×, destroy() }
-import { on, put, style } from "../core/dom.js?v=832abe80";
-import { groupPop, hidePop, sortPop, viewPopCss } from "../page/viewpop.js?v=832abe80";
-import { SORT_MAX } from "../table/logic.mjs?v=832abe80";
-import { CARDS, GROUPS, SORTS, propName } from "../cal/props.mjs?v=832abe80";
-import { filterPop } from "./filter-pop.js?v=832abe80";
-import { propFind } from "./prop-find.js?v=832abe80";
+import { on, put, style } from "../core/dom.js?v=94ff9348";
+import { groupPop, hidePop, sortPop, viewPopCss } from "../page/viewpop.js?v=94ff9348";
+import { SORT_MAX } from "../table/logic.mjs?v=94ff9348";
+import { CARDS, GROUPS, SORTS, propName } from "../cal/props.mjs?v=94ff9348";
+import { filterPop } from "./filter-pop.js?v=94ff9348";
+import { propFind } from "./prop-find.js?v=94ff9348";
 
 const NAME = { sort: "정렬", group: "그룹화", hide: "미리보기에 보일 정보", layout: "레이아웃" }, one = (k) => ({ key: k, label: propName(k) });
 export function calTools(o) {
@@ -15,7 +15,7 @@ export function calTools(o) {
     if (F) F.sync(); if (!at) return; const L = o.look(), S = L.sort, pick = at === "sort" && (!S.length || P.n != null);
     if (P) {
       put(P.body, at === "sort" ? sortPop({ pick, rows: S.map(([k, dir]) => ({ label: propName(k), dir })), cols: SORTS.filter((k) => !S.some((x, i) => x[0] === k && i !== P.n)).map(one), max: SORT_MAX })
-        : at === "group" ? groupPop({ none: "주간 · 월간에서만 묶습니다", cur: [L.group].filter(Boolean), max: +o.group(), cols: GROUPS.map(one) })
+        : at === "group" ? groupPop({ none: "주간의 타임라인 · 월간에서만 묶습니다", cur: [L.group].filter(Boolean), max: +o.group(), cols: GROUPS.map(one) })
         : at === "hide" ? hidePop({ rows: [{ key: "제목", label: propName("제목"), on: true, fixed: true }].concat(CARDS.map((k) => Object.assign(one(k), { on: !L.hide.includes(k) }))) }) : o.layout());
       P.find.show(at === "sort" ? pick : at === "hide");
     }
@@ -40,7 +40,7 @@ export function calTools(o) {
     sortpick: (el) => { const n = P.n ?? 0; sort((L) => { L[n] = [el.dataset.k, L[n] ? L[n][1] : "asc"]; }); },
     group: (el) => o.set({ group: el.dataset.k === o.look().group ? "" : el.dataset.k }),
     eye: (el) => hide(el.dataset.k), showall: () => o.set({ hide: [] }), hideall: () => o.set({ hide: CARDS }),
-    opt: (el) => { const { g, k } = el.dataset; o.set({ [g]: g === "cal" ? k : +k }); },
+    opt: (el) => { const { g, k } = el.dataset; o.set({ [g]: ["cal", "way", "row"].includes(g) ? k : +k }); },
   });
   return {
     at: () => at, open, draw, destroy() { if (at) open(null); },

@@ -1,11 +1,11 @@
 // 달력 판에서 끌기: 일정을 옮기고 · 끝을 끌어 늘리고 · 빈 곳을 끌거나 두 번 눌러 자리를 고른다. 무엇의 일정인지 · 어떻게 저장하는지는 모른다.
 //   dragOn(box, { find(id) → 옮길 수 있는 일정 { from, to, s, e, tone, title } 또는 null, gap() 눈금 분, makes() 빈 곳에 더할 수 있는가, move(일정, 새 자리), make({ day, s, e }, 점 { x, y }), over() 끌기가 끝남(미뤄 둔 다시 그리기) }) → { busy(), destroy() }
 //   따라다니는 복제는 없고 놓을 자리 하나만 보인다(대표 261210): 시간 칸 = 그 자리의 블록 · 날짜 칸 = 바탕. Esc · 창을 벗어남 = 옮기지 않음 · 5px 안에서 떼면 그냥 누름
-import { esc, css, style } from "../core/dom.js?v=832abe80";
-import { N } from "../values/values.js?v=832abe80";
-import { hourIn, hourPos } from "./draw.js?v=832abe80";
-import { clock } from "./logic.mjs?v=832abe80";
-import { moved, room } from "./drag.mjs?v=832abe80";
+import { esc, css, style } from "../core/dom.js?v=94ff9348";
+import { N } from "../values/values.js?v=94ff9348";
+import { hourIn, hourPos } from "./draw.js?v=94ff9348";
+import { clock } from "./logic.mjs?v=94ff9348";
+import { moved, room } from "./drag.mjs?v=94ff9348";
 
 const dragCss = css`
 .cx-ev.gone{opacity:.4}

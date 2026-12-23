@@ -2,8 +2,8 @@
 //   ask({ title, sub, lines [글], ok 단추 글, alt 둘째 단추 글, wait }) → Promise(확인 = true · 둘째 단추 = "alt" · 취소 · Esc · 바깥 누름 = false). sub · lines · alt · wait 는 없어도 됨
 //     wait = 줄 목록이 늦게 오는 물음: Promise{ ok, why, lines } — 기다리는 동안 '확인하는 중', 오면 그 자리에 lines, ok 가 아니면 까닭을 보이고 확인 단추를 끔
 // 모양 원본: tools/parts/tpl/confirm-box.html(제목 · 줄 목록 · 단추 36 · 폭 창폭-작은 · 가림막)
-import { css, esc, style } from "./dom.js?v=832abe80";
-import { icon } from "../icons/icon.js?v=832abe80";
+import { css, esc, style } from "./dom.js?v=94ff9348";
+import { icon } from "../icons/icon.js?v=94ff9348";
 
 export const askCss = css`
 .ak{position:fixed;inset:0;width:auto;height:auto;margin:0;padding:0;border:0;z-index:var(--층-창);background:var(--그림자-회색9-32);display:flex;align-items:center;justify-content:center;font-family:var(--글꼴-기본);color:var(--회색-9)}
