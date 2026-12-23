@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { bundle, clock, lanes, minutes, monthWeeks, onDay, split, weekOf } from "./logic.mjs";
+import { bundle, clock, hourSpan, hoursAt, lanes, minutes, monthWeeks, onDay, split, weekOf } from "./logic.mjs";
 import { clean, digit, frame, turn, walk, zoom } from "./look.mjs";
 import { card, columns, ranked, sift, toolChips, valueOf } from "./props.mjs";
 import { WHOLE, editor, events, homes, needs, subsOf, tones, tops } from "./source.mjs";
@@ -80,4 +80,9 @@ test("분류 · 세부의 순서 = 보이는 차례: 옵션 순서를 바꾸면 
   assert.deepEqual(await E.order(["종료", "수강 시작", "신규문의", "상담", "생일"]), { ok: true }); assert.equal(n, 1); assert.deepEqual(P.of("student_event_kind").map((o) => o.v), ["수강 시작 · 종료", "신규문의", "상담", "휴원"]); assert.deepEqual(seen(), ["정규", "종료", "신규문의", "생일"]);
   await E.color("종료", "빨강"); assert.equal(P.of("student_event_kind")[0].c, "빨강"); assert.equal(sent.length, 2); assert.equal((await E.color("생일", "빨강")).ok, false); assert.equal((await E.order(["생일", "수강 시작", "종료", "신규문의", "상담"])).ok, false); assert.equal(sent.length, 2);
   assert.equal(editor(P, ["lesson_event_kind"], () => {}), null);
+});
+
+test("주간에 보이는 시각: 처음은 하루 전부 · 정한 시각만 · 밖의 일정이 있으면 그 시각까지 넓힘 · 끝 없는 일정은 한 시간 · 자정을 넘으면 24시까지", () => {
+  assert.deepEqual(hourSpan([]), [0, 1440]); assert.equal(hoursAt(9, 21), true); assert.equal(hoursAt(9, 21), false);
+  try { assert.deepEqual(hourSpan([]), [540, 1260]); assert.deepEqual(hourSpan([{ s: 600, e: 700 }]), [540, 1260]); assert.deepEqual(hourSpan([{ s: 450, e: 500 }, { s: 1250, e: null }]), [420, 1320]); assert.deepEqual(hourSpan([{ s: 1380, e: 60 }]), [540, 1440]); } finally { hoursAt(0, 24); }
 });

@@ -5,9 +5,9 @@
 import { css, style } from "../core/dom.js";
 import { place, unplace } from "../core/pop.js";
 import { step, ymd } from "../core/span.mjs";
-import { DAY, HOUR, monthWeeks, onDay } from "../cal/logic.mjs";
+import { HOUR, monthWeeks, onDay } from "../cal/logic.mjs";
 import { AGENDA, DEF, WEEK, frame } from "../cal/look.mjs";
-import { agendaHtml, calCss, dayName, listHtml, monthHtml, weekHtml } from "../cal/draw.js";
+import { agendaHtml, calCss, dayName, hourPos, listHtml, monthHtml, weekHtml } from "../cal/draw.js";
 import { spanCss, spanNav } from "../page/span.js";
 import { N } from "../values/values.js";
 import { plain } from "./plain.js";
@@ -36,7 +36,7 @@ export function calPart(box, o) {
     const x = { day: day(), L, still: true, today: today(), now: t.getHours() * HOUR + t.getMinutes(), E, none: o.kind !== AGENDA || E.some((e) => e.to >= s.from && e.from <= s.to) ? "" : s.label + " " + o.noun + " 없음", from: s.from, to: s.to };
     return nav() + (o.kind === WEEK ? weekHtml(Object.assign(x, { max: 99 })) : o.kind === AGENDA ? agendaHtml(x) : monthHtml(Object.assign(x, { max: fit() })));
   }
-  const top = () => { const w = box.querySelector(".cx.week"), S = E.filter((e) => e.s != null).map((e) => e.s); if (w && S.length) w.scrollTop = (Math.min(...S) / DAY) * w.lastChild.offsetHeight - N["크기-20"]; };   /* 주간은 첫 일정이 보이게 */
+  const top = () => { const w = box.querySelector(".cx.week"), S = E.filter((e) => e.s != null).map((e) => e.s); if (w && S.length) w.scrollTop = hourPos(w.lastChild, Math.min(...S)) * w.lastChild.offsetHeight - N["크기-20"]; };   /* 주간은 첫 일정이 보이게 */
   const after = () => { const w = box.querySelector(".cx.week"); if (w && at) w.scrollTop = at; };   /* 다시 그려도 보던 시각 그대로 */
   function popOff() { if (!pop) return; unplace(pop); pop.remove(); pop = null; }
   function more(b) { const again = pop && pop.from === b; popOff(); if (again) return; const d = b.dataset.day; pop = document.createElement("div"); pop.from = b; pop.className = "cx-p"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", dayName(d)); pop.innerHTML = listHtml(dayName(d), onDay(E, d)); box.parentNode.append(pop); place(b, pop); }

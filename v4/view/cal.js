@@ -10,13 +10,13 @@ import { css, on, put, style } from "../core/dom.js";
 import { place, unplace } from "../core/pop.js";
 import { calViews, originOf } from "../menus/fields.mjs";
 import { pieces, span, step, ymd } from "../core/span.mjs";
-import { DAY, HOUR, bundle, clock, onDay } from "../cal/logic.mjs";
+import { HOUR, bundle, clock, onDay } from "../cal/logic.mjs";
 import { STAFF, rosterCss, rosterHtml } from "../cal/roster.mjs";
 import { AGENDA, MONTH, ROSTER, VIEWS, WEEK, YEAR, clean, digit, frame, parts, turn, walk, zoom } from "../cal/look.mjs";
 import { card, columns, ranked, sift, toolChips, valueOf } from "../cal/props.mjs";
 import { tipOn } from "../cal/tip.js";
 import { TAG, TOP, WHOLE, editor, events, homes, needs, seats, subsOf, tones, tops } from "../cal/source.mjs";
-import { agendaHtml, calCss, dayName, listHtml, monthHtml, weekHtml, yearHtml } from "../cal/draw.js";
+import { agendaHtml, calCss, dayName, hourPos, listHtml, monthHtml, weekHtml, yearHtml } from "../cal/draw.js";
 import { findInput } from "../inputs/find/draw.js";
 import { pickCell, pickInput, toneOf } from "../inputs/pick-board/draw.js";
 import { infoRows } from "../info/rows.js";
@@ -106,7 +106,7 @@ export function calView(host, spec, env) {
     if (why) { box.innerHTML = '<div role="status">' + stateBox({ icon: "info", title: "일정을 읽지 못했습니다", sub: why, act: { do: "again", label: "다시 읽기" } }) + "</div>"; return; }
     const cal = look().cal, r = cal === AGENDA ? term() : range(), has = (L) => L.some((e) => e.to >= r.from && e.from <= r.to), t = new Date(), o = { day: now.day, L: look(), at: aim ? now.day : "", today: today(), now: t.getHours() * HOUR + t.getMinutes(), E: drawn, none: !got["통합캘린더"] || has(shown) ? "" : q.trim() ? "찾는 일정이 이 기간에 없습니다 · Enter를 누르면 앞뒤 석 달에서 찾습니다" : cal !== AGENDA ? "" : has(E) ? "조건에 맞는 일정이 없습니다 · 필터를 바꿔 보세요" : term().label + " 일정이 없습니다" };
     if (cal === WEEK) { const was = box.querySelector(".cx.week"), y = was && seenY ? (was.scrollTop + was.clientHeight / 2) / was.scrollHeight : null, first = Math.min(...shown.filter((e) => e.s != null).map((e) => e.s)); put(box, weekHtml(Object.assign(o, { max: ROW_MAX })));
-      const w = box.firstChild; seenY = E.length > 0; tall(w.lastChild); w.scrollTop = y != null ? Math.round(y * w.scrollHeight - w.clientHeight / 2) : (first < Infinity ? (first / DAY) * w.lastChild.offsetHeight - N["크기-20"] : 0); }   /* 처음에는 첫 일정이 보이게 */
+      const w = box.firstChild; seenY = E.length > 0; tall(w.lastChild); w.scrollTop = y != null ? Math.round(y * w.scrollHeight - w.clientHeight / 2) : (first < Infinity ? hourPos(w.lastChild, first) * w.lastChild.offsetHeight - N["크기-20"] : 0); }   /* 처음에는 첫 일정이 보이게 */
     else put(box, cal === YEAR ? yearHtml(Object.assign(o, { max: YEAR_MAX })) : cal === AGENDA ? agendaHtml(Object.assign(o, r)) : cal === ROSTER ? roster(o) : monthHtml(Object.assign(o, { max: fit() })));
     mark();
   }

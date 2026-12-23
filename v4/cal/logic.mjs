@@ -6,6 +6,9 @@
 import { span, step, weekday } from "../core/span.mjs";
 
 export const HOUR = 60, DAY = 24 * HOUR;
+/* 주간에 보이는 시각(환경 설정의 시간 표시 시작 · 끝): hoursAt(시작 시, 끝 시) → 바뀌었나 · hourSpan(그 주의 시각 있는 일정) → [시작 분, 끝 분] 그 밖의 일정이 있으면 그 시각까지 넓힘 */
+let open = [0, DAY]; export const hoursAt = (a, b) => { const was = open; open = [a * HOUR, b * HOUR]; return was[0] !== open[0] || was[1] !== open[1]; };
+export const hourSpan = (E) => [Math.min(open[0], ...E.map((e) => Math.floor(e.s / HOUR) * HOUR)), Math.max(open[1], ...E.map((e) => Math.ceil(end(e) / HOUR) * HOUR))];
 export const weekOf = (day, n = 7) => { if (n === 1) return [day]; const { from } = span("week", day), W = Array.from({ length: 7 }, (_, i) => step("day", from, i)); return n === 7 ? W : W.filter((d) => weekday(d) % 6); };
 export function monthWeeks(day, n = 5, d = 7) {
   if (n < 5) return Array.from({ length: n }, (_, i) => weekOf(step("week", day, i), d));
