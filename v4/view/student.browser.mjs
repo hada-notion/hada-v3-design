@@ -269,7 +269,7 @@ await t('아이콘: 표 줄 = 보조창 머리 = 개별 페이지 머리(상태 
   await (await cell(1, '이름')).click(); await wait(); eq(await as(), a); await (await cell(2, '이름')).click(); await wait(); eq(await as(), b); eq(await tone(page.locator(M + '.pg-ic')), menu); await shot('4-icon');
   await (await cell(1, '이름')).click(); await wait(); await page.evaluate(() => F.tbl.send({ type: 'pick', row: 'srv:s2', col: '보류' })); await page.locator(M + '.as .if-r', { hasText: '등록 보류' }).locator('.in-k-b').click(); await wait(300); const c = await ri(1); yes(c !== a, '상태가 바뀌면 다른 색'); eq(await as(), c);
   await page.evaluate(() => { location.hash = '#/' + encodeURIComponent('srv:s2'); }); await wait(300); eq(await tone(page.locator(I + '.pg-ic')), c); await page.locator(I + '.if-r', { hasText: '등록 보류' }).locator('.in-k-b').click(); await wait(300); eq(await tone(page.locator(I + '.pg-ic')), a, '개별 페이지에서 바꿔도'); await shot('5-item');
-  await page.evaluate(() => { location.hash = '#/'; }); await wait(300); eq(await ri(1), a); await page.locator(M + '[data-add]').click(); await wait(); await page.locator(M + '.tb-row').last().locator('[data-ci="0"]').click(); await wait(); eq(await as(), menu, '새 줄');
+  await page.evaluate(() => { location.hash = '#/'; }); await wait(300); eq(await ri(1), a); await page.locator(M + '[data-add]').click(); await wait(); await page.locator(M + '.tb-row').last().locator('[data-ci="0"]').click(); await wait(); yes(![menu, a, b].includes(await as()), '새 줄 = 회색');
 });
 
 await t('인쇄: 학생 한 명 = 정보 줄과 학적 · 보호자까지 한 장', async () => {

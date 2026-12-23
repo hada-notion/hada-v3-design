@@ -5,6 +5,7 @@
 import { dayOf, span, step, ymd } from "../core/span.mjs";
 import { josa } from "../core/josa.mjs";
 import { toneOf } from "../inputs/pick-board/draw.js";
+import { hues, needsOf, ownerOf } from "./hues.mjs";
 import { GRIDS, PICKS } from "./grids.js";
 import { BRANCH } from "../server/branch.js";
 import { optionLists } from "../server/options.mjs";
@@ -36,10 +37,9 @@ export function serverList(m, own, SPEC, whose) {
     const L = all(view).filter((x) => at(x, "이름") === name), n = nounOf(view);
     return L.length === 1 ? { v: L[0].row } : { why: L.length ? "이름이 같은 " + n + josa(n, "이", "가") + " 여럿이라 고를 수 없습니다" : n + " 목록에 없는 " + n + "입니다" };
   }
-  /* 줄의 색: 자기 색, 비면 넘겨받은 색(과목 · 클래스 = 영역 · 학년 = 학교 구분 — 서버 저장소 docs/결정/화면/영역-과목-색.md · 넘겨받은-색.md) */
+  /* 줄의 색: 자기 색, 비면 넘겨받은 색(hues.mjs) */
   const colorOf = (list, v) => (ITEMS.of(list).find((x) => x.v === v) || {}).c;
-  const LEND = { "과목목록": (x) => at(x, "영역색"), "학년목록": (x) => colorOf("school_level", at(x, "학교구분")), "클래스목록": (x) => { const a = all("영역목록").find((y) => y.row === at(x, "영역id")); return a ? at(a, "색") : ""; } };
-  const hue = (view, x) => at(x, "색") || (LEND[view] ? LEND[view](x) : "");
+  const HUE = hues({ all, at, option: colorOf, student: (get) => { const x = m.view === "학생목록" ? m : SPEC.at("학생/학생 목록"); return x && x.color ? rowTone(RULE[x.table], (k) => get(k).split(", "), x.color.by, ITEMS.of(x.color.list)) : ""; } }), hue = (view, x) => HUE.of(view, (k) => at(x, k));
   function pick(view, col, many) {
     const meta = (X.meta || {})[view], opts = () => live(view).map((x) => ({ v: at(x, "이름"), t: at(x, "이름"), c: hue(view, x), meta: meta ? at(x, meta) : "" }));
     const nameOf = (id) => { const x = all(view).find((q) => q.row === id); return x ? at(x, "이름") : ""; };
@@ -51,8 +51,8 @@ export function serverList(m, own, SPEC, whose) {
   const STU = H.STU = serverRows(call, rows), X = own ? own(H) : {};
   const dotted = (list, key) => { const o = option(key, list), f = m.fields.find((x) => x.key === key); return f.dot ? Object.assign(o, { opts: () => ITEMS.of(list).map((x) => Object.assign({ dot: true }, x)) }) : o; };
   const COLS = Object.assign(rows.cols, columns(m, { opts: dotted, lists: (L, key) => ({ opts: () => L.flatMap((k) => dotted(k, key).opts()) }), pick, more: X.cols }));
-  const kin = (m.path || []).map((p) => p.menu).concat(m.fields.filter((f) => f.key === headKey(m) && f.key !== m.title).map((f) => f.link)).map((k) => k && SPEC.at(k)).filter((x) => x && x.color && x.key !== m.key);   /* 줄마다 색이 다른 주인 — 그 색을 알려면 같이 읽음 */
-  const views = [...new Set(m.fields.filter((f) => f.pick && !f.rel && (f.many || !f.ro)).map((f) => f.pick).concat(X.picks || [], PICKS[m.part] || [], kin.map((x) => x.view)))].flatMap((v, i, L) => (v === "클래스목록" && !L.includes("영역목록") ? [v, "영역목록"] : [v])), late = m.fields.some((f) => f.pick && f.many && !f.rel);   /* late = 줄을 읽기 전에 고를 줄부터 알아야 함(id 여럿 → 이름) */
+  const OWNER = ownerOf(m, SPEC.at), kin = (m.path || []).map((p) => p.menu).concat(m.fields.filter((f) => f.key === headKey(m) && f.key !== m.title).map((f) => f.link)).map((k) => k && SPEC.at(k)).filter((x) => x && x.key !== m.key).map((x) => x.view).filter((v) => v !== "직원목록");   /* 경로 · 첫 열에 그림이 나오는 주인들 */
+  const views = needsOf(m.fields.filter((f) => f.pick && !f.rel && (f.many || !f.ro)).map((f) => f.pick).concat(X.picks || [], PICKS[m.part] || [], kin, OWNER ? (OWNER.by && OWNER.view !== "직원목록" ? OWNER.view : needsOf([OWNER.view]).slice(1)) : [])), late = m.fields.some((f) => f.pick && f.many && !f.rel);   /* late = 줄을 읽기 전에 고를 줄부터 알아야 함(id 여럿 → 이름) */
   function load() {
     const got = Promise.all(views.map((v) => slice(v).then((r) => { picks[v] = r && r.ok ? r.rows : []; })));
     return Promise.all([late ? got.then(STU.read) : STU.read(), slice("옵션항목"), rules(), got]).then(([r, o, ru]) => {
@@ -63,9 +63,9 @@ export function serverList(m, own, SPEC, whose) {
     });
   }
   const val = STU.val, words = (row, k) => String(val(row, k));
-  /* 줄 아이콘: 모양 = 이 메뉴 아이콘 · 색 = 서버 규칙(판 130)과 옵션 색 — 화면은 색을 정하지 않는다(대표 261222) */
-  const tone = m.tone || TONE, by = m.color;
-  const rowIcon = (row) => ({ icon: m.icon, tone: by ? toneOf(rowTone(RULE[m.table], (k) => cellText(STU.cell(row, k)).split(", "), by.by, ITEMS.of(by.list))) : tone });
+  /* 줄 아이콘: 모양 = 이 메뉴 아이콘 · 색 = 주인의 색(hues.mjs) */
+  const tone = m.tone || TONE;
+  const rowIcon = (row) => ({ icon: m.icon, tone: toneOf((OWNER && OWNER.by ? OWNER.view === "직원목록" ? "파랑" : HUE.by(OWNER.view, cellOf(row, OWNER.by)) : HUE.of(m.view, (k) => cellOf(row, k))) || "회색") });
   const badge = m.badge && m.fields.find((f) => f.key === m.badge), rowState = badge && ((row) => { const v = words(row, m.badge); return v ? { t: v, c: (optsOf(m.badge).find((x) => x.v === v) || {}).c } : null; });
   /* 정보 줄 단추(⟳)는 항목이 적은 부품 이름으로 */
   const acts = Object.fromEntries(m.fields.filter((f) => f.part && COLS[f.key] && (X.acts || {})[f.part]).map((f) => [f.key, X.acts[f.part](f.key)]));
@@ -73,7 +73,7 @@ export function serverList(m, own, SPEC, whose) {
   const cellOf = (row, k) => cellText(STU.cell(row, k)), dayAt = (row) => (m.date ? dayOf(cellOf(row, m.date)) : "");
   const goTo = (row) => { const to = way(m, SPEC.at, row, (k) => cellOf(row, k)); return to && !(whose && to.key === whose.key && to.row === whose.row) ? Object.assign(to, { day: dayAt(row) }) : null; };
   /* 이동경로의 앞 마디 · 아랫줄의 소속(서버 구성 path): 볼 수 있는 메뉴이고 id 가 있으면 그 개별 페이지로, 아니면 글자만 */
-  const kinTone = (x, id) => { const y = x.color && all(x.view).find((q) => q.row === id); return y ? toneOf(rowTone(RULE[x.table], (k) => at(y, k).split(", "), x.color.by, ITEMS.of(x.color.list))) : x.tone || TONE; };   /* 주인 그림의 색 = 주인 메뉴에서 보이는 그 색(학생 = 상태 색) */
+  const kinTone = (x, id) => (x.view === "직원목록" ? TONE : toneOf(HUE.by(x.view, id) || "회색"));
   const node = (row, p) => { const to = p.menu && SPEC.at(p.menu), id = p.by && cellOf(row, p.by); return { label: p.col ? words(row, p.col) : "", icon: to && id ? to.icon : "", tone: to && kinTone(to, id), go: to && id ? { key: p.menu, row: "srv:" + id, tab: "", day: dayAt(row) } : null }; };
   const trail = (row) => (m.path ? m.path.map((p) => node(row, p)).filter((x) => x.label) : [{ label: m.key.split("/")[0] }]).concat({ label: words(row, m.title) });
   const subOf = (row) => (m.sub || []).map((k) => { const p = (m.path || []).find((x) => x.col === k); return { label: words(row, k), go: p ? node(row, p).go : null }; }).filter((x) => x.label);

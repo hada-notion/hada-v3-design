@@ -62,7 +62,7 @@ import { findInput } from "../inputs/find/draw.js";
 import { filterPop } from "./filter-pop.js";
 import { printOut } from "./print.js";
 import { propFind } from "./prop-find.js";
-import { pickCell } from "../inputs/pick-board/draw.js";
+import { pickCell, toneOf } from "../inputs/pick-board/draw.js";
 import { infoRows } from "../info/rows.js";
 import { groupsOf } from "../info/logic.mjs";
 import { subList } from "./sub-list.js";
@@ -115,6 +115,7 @@ const RENEW_MS = 10000;   /* 창을 오갈 때마다 읽지 않게 */
 
 export function page(box, o, hk) {
   [iconBtnCss, pageCss, tabsCss, toolsCss, viewPopCss, asideCss, stateCss, spanCss, viewPageCss].forEach(style);
+  const plainIcon = () => ({ icon: o.icon, tone: toneOf("회색") });   /* 아직 저장 안 된 줄의 그림 — 주인을 모르니 회색 */
   const host = document.createElement("div"); host.className = "pv"; box.innerHTML = ""; box.appendChild(host);   /* 제 뿌리를 따로 둠 — 치울 때 눌림 듣기도 같이 사라지게 */
   host.innerHTML = pageFrame();
   const headEl = host.querySelector('[data-pslot="head"]'), bodyEl = host.querySelector(".pg-body"), asideEl = host.querySelector('[data-pslot="aside"]');
@@ -132,7 +133,7 @@ export function page(box, o, hk) {
   function listWith(L, U, lead) {
     const mine = (f, own) => (row, col) => (U.isNew(row = U.now(row)) ? own(row, col) : f ? f(row, col) : "");
     return Object.assign({}, L, { value: U.value, text: (row, col) => { const b = U.bad(row, col); return b ? b.t : mine(L.text, (x, c) => String(U.value(x, c)))(row, col); },
-      title: mine(L.title, (row) => String(U.value(row, lead())) || "새 " + L.noun), sub: mine(L.sub, () => ""), subs: L.subs && mine(L.subs, () => []), leadIcon: L.leadIcon && mine(L.leadIcon, () => null), icon: L.icon && mine(L.icon, () => ({ icon: o.icon, tone: o.tone })), est: L.est && mine(L.est, () => "") });
+      title: mine(L.title, (row) => String(U.value(row, lead())) || "새 " + L.noun), sub: mine(L.sub, () => ""), subs: L.subs && mine(L.subs, () => []), leadIcon: L.leadIcon && mine(L.leadIcon, () => null), icon: L.icon && mine(L.icon, plainIcon), est: L.est && mine(L.est, () => "") });
   }
   const listOf = (i) => T[i].L || null;
 
@@ -611,7 +612,7 @@ export function page(box, o, hk) {
     return board(el0, { kind, rows, cols, noun: L.noun, unit, hint: H, title: L.title, icon: (row) => (L.icon && L.icon(row)) || { icon: o.icon, tone: o.tone }, note: (row) => { const c = t.cols.find((x) => t.U.bad(row, x.key)); return c ? t.U.bad(row, c.key).err : t.U.isNew(row) ? "아직 저장 안 됨" : ""; }, off: (row) => !!H.off && L.value(row, H.off) === true, cover: (row) => (L.cover ? L.cover(row) : ""),
       say: (row, k) => shown(L, col(k), row), value: L.value, html: (row, k) => { const h = t.colOf[k] && cellOf(i, row, k); return col(k).lead === true || h == null ? esc(shown(L, col(k), row)) : h; }, opts: (k) => val(col(k).opts) || [], none: () => noneHtml(i), add: !!L.make && !onSel && kind !== "피드", open: (req) => openCell(i, req), fx: (f, e) => fx(i, f, e), onSel: onSel || ((sel) => moved(i, sel)),   /* onSel 을 받음 = 대시보드의 카드 — 추가 · 쓰기 상자는 없음 */
       set: (R, k, v) => { const n = change(i, R.map((row) => ({ row, col: k, v }))); if (n > 1) hk.notice(n + unit + "을 모두 " + (v === true ? "켰습니다" : v === false ? "껐습니다" : v + josa(v, "으로", "로") + " 바꿨습니다"), () => back(i, t.undo, t.redo, "was")); },
-      write: kind === "피드" && !onSel && L.make && ((el) => writeBox(el, { noun: L.noun, icon: { icon: o.icon, tone: o.tone }, title: col(leadOf(t)), meta, body, need: L.make.need, fit: () => Object.assign(now(), cutFit(t)), why: () => (L.make.why ? L.make.why() : ""), input: inputAt, notice: hk.notice, post: (v) => pasteIn(i, { set: [], add: [v], say: [] }) })) });
+      write: kind === "피드" && !onSel && L.make && ((el) => writeBox(el, { noun: L.noun, icon: plainIcon(), title: col(leadOf(t)), meta, body, need: L.make.need, fit: () => Object.assign(now(), cutFit(t)), why: () => (L.make.why ? L.make.why() : ""), input: inputAt, notice: hk.notice, post: (v) => pasteIn(i, { set: [], add: [v], say: [] }) })) });
   }
   /* 세운 보기에 꼴을 입힘: 바꾸던 꼴(look) → 저장한 꼴(pref) → 처음 꼴 */
   function dress(i, look, pref) {
