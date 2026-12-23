@@ -50,7 +50,7 @@ function paint() {
       rail: SPEC.menus().map((x, i) => ({ i, label: x.name, icon: x.icon, cur: x === G0, dot: false })),
       subs: R.subs(G0).map((x, j) => ({ j, label: x.name, icon: x.icon, cur: x.key === S.m, grp: "", num: "", markIcon: "", mark: "", tip: "" })) }),
     chat: chat({ open: chatOn || (f.nar && S.chat), nar: f.nar, name: now.name, path: g + " › " + now.name, icon: now.icon }),
-    bottombar: bottombar(BASE_KEYS),
+    bottombar: bottombar(((view && view.keys) || []).concat(BASE_KEYS)),
     over: (S.aca ? academyMenu({ list: BRANCH.list(), cur: BRANCH.cur(), all: BRANCH.isAll() }) : "") + (S.prof ? profileMenu(me) : ""),
   } });
 }
@@ -65,7 +65,7 @@ function screen(fresh) {
   const spec = screenOf(SPEC.at(key), R.group(key).name, SPEC);
   if (fresh || key !== viewKey) { if (view) view.destroy(); viewKey = key; hist({}); body.innerHTML = "";
     view = !spec ? soonView(body, SPEC.at(key), R.group(key).name) : (spec.cal ? calView : viewSet)(body, spec, { hist, sign: () => ({ place: who().where, name: who().name }), notice: toast, prefs: PREFS, go: (loc, swap) => { const u = R.url(loc.key || S.m, loc.row, loc.tab); S.to = loc.open || loc.day ? { open: loc.open, day: loc.day } : null; if (swap) { history.replaceState(null, "", u); fromHash(); } else location.hash = u; } }); }
-  if (view) view.show(Object.assign({ row: S.row, tab: S.tab }, S.to)); S.to = null;
+  if (view) view.show(Object.assign({ row: S.row, tab: S.tab }, S.to)); S.to = null; paint();
 }
 // 주소 → 지금 메뉴. 잘못된 주소 · 못 보는 칸이면 첫 화면(첫 메뉴의 첫 칸). 받은 구성이 아직 없으면 기다리는 자리
 function fromHash(fresh) { let to = R.of(location.hash); if (!to || !R.see(to.key)) { to = { key: R.home() }; if (to.key) history.replaceState(null, "", R.url(to.key)); } S.m = to.key; S.row = to.row || null; S.tab = to.tab || ""; paint(); screen(fresh); }

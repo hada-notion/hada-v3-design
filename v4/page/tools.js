@@ -10,11 +10,11 @@
 import { css, esc } from "../core/dom.js";
 import { icon } from "../icons/icon.js";
 export const toolsCss = css`
-.pl{flex:none;margin-left:auto;display:flex;align-items:center;gap:var(--간격-붙임);padding-bottom:var(--간격-붙임)}
+.pl{flex:0 1 auto;min-width:0;margin-left:auto;display:flex;align-items:center;gap:var(--간격-붙임);padding-bottom:var(--간격-붙임)}
 .pl-b[aria-pressed="true"],.pl-b[aria-pressed="true"]:hover{background:var(--강조-연한바탕);color:var(--강조)}
 .pl-b.has{color:var(--강조)}
 .pl-b.dty,.pl-b.dty:hover,.pl-b.dty[aria-pressed="true"],.pl-b.dty[aria-pressed="true"]:hover{background:var(--주황-2);color:var(--주황-7)}
-.pl-find{flex:none;width:var(--크기-320);height:var(--크기-36)}
+.pl-find{flex:0 99 auto;width:var(--크기-320);min-width:var(--크기-120);height:var(--크기-36)}
 .pl-c{flex:0 1 auto;min-width:0;max-width:var(--크기-240);height:var(--크기-32);box-sizing:border-box;padding:0 var(--간격-기본) 0 var(--간격-칸여백);border:var(--선-테두리);border-radius:var(--모서리-4);background:var(--회색-1);display:flex;align-items:center;gap:var(--간격-6);font-family:inherit;font-size:var(--글자-13);color:var(--회색-9);white-space:nowrap;cursor:pointer}
 .pl-cn{flex:none;color:var(--회색-6)}
 .pl-cv{flex:0 1 auto;min-width:0;display:flex;align-items:center}
@@ -22,7 +22,7 @@ export const toolsCss = css`
 .pl-c.cut{padding-right:var(--간격-칸여백)}
 .pl-c.dty{border-color:transparent;background:var(--주황-2)}
 .pl-c.dty,.pl-c.dty .pl-cn,.pl-c.dty>svg{color:var(--주황-7)}
-.ps{height:var(--크기-42);box-sizing:border-box;margin:calc(var(--간격-20) * -1) calc(var(--간격-틀) * -1) 0;padding:0 var(--간격-틀);border-top:var(--선-구분);display:flex;align-items:center;justify-content:flex-end;gap:var(--간격-붙임)}
+.ps{height:var(--크기-42);box-sizing:border-box;margin:calc(var(--간격-칸여백) * -1) calc(var(--간격-틀) * -1) 0;padding:0 var(--간격-틀);border-top:var(--선-구분);display:flex;align-items:center;justify-content:flex-end;gap:var(--간격-붙임)}
 .ps-b{width:var(--크기-32);height:var(--크기-32);flex:none;padding:0;border:0;border-radius:var(--모서리-4);background:transparent;color:var(--회색-8);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .ps-b.on,.ps-b[aria-pressed="true"]{color:var(--강조)}
 .ps-b[aria-pressed="true"]{background:var(--강조-연한바탕)}

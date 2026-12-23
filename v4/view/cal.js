@@ -1,65 +1,75 @@
 // 캘린더 메뉴 한 장 — 페이지 틀(경로 · 제목 · 기간 전환 + [주간|월간] · 필터 칩)에 월간 · 주간과 공통 일정 보조창을 엮는다. viewSet 과 같은 약속(show · left · editing · back · destroy)이라 앱은 구별하지 않는다.
-//   calView(host, spec, env): spec.cal = { m 메뉴 구성, at(메뉴 key) → 메뉴 구성, now 다른 메뉴에 다녀와도 남길 것 { day, mode, top, sub } } · env = 보기 묶음(set.js)과 같음
-//   표도 있는 메뉴(수업일정 · 근무일정)는 [표]를 누르거나 개별 페이지로 가면 같은 명세의 보기 묶음(set.js)이 그 자리에 뜬다 — 달력은 뒤에 그대로
-//   필터 칩 = 어느 캘린더든 분류 · 세부(분류를 풀면 전체 일정, 처음 켜진 분류만 메뉴마다 다름 — 서버 저장소 docs/결정/화면/캘린더-단계-통합과-개별.md). 고른 것 · 보기는 계정마다 저장(자리 = 메뉴 key/캘린더)
+//   calView(host, spec, env): spec.cal = { m 메뉴 구성, at(메뉴 key) → 메뉴 구성, form(메뉴 key) → 더하고 고칠 명세, now 다른 메뉴에 다녀와도 남길 것 { day, look 보기 설정(cal/look.mjs), top, sub, saved 저장한 꼴 } } · env = 보기 묶음(set.js)과 같음 · 답의 keys = 하단바에 보일 키
+//   보기는 주간 · 월간뿐(대표 261223). 개별 페이지로 가면 같은 명세의 보기 묶음(set.js)이 그 자리에 뜬다 — 달력은 뒤에 그대로
+//   도구 단추 = 찾기(보이는 기간에서 거름 · Enter = 다음 것, 없으면 앞뒤 석 달에서) · 보기 설정(레이아웃 하나) · 인쇄(보이는 한 장) · 추가(이 메뉴, 없으면 일정이 사는 메뉴 가운데 고름) · 보조창
+//   필터 칩 = 어느 캘린더든 분류 · 세부(분류를 풀면 전체 일정, 처음 켜진 분류만 메뉴마다 다름 — 서버 저장소 docs/결정/화면/캘린더-단계-통합과-개별.md). 고른 것 · 보기 설정은 [저장]을 누르면 계정마다 남음(자리 = 메뉴 key/캘린더), 저장한 꼴과 같으면 저장 · 초기화 없음
 //   색 = 필터 칩 1단계 → 왼쪽 띠, 2단계 → 바탕(보기-색-규칙.md — 대표 261223). 휴강은 회색 · 일정을 누르면 어느 캘린더든 공통 일정 보조창 먼저(캘린더-한-모델과-단면.md) — 보기만, 고치는 것은 [이동]한 원본에서
-// 지금 없는 것: 추가 · 끌어 옮기기 · 연간 · 목록
+// 키: 화살표 = 하루 · 한 주(보조창이 열려 있으면 앞뒤 일정) · PageUp · PageDown = 한 달 · 숫자 = 보이는 요일 · Alt+휠 = 확대 · 축소 · Ctrl+F = 찾기 · Alt+] = 보조창 · Esc = 가장 안쪽 겹 하나(서버 저장소 docs/기준/화면/단축키.md)
+// 지금 없는 것: 끌어 옮기기 · 연간 · 목록
 import { css, on, put, style } from "../core/dom.js";
 import { place, unplace } from "../core/pop.js";
 import { calViews, drawable, pages, way } from "../menus/fields.mjs";
 import { span, step, ymd } from "../core/span.mjs";
 import { DAY, HOUR, clock, onDay } from "../cal/logic.mjs";
+import { MONTH, WEEK, clean, digit, frame, parts, turn, walk, zoom } from "../cal/look.mjs";
 import { TAG, TOP, WHOLE, editor, events, homes, needs, subsOf, tones, tops } from "../cal/source.mjs";
 import { calCss, dayName, listHtml, monthHtml, weekHtml } from "../cal/draw.js";
+import { findInput } from "../inputs/find/draw.js";
 import { pickCell, pickInput, toneOf } from "../inputs/pick-board/draw.js";
 import { infoRows } from "../info/rows.js";
 import { pageCss, pageFrame, pageHead } from "../page/frame.js";
 import { asideCss, asideFrame, asideGrip, asideHead, asideMove } from "../page/aside.js";
 import { spanCss, spanNav } from "../page/span.js";
-import { toolsCss, toolBtns } from "../page/tools.js";
+import { toolsCss, toolBtns, toolRow } from "../page/tools.js";
+import { optPop, viewPopCss } from "../page/viewpop.js";
 import { tabsCss } from "../page/tabs.js";
 import { stateBox } from "../page/state.js";
 import { N } from "../values/values.js";
 import { BRANCH } from "../server/branch.js";
 import { optionLists } from "../server/options.mjs";
 import { say } from "../server/rows.mjs";
+import { findTest } from "../table/filter.mjs";
 import { SRV } from "../server/server.js";
+import { addWin, editWin } from "./cal-form.js";
 import { inputOf } from "./inputs.js";
 import { viewPageCss } from "./page.js";
+import { printOut } from "./print.js";
 import { viewSet, viewSetCss } from "./set.js";
 
 export const calViewCss = css`
 .cv-go{margin:var(--간격-칸여백) 0 0;font-size:var(--글자-14)}
 `;
-const WEEK = "주간", TABLE = "표", UNIT = { "주간": "week", "월간": "month" }, RENEW_MS = 10000, ALL = { v: "전체", t: "전체" }, LOCK = "원본 화면에서 바꿉니다";
-const ROWS = [["top", "1차 구분"], ["sub", "2차 구분"], ["title", "제목"], ["when", "날짜"], ["sum", "요약"]].map(([key, label]) => ({ key, label, input: "글", ro: LOCK })), CHIP = ["top", "sub"];
+const RENEW_MS = 10000, ROLL_MS = 180, ALL = { v: "전체", t: "전체" }, LOCK = "원본 화면에서 바꿉니다";
+const ROWS = [["top", "1차 구분"], ["sub", "2차 구분"], ["title", "제목"], ["when", "날짜"], ["sum", "요약"]].map(([key, label]) => ({ key, label, input: "글", ro: LOCK })), CHIP = ["top", "sub"], KEYS = [["←→", "하루"], ["↑↓", "한 주"], ["PageUp · PageDown", "한 달"], ["Alt+휠", "확대"]], FAR = 3, ROW_MAX = 99;
 const dot = (d) => d.replace(/-/g, ".");
 
 export function calView(host, spec, env) {
-  [pageCss, tabsCss, toolsCss, spanCss, asideCss, viewPageCss, viewSetCss, calCss, calViewCss].forEach(style);
-  const { m, at, now } = spec.cal, V = calViews(m), tone = m.tone || ["파랑-1", "파랑-7-2"], prefAt = m.key + "/캘린더", HOME = homes(m), ITEMS = optionLists((q) => SRV.call(q));
+  [pageCss, tabsCss, toolsCss, spanCss, asideCss, viewPopCss, viewPageCss, viewSetCss, calCss, calViewCss].forEach(style);
+  const { m, at, form, now } = spec.cal, HAS = calViews(m), V = [WEEK, MONTH].filter((v) => HAS.includes(v)), tone = m.tone || ["파랑-1", "파랑-7-2"], prefAt = m.key + "/캘린더", HOME = homes(m), ITEMS = optionLists((q) => SRV.call(q));
   host.innerHTML = '<div class="vs"><div class="vs-pg" data-part="캘린더 페이지">' + pageFrame() + '</div><div class="vs-pg" hidden></div></div>';
   const calEl = host.firstChild.firstChild, listEl = host.firstChild.lastChild, headEl = calEl.querySelector('[data-pslot="head"]'), body = calEl.querySelector(".pg-body"), asideEl = calEl.querySelector('[data-pslot="aside"]');
   const flEl = document.createElement("div"), box = document.createElement("div"); flEl.className = "pv-fl"; headEl.after(flEl); box.className = "pv-tab list"; body.appendChild(box); asideGrip(asideEl);
-  if (!now.day) Object.assign(now, { day: ymd(new Date()), mode: V[0], cal: V[0], top: HOME, sub: [] });
-  let fold = false, got = {}, E = [], shown = [], cur = null, info = null, table = null, FC = null, pop = null, dead = false, turn = 0, read = 0, why = "";
+  if (!now.day) Object.assign(now, { day: ymd(new Date()), look: clean(null, HAS[0]), top: HOME, sub: [], saved: "" });
+  let fold = false, tools = false, pane = null, finding = false, q = "", typing = false, aim = false, win = null, got = {}, E = [], shown = [], cur = null, info = null, table = null, FC = null, pop = null, dead = false, seq = 0, had = "", read = 0, why = "";
 
   // ── 읽기 ──
-  const today = () => ymd(new Date()), unit = () => UNIT[now.cal];
-  const range = () => { const s = span(unit(), now.day); return { from: span("week", s.from).from, to: span("week", s.to).to }; };
+  const today = () => ymd(new Date()), look = () => now.look, term = () => frame(now.look, now.day);
+  const range = () => { const s = term(); return { from: span("week", s.from).from, to: span("week", s.to).to }; };
+  const fetchAll = (r) => { const branch = (window.hadaMe.branches[BRANCH.cur()] || {}).id; return Promise.all(needs().map((name) => SRV.call(Object.assign({ op: "slice", name }, name === "옵션항목" ? {} : { range: r, month: r.from.slice(0, 7), branch })).then((x) => [name, x || {}], () => [name, { ok: false, why: "net" }]))).then(Object.fromEntries); };
   function load() {
-    const n = ++turn, r = range(), branch = (window.hadaMe.branches[BRANCH.cur()] || {}).id; read = Date.now();
-    return Promise.all(needs().map((name) => SRV.call(Object.assign({ op: "slice", name }, name === "옵션항목" ? {} : { range: r, month: r.from.slice(0, 7), branch })).then((x) => [name, x || {}], () => [name, { ok: false, why: "net" }]))).then((L) => {
-      if (dead || n !== turn) return; got = Object.fromEntries(L); ITEMS.take(got["옵션항목"].ok ? got["옵션항목"].rows : []); const main = got["통합캘린더"]; why = main.ok ? "" : say(main.why);
+    const n = ++seq; read = Date.now(); had = JSON.stringify(range());
+    return fetchAll(range()).then((L) => {
+      if (dead || n !== seq) return; got = L; ITEMS.take(got["옵션항목"].ok ? got["옵션항목"].rows : []); const main = got["통합캘린더"]; why = main.ok ? "" : say(main.why);
       E = main.ok ? events(m, got, ITEMS) : []; if (cur) cur = E.find((e) => e.id === cur.id) || null; draw(); if (asideOn()) aside();
     });
   }
-  const renew = () => { if (now.mode !== TABLE && Date.now() - read > RENEW_MS) load(); };
+  const renew = () => { if (listEl.hidden && Date.now() - read > RENEW_MS) load(); };
 
   // ── 거르기 · 색 ──
   const inTop = (e) => !now.top.length || now.top.includes(e.top), inSub = (e) => !now.sub.length || now.sub.includes(e.sub);
+  const cellsOf = (e) => [{ t: e.title, name: true }, { t: dot(e.from), date: true }].concat([e.sub, e.top, e.more, e.sum].filter(Boolean).map((t) => ({ t }))), finds = (L) => { const f = findTest(q, typing); return f ? L.filter((e) => f(cellsOf(e))) : L; };
   function sift() {
-    const L = E.filter(inTop), color = tones(ITEMS, E); shown = L.filter(inSub).map((e) => { const t = toneOf(color(e)); return Object.assign({}, e, { tone: [t[0], t[1], toneOf(color(e, true))[2]] }); });
+    const L = finds(E.filter(inTop)), color = tones(ITEMS, E); shown = L.filter(inSub).map((e) => { const t = toneOf(color(e)); return Object.assign({}, e, { tone: [t[0], t[1], toneOf(color(e, true))[2]] }); });
   }
   /* 순서 · 색은 옵션 한 곳 — 바꾸면 보이는 차례(우선순위)와 색이 바로 따라감 */
   const changed = () => { if (dead) return; E = events(m, got, ITEMS); draw(); if (asideOn()) aside(); };
@@ -68,23 +78,26 @@ export function calView(host, spec, env) {
 
   // ── 그리기 ──
   function head() {
-    const seg = { list: V.concat(spec.tabs ? TABLE : []), cur: now.mode }, L = CHIPS();
-    put(headEl, pageHead({ path: [{ label: spec.group }, { label: m.name }], fold, icon: m.icon, tone, title: m.name, row: spanNav({ unit: unit(), label: span(unit(), now.day).label, seg }) + toolBtns({ keys: [], on: {}, chips: L.map((c, i) => {
-      const on = now[c.k], one = on.length ? c.opts().find((o) => o.v === on[0]) || { v: on[0], t: on[0] } : ALL; return { i, name: c.name, t: c.name + " " + (on.join(", ") || ALL.t), face: pickCell({ opts: [one] }, one.v), more: on.length > 1 ? on.length - 1 : 0 }; }) }) }));
+    const L = CHIPS(), t = term(), off = changes(), dirty = !!now.saved && Object.values(off).some(Boolean);
+    put(headEl, pageHead({ path: [{ label: spec.group }, { label: m.name }], fold, icon: m.icon, tone, title: m.name, row: spanNav({ unit: t.unit, label: t.label, seg: { list: V, cur: look().cal } }) + toolBtns({ keys: ["search", "settings", "print"].concat(adds().length ? "add" : [], "aside"), add: m.noun ? m.noun + " 추가" : "", on: { settings: tools, aside: asideOn(), search: !!q }, find: finding, dirty, chips: L.map((c, i) => {
+      const on = now[c.k], one = on.length ? c.opts().find((o) => o.v === on[0]) || { v: on[0], t: on[0] } : ALL; return { i, name: c.name, t: c.name + " " + (on.join(", ") || ALL.t), face: pickCell({ opts: [one] }, one.v), more: on.length > 1 ? on.length - 1 : 0, dirty: !!now.saved && off[c.k] }; }) }), under: tools ? toolRow({ icon: "cal", only: ["layout"], dirty, chips: [], on: {}, was: { layout: !!now.saved && off.look }, open: pane ? "layout" : null }) : "" }));
+    const f = headEl.querySelector(".pl-find"); FI.box.hidden = !f; if (f) over(FI.box, f); paneDraw();
     if (FC) { const b = headEl.querySelector('[data-pg="fchip"][data-i="' + FC.i + '"]'); if (b) over(FC.el, b); }
   }
   function draw() {
     sift(); head(); popOff();
     if (why) { box.innerHTML = '<div role="status">' + stateBox({ icon: "info", title: "일정을 읽지 못했습니다", sub: why, act: { do: "again", label: "다시 읽기" } }) + "</div>"; return; }
-    const r = range(), has = (L) => L.some((e) => e.to >= r.from && e.from <= r.to), t = new Date(), o = { day: now.day, today: today(), now: t.getHours() * HOUR + t.getMinutes(), E: shown, none: !got["통합캘린더"] || has(shown) ? "" : has(E) ? "조건에 맞는 일정이 없습니다 · 필터를 바꿔 보세요" : span(unit(), now.day).label + " 일정이 없습니다", join: (e) => e.top === "수업" && !HOME.includes(e.top), name: "수업", mix: toneOf("기본") };
-    if (now.cal === WEEK) { const was = box.querySelector(".cx.week"), y = was && seenY ? was.scrollTop : null, first = Math.min(...shown.filter((e) => e.s != null).map((e) => e.s)); put(box, weekHtml(Object.assign(o, { max: 5 })));
-      const w = box.firstChild; seenY = E.length > 0; w.scrollTop = y ?? (first < Infinity ? (first / DAY) * w.lastChild.offsetHeight - N["크기-20"] : 0); }   /* 처음에는 첫 일정이 보이게 */
+    const r = range(), has = (L) => L.some((e) => e.to >= r.from && e.from <= r.to), t = new Date(), o = { day: now.day, L: look(), at: aim ? now.day : "", today: today(), now: t.getHours() * HOUR + t.getMinutes(), E: shown, none: !got["통합캘린더"] || has(shown) ? "" : q.trim() ? "찾는 일정이 이 기간에 없습니다 · Enter를 누르면 앞뒤 석 달에서 찾습니다" : has(E) ? "조건에 맞는 일정이 없습니다 · 필터를 바꿔 보세요" : term().label + " 일정이 없습니다", join: (e) => e.top === "수업" && !HOME.includes(e.top), name: "수업", mix: toneOf("기본") };
+    if (look().cal === WEEK) { const was = box.querySelector(".cx.week"), y = was && seenY ? (was.scrollTop + was.clientHeight / 2) / was.scrollHeight : null, first = Math.min(...shown.filter((e) => e.s != null).map((e) => e.s)); put(box, weekHtml(Object.assign(o, { max: 5 })));
+      const w = box.firstChild; seenY = E.length > 0; tall(w.lastChild); w.scrollTop = y != null ? Math.round(y * w.scrollHeight - w.clientHeight / 2) : (first < Infinity ? (first / DAY) * w.lastChild.offsetHeight - N["크기-20"] : 0); }   /* 처음에는 첫 일정이 보이게 */
     else { put(box, monthHtml(Object.assign(o, { max: fit() }))); }
     mark();
   }
+  /* 눈금 사이 높이는 그대로 두고 단계만 바뀜 = 60분일 때의 높이(24시간이 화면에 가득)를 단계만큼 늘림 */
+  const tall = (el) => { el.style.minHeight = ""; if (look().gap < HOUR) el.style.minHeight = (el.offsetHeight * HOUR) / look().gap + "px"; };
   /* 한 칸에 들어가는 줄 수 = 실제로 놓인 한 주의 높이로 */
   function fit() {
-    if (!box.querySelector('[data-part="월간"]')) box.innerHTML = monthHtml({ day: now.day, today: "", E: [], max: 1 });
+    box.innerHTML = monthHtml({ day: now.day, L: look(), today: "", E: [], max: 1 });
     const w = box.querySelector(".cx-w"), c = getComputedStyle(w), px = (s) => parseFloat(s), one = N["크기-20"] + N["간격-2"], n = box.querySelectorAll(".cx-w").length, all = box.clientHeight - px(getComputedStyle(w.parentElement).paddingBottom) - w.parentElement.firstChild.offsetHeight;
     return Math.max(2, Math.floor((Math.max(all / n, px(c.minHeight)) - N["크기-32"]) / one));
   }
@@ -102,12 +115,15 @@ export function calView(host, spec, env) {
     if (!cur) return asideOff(); const e = cur, first = !asideOn(), src = source(e); if (first) asideEl.innerHTML = asideFrame();
     const time = clock(e.s) + (e.e != null ? " ~ " + clock(e.e) : ""), val = { top: e.top, sub: e.sub, title: e.title, when: [dot(e.from) + (e.to > e.from ? " ~ " + dot(e.to) : ""), time].filter(Boolean).join(" "), sum: e.sum || (e.plan ? "예정 회차" : "") }, el = asideEl.querySelector(".as-body");
     put(asideEl.querySelector('[data-pslot="ahead"]'), asideHead({ title: e.title, sub: [e.sub, dayName(e.from)].filter(Boolean).map((label) => ({ label })), icon: (src && src.icon) || m.icon, tone: toneOf(tones(ITEMS, E)(e)), expand: !!src && !!src.to.row, tab: "정보" }));
-    if (info) info.destroy(); el.innerHTML = "<div></div>" + (src ? '<button type="button" class="st-b cv-go" data-pg="expand"></button>' : ""); if (src) el.lastChild.textContent = src.name + " 열기";
+    if (info) info.destroy(); el.innerHTML = "<div></div>" + (src ? '<button type="button" class="st-b cv-go" data-pg="expand"></button>' : fixes(e) ? '<button type="button" class="st-b cv-go" data-pg="fix">고치기</button>' : ""); if (src) el.lastChild.textContent = src.name + " 열기";
     info = infoRows(el.firstChild, { nar: true, groups: [{ title: "", rows: ROWS.map((r) => (CHIP.includes(r.key) && e[r.key] ? Object.assign({}, r, { input: "고르기", opts: [{ v: e[r.key], t: e[r.key], c: tones(ITEMS, E)(e, r.key === "top") }] }) : r)), subs: [] }], value: (k) => val[k], est: () => "", bad: () => null, fix() {}, save() {}, notice: env.notice, input: (h, io, cb) => inputOf(io).open(h, io, cb) });
-    if (first) asideMove(asideEl, "in");
+    if (first) { asideMove(asideEl, "in"); head(); }
   }
-  function asideOff() { if (!asideOn()) return; asideMove(asideEl, "out"); if (info) info.destroy(); info = null; cur = null; asideEl.innerHTML = ""; mark(); }
-  function open(id) { cur = shown.find((e) => e.id === id) || null; popOff(); aside(); mark(); }
+  function asideOff() { if (!asideOn()) return; asideMove(asideEl, "out"); if (info) info.destroy(); info = null; cur = null; asideEl.innerHTML = ""; mark(); head(); }
+  /* 단추 · Alt+] = 여닫기. 고른 일정이 없으면 보던 날부터 가장 가까운 일정 */
+  function asideToggle() { if (asideOn()) return asideOff(); const L = inTerm(), e = L.find((x) => x.to >= (aim ? now.day : today())) || L[0]; if (e) open(e.id); else env.notice(term().label + " 일정이 없습니다"); }
+  const inTerm = () => { const s = term(); return shown.filter((x) => x.to >= s.from && x.from <= s.to).sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : (a.s ?? -1) - (b.s ?? -1) || a.pri - b.pri)); };
+  function open(id) { cur = shown.find((e) => e.id === id) || null; popOff(); aside(); mark(); const b = box.querySelector(".cx-t .cx-ev.on"); if (b) { const r = b.getBoundingClientRect(), t = box.querySelector(".cx-s").getBoundingClientRect(); if (r.top < t.bottom || r.bottom > box.getBoundingClientRect().bottom) b.scrollIntoView({ block: "center" }); } }   /* 고른 일정이 머리에 가리거나 화면 밖이면 가운데로 */
 
   // ── 더보기 · 묶음 판, 필터 칩 ──
   function popOff() { if (!pop) return; unplace(pop); pop.remove(); pop = null; }
@@ -116,46 +132,97 @@ export function calView(host, spec, env) {
   function chipOff() { const c = FC; if (!c) return; FC = null; c.inp.destroy(); c.el.remove(); }
   function chipOn(i, from) {
     chipOff(); const c = CHIPS()[i], el = document.createElement("div"); el.className = "pv-fc"; el.innerHTML = '<div class="pv-fp"></div>'; el.addEventListener("keydown", (e) => { if (e.key === "Escape") e.stopPropagation(); }); flEl.appendChild(el);
-    const inp = pickInput(el.firstChild, { v: now[c.k], opts: c.opts, edit: c.edit() && c.edit, find: true, multi: true, all: true, size: "칸", ph: c.name, label: c.name + " 필터" }, (f) => { if (f.t === "save") { now[c.k] = f.v ? f.v.split(", ") : []; if (c.k === "top") now.sub = []; now.kept = true; keep(); draw(); } else if (f.t !== "notice") setTimeout(chipOff, 0); });
+    const inp = pickInput(el.firstChild, { v: now[c.k], opts: c.opts, edit: c.edit() && c.edit, find: true, multi: true, all: true, size: "칸", ph: c.name, label: c.name + " 필터" }, (f) => { if (f.t === "save") { now[c.k] = f.v ? f.v.split(", ") : []; if (c.k === "top") now.sub = []; draw(); } else if (f.t !== "notice") setTimeout(chipOff, 0); });
     FC = { i, el, inp }; over(el, from); inp.send({ type: "focus" }); inp.el.focus({ preventScroll: true }); inp.send({ type: "open" });
   }
 
   // ── 보기 · 기간 ──
-  const keep = () => env.prefs.set(prefAt, { cal: now.cal, tops: now.top, sub: now.sub }).catch(() => {});   /* 못 남겨도 지금은 그대로 */
-  function mode(k) {
-    if (k === now.mode) return; const was = now.mode, n = was === TABLE && table.left(); if (n) return env.notice("저장 안 된 것이 " + n + "개 있어 옮기지 않았습니다");
-    asideOff(); popOff(); now.mode = k; if (k === TABLE) return face({ day: now.day });
-    if (was === TABLE) { const s = spec.span.now(); if (now.day < s.from || now.day > s.to) now.day = s.from; }
-    now.cal = k; now.kept = true; keep(); box.innerHTML = ""; draw(); face({}); if (was !== TABLE) load();
+  /* 견줄 꼴: 고른 차례는 보지 않음 */
+  const kept = () => ({ look: now.look, top: now.top.slice().sort(), sub: now.sub.slice().sort() }), changes = () => { const a = kept(), b = JSON.parse(now.saved || "{}"); return Object.fromEntries(Object.keys(a).map((k) => [k, JSON.stringify(a[k]) !== JSON.stringify(b[k])])); };
+  function save() { const v = JSON.stringify(kept()); env.prefs.set(prefAt, Object.assign({ tops: now.top, sub: now.sub }, now.look)).then((r) => { if (dead) return; if (!r.ok) return env.notice(r.why); now.saved = v; head(); env.notice("설정 저장"); }, () => env.notice("저장하지 못했어요 · 인터넷 연결을 확인해 주세요")); }
+  function reset() { const v = JSON.parse(now.saved); now.top = v.top; now.sub = v.sub; setLook(v.look); env.notice("설정 초기화"); }
+  function setLook(v) { const cal = look().cal; now.look = Object.assign({}, look(), v); if (look().cal !== cal) { asideOff(); popOff(); box.innerHTML = ""; } show(); }
+  const mode = (k) => { if (k !== look().cal) setLook({ cal: k }); };
+  /* 보이는 기간이 그대로면 다시 그리기만 */
+  function show() { draw(); if (JSON.stringify(range()) !== had) load(); }
+
+  // ── 도구: 레이아웃 판 · 찾기 · 인쇄 · 추가 ──
+  const paneAway = (e) => { if (!e.target.closest || !e.target.closest(".vp,.ps")) paneSet(false); };
+  function paneSet(on) { if (!on === !pane) return; window[on ? "addEventListener" : "removeEventListener"]("pointerdown", paneAway, true); if (on) { pane = document.createElement("div"); pane.className = "vp layout"; pane.setAttribute("role", "dialog"); pane.setAttribute("aria-label", "레이아웃"); flEl.append(pane); } else { pane.remove(); pane = null; } head(); }
+  function paneDraw() {
+    if (!pane) return; put(pane, optPop({ parts: [{ k: "cal", title: "보기 방식", list: V.map((v) => [v, v]) }].concat(parts(look())), now: look(), moved: !!now.saved && changes().look }));
+    const b = headEl.querySelector('.ps-b[aria-pressed="true"]').getBoundingClientRect(), h = flEl.getBoundingClientRect(); pane.style.setProperty("--pop-x", Math.round(h.right - b.right) + "px"); pane.style.setProperty("--pop-y", Math.round(h.bottom) + "px");
   }
-  /* 달력과 표 · 개별 페이지 가운데 하나만 보임 */
+  const FI = (() => { const el = document.createElement("div"); el.className = "pv-find"; el.dataset.part = "찾기 칸"; flEl.appendChild(el); el.addEventListener("keydown", (e) => { if (e.key === "Escape") e.stopPropagation(); if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); seek(e.shiftKey ? -1 : 1); } });
+    return Object.assign(findInput(el, { v: "", label: "일정 찾기", ph: "일정 찾기" }, (f) => { if (f.t === "close") return findSet(false); q = f.v; typing = f.typing; draw(); }), { box: el }); })();
+  const findAway = (e) => { if (!q && !FI.box.contains(e.target) && !(e.target.closest && e.target.closest('[data-k="search"]'))) setTimeout(() => { if (!dead && finding && !q) findSet(false); }, 0); };
+  function findSet(on) { if (finding !== on) window[on ? "addEventListener" : "removeEventListener"]("click", findAway, true); finding = on; head(); if (on) FI.focus(); }
+  /* Enter = 찾은 일정을 차례로 고름. 이 기간에 없으면 앞뒤 석 달에서 가장 가까운 것이 있는 날로 */
+  async function seek(n) {
+    if (!q.trim()) return; const L = inTerm(), i = cur ? L.findIndex((e) => e.id === cur.id) : -1; if (L.length) return open(L[(i < 0 ? (n > 0 ? 0 : L.length - 1) : i + n + L.length) % L.length].id);
+    const word = q, r = await fetchAll({ from: step("month", now.day, -FAR), to: step("month", now.day, FAR) }); if (dead || word !== q) return; if (!r["통합캘린더"].ok) return env.notice(say(r["통합캘린더"].why));
+    const gap = (e) => Math.abs(new Date(e.from) - new Date(now.day)), A = finds(events(m, r, ITEMS).filter(inTop).filter(inSub)).sort((a, b) => gap(a) - gap(b)); if (!A.length) return env.notice("앞뒤 석 달 안에 찾는 일정이 없습니다");
+    now.day = A[0].from; aim = true; draw(); await load(); if (!dead) open(A[0].id);
+  }
+  function printNow() {
+    const s = term(), t = new Date(), o = { day: now.day, L: look(), today: today(), now: t.getHours() * HOUR + t.getMinutes(), E: shown, max: ROW_MAX }, pick = CHIPS().map((c) => now[c.k].length && c.name + " " + now[c.k].join(", ")).concat(q.trim() && "찾는 글 '" + q.trim() + "'").filter(Boolean);
+    printOut({ title: m.name, sub: [s.label].concat(pick).join(" · "), sign: env.sign(), sheet: look().cal === WEEK ? weekHtml(o) : monthHtml(o) });
+  }
+  /* 더할 수 있는 메뉴: 이 메뉴, 아니면 여기 보이는 일정이 사는 메뉴들 */
+  const canAdd = (key) => { const f = at(key) && at(key).date && form(key); return !!f && !!f.make && f.make.need.includes(at(key).date); };
+  const adds = () => (canAdd(m.key) ? [m.key] : [...new Set(Object.values((m.go || {}).from || {}))].filter(canAdd));
+  function addNow(from) { const L = adds(); if (L.length === 1) return addAt(L[0], from); popOn(from, "어디에 추가할까요?", []); if (pop) pop.lastChild.innerHTML = L.map((k) => '<button type="button" class="vp-pb" data-pg="addto" data-k="' + k + '">' + at(k).name + "</button>").join(""); }
+  function addAt(key, from) {
+    popOff(); asideOff(); const s = term(), t = today(), day = aim ? now.day : t >= s.from && t <= s.to ? t : s.from;
+    addWin(calEl, from, { form: form(key), day: { [at(key).date]: dot(day) }, notice: env.notice, done: (row) => load().then(() => { const e = E.find((x) => "srv:" + x.src.id === row); if (e && !dead) { cur = e; aside(); mark(); } }) }).then((w) => { win = w; });
+  }
+  /* 보조창에서만 보는 자료(패널)는 갈 원본 화면이 없으니 여기서 고침 */
+  const fixes = (e) => !!(m.go || {}).panel && e.src.t === m.table && !e.plan && !!form(m.key);
+  const fix = (from) => { editWin(calEl, from, { form: form(m.key), row: "srv:" + cur.src.id, notice: env.notice, done: load, gone: () => { asideOff(); load(); } }).then((w) => { win = w; }); };
+
+  /* 달력과 개별 페이지 가운데 하나만 보임 */
   function face(loc) {
-    const list = now.mode === TABLE || loc.row != null, was = !listEl.hidden; calEl.classList.toggle("off", list);
+    const list = loc.row != null, was = !listEl.hidden; calEl.classList.toggle("off", list);
     if (!list) { if (was) { table.show({ row: null }); listEl.hidden = true; env.hist({}); load(); } return; }
-    listEl.hidden = false; spec.span.seg = { list: V.concat(TABLE), cur: TABLE, pick: mode }; if (!table) { spec.span.go(now.day); table = viewSet(listEl, spec, env); } table.show(loc);
+    listEl.hidden = false; if (!table) { spec.span.go(now.day); table = viewSet(listEl, spec, env); } table.show(loc);
   }
-  function move(n) { now.day = typeof n === "string" ? n : n ? step(unit(), now.day, n) : today(); asideOff(); box.querySelectorAll(".cx-ev,.cx-m").forEach((e) => e.remove()); E = []; draw(); load(); }
+  function move(n) { now.day = typeof n === "string" ? n : n ? turn(look(), now.day, n) : today(); aim = false; asideOff(); box.querySelectorAll(".cx-ev,.cx-m").forEach((e) => e.remove()); E = []; draw(); load(); }
 
   on(calEl, "click", "data-pg", {
     fold: () => { fold = !fold; head(); }, span: (el) => move(+el.dataset.d), seg: (el) => mode(el.dataset.k), fchip: (el) => chipOn(+el.dataset.i, el), again: load,
-    ev: (el) => open(el.dataset.id), day: (el) => { now.day = el.dataset.day; mode(WEEK); }, more: (el) => popOn(el, dayName(el.dataset.day), onDay(shown, el.dataset.day)),
+    ev: (el) => open(el.dataset.id), day: (el) => { now.day = el.dataset.day; if (V.includes(WEEK)) mode(WEEK); }, more: (el) => popOn(el, dayName(el.dataset.day), onDay(shown, el.dataset.day)),
     bundle: (el) => { const L = el.dataset.id.split(",").map((id) => shown.find((e) => e.id === id)); popOn(el, dayName(L[0].from), L); },
-    asidex: asideOff, expand: () => { const s = source(cur); if (s) env.go(s.to); },
+    asidex: asideOff, fix, addto: (el) => addAt(el.dataset.k, headEl.querySelector('[data-k="add"]')),
+    tool: (el) => ({ search: () => findSet(!finding || !!q), settings: () => { tools = !tools; if (pane) paneSet(false); else head(); }, print: printNow, add: () => addNow(el), aside: asideToggle })[el.dataset.k](),
+    view: (el) => ({ save, reset, layout: () => paneSet(!pane) })[el.dataset.k](),
+    expand: () => { const s = source(cur); if (s) env.go(s.to); },
   });
+  on(calEl, "click", "data-vp", { opt: (el) => { const { g, k } = el.dataset; if (g === "cal") mode(k); else setLook({ [g]: +k }); } });
   const away = (e) => { if (pop && !pop.contains(e.target) && !pop.from.contains(e.target)) popOff(); };
-  /* 보조창이 열려 있으면 화살표로 앞뒤 일정(기획 §17) */
+  /* 보조창이 열려 있으면 화살표로 앞뒤 일정(기획 §17), 닫혀 있으면 날짜를 옮김 */
   function turnTo(e) {
-    const n = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[e.key]; if (!n || !cur || pop || FC || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !calEl.getClientRects().length || calEl.classList.contains("off") || e.target.closest("input,textarea,.as")) return;
-    const s = span(unit(), now.day), L = shown.filter((x) => x.to >= s.from && x.from <= s.to).sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : (a.s ?? -1) - (b.s ?? -1) || a.pri - b.pri)), x = L[L.findIndex((y) => y.id === cur.id) + n]; if (!x) return; e.preventDefault(); open(x.id);
+    const n = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[e.key]; if (cur && n) { const L = inTerm(), x = L[L.findIndex((y) => y.id === cur.id) + n]; if (x) open(x.id); return true; }
+    const d = walk(look(), now.day, e.key); if (d) { now.day = d; aim = true; if (asideOn()) asideOff(); show(); return true; }
+    const v = /^[1-9]$/.test(e.key) && digit(look(), +e.key); if (v) setLook(v); return !!v;
   }
-  const key = (e) => { turnTo(e); if (e.key !== "Escape" || e.defaultPrevented || e.isComposing || !calEl.getClientRects().length || calEl.classList.contains("off") || !(pop || asideOn())) return; e.preventDefault(); if (pop) popOff(); else asideOff(); };
-  const size = new ResizeObserver(() => { if (!dead && read && now.cal !== WEEK && !why) draw(); }); size.observe(box);
+  function key(e) {
+    if (e.defaultPrevented || e.isComposing || !calEl.getClientRects().length || calEl.classList.contains("off") || document.querySelector(".ak,.sw")) return; const mod = e.ctrlKey || e.metaKey, eat = () => e.preventDefault();
+    if (e.altKey && !mod && !e.shiftKey && e.code === "BracketRight") { eat(); return asideToggle(); }
+    if (mod && !e.altKey && !e.shiftKey && e.code === "KeyF") { eat(); return findSet(true); }
+    if (mod || e.altKey || e.shiftKey) return;
+    if (e.key === "Escape") { if (pop || pane || asideOn()) { eat(); if (pop) popOff(); else if (pane) paneSet(false); else asideOff(); } return; }
+    if (!pop && !pane && !FC && !e.target.closest("input,textarea,[contenteditable],.as") && turnTo(e)) eat();
+  }
+  /* Alt+휠 = 확대 · 축소(위로 = 크게): 주간은 눈금 간격, 월간은 보이는 주 */
+  let rolled = 0; const roll = (e) => { if (!e.altKey) return; e.preventDefault(); if (Date.now() - rolled < ROLL_MS) return; rolled = Date.now(); const v = zoom(look(), e.deltaY < 0 ? 1 : -1); if (v) setLook(v); }; box.addEventListener("wheel", roll, { passive: false });
+  const size = new ResizeObserver(() => { if (!dead && read && !why) draw(); }); size.observe(box);
   window.addEventListener("pointerdown", away, true); window.addEventListener("keydown", key); window.addEventListener("focus", renew);
   head(); box.innerHTML = "";
-  const ready = env.prefs.get(prefAt).catch(() => null).then((v) => { if (dead || !v || now.kept) return; now.kept = true; if (V.includes(v.cal)) { if (now.mode === now.cal) now.mode = v.cal; now.cal = v.cal; } if (v.tops) { now.top = v.tops; now.sub = now.top.length ? v.sub : []; }   /* 세부는 분류를 골랐을 때만 */ }).then(() => { if (!dead) { draw(); return load(); } });
+  const ready = env.prefs.get(prefAt).catch(() => null).then((v) => { if (dead || now.saved) return; now.look = clean(v, HAS[0]); if (v && v.tops) { now.top = v.tops; now.sub = now.top.length ? v.sub : []; }   /* 세부는 분류를 골랐을 때만 */ now.saved = JSON.stringify(kept()); }).then(() => { if (!dead) { draw(); return load(); } });
   return {
-    show(loc) { if (loc.row == null && loc.day && loc.day !== now.day) { now.day = loc.day; if (now.mode === TABLE) now.mode = now.cal; ready.then(() => move(now.day)); } face(loc); },
-    left: () => (table ? table.left() : 0), editing: () => !!FC || (!listEl.hidden && table.editing()), back: (k) => { if (!listEl.hidden) table.back(k); },
-    destroy() { dead = true; popOff(); chipOff(); size.disconnect(); window.removeEventListener("pointerdown", away, true); window.removeEventListener("keydown", key); window.removeEventListener("focus", renew); if (info) info.destroy(); if (table) table.destroy(); host.innerHTML = ""; },
+    keys: KEYS,
+    show(loc) { if (loc.row == null && loc.day && loc.day !== now.day) { now.day = loc.day; ready.then(() => move(now.day)); } face(loc); },
+    left: () => (table ? table.left() : 0), editing: () => !!FC || !!(win && win.editing()) || (!listEl.hidden && table.editing()), back: (k) => { if (!listEl.hidden) table.back(k); },
+    destroy() { dead = true; popOff(); chipOff(); if (pane) paneSet(false); if (finding) findSet(false); if (win) win.close(); size.disconnect(); window.removeEventListener("pointerdown", away, true); window.removeEventListener("keydown", key); window.removeEventListener("focus", renew); if (info) info.destroy(); if (table) table.destroy(); host.innerHTML = ""; },
   };
 }

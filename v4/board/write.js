@@ -14,6 +14,9 @@ export const writeCss = css`
 .bw-h,.bw-m,.bw-f>.bw-c{margin-left:calc(var(--간격-기본) * -1)}   /* 글이 제목 줄 시작선에 맞게 입력칸 여백만큼 */
 .bw-c{position:relative}
 .bw-c>:is(.in-t,.pk,.dt),.bw-c .in-lt-v,.bw-c .in-lt-a{padding-left:var(--간격-기본);padding-right:var(--간격-기본)}
+.bw-c.t>.in-t.on,.bw-f>.bw-c>.in-lt:not(.err) .in-lt-a{box-shadow:none;resize:none}   /* 적는 동안 테두리 없음(대표 261223) */
+.bw-f>.bw-c :is(.in-lt-v,.in-lt-a){min-height:calc(3lh + var(--간격-5) * 2)}   /* 내용은 처음부터 세 줄 자리(대표 261223) */
+.bw-f>.bw-c .in-lt-v{justify-content:flex-start;line-height:var(--줄높이-긴글)}
 .bw-m{display:flex;flex-wrap:wrap;align-items:center;gap:var(--간격-붙임)}
 .bw-m>.bw-c{border:var(--선-1) solid transparent;border-radius:var(--모서리-4);font-size:var(--글자-13);color:var(--회색-7)}
 .bw-m>.bw-c:hover{background:var(--바탕-종이)}

@@ -344,7 +344,7 @@ await t('묶음: 머리 접기(제목 줄만 사라지고 경로 · 탭 줄은 �
   const hh = () => page.locator(M + '.pg-head').evaluate((e) => e.getBoundingClientRect().height); eq(await hh(), 140);
   await page.locator(M + '[data-pg="fold"]').click(); eq(await hh(), 88); eq(await page.locator(M + '.pg-title').count(), 0); eq(await page.locator(M + '.pg-path').count(), 1); eq(await page.locator(M + '.pt').count(), 1); await setShot('6-fold');
   await page.locator(M + '[data-pg="fold"]').click(); eq(await hh(), 140);
-  await page.locator(M + '[data-k="settings"]').click(); eq(await hh(), 174); eq(await page.locator(M + '.ps button').evaluateAll((a) => a.map((b) => b.dataset.k)), ['filter', 'sort', 'group', 'hide', 'layout']); await setShot('7-tools');
+  await page.locator(M + '[data-k="settings"]').click(); eq(await hh(), 182); eq(await page.locator(M + '.ps button').evaluateAll((a) => a.map((b) => b.dataset.k)), ['filter', 'sort', 'group', 'hide', 'layout']); await setShot('7-tools');
   await page.locator(M + '[data-k="settings"]').click(); eq(await hh(), 140);
 });
 await t('묶음: 보조창 ⤢ = 개별 페이지(주소 바뀜 · 경로 두 마디 · X · 둘째 줄 · 첫 탭 정보 · 보던 칸 줄이 고른 줄)', async () => {

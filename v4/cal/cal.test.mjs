@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { bundle, clock, lanes, minutes, monthWeeks, split, weekOf } from "./logic.mjs";
+import { clean, digit, frame, turn, walk, zoom } from "./look.mjs";
 import { WHOLE, editor, events, homes, needs, subsOf, tones, tops } from "./source.mjs";
 import { optionLists } from "../server/options.mjs";
 
@@ -19,6 +20,13 @@ test("겹치는 시각은 나란히 · 끝이 없으면 한 시간 · 묶음은 
   assert.deepEqual(split(E).map((x) => [x.e.title, x.i, x.n, x.bottom]), [["가", 0, 2, H(18)], ["나", 1, 2, H(18)], ["다", 0, 1, H(19)]]);
   const B = bundle(E.concat(e("회의", D[0], { s: H(16), k: 1 })), (x) => !x.k, "수업"); assert.deepEqual(B.map((x) => [x.title, x.s, x.e]), [["회의", H(16), null], ["수업 2개", H(16), H(18)], ["다", H(18), H(19)]]);
   assert.deepEqual([clock(H(9) + 5), minutes("2026-12-22 17:10:00"), minutes("08:30:00"), minutes("")], ["09:05", 1030, 510, null]);
+});
+test("보기 설정: 기간 · 넘기기 · 키 · 확대 · 모르는 값은 처음 값", () => {
+  const L = clean(null, "월간"), W = clean({ cal: "주간", wd: 5, gap: 3 }, "월간"); assert.deepEqual([L.cal, L.wk, W.wd, W.gap], ["월간", 5, 5, 60]);
+  assert.equal(frame(L, "2026-12-23").label, "2026년 12월"); const T = Object.assign({}, L, { wk: 2 }); assert.deepEqual([frame(T, "2026-12-23").from, frame(T, "2026-12-23").to, turn(T, "2026-12-23", 1)], ["2026-12-21", "2027-01-03", "2027-01-06"]);
+  assert.deepEqual([walk(L, "2026-12-31", "PageDown"), walk(L, "2027-01-31", "PageDown"), walk(W, "2026-12-25", "ArrowRight"), walk(W, "2026-12-28", "ArrowLeft"), walk(L, "2026-12-25", "ArrowRight"), walk(L, "2026-12-25", "a")], ["2027-01-31", "2027-02-28", "2026-12-28", "2026-12-25", "2026-12-26", ""]);
+  assert.deepEqual([zoom(W, 1), zoom(W, -1), zoom(L, 1), digit(W, 1), digit(L, 1)], [{ gap: 30 }, null, { wk: 4 }, { wd: 1 }, null]);
+  assert.deepEqual(monthWeeks("2026-12-23", 2, 5).map((w) => [w[0], w.length]), [["2026-12-21", 5], ["2026-12-28", 5]]); assert.equal(monthWeeks("2026-08-10", 5, 5)[0][0], "2026-08-03");
 });
 const rows = (L) => ({ ok: true, rows: L.map(({ row, ...c }) => ({ row, cells: Object.fromEntries(Object.entries(c).map(([k, v]) => [k, { v }])) })) });
 const OPT = rows([["event_kind_academy", "학원 행사", "파랑"], ["event_kind_work", "청소", null], ["event_kind_work", "직원 회의", "노랑"], ["school_event_kind", "시험", "빨강"], ["student_event_kind", "수강 시작 · 종료", "주황"]].map((x, i) => ({ row: "o" + i, 목록: x[0], 값: x[1], 색: x[2], 순서: String(i), 사용: "true" })));

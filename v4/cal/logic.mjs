@@ -1,27 +1,28 @@
 // 캘린더 계산 — 달의 주, 주마다 막대가 놓일 줄, 겹치는 시간 나누기. 무슨 일정인지는 모른다.
 //   일정 하나 = { from, to 'YYYY-MM-DD', s, e 분(시각이 없으면 null), pri 우선순위(작을수록 위), title … }
-//   monthWeeks(날짜) → [[날짜 7]](월요일 시작 · 그 달이 걸친 주만) · weekOf(날짜) → [날짜 7]
-//   lanes(일정들, 날짜 7, 줄 수) → { bars [{ e, c 시작 칸, n 칸 수, r 줄, prev · next 앞뒤 주로 이어짐 }], more [날마다 못 보인 수] } — 우선순위 → 여러 날 → 시각 → 이름 차례. 넘치는 날은 마지막 줄을 비움
+//   monthWeeks(날짜, 주 수(5 = 그 달이 걸친 주 모두), 요일 수) → [[날짜]](월요일 시작) · weekOf(날짜, 요일 수(1 = 그날만)) → [날짜]
+//   lanes(일정들, 날짜들, 줄 수) → { bars [{ e, c 시작 칸, n 칸 수, r 줄, prev · next 앞뒤 주로 이어짐 }], more [날마다 못 보인 수] } — 우선순위 → 여러 날 → 시각 → 이름 차례. 넘치는 날은 마지막 줄을 비움
 //   split(그날 시각 있는 일정들) → [{ e, i 몇째 칸, n 칸 수 }] 겹치면 나란히 · bundle(일정들, 묶을 것인가, 이름, 섞임) → 겹치는 것끼리 하나({ list 묶인 것 }). 바탕 · 띠마다 색이 여럿 섞이면(휴강은 빼고 봄) 섞임 색(대표 261223)
 import { span, step } from "../core/span.mjs";
 
 export const HOUR = 60, DAY = 24 * HOUR;
-export const weekOf = (day) => { const { from } = span("week", day); return Array.from({ length: 7 }, (_, i) => step("day", from, i)); };
-export function monthWeeks(day) {
+export const weekOf = (day, n = 7) => { const from = n === 1 ? day : span("week", day).from; return Array.from({ length: n }, (_, i) => step("day", from, i)); };
+export function monthWeeks(day, n = 5, d = 7) {
+  if (n < 5) return Array.from({ length: n }, (_, i) => weekOf(step("week", day, i), d));
   const m = span("month", day), out = [];
-  for (let d = weekOf(m.from); d[0] <= m.to; d = weekOf(step("week", d[0], 1))) out.push(d);
+  for (let w = weekOf(m.from); w[0] <= m.to; w = weekOf(step("week", w[0], 1))) if (w[d - 1] >= m.from) out.push(w.slice(0, d));   /* 평일만 보이면 주말뿐인 첫 주는 뺌 */
   return out;
 }
 const long = (e) => (e.to > e.from ? 0 : 1);
 const order = (a, b) => a.pri - b.pri || long(a) - long(b) || (a.s ?? -1) - (b.s ?? -1) || (a.from < b.from ? -1 : a.from > b.from ? 1 : 0) || a.title.localeCompare(b.title, "ko");
 export const onDay = (E, day) => E.filter((e) => e.from <= day && e.to >= day).sort(order);
 export function lanes(E, days, max) {
-  const used = [], all = [];
-  E.filter((e) => e.from <= days[6] && e.to >= days[0]).sort(order).forEach((e) => {
-    const c = Math.max(0, days.indexOf(e.from)), z = e.to > days[6] ? 6 : days.indexOf(e.to); let r = 0;
+  const used = [], all = [], D = days.length;
+  E.filter((e) => e.from <= days[D - 1] && e.to >= days[0]).sort(order).forEach((e) => {
+    const c = Math.max(0, days.indexOf(e.from)), z = e.to > days[D - 1] ? D - 1 : days.indexOf(e.to); let r = 0;
     while (used[r] && used[r].slice(c, z + 1).some(Boolean)) r++;
-    (used[r] = used[r] || Array(7).fill(false)).fill(true, c, z + 1);
-    all.push({ e, c, n: z - c + 1, r, prev: e.from < days[0], next: e.to > days[6] });
+    (used[r] = used[r] || Array(D).fill(false)).fill(true, c, z + 1);
+    all.push({ e, c, n: z - c + 1, r, prev: e.from < days[0], next: e.to > days[D - 1] });
   });
   const over = days.map((_, i) => used.some((u, r) => r >= max && u[i])), fits = (b) => { for (let i = b.c; i < b.c + b.n; i++) if (b.r >= max - (over[i] ? 1 : 0)) return false; return true; };
   const bars = all.filter(fits), more = days.map((_, i) => all.filter((b) => !bars.includes(b) && b.c <= i && b.c + b.n > i).length);

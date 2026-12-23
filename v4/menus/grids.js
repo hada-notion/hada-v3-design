@@ -3,6 +3,7 @@
 //   PICKS[part] = 같이 읽어 둘 보기
 import { weekOf, minutes } from "../cal/logic.mjs";
 import { calCss, weekHtml } from "../cal/draw.js";
+import { DEF } from "../cal/look.mjs";
 import { style } from "../core/dom.js";
 import { card, crossCss, crossHtml, mark } from "../cross/draw.js";
 const DAYS = ["월", "화", "수", "목", "금", "토", "일"], uniq = (L) => [...new Set(L)];
@@ -13,7 +14,7 @@ export const GRIDS = {
     style(calCss);
     const W = weekOf("2024-01-01"), E = rows.map((row) => { const i = DAYS.indexOf(h.val(row, "요일")), s = minutes(h.val(row, "시작")), t = h.tone("클래스", h.val(row, "클래스")), z = h.val(row, "시즌"), hit = ["겹침", "강사겹침"].filter((k) => h.val(row, k) && h.val(row, k) !== "false");
       return i < 0 || s == null ? null : { id: row, from: W[i], to: W[i], s, e: minutes(h.val(row, "끝")), title: h.val(row, "클래스"), more: [h.val(row, "강사"), h.val(row, "강의실")].filter(Boolean).join(" · "), tone: [t[0], t[1], z ? h.tone("시즌", z)[2] : t[2]], hit: hit.length > 0 }; }).filter(Boolean);
-    return weekHtml({ day: W[0], E, max: 1, plain: true });
+    return weekHtml({ day: W[0], E, max: 1, plain: true, L: DEF });
   },
   /* 과목마다 지도 하나: 줄 = 코스 · 열 = 단계 · 칸 = 교재 한 권 */
   "과목지도": (h) => (rows, cut) => {

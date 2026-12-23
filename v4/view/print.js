@@ -1,6 +1,7 @@
 // 인쇄 — 미리보기 창 하나(보이는 종이 = 인쇄되는 종이). 무엇의 목록인지 모른다(제목 · 열 · 글은 부르는 쪽).
 //   printOut({ title, sub 흐린 글, sign { place 관 이름, name 인쇄한 사람 },
 //              table { cols [{ label, right 오른쪽 맞춤, fix 줄을 바꾸지 않을 칸, tel 연락처 칸, on 처음에 켤 것인가 }], rows [[글]], sum [글] 합계 줄(없어도 됨) }
+//              또는 sheet 그린 글(캘린더 한 장 — A4 가로)
 //              또는 card [{ title, rows [[이름, 글]] }] }) — 표 = A4 가로(열을 고를 수 있음), card = 한 줄의 정보(A4 세로)
 //   인쇄 · PDF 는 브라우저의 인쇄 창이 함(그 창의 '대상'에서 PDF 저장). 인쇄할 때는 종이만 남기고 화면의 나머지를 숨김 · 표 머리는 쪽마다 되풀이
 // 모양 · 규칙 원본: tools/parts/tpl/print-dialog.html · tools/menus/parts/core/06-js.txt prVals(표에 표시할 열 · 머리글 · 쪽 번호 · 연락처 알림). 대상 = 지금 보이는 전체 — 서버 저장소 docs/결정/화면/표-체크-없음.md
@@ -17,6 +18,8 @@ const printCss = css`
 .pr-m{flex:1;min-height:0;display:flex}
 .pr-v{flex:1;min-width:0;overflow:auto;background:var(--회색-2);padding:var(--간격-틀)}
 .pr-p{box-sizing:border-box;width:297mm;min-height:210mm;margin:0 auto;padding:12mm;background:var(--회색-1)}
+.pr-p>.cx{display:block;overflow:visible}
+.pr-p .cx-t{height:calc(var(--크기-20) * 24)}
 .pr-p.card{width:210mm;min-height:297mm}
 .pr-g{display:flex;justify-content:space-between;padding-bottom:var(--간격-기본);border-bottom:var(--선-테두리);font-size:var(--글자-11);color:var(--회색-6)}
 .pr-t{padding:var(--간격-칸여백) 0;font-size:var(--글자-20);font-weight:var(--굵기-700)}
@@ -56,13 +59,13 @@ export function printOut(o) {
   const boxes = (L) => L.map(([k, label, v]) => '<div class="pr-c" role="checkbox" tabindex="0" data-k="' + k + '" aria-checked="' + v + '">' + checkCell({}, v) + esc(label) + "</div>").join("");
   const tr = (tag, L, cls) => "<tr" + (cls ? ' class="' + cls + '"' : "") + ">" + L.map((t, i) => (on[i] ? "<" + tag + ' class="' + (C[i].right ? "r " : "") + (C[i].fix ? "f" : "") + '">' + esc(t) + "</" + tag + ">" : "")).join("") + "</tr>";
   const body = () => (o.table ? "<table><thead>" + tr("th", C.map((c) => c.label)) + "</thead><tbody>" + (o.table.sum ? tr("td", o.table.sum, "s") : "") + o.table.rows.map((r) => tr("td", r)).join("") + "</tbody></table>"
-    : o.card.map((g) => "<h2>" + esc(g.title) + "</h2><table>" + g.rows.map(([k, t]) => "<tr><th>" + esc(k) + "</th><td>" + esc(t) + "</td></tr>").join("") + "</table>").join(""));
+    : o.sheet || o.card.map((g) => "<h2>" + esc(g.title) + "</h2><table>" + g.rows.map(([k, t]) => "<tr><th>" + esc(k) + "</th><td>" + esc(t) + "</td></tr>").join("") + "</table>").join(""));
   el.innerHTML = '<style></style><div class="pr-w" role="dialog" aria-modal="true" aria-label="인쇄 미리보기"><div class="pr-h">인쇄 미리보기</div><div class="pr-m"><div class="pr-v" tabindex="0" aria-label="미리보기"><div class="pr-p"></div></div><div class="pr-o"></div></div><div class="pr-f"><button type="button" class="ak-b">' + icon("x", 16, 2) + '취소</button><button type="button" class="ak-b ok">' + icon("print", 16, 2) + "인쇄</button></div></div>";
   const q = (s) => el.querySelector(s), paper = q(".pr-p"), side = q(".pr-o"), [no, ok] = el.querySelectorAll(".ak-b");
   function draw() {
     const n = on.filter(Boolean).length, at = document.activeElement && el.contains(document.activeElement) ? document.activeElement.dataset.k : null;
-    q("style").textContent = "@page{size:A4 " + (o.table ? "landscape" : "portrait") + ";margin:12mm" + (opt.page ? ';@bottom-center{content:counter(page) " / " counter(pages);font:9pt sans-serif}' : "") + "}";
-    paper.className = "pr-p" + (o.table ? (n > MANY ? " many" : "") : " card");
+    q("style").textContent = "@page{size:A4 " + (o.card ? "portrait" : "landscape") + ";margin:12mm" + (opt.page ? ';@bottom-center{content:counter(page) " / " counter(pages);font:9pt sans-serif}' : "") + "}";
+    paper.className = "pr-p" + (o.card ? " card" : n > MANY ? " many" : "");
     paper.innerHTML = (opt.head ? '<div class="pr-g"><span>' + esc(o.sign.place) + "</span><span>" + esc(day() + (o.sign.name ? " · " + o.sign.name : "")) + "</span></div>" : "") + '<div class="pr-t">' + esc(o.title) + (o.sub ? "<span>" + esc(o.sub) + "</span>" : "") + "</div>" + body();
     side.innerHTML = (o.table ? '<div class="pr-l">표에 넣을 열</div>' + boxes(C.map((c, i) => [i, c.label, on[i]])) + '<div class="pr-n" role="status"' + (C.some((c, i) => c.tel && on[i]) ? "" : " hidden") + ">연락처가 들어 있습니다. 인쇄물을 두는 곳에 주의하세요</div>" : "") + '<div class="pr-l">페이지</div>' + boxes([["head", "머리글(관 · 날짜 · 인쇄한 사람)", opt.head], ["page", "쪽 번호", opt.page]]);
     paper.style.zoom = 1; const tb = paper.querySelector("table"), room = paper.querySelector(".pr-t").offsetWidth; if (tb && tb.offsetWidth > room) tb.style.zoom = (room / tb.offsetWidth) * 0.98;   /* 열이 많아 넘치면 표만 줄임(글자 폭 어림의 차이만큼 조금 더) */
