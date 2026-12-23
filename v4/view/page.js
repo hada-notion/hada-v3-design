@@ -290,7 +290,7 @@ export function page(box, o, hk) {
   /* 그 탭의 처음 꼴: 서버가 탭에 적은 show(처음에 보이는 항목과 차례 — 나머지는 숨김) · sort 를 메뉴의 처음 꼴 위에 얹음 */
   const firstCut = (L, t) => {
     const n = C[P.cut], v = first(L, t); if (board1(t) || t.mode === DASH || !n || !(n.show || n.sort)) return v;
-    const S = n.sort && sortBy(n, t), all = t.cols.map((c) => c.key); return Object.assign({}, v, S && { sort: S }, n.show && { order: n.show.concat(all.filter((k) => !n.show.includes(k))), hidden: all.filter((k) => !n.show.includes(k)) });
+    const S = n.sort && sortBy(n, t), all = t.cols.map((c) => c.key); return Object.assign({}, v, S && { sort: S }, n.show && { order: n.show.concat(all.filter((k) => !n.show.includes(k))), hidden: all.filter((k) => !n.show.includes(k)) }, n.show && !(t.colOf[n.show[0]] || {}).pinned && { pinned: null });   /* 첫 열이 고정 열이 아니면 고정 없이 — 고정하면 그 열이 맨 앞으로 당겨져 탭이 정한 차례가 깨짐 */
   };
   /* 지금 나눔 탭의 꼴을 표에 걺: 바꾸던 꼴 → 저장한 꼴 → 처음 꼴 */
   function look1(t) {

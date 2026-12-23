@@ -134,12 +134,12 @@ test('이음 칸: 바꾸기 = 새 이음 먼저, 옛 이음은 그다음 휴지�
   assert.deepEqual(F.ops(), [{ op: "create", items: [{ t: "record_students", values: { record_id: "r1", student_id: "b" } }] }, { op: "trash", items: [{ t: "record_students", id: "L1" }] }]); assert.deepEqual(F.on.r1.map((x) => x[0]), ["z", "b"]);
   const G = tied(false); await G.S.read(); G.ops(); const r = await G.S.save(put("r1", "학생", "나")); assert.equal(r.ok, false); assert.match(r.why, /뺄 수 없/); assert.deepEqual(G.ops(), []); assert.equal((await G.S.save(put("r1", "학생", "가, 나"))).ok, true); assert.equal(G.ops().length, 1);
 });
-test('우선연락처: 고른 보호자의 우선 칸만 켬 · 이미 우선이면 안 보냄 · 비움과 없는 값은 거절 · 같은 관계는 이름으로 나눔', async () => {
+test('우선연락처: 고른 보호자의 우선 칸만 켬 · 이미 우선이면 안 보냄 · 비움과 없는 값은 거절 · 같은 관계는 번호 끝자리로 나눔', async () => {
   const many = (L, c) => ({ many: true, items: L.map((x, i) => ({ v: x, src: { t: 'guardian_contacts', id: 'g' + i, c } })) }), sent = [];
   const cells = { 보호자관계: many(['어머니', '기타', '기타'], 'relation'), 보호자이름: many([null, null, '홍길동'], 'name'), 보호자번호들: many(['010-0000-0001', '010-0000-0002', '010-0000-0003'], 'phone'), 보호자우선: many(['true', 'false', 'false'], 'is_primary'), 우선연락: many(['어머니'], 'relation') };
   let S; const L = (row) => contactsOf((k) => S.cell(row, k)), cols = { 우선연락: { mark: (row, v) => { const x = L(row).find((y) => y.v === v); return x ? { cell: x.on ? null : x.cell } : { why: '없는 값' }; } } };
   S = serverRows(async (q) => { sent.push(structuredClone(q)); return q.op === 'slice' ? { ok: true, rows: [{ row: 's1', cells: structuredClone(cells) }] } : { ok: true }; }, { view: '학생목록', eq: 'id', table: 'students', base: () => ({}), cols });
-  assert.deepEqual((await S.read()).locked, []); assert.equal(S.val('srv:s1', '우선연락'), '어머니'); assert.deepEqual(L('srv:s1').map((x) => x.v), ['어머니', '기타 0002', '기타 홍길동']);
-  sent.length = 0; assert.equal((await S.save(put('s1', '우선연락', '기타 홍길동'))).ok, true); assert.deepEqual(sent.filter((q) => q.op === 'edits').map((q) => q.items), [[{ src: { t: 'guardian_contacts', id: 'g2', c: 'is_primary' }, value: 'true', expect: 'false' }]]);
+  assert.deepEqual((await S.read()).locked, []); assert.equal(S.val('srv:s1', '우선연락'), '어머니'); assert.deepEqual(L('srv:s1').map((x) => x.v), ['어머니', '기타 0002', '기타 0003']);
+  sent.length = 0; assert.equal((await S.save(put('s1', '우선연락', '기타 0003'))).ok, true); assert.deepEqual(sent.filter((q) => q.op === 'edits').map((q) => q.items), [[{ src: { t: 'guardian_contacts', id: 'g2', c: 'is_primary' }, value: 'true', expect: 'false' }]]);
   await idle(); sent.length = 0; assert.equal((await S.save(put('s1', '우선연락', '어머니'))).ok, true); assert.equal(sent.filter((q) => q.op === 'edits').length, 0); assert.equal((await S.save(put('s1', '우선연락', ''))).ok, false);
 });

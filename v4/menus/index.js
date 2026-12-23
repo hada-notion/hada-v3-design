@@ -3,6 +3,7 @@
 //   screenOf(메뉴 구성, 큰 메뉴 이름, SPEC(server/menu-spec.mjs — 다른 메뉴를 끼우고 · ⤢ 로 옮겨 갈 때)) → 명세 또는 null(아직 그릴 수 없는 메뉴 — fields.mjs drawable). 같은 구성이면 같은 명세. cal 이 있으면 캘린더 메뉴(view/cal.js) · cards 가 있으면 요약 화면(view/cards.js) · across 가 있으면 관마다의 숫자(view/across.js) · doc 이 있으면 글 한 장(view/doc.js) · skin 이 있으면 환경 설정(view/skin.js)
 import { calViews, drawable, sheets, sums } from "./fields.mjs";
 import { serverList, sheetSet } from "./server-list.js";
+import { acrossStudents } from "./first-contact.js";
 import { studentParts } from "./student-list.js";
 import { examList } from "./exam-list.js";
 import { keyList } from "./key-list.js";
@@ -10,7 +11,7 @@ import { optionList } from "./option-list.js";
 import { trashList } from "./trash-list.js";
 import { SRV } from "../server/server.js";
 
-const OWN = { "학생/학생 목록": studentParts }, KEEP = new Map(), PART = { "휴지통": trashList, "옵션표": optionList, "시험표": examList, "연동": keyList };   /* 보기(slice) 하나로 그리지 않는 메뉴 */
+const OWN = { "학생/학생 목록": studentParts, "전체 관/학생": acrossStudents }, KEEP = new Map(), PART = { "휴지통": trashList, "옵션표": optionList, "시험표": examList, "연동": keyList };   /* 보기(slice) 하나로 그리지 않는 메뉴 */
 export function screenOf(m, group, SPEC) {
   if (m && m.doc) return { group, key: m.key, doc: { m, call: (op) => SRV.call(op) } };
   if (m && m.part === "환경설정") return { group, key: m.key, skin: { m, call: (op) => SRV.call(op) } };
