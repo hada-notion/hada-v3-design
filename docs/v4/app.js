@@ -1,31 +1,32 @@
 // 앱 — 입구(로그인 → 관 고르기)를 띄우고, 들어오면 공용 틀을 그린다. 틀의 상태는 여기 한 곳, 부품은 값을 받아 그리기만 한다.
 // 작동 원본: project/Full.dc.html ▼틀:코드(frSide · frFit · 메뉴 누름 · 프로필 · 학원 칸 · 채팅 여닫기) · tools/build-app.cjs(주소 ↔ 메뉴 · Alt 키 · 관 바꾸기)
-import { css, style, put, on } from "./core/dom.js?v=10e63cf7";
-import { iconBtnCss } from "./core/iconbtn.js?v=10e63cf7";
-import { N } from "./values/values.js?v=10e63cf7";
-import { BRANCH } from "./server/branch.js?v=10e63cf7";
-import { SRV } from "./server/server.js?v=10e63cf7";
-import { say } from "./server/rows.mjs?v=10e63cf7";
-import { viewPrefs } from "./server/view-prefs.mjs?v=10e63cf7";
-import { menuSpec } from "./server/menu-spec.mjs?v=10e63cf7";
-import { ROLE } from "./server/role.js?v=10e63cf7";
-import { startGate, logout, switchBr, inApp, G } from "./entry/gate.js?v=10e63cf7";
-import { routes } from "./route.js?v=10e63cf7";
-import { layout, place, layoutCss, fit } from "./frame/layout.js?v=10e63cf7";
-import { academy, academyMenu, academyCss } from "./frame/academy.js?v=10e63cf7";
-import { topbar, topbarCss } from "./frame/topbar.js?v=10e63cf7";
-import { profileMenu, profileCss } from "./frame/profile.js?v=10e63cf7";
-import { popoverCss } from "./frame/popover.js?v=10e63cf7";
-import { sidebar, sidebarCss } from "./frame/sidebar.js?v=10e63cf7";
-import { chat, chatCss } from "./frame/chat.js?v=10e63cf7";
-import { bottombar, bottombarCss, BASE_KEYS } from "./frame/bottombar.js?v=10e63cf7";
-import { toast } from "./frame/toast.js?v=10e63cf7";
-import { ask } from "./core/ask.js?v=10e63cf7";
-import { loadingBox, stateBox, stateCss } from "./page/state.js?v=10e63cf7";
-import { viewSet } from "./view/set.js?v=10e63cf7";
-import { calView } from "./view/cal.js?v=10e63cf7";
-import { soonView } from "./view/soon.js?v=10e63cf7";
-import { screenOf } from "./menus/index.js?v=10e63cf7";
+import { css, style, put, on } from "./core/dom.js?v=0dac5624";
+import { iconBtnCss } from "./core/iconbtn.js?v=0dac5624";
+import { N } from "./values/values.js?v=0dac5624";
+import { BRANCH } from "./server/branch.js?v=0dac5624";
+import { SRV } from "./server/server.js?v=0dac5624";
+import { say } from "./server/rows.mjs?v=0dac5624";
+import { viewPrefs } from "./server/view-prefs.mjs?v=0dac5624";
+import { menuSpec } from "./server/menu-spec.mjs?v=0dac5624";
+import { ROLE } from "./server/role.js?v=0dac5624";
+import { startGate, logout, switchBr, inApp, G } from "./entry/gate.js?v=0dac5624";
+import { routes } from "./route.js?v=0dac5624";
+import { layout, place, layoutCss, fit } from "./frame/layout.js?v=0dac5624";
+import { academy, academyMenu, academyCss } from "./frame/academy.js?v=0dac5624";
+import { topbar, topbarCss } from "./frame/topbar.js?v=0dac5624";
+import { profileMenu, profileCss } from "./frame/profile.js?v=0dac5624";
+import { popoverCss } from "./frame/popover.js?v=0dac5624";
+import { sidebar, sidebarCss } from "./frame/sidebar.js?v=0dac5624";
+import { chat, chatCss } from "./frame/chat.js?v=0dac5624";
+import { bottombar, bottombarCss, BASE_KEYS } from "./frame/bottombar.js?v=0dac5624";
+import { toast } from "./frame/toast.js?v=0dac5624";
+import { ask } from "./core/ask.js?v=0dac5624";
+import { loadingBox, stateBox, stateCss } from "./page/state.js?v=0dac5624";
+import { viewSet } from "./view/set.js?v=0dac5624";
+import { calView } from "./view/cal.js?v=0dac5624";
+import { cardsView } from "./view/cards.js?v=0dac5624";
+import { soonView } from "./view/soon.js?v=0dac5624";
+import { screenOf } from "./menus/index.js?v=0dac5624";
 
 // 주소에 ?menus=all 이면 아직 켜지 않은 메뉴도 보임(대표 검토용 — 서버 저장소 넘김 뒤 47)
 // 메뉴 구성 = 서버가 주는 것 하나(이름 · 차례 · 탭 · 항목). 기기에 둔 마지막 구성으로 먼저 그리고, 새로 받은 것이 다르면 바꾼다(syncMenus)
@@ -64,12 +65,12 @@ function screen(fresh) {
   if (!key) { if (view) view.destroy(); view = null; viewKey = ""; hist({}); body.innerHTML = '<div class="app-wait" role="status">' + (S.miss ? stateBox({ icon: "info", title: "메뉴를 읽지 못했습니다", sub: S.miss, act: { do: "menus", label: "다시 읽기" } }) : loadingBox()) + "</div>"; return; }
   const spec = screenOf(SPEC.at(key), R.group(key).name, SPEC);
   if (fresh || key !== viewKey) { if (view) view.destroy(); viewKey = key; hist({}); body.innerHTML = "";
-    view = !spec ? soonView(body, SPEC.at(key), R.group(key).name) : (spec.cal ? calView : viewSet)(body, spec, { hist, sign: () => ({ place: who().where, name: who().name }), notice: toast, prefs: PREFS, go: (loc, swap) => {
-      const u = R.url(loc.key || S.m, loc.row, loc.tab), day = loc.day || (swap && loc.row ? (history.state || {}).day : null), to = { open: loc.open, day };
+    view = !spec ? soonView(body, SPEC.at(key), R.group(key).name) : (spec.cal ? calView : spec.cards ? cardsView : viewSet)(body, spec, { hist, sign: () => ({ place: who().where, name: who().name }), notice: toast, prefs: PREFS, go: (loc, swap) => {
+      const u = R.url(loc.key || S.m, loc.row, loc.tab), day = loc.day || (swap && loc.row ? (history.state || {}).day : null), to = { open: loc.open, day, only: loc.only };
       if (swap) { history.replaceState(to, "", u); return fromHash(); } if (location.hash === u) return;
       history.replaceState(Object.assign({}, history.state, { spot: view.spot ? view.spot() : null }), ""); history.pushState(to, "", u); moved();   /* 뒤로 돌아오면 보던 줄 그대로 */
     } }); }
-  const to = history.state || {}; if (view) view.show({ row: S.row, tab: S.tab, open: to.open, day: to.day, spot: to.spot }); if (to.open || to.spot) history.replaceState({ day: S.row ? to.day : null }, ""); paint();   /* 펼 줄 · 고를 줄은 한 번만. 날짜는 새로 고침해도 그 줄을 찾게 남김 */
+  const to = history.state || {}; if (view) view.show({ row: S.row, tab: S.tab, open: to.open, day: to.day, spot: to.spot, only: to.only }); if (to.open || to.spot) history.replaceState({ day: S.row ? to.day : null, only: to.only }, ""); paint();   /* 펼 줄 · 고를 줄은 한 번만. 날짜는 새로 고침해도 그 줄을 찾게 남김 */
 }
 // 주소 → 지금 메뉴. 잘못된 주소 · 못 보는 칸이면 첫 화면(첫 메뉴의 첫 칸). 받은 구성이 아직 없으면 기다리는 자리
 function fromHash(fresh) { let to = R.of(location.hash); if (!to || !R.see(to.key)) { to = { key: R.home() }; if (to.key) history.replaceState(null, "", R.url(to.key)); } S.m = to.key; S.row = to.row || null; S.tab = to.tab || ""; paint(); screen(fresh); }

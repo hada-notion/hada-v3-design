@@ -1,8 +1,8 @@
 // 아직 그릴 수 없는 메뉴의 자리 — 경로 · 제목은 다른 메뉴와 같고 본문에 한 줄(page/state.js SOON). viewSet 과 같은 약속(show · left · editing · back · destroy)이라 앱은 구별하지 않는다.
 //   soonView(host, m 메뉴 구성, group 큰 메뉴 이름)
-import { put, on, style } from "../core/dom.js?v=10e63cf7";
-import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=10e63cf7";
-import { SOON, stateBox } from "../page/state.js?v=10e63cf7";
+import { put, on, style } from "../core/dom.js?v=0dac5624";
+import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=0dac5624";
+import { SOON, stateBox } from "../page/state.js?v=0dac5624";
 export function soonView(host, m, group) {
   style(pageCss); let fold = false; host.innerHTML = '<div class="vs">' + pageFrame() + "</div>";
   const tone = m.tone || ["파랑-1", "파랑-7-2"], body = host.querySelector(".pg-body"), head = () => put(host.querySelector('[data-pslot="head"]'), pageHead({ path: [{ label: group }, { label: m.name }], fold, icon: m.icon, tone, title: m.name, row: "" }));

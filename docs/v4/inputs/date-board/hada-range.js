@@ -8,10 +8,10 @@
  *         range-hold(틀린 글인 채 Enter · Tab · 밖 누름 · [확인] — 닫지 않고 오류 글을 보이며 초점을 붙잡음. e.detail = { text }. Esc 로만 버림)
  * 키: ↑↓←→ · Shift+방향 · Shift+누름 = 종료일 · Shift+Delete = 그 줄 비우기(종료 줄 = 종료일 빼기) · 숫자 YYYYMMDD · HHmm
  * 원본 동작 = tools/range/hada-range.js */
-import { css } from '../../core/dom.js?v=10e63cf7';
-import { place } from '../../core/pop.js?v=10e63cf7';
-import { icon } from '../../icons/icon.js?v=10e63cf7';
-import { fieldErr, monthTyping, timeNorm } from './logic.mjs?v=10e63cf7';
+import { css } from '../../core/dom.js?v=0dac5624';
+import { place } from '../../core/pop.js?v=0dac5624';
+import { icon } from '../../icons/icon.js?v=0dac5624';
+import { fieldErr, monthTyping, timeNorm } from './logic.mjs?v=0dac5624';
 (function () {
   if (customElements.get('hada-range')) return;
   const CSS = css`
@@ -219,7 +219,7 @@ import { fieldErr, monthTyping, timeNorm } from './logic.mjs?v=10e63cf7';
       }
       CLOCK.forEach((id) => { const el = $(id);
         el.addEventListener('focus', () => { st.mode = 't'; st.tf = id; st.tpart = 'h'; board(); setTimeout(() => { if (SR.activeElement === el && !el.dataset.d) selPart(el); }, 0); });
-        el.addEventListener('input', (e) => { if (e.inputType === 'insertText' && /^\d{2}$/.test(el.value) && +el.value < 24) { el.value += ':'; st.tpart = 'm'; board(); } });   /* 시 두 자리를 치면 분으로 */
+        el.addEventListener('input', (e) => { if (/::/.test(el.value)) el.value = el.value.replace(/:+/, ':'); if (e.inputType === 'insertText' && /^\d{2}$/.test(el.value) && +el.value < 24) { el.value += ':'; st.tpart = 'm'; board(); } });   /* 시 두 자리를 치면 분으로(이어 친 : 은 하나로) */
         el.addEventListener('change', () => { const t = el.value.trim(), v = timeNorm(t, STEP); if (t && !v) { el.classList.add('er'); st.err = fieldErr('time', 't', t); return; } el.classList.remove('er'); setTime(id, v || null); all(); });
         el.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') { e.preventDefault(); if (!el.value.trim()) giveT(id, nowT()); else if (!read(el)) hold(el); else if (st.tpart === 'h') { st.tpart = 'm'; board(); selPart(el); } else if (id === 't1' && wantEnd()) $('i2').focus(); else done('enter', 't'); }   /* 빈 칸 = 지금 시각 · 시 → 분 → 저장 */

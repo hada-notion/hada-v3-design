@@ -5,7 +5,7 @@
 //       value(줄 열쇠) → 저장된 값, input(값 자리, 넘길 값, 효과 받는 함수) → { send, view, el, destroy } 입력기 여는 함수, save(줄 열쇠, 값), est(줄 열쇠) → 추정 값 글(흐린 글 '…(추정)' — 빈 글이면 추정 아님),
 //       links(줄 열쇠) → 그 값이 가리키는 자료로 가는 자리들(이름 차례), go(자리) 그리로 감,
 //       bad(줄 열쇠) → 저장 못 한 틀린 값 { t 적힌 글, err 까닭 } 또는 null(적힌 글 그대로 + 빨간 테두리 · 고르면 아래에 까닭), fix(줄 열쇠, 비움) = 그 칸을 고른 채 Delete(비움) · Esc(원래 값으로),
-//       acts { 줄 열쇠: { icon, tip 풍선말 = 이름 } } 그 줄의 단추, act(줄 열쇠) = 눌림, notice(글) 알림 }
+//       acts { 줄 열쇠: { icon, tip 풍선말 = 이름 } } 그 줄의 단추, act(줄 열쇠) = 눌림, notice(글) 알림, shows(줄) → 지금 보일 줄인가(항목의 when — 값이 바뀔 때마다 다시 물음. 없으면 늘 보임) }
 //   값 칸 테두리는 입력 중 파랑 · 오류 빨강 둘뿐이고 입력기가 그린다(대표 261222). 줄의 연한 바탕은 고른 동안만 — 입력창이 열리면 빠짐(대표 261223, 표 칸과 같음)
 //   정보 줄은 어떤 입력기인지 모른다 — input 으로 받은 것에 이벤트(press · focus · blur · set)를 넣고 효과만 받는다.
 //   값 지우기 × = 값 칸 바로 밖, 마우스를 올린 줄 · 고른 줄에만(대표 261223). 고른 채 Delete 와 같은 일(틀린 값도 비움). 빈 값 · 못 고치는 줄 · 꼭 넣는 줄 · 제목 줄(lead — 이름은 비우지 않음) · 추정 값 · 입력 중 · 비울 것이 없는 입력기(view().clearOn === false)에는 없음
@@ -15,17 +15,17 @@
 //     키: 고른 줄에서 Tab = 단추로 · 단추에서 Tab = 다음 줄 · Shift+Tab · Esc = 값으로(입력 중 Tab 은 그대로 다음 줄)
 //   mark = 밖에서 그 줄을 고른 꼴로(표 칸을 누르면 그 칸의 줄) · refresh = 밖에서 값이 바뀜(표 · 다른 자리에서 고침)
 // 모양 원본: tools/parts/tpl/info-rows.html(.ifr 줄 높이 36 · 이름 칸 108 / 좁은 꼴 88 · 값 칸 292 · 줄 고른 바탕 · 구역 제목) · tools/menus/parts/info-lib.js(빈 값 '비어 있음')
-import { SOON } from "../page/state.js?v=10e63cf7";
-import { EST } from "../paste/own.mjs?v=10e63cf7";
-import { css, esc, style } from "../core/dom.js?v=10e63cf7";
-import { linkAt } from "../core/links.js?v=10e63cf7";
-import { popMenu } from "../core/menu.js?v=10e63cf7";
-import { icon } from "../icons/icon.js?v=10e63cf7";
-import { avatar } from "../icons/avatar.js?v=10e63cf7";
-import { linkMark } from "../icons/rowicon.js?v=10e63cf7";
-import { mateOf } from "../inputs/date-board/logic.mjs?v=10e63cf7";
-import { OPENS, openOf } from "./open.mjs?v=10e63cf7";
-import * as L from "./logic.mjs?v=10e63cf7";
+import { SOON } from "../page/state.js?v=0dac5624";
+import { EST } from "../paste/own.mjs?v=0dac5624";
+import { css, esc, style } from "../core/dom.js?v=0dac5624";
+import { linkAt } from "../core/links.js?v=0dac5624";
+import { popMenu } from "../core/menu.js?v=0dac5624";
+import { icon } from "../icons/icon.js?v=0dac5624";
+import { avatar } from "../icons/avatar.js?v=0dac5624";
+import { linkMark } from "../icons/rowicon.js?v=0dac5624";
+import { mateOf } from "../inputs/date-board/logic.mjs?v=0dac5624";
+import { OPENS, openOf } from "./open.mjs?v=0dac5624";
+import * as L from "./logic.mjs?v=0dac5624";
 
 export const infoCss = css`
 .if{display:flex;flex-direction:column;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}
@@ -33,7 +33,7 @@ export const infoCss = css`
 .if-sub{max-width:calc(var(--정보-이름-폭) + var(--간격-칸여백) + var(--정보-값-폭) + var(--간격-틀))}
 .if-g+.if-g{padding-top:var(--간격-틀)}
 .if-r{display:flex;align-items:flex-start;column-gap:var(--간격-붙임);box-sizing:content-box;min-height:var(--크기-36);max-width:calc(var(--정보-이름-폭) + var(--간격-칸여백) + var(--정보-값-폭) + var(--간격-틀));padding:0 var(--간격-기본);margin:0 calc(var(--간격-기본) * -1);border-radius:var(--모서리-4);cursor:pointer}
-.if-est[hidden]{display:none}
+.if-r[hidden],.if-g[hidden],.if-est[hidden]{display:none}
 .if-est.bad{color:var(--회색-9);box-shadow:inset 0 0 0 var(--선-1) var(--빨강-7)}
 .if-why.bad{color:var(--빨강-7)}
 .if-r.on{background:var(--강조-연한바탕)}
@@ -73,14 +73,20 @@ export function infoRows(box, o) {
   let s = L.init({ rows: rows.map((r) => r.key) }), whyEl = null, dead = false;
   box.innerHTML = '<section class="if' + (o.nar ? " nar" : "") + (rows.some(actOf) ? " act" : "") + '" aria-label="정보">' + o.groups.map((g) => '<div class="if-g">' + (g.title ? '<div class="if-h">' + esc(g.title) + "</div>" : "") +
     g.rows.map((r) => '<div class="if-r" data-if="' + rows.indexOf(r) + '"><span class="if-l" title="' + esc(r.label) + '">' + esc(r.label) + '</span><div class="if-v"></div></div>').join("") + g.subs.map((D) => (D.wait ? '<div class="if-wait">' + esc(D.wait) + ' · ' + SOON + '</div>' : '<div class="if-sub" data-sub="' + esc(D.key) + '"></div>')).join("") + "</div>").join("") + "</section>";
-  const sec = box.firstChild;
+  const sec = box.firstChild, G = [...sec.querySelectorAll(".if-g")];
   const markAt = (r, host) => { const v = r.ro && r.input === "글" ? String(o.value(r.key) ?? "") : "", m = v && (r.who ? (v.includes(", ") ? "" : '<span class="lk-m">' + avatar(v) + "</span>") : r.link && o.mark && o.mark(r.key)); if (m) { host.classList.add(r.who ? "mw" : "mk"); host.insertAdjacentHTML("beforeend", r.who ? m : linkMark(m)); } };   /* 여기서 못 고치는 이어진 값의 표지 · 직원은 사람 동그라미 */
   const modeOf = (x) => x.inp.view().mode;
   const clears = (x) => !x.r.ro && !x.r.req && !x.r.lead && modeOf(x) !== "edit" && (!!badOf(x.r.key) || (x.v != null && String(x.v) !== "" && x.inp.view().clearOn !== false));
 
   const idle = (x) => !!badOf(x.r.key) || x.v == null || String(x.v) === "" || (!own(x.r) && !linksOf(x.r).length && !openOf(x.r.kind, x.v, touch));   /* 단추가 할 일이 없음 */
 
+  /* when 이 안 맞는 줄은 감춤(입력 중인 줄은 끝난 뒤에) · 남은 줄이 없는 묶음은 제목까지 */
+  function sift() {
+    const on = rows.filter((r) => !r.when || o.shows(r) || modeOf(R.get(r.key)) === "edit").map((r) => r.key); if (on.join() !== s.rows.join()) s = L.on(s, { type: "rows", rows: on }).s;
+    R.forEach((x, key) => { x.el.hidden = !on.includes(key); }); G.forEach((el, i) => { const g = o.groups[i]; el.hidden = !g.subs.length && g.rows.length > 0 && g.rows.every((r) => !on.includes(r.key)); });
+  }
   function paint() {
+    if (o.shows && rows.some((r) => r.when)) sift();
     const v = L.view(s);
     R.forEach((x) => { if (x.r.link && !x.r.who) x.host.classList.toggle("ln", linksOf(x.r).length > 0); });
     R.forEach((x, key) => x.el.classList.toggle("on", (modeOf(x) === "sel" && !(s.why && s.why.row === key)) || (!!x.act && x.act === document.activeElement)));   /* 못 고치는 줄에 까닭을 알리는 동안은 고른 바탕 없음(대표 261223) */
@@ -152,7 +158,7 @@ export function infoRows(box, o) {
   o.groups.forEach((g) => g.subs.filter((D) => !D.wait).forEach((D, i) => subs.push(o.sub(sec.querySelector('[data-sub="' + D.key + '"]'), D, i === 0 && !g.rows.length))));
 
   return {
-    mark(key) { if (key == null || R.has(key)) send({ type: "mark", row: key }); },
+    mark(key) { if (key == null || s.rows.includes(key)) send({ type: "mark", row: key }); },
     refresh() { R.forEach((x, key) => { const v = o.value(key); if (v !== x.v && modeOf(x) !== "edit") { x.v = v; x.inp.send({ type: "set", v }); } }); paint(); },
     cur: () => s.cur,
     editing: () => [...R.values()].some((x) => modeOf(x) === "edit") || subs.some((x) => x.editing()),
