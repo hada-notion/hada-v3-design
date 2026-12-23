@@ -14,7 +14,7 @@ import { minutes } from "./logic.mjs";
 const ALL = "통합캘린더", OPTS = "옵션항목";
 const TOPS = { "학원": "파랑", "업무": "갈색", "근무": "빨강", "학생": "초록", "학사": "보라", "수업": "주황", "재무": "노랑", "발송": "분홍" };
 const FIRST = ["학원", "업무", "학사"];   /* 통합일정에서 처음 켜진 분류(대표 261219) */
-const FROM = { students: "학생", enrollments: "학생", enrollment_pauses: "학생", student_schools: "학생", school_events: "학사", exam_notes: "학사", lessons: "수업", timetables: "수업", work_logs: "근무", leave_requests: "근무", staff_leaves: "근무", class_charges: "재무", enrollment_adjusts: "재무", month_adjusts: "재무", payments: "재무", cash_entries: "재무" };
+const FROM = { students: "학생", records: "학생", enrollments: "학생", enrollment_pauses: "학생", student_schools: "학생", school_events: "학사", exam_notes: "학사", lessons: "수업", timetables: "수업", work_logs: "근무", leave_requests: "근무", staff_leaves: "근무", class_charges: "재무", enrollment_adjusts: "재무", month_adjusts: "재무", payments: "재무", cash_entries: "재무" };
 /* 날짜 꼬리표 이름 → 메뉴 구성의 칩 이름(다른 것만) */
 const NAME = { "students:문의": "신규문의", "enrollments:수강 종료": "종료", "class_charges:청구 달": "청구", "month_adjusts:청구 달": "청구", "cash_entries:결제": "비용", "exam_notes:학교 시험": "시험" };
 /* 보기마다: 분류 · 세부 · 시각 · 요약에 쓸 칸 · info = 필터 · 정렬 · 미리보기의 속성 이름 → 칸 */
