@@ -8,9 +8,9 @@
 //   blank(이름) → 쉬는 입력 요소(보이지 않게 키만 받는 꼴). 자리가 받아 두었다가 el 로 넘기면 포커스 · 한글 조합이 끊기지 않고 그대로 입력으로 이어진다
 // 자리가 무엇인지 모른다. 자리마다 다른 것은 넘겨받는 값(size · el · 상자)뿐이다.
 // 모양 원본: tools/menus/parts/grid-lib.js ceCellE(칸 안 입력 — 안쪽 2 굵기 테두리 · 흰 바탕 · 왼쪽 16 · 오른쪽 12) · tools/parts/tpl/table-grid.html 오류 한 줄(role=alert)
-import { place } from "../../core/pop.js?v=28ab36ad";
-import { css, esc, style } from "../../core/dom.js?v=28ab36ad";
-import * as L from "./logic.mjs?v=28ab36ad";
+import { place } from "../../core/pop.js?v=3ba95fe4";
+import { css, esc, style } from "../../core/dom.js?v=3ba95fe4";
+import * as L from "./logic.mjs?v=3ba95fe4";
 
 export const textCss = css`
 .in-t{border-radius:var(--모서리-4);box-sizing:border-box;display:block;width:100%;min-width:0;margin:0;border:0;outline:none;font:inherit;color:var(--ink);background:var(--bg);padding:0 var(--간격-칸여백) 0 var(--간격-묶음)}

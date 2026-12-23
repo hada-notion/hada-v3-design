@@ -8,11 +8,11 @@
 //   메뉴 페이지는 개별 페이지가 떠 있는 동안에도 그대로 있다(가려 둘 뿐) — 닫고 돌아오면 고른 줄 · 굴림 자리 · 보조창이 그대로.
 // 규칙: 표 칸 한 번 = 보조창(그 줄) · 보조창 ⤢ = 개별 페이지 · 개별 페이지 X · Esc · 경로 앞 마디 = 메뉴 페이지 · Alt+] = 보조창 · Ctrl+F = 찾기 칸 · PageUp · PageDown = 앞 · 뒤 항목(표의 순서 · 보던 탭 · 보던 줄 그대로 · 처음과 끝에서 멈춤 · 입력 중이면 넘기지 않음)
 // 근거: 서버 저장소 docs/결정/화면/칸-한번-보조창-두번-입력.md · 머리접기-보조창-단추.md · 메뉴-채팅-단축키.md · 개별페이지-주인만.md · docs/기준/화면/단축키.md 3장(Esc = 가장 안쪽 겹 하나)
-import { css, style } from "../core/dom.js?v=28ab36ad";
-import { condOf } from "../core/cond.mjs?v=28ab36ad";
-import { groupsOf } from "../info/logic.mjs?v=28ab36ad";
-import { page } from "./page.js?v=28ab36ad";
-import { subList } from "./sub-list.js?v=28ab36ad";
+import { css, style } from "../core/dom.js?v=3ba95fe4";
+import { condOf } from "../core/cond.mjs?v=3ba95fe4";
+import { groupsOf } from "../info/logic.mjs?v=3ba95fe4";
+import { page } from "./page.js?v=3ba95fe4";
+import { subList } from "./sub-list.js?v=3ba95fe4";
 
 export const viewSetCss = css`
 .vs{position:absolute;inset:0}
@@ -38,10 +38,12 @@ export function viewSet(host, spec, env) {
     const n = x.inside(row, to || undefined); if (!n) return null;
     let on = false; const s = n.spec, v = viewSet(host, s, { hist: () => { hk.hist(); if (on && !v.menu.has(0, n.row)) hk.saved(); }, sign: env.sign, notice: env.notice, prefs: null, go: (g) => { if (g.out) env.go(g); else if (g.key) hk.go(Object.assign({ branch: n.to.branch }, g)); } });
     v.show({ row: n.row }); v.menu.ready(0).then(() => { on = v.menu.has(0, n.row); hk.ready(on); }); const off = s.watch(() => { if (on) hk.saved(); });
-    return Object.assign({}, v, { to: n.to, stale: n.stale, head: () => (on ? Object.assign({ title: s.rowTitle(n.row), state: s.rowState && s.rowState(n.row), sub: s.rowSubs(n.row) }, s.rowIcon(n.row)) : null), more: (from) => v.rowMenu(n.row, from), destroy() { off(); v.destroy(); } });
+    return Object.assign({}, v, { panel: panelOf(s).map((p) => Object.assign({}, p, { spec: () => p.spec(n.row) })), to: n.to, stale: n.stale, head: () => (on ? Object.assign({ title: s.rowTitle(n.row), state: s.rowState && s.rowState(n.row), sub: s.rowSubs(n.row) }, s.rowIcon(n.row)) : null), more: (from) => v.rowMenu(n.row, from), destroy() { off(); v.destroy(); } });
   };
+  /* 보조창에도 두는 개별 페이지의 탭(구성의 panel — 지금은 일정뿐) */
+  const panelOf = (x) => ((x.item || {}).tabs || []).filter((t) => t.panel && t.spec).map((t) => ({ key: tabKey(t), label: t.label, spec: t.spec }));
   /* 명세 하나 → 표 탭 하나(page.js list) */
-  const listOf = (x) => ({ noun: x.noun, load: x.load, text: x.text, value: x.value, save: x.save, title: x.rowTitle, sub: x.rowSub, subs: x.rowSubs, icon: x.rowIcon, leadIcon: x.leadIcon, markOf: x.markOf, notes: x.notesOf, links: x.linksOf || (() => []), est: x.est, make: x.make, drop: x.drop, adder: x.adder, chips: x.chips, sort: x.sort, empty: x.empty, bare: x.bare, draw: x.draw, todo: x.todo, jobs: x.jobs, photo: x.photo, newOf: x.newOf, narrow: x.narrow, inside: x.inside && Object.assign(insideOf(x), { base: x.goTo }), preview: x.preview, trash: x.trash, restore: x.restore, watch: x.watch, renamed: x.renamed, sum: x.sum, groupBy: x.groupBy, views: x.views, viewFrom: x.viewFrom, grid: x.grid, gridDrag: x.gridDrag, gridTool: x.gridTool, gridLink: x.gridLink, dash: !!x.views, hint: x.hint || {}, talk: x.talk, loose: x.loose || [], owner: !!x.owner, cover: x.cover, unit: x.unit, expand: x.expand || (() => true), groups: (x.aside || x.item).groups, hide: (x.aside || x.item).hide, acts: (x.aside || x.item).acts, state: x.rowState });
+  const listOf = (x) => ({ noun: x.noun, load: x.load, text: x.text, value: x.value, save: x.save, title: x.rowTitle, sub: x.rowSub, subs: x.rowSubs, icon: x.rowIcon, leadIcon: x.leadIcon, markOf: x.markOf, notes: x.notesOf, links: x.linksOf || (() => []), est: x.est, make: x.make, drop: x.drop, adder: x.adder, chips: x.chips, sort: x.sort, empty: x.empty, bare: x.bare, draw: x.draw, todo: x.todo, jobs: x.jobs, photo: x.photo, newOf: x.newOf, narrow: x.narrow, panel: panelOf(x), inside: x.inside && Object.assign(insideOf(x), { base: x.goTo }), preview: x.preview, trash: x.trash, restore: x.restore, watch: x.watch, renamed: x.renamed, sum: x.sum, groupBy: x.groupBy, views: x.views, viewFrom: x.viewFrom, grid: x.grid, gridDrag: x.gridDrag, gridTool: x.gridTool, gridLink: x.gridLink, dash: !!x.views, hint: x.hint || {}, talk: x.talk, loose: x.loose || [], owner: !!x.owner, cover: x.cover, unit: x.unit, expand: x.expand || (() => true), groups: (x.aside || x.item).groups, hide: (x.aside || x.item).hide, acts: (x.aside || x.item).acts, state: x.rowState });
   const tabOf = (t, x, keys) => (t.wait ? { key: t.key, label: t.label, icon: t.icon, keys: [], wait: true } : { key: t.key, label: t.label, icon: t.icon, keys, span: x.span, list: listOf(x) });
   /* ⤢ = 그 줄의 개별 페이지 또는 주인 페이지의 탭 */
   const goRow = (x, row, col) => { const to = x.goTo ? x.goTo(row) : { row, tab: "" }; if (!to) return; if (to.row === row && !to.branch) carry = col; env.go(to); };

@@ -9,9 +9,9 @@
 //   edits 한 번은 20칸까지라 넘으면 나눠 보낸다. 거절된 묶음은 한 줄씩 다시 보내 맞는 줄은 들어가게 하고, 답이 끊기면 그 뒤는 보내지 않는다. 저장 못 한 칸의 화면 글은 S 로 되돌린다.
 //   휴지통 · 되살리기는 한 번에 200줄까지라 넘으면 나눠 보내고, 거절된 데서 멈춘다(done = 거기까지).
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 5-4(create · slice) · 5-8 · 5-18(trashPreview · trash · restore · need_confirm) · 판 129(edits · eq). 확인 창 글 · 연결 문구 = tools/srv-rows.js srvTrashAsk · srvSay
-import { EST } from "../paste/own.mjs?v=28ab36ad";
-import { cond, whereOf } from "../core/cond.mjs?v=28ab36ad";
-import { dayOf, pieces } from "../core/span.mjs?v=28ab36ad";
+import { EST } from "../paste/own.mjs?v=3ba95fe4";
+import { cond, whereOf } from "../core/cond.mjs?v=3ba95fe4";
+import { dayOf, pieces } from "../core/span.mjs?v=3ba95fe4";
 
 const MANY = 200, WAIT = 30000;   /* 휴지통 한 번에 보낼 줄 = 한 번에 다시 읽을 줄 · 새 줄의 답을 기다리는 때(ms) */
 const LOST = "로그인 정보 없음", BLUR = "확인하지 못함";   /* server.js 의 글: 보내기 전에 로그인이 끊김 · 답을 읽지 못함 */
@@ -103,7 +103,7 @@ export function serverRows(call, o) {
     const young = [...born].filter((row) => !r.rows.some((x) => keyOf(x.row) === row)).map((row) => [row, D.get(row)]);
     raw.clear(); S.clear(); stale.clear(); gone.clear(); young.forEach(([row, v]) => put(row, v)); const rows = r.rows.map(keep), names = r.rows.length ? Object.keys(r.rows[0].cells) : [];
     [...D.keys()].forEach((k) => { if (!raw.has(k)) D.delete(k); });
-    return { ok: true, rows, names, sum: r.sum, locked: Object.keys(o.cols).filter((k) => rows.length && !rows.some((w) => (o.cols[k].tie ? tiesOf(w, k) : seat(w, k)))) };
+    return { ok: true, rows, names, sum: r.sum, locked: Object.keys(o.cols).filter((k) => rows.length && !rows.some((w) => (o.cols[k].mark ? !((raw.get(w) || {})[k] || {}).hidden : o.cols[k].tie ? tiesOf(w, k) : seat(w, k)))) };
   }); });
 
   // ── 칸 고치기 ──
@@ -111,6 +111,7 @@ export function serverRows(call, o) {
   /* 칸 하나 → 보낼 것들. 표시 칸(also)은 켜져 있으면 끄고, 되돌리기로 켜져 있던 그 값이 돌아오면 다시 켬 */
   function jobs(x, back) {
     const c = o.cols[x.col], C = raw.get(x.row) || {}; if (c.tie) { const now = tiesOf(x.row, x.col), z = now ? retie(c.tie, now, x.v) : { why: NO }; return z.why ? z : Object.assign(z, { L: [] }); }
+    if (c.mark) { const z = c.mark(x.row, x.v); return z.why || !z.cell ? { why: z.why, L: [] } : { L: [{ cell: z.cell, src: z.cell.src, v: "true" }] }; }   /* 딸린 줄 가운데 하나를 켜는 칸 */
     const p = seat(x.row, x.col); if (!p) return { why: NO };
     const z = toSrv(x.col, x.v); if (z.why) return z;
     const L = str(p.cell) === z.v ? [] : [{ cell: p.cell, src: p.src, v: z.v }], f = c.also && C[c.also], id = at(x.row, x.col) + "|";

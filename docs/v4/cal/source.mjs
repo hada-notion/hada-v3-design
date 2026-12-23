@@ -5,11 +5,11 @@
 //   editor(옵션, 목록들, 바뀜) → 고르기 판의 edit(색 · 순서) 또는 null — 목록이 여럿이면 바뀐 값이 든 목록만 고침. TOP = 분류의 목록, TAG = 분류마다 세부의 목록
 //   통합캘린더 줄에는 분류가 없어 줄이 온 표로 나눈다(8분류의 뜻 = 서버 저장소 docs/결정/제품/일정-분류-8가지.md). 세부 · 시각은 메뉴 목록(TWIN)을 같이 읽어 맞춤
 //   색 = 옵션 한 곳(docs/결정/화면/일정-세부-색-한-곳.md). 옵션에 색이 없는 세부 = 그 분류에서 안 쓴 색을 옵션 차례 → REST 차례로(보이는 일정과 상관없이 늘 같음)
-import { plainText } from "../server/rows.mjs?v=28ab36ad";
-import { spare } from "../server/options.mjs?v=28ab36ad";
-import { LESSON } from "../menus/states.mjs?v=28ab36ad";
-import { dayOf } from "../core/span.mjs?v=28ab36ad";
-import { minutes } from "./logic.mjs?v=28ab36ad";
+import { plainText } from "../server/rows.mjs?v=3ba95fe4";
+import { spare } from "../server/options.mjs?v=3ba95fe4";
+import { LESSON } from "../menus/states.mjs?v=3ba95fe4";
+import { dayOf } from "../core/span.mjs?v=3ba95fe4";
+import { minutes } from "./logic.mjs?v=3ba95fe4";
 
 const ALL = "통합캘린더", OPTS = "옵션항목";
 const TOPS = { "학원": "파랑", "업무": "갈색", "근무": "빨강", "학생": "초록", "학사": "보라", "수업": "주황", "재무": "노랑", "발송": "분홍" };

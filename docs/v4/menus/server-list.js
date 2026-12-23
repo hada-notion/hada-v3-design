@@ -2,33 +2,33 @@
 //   serverList(m, own, SPEC, whose) → 명세. SPEC = { all, at, own }(menus/index.js) · whose = 주인 하나의 것만(개별 페이지의 탭) { by 주인 id 열, id, row 주인 줄, key 주인 메뉴, range 서버에 알릴 기간 }. m = 메뉴 구성(server/menu-spec.mjs 의 하위 메뉴) · own(H) → 이 메뉴만 가진 것(없으면 구성만으로 돎). H = { STU 줄(server/rows.mjs), option(열, 목록), picks { 보기: [줄] } 고를 줄들, call }
 //     own 이 줄 수 있는 것: cols { 열: 얹을 값 } · picks [더 읽을 보기] · meta { 보기: 흐린 글로 보일 열 } · base() 새 줄에 늘 붙는 값 · subs { 부품 이름: 딸린 목록 } · acts { 부품 이름: (열) → 정보 줄 단추 } · jobs · est · save(보내기를 감쌈) · make { keys, have, find } · took() 읽은 뒤
 // 원본: menus/student-list.js 가 학생 목록 하나로 하던 일을 메뉴와 상관없는 꼴로 옮김
-import { dayOf, span, step, ymd } from "../core/span.mjs?v=28ab36ad";
-import { josa } from "../core/josa.mjs?v=28ab36ad";
-import { LOGO, PERSON, toneOf } from "../inputs/pick-board/draw.js?v=28ab36ad";
-import { HOME, homeView, hues, needsOf, ownerOf } from "./hues.mjs?v=28ab36ad";
-import { dayList } from "./day-list.js?v=28ab36ad";
-import { DRAGS, GRIDS, LINK, PICKS } from "./grids.js?v=28ab36ad";
-import { BRANCH } from "../server/branch.js?v=28ab36ad";
-import { issuer } from "./issue.js?v=28ab36ad";
-import { FOUND, finder } from "./found.js?v=28ab36ad";
-import { mapEdit } from "./map-edit.js?v=28ab36ad";
-import { optionLists } from "../server/options.mjs?v=28ab36ad";
-import { rowTone, tableRules } from "../server/row-tone.mjs?v=28ab36ad";
-import { cellText, idsOf, listCodec, say, serverRows } from "../server/rows.mjs?v=28ab36ad";
-import { photos } from "../server/photos.js?v=28ab36ad";
-import { FACES } from "../icons/faces.js?v=28ab36ad";
-import { linkMark } from "../icons/rowicon.js?v=28ab36ad";
-import { LOGOS } from "../icons/logos.js?v=28ab36ad";
-import { SRV } from "../server/server.js?v=28ab36ad";
-import { threads } from "../server/thread.mjs?v=28ab36ad";
-import { talk } from "../talk/draw.js?v=28ab36ad";
-import { actJobs } from "./acts.js?v=28ab36ad";
-import { cellParts } from "./cell-parts.js?v=28ab36ad";
-import { askForm, startOf } from "./form.js?v=28ab36ad";
-import { ask } from "../core/ask.js?v=28ab36ad";
-import { partList } from "./part-list.js?v=28ab36ad";
-import { countOf } from "./counts.mjs?v=28ab36ad";
-import { columns, cuts, groups, headKey, look, pages, rowViews, way } from "./fields.mjs?v=28ab36ad";
+import { dayOf, span, step, ymd } from "../core/span.mjs?v=3ba95fe4";
+import { josa } from "../core/josa.mjs?v=3ba95fe4";
+import { LOGO, PERSON, toneOf } from "../inputs/pick-board/draw.js?v=3ba95fe4";
+import { HOME, homeView, hues, needsOf, ownerOf } from "./hues.mjs?v=3ba95fe4";
+import { dayList } from "./day-list.js?v=3ba95fe4";
+import { DRAGS, GRIDS, LINK, PICKS } from "./grids.js?v=3ba95fe4";
+import { BRANCH } from "../server/branch.js?v=3ba95fe4";
+import { issuer } from "./issue.js?v=3ba95fe4";
+import { FOUND, finder } from "./found.js?v=3ba95fe4";
+import { mapEdit } from "./map-edit.js?v=3ba95fe4";
+import { optionLists } from "../server/options.mjs?v=3ba95fe4";
+import { rowTone, tableRules } from "../server/row-tone.mjs?v=3ba95fe4";
+import { cellText, idsOf, listCodec, say, serverRows } from "../server/rows.mjs?v=3ba95fe4";
+import { photos } from "../server/photos.js?v=3ba95fe4";
+import { FACES } from "../icons/faces.js?v=3ba95fe4";
+import { linkMark } from "../icons/rowicon.js?v=3ba95fe4";
+import { LOGOS } from "../icons/logos.js?v=3ba95fe4";
+import { SRV } from "../server/server.js?v=3ba95fe4";
+import { threads } from "../server/thread.mjs?v=3ba95fe4";
+import { talk } from "../talk/draw.js?v=3ba95fe4";
+import { actJobs } from "./acts.js?v=3ba95fe4";
+import { cellParts } from "./cell-parts.js?v=3ba95fe4";
+import { askForm, startOf } from "./form.js?v=3ba95fe4";
+import { ask } from "../core/ask.js?v=3ba95fe4";
+import { partList } from "./part-list.js?v=3ba95fe4";
+import { countOf } from "./counts.mjs?v=3ba95fe4";
+import { columns, cuts, groups, headKey, look, pages, rowViews, way } from "./fields.mjs?v=3ba95fe4";
 
 const BR = ["관목록", "전체관"];   /* 한 줄이 관 하나인 보기 = 표지가 그 관의 로고 */
 const LOCK = "바꿀 권한이 없는 칸입니다", TONE = ["강조-연함", "강조-진함"], INFO = { icon: "doc" }, TABLE = { icon: "table" };
@@ -70,6 +70,7 @@ export function serverList(m, own, SPEC, whose) {
   }
   /* 고를 줄이 그 관의 것만(항목의 pickAt = 그 보기에서 소속 관이 든 열): 관의 줄이면 그 줄의 관, 아니면 지금 관. 닫힌 칸은 모든 줄에서 이름을 찾음 */
   function narrow(row, col) {
+    const own = X.narrow && X.narrow(row, col); if (own) return own;
     const f = m.fields.find((x) => x.key === col), c = COLS[col]; if (!f || !f.pickAt || !c || !c.opts) return null;
     const b = m.table === "branches" ? row.slice(4) : HERE(), ok = new Set(all(f.pick).filter((x) => at(x, f.pickAt).includes(b)).map((x) => at(x, "이름"))); return { opts: () => c.opts().filter((o) => ok.has(o.v)) };
   }
@@ -184,7 +185,7 @@ export function serverList(m, own, SPEC, whose) {
   }
   const headIs = m.fields.find((f) => f.key === headKey(m)), ownIs = headIs && headIs.key !== m.title && headIs.link && SPEC.at(headIs.link);
   /* 개별 페이지의 탭: 정보 · 이 줄의 것만 담은 다른 메뉴의 표 */
-  const itemTab = (p) => Object.assign({ key: p.key, label: p.label }, p.info ? INFO : TABLE, p.wait ? { wait: true } : p.days ? { spec: (row) => dayList(p.days, SPEC, { by: p.by, id: row.slice(4) }, { call, branch }) } : p.menu ? { spec: (row) => { const d = dayAt(row); return serverList(p.menu, SPEC.own[p.menu.key], SPEC, { by: p.by, id: row.slice(4), row, key: m.key, range: d ? { from: d, to: d } : null }); } } : {});
+  const itemTab = (p) => Object.assign({ key: p.key, label: p.label }, p.info ? INFO : TABLE, p.wait ? { wait: true } : p.days ? { panel: p.panel, spec: (row) => dayList(p.days, SPEC, { by: p.by, id: row.slice(4) }, { call, branch }) } : p.menu ? { spec: (row) => { const d = dayAt(row); return serverList(p.menu, SPEC.own[p.menu.key], SPEC, { by: p.by, id: row.slice(4), row, key: m.key, range: d ? { from: d, to: d } : null }); } } : {});
   /* 추가할 수 있는가: 서버가 꼭 있어야 할 칸을 알려 주고 · 그 칸을 모두 여기서 적을 수 있고 · 늘 거는 조건의 값을 새 줄에 넣을 수 있을 때 */
   const adds = (!whose || m.own || m.tie) && m.table && need.length && need.every((k) => COLS[k] && !COLS[k].ro) && Object.keys(m.where || {}).every((k) => k === "not" || m.set || (COLS[k] && COLS[k].c));
   const optsOf = (k) => { const c = COLS[k], L = c && c.opts; return ((typeof L === "function" ? L() : L) || []).map((x) => (typeof x === "object" ? x : { v: x })); };

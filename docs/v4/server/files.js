@@ -1,7 +1,7 @@
 // 파일 주고받기 — 창구가 준 서명 주소로 올리고, 볼 때마다 새 주소를 받아 연다. 무엇의 파일인지 모른다.
 //   pickFile() → Promise(고른 파일 | null) · putFile(창구 부르기, 말 { op, … }, 파일) → { ok, why, id 만든 줄, lost 줄은 생겼는데 올리지 못함 } · openFile(창구 부르기, 말) → { ok, why } 새 창으로 엶(누른 그 순간에 부를 것 — 늦으면 브라우저가 막음)
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 자료 파일(addMaterialFile · readMaterialFile) — 종류 · 크기는 서버가 봄
-import { say } from "./rows.mjs?v=28ab36ad";
+import { say } from "./rows.mjs?v=3ba95fe4";
 
 /* 확장자 → 서버가 받는 종류 이름. 브라우저마다 다르게 부르는 것이 있어 확장자로 정함 */
 const DOC = "application/vnd.openxmlformats-officedocument.", TYPE = { pdf: "application/pdf", hwp: "application/x-hwp", hwpx: "application/hwp+zip", doc: "application/msword", docx: DOC + "wordprocessingml.document", xls: "application/vnd.ms-excel", xlsx: DOC + "spreadsheetml.sheet",
