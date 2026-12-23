@@ -1,0 +1,35 @@
+// 피드 맨 위의 쓰기 상자 — 제목 · 꼭 적는 칸 · 본문을 적고 [게시]를 눌러야 서버로 간다(표의 새 줄과 달리 다 쓴 뒤 한 번에).
+//   writeBox(host, { noun, icon { icon, tone }, title 제목 열, meta [열 — 꼭 적는 칸과 세부], body 본문 열(없을 수 있음), need [열쇠], fit() → 미리 넣을 값, why() → 지금 쓸 수 없는 까닭, input(놓을 자리, 열 선언, 효과 받는 함수) 입력기 여는 함수, post(값들), notice(글) }) → { destroy }
+// 규칙 · 모양 원본: 서버 저장소 docs/기준/화면/보기-어긋남-261219.md 19장(쓰기 상자 — 제목 전까지 게시 흐림 · 빠진 것은 왼쪽 안내 한 줄)
+import { css, esc, style } from "../core/dom.js";
+import { josa } from "../core/josa.mjs";
+import { rowIcon } from "../icons/rowicon.js";
+export const writeCss = css`
+.bw{display:flex;flex-direction:column}
+.bw-in{display:flex;gap:var(--간격-칸여백);padding:var(--간격-20)}
+.bw-f{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--간격-기본)}
+.bw-c{position:relative;min-height:var(--크기-36)}
+.bw-m{display:flex;flex-wrap:wrap;gap:var(--간격-기본)}
+.bw-m>.bw-c{width:var(--크기-200);border-radius:var(--모서리-4);background:var(--바탕-종이)}
+.bw-c.t .in-t{font-size:var(--글자-20);font-weight:var(--굵기-600)}
+.bw-b{display:flex;align-items:center;justify-content:flex-end;gap:var(--간격-기본);height:var(--크기-56);padding:0 var(--간격-20);border-top:var(--선-구분);font-size:var(--글자-13);color:var(--회색-6)}
+.bw-b>span{margin-right:auto}
+.bw-b>button{height:var(--크기-36);padding:0 var(--간격-묶음);border:0;border-radius:var(--모서리-4);background:transparent;font-family:inherit;font-size:var(--글자-14);color:var(--회색-7);cursor:pointer}
+.bw-b>.go{background:var(--강조);font-weight:var(--굵기-600);color:var(--회색-1)}
+.bw-b>.go:disabled{background:var(--회색-2);color:var(--회색-5);cursor:default}
+`;
+export function writeBox(host, o) {
+  style(writeCss); let V = {}, L = [];
+  const cols = [Object.assign({ cls: "t" }, o.title)].concat(o.meta, o.body ? [o.body] : []), wide = o.meta.length ? '<div class="bw-m"></div>' : "";
+  host.innerHTML = '<div class="bw" data-part="쓰기 상자"><div class="bw-in">' + rowIcon(o.icon) + '<div class="bw-f">' + wide + '</div></div><div class="bw-b"><span role="status"></span><button type="button" data-w="no">취소</button><button type="button" class="go" data-w="go">게시</button></div></div>';
+  const f = host.querySelector(".bw-f"), m = host.querySelector(".bw-m"), say = host.querySelector(".bw-b>span"), go = host.querySelector(".go"), no = go.previousElementSibling, empty = (k) => V[k] == null || String(V[k]).trim() === "";
+  function sync() { const miss = o.need.filter(empty).map((k) => cols.find((c) => c.key === k).label), on = cols.some((c) => !empty(c.key)); go.disabled = miss.length > 0; no.hidden = !on; say.textContent = miss.length ? miss.join(" · ") + josa(miss[miss.length - 1], "을", "를") + " 적으면 게시할 수 있습니다" : ""; }
+  function fresh() {
+    L.forEach((x) => { x.inp.destroy(); x.el.remove(); }); V = o.fit();
+    L = cols.map((c) => { const el = document.createElement("div"); el.className = "bw-c " + (c.cls || ""); if (o.meta.includes(c)) m.append(el); else if (c.cls) f.prepend(el); else f.append(el);
+      return { el, inp: o.input(el, Object.assign({}, c, { v: V[c.key] == null ? "" : V[c.key], ph: c.cls ? "제목" : c === o.body ? "내용을 적으세요" : c.label }), (fx) => { if (fx.t === "save") { V[c.key] = fx.v; sync(); } else if (fx.t === "notice") o.notice(fx.text); }) }; }); sync();
+  }
+  const click = (e) => { const b = e.target.closest("[data-w]"); if (!b) return; if (b === no) return fresh(); const why = o.why(); if (why) return o.notice(why); const v = Object.fromEntries(Object.entries(V).filter(([k]) => !empty(k))); fresh(); o.post(v); };
+  host.addEventListener("click", click); fresh();
+  return { destroy() { host.removeEventListener("click", click); L.forEach((x) => x.inp.destroy()); } };
+}

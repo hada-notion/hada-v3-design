@@ -42,6 +42,7 @@ export function init(o) {
   const sel = o.sel && rows.includes(o.sel.row) && cols[o.sel.col] ? { row: o.sel.row, col: o.sel.col } : null;
   /* all = 사람이 정한 열 차례(숨긴 열 포함) · order = 보이는 열 차례(묶은 열이 맨 앞) · sort [[열, asc | desc]] · filter 필터 값(filter.mjs) · dim 거름에서 벗어났지만 잠시 남겨 둔 줄(흐리게) · group [묶은 열 — 고른 순서대로 1 · 2단계] · heads [단계마다 묶음 첫 줄(줄 열쇠)] — 자리가 rowsChanged 로 넘김 · base = 선언한 처음 꼴(열 · 차례 — 저장한 보기 읽기 · 초기화가 여기서 시작) */
   return { rows, cols, base: { cols, all: ord }, all: ord, order: ord.filter((k) => !cols[k].hidden), sort: [], filter: NO_FILTER, dim: null, group: [], heads: null, sel, end: null, fd: null, cp: null, as: null, hold: null, line: null, vp: null,
+    slots: null, groupMax: o.groupMax == null ? GROUP_MAX : o.groupMax,   /* slots = 줄 보기(board/)의 자리 — 표는 늘 null */
     multiCol: !!o.multiCol, linkGo: !!o.linkGo, rowH: o.rowH || 0 };
 }
 
@@ -213,16 +214,16 @@ function sortList(C, L) {
 /* 저장할 보기 값: { sort [[열, asc | desc]], filter 필터 값, group [열], hidden [열], order [열 — 숨긴 열까지], pinned 고정한 끝 열(없으면 null), width { 열: 폭 — 선언한 폭에서 바꾼 열만 } } */
 export function viewValue(s) {
   const width = {}; s.all.forEach((k) => { if (s.cols[k].w !== s.base.cols[k].w) width[k] = s.cols[k].w; });
-  return { sort: s.sort.map((x) => x.slice()), filter: s.filter, group: s.group.slice(), hidden: s.all.filter((k) => s.cols[k].hidden), order: s.all.slice(), pinned: s.all.filter((k) => s.cols[k].pinned).pop() || null, width };
+  return { sort: s.sort.map((x) => x.slice()), filter: s.filter, group: s.group.slice(), hidden: s.all.filter((k) => s.cols[k].hidden), order: s.all.slice(), pinned: s.all.filter((k) => s.cols[k].pinned).pop() || null, width, ...(s.slots ? { slots: s.slots } : {}) };
 }
 /* 저장한 보기 값 → 보기 상태. 늘 선언한 꼴에서 시작: 지금 없는 열은 버리고, 값에 없는 열(새로 생긴 열)은 선언에서 앞에 있던 열 바로 뒤에 보이게, 모르는 칸 · 망가진 칸은 선언한 꼴 그대로 */
 function loadView(s, v) {
   v = v && typeof v === 'object' ? v : {};
   const { cols: C, all } = s.base, W = v.width || {}, own = (L, ok) => [...new Set(list(L).filter((k) => isCol(C, k) && ok(C[k])))];
   const order = own(v.order, () => true); all.forEach((k, i) => { if (!order.includes(k)) order.splice(order.indexOf(all[i - 1]) + 1, 0, k); });
-  const group = own(v.group, (c) => c.group).slice(0, GROUP_MAX), fix = (c) => c.lead || c.lock || group.includes(c.key), hidden = own(v.hidden, (c) => !fix(c)).concat(all.filter((k) => C[k].hidden && !fix(C[k]) && !list(v.order).includes(k))), end = order.indexOf(v.pinned), cols = {};
+  const group = own(v.group, (c) => c.group).slice(0, s.groupMax), fix = (c) => c.lead || c.lock || group.includes(c.key), hidden = own(v.hidden, (c) => !fix(c)).concat(all.filter((k) => C[k].hidden && !fix(C[k]) && !list(v.order).includes(k))), end = order.indexOf(v.pinned), cols = {};
   order.forEach((k, i) => { const c = C[k]; cols[k] = Object.assign({}, c, { hidden: hidden.includes(k), pinned: end >= 0 ? i <= end : v.pinned !== null && c.pinned, w: Number.isFinite(W[k]) ? clamp(Math.round(W[k]), c.minW, c.maxW) : c.w }); });
-  return review(s, { sort: sortList(C, v.sort), filter: filterOf(C, v.filter), group, cols, all: order });
+  return review(s, { sort: sortList(C, v.sort), filter: filterOf(C, v.filter), group, cols, all: order, slots: v.slots && typeof v.slots === 'object' ? v.slots : null });
 }
 const filterOf = (C, v) => clean(v, (k) => (isCol(C, k) ? C[k].filter : ''));
 const canHide = (s, k) => !s.cols[k].lead && !s.cols[k].lock && !s.group.includes(k);   /* 이름 열 · 묶은 열은 늘 보임 */
@@ -308,11 +309,13 @@ export function on(s, ev) {
       if (k === null) return s.group.length ? review(s, { group: [] }) : none(s);
       if (!(s.cols[k] && s.cols[k].group)) return none(s);
       if (s.group.includes(k)) return review(s, { group: s.group.filter((x) => x !== k) });
-      if (s.group.length >= GROUP_MAX) return { s, fx: [{ t: 'notice', text: '그룹화는 ' + GROUP_MAX + '단계까지입니다' }] };
-      return review(s, { group: s.group.concat([k]), cols: Object.assign({}, s.cols, { [k]: Object.assign({}, s.cols[k], { hidden: false }) }) });
+      if (s.groupMax < 1) return none(s);
+      if (s.groupMax > 1 && s.group.length >= s.groupMax) return { s, fx: [{ t: 'notice', text: '그룹화는 ' + s.groupMax + '단계까지입니다' }] };
+      return review(s, { group: (s.groupMax === 1 ? [] : s.group).concat([k]), cols: Object.assign({}, s.cols, { [k]: Object.assign({}, s.cols[k], { hidden: false }) }) });
     }
     case 'colHide': { const c = s.cols[ev.col], on = ev.hide !== false; if (!c || c.hidden === on || (on && !canHide(s, ev.col))) return none(s); return review(s, { cols: hide(s, (k, x) => (k === ev.col ? on : x.hidden)) }); }
     case 'colHideAll': return review(s, { cols: hide(s, (k) => ev.hide !== false && canHide(s, k)) });   /* 모두 숨기기도 이름 열 · 묶은 열은 남김 */
+    case 'slots': return review(s, { slots: ev.value });   /* 줄 보기의 자리 { 자리: 열 } */
     case 'viewLoad': return loadView(s, ev.value);   /* 저장한 보기 값(viewValue 꼴)대로 */
     case 'viewport': return none(up(s, { vp: { top: ev.top || 0, left: ev.left || 0, h: ev.h || 0, w: ev.w || 0, hh: ev.hh || 0 } }));   /* 표 상자의 굴림 · 크기(hh = 머리 줄 높이) */
     default: return none(s);

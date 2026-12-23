@@ -139,4 +139,26 @@ await t('표도 있는 캘린더: 주간 ↔ 표 · 개별 페이지로 갔다 �
   await segTo('표'); await ready(); eq(await names(), ['예시 보강']); await segTo('주간'); eq((await evs()).length, 4); const n = F.sent.filter((q) => q.name === '수업목록').length; await page.click(CA + '[data-pg="span"][data-d="1"]'); await wait(400); eq(F.sent.filter((q) => q.name === '수업목록').length, n + 1);
   F.no.slice = '서버 오류'; await page.click(CA + '[data-pg="span"][data-d="0"]'); await page.waitForSelector(CA + '[data-pg="again"]'); F.no = {}; await page.click(CA + '[data-pg="again"]'); await page.waitForSelector(CA + '.cx-ev');
 });
+// ── 줄 보기: 목록 · 카드 · 갤러리 · 피드 ──
+const RW = '[data-part="메뉴 페이지"] .bd-r', lay = async (k) => { if (!(await page.locator(M + '.pt-tb [data-k="layout"], ' + M + '[data-k="layout"]').count())) await page.click(M + '[data-k="settings"]'); await page.click(M + '[data-k="layout"]'); await page.click('[data-vp="layout"][data-k="' + k + '"]'); await wait(300); };
+await t('레이아웃 판: 표 ↔ 목록 ↔ 카드 · 보기는 기억됨 · 줄 누름 = 보조창 · 묶음은 한 단계 · 자리 고르기', async () => {
+  menu('클래스/클래스 목록').ready = true; F.DB['클래스목록'].forEach((x) => { x.담당 = null; }); await enter(at('클래스', '클래스 목록')); await ready(); await wait(); await lay('목록'); eq(await page.locator(M + '.tb-row').count(), 0); eq(await page.locator(RW + ' .bd-t').allTextContents(), ['예시 수학 A']); eq(await page.locator(RW + ' .bd-i').allInnerTexts(), ['수학중1, 중2']);
+  eq(F.sent.filter((q) => q.op === 'setViewPref').map((q) => q.value), [{ mode: '목록' }]);
+  await page.click(M + '.pl-c.cut'); await wait(300); eq(await page.locator(RW + ' .bd-t').allTextContents(), ['예시 수학 A', '예시 영어 B']); eq((await page.locator(RW + ' .bd-i').allInnerTexts())[1], '');
+  await page.locator(RW).nth(1).click(); await page.waitForSelector(M + '.as-t'); eq(await txt(M + '.as-t'), ['예시 영어 B']); await page.keyboard.press('ArrowUp'); await page.keyboard.press('Enter'); await wait(); eq(await txt(M + '.as-t'), ['예시 수학 A']);
+  await page.click(M + '[data-k="hide"]'); await page.click('[data-vp="slot"][data-k="b2"]'); await page.click('[data-vp="slotpick"][data-k="정원"]'); await wait(); assert.match((await page.locator(RW).first().innerText()), /8명/); await page.keyboard.press('Escape');
+  await page.click(M + '[data-k="group"]'); await page.click('[data-vp="group"][data-k="영역"]'); await wait(); eq(await txt(M + '.bd-g'), ['수학1개', '영역 없음1개']); await page.keyboard.press('Escape');
+  await lay('카드'); eq(await page.locator(M + '.bd.card .bd-r').count(), 2); eq(await page.locator(M + '.bd-g').count(), 0); await lay('목록'); eq(await page.locator(M + '.bd-g').count(), 2); await lay('표'); eq((await names()).length, 2); await shot('board');
+});
+await t('줄에서 바로 고치기: 체크 · 되돌리기 · 갤러리 표지와 비율 · 줄 보기의 추가 = 보조창 이름 칸', async () => {
+  const m = menu('학교/학교 목록'); m.ready = true; m.views = ['목록', '갤러리', '표']; m.image = 'URL'; m.badge = '사용'; F.DB['학교목록'][0].URL = 'https://example.com/a.png'; await enter(at('학교', '학교 목록')); await page.waitForSelector(RW); await wait(); await page.click(M + '.pl-c.cut'); await wait(300); eq(await page.locator(RW).count(), 2);
+  await page.locator(RW).nth(0).locator('.bd-ck').click(); await wait(500); eq(F.sent.filter((q) => q.op === 'edits').map((q) => q.items.map((x) => [x.src.id, x.src.c, x.value])), [[['sc1', 'in_use', 'false']]]); await page.keyboard.press('Control+z'); await wait(500); eq(F.sent.filter((q) => q.op === 'edits').length, 2); eq(await page.locator(RW + ' .bd-ck[aria-pressed="true"]').count(), 2);
+  await page.click(M + '.bd-add'); await wait(300); await page.keyboard.type('예시 새 학교'); await page.keyboard.press('Enter'); await wait(500); assert.ok((await page.locator(RW + ' .bd-t').allTextContents()).includes('예시 새 학교'));
+  await lay('갤러리'); eq(await page.locator(RW + '.pic').count(), 1); eq(await page.locator(M + '.bd-no').count(), 2); await page.click(M + '[data-k="layout"]'); await page.click('[data-vp="ratio"][data-k="세로"]'); await wait(); eq(await page.locator(M + '.bd.tall').count(), 1); await shot('gallery');
+});
+await t('피드: 쓰기 상자는 제목을 적어야 게시 · 한 번에 저장 · 새 글이 맨 위', async () => {
+  const m = menu('학교/학교 목록'); m.ready = true; m.views = ['피드']; m.need = ['이름']; await enter(at('학교', '학교 목록')); await page.waitForSelector(RW); await wait(); eq(await page.locator('.bw .go').isDisabled(), true); const n = F.sent.length;
+  await page.locator('.bw input').first().click(); await page.keyboard.type('예시 새 글'); await page.keyboard.press('Tab'); await wait(); eq(await page.locator('.bw .go').isDisabled(), false); eq(F.sent.length, n); await page.click('.bw .go'); await wait(600);
+  eq(F.sent.filter((q) => q.op === 'create').map((q) => q.items.map((x) => x.values.name)), [['예시 새 글']]); eq((await page.locator(RW + ' .bd-t').allTextContents())[0], '예시 새 글'); eq(await page.locator('.bw .go').isDisabled(), true); await shot('feed');
+});
 eq(errs, [], '쪽 오류'); console.log('\n통과 ' + good + ' · 실패 ' + bad); await browser.close(); srv.close(); process.exit(bad ? 1 : 0);

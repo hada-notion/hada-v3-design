@@ -10,7 +10,7 @@ import { optionLists } from "../server/options.mjs";
 import { rowTone, tableRules } from "../server/row-tone.mjs";
 import { cellText, listCodec, serverRows } from "../server/rows.mjs";
 import { SRV } from "../server/server.js";
-import { columns, cuts, groups, pages, way } from "./fields.mjs";
+import { columns, cuts, groups, look, pages, rowViews, way } from "./fields.mjs";
 
 const LOCK = "바꿀 권한이 없는 칸입니다", TONE = ["파랑-1", "파랑-7-2"], INFO = { icon: "doc" }, TABLE = { icon: "table" };
 const call = (op) => SRV.call(op), slice = (name) => call({ op: "slice", name }).catch(() => null);
@@ -76,7 +76,7 @@ export function serverList(m, own, SPEC, whose) {
     load, text: val, value: val, save: X.save || STU.save, preview: STU.preview, trash: STU.trash, restore: STU.restore, watch: STU.watch, renamed: (f) => { NAMED.add(f); return () => NAMED.delete(f); },
     make: adds ? Object.assign({ need, unit: m.unit, add: STU.add, sync: STU.sync, why: noAdd, fit: () => (when ? { [m.date]: (now() >= rows.span.from && now() <= rows.span.to ? now() : rows.span.from).replace(/-/g, ".") } : {}) }, X.make) : null,
     span: unit && { unit, now: () => rows.span, label: () => rows.span.label, go(n) { day = typeof n === "string" ? n : n ? step(unit, day, n) : now(); rows.span = span(unit, day); } }, expand: (row) => !!goTo(row), goTo,
-    groupBy: m.groupBy, drop: m.table ? { label: "삭제", sub: "휴지통으로", done: "휴지통으로 이동했습니다" } : null,
+    groupBy: m.groupBy, views: rowViews(m), hint: look(m), cover: m.image && ((row) => { const v = cellOf(row, m.image); return /^https?:/.test(v) ? v : ""; }), unit: m.unit, drop: m.table ? { label: "삭제", sub: "휴지통으로", done: "휴지통으로 이동했습니다" } : null,
     jobs: X.jobs, est: X.est, rowTitle: (row) => words(row, m.title), rowSub: (row) => (m.sub || []).map((k) => words(row, k)).filter(Boolean).join(" · "), rowIcon, rowState,
     aside: info("panel"), item: Object.assign({ tabs: ofs.map(itemTab) }, info("page")),
   };
