@@ -188,8 +188,12 @@ await t('지운 뒤 다른 창에서 줄이 더 빠져도 되돌린 줄은 위�
   await page.evaluate(() => F.tbl.send({ type: 'pick', row: 'srv:s4', col: '이름' })); await key('Escape'); if (!(await lines()).length) await key('Escape'); await key('Delete'); await wait(); await go(); eq((await names()).length, 4);
   await page.evaluate(() => { F.OUT.add('s1'); F.OUT.add('s2'); const D = Date.now; Date.now = () => D() + 1e7; window.dispatchEvent(new Event('focus')); Date.now = D; }); await wait(); eq(await names(), ['예시 셋', '예시 다섯']); await key('Control+z'); await wait(); eq(await names(), ['예시 셋', '예시 넷', '예시 다섯']);
 });
+await t('추가하고 아무것도 안 적은 채 보조창을 닫으면 그 빈 줄이 사라짐(되돌리기에도 없음) · 적은 것이 있으면 남음', async () => {
+  const n = (await names()).length, add = () => page.locator(M + '[data-add]').click(); await add(); await wait(); eq((await names()).length, n + 1); await asideX(); await wait(); eq((await names()).length, n); eq(await page.locator(A).first().isVisible(), false); await key('Control+z'); await wait(); eq((await names()).length, n);
+  await add(); await wait(); await page.keyboard.type('예시 적던 이름'); await asideX(); await wait(400); eq((await names()).length, n + 1);
+});
 await t('저장 안 된 새 줄이 섞임: 서버에는 있는 줄만 · 되돌리면 새 줄까지 제자리 · 새 줄만이면 서버에 안 보냄', async () => {
-  for (let k = 0; k < 2; k++) await page.locator(M + '[data-add]').click(); await asideX(); const n0 = await page.evaluate(() => F.tbl.state().rows); await page.evaluate(() => F.tbl.send({ type: 'pick', row: 'srv:s5', col: '이름' })); await key('Escape'); await key('Shift+ArrowDown'); eq(await lines(), ['예시 다섯', '새 줄']);
+  for (let k = 0; k < 3; k++) await page.locator(M + '[data-add]').click(); await asideX(); const n0 = await page.evaluate(() => F.tbl.state().rows); await page.evaluate(() => F.tbl.send({ type: 'pick', row: 'srv:s5', col: '이름' })); await key('Escape'); await key('Shift+ArrowDown'); eq(await lines(), ['예시 다섯', '새 줄']);
   await clear(); await key('Delete'); await wait(); eq(await asks(), ['2명 삭제']); await go(); eq((await sent('trash'))[0].items.map((x) => x.id), ['s5']); eq((await names()).length, 5); await key('Control+z'); await wait(); eq(await page.evaluate(() => F.tbl.state().rows), n0);
   await page.evaluate(() => F.tbl.send({ type: 'pick', row: F.tbl.state().rows[6], col: '이름' })); await key('Escape'); await clear(); await key('Delete'); await wait(); await go(); eq((await names()).length, 6); eq(await page.evaluate(() => F.sent.length), 0);
 });
@@ -324,15 +328,15 @@ await t('보조창 묶음: 기본 → 학적 → 가족 → 문의 · 특이사�
   await aside(0); eq(await page.locator(A + '.if-h').allInnerTexts(), ['기본', '학적', '가족', '문의']); eq(await page.locator(A + '.sl-h').allInnerTexts(), ['보호자', '형제 / 자매']);
   const L = await labels(A); eq([L[0], L.indexOf('특이사항') + 1 === L.indexOf('문의 일시'), L.some((x) => /보호자|형제/.test(x))], ['학생이름', true, false]); eq([await subs('학적'), await subs('보호자'), await subs('형제')], [[], [], []]);
 });
-await t('보호자 추가: 번호를 넣는 순간 저장 · 창은 열린 채 새 줄 아래로 · 이어서 적은 이름도 저장 · 되돌리기', async () => {
-  await aside(0); await clear(); await plus('보호자'); eq(await winT(), '보호자 추가'); eq(await labels(W), ['관계', '번호', '이름', '우선 연락']);
-  await field('번호', '01000000021'); await field('이름', '예시 보호자'); await wait(400);
-  eq((await sent('contactSave')).map((q) => q.items[0].set), [{ phone: '010-0000-0021' }, { name: '예시 보호자' }]); eq(await subs('보호자'), ['010-0000-0021 | 예시 보호자 | 우선 *']); eq(await winT(), '보호자 추가');
+await t('보호자 추가: 번호를 넣는 순간 저장 · 창은 열린 채 새 줄 아래로 · 이어서 고른 관계도 저장 · 되돌리기', async () => {
+  await aside(0); await clear(); await plus('보호자'); eq(await winT(), '보호자 추가'); eq(await labels(W), ['관계', '번호', '우선 연락']);
+  await field('번호', '01000000021'); await wait(300); await choose('관계', '어머니'); await wait(400);
+  eq((await sent('contactSave')).map((q) => q.items[0].set), [{ phone: '010-0000-0021' }, { relation: '어머니' }]); eq(await subs('보호자'), ['어머니 010-0000-0021 | 우선 *']); eq(await winT(), '보호자 추가');
   const [a, b] = await page.evaluate(() => [document.querySelector('.sl-r.on').getBoundingClientRect(), document.querySelector('.sw').getBoundingClientRect()].map((r) => [r.left, r.top, r.bottom, r.width])); yes(Math.abs(a[0] - b[0]) <= 16 && b[3] === 332 && (Math.abs(b[1] - a[2] - 4) < 2 || Math.abs(a[1] - b[2] - 4) < 2), '줄 바로 위 · 아래 · 폭 332'); await shot('aside-window');
   await key('Escape'); await wait(); eq(await winT(), ''); yes(await page.locator(A).first().isVisible(), '보조창은 그대로'); await key('Control+z'); await wait(400); eq(await subs('보호자'), ['010-0000-0021 | 우선']); await key('Control+z'); await wait(400); eq(await subs('보호자'), []); await key('Control+y'); await wait(400); eq((await subs('보호자')).length, 1);
 });
 await t('보호자: 번호 없이 닫으면 알림 한 줄 · 우선은 끌 수 없고 옮겨 감 · 삭제', async () => {
-  await aside(0); await plus('보호자'); await field('이름', '예시 이름'); await key('Escape'); await wait(); eq([await note(), (await sent('contactSave')).length], ['번호가 비어 있어 추가하지 않았습니다', 0]);
+  await aside(0); await plus('보호자'); await choose('관계', '어머니'); await wait(); await key('Escape'); await wait(); eq([await note(), (await sent('contactSave')).length], ['번호가 비어 있어 추가하지 않았습니다', 0]);
   await plus('보호자'); await field('번호', '01000000021'); await wait(300); await key('Escape'); await plus('보호자'); await field('번호', '01000000031'); await wait(300); eq(await subs('보호자'), ['010-0000-0021 | 우선', '010-0000-0031 *']);
   await field('우선 연락'); await wait(400); eq(await subs('보호자'), ['010-0000-0021', '010-0000-0031 | 우선 *']); await field('우선 연락'); await wait(300); eq(await page.evaluate(() => Object.values(F.G)[0].map((x) => x.is_primary)), [false, true]); await key('Escape'); await wait();
   await pickRow('보호자', 1); eq(await winT(), '보호자'); await page.click(W + '[data-sw=drop]'); await wait(400); eq(await winT(), ''); eq(await subs('보호자'), ['010-0000-0021 | 우선']); yes((await note()).includes('휴지통'), '알림');
@@ -373,17 +377,17 @@ await t('보조창 움직임: 오른쪽에서 나오고 들어감 · 들어간 �
 });
 await t('형제: 고르면 잇고 닫힘 · 줄을 누르면 보기만 하는 작은 창 → [학생 정보 열기] → 확대 = 그 학생 페이지 · 형제에게도 바뀜 알림', async () => {
   await aside(0); await plus('보호자'); await field('번호', '01000000021'); await wait(300); await key('Escape'); await wait(); await plus('형제'); eq(await winT(), '형제 / 자매 추가'); await choose('학생', '예시 둘'); await wait(500); eq(await winT(), ''); eq((await sent('siblingLink'))[0], { op: 'siblingLink', student: 's1', with: 's2' }); eq(await subs('형제'), ['예시 둘 | 중2 | 신규문의']); await shot('aside-list');
-  await pickRow('보호자', 0); await field('이름', '예시 어머니'); await wait(400); yes((await note()).includes('형제 예시 둘에게도 바뀜'), await note()); await key('Escape'); await wait(); await pickRow('형제', 0); await wait(200); eq(await winT(), '형제 / 자매'); eq(await page.locator(W + '.if-l').allInnerTexts(), ['이름', '학교', '학년', '상태']); eq(await page.evaluate(() => location.hash.includes('srv')), false, '아직 안 옮김'); await shot('sibling'); await field('학년'); await wait(); eq(await page.locator(W + 'input:focus').evaluateAll((a) => a.filter((e) => !e.readOnly).length), 0, '못 고침'); await page.click('.sw-go'); await wait(300); await page.click(M + '.as [data-pg="expand"]'); await page.waitForSelector(I + '.pg'); eq(await winT(), ''); eq(await page.evaluate(() => decodeURIComponent(location.hash)), '#/srv:s2');
+  await pickRow('보호자', 0); await choose('관계', '어머니'); await wait(400); yes((await note()).includes('형제 예시 둘에게도 바뀜'), await note()); await key('Escape'); await wait(); await pickRow('형제', 0); await wait(200); eq(await winT(), '형제 / 자매'); eq(await page.locator(W + '.if-l').allInnerTexts(), ['이름', '학교', '학년', '상태']); eq(await page.evaluate(() => location.hash.includes('srv')), false, '아직 안 옮김'); await shot('sibling'); await field('학년'); await wait(); eq(await page.locator(W + 'input:focus').evaluateAll((a) => a.filter((e) => !e.readOnly).length), 0, '못 고침'); await page.click('.sw-go'); await wait(300); await page.click(M + '.as [data-pg="expand"]'); await page.waitForSelector(I + '.pg'); eq(await winT(), ''); eq(await page.evaluate(() => decodeURIComponent(location.hash)), '#/srv:s2');
 });
 await t('개별 페이지: 같은 묶음 · 같은 목록과 작은 창 · 너비 = 정보 줄 · 창 332 · 형제 빼기 × 와 되돌리기 · 보조창이 바로 따라감', async () => {
   await aside(0); await plus('보호자'); await field('번호', '01000000021'); await wait(300); await key('Escape'); await plus('형제'); await choose('학생', '예시 둘'); await wait(500); await item('s1'); await page.waitForSelector(I + '.sl-r'); const in2 = (k) => page.locator(I + '[data-part="' + k + ' 리스트"] .sl-r');
   eq(await page.locator(I + '.if-h').allInnerTexts(), ['기본', '학적', '가족', '문의']); eq([await in2('보호자').count(), await in2('형제').count()], [1, 1]);
-  await in2('보호자').first().locator('.sl-b').click(); await field('이름', '예시 보호자'); await wait(400); const w = await page.evaluate((I) => [document.querySelector(I + '.sw').offsetWidth, Math.round(document.querySelector(I + '.if-sub').getBoundingClientRect().width - (document.querySelector(I + '.if-r').getBoundingClientRect().width - 16))], I); eq(w[0], 332); eq(w[1], 0, '목록 너비 = 정보 줄 너비'); await shot('item-window'); await key('Escape'); await wait();
+  await in2('보호자').first().locator('.sl-b').click(); await choose('관계', '어머니'); await wait(400); const w = await page.evaluate((I) => [document.querySelector(I + '.sw').offsetWidth, Math.round(document.querySelector(I + '.if-sub').getBoundingClientRect().width - (document.querySelector(I + '.if-r').getBoundingClientRect().width - 16))], I); eq(w[0], 332); eq(w[1], 0, '목록 너비 = 정보 줄 너비'); await shot('item-window'); await key('Escape'); await wait();
   await clear(); await in2('형제').first().locator('.sl-x').click(); await wait(500); eq((await sent('siblingUnlink'))[0], { op: 'siblingUnlink', student: 's2' }); eq(await in2('형제').count(), 0); yes((await note()).includes('형제에서 뺐습니다'), await note()); await key('Control+z'); await wait(500); eq(await in2('형제').count(), 1);
-  eq(await subs('보호자'), ['010-0000-0021 | 예시 보호자 | 우선']); await page.locator(I + '.sl-add').first().click(); await key('PageDown'); await wait(300); eq(await winT(), '');
+  eq(await subs('보호자'), ['어머니 010-0000-0021 | 우선']); await page.locator(I + '.sl-add').first().click(); await key('PageDown'); await wait(300); eq(await winT(), '');
 });
 await t('번호가 같은 학생: 저절로 잇지 않고 물음 · 거절이면 창에 남고 까닭', async () => {
-  await aside(1); await plus('보호자'); await field('번호', '01000000021'); await wait(300); await key('Escape'); await wait(); await aside(0); await how({ contactSave: '막힌 번호' }); await plus('보호자'); await field('이름', '예시 이름'); await field('번호', '01000000021'); await wait(300); eq([await note(), await winT(), await subs('보호자')], ['막힌 번호', '보호자 추가', []]);
+  await aside(1); await plus('보호자'); await field('번호', '01000000021'); await wait(300); await key('Escape'); await wait(); await aside(0); await how({ contactSave: '막힌 번호' }); await plus('보호자'); await field('번호', '01000000021'); await wait(300); eq([await note(), await winT(), await subs('보호자')], ['막힌 번호', '보호자 추가', []]);
   await how(null); await field('번호', '01000000021'); await page.waitForSelector('.ak'); yes((await page.innerText('.ak')).includes('형제로 이을까요?'), '물음'); eq((await sent('siblingLink')).length, 0); await key('Enter'); await wait(500); eq((await sent('siblingLink')).length, 1); eq((await subs('형제')).length, 1);
 });
 
