@@ -4,7 +4,7 @@
 // 규칙 원본: 서버 저장소 docs/기준/화면/단축키.md 1 · 2장 · docs/결정/화면/칸-한번-보조창-두번-입력.md · 결정표 B6 · B7 · B10 · B14
 // 작동 원리 원본: tools/menus/parts/grid-lib.js(cs* · col*) · core/05-js.txt(cellPick) · core/06-js.txt(ghKey · vWin · cWin) · tools/parts/win-rows-lib.js(range)
 
-import { clean, live, sayRule } from './filter.mjs?v=2fefe405';
+import { clean, live, sayRule } from './filter.mjs?v=bd5f61d4';
 
 const MAX_W = 420;      // 열 너비 상한(약 30자)
 const MIN_W = 80;       // 열 너비 하한의 바닥(열 이름 폭은 자리가 minW 로 넘김)
@@ -399,10 +399,12 @@ export function cellAt(v, ri, ci) {
 /* 정렬 비교(원본 core/05-js.txt cmpA): 숫자 칸 = 수 · 선택 칸 = 옵션 순번(목록에 없는 값은 맨 뒤, 그 안은 가나다) · 날짜 칸 = 값 · 그 밖 = 자연 순서(2반 < 10반) */
 const numOf = (v) => { const n = Number(String(v).replace(/[^0-9.-]/g, '')); return isFinite(n) ? n : 0; };
 const dateOf = (v) => { const m = String(v).match(/\d+/g); return m ? m.map((q) => ('00' + q).slice(-4)).join('') : ''; };
+/* 값이 여럿인 칸은 옵션 순서로 앞에서부터 견줌 */
+const many = (v, opts) => (opts.includes(v) ? [v] : v.split(', ').sort((a, b) => opts.indexOf(a) - opts.indexOf(b)));
 function cmp(c, a, b) {
   c = c || {};
   if (c.num) return numOf(a) - numOf(b);
-  if (c.opts) { const rk = (v) => { const i = c.opts.indexOf(v); return i < 0 ? 1000 : i; }, d = rk(a) - rk(b); if (d) return d; }
+  if (c.opts) { const rk = (v) => { const i = c.opts.indexOf(v); return i < 0 ? 1000 : i; }, A = many(a, c.opts), B = many(b, c.opts); for (let i = 0; i < Math.min(A.length, B.length); i++) { const d = rk(A[i]) - rk(B[i]); if (d) return d; } if (A.length !== B.length) return A.length - B.length; }
   if (c.date) { const p = dateOf(a), q = dateOf(b); if (p !== q) return p < q ? -1 : 1; }
   return a.localeCompare(b, 'ko', { numeric: true });
 }

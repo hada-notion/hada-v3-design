@@ -3,7 +3,7 @@
 //   monthWeeks(날짜) → [[날짜 7]](월요일 시작 · 그 달이 걸친 주만) · weekOf(날짜) → [날짜 7]
 //   lanes(일정들, 날짜 7, 줄 수) → { bars [{ e, c 시작 칸, n 칸 수, r 줄, prev · next 앞뒤 주로 이어짐 }], more [날마다 못 보인 수] } — 우선순위 → 여러 날 → 시각 → 이름 차례. 넘치는 날은 마지막 줄을 비움
 //   split(그날 시각 있는 일정들) → [{ e, i 몇째 칸, n 칸 수 }] 겹치면 나란히 · bundle(일정들, 묶을 것인가, 이름, 섞임) → 겹치는 것끼리 하나({ list 묶인 것 }). 바탕 · 띠마다 색이 여럿 섞이면(휴강은 빼고 봄) 섞임 색(대표 261223)
-import { span, step } from "../core/span.mjs?v=2fefe405";
+import { span, step } from "../core/span.mjs?v=bd5f61d4";
 
 export const HOUR = 60, DAY = 24 * HOUR;
 export const weekOf = (day) => { const { from } = span("week", day); return Array.from({ length: 7 }, (_, i) => step("day", from, i)); };
