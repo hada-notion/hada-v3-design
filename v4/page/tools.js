@@ -31,6 +31,12 @@ export const toolsCss = css`
 [data-vw="phone"] .pl:not(:has(.pl-c~.pl-c~.pl-c)) .pl-cn:first-child{display:none}
 [data-vw="phone"] .pl:has(.pl-c~.pl-c~.pl-c){justify-content:flex-start;row-gap:var(--간격-붙임)}   /* 칩이 많으면 고르기 전 이름을 보이고 다음 줄로 */
 .pl-cv:empty{display:none}
+/* 칩은 개수 제한이 없음(대표 261224) — 셋부터 고르기 전 칩은 이름만, 여섯부터 자리가 모자라면 자르지 않고 다음 줄로 */
+.pl:has(.pl-c~.pl-c~.pl-c) .all .pl-cv{display:none}
+.pl.many{flex-wrap:wrap;justify-content:flex-end;row-gap:var(--간격-붙임)}
+.pl.many .pl-c{flex-shrink:0}
+.pl-k{display:flex;align-items:center;gap:inherit}   /* 넘어갈 때 단추들은 한 덩어리로 */
+.pg-row:has(.pl.many){height:auto;min-height:calc(var(--크기-44) - var(--선-1))}
 /* 칩이 많고 폭이 좁으면 여백을 줄이고, 고른 칩은 값만 — 한 줄을 지킴 */
 @container (width < 72em){.pl:has(.pl-c~.pl-c~.pl-c) .pl-c{padding:0 var(--간격-붙임);gap:var(--간격-2)}.pl:has(.pl-c~.pl-c~.pl-c) .pl-c:not(.all) .pl-cn:has(+.pl-cv:not(:empty)),.pl:has(.pl-c~.pl-c~.pl-c) .all .pl-cv{display:none}.pl:has(.pl-c~.pl-c~.pl-c) .pl-cv{min-width:0;overflow:hidden}.pl:has(.pl-c~.pl-c~.pl-c) .pl-c:is(.all,:has(.pl-cv:empty)){flex-shrink:0}}
 .pl-cv *{font-size:inherit;font-weight:inherit}
@@ -60,8 +66,10 @@ const BTN = {
   more: (o) => ["more", "더 보기", ""],
   aside: (o) => ["panel", (o.on.aside ? "보조창 닫기" : "보조창 열기") + " (Alt+])", o.on.aside],
 };
-export const toolBtns = (o) => '<div class="pl" data-part="도구 단추">' + (o.lead || "") + (o.chips || []).map((c) => '<button type="button" class="pl-c' + (c.dirty ? " dty" : "") + (c.all ? " all" : "") + (c.cut ? ' cut" data-pg="cut" aria-pressed="' + !!c.on + '"' : '" data-pg="fchip" data-i="' + c.i + '" aria-haspopup="listbox"') + ' title="' + esc(c.t) + '"><span class="pl-cn">' + esc(c.name) + '</span><span class="pl-cv">' + c.face + "</span>" + (c.more ? '<span class="pl-cn">외 ' + c.more + "</span>" : "") + (c.cut ? (c.on ? icon("x", 12, 2.4) : "") : icon("down", 12, 2.4)) + "</button>").join("") + o.keys.map((k) => { const [ic, label, on, dty, has] = BTN[k](o);
-  return k === "search" && o.find ? '<span class="pl-find"></span>' : '<button type="button" class="tbn mid pl-b' + (dty ? " dty" : has ? " has" : "") + '" data-pg="tool" data-k="' + k + '" aria-label="' + esc(label) + '" title="' + esc(label) + '"' + (on === "" ? "" : ' aria-pressed="' + (on ? "true" : "false") + '"') + ">" + icon(ic, 18) + (k === "settings" && o.dirty ? '<span class="pl-n">' + o.dirty + "</span>" : "") + "</button>"; }).join("") + "</div>";
+const MANY = 6;   /* 칩이 이만큼이면 줄이 넘어갈 수 있음 */
+const many = (o) => (o.chips || []).length >= MANY;
+export const toolBtns = (o) => '<div class="pl' + (many(o) ? " many" : "") + '" data-part="도구 단추">' + (o.lead || "") + (o.chips || []).map((c) => '<button type="button" class="pl-c' + (c.dirty ? " dty" : "") + (c.all ? " all" : "") + (c.cut ? ' cut" data-pg="cut" aria-pressed="' + !!c.on + '"' : '" data-pg="fchip" data-i="' + c.i + '" aria-haspopup="listbox"') + ' title="' + esc(c.t) + '"><span class="pl-cn">' + esc(c.name) + '</span><span class="pl-cv">' + c.face + "</span>" + (c.more ? '<span class="pl-cn">외 ' + c.more + "</span>" : "") + (c.cut ? (c.on ? icon("x", 12, 2.4) : "") : icon("down", 12, 2.4)) + "</button>").join("") + (many(o) ? '<span class="pl-k">' : "") + o.keys.map((k) => { const [ic, label, on, dty, has] = BTN[k](o);
+  return k === "search" && o.find ? '<span class="pl-find"></span>' : '<button type="button" class="tbn mid pl-b' + (dty ? " dty" : has ? " has" : "") + '" data-pg="tool" data-k="' + k + '" aria-label="' + esc(label) + '" title="' + esc(label) + '"' + (on === "" ? "" : ' aria-pressed="' + (on ? "true" : "false") + '"') + ">" + icon(ic, 18) + (k === "settings" && o.dirty ? '<span class="pl-n">' + o.dirty + "</span>" : "") + "</button>"; }).join("") + (many(o) ? "</span>" : "") + "</div>";
 const VIEW = [["filter", "filter", "필터"], ["sort", "sort", "정렬"], ["group", "layers", "그룹화"], ["hide", "eye", "숨기기"], ["layout", "table", "레이아웃"]];
 const POP = { filter: true, sort: true, group: true, hide: true, layout: true };   /* 누르면 판이 뜨는 도구 */
 export const toolRow = (o) => '<div class="ps" role="toolbar" aria-label="보기 설정">' +

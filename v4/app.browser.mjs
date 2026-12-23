@@ -409,6 +409,39 @@ await t('캘린더 키: 화살표 · PageUp · 숫자 · Alt+휠 · Alt+] · Ctr
   await page.hover(CA + '.cx-s'); await page.keyboard.down('Alt'); await page.mouse.wheel(0, -100); await wait(250); await page.keyboard.up('Alt'); eq(await page.locator(CA + '.cx-o').count(), 48); await press('Alt+BracketRight'); eq(await page.locator(CA + '.as').count(), 1); await press('Escape'); eq(await page.locator(CA + '.as').count(), 0);
   await press('Control+f'); await page.keyboard.type('회의'); await wait(300); eq(await evs(), ['예시 회의 10:00–11:00']); await press('Enter'); eq((await page.innerText(CA + '.as-id')).split('\n')[0], '예시 회의'); assert.ok(await page.evaluate((c) => document.querySelector(c + '.cx-t .cx-ev.on').getBoundingClientRect().top >= document.querySelector(c + '.cx-s').getBoundingClientRect().bottom, CA)); await shot('cal-find'); await page.click(CA + '[data-pg="span"][data-d="1"]'); await wait(300); F.RAW['통합캘린더'].forEach((x) => { x.kind = x.kind; }); assert.match(await page.innerText(CA + '.cx-e'), /석 달/);
 });
+/* 목록 메뉴의 달력(공용 부품)도 캘린더 메뉴와 같은 설정 · 단축키(넘김 뒤 92) */
+const calOff = (V) => { for (const k in V) { delete VIEW[k]; delete COLS[V[k]]; } }, calMenus = () => { const mine = {};
+  const f = (key, o) => Object.assign({ key, name: key, section: '기본', seq: 1, input: '글' }, o), S0 = { pages: [], sections: [{ key: '기본', name: '기본' }], icon: 'M3 3h7v7H3z', tabs: [], views: ['표', '목록'], title: '제목' }, D = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString('sv-SE'); }, days = [0, 1, 9].map((n, i) => ({ row: 'x' + i, 제목: '예시 ' + (i + 1), 날짜: D(n), 시작: D(n), 끝: D(n), 시각: '10:00:00' }));
+  const day = [f('제목', { c: 'title', lock: true }), f('날짜', { input: '날짜', c: 'on_date' })];
+  F.spec.push({ key: '달력', name: '달력', icon: 'M3 3h7v7H3z', menus: [
+    { ...S0, nav: 'day', key: '달력/출결', name: '출결', noun: '출결', view: '출석목록', table: 'attendances', date: '날짜', fields: day },
+    { ...S0, nav: 'month', key: '달력/과제', name: '과제', noun: '과제', view: '과제목록', table: 'homeworks', date: '날짜', fields: day },
+    { ...S0, nav: 'week', key: '달력/학습기록', name: '학습기록', noun: '학습기록', view: '학습목록', table: 'logs', date: '날짜', fields: day },
+    { ...S0, nav: 'tab', key: '달력/시즌', name: '시즌', noun: '시즌', view: '시즌목록', table: 'seasons', fields: [day[0], f('시작', { input: '날짜', c: 'starts_on' }), f('끝', { input: '날짜', c: 'ends_on' })] },
+    { ...S0, nav: 'tab', key: '달력/할 일', name: '할 일', noun: '할 일', view: '할일목록', table: 'events', fields: day },
+    { ...S0, nav: 'tab', key: '달력/시간표', name: '시간표', noun: '시간표', unit: '칸', view: '시간표목록', table: 'timetables', views: ['격자', '표'], part: '주간시간표', weekly: { period: ['적용시작', '적용끝'], filters: [] }, title: '제목', fields: [day[0], f('요일', { input: '고르기', opts: ['일', '월', '화', '수', '목', '금', '토'], c: 'weekday' }), f('시작', { input: '시각', c: 'start_time' }), f('끝', { input: '시각', c: 'end_time' })] }] });
+  ['출석목록', '과제목록', '학습목록', '시즌목록', '할일목록'].forEach((k) => { F.DB[k] = days.map((x) => ({ ...x })); }); F.DB['시간표목록'] = ['월', '화', '수', '목', '금', '토', '일'].map((요일, i) => ({ row: 't' + i, 제목: '예시 ' + 요일, 요일, 시작: '16:00:00', 끝: '18:00:00' }));
+  F.spec.at(-1).menus.forEach((m) => { VIEW[m.view] = mine[m.view] = m.table; COLS[m.table] = Object.fromEntries(m.fields.filter((x) => x.c).map((x) => [x.key, x.c])); });
+  return mine;
+};
+const calKit = { days: () => page.locator(M + '.cp .cx-d').count(), label: async () => (await page.locator('.pd-t:visible').first().innerText()).trim(), press: async (k) => { await page.keyboard.press(k); await wait(350); }, roll: async (dy) => { await page.hover(M + '.cp .cx'); await page.keyboard.down('Alt'); await page.mouse.wheel(0, dy); await wait(350); await page.keyboard.up('Alt'); }, saves: () => page.locator(M + '[data-pg="view"][data-k="save"]').count(),
+  async to(k) { if (!(await page.locator(M + '[data-pg="view"][data-k="layout"]').count())) await page.click(M + '[data-k="settings"]'); await page.click(M + '[data-pg="view"][data-k="layout"]'); if (!(await page.locator('[data-vp="layout"][data-k="' + k + '"]').count())) await page.locator('.vp.layout .vp-lb', { hasText: /^캘린더$/ }).click(); await wait(300); await page.click('[data-vp="layout"][data-k="' + k + '"]'); await wait(300); await page.keyboard.press('Escape'); await wait(200); } };
+for (const L of [['시간표', '출결', '과제'], ['시즌', '할 일', '학습기록']]) await t('목록 메뉴의 달력 단축키 · ' + L.join(' · ') + ': 주간에서 5 · 1 · 7 · Alt+휠 · 하루 넘기기 · 처음 값이면 저장할 것 없음', async () => {
+  const mine = calMenus(), K = calKit;
+  for (const n of L) {
+    await enter('?menus=all' + at('달력', n)); await ready(); await wait(300); await K.to('주간'); await page.waitForSelector(M + '.cp .cx.week'); await page.click(M + '[data-pg="view"][data-k="save"]'); await wait(400); eq(await K.saves(), 0, n); eq(await K.days(), 7, n);
+    await K.press('5'); eq(await K.days(), 5, n + ' 5'); eq(await K.saves(), 1, n + ' 저장'); const wide = await K.label(); await K.press('1'); eq(await K.days(), 1, n + ' 1'); const d0 = await K.label(); assert.notEqual(d0, wide, n + ': 머리도 하루');
+    await page.locator('[data-pg="span"][data-d="1"]:visible').first().click(); await wait(400); eq(await K.days(), 1, n); assert.notEqual(await K.label(), d0, n + ': 하루 넘김'); await page.locator('[data-pg="span"][data-d="-1"]:visible').first().click(); await wait(400); eq(await K.label(), d0, n + ': 하루 되돌아옴');
+    await K.press('Numpad7'); eq(await K.days(), 7, n + ' 키패드 7'); eq(await K.saves(), 0, n + ': 처음 값이면 저장할 것 없음'); const o0 = await page.locator(M + '.cp .cx-o').count(); await K.roll(-100); eq(await page.locator(M + '.cp .cx-o').count(), o0 * 2, n + ' Alt+휠');
+  }
+  await shot('keys-' + (L[0] === '시간표' ? 'a' : 'b')); calOff(mine);
+});
+await t('시간표 월간의 단축키: 5 · 7 · Alt+휠(보이는 주) · 저장하면 다시 열어도 그대로 · 적는 중인 숫자는 글', async () => {
+  const mine = calMenus(), K = calKit, weeks = () => page.locator(M + '.cp .cx-w').count(); await enter('?menus=all' + at('달력', '시간표')); await ready(); await wait(300); await K.to('월간'); await page.waitForSelector(M + '.cp .cx-w'); const all = await weeks(), was = await K.label();
+  await K.press('5'); eq(await K.days(), 5); await K.press('7'); eq(await K.days(), 7); await K.roll(-100); eq(await weeks(), 4); assert.notEqual(await K.label(), was); assert.ok(all > 4); await K.press('5'); await shot('keys-month'); await page.click(M + '[data-pg="view"][data-k="save"]'); await wait(400);
+  await enter('?menus=all' + at('달력', '시간표')); await page.waitForSelector(M + '.cp .cx-w'); await wait(400); eq([await weeks(), await K.days(), await K.saves()], [4, 5, 0], '다시 열기');
+  await page.locator(M + '.cp .cx-ev').first().click(); await page.waitForSelector(M + '.as .if-r'); await page.locator(M + '.as .if-r', { has: page.locator('.if-l', { hasText: /^제목$/ }) }).locator('.if-v').click(); await wait(200); await page.keyboard.type('7'); await wait(200); eq(await K.days(), 5, '적는 중이면 보이는 요일은 그대로'); await page.keyboard.press('Escape'); calOff(mine);
+});
 await t('캘린더 추가 · 고치기 · 인쇄: 꼭 적는 칸 · 지금 관 · 만든 일정이 보조창에 · 종이는 달력 그대로', async () => {
   cal(); const f = (key, c, o) => Object.assign({ key, name: key, input: '글', section: '기본', seq: 1, c }, o); F.spec[0].menus.push({ key: '홈/운영일정', name: '운영일정', icon: F.spec[0].icon, noun: '일정', ready: true, view: '일정목록', table: 'events', title: '제목', need: ['제목', '날짜'], nav: 'month', date: '날짜', views: ['월간', '주간'], chips: ['학원', '업무'], go: { panel: true }, tabs: [], pages: [], sections: [{ key: '기본', name: '기본' }], fields: [f('제목', 'title', { lock: true }), f('날짜', 'starts_on', { input: '날짜' }), f('기록', 'memo', { input: '긴글', off: true })] });
   F.spec[0].menus[0].go.from.학원 = '홈/운영일정'; VIEW['일정목록'] = 'events'; COLS.events = { 제목: 'title', 날짜: 'starts_on', 기록: 'memo' };
