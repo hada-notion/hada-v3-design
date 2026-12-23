@@ -187,6 +187,16 @@ await t('개별 페이지의 달력 탭: 그 학생의 일정만(id 하나 · �
   await page.click(I + '.cx-m'); await wait(); const E = await txt(I + '.cx-p .cx-ev'); eq(E.length, 4); assert.ok(!E.some((x) => /예시 반 2/.test(x)) && E.some((x) => /예시 반 3/.test(x)), String(E)); eq(await page.locator(I + '.cx-n[data-pg="day"]').count(), 0); await shot('owner-cal');
   await page.locator(I + '.cx-p .cx-ev', { hasText: '예시 반 1' }).click(); await page.waitForSelector(I + '.as .if-l'); eq((await txt(I + '.as .if-l')).slice(0, 2), ['제목', '날짜']); eq(await page.locator(I + '.cx-p').count(), 0); const m0 = await page.innerText(I + '.pd-t'); await page.click(I + '[data-pg="span"][data-d="-1"]'); await wait(400); assert.notEqual(await page.innerText(I + '.pd-t'), m0);
 });
+await t('보조창의 일정 탭: 그 학생의 일정만 달력으로 · 누르면 그 자리에서 정보 · 돌아가기 | 휴대폰에서도 폭 안에', async () => {
+  cal(); F.RAW['통합캘린더'].forEach((x, i) => { x.student = i === 1 ? ['s2'] : i < 3 ? 's1' : undefined; });
+  F.spec[0].menus.push({ key: '학생/학생일정', name: '학생일정', icon: F.spec[0].icon, ready: true, view: '통합캘린더', nav: 'month', views: ['월간', '주간'], chips: ['상담', '신규문의'], fields: [], tabs: [], pages: [], sections: [] });
+  const S0 = menu('학생/학생 목록'); S0.pages = [S0.pages[0], { key: 'page:일정', name: '일정', open: '학생/학생일정', by: 'student', views: ['월간', '일정목록'], panel: true }];
+  for (const w of [1280, 390]) {
+    await enter('?menus=all' + at('학생', '학생 목록') + '?tab=' + encodeURIComponent('list:등록')); await ready(); await page.setViewportSize({ width: w, height: 844 }); await wait(500); await page.locator(M + '.tb-row', { hasText: '예시 하나' }).locator('[data-ci="0"]').click(); await page.waitForSelector('.as .if-l'); await wait(400);
+    await page.locator('.as .pt-b', { hasText: '일정' }).click(); await page.waitForSelector('.as .cx-ev'); await wait(400); const E = await txt('.as .cx-ev'); assert.ok(!E.some((x) => /예시 반 2/.test(x)), String(E)); await shot('aside-cal-' + w); eq(await page.evaluate(() => document.documentElement.scrollWidth), w);
+    await page.locator('.as .cx-ev').first().click(); await page.waitForSelector('.as .sc-i .if-l'); await wait(300); await shot('aside-cal-in-' + w); await page.locator('.as [data-pg="asideback"]').click(); await wait(300); assert.ok(await page.locator('.as .cx-ev').first().isVisible());
+  }
+});
 await t('통합일정: 월간이 처음 · 학원 · 업무 · 학사만 켜짐 · 넘치면 더보기 · 주간에서 겹친 수업은 하나로 · 누르면 공통 보조창 · 원본으로 이동', async () => {
   cal(); await enter(at('홈', '통합일정')); await page.waitForSelector(CA + '.cx-ev'); await wait(300); eq(await segs(), ['주간', '월간']); assert.ok((await evs()).every((x) => /예시 행사|예시 회의/.test(x)), String(await evs())); const seen = (await evs()).length;
   eq(await txt(CA + '.cx-m'), ['+' + (9 - seen) + '개 더보기']); await page.click(CA + '.cx-m'); await wait(); eq((await txt('.cx-p .cx-ev')).length, 9); eq((await txt('.cx-p .cx-ev')).filter((x) => /회의/.test(x)), ['예시 회의10:00–11:00']); await page.keyboard.press('Escape'); eq(await page.locator('.cx-p').count(), 0); await shot('cal-month');
