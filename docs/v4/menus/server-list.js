@@ -2,15 +2,15 @@
 //   serverList(m, own, SPEC, whose) → 명세. SPEC = { all, at, own }(menus/index.js) · whose = 주인 하나의 것만(개별 페이지의 탭) { by 주인 id 열, id, row 주인 줄, key 주인 메뉴, range 서버에 알릴 기간 }. m = 메뉴 구성(server/menu-spec.mjs 의 하위 메뉴) · own(H) → 이 메뉴만 가진 것(없으면 구성만으로 돎). H = { STU 줄(server/rows.mjs), option(열, 목록), picks { 보기: [줄] } 고를 줄들, call }
 //     own 이 줄 수 있는 것: cols { 열: 얹을 값 } · picks [더 읽을 보기] · meta { 보기: 흐린 글로 보일 열 } · base() 새 줄에 늘 붙는 값 · subs { 부품 이름: 딸린 목록 } · acts { 부품 이름: (열) → 정보 줄 단추 } · jobs · est · save(보내기를 감쌈) · make { keys, have, find } · took() 읽은 뒤
 // 원본: menus/student-list.js 가 학생 목록 하나로 하던 일을 메뉴와 상관없는 꼴로 옮김
-import { dayOf, span, step, ymd } from "../core/span.mjs?v=77e77a06";
-import { josa } from "../core/josa.mjs?v=77e77a06";
-import { toneOf } from "../inputs/pick-board/draw.js?v=77e77a06";
-import { BRANCH } from "../server/branch.js?v=77e77a06";
-import { optionLists } from "../server/options.mjs?v=77e77a06";
-import { rowTone, tableRules } from "../server/row-tone.mjs?v=77e77a06";
-import { cellText, listCodec, serverRows } from "../server/rows.mjs?v=77e77a06";
-import { SRV } from "../server/server.js?v=77e77a06";
-import { columns, cuts, groups, pages, way } from "./fields.mjs?v=77e77a06";
+import { dayOf, span, step, ymd } from "../core/span.mjs?v=200f79ba";
+import { josa } from "../core/josa.mjs?v=200f79ba";
+import { toneOf } from "../inputs/pick-board/draw.js?v=200f79ba";
+import { BRANCH } from "../server/branch.js?v=200f79ba";
+import { optionLists } from "../server/options.mjs?v=200f79ba";
+import { rowTone, tableRules } from "../server/row-tone.mjs?v=200f79ba";
+import { cellText, listCodec, serverRows } from "../server/rows.mjs?v=200f79ba";
+import { SRV } from "../server/server.js?v=200f79ba";
+import { columns, cuts, groups, pages, way } from "./fields.mjs?v=200f79ba";
 
 const LOCK = "바꿀 권한이 없는 칸입니다", TONE = ["파랑-1", "파랑-7-2"], INFO = { icon: "doc" }, TABLE = { icon: "table" };
 const call = (op) => SRV.call(op), slice = (name) => call({ op: "slice", name }).catch(() => null);
