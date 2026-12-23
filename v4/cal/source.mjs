@@ -31,11 +31,11 @@ const TWIN = { "일정목록": { table: "events", title: "제목", home: "운영
 const REST = { "학생": ["상담", "신규문의", "수강 시작", "종료", "휴원", "문의 종료", "복귀", "생일", "입학 · 전학", "졸업 · 전학"], "수업": [NONE], "재무": ["청구", "결제", "비용", "조정 시작"], "근무": ["근무", "휴가", "휴직"], "발송": ["수강료 안내", "보고서", "가정통신문"] };
 export const TAG = { "학원": "event_kind_academy", "업무": "event_kind_work", "학사": "school_event_kind", "학생": "student_event_kind", "발송": "send_kind", "수업": CLASS, "재무": "bill_event_kind", "근무": "staff_event_kind" };   /* 분류 → 세부가 담긴 옵션 목록. 서버에 아직 없는 목록(event_top · 뒤 셋)은 비어 있어 여기 차례 · 색을 씀 */
 /* 수업의 세부 = 클래스(대표 261224) — 색은 클래스의 것(비면 영역 색). 여기서 색을 바꾸면 그 클래스의 색이 바뀜 */
-export function withClasses(O, call) {
+export function withClasses(O, call, icon = "") {   /* icon = 클래스 메뉴의 아이콘 — 세부의 클래스도 다른 자리의 이어진 값과 같은 꼴 */
   let on = [], off = [], last = {};
-  function learn(got) { last = got; const at = (x, k) => plainText(x.cells[k]), H = hues({ all: (v) => rowsOf(got[v]), at }), L = rowsOf(got[CLASS]).map((x) => ({ v: at(x, "이름"), t: at(x, "이름"), c: H.by(CLASS, x.row) || MIXED, id: x.row, end: at(x, "종강") === "true" })); on = L.filter((x) => !x.end); off = L.filter((x) => x.end); }
+  function learn(got) { last = got; const at = (x, k) => plainText(x.cells[k]), H = hues({ all: (v) => rowsOf(got[v]), at }), L = rowsOf(got[CLASS]).map((x) => ({ v: at(x, "이름"), t: at(x, "이름"), c: H.by(CLASS, x.row) || MIXED, mark: icon, id: x.row, end: at(x, "종강") === "true" })); on = L.filter((x) => !x.end); off = L.filter((x) => x.end); }
   return Object.assign({}, O, {
-    learn,
+    learn, mark: (top, v) => (top === "수업" && v !== NONE ? icon : ""),
     of: (k) => (k === CLASS ? on : O.of(k)), off: (k) => (k === CLASS ? off : O.off(k)), edit: (k, closed, done) => (k === CLASS ? rowLooks(call, rowsOf(last[CLASS]), () => { learn(last); done(); }) : O.edit(k, closed, done)),
   });
 }
@@ -51,7 +51,7 @@ const rowsOf = (r) => (r && r.ok ? r.rows : []), get = (x) => (k) => plainText(x
 export const tops = (O) => { const L = O.of(TOP).filter((o) => TOPS[o.v]), c = Object.fromEntries(L.map((o) => [o.v, o.c])); return [...new Set(L.map((o) => o.v).concat(Object.keys(TOPS)))].map((v) => ({ v, t: v, c: c[v] || TOPS[v] })); };
 /* 분류 하나의 세부들 — 옵션 순서 → REST 차례 → 그 밖(이름 차례): Map(이름 → { v, t, c, on 늘 고를 수 있는가 — 쓰는 옵션, 목록이 없는 분류면 REST 모두 }) */
 const kinds = (O, E) => { const memo = {}; return (top) => memo[top] ||= (() => {
-  const on = O.of(TAG[top]), used = on.map((o) => o.c).filter(Boolean), M = new Map(), add = (v, c, live) => M.has(v) || M.set(v, { v, t: v, c: c || (top === "수업" ? MIXED : spare(used)), on: !!live });
+  const on = O.of(TAG[top]), used = on.map((o) => o.c).filter(Boolean), M = new Map(), add = (v, c, live) => { const mark = O.mark && O.mark(top, v); M.has(v) || M.set(v, Object.assign({ v, t: v, c: c || (top === "수업" ? MIXED : spare(used)), on: !!live }, mark && { mark })); };
   on.forEach((o) => add(o.v, o.c, true)); O.off(TAG[top]).forEach((o) => o.c && add(o.v, o.c));
   (REST[top] || []).forEach((v) => add(v, "", !on.length)); [...new Set(E.filter((e) => e.top === top).flatMap(subList))].sort().forEach((v) => add(v)); return M;
 })(); };

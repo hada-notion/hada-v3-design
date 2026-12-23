@@ -8,7 +8,7 @@
 //     send(ev) = 자리가 넣는 것: press(한 번 = 고름 · 한 번 더 = 엶) · focus · blur · open{text?} · compose · set{v}
 //   pickCell(o, 값) → 닫힌 모습 글(HTML) — 표 칸이 입력기를 열지 않고 그릴 때
 //   pickSay(o, 값) → 닫힌 모습의 글만
-// 닫힌 모습: 상태(선택지의 dot) = 점 + 글자 · 옵션 = 색 칩(고정 10색 · 색 이름은 선택지의 c · '없음' = 글만) · 이어진 값(kind 가 있는 값) = 밑줄 글. 자리가 무엇인지 모른다.
+// 닫힌 모습: 상태(선택지의 dot) = 점 + 글자 · 옵션 = 색 칩(고정 10색 · 색 이름은 선택지의 c · '없음' = 글만) · 이어진 값(kind 나 표지 mark 가 있는 값 — 부르는 쪽이 하나만 줘도) = 표지 + 밑줄 글. 자리가 무엇인지 모른다.
 // 모양 원본: tools/parts/tpl/pick-rows.html(줄 높이 32 · 묶음 머리 · 방향키 자리 바탕 · ✓) · tools/menus/parts/opt-lib.js optChipCss(칩 24 · 좌우 8 · 모서리 6 · 12/600) · tools/menus/parts/core/04-js.txt OPTPAL0(10색)
 //   · tools/menus/parts/title-row.html 칸 목록 상자(안쪽 4 · 모서리 큰 · 팝오버 그림자 · 폭 320까지) · 찾기 칸 · 손잡이 · ✓ · ⋯ = 시안 Inputs ③(대표 261223). ⋯ 판의 색 줄 = 색 입력기와 같은 것
 import { css, esc, put, style } from "../../core/dom.js";
@@ -90,7 +90,7 @@ export const LOGO = "로고:";   /* mark 가 이 글로 시작하면(뒤 = 아�
 /* 값 하나: 이어진 값 = 표지(mark 아이콘 이름 · c 주인 색) + 밑줄 글 · 상태(선택지의 dot) = 점 + 글자(대표 261223) · 옵션 = 색 칩(색 '없음' = 칩 없이 글 — 열 이름 · 조건처럼 옵션이 아닌 목록) */
 function one(p, ln) {
   if (p.mark === PERSON) return people(p.t);
-  if (p.kind) { const name = '<span class="pk-link"' + (ln == null ? "" : ' data-ln="' + ln + '"') + ">" + esc(p.t) + "</span>"; return p.mark ? linked(p.mark.startsWith(LOGO) ? { icon: p.mark.slice(LOGO.length), tone: toneOf(p.c), logo: p.t } : { icon: p.mark, tone: toneOf(p.c) }, name) : name; }
+  if (p.kind || p.mark) { const name = '<span class="pk-link"' + (ln == null ? "" : ' data-ln="' + ln + '"') + ">" + esc(p.t) + "</span>"; return p.mark ? linked(p.mark.startsWith(LOGO) ? { icon: p.mark.slice(LOGO.length), tone: toneOf(p.c), logo: p.t } : { icon: p.mark, tone: toneOf(p.c) }, name) : name; }
   if (p.c === "없음") return '<span class="pk-t">' + esc(p.t) + "</span>";
   const c = toneOf(p.c);
   if (p.dot) return '<span class="pk-st"><span class="pk-dot" style="--bg:' + tone(c[2]) + '"></span><span class="pk-t">' + esc(p.t) + "</span></span>";

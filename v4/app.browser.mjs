@@ -82,6 +82,8 @@ const shot = async (n) => { if (process.env.SHOTS) await page.screenshot({ path:
 let bad = 0, good = 0, turn = 0; const [PART, PARTS] = (process.env.PART || '0/1').split('/').map(Number);   /* PART=0/2 = 나눠 돌리기 */
 const t = async (name, f) => { if (turn++ % PARTS !== PART || (process.env.ONLY && !name.includes(process.env.ONLY))) return; reset(); try { await f(); good++; console.log('  통과  ' + name); } catch (e) { bad++; console.log('  실패  ' + name + '\n        ' + String(e.message).split('\n').slice(0, 14).join('\n        ')); } };
 
+/* 값마다 [글, 표지 + 밑줄인가, 색 칩인가] */
+const linkRows = (q) => page.locator(q).evaluateAll((L) => L.map((e) => [((e.querySelector('.pk-link,.pk-chip') || {}).textContent || '').trim(), !!e.querySelector('.lk-m') && !!e.querySelector('.pk-link'), !!e.querySelector('.pk-chip')]).filter((x) => x[0]));
 await t('서버 구성으로 메뉴 · 탭 · 열이 섬: ready 인 메뉴만 · 탭은 상태 다섯 · 첫 탭의 조건은 칩', async () => {
   await enter(); await ready(); eq(await subs(), ['학생 목록']); eq(await tabs(), ['신규문의', '등록보류', '등록예정', '등록', '퇴원']); eq((await heads()).slice(0, 4), ['학생이름', '상태', '생년월일', '문의 일시']); eq((await heads()).length, 15);
   eq(await names(), ['예시 둘']); eq(await chip(), ['상태신규문의']); assert.equal(decodeURIComponent(new URL(page.url()).hash), '#/학생/학생 목록'); await shot('students');
@@ -265,7 +267,7 @@ await t('보조창의 수강 탭(글로 온 panel) = 딸린 목록 하나: 정�
   F.DB['수강목록'] = [{ row: 'e1', 수강id: 'e1', 학생id: sid || F.DB['학생목록'].find((x) => x.상태 === '등록').row, 클래스: '예시 수학 A', 담당: '예시 강사', 시작: '2026-12-01', 상태: '수강중' }];
   await R.first().locator('[data-ci="0"]').click(); await page.waitForSelector('.as .if-l'); eq(await txt('.as .pt-b'), ['정보', '수강', '일정']); await page.locator('.as .pt-b').nth(1).click(); await wait(600); await shot('aside-enroll');
   const L = await txt('.as .sc .sl-r'); assert.equal(L.length, 1, String(L)); assert.match(L[0], /예시 수학 A[\s\S]*예시 강사/); eq(await page.locator('.as .if-l').first().isVisible(), false);
-  await page.locator('.as .sc .sl-add').click(); await page.waitForSelector('.sw'); assert.match(await page.innerText('.sw'), /클래스[\s\S]*수강 시작일/); await shot('aside-enroll-add'); await page.keyboard.press('Escape'); await wait();
+  await page.locator('.as .sc .sl-add').click(); await page.waitForSelector('.sw'); assert.match(await page.innerText('.sw'), /클래스[\s\S]*수강 시작일/); await shot('aside-enroll-add'); if (!(await page.locator('.pk-pop').count())) await page.locator('.sw .if-v').first().click(); await wait(300); eq(await linkRows('.pk-pop .pk-row'), [['예시 수학 A', true, false], ['예시 영어 B', true, false]].slice(0, await page.locator('.pk-pop .pk-row').count()), '추가 창의 클래스도 표지 + 밑줄(대표 261224)'); await shot('aside-enroll-pick'); await page.locator('.pk-pop .pk-row').first().click(); await wait(300); eq(await linkRows('.sw .if-v'), [['예시 수학 A', true, false]], '고른 뒤에도'); await page.keyboard.press('Escape'); await wait(); if (await page.locator('.sw').count()) { await page.keyboard.press('Escape'); await wait(); }
   await R.nth(1).locator('[data-ci="0"]').click(); await wait(600); eq(await page.locator('.as .pt-b[aria-selected="true"]').innerText(), '수강'); assert.match(await page.innerText('.as .sc'), /수강하는 클래스가 없습니다/);
   await page.click('.as [data-pg="expand"]'); await page.waitForSelector('[data-part="개별 페이지"]'); await wait(400); eq(await page.locator('[data-part="개별 페이지"] .pt-b[aria-selected="true"]').innerText(), '수강');
 });
@@ -329,7 +331,7 @@ await t('수업의 세부 = 클래스: 바탕은 클래스 색 · 띠는 수업 
   F.DB['클래스목록'][0].색 = '초록'; Object.assign(F.DB['클래스목록'][1], { 색: '파랑', 운영상태: '운영 중' }); F.DB['수업목록'] = [l(1, 10, ['c1']), l(2, 12, ['c2']), l(3, 14, ['c1', 'c2']), l(4, 16, []), l(5, 18, ['c1'], { 휴강: 'true' })];
   await enter(at('홈', '수업일정')); await page.waitForSelector(CA + '.cx-k'); await wait(300); const look = () => page.locator(CA + '.cx-k').evaluateAll((L) => L.map((b) => [getComputedStyle(b).backgroundColor, getComputedStyle(b).borderLeftColor])); const B = await look(); assert.equal(B.length, 5);
   assert.notEqual(B[0][0], B[1][0]); eq(B[2][0], B[3][0]); eq(B[4][0], B[3][0]); assert.ok(B[0][0] !== B[3][0] && B[1][0] !== B[3][0], String(B)); await shot('cal-class');
-  await page.locator(CA + '[data-pg="fchip"][data-i="1"]').click(); await wait(); assert.deepEqual((await txt('.pk-pop .pk-row')).filter((x) => /예시|없음/.test(x)).map((x) => x.trim()), ['예시 수학 A', '예시 영어 B', '클래스 없음']); await page.locator('.pk-pop .pk-row', { hasText: '예시 영어 B' }).click(); await page.keyboard.press('Escape'); await wait(300);
+  await page.locator(CA + '[data-pg="fchip"][data-i="1"]').click(); await wait(); assert.deepEqual((await txt('.pk-pop .pk-row')).filter((x) => /예시|없음/.test(x)).map((x) => x.trim()), ['예시 수학 A', '예시 영어 B', '클래스 없음']); eq(await linkRows('.pk-pop .pk-row:not([data-pk="all"])'), [['예시 수학 A', true, false], ['예시 영어 B', true, false], ['클래스 없음', false, true]], '세부의 클래스도 같은 꼴'); await shot('cal-class-pick'); await page.locator('.pk-pop .pk-row', { hasText: '예시 영어 B' }).click(); await page.keyboard.press('Escape'); await wait(300);
   eq((await txt(CA + '.cx-k')).map((x) => x.match(/회차 \d/)[0]), ['회차 2', '회차 3']); await shot('cal-class-chip');
 });
 await t('수업일정: 보기는 주간 · 월간뿐 · 개별 페이지로 갔다 닫으면 보던 주간 · 기간을 넘기면 새로 읽음 · 못 읽으면 다시 읽기', async () => {
