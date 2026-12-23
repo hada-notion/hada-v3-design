@@ -3,14 +3,14 @@
 //     X = 명세(load · text · value · hint.cal · span · rowIcon · goTo) · o = { day 처음 볼 날(없으면 오늘), changed() 머리를 다시 그려 달라, pick(단추, 날, 끝(날)) 날짜 고르기, notice }
 //   일정을 누름 = 보조창 안에서 한 단계(그 일정의 정보, 보기만 — 돌아가기로 달력). 원본으로 가는 것은 머리의 ⤢
 // 규칙: 서버 저장소 docs/결정/화면/학생-페이지-일정-탭.md · 캘린더-한-모델과-단면.md(일정을 누르면 정보 먼저)
-import { css, on, put, style } from "../core/dom.js?v=3ba95fe4";
-import { dayOf } from "../core/span.mjs?v=3ba95fe4";
-import { minutes } from "../cal/logic.mjs?v=3ba95fe4";
-import { infoRows } from "../info/rows.js?v=3ba95fe4";
-import { spanCss, spanNav } from "../page/span.js?v=3ba95fe4";
-import { loadingBox, stateBox } from "../page/state.js?v=3ba95fe4";
-import { calPart } from "./cal-part.js?v=3ba95fe4";
-import { inputOf } from "./inputs.js?v=3ba95fe4";
+import { css, on, put, style } from "../core/dom.js?v=49b9779d";
+import { dayOf } from "../core/span.mjs?v=49b9779d";
+import { minutes } from "../cal/logic.mjs?v=49b9779d";
+import { infoRows } from "../info/rows.js?v=49b9779d";
+import { spanCss, spanNav } from "../page/span.js?v=49b9779d";
+import { loadingBox, stateBox } from "../page/state.js?v=49b9779d";
+import { calPart } from "./cal-part.js?v=49b9779d";
+import { inputOf } from "./inputs.js?v=49b9779d";
 
 const sideCss = css`
 .as-body.side{padding:0;overflow:hidden}

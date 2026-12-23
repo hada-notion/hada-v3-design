@@ -4,18 +4,19 @@
 //   조각 · 막대 · 점에는 data-v(그 값, 날짜면 'YYYY.MM')가 붙음 — 누르면 그 줄들을 여는 것은 쓰는 쪽의 일(pieceOf 로 조건을 얻어)
 //   lines(달들, [{ name, n, say }]) → 선 여럿 · percent(몫) → "12.5%"
 // 규칙: 서버 저장소 docs/기준/화면/조립/레이아웃-확정-261215.md 5장
-import { css, esc } from "../core/dom.js?v=3ba95fe4";
-import { line } from "../icons/icon.js?v=3ba95fe4";
-import { span, ymd } from "../core/span.mjs?v=3ba95fe4";
-import { toneOf } from "../inputs/pick-board/draw.js?v=3ba95fe4";
-import { numBody } from "./num.js?v=3ba95fe4";
-import { calc, isChart, monthly, ORDER, RATIO, REST, scale, slices, tally, tones, YEAR } from "./logic.mjs?v=3ba95fe4";
+import { css, esc } from "../core/dom.js?v=49b9779d";
+import { line } from "../icons/icon.js?v=49b9779d";
+import { span, ymd } from "../core/span.mjs?v=49b9779d";
+import { toneOf } from "../inputs/pick-board/draw.js?v=49b9779d";
+import { numBody } from "./num.js?v=49b9779d";
+import { calc, isChart, monthly, ORDER, RATIO, REST, scale, slices, tally, tones, YEAR } from "./logic.mjs?v=49b9779d";
 
 export const faceCss = css`
 .ds{height:100%;overflow-y:auto;outline:none;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}
 .ds-in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--간격-묶음);align-items:start;padding:var(--간격-묶음) var(--간격-틀) var(--간격-틀) 0}
 .ds.nar .ds-in{grid-template-columns:repeat(2,minmax(0,1fr))}
 .ds-c{position:relative;box-sizing:border-box;grid-column:span var(--w);height:var(--크기-130);display:flex;flex-direction:column;padding:var(--간격-묶음) var(--간격-틀);border:var(--선-테두리);border-radius:var(--모서리-4);background:var(--회색-1)}
+[data-vw="phone"] .ds-c:is(:not(.num),:not(.num+.num,:has(+.num))){grid-column:1/-1}   /* 휴대폰: 반쪽 폭에는 글이 잘려 한 줄에 하나, 숫자 카드만 둘씩 */
 .ds-c.h1{height:var(--크기-300)}
 .ds-c.h2{height:var(--크기-420)}
 .ds-c.cal{height:var(--크기-520)}

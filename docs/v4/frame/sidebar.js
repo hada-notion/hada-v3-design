@@ -3,8 +3,8 @@
 //   눌림 이름(data-act): rail(data-i) · sub(data-j) · menuedit · drawerx(좁은 꼴 서랍 바깥)
 // 원본: project/Full.dc.html ▼틀:위 144~164줄(서랍 바깥 · 사이드 칸 · 메인 메뉴 · 서브 메뉴 · 메뉴 편집) · ▼틀:css 69~80줄(좁은 꼴 서랍)
 // 지금 없는 것: 서브 메뉴 줄 오른쪽 '처리할 것 n건' 표시(메뉴 화면이 세는 값 — 그 화면을 붙일 때) · 메뉴 편집(눌러도 일 없음)
-import { css, esc } from "../core/dom.js?v=3ba95fe4";
-import { icon } from "../icons/icon.js?v=3ba95fe4";
+import { css, esc } from "../core/dom.js?v=49b9779d";
+import { icon } from "../icons/icon.js?v=49b9779d";
 export const sidebarCss = css`
 .sd{grid-column:1;grid-row:2;box-sizing:border-box;display:flex;min-height:0;border-right:var(--선-구분);overflow:hidden}
 .sd-rail{width:var(--크기-80);flex:none;box-sizing:border-box;padding:var(--간격-칸여백) var(--간격-기본) var(--간격-기본);display:flex;flex-direction:column;gap:var(--간격-붙임);background:var(--회색-1);border-right:var(--선-1) solid var(--틀-고리);overflow-y:auto}
@@ -33,6 +33,7 @@ export const sidebarCss = css`
 .sd-edit svg{flex:none}
 .sd-out{display:none}
 [data-root][data-nar="1"] .sd{top:var(--틀-상단);bottom:0;background:var(--회색-1)}
+[data-root][data-nar="1"] .sd-sub{flex:1;min-width:0}
 [data-root][data-nar="1"][data-drawer="1"] .sd-out{display:block;position:fixed;inset:0;z-index:var(--층-서랍-밑);border:0;background:var(--그림자-회색9-32);cursor:default}
 `;
 const railBtn = (m) => '<button type="button" class="sd-r" data-act="rail" data-i="' + m.i + '" aria-current="' + (m.cur ? "page" : "false") + '">' + icon(m.icon, 20) + esc(m.label) + (m.dot ? '<span class="sd-dot" aria-hidden="true"></span>' : "") + "</button>";
