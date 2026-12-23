@@ -6,3 +6,6 @@ test('condOf: 없으면 늘 맞음 · { 열: [값] } · 조건 목록은 모두'
   assert.equal(condOf(null)(get({})), true); assert.deepEqual(['할증', '할인', ''].map((v) => condOf({ kind: ['할증'] })(get({ kind: v }))), [true, false, false]);
   const both = condOf([{ col: '구분', is: ['교습비'] }, { col: '사용', is: ['true'] }]); assert.deepEqual([both(get({ 구분: '교습비', 사용: 'true' })), both(get({ 구분: '교습비', 사용: 'false' }))], [true, false]);
 });
+test('from · to: 그 사이의 날(양 끝 포함) · 점으로 적은 날도 · 빈 값은 아님', () => {
+  const m = cond({ col: '날', from: '2026-12-01', to: '2026-12-31' }); assert.deepEqual(['2026.12.01', '2026-12-31', '2026.11.30', '2027-01-01', ''].map((날) => m(get({ 날 }))), [true, true, false, false, false]);
+});

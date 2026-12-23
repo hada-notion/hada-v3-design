@@ -17,6 +17,9 @@ test('나누기: 옵션 차례 · 빈 값은 맨 뒤 · 날짜는 달로 묶고 
   assert.deepEqual(tally(ROWS, { by: '상태' }, val, COLS[1]), [{ k: '등록', n: 2 }, { k: '퇴원', n: 1 }, { k: '', n: 1 }]); assert.deepEqual(tally(ROWS, { by: '날짜' }, val, COLS[2]), [{ k: '2026.08', n: 0 }, { k: '2026.09', n: 0 }, { k: '2026.10', n: 0 }, { k: '2026.11', n: 1 }, { k: '2026.12', n: 0 }, { k: '2027.01', n: 2 }]);
   assert.deepEqual(tally([{ a: ['가', '나'] }, { a: ['가'] }], { by: 'a' }, val, {}), [{ k: '가', n: 2 }, { k: '나', n: 1 }]);
 });
+test('나누기: 보는 날의 달까지만 · 그 달에 줄이 없어도 0', () => {
+  assert.deepEqual(tally(ROWS, { by: '날짜' }, val, COLS[2], '2026-12-10').slice(-2), [{ k: '2026.11', n: 1 }, { k: '2026.12', n: 0 }]); assert.equal(tally(ROWS, { by: '날짜' }, val, COLS[2], '2027-02-01').at(-1).k, '2027.02');
+});
 test('원: 다섯 조각까지 · 나머지는 그 밖 하나 · 색은 값에 매임(옵션 색이 겹치면 정한 차례)', () => {
   assert.deepEqual(slices([5, 4, 3, 2, 1, 1, 0].map((n, i) => ({ k: 'k' + i, n }))).slice(-2), [{ k: 'k4', n: 1 }, { k: null, n: 1 }]); const dot = (c) => c + '-점';
   assert.deepEqual(tones(['퇴원'], COLS[1].opts, dot), { 등록: '파랑-점', 퇴원: '회색-점' }); assert.deepEqual(tones([], [{ v: 'a', c: '파랑' }, { v: 'b', c: '파랑' }], dot), { a: '파랑-5', b: '초록-5' });

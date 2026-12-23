@@ -381,4 +381,15 @@ await t('전체 관: 관이 둘일 때만 · 메뉴는 across 만 · 숫자 = �
   /* 휴대폰: 관 고르기 판이 서랍 위에 · 옆으로 넘치지 않음 */
   await page.setViewportSize({ width: 390, height: 844 }); await wait(400); await page.click('[data-act="side"]'); await wait(400); await page.click('[data-act="aca"]'); await wait(); await page.click('.ac-br[data-v="1"]'); await wait(600); assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390); await shot('across-phone');
 });
+await t('요약 화면: 다른 메뉴의 줄을 세어 격자에 · 세는 법이 없거나 없는 열이면 준비 중 · 달을 옮기면 그 달 · 카드와 조각을 누르면 같은 조건으로 그 메뉴', async () => {
+  const STU = '학생/학생 목록', z = (n) => String(n).padStart(2, '0'), d = new Date(), day = (back) => { const x = new Date(d.getFullYear(), d.getMonth() - back, 1); return x.getFullYear() + '-' + z(x.getMonth() + 1) + '-01'; };
+  F.DB.학생목록.forEach((x, i) => { x.생년월일 = day(i === 0 ? 1 : 0); });
+  F.spec.push({ key: '요약', name: '요약', icon: 'chart', menus: [{ key: '요약/현황', name: '현황', icon: 'chart', nav: 'month', views: ['요약'], fields: [], tabs: [], pages: [], sections: [], cards: ['등록 학생', '이번 달', '나머지', '상태별', '달마다', '아직', '없는 열'],
+    cardIs: { '등록 학생': { menu: STU, when: { col: '상태', is: ['등록'] }, unit: '명' }, '이번 달': { menu: STU, on: '생년월일', unit: '명' }, '나머지': { of: '이번 달', less: ['등록 학생'], unit: '명' }, '상태별': { menu: STU, t: '원', by: '상태', unit: '명' }, '달마다': { menu: STU, t: '선', by: '생년월일', unit: '명' }, '없는 열': { menu: STU, t: '막대', by: '모르는 열' } } }] });
+  const card = (k) => page.locator('[data-card="' + k + '"]'), num = (k) => card(k).locator('.nu-n').innerText().then((x) => x.replace(/\s/g, '')), open = async () => { await enter('?menus=all' + at('요약', '현황')); await page.waitForSelector('.ds.sum'); await wait(); };
+  await open(); eq(await txt('.ds.sum .ds-t'), ['등록 학생', '이번 달', '나머지', '상태별', '달마다', '아직', '없는 열']); eq([await num('등록 학생'), await num('이번 달'), await num('나머지')], ['2명', '3명', '1명']); eq([await card('아직').locator('.ds-b').innerText(), await card('없는 열').locator('.ds-b').innerText()], ['준비 중', '준비 중']); assert.match(await card('이번 달').innerText(), /전월 대비 \+2명/); await shot('sum');
+  await page.locator('[data-pg="span"][data-d="-1"]').click(); await wait(400); eq([await num('이번 달'), await num('등록 학생')], ['1명', '2명']); await open();
+  await card('상태별').locator('[data-v="퇴원"]').click(); await ready(); await wait(300); eq(await names(), ['예시 셋']); await open(); await card('이번 달').click(); await ready(); await wait(300); eq((await names()).sort(), ['예시 넷', '예시 둘', '예시 셋']);
+  await page.setViewportSize({ width: 390, height: 844 }); await open(); await page.setViewportSize({ width: 390, height: 844 }); await wait(400); assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390); await shot('sum-phone');
+});
 eq(errs, [], '쪽 오류'); console.log('\n통과 ' + good + ' · 실패 ' + bad); await browser.close(); srv.close(); process.exit(bad ? 1 : 0);

@@ -1,5 +1,5 @@
 // 서버가 준 조건 한 덩이 → (열 → 값 글) 을 받아 맞는지 답하는 함수. 목록의 탭 조건과 메뉴가 늘 거는 조건이 같이 쓴다. 계산만
-//   cond(c, 오늘) — c = { col, is [값] | not [값] | has 값이 있음(true) · 비어 있음(false) | days n | older n, period [시작 열, 끝 열] + when now · next · past, and [조건 …] }. 여럿을 담은 칸(쉼표 글)은 하나라도 맞으면 맞음
+//   cond(c, 오늘) — c = { col, is [값] | not [값] | has 값이 있음(true) · 비어 있음(false) | days n | older n | from · to 그 사이의 날(양 끝 포함), period [시작 열, 끝 열] + when now · next · past, and [조건 …] }. 여럿을 담은 칸(쉼표 글)은 하나라도 맞으면 맞음
 //   condOf(조건 · [조건] 모두 · { 열: [값] }) → (열 → 값 글) 을 받아 답하는 함수. 없으면 늘 맞음(항목의 when · need · where)
 //   whereOf({ 열: 값, not: { 열: 값 } }) → 같은 꼴의 조건
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 145 · 146 · 160
@@ -11,8 +11,9 @@ export function cond(c, today) {
     if (c.has != null && (t !== "") !== c.has) return false;
     if (c.is && !L.some((v) => c.is.includes(v))) return false;
     if (c.not && L.some((v) => c.not.includes(v))) return false;
-    if (c.days == null && c.older == null) return true;
-    const d = dayOf(t); return !!d && (c.days != null ? d >= daysAgo(today, c.days) : d < daysAgo(today, c.older));
+    if (c.days == null && c.older == null && !c.from) return true;
+    const d = dayOf(t); if (c.from) return !!d && d >= c.from && d <= c.to;
+    return !!d && (c.days != null ? d >= daysAgo(today, c.days) : d < daysAgo(today, c.older));
   });
   if (c.period) all.push((get) => { const [a, b] = c.period.map((k) => dayOf(get(k))); return c.when === "next" ? a > today : c.when === "past" ? !!b && b < today : a <= today && (!b || b >= today); });
   return (get) => all.every((f) => f(get));
