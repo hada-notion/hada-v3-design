@@ -38,6 +38,9 @@ button.pg-cr{cursor:pointer}
 .pg-row{display:flex;align-items:flex-end;gap:var(--간격-기본);height:calc(var(--크기-44) - var(--선-1))}
 /* 휴대폰: 도구 단추가 윗줄 · 탭이 아랫줄(머리 선에 붙음). 탭이 넘치면 옆으로 밀어 봄 */
 html:not([data-vw="phone"]) .pg-row>.pt{flex-shrink:99;min-width:var(--크기-200)}   /* 자리가 모자라면 탭부터 줄어듦(옆으로 밀어 봄) — 칩 · 단추는 겹치지 않게 */
+[data-vw="phone"] .pg-head{gap:var(--간격-기본);padding-top:var(--간격-붙임)}
+[data-vw="phone"] .pg-title{min-height:var(--크기-32)}
+[data-vw="phone"] .pg-ic{width:var(--크기-32);height:var(--크기-32)}
 [data-vw="phone"] .pg-row{flex-wrap:wrap-reverse;height:auto}
 [data-vw="phone"] .pg-row>:is(.pt,.pl){flex:1 1 100%}
 [data-vw="phone"] .pg-row>:not(.pl){max-width:100%;overflow-x:auto;scrollbar-width:none}

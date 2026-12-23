@@ -96,6 +96,7 @@ button.cx-n:hover{background:var(--회색-2)}
 .cx-rl .cx-ev>em{order:3;flex:none;padding:0 var(--간격-기본);border-radius:var(--모서리-4);background:var(--bg);font-style:normal;font-size:var(--글자꼴-세부설명-크기);font-weight:var(--굵기-600);line-height:var(--크기-20)}
 [data-vw="phone"] .cx{overflow-x:auto}   /* 휴대폰: 모양은 그대로, 글이 읽히는 칸 폭을 지키고 옆으로 밀어 봄 */
 [data-vw="phone"] .cx:is([data-part="월간"],.week)>*{min-width:calc(var(--크기-96)*var(--n) + var(--w,0rem));box-sizing:border-box}
+[data-vw="phone"] .week .cx-b.one>span{-webkit-line-clamp:1;word-break:break-all}   /* 종일 일정이 많아도 시간표가 아래로 밀리지 않게 한 줄씩 */
 [data-vw="phone"] .cx-o{z-index:var(--층-겹침)}
 [data-vw="phone"] .cx-o span{display:block;position:sticky;top:auto;background:var(--회색-1)}   /* 시각은 옆으로 밀어도 남음 */
 [data-vw="phone"] .cx-r{gap:var(--간격-칸여백);padding:var(--간격-칸여백) 0}

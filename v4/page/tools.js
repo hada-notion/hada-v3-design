@@ -23,6 +23,7 @@ export const toolsCss = css`
 .pl-cn{flex:none;color:var(--회색-6)}
 .pl-cv{flex:0 1 auto;min-width:0;display:flex;align-items:center}
 [data-vw="phone"] .pl{flex-wrap:wrap;justify-content:flex-end;gap:var(--간격-2)}
+[data-vw="phone"] .pl-c+:not(.pl-c){margin-left:auto}   /* 칩은 왼쪽 시작선 · 단추는 오른쪽 끝 */
 [data-vw="phone"] .pl-b{width:var(--크기-32)}
 [data-vw="phone"] .pl-c{padding:0 var(--간격-붙임);gap:var(--간격-붙임)}
 [data-vw="phone"] .pl-cn:first-child{display:none}

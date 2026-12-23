@@ -33,6 +33,7 @@ export const sidebarCss = css`
 .sd-edit svg{flex:none}
 .sd-out{display:none}
 [data-root][data-nar="1"] .sd{top:var(--틀-상단);bottom:0;background:var(--회색-1)}
+[data-root][data-nar="1"] .sd-sub{flex:1;min-width:0}
 [data-root][data-nar="1"][data-drawer="1"] .sd-out{display:block;position:fixed;inset:0;z-index:var(--층-서랍-밑);border:0;background:var(--그림자-회색9-32);cursor:default}
 `;
 const railBtn = (m) => '<button type="button" class="sd-r" data-act="rail" data-i="' + m.i + '" aria-current="' + (m.cur ? "page" : "false") + '">' + icon(m.icon, 20) + esc(m.label) + (m.dot ? '<span class="sd-dot" aria-hidden="true"></span>' : "") + "</button>";

@@ -30,6 +30,7 @@ button{font-family:inherit}
 [data-root][data-nar="1"] .ac{top:0;height:var(--틀-상단)}
 [data-root][data-nar="1"] :is(.as,.ch-open){position:fixed;inset:0;width:auto;border-left:0;z-index:var(--층-시트)}   /* 좁은 꼴: 나란히 놓을 폭이 없는 보조창 · 채팅은 전체 화면 */
 [data-root][data-nar="1"] .as-rs{display:none}
+html[data-vw="phone"]{--간격-틀:var(--간격-묶음)}   /* 휴대폰: 양옆 여백을 한 곳에서 줄임 — 머리 · 표 · 달력 · 보조창이 같은 시작선 */
 [data-root][data-nar="1"]{height:100dvh}   /* 휴대폰 주소 줄이 나오고 들어가도 맞게 */
 @media (prefers-reduced-motion:reduce){[data-root][data-nar="1"] .drawer{transition:none}}
 `;

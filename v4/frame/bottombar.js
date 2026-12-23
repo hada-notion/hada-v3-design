@@ -3,7 +3,7 @@
 import { css, esc } from "../core/dom.js";
 export const bottombarCss = css`
 .bb{flex:none;height:var(--크기-48);box-sizing:border-box;background:var(--회색-1);padding:0 var(--간격-틀);border-top:var(--선-구분);display:flex;align-items:center;justify-content:flex-end;gap:var(--간격-묶음);font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-5);white-space:nowrap;overflow:hidden}
-[data-vw="phone"] .bb{justify-content:flex-start;overflow-x:auto;scrollbar-width:none}
+[data-vw="phone"] .bb{display:none}   /* 휴대폰에는 자판이 없어 키 안내를 안 둠(대표 261224) */
 .bb span{display:inline-flex;align-items:center;gap:var(--간격-붙임)}
 .bb kbd{font-family:inherit;font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기);color:var(--회색-6)}
 `;
