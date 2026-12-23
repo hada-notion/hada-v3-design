@@ -29,5 +29,5 @@ export function plain(box, o) {
     },
   };
   Object.keys(H).forEach((k) => box.addEventListener(k, H[k])); const tool = o.tool && o.tool(box); draw();
-  return { el: box, send, redraw: draw, focus: () => { if (!box.contains(document.activeElement)) box.focus({ preventScroll: true }); }, show, state: () => s, slots: () => ({}), chips: () => T.chips(s, (k) => s.cols[k].label).filter((c) => c.k === "group"), destroy() { if (drag) drag.destroy(); if (tool) tool.destroy(); Object.keys(H).forEach((k) => box.removeEventListener(k, H[k])); } };
+  return { el: box, send, redraw: draw, focus: () => { if (!box.contains(document.activeElement)) box.focus({ preventScroll: true }); }, show, state: () => s, slots: () => ({}), chips: () => T.chips(s, (k) => o.cols.find((c) => c.key === k).label).filter((c) => c.k === "group"), destroy() { if (drag) drag.destroy(); if (tool) tool.destroy(); Object.keys(H).forEach((k) => box.removeEventListener(k, H[k])); } };
 }

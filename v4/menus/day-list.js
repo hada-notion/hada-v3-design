@@ -3,7 +3,7 @@
 //   일정으로 바꾸는 것 · 옵션 색 = cal/source.mjs, 원본으로 가는 길 = menus/fields.mjs originOf — 캘린더 메뉴와 같은 것
 //   제목이 그 학생 이름인 줄(문의 · 수강 · 결제)은 이름 대신 무슨 일정인지 보임 — 주인은 페이지 머리에 이미 있음
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 통합캘린더의 student(학생 id 하나 또는 목록)
-import { WHOLE, events, needs, tones } from "../cal/source.mjs";
+import { ONCE, WHOLE, events, needs, tones } from "../cal/source.mjs";
 import { clock } from "../cal/logic.mjs";
 import { span, step, ymd } from "../core/span.mjs";
 import { toneOf } from "../inputs/pick-board/draw.js";
@@ -19,7 +19,7 @@ export function dayList(m, SPEC, whose, { call, branch }) {
   const OF = { title: (e) => (e.src.t !== "records" && ["학생", "재무"].includes(e.top) ? e.more : "") || e.title, day: (e) => dot(e.from), end: (e) => (e.to > e.from && !e.open ? dot(e.to) : ""), from: (e) => clock(e.s), to: (e) => clock(e.e), top: (e) => e.top, sub: (e) => e.sub, sum: (e) => e.sum || "" };
   const text = (row, k) => (M.has(row) ? OF[k](M.get(row)) : "");
   function load() {
-    const range = { from: term.from, to: term.to }, ask = (name) => call(Object.assign({ op: "slice", name }, name === "옵션항목" ? {} : { range, month: range.from.slice(0, 7), branch: branch() })).then((r) => r || {}, () => ({ ok: false, why: "net" }));
+    const range = { from: term.from, to: term.to }, ask = (name) => call(Object.assign({ op: "slice", name }, name === "옵션항목" ? {} : ONCE.includes(name) ? { branch: branch() } : { range, month: range.from.slice(0, 7), branch: branch() })).then((r) => r || {}, () => ({ ok: false, why: "net" }));
     return Promise.all(needs().map((name) => ask(name).then((r) => [name, r]))).then(Object.fromEntries).then((got) => {
       const main = got["통합캘린더"]; if (!main.ok) return { ok: false, why: say(main.why) }; ITEMS.take(got["옵션항목"].ok ? got["옵션항목"].rows : []);
       E = events(m, got, ITEMS, SPEC.at).filter((e) => (e.who || []).includes(whose.id)); M = new Map(E.map((e) => [e.id, e]));
