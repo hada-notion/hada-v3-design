@@ -9,9 +9,9 @@
 //   edits 한 번은 20칸까지라 넘으면 나눠 보낸다. 거절된 묶음은 한 줄씩 다시 보내 맞는 줄은 들어가게 하고, 답이 끊기면 그 뒤는 보내지 않는다. 저장 못 한 칸의 화면 글은 S 로 되돌린다.
 //   휴지통 · 되살리기는 한 번에 200줄까지라 넘으면 나눠 보내고, 거절된 데서 멈춘다(done = 거기까지).
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 5-4(create · slice) · 5-8 · 5-18(trashPreview · trash · restore · need_confirm) · 판 129(edits · eq). 확인 창 글 · 연결 문구 = tools/srv-rows.js srvTrashAsk · srvSay
-import { EST } from "../paste/own.mjs?v=81cc4fc5";
-import { cond, whereOf } from "../core/cond.mjs?v=81cc4fc5";
-import { dayOf } from "../core/span.mjs?v=81cc4fc5";
+import { EST } from "../paste/own.mjs?v=226849c8";
+import { cond, whereOf } from "../core/cond.mjs?v=226849c8";
+import { dayOf } from "../core/span.mjs?v=226849c8";
 
 const MANY = 200, WAIT = 30000;   /* 휴지통 한 번에 보낼 줄 = 한 번에 다시 읽을 줄 · 새 줄의 답을 기다리는 때(ms) */
 const LOST = "로그인 정보 없음", BLUR = "확인하지 못함";   /* server.js 의 글: 보내기 전에 로그인이 끊김 · 답을 읽지 못함 */
@@ -33,6 +33,8 @@ export const CODEC = {
     to: (t) => { const m = DAY.exec(t); return m ? { v: new Date(+m[1], m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)).toISOString() } : { why: DATE }; } },
 };
 
+/* 비율(0 ~ 1) = 퍼센트로 보임. 계산 값이라 고치지 않음 */
+CODEC.rate = { as: (t) => (isNaN(Number(t)) ? t : Math.round(Number(t) * 100) + "%"), to: () => ({ why: "계산된 값입니다" }) };
 /* 달 = 그 달 1일로 저장 */
 CODEC.month = { as: (t) => t.slice(0, 7).replace("-", "."), to: (t) => { const m = /^(\d{4})\D(\d{1,2})$/.exec(t); return m ? { v: m[1] + "-" + p2(m[2]) + "-01" } : { why: DATE }; } };
 
