@@ -219,7 +219,7 @@ import { fieldErr, monthTyping, timeNorm } from './logic.mjs';
       }
       CLOCK.forEach((id) => { const el = $(id);
         el.addEventListener('focus', () => { st.mode = 't'; st.tf = id; st.tpart = 'h'; board(); setTimeout(() => { if (SR.activeElement === el && !el.dataset.d) selPart(el); }, 0); });
-        el.addEventListener('input', (e) => { if (e.inputType === 'insertText' && /^\d{2}$/.test(el.value) && +el.value < 24) { el.value += ':'; st.tpart = 'm'; board(); } });   /* 시 두 자리를 치면 분으로 */
+        el.addEventListener('input', (e) => { if (/::/.test(el.value)) el.value = el.value.replace(/:+/, ':'); if (e.inputType === 'insertText' && /^\d{2}$/.test(el.value) && +el.value < 24) { el.value += ':'; st.tpart = 'm'; board(); } });   /* 시 두 자리를 치면 분으로(이어 친 : 은 하나로) */
         el.addEventListener('change', () => { const t = el.value.trim(), v = timeNorm(t, STEP); if (t && !v) { el.classList.add('er'); st.err = fieldErr('time', 't', t); return; } el.classList.remove('er'); setTime(id, v || null); all(); });
         el.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') { e.preventDefault(); if (!el.value.trim()) giveT(id, nowT()); else if (!read(el)) hold(el); else if (st.tpart === 'h') { st.tpart = 'm'; board(); selPart(el); } else if (id === 't1' && wantEnd()) $('i2').focus(); else done('enter', 't'); }   /* 빈 칸 = 지금 시각 · 시 → 분 → 저장 */

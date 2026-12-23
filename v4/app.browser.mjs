@@ -308,4 +308,27 @@ await t('같은 속성은 어디서나 같은 얼굴: 학생 그림 = 상태 색
   const pic = () => page.locator('.as-ic').evaluate((e) => e.getAttribute('style').match(/--bg:([^;]*)/)[1]); await page.locator('.cx-k').click(); await wait(); eq(await pic(), 'var(--칩-보라-바탕)');
   await enter('?menus=all' + at('클래스', '수강학생')); await ready(); await page.locator(M + '.tb-row .pk-st').first().click(); await wait(); eq(await pic(), 'var(--칩-보라-바탕)'); await shot('owner');
 });
+
+await t('공통 말(판 160 · 161): 처음 정렬 · 빈 글 · 안내 · 칩 조건 · 줄 메뉴의 일 · 물을 창 · 조건에 맞는 항목만', async () => {
+  const m = F.spec.flatMap((g) => g.menus).find((x) => x.key === '학교/학교 목록'), on = { col: '사용', is: ['true'] };
+  Object.assign(m, { ready: true, tabs: [], sort: [{ col: '이름', desc: true }], empty: '예시 빈 글', help: '예시 안내', chips: ['쓰는 곳', '안 쓰는 곳'], chipIs: { '쓰는 곳': on, '안 쓰는 곳': { col: '사용', not: ['true'] } },
+    acts: [{ key: 'stop', name: '사용 안 함', many: true, when: on, set: { 사용: 'false' } }, { key: 'web', name: '주소 적기', when: { col: 'URL', has: false }, set: {}, ask: { title: '주소', fields: [{ key: 'URL', name: '주소', input: '글', need: true }] } }, { key: 'pull', name: '가져오기', tone: 'danger', op: 'importSchoolCalendar', by: 'school', ask: { title: '가져올까요?', note: '예시 설명' } }] });
+  m.fields.find((f) => f.key === 'URL').when = { 학교구분: ['중학교'] };
+  F.DB['학교목록'].reverse(); await enter(at('학교', '학교 목록')); await ready(); await wait(400);
+  eq(await names(), ['하다초등학교', '하다중학교']);
+  await page.locator('.pg-help').click(); eq(await txt('.pg-hp'), ['예시 안내']); await page.keyboard.press('Escape'); eq(await txt('.pg-hp'), []);
+  const menu = async (n) => { await page.locator(M + '.tb-row', { hasText: n }).locator('[data-ci="0"]').click({ button: 'right' }); await wait(); return txt('.mn-b'); }, has = (L, k) => L.some((x) => x.startsWith(k));
+  let L = await menu('하다중학교'); eq([has(L, '사용 안 함'), has(L, '주소 적기'), has(L, '가져오기')], [true, false, true]); await page.keyboard.press('Escape');
+  /* 창: 비었으면 안 보내고 까닭, 적으면 그 칸을 저장 */
+  await menu('하다초등학교'); await page.locator('.mn-b', { hasText: '주소 적기' }).click(); await page.waitForSelector('.sw-go'); await page.locator('.sw-go').click(); await wait(); eq(F.sent.some((q) => q.op === 'edits'), false);
+  await page.locator('.sw .if-r').click(); await page.keyboard.type('https://example.com/a'); await page.keyboard.press('Enter'); await page.locator('.sw-go').click(); await wait(500); eq(F.sent.filter((q) => q.op === 'edits').map((q) => q.items.map((x) => [x.src.c, x.value])), [[['url', 'https://example.com/a']]]); eq(await page.locator('.sw').count(), 0);
+  /* 창구 말: 설명을 보이고, 답한 뒤에만 보냄 */
+  await menu('하다중학교'); await page.locator('.mn-b', { hasText: '가져오기' }).click(); await wait(); eq(F.sent.some((q) => q.op === 'importSchoolCalendar'), false); await page.keyboard.press('Enter'); await wait(400); eq(F.sent.filter((q) => q.op === 'importSchoolCalendar').map((q) => q.school), ['sc1']);
+  /* 칩: 고른 조건의 줄만 */
+  await menu('하다중학교'); await page.locator('.mn-b', { hasText: '사용 안 함' }).click(); await wait(500);
+  await page.locator('[data-pg="fchip"]').click(); await wait(); await page.getByText('안 쓰는 곳', { exact: true }).last().click(); await wait(400); eq(await names(), ['하다중학교']); await shot('words');
+  /* 조건에 안 맞는 항목은 보조창에 없음 */
+  await enter(at('학교', '학교 목록')); await ready(); await wait(300); const side = async (n) => { await page.locator(M + '.tb-row', { hasText: n }).locator('[data-ci="0"]').click(); await wait(); return page.locator('.as .if-r:visible .if-l').allInnerTexts(); };
+  await page.locator(M + '.tb-row').first().locator('[data-ci="0"]').click(); await page.keyboard.press('Space'); await wait(500); const url = m.fields.find((f) => f.key === 'URL').name; eq([(await side('하다중학교')).includes(url), (await side('하다초등학교')).includes(url)], [true, false]);
+});
 eq(errs, [], '쪽 오류'); console.log('\n통과 ' + good + ' · 실패 ' + bad); await browser.close(); srv.close(); process.exit(bad ? 1 : 0);

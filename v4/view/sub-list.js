@@ -3,7 +3,7 @@
 //     D(딸린 목록 선언) = { key 이름표, title 작은 제목(없어도 됨), noun 줄 이름, cols [작은 창의 열 선언], live(주인 줄) → { m, off() } }
 //     m(살아 있는 값) = { state(), load(), watch(fn) — server/side-rows.mjs · rows() [줄], line(줄) → { t 첫 줄, s 둘째 줄(빈 글이면 없음), c 오른쪽 꼬리표, on 강조색 꼬리표 },
 //                       cols(줄) 그 줄에만 쓰는 열 선언(없으면 cols 대로), go(줄) → { label, row } 작은 창 맨 아래 단추와 그것이 여는 개별 페이지의 줄 열쇠 · 다른 메뉴의 자료면 { label, to 갈 자리 } · 없으면 null(없으면 함수도 없음), now(줄) 저장되어 바뀐 지금 열쇠, value(줄, 칸), opts(줄, 칸) → 그 칸의 선택지(없으면 열 선언대로),
-//                       add() → 아직 목록에 없는 새 줄, change(줄, 칸, 값, run) → 창을 닫을 일이면 true, leave(줄) 창을 닫음 → 저장 안 하고 버렸으면 그 까닭, drop(줄, run) 없으면 삭제 단추 없음, out { tip, run(줄, run) } 줄 끝 ×(묻지 않고 바로 빼기 — 없으면 단추 없음) }
+//                       add() → 아직 목록에 없는 새 줄, change(줄, 칸, 값, run) → 창을 닫을 일이면 true, leave(줄) 창을 닫음 → 저장 안 하고 버렸으면 그 까닭, drop(줄, run) 없으면 삭제 단추 없음, start(누른 단추, run) 있으면 [추가]가 새 줄 창 대신 이것을 부름(add 도 없으면 추가 단추 없음), tap(줄) 있으면 줄을 누를 때 작은 창 대신 부름(파일 열기), none 줄이 없을 때의 글, out { tip, run(줄, run) } 줄 끝 ×(묻지 않고 바로 빼기 — 없으면 단추 없음) }
 //   줄을 빨리 넘기는 동안에는 읽지 않게 잠깐 머문 뒤에 읽음
 //   D 에 draw(놓을 자리, o) 가 있으면 그것이 그림(o.row 주인 줄 · o.me 내 이름 · o.notice) → { editing(), destroy() }
 // 모양 원본: 서버 저장소 test/screen/aside-window.html(대표 261223 — 결정 정보-탭-학적-가족은-목록과-작은창)
@@ -46,7 +46,7 @@ export function subList(host, D, o) {
     if (m.state() !== "ok") { put(box, '<div class="sl-no" role="status">' + (m.state() === "no" ? "읽지 못했습니다" : "") + "</div>"); return; }
     if (win) win.k = m.now(win.k);
     const R = m.rows(), k = win && win.k;
-    put(box, R.map((r) => rowHtml(r, m.line(r), r === k, m.out)).join("") + '<button type="button" class="sl-add' + (win && !R.includes(k) ? " on" : "") + '">' + icon("plus", 16, 2) + "추가</button>");
+    put(box, (!R.length && m.none ? '<div class="sl-no">' + esc(m.none) + "</div>" : "") + R.map((r) => rowHtml(r, m.line(r), r === k, m.out)).join("") + (m.add || m.start ? '<button type="button" class="sl-add' + (win && !R.includes(k) ? " on" : "") + '">' + icon("plus", 16, 2) + "추가</button>" : ""));
     if (!win) return;
     if (!win.fresh && !R.includes(k)) return win.w.close();   /* 되돌리기 · 다른 곳에서 지움 */
     win.w.refresh(); win.w.at(seat());
@@ -57,13 +57,14 @@ export function subList(host, D, o) {
       save: (c, v) => { if (m.change(me.k, c, v, o.run)) setTimeout(me.w.close, 0); else if (!dead) setTimeout(() => { if (win === me) me.w.refresh(); }, 0); },
       link: goes ? { label: goes.to ? goes.label : o.goText || goes.label, run: () => o.go(goes.to || goes.row) } : null,
       drop: !fresh && m.drop ? () => m.drop(me.k, o.run) : null,
-      over() { const why = m.leave(me.k); if (win === me) win = null; if (why) o.notice(why); const back = host.contains(document.activeElement) || document.activeElement === document.body; if (dead) return; draw(); const at = [...box.children].find((b) => b.dataset.k === me.k); if (back) (at ? at.firstElementChild : box.lastElementChild).focus({ preventScroll: true }); } });
+      over() { const why = m.leave(me.k); if (win === me) win = null; if (why) o.notice(why); const back = host.contains(document.activeElement) || document.activeElement === document.body; if (dead) return; draw(); const at = [...box.children].find((b) => b.dataset.k === me.k); if (back) (at ? at.firstElementChild : box.querySelector("button") || document.body).focus({ preventScroll: true }); } });
     draw();
   }
   let was = null;   /* 누르기 시작할 때 열려 있던 줄: 같은 줄을 다시 누르면 닫히기만 함 */
   box.addEventListener("pointerdown", () => { was = win && (win.fresh && !m.rows().includes(win.k) ? "" : win.k); });
   box.addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return; const r = b.closest(".sl-r"), k = r ? r.dataset.k : null; if (b.matches(".sl-x")) return m.out.run(k, o.run); const same = was === (k == null ? "" : k), wait = was != null; was = null;
+    if (k == null ? m.start : m.tap) return k == null ? m.start(b, o.run, o.notice) : m.tap(k, o.notice);
     if (same) return;
     if (wait) setTimeout(() => { if (!dead && !win) open(k); }, LATE + 10); else open(k);   /* 앞 창이 저장하고 닫힌 뒤에 */
   });

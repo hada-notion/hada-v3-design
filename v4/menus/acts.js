@@ -1,0 +1,41 @@
+// 메뉴 구성의 실행(acts) → 줄 메뉴의 일(view/page.js jobs). 어느 메뉴인지 모른다.
+//   actJobs(L, { STU 줄(server/rows.mjs), call 창구, H 물을 창의 재료(form.js), branch() 지금 관 }) → [일]. 일 = page.js 의 일 + { fits(줄) 그 줄에 맞는가, many 여러 줄도, danger 빨간 글, more 목록이 바뀔 수 있어 뒤에 다시 읽음, open(o) 물을 칸이 있으면 창을 엶 }
+//     하는 일은 하나: set 칸 값(되돌리기 됨) · op 창구 말(줄마다 한 번 · 되돌리기 없음) · add 딸린 줄 추가(되돌리기 = 휴지통) · drop 딸린 줄 휴지통(되돌리기 됨)
+// 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 160 · 161
+import { condOf } from "../core/cond.mjs";
+import { ymd } from "../core/span.mjs";
+import { cellText, idsOf, say } from "../server/rows.mjs";
+import { askForm } from "./form.js";
+
+export function actJobs(L, X) {
+  const { STU, call } = X, text = (row) => (k) => cellText(STU.cell(row, k)), send = (op) => Promise.resolve(call(op)).then((r) => r || { ok: false, why: "net" }, () => ({ ok: false, why: "net" }));
+  const bad = (r) => ({ ok: false, why: say(r.why), net: r.why === "net" }), put = async (op, items) => { const r = await send({ op, items }); return r.ok ? { ok: true } : bad(r); };
+  /* 줄마다 한 번씩. 연결이 끊기면 멈추고, 거절된 줄은 까닭을 모음 */
+  async function each(rows, one) {
+    const items = [], why = []; let n = 0;
+    for (const row of rows) { const r = await one(row); if (r.ok) { n++; items.push(...(r.items || [])); } else { why.push(say(r.why)); if (r.net || r.why === "net") break; } }
+    return n ? { ok: true, items, n, say: why.length ? "못 한 것 " + (rows.length - n) + " · " + why[0] : "" } : { ok: false, why: why[0] };
+  }
+  const KIND = {
+    set: (a) => ({ icon: "check", numbers: false,
+      async run(rows, x) {
+        const V = Object.assign({}, a.set, x.t), list = rows.flatMap((row) => Object.entries(V).map(([col, v]) => ({ row, col, was: STU.val(row, col), v: v == null ? "" : v === "true" ? true : v === "false" ? false : v }))), r = await STU.save(list), lost = new Set((r.lost || []).map((n) => list[n].row)), n = rows.length - (r.ok ? 0 : lost.size);
+        return n ? { ok: true, items: list.filter((q) => !lost.has(q.row)), n, say: r.ok ? "" : r.why } : r;
+      },
+      back: (items, rows, undo) => STU.save(items.map((q) => ({ row: q.row, col: q.col, v: undo ? q.was : q.v })), undo) }),
+    op: (a) => ({ icon: "check", numbers: true, more: true, run: (rows, x) => each(rows, (row) => STU.run(([id]) => Object.assign({ op: a.op, [a.by]: id }, a.args, x.v), [row])) }),
+    add: (a) => ({ icon: "plus", more: true,
+      run: (rows, x) => each(rows, async (row) => { const r = await send({ op: "create", branch: X.branch(), items: [{ t: a.add.table, values: Object.assign({ [a.add.by]: row.slice(4) }, x.v) }] }); return r.ok ? { ok: true, items: r.made.map((m) => ({ t: a.add.table, id: m.id })) } : r; }),
+      back: (items, rows, undo) => put(undo ? "trash" : "restore", items) }),
+    drop: (a) => ({ icon: "undo", more: true,
+      run: (rows) => each(rows, async (row) => { const items = idsOf(text(row)(a.drop.id)).map((id) => ({ t: a.drop.table, id })), r = await put("trash", items); return r.ok ? { ok: true, items } : r; }),
+      back: (items, rows, undo) => put(undo ? "restore" : "trash", items) }),
+  };
+  return (L || []).map((a) => {
+    const kind = Object.keys(KIND).find((k) => a[k]); if (!kind) return null;
+    const J = KIND[kind](a), Q = a.ask, ask = Q && !(Q.fields || []).length, hit = (row) => condOf(a.when, ymd(new Date()))(text(row));
+    const job = (x) => Object.assign({}, J, { key: a.key, label: a.name, done: a.name, many: !!a.many, danger: a.tone === "danger", fits: hit, icon: a.tone === "danger" ? "x" : J.icon,
+      run: (rows, sure) => (ask && !sure ? Promise.resolve({ ask: { title: Q.title, sub: Q.note, ok: a.name } }) : J.run(rows, x || { v: {}, t: {} })) });
+    return Object.assign(job(), Q && !ask ? { open: (rows, o) => askForm(X.H, Object.assign({ fields: Q.fields, title: Q.title || a.name, note: Q.note, label: a.name, numbers: J.numbers, of: text(rows[0]) }, o, { run: (v) => o.run(job(v)) })) } : {});
+  }).filter(Boolean);
+}
