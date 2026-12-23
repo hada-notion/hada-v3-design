@@ -59,6 +59,7 @@ export const boardCss = css`
 .bd-end>span{display:block;padding:var(--간격-칸여백) var(--간격-틀) var(--간격-칸여백) 0}
 .bd-new{box-sizing:border-box;border:0;background:transparent;display:flex;align-items:center;font-family:inherit;font-size:var(--글자-14);cursor:pointer}   /* 끝의 새 줄 · 새 카드 — 서버 저장소 docs/결정/화면/추가-단추-하나.md */
 .bd-new:hover{background:var(--갤러리-올림)}
+.shut .bd-new{display:none}
 .bd-new>svg{flex:none}
 .bd.list .bd-in{padding-right:var(--간격-틀)}
 .bd.list .bd-new{width:100%;height:var(--크기-64);padding:0 var(--간격-기본);gap:var(--간격-칸여백);font-weight:var(--굵기-500);color:var(--회색-6)}

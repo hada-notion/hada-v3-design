@@ -12,6 +12,11 @@ test('빈 새 줄은 빨강이 아님 · 다른 칸만 적으면 이름이 빨�
   const { U } = mk(), a = U.add({}), b = U.add({}); assert.equal(U.bad(a, 'name'), null); assert.equal(U.left([a, b, 's0']), 0); U.put(a, 'memo', '가'); assert.deepEqual(U.bad(a, 'name'), { t: '', err: 'name 비었음' }); assert.equal(U.left([a, b]), 1); assert.equal(U.ready(a), false);
   U.put(a, 'name', '예시'); assert.equal(U.bad(a, 'name'), null); assert.equal(U.ready(a), true);
 });
+test('그 줄에 해당하지 않는 꼭 넣는 칸은 비워도 보낼 수 있음(정규 클래스의 시즌)', async () => {
+  const made = [], U = unsaved({ value: () => '', miss: (c) => c + ' 비었음', make: { need: ['name', 'season'], free: (k, get) => k === 'season' && get('kind') !== '특강', add: async (L) => { made.push(...L); return { ok: true, rows: L.map((v, n) => ({ row: 's' + n, left: [] })) }; } } });
+  const a = U.add({}, { kind: '정규' }), b = U.add({}, { kind: '특강' }); U.put(a, 'name', '가'); U.put(b, 'name', '나'); assert.equal(U.bad(a, 'season'), null); assert.equal(U.ready(a), true); assert.deepEqual(U.bad(b, 'season'), { t: '', err: 'season 비었음' }); assert.equal(U.ready(b), false);
+  U.put(b, 'season', '겨울 특강'); assert.equal(U.ready(b), true); U.put(a, 'kind', '특강'); assert.equal(U.ready(a), false);
+});
 test('틀린 값: 적힌 글로 보이고 원래 값은 그대로 · 고치면 사라짐', () => {
   const { U } = mk(); assert.equal(U.put('s0', 'memo', wrong('틀림', '꼴', '')), true); assert.deepEqual(U.bad('s0', 'memo'), { t: '틀림', err: '꼴' }); assert.equal(U.value('s0', 'memo'), ''); assert.equal(U.left(['s0']), 1); U.put('s0', 'memo', '가'); assert.equal(U.bad('s0', 'memo'), null);
 });

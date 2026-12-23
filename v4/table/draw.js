@@ -43,6 +43,7 @@ export const tableCss = css`
 .tb-add:hover{background:var(--회색-2)}
 .tb-end[role="status"]{height:auto}
 .tb-end[hidden]{display:none}
+.shut .tb-add{display:none}
 .tb-end>span{position:sticky;left:var(--간격-묶음);display:flex;align-items:center;gap:var(--간격-기본)}
 .tb-gap{grid-column:span var(--w)}
 .tb-row{position:absolute;left:0;display:grid;grid-template-columns:var(--w);align-items:center;box-sizing:border-box;height:calc(var(--간격-칸여백) * 2 + var(--줄-21));border-bottom:var(--선-구분);line-height:var(--크기-20);background:var(--회색-1);cursor:pointer}
