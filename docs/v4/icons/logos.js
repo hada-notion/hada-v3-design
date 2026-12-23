@@ -2,7 +2,7 @@
 //   올린 것이 없거나 받는 중 · 같은 이름의 관이 둘이면 관 아이콘 그대로.
 //   LOGOS.take(call, 관목록 줄들) 읽은 줄에서 앎 · load(call) 관목록을 읽어 앎 · of(관 id) → 보일 주소 또는 "" · watch(fn) → 그만 부르는 함수
 // 규칙: 서버 저장소 docs/결정/화면/로고는-정사각형.md · 줄의 열 = 로고(저장소 경로)
-import { keep, lasting, recall, thumb } from "./thumb.js?v=21f56107";
+import { keep, lasting, recall, thumb } from "./thumb.js?v=8ef8f237";
 const WHO = new Map(), GOT = new Map(), eyes = new Set(), el = document.createElement("style"); let sig = "";   /* WHO = 관 id → { name, path } · GOT = 경로 → 받아 둔 주소(못 읽음 = "") */
 const txt = (x, k) => { const c = x.cells[k]; return c && c.v != null ? String(c.v) : ""; };
 const file = async (call, id) => { const r = await call({ op: "imageUrl", t: "branches", id, col: "logo" }); return r && r.ok ? thumb(r.url) : ""; };
