@@ -7,9 +7,8 @@ import { studentParts } from "./student-list.js";
 
 const OWN = { "학생/학생 목록": studentParts }, KEEP = new Map();
 export function screenOf(m, group, SPEC) {
-  const parts = m && sheets(m, SPEC.at); if (!m || (!parts && !drawable(m) && !calViews(m).length && !m.cardIs && !m.nums)) return null;
+  const parts = m && sheets(m, SPEC.at); if (!m || (!parts && !drawable(m) && !calViews(m).length && !m.cardIs)) return null;
   const others = [...(m.pages || []).map((p) => p.open), (m.go || {}).menu, m.page].filter(Boolean).map(SPEC.at), t = JSON.stringify([m, group, others]), env = { all: SPEC.all, at: SPEC.at, icon: SPEC.icon, own: OWN }, was = KEEP.get(m.key); if (was && was.t === t) return was.spec;
-  if (m.nums) { const spec = { group, key: m.key, icon: SPEC.across()[0].icon, across: { m, open: (key) => !!SPEC.at(key) } }; KEEP.set(m.key, { t, spec }); return spec; }
   if (m.cardIs) { const spec = { group, key: m.key, cards: { m, listOf: (key) => { const x = SPEC.at(key); return x ? screenOf(x, "", SPEC) : null; }, now: {} } }; KEEP.set(m.key, { t, spec }); return spec; }
   const forms = new Map(), form = (key) => { const x = SPEC.at(key); if (!x || !x.view || !x.fields.length || !x.table) return null; if (!forms.has(x)) forms.set(x, serverList(x, OWN[key], env)); return forms.get(x); };
   const spec = Object.assign(parts ? sheetSet(m, parts, env) : drawable(m) ? serverList(m, OWN[m.key], env) : {}, { group }, calViews(m).length ? { cal: { m, at: SPEC.at, form, now: {} } } : {}); KEEP.set(m.key, { t, spec }); return spec;

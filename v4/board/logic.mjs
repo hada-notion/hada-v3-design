@@ -1,7 +1,7 @@
 // 줄 보기(목록 · 카드 · 갤러리 · 피드)의 작동 층 — 어느 열을 어느 자리에 놓는가 · 뒷 칸의 모양 · 날짜 글(계산만, 그리기 없음).
 //   정렬 · 필터 · 그룹화 · 고른 줄은 표의 작동 층(table/logic.mjs)을 그대로 쓴다. 여기는 표에 없는 '자리'만 맡는다.
 //   KINDS { 보기 이름: { slots [{ k, label, what }], group 묶는 단계 수(0 = 묶지 않음), sort 새 글 먼저로 시작하는가 } } · what = front 앞 칸(아이콘 · 없음도 고름) | info | back
-//   slotsOf(보기, 열 선언들, 힌트, 저장한 자리, [묶은 열]) → { 자리: 열 열쇠 | "" 없음 | "*" 아이콘 }. 힌트 = { date, state, sub [열], body, who, kind, look 서버가 정한 처음 자리 { 보기: { 자리: 열 } } }(menus/fields.mjs look)
+//   slotsOf(보기, 열 선언들, 힌트, 저장한 자리, [묶은 열]) → { 자리: 열 열쇠 | "" 없음 | "*" 아이콘 }. 힌트 = { date, state, sub [열], body, who, kind, lines [이름 + 값 줄로 늘 보일 열 — 카드만], look 서버가 정한 처음 자리 { 보기: { 자리: 열 } } }(menus/fields.mjs look)
 //   place(자리들, 자리, 열) → 새 자리들(같은 열은 한 자리에만 — 있던 자리는 비움)
 //   shape(열 선언, 옵션 수 · 글 길이) → 뒷 칸 모양 "단추" | "체크" | "막대" | "값"
 // 규칙: 서버 저장소 docs/기준/화면/조립-넘김-목록-카드-261219.md · 보기-어긋남-261219.md 15 · 16 · 19장
@@ -19,7 +19,7 @@ export const canPlace = (c) => (c.lead !== true || !!c.owner) && !BIG.includes(c
 const isTime = (c) => c.input === "날짜" || c.as === "clock" || c.kind === "날짜";
 function first(kind, cols, h) {
   const set = (h.look || {})[kind]; if (set) return Object.fromEntries(KINDS[kind].slots.map(({ k }) => [k, set[k] || ""]));
-  const free = cols.filter((c) => canPlace(c) && !c.hidden).map((c) => c.key), has = (k) => (free.includes(k) ? k : ""), out = {};
+  const free = cols.filter((c) => canPlace(c) && !c.hidden && !(h.lines || []).includes(c.key)).map((c) => c.key), has = (k) => (free.includes(k) ? k : ""), out = {};
   if (kind === "피드") return { x1: "", x2: "" };
   if (kind === "갤러리") { out.tl = ""; out.tr = has(h.state); out.bt = has(h.date); } else { out.fr = has(h.date) || ICON; out.b1 = has(h.state) || has(h.who); out.b2 = has(h.state) && has(h.who); }
   const used = Object.values(out), rest = [...new Set((h.sub || []).filter(has).concat(free))].filter((k) => !used.includes(k) && ((h.sub || []).includes(k) || !isTime(cols.find((c) => c.key === k))) && cols.find((c) => c.key === k).input !== "체크").filter((k) => (h.sub || []).includes(k) || !cols.some((c) => c.loose || (c.owner && c.key === k)));

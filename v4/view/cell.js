@@ -17,6 +17,7 @@ import { N } from "../values/values.js";
 export const cellCss = css`
 .cl-lead{display:flex;align-items:center;gap:var(--간격-기본);min-width:0}
 .cl-t{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.cl-hot{color:var(--주황-7)}
 .cl-dim{color:var(--회색-5)}
 .cl-bad{position:absolute;inset:var(--칸선);z-index:var(--층-겹침-위);box-shadow:inset 0 0 0 var(--선-1) var(--빨강-7);pointer-events:none}
 .ed .cl-bad{display:none}
@@ -51,7 +52,8 @@ export function cellHtml(c, v, x) {
   const I = inputOf(c), est = x.est || "";
   let h = I.cell ? I.cell(c, v) : null;
   if (c.who && !est && !x.bad && x.text) h = people(x.text);
-  else if (c.link && c.input !== "고르기" && x.text && !est && !x.bad) { style(cellCss); h = '<span class="cl-t">' + linkWords(x.text, x.links) + "</span>"; if (x.mark) h = linked(x.mark, h); }
+  else if (c.link && c.input !== "고르기" && x.text && !est && !x.bad) { style(cellCss); h = '<span class="cl-t">' + linkWords(c.kind && I.say ? I.say(c, v) : x.text, x.links) + "</span>"; if (x.mark) h = linked(x.mark, h); }
+  if (c.warn && Number(v) > 0) { style(cellCss); h = '<span class="cl-hot">' + (h == null ? esc(x.text) : h) + "</span>"; }   /* 0 이 아니면 눈에 띄게(열 선언의 warn) */
   if (!x.icon && !est && !x.bad) return h;
   [rowIconCss, cellCss].forEach(style);
   if (x.bad) h = '<span class="cl-t">' + esc(x.bad.t) + "</span>";
