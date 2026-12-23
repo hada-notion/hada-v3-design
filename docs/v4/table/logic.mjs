@@ -2,9 +2,9 @@
 //   값을 넣는 일은 입력기 몫: 입력창을 열어야 할 때 효과 open 만 낸다. 값을 바꾸는 일(지우기 · 붙여넣기 · 채우기 · 되돌리기)도 효과로만 알린다.
 //   표는 자기가 어느 메뉴의 표인지 모른다. 메뉴마다 다른 것은 o(cols 선언)로만 받는다.
 // 규칙 원본: 서버 저장소 docs/기준/화면/단축키.md 1 · 2장 · docs/결정/화면/칸-한번-보조창-두번-입력.md · 결정표 B6 · B7 · B10 · B14
-// 작동 원리 원본: tools/menus/parts/grid-lib.js(cs* · col* · cellFit) · core/05-js.txt(cellPick) · core/06-js.txt(ghKey · vWin · cWin) · tools/parts/win-rows-lib.js(range)
+// 작동 원리 원본: tools/menus/parts/grid-lib.js(cs* · col*) · core/05-js.txt(cellPick) · core/06-js.txt(ghKey · vWin · cWin) · tools/parts/win-rows-lib.js(range)
 
-import { clean, live, sayRule } from './filter.mjs?v=277e5066';
+import { clean, live, sayRule } from './filter.mjs?v=fef2e8bc';
 
 const MAX_W = 420;      // 열 너비 상한(약 30자)
 const MIN_W = 80;       // 열 너비 하한의 바닥(열 이름 폭은 자리가 minW 로 넘김)
@@ -337,11 +337,6 @@ export function colWindow(widths, vp, max = WIN_COLS) {
   for (let i = 0; i < n; i++) { if (a < 0 && x + widths[i] > vp.left) a = i; if (x >= vp.left + vp.w) { b = i; break; } x += widths[i]; }
   if (a < 0) a = n - 1; a = Math.max(0, a - 2); b = Math.min(n, Math.max(a + 1, b + 2));
   return { on: true, a, b };
-}
-/* 고른 칸이 표 오른쪽 끝(흐림 · 보조창)에 가려지면 표를 옆으로 밀 거리. cell · box = { left, right }(화면 좌표), minW = 칸 옆에 더 보여야 할 폭 */
-export function cellFit(cell, box, minW = 0) {
-  const need = Math.max(cell.right - cell.left, minW), over = cell.left + need - (box.right - 16); if (over <= 0) return 0;
-  return Math.max(0, Math.min(over, Math.max(0, cell.left - (box.left + 140))));
 }
 /* 아직 안 그린 줄(나눠 그리기)을 보이게 할 굴림 값. 이미 보이면 null */
 export function rowScroll(i, rowH, vp) {

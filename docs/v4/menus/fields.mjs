@@ -4,10 +4,11 @@
 //   cuts(m) → [{ key, label, 조건(core/cond.mjs) }] 목록의 탭(조건으로 나눔) · pages(m, at) → 개별 페이지의 탭 · way(m, at, 줄, 칸 값) → ⤢ 가 가는 곳 · calViews(m) → 캘린더로 그릴 보기 · sheets(m) → 탭마다 보기가 따로인 메뉴의 탭
 //   모르는 입력기 · 종류면 그것만 빼고 나머지는 그대로 만든다 · 모르는 부품은 { wait 이름 }(그 자리에 준비 중)
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 145 · 146
-import { KINDS as TEXTS } from "../inputs/text/logic.mjs?v=277e5066";
-import { KINDS } from "../board/logic.mjs?v=277e5066";
-import { listCodec } from "../server/rows.mjs?v=277e5066";
-import { seen } from "../server/menu-spec.mjs?v=277e5066";
+import { KINDS as TEXTS } from "../inputs/text/logic.mjs?v=fef2e8bc";
+import { KINDS } from "../board/logic.mjs?v=fef2e8bc";
+import { listCodec } from "../server/rows.mjs?v=fef2e8bc";
+import { seen } from "../server/menu-spec.mjs?v=fef2e8bc";
+import { states } from "./states.mjs?v=fef2e8bc";
 
 const AUTO = /^자동으로/;   /* 읽기만 하는 까닭 글 — 저절로 정해지는 값은 자물쇠 대신 계산 표지 */
 const LATER = "아직 화면에서 바꿀 수 없습니다";   /* 입력기 · 저장 길이 준비 중인 칸 */
@@ -33,10 +34,12 @@ const PASS = ["c", "at", "max", "lock"];
 export function columns(m, o) {
   const out = {}, more = o.more || {}, lead = headKey(m);
   seen(m.fields).forEach((f) => {
-    const own = INPUT[f.input] && INPUT[f.input](f, o); if (!own) return;
+    let own = INPUT[f.input] && INPUT[f.input](f, o); if (!own) return;
+    const st = states(f.home || m.key, f.key); if (st) own = Object.assign({}, own, { input: "고르기", opts: st });
     const c = Object.assign({ label: f.name, input: f.input }, f.many ? { multi: true, as: "list" } : {}, own);
     PASS.forEach((k) => { if (f[k] != null) c[k] = f[k]; });
     if (f.ro || f.rel) { c.ro = f.ro || LATER; delete c.edit; if (f.ro && AUTO.test(f.ro)) c.roKind = "자동"; }
+    if (f.link && c.input === "글") c.link = true;   /* 다른 자료의 이름인데 여기서 못 고치는 칸 = 고르는 칸과 같은 밑줄 글 */
     if (f.off) c.hidden = true; if ((m.groupBy || []).some((g) => g.col === f.key)) c.groups = true;   /* 이름 열이어도 묶을 수 있음 */
     if (f.key === lead) { c.lead = true; c.pinned = true; }
     out[f.key] = Object.assign(c, more[f.key]);
@@ -92,6 +95,6 @@ export const calViews = (m) => (m.view && ["week", "month"].includes(m.nav) ? (m
 const BOOK = ["학생", "날짜", "수업", "결과"];
 function book(m, p, x) {
   const y = sheet(m, { key: p.key, name: p.name, view: p.view, views: p.views, cols: BOOK, inputs: { 날짜: ["날짜", "날짜"] } });
-  return Object.assign(y, { part: p.part, nav: "month", date: "날짜", fields: y.fields.map((f) => Object.assign({}, f, f.key === "결과" && x && x.fields.find((q) => q.key === f.key), { ro: f.ro, c: null, section: f.section, seq: f.seq })) });
+  return Object.assign(y, { part: p.part, nav: "month", date: "날짜", fields: y.fields.map((f) => Object.assign({}, f, f.key === "결과" && x && Object.assign({ home: x.key }, x.fields.find((q) => q.key === f.key)), { ro: f.ro, c: null, section: f.section, seq: f.seq })) });
 }
 export const sheets = (m, at) => (m.nav === "tab" && !m.view && seen(m.tabs).some((t) => t.view && t.cols) ? seen(m.tabs).map((t) => Object.assign({ key: t.key, label: t.name }, t.view && t.cols && rowViews(t).length ? { menu: sheet(m, t) } : t.view && t.part === "출석부" ? { menu: book(m, t, at && at("수업/출결")) } : { wait: true })) : null);

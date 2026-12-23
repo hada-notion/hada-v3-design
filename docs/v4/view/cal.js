@@ -4,34 +4,34 @@
 //   필터 칩 = 분류가 칩인 캘린더는 분류 · 세부, 그 밖은 세부 하나(서버 저장소 docs/결정/화면/캘린더-단계-통합과-개별.md). 고른 것 · 보기는 계정마다 저장(자리 = 메뉴 key/캘린더)
 //   색 = 필터 칩 1단계 → 왼쪽 띠, 2단계 → 바탕(보기-색-규칙.md — 대표 261223). 칩이 하나면 띠 · 바탕 모두 그 칩의 색, 휴강은 회색 · 일정을 누르면 어느 캘린더든 공통 일정 보조창 먼저(캘린더-한-모델과-단면.md) — 보기만, 고치는 것은 [이동]한 원본에서
 // 지금 없는 것: 추가 · 끌어 옮기기 · 연간 · 목록
-import { css, on, put, style } from "../core/dom.js?v=277e5066";
-import { place, unplace } from "../core/pop.js?v=277e5066";
-import { calViews, drawable, pages, way } from "../menus/fields.mjs?v=277e5066";
-import { span, step, ymd } from "../core/span.mjs?v=277e5066";
-import { DAY, HOUR, clock, onDay } from "../cal/logic.mjs?v=277e5066";
-import { FIRST, TOPS, byTop, events, needs, subsOf, tones, whole } from "../cal/source.mjs?v=277e5066";
-import { calCss, dayName, listHtml, monthHtml, weekHtml } from "../cal/draw.js?v=277e5066";
-import { pickCell, pickInput, toneOf } from "../inputs/pick-board/draw.js?v=277e5066";
-import { infoRows } from "../info/rows.js?v=277e5066";
-import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=277e5066";
-import { asideCss, asideFrame, asideGrip, asideHead, asideMove } from "../page/aside.js?v=277e5066";
-import { spanCss, spanNav } from "../page/span.js?v=277e5066";
-import { toolsCss, toolBtns } from "../page/tools.js?v=277e5066";
-import { tabsCss } from "../page/tabs.js?v=277e5066";
-import { stateBox } from "../page/state.js?v=277e5066";
-import { N } from "../values/values.js?v=277e5066";
-import { BRANCH } from "../server/branch.js?v=277e5066";
-import { say } from "../server/rows.mjs?v=277e5066";
-import { SRV } from "../server/server.js?v=277e5066";
-import { inputOf } from "./inputs.js?v=277e5066";
-import { viewPageCss } from "./page.js?v=277e5066";
-import { viewSet, viewSetCss } from "./set.js?v=277e5066";
+import { css, on, put, style } from "../core/dom.js?v=fef2e8bc";
+import { place, unplace } from "../core/pop.js?v=fef2e8bc";
+import { calViews, drawable, pages, way } from "../menus/fields.mjs?v=fef2e8bc";
+import { span, step, ymd } from "../core/span.mjs?v=fef2e8bc";
+import { DAY, HOUR, clock, onDay } from "../cal/logic.mjs?v=fef2e8bc";
+import { FIRST, TOPS, byTop, events, needs, subsOf, tones, whole } from "../cal/source.mjs?v=fef2e8bc";
+import { calCss, dayName, listHtml, monthHtml, weekHtml } from "../cal/draw.js?v=fef2e8bc";
+import { pickCell, pickInput, toneOf } from "../inputs/pick-board/draw.js?v=fef2e8bc";
+import { infoRows } from "../info/rows.js?v=fef2e8bc";
+import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=fef2e8bc";
+import { asideCss, asideFrame, asideGrip, asideHead, asideMove } from "../page/aside.js?v=fef2e8bc";
+import { spanCss, spanNav } from "../page/span.js?v=fef2e8bc";
+import { toolsCss, toolBtns } from "../page/tools.js?v=fef2e8bc";
+import { tabsCss } from "../page/tabs.js?v=fef2e8bc";
+import { stateBox } from "../page/state.js?v=fef2e8bc";
+import { N } from "../values/values.js?v=fef2e8bc";
+import { BRANCH } from "../server/branch.js?v=fef2e8bc";
+import { say } from "../server/rows.mjs?v=fef2e8bc";
+import { SRV } from "../server/server.js?v=fef2e8bc";
+import { inputOf } from "./inputs.js?v=fef2e8bc";
+import { viewPageCss } from "./page.js?v=fef2e8bc";
+import { viewSet, viewSetCss } from "./set.js?v=fef2e8bc";
 
 export const calViewCss = css`
 .cv-go{margin:var(--간격-칸여백) 0 0;font-size:var(--글자-14)}
 `;
 const WEEK = "주간", TABLE = "표", UNIT = { "주간": "week", "월간": "month" }, RENEW_MS = 10000, ALL = { v: "전체", t: "전체" }, LOCK = "원본 화면에서 바꿉니다";
-const ROWS = [["top", "1차 구분"], ["sub", "2차 구분"], ["title", "제목"], ["when", "날짜"], ["sum", "요약"]].map(([key, label]) => ({ key, label, input: "글", ro: LOCK }));
+const ROWS = [["top", "1차 구분"], ["sub", "2차 구분"], ["title", "제목"], ["when", "날짜"], ["sum", "요약"]].map(([key, label]) => ({ key, label, input: "글", ro: LOCK })), CHIP = ["top", "sub"];
 const dot = (d) => d.replace(/-/g, ".");
 
 export function calView(host, spec, env) {
@@ -90,18 +90,18 @@ export function calView(host, spec, env) {
 
   // ── 공통 일정 보조창 ──
   const asideOn = () => !!asideEl.firstChild;
-  /* 원본이 있는 곳: { to 갈 자리, name 메뉴 이름 } 또는 null */
+  /* 원본이 있는 곳: { to 갈 자리, name 메뉴 이름, icon 그 자료의 메뉴 아이콘 } 또는 null */
   function source(e) {
     const G = m.go || {}, row = "srv:" + e.src.id;
     if (!G.from) { const to = !e.plan && way(m, at, row, e.cell); return to ? { to: Object.assign(to, { day: e.from }), name: to.key === m.key ? m.noun + " 페이지" : at(to.key).name } : null; }
-    const T = at(G.from[e.top] || G.from[e.sub]); return T ? { to: { key: T.key, row: T.table === e.src.t && !calViews(T).length && drawable(T) && pages(T, at).length ? row : null, day: e.from }, name: T.name } : null;
+    const T = at(G.from[e.top] || G.from[e.sub]); return T ? { to: { key: T.key, row: T.table === e.src.t && !calViews(T).length && drawable(T) && pages(T, at).length ? row : null, day: e.from }, name: T.name, icon: T.icon } : null;
   }
   function aside() {
     if (!cur) return asideOff(); const e = cur, first = !asideOn(), src = source(e); if (first) asideEl.innerHTML = asideFrame();
     const time = clock(e.s) + (e.e != null ? " ~ " + clock(e.e) : ""), val = { top: e.top, sub: e.sub, title: e.title, when: [dot(e.from) + (e.to > e.from ? " ~ " + dot(e.to) : ""), time].filter(Boolean).join(" "), sum: e.sum || (e.plan ? "예정 회차" : "") }, el = asideEl.querySelector(".as-body");
-    put(asideEl.querySelector('[data-pslot="ahead"]'), asideHead({ title: e.title, sub: [e.sub, dayName(e.from)].filter(Boolean).map((label) => ({ label })), icon: m.icon, tone: toneOf(tones(got, E)(e)), expand: !!src && !!src.to.row, tab: "정보" }));
+    put(asideEl.querySelector('[data-pslot="ahead"]'), asideHead({ title: e.title, sub: [e.sub, dayName(e.from)].filter(Boolean).map((label) => ({ label })), icon: (src && src.icon) || m.icon, tone: toneOf(tones(got, E)(e)), expand: !!src && !!src.to.row, tab: "정보" }));
     if (info) info.destroy(); el.innerHTML = "<div></div>" + (src ? '<button type="button" class="st-b cv-go" data-pg="expand"></button>' : ""); if (src) el.lastChild.textContent = src.name + " 열기";
-    info = infoRows(el.firstChild, { nar: true, groups: [{ title: "", rows: ROWS, subs: [] }], value: (k) => val[k], est: () => "", bad: () => null, fix() {}, save() {}, notice: env.notice, input: (h, io, cb) => inputOf(io).open(h, io, cb) });
+    info = infoRows(el.firstChild, { nar: true, groups: [{ title: "", rows: ROWS.map((r) => (CHIP.includes(r.key) && e[r.key] ? Object.assign({}, r, { input: "고르기", opts: [{ v: e[r.key], t: e[r.key], c: tones(got, E)(e, r.key === "top") }] }) : r)), subs: [] }], value: (k) => val[k], est: () => "", bad: () => null, fix() {}, save() {}, notice: env.notice, input: (h, io, cb) => inputOf(io).open(h, io, cb) });
     if (first) asideMove(asideEl, "in");
   }
   function asideOff() { if (!asideOn()) return; asideMove(asideEl, "out"); if (info) info.destroy(); info = null; cur = null; asideEl.innerHTML = ""; mark(); }
