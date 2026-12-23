@@ -1,31 +1,31 @@
 // 앱 — 입구(로그인 → 관 고르기)를 띄우고, 들어오면 공용 틀을 그린다. 틀의 상태는 여기 한 곳, 부품은 값을 받아 그리기만 한다.
 // 작동 원본: project/Full.dc.html ▼틀:코드(frSide · frFit · 메뉴 누름 · 프로필 · 학원 칸 · 채팅 여닫기) · tools/build-app.cjs(주소 ↔ 메뉴 · Alt 키 · 관 바꾸기)
-import { css, style, put, on } from "./core/dom.js?v=ea4b673c";
-import { iconBtnCss } from "./core/iconbtn.js?v=ea4b673c";
-import { N } from "./values/values.js?v=ea4b673c";
-import { BRANCH } from "./server/branch.js?v=ea4b673c";
-import { SRV } from "./server/server.js?v=ea4b673c";
-import { say } from "./server/rows.mjs?v=ea4b673c";
-import { viewPrefs } from "./server/view-prefs.mjs?v=ea4b673c";
-import { menuSpec } from "./server/menu-spec.mjs?v=ea4b673c";
-import { ROLE } from "./server/role.js?v=ea4b673c";
-import { startGate, logout, switchBr, inApp, G } from "./entry/gate.js?v=ea4b673c";
-import { routes } from "./route.js?v=ea4b673c";
-import { layout, place, layoutCss, fit } from "./frame/layout.js?v=ea4b673c";
-import { academy, academyMenu, academyCss } from "./frame/academy.js?v=ea4b673c";
-import { topbar, topbarCss } from "./frame/topbar.js?v=ea4b673c";
-import { profileMenu, profileCss } from "./frame/profile.js?v=ea4b673c";
-import { popoverCss } from "./frame/popover.js?v=ea4b673c";
-import { sidebar, sidebarCss } from "./frame/sidebar.js?v=ea4b673c";
-import { chat, chatCss } from "./frame/chat.js?v=ea4b673c";
-import { bottombar, bottombarCss, BASE_KEYS } from "./frame/bottombar.js?v=ea4b673c";
-import { toast } from "./frame/toast.js?v=ea4b673c";
-import { ask } from "./core/ask.js?v=ea4b673c";
-import { loadingBox, stateBox, stateCss } from "./page/state.js?v=ea4b673c";
-import { viewSet } from "./view/set.js?v=ea4b673c";
-import { calView } from "./view/cal.js?v=ea4b673c";
-import { soonView } from "./view/soon.js?v=ea4b673c";
-import { screenOf } from "./menus/index.js?v=ea4b673c";
+import { css, style, put, on } from "./core/dom.js?v=6bac2526";
+import { iconBtnCss } from "./core/iconbtn.js?v=6bac2526";
+import { N } from "./values/values.js?v=6bac2526";
+import { BRANCH } from "./server/branch.js?v=6bac2526";
+import { SRV } from "./server/server.js?v=6bac2526";
+import { say } from "./server/rows.mjs?v=6bac2526";
+import { viewPrefs } from "./server/view-prefs.mjs?v=6bac2526";
+import { menuSpec } from "./server/menu-spec.mjs?v=6bac2526";
+import { ROLE } from "./server/role.js?v=6bac2526";
+import { startGate, logout, switchBr, inApp, G } from "./entry/gate.js?v=6bac2526";
+import { routes } from "./route.js?v=6bac2526";
+import { layout, place, layoutCss, fit } from "./frame/layout.js?v=6bac2526";
+import { academy, academyMenu, academyCss } from "./frame/academy.js?v=6bac2526";
+import { topbar, topbarCss } from "./frame/topbar.js?v=6bac2526";
+import { profileMenu, profileCss } from "./frame/profile.js?v=6bac2526";
+import { popoverCss } from "./frame/popover.js?v=6bac2526";
+import { sidebar, sidebarCss } from "./frame/sidebar.js?v=6bac2526";
+import { chat, chatCss } from "./frame/chat.js?v=6bac2526";
+import { bottombar, bottombarCss, BASE_KEYS } from "./frame/bottombar.js?v=6bac2526";
+import { toast } from "./frame/toast.js?v=6bac2526";
+import { ask } from "./core/ask.js?v=6bac2526";
+import { loadingBox, stateBox, stateCss } from "./page/state.js?v=6bac2526";
+import { viewSet } from "./view/set.js?v=6bac2526";
+import { calView } from "./view/cal.js?v=6bac2526";
+import { soonView } from "./view/soon.js?v=6bac2526";
+import { screenOf } from "./menus/index.js?v=6bac2526";
 
 // 주소에 ?menus=all 이면 아직 켜지 않은 메뉴도 보임(대표 검토용 — 서버 저장소 넘김 뒤 47)
 // 메뉴 구성 = 서버가 주는 것 하나(이름 · 차례 · 탭 · 항목). 기기에 둔 마지막 구성으로 먼저 그리고, 새로 받은 것이 다르면 바꾼다(syncMenus)
@@ -50,7 +50,7 @@ function paint() {
       rail: SPEC.menus().map((x, i) => ({ i, label: x.name, icon: x.icon, cur: x === G0, dot: false })),
       subs: R.subs(G0).map((x, j) => ({ j, label: x.name, icon: x.icon, cur: x.key === S.m, grp: "", num: "", markIcon: "", mark: "", tip: "" })) }),
     chat: chat({ open: chatOn || (f.nar && S.chat), nar: f.nar, name: now.name, path: g + " › " + now.name, icon: now.icon }),
-    bottombar: bottombar(BASE_KEYS),
+    bottombar: bottombar(((view && view.keys) || []).concat(BASE_KEYS)),
     over: (S.aca ? academyMenu({ list: BRANCH.list(), cur: BRANCH.cur(), all: BRANCH.isAll() }) : "") + (S.prof ? profileMenu(me) : ""),
   } });
 }
@@ -65,7 +65,7 @@ function screen(fresh) {
   const spec = screenOf(SPEC.at(key), R.group(key).name, SPEC);
   if (fresh || key !== viewKey) { if (view) view.destroy(); viewKey = key; hist({}); body.innerHTML = "";
     view = !spec ? soonView(body, SPEC.at(key), R.group(key).name) : (spec.cal ? calView : viewSet)(body, spec, { hist, sign: () => ({ place: who().where, name: who().name }), notice: toast, prefs: PREFS, go: (loc, swap) => { const u = R.url(loc.key || S.m, loc.row, loc.tab); S.to = loc.open || loc.day ? { open: loc.open, day: loc.day } : null; if (swap) { history.replaceState(null, "", u); fromHash(); } else location.hash = u; } }); }
-  if (view) view.show(Object.assign({ row: S.row, tab: S.tab }, S.to)); S.to = null;
+  if (view) view.show(Object.assign({ row: S.row, tab: S.tab }, S.to)); S.to = null; paint();
 }
 // 주소 → 지금 메뉴. 잘못된 주소 · 못 보는 칸이면 첫 화면(첫 메뉴의 첫 칸). 받은 구성이 아직 없으면 기다리는 자리
 function fromHash(fresh) { let to = R.of(location.hash); if (!to || !R.see(to.key)) { to = { key: R.home() }; if (to.key) history.replaceState(null, "", R.url(to.key)); } S.m = to.key; S.row = to.row || null; S.tab = to.tab || ""; paint(); screen(fresh); }

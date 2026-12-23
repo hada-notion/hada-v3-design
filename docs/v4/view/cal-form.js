@@ -1,0 +1,25 @@
+// 캘린더에서 일정 하나를 더하거나 고치는 작은 창 — 그 자료의 메뉴 구성(칸 · 저장 길)을 그대로 쓴다(창 = sub-win.js). 어느 메뉴인지 모른다.
+//   addWin(home, from, { form 명세(server-list.js), day 처음 값 { 칸: 글 }, notice, done(새 줄 id) }) · editWin(home, from, { form, row 줄 열쇠, notice, done(), gone() 지운 뒤 }) → Promise(연 창 또는 null)
+//   더하기 = 꼭 적는 칸을 모두 적고 [추가]를 눌러야 서버로 감(바깥을 눌러도 닫히지 않음) · 고치기 = 칸마다 바로 저장
+import { ask } from "../core/ask.js?v=6bac2526";
+import { josa } from "../core/josa.mjs?v=6bac2526";
+import { subWin } from "./sub-win.js?v=6bac2526";
+
+async function read(o) { const r = await o.form.load(); if (!r.ok) { o.notice(r.why); return null; } return r.cols.filter((c) => !c.ro && !o.form.aside.hide.includes(c.key)); }
+export async function addWin(home, from, o) {
+  const F = o.form, no = F.make.why(); if (no) { o.notice(no); return null; }
+  const cols = await read(o); if (!cols || !from.isConnected) return null; const V = Object.assign(F.make.fit(), o.day), empty = (k) => V[k] == null || String(V[k]).trim() === ""; let busy = false;
+  const w = subWin(home, { title: F.noun + " 추가", stay: true, rows: cols, value: (k) => (V[k] == null ? "" : V[k]), save: (k, v) => { V[k] = v; }, notice: o.notice, over() {}, done: { label: "추가", run() {
+    const miss = F.make.need.filter(empty).map((k) => cols.find((c) => c.key === k).label); if (busy) return; if (miss.length) return o.notice(miss.join(" · ") + josa(miss[miss.length - 1], "을", "를") + " 적어야 추가할 수 있습니다");
+    busy = true; F.make.add([Object.fromEntries(Object.entries(V).filter(([k]) => !empty(k)))]).then(async (r) => {
+      busy = false; if (!r.ok) return o.notice(r.why); const { row, left } = r.rows[0]; w.close();
+      if (left && left.length) { const z = await F.save(left.map((col) => ({ row, col, v: V[col] }))); if (!z.ok) o.notice(z.why); }
+      o.notice(F.noun + josa(F.noun, "을", "를") + " 추가했습니다"); o.done(row);
+    });
+  } } }); w.at(from); return w;
+}
+export async function editWin(home, from, o) {
+  const F = o.form, cols = await read(o); if (!cols || !from.isConnected) return null;
+  const drop = async () => { let r = await F.trash([o.row]); if (r.ask && (await ask(r.ask))) r = await F.trash([o.row], true); else if (r.ask) return; if (!r.ok) return o.notice(r.why); o.notice(F.drop.done); o.gone(); };
+  const w = subWin(home, { title: F.noun + " 고치기", rows: cols, value: (k) => F.value(o.row, k), save: (k, v) => F.save([{ row: o.row, col: k, v }]).then((r) => { if (!r.ok) o.notice(r.why); w.refresh(); o.done(); }), notice: o.notice, over() {}, drop }); w.at(from); return w;
+}

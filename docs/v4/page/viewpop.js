@@ -2,13 +2,14 @@
 //   sortPop({ rows [{ label 열 이름, dir asc | desc }], cols [{ key, label }] 고를 수 있는 열, max 단계 수 }) → 글
 //   groupPop({ cur [묶은 열 — 단계 차례], max 단계 수, cols [{ key, label }] 묶을 수 있는 열 }) → 글
 //   hidePop({ rows [{ key, label, on 보임, fixed 늘 보임 }] }) → 글
+//   optPop({ parts [{ k, title, note, list [[값, 이름]] }], now { k: 값 }, moved 저장한 꼴에서 바뀜 }) → 값마다 하나씩 고르는 판(캘린더의 레이아웃) · 눌림 data-vp="opt"(data-g 칸 · data-k 값)
 //   vpPick(목록 이름, 안내 글, [{ key, label, note 흐린 글 }], 눌림 이름) → 빈 판의 열 고르기 목록 글
 //   자리 값(부르는 쪽이 넣음): --pop-x 오른쪽에서 뗄 거리 · --pop-y 판 위쪽 자리(창 기준 — 창 아래로 넘치지 않게 높이를 자름)
 //   눌림 이름(data-vp): sortcol(data-i 그 단계의 열을 다음 열로) · sortdir(data-i) · sortdel(data-i) · sortpick(data-k 열) · sortadd · sortclear · group(data-k 열 · 빈 값 = 그룹화 없음) · eye(data-k 열) · showall · hideall
 // 원본: tools/parts/tpl/tool-sort.html(폭 320 · 단계 줄 32 · 차례 단추 72 · 빈 정렬 = 바로 칸 고르기 · + 정렬 추가 · 초기화) · tool-group.html(폭 280 · 줄 36 · 동그라미 16 · 줄 끝 'n단계') · tool-eye.html(폭 300 · 줄 32 · 눈 단추 28 · 모두 보이기 · 모두 숨기기) · 값 = tools/menus/parts/core/06-js.txt(sRows · sPick · gOpts · eRows)
 //   원본과 다르게 한 곳: 숨기기 판의 끄는 손잡이(순서 바꾸기)와 판 안 속성 찾기 칸은 아직 없음 — 열 순서는 표의 열 머리를 끌어 바꾼다
-import { css, esc } from "../core/dom.js?v=ea4b673c";
-import { icon } from "../icons/icon.js?v=ea4b673c";
+import { css, esc } from "../core/dom.js?v=6bac2526";
+import { icon } from "../icons/icon.js?v=6bac2526";
 export const viewPopCss = css`
 .vp{position:absolute;z-index:var(--층-팝오버);right:var(--pop-x);top:100%;max-height:calc(100vh - var(--pop-y) - var(--간격-12));overflow-y:auto;margin-top:var(--간격-1);overscroll-behavior:contain;box-sizing:border-box;background:var(--회색-1);border-radius:var(--모서리-4);box-shadow:var(--그림자-메뉴);padding:var(--간격-묶음);display:flex;flex-direction:column;gap:var(--간격-칸여백);color:var(--회색-9)}
 .vp.sort{width:var(--크기-320)}
@@ -26,6 +27,9 @@ export const viewPopCss = css`
 .vp-lb:hover{background:var(--바탕-종이)}
 .vp-lb[aria-pressed="true"]{border-color:var(--강조);background:var(--강조-연한바탕);color:var(--강조)}
 .vp-h{font-size:var(--글자-13);font-weight:var(--굵기-700)}
+.vp-h i{margin-left:var(--간격-기본);font-style:normal;font-weight:var(--굵기-500);font-size:var(--글자-12);color:var(--회색-6)}
+.vp-op{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:var(--간격-6)}
+.vp-op>.vp-lb{min-height:var(--크기-32);padding:0;font-size:var(--글자-12)}
 .vp-sr{display:flex;align-items:center;gap:var(--간격-기본)}
 .vp-n{width:var(--크기-16);font-size:var(--글자-11);color:var(--회색-6);text-align:center}
 .vp-sb{height:var(--크기-32);flex:none;min-width:0;box-sizing:border-box;padding:0 var(--간격-칸여백);border:var(--선-테두리);border-radius:var(--모서리-4);background:var(--회색-1);display:flex;align-items:center;justify-content:space-between;gap:var(--간격-기본);font-family:inherit;font-size:var(--글자-13);color:var(--회색-9);cursor:pointer}
@@ -75,8 +79,10 @@ export function slotPop(o) {
 }
 export const LAY = { "표": "table", "목록": "list", "카드": "layers", "갤러리": "image", "피드": "chat", "격자": "grid", "교차표": "table", "대시보드": "grid" };   /* 보기의 아이콘 — 탭에도 같은 것 */
 const layBtn = (k, ic, on, name) => '<button type="button" class="vp-lb" data-vp="layout" data-k="' + k + '" aria-pressed="' + on + '">' + icon(ic, 18) + (name || k) + "</button>";
+const movedLine = (on) => (on ? '<div class="vp-mv" role="status">보기 방식이 변경되었습니다</div>' : "");
 /* 첫 줄 = 그릇(데이터베이스 · 대시보드), 그 아래 = 고른 그릇의 것(서버 저장소 docs/결정/화면/레이아웃-이름.md). base = 데이터베이스를 누르면 갈 보기 */
 export const layoutPop = (o) => (o.dash ? '<div class="vp-lay">' + layBtn(o.base, "table", o.cur !== o.dash, "데이터베이스") + layBtn(o.dash, "grid", o.cur === o.dash) + "</div>" : "") +
   (o.dash && o.cur === o.dash ? '<div class="vp-say">필터 · 정렬 · 크기는 카드마다 오른쪽 위 설정 단추에서 고릅니다</div>' : '<div class="vp-h">보기</div><div class="vp-lay">' + o.list.map((k) => layBtn(k, LAY[k], k === o.cur)).join("") + "</div>") +
   (o.ratio ? '<div class="vp-h">표지</div><div class="vp-lay">' + [["가로", "가로 16:9"], ["세로", "세로 3:4"]].map(([k, t]) => '<button type="button" class="vp-lb" data-vp="ratio" data-k="' + k + '" aria-pressed="' + (k === o.ratio) + '">' + t + "</button>").join("") + "</div>" : "") +
-  (o.moved ? '<div class="vp-mv" role="status">보기 방식이 변경되었습니다</div>' : "");
+  movedLine(o.moved);
+export const optPop = (o) => o.parts.map((p) => '<div class="vp-h">' + p.title + (p.note ? "<i>" + p.note + "</i>" : "") + '</div><div class="vp-op" role="group" aria-label="' + p.title + '" style="--n:' + (p.list.length > 4 ? 3 : p.list.length) + '">' + p.list.map(([v, t]) => '<button type="button" class="vp-lb" data-vp="opt" data-g="' + p.k + '" data-k="' + v + '" aria-pressed="' + (o.now[p.k] === v) + '">' + t + "</button>").join("") + "</div>").join("") + movedLine(o.moved);

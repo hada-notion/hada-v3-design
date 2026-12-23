@@ -1,10 +1,10 @@
 // 피드 맨 위의 쓰기 상자 — 제목 · 꼭 적는 칸 · 본문을 적고 [게시]를 눌러야 서버로 간다(표의 새 줄과 달리 다 쓴 뒤 한 번에).
 //   writeBox(host, { noun, icon { icon, tone }, me 쓰는 사람 이름, title 제목 열, meta [열 — 꼭 적는 칸과 세부], body 본문 열(없을 수 있음), need [열쇠], fit() → 미리 넣을 값, why() → 지금 쓸 수 없는 까닭, input(놓을 자리, 열 선언, 효과 받는 함수) 입력기 여는 함수, post(값들), notice(글) }) → { destroy }
 // 규칙 · 모양 원본: 서버 저장소 docs/기준/화면/보기-어긋남-261219.md 19장(쓰기 상자 — 제목 전까지 게시 흐림 · 빠진 것은 왼쪽 안내 한 줄)
-import { css, style } from "../core/dom.js?v=ea4b673c";
-import { josa } from "../core/josa.mjs?v=ea4b673c";
-import { people } from "../icons/avatar.js?v=ea4b673c";
-import { rowIcon } from "../icons/rowicon.js?v=ea4b673c";
+import { css, style } from "../core/dom.js?v=6bac2526";
+import { josa } from "../core/josa.mjs?v=6bac2526";
+import { people } from "../icons/avatar.js?v=6bac2526";
+import { rowIcon } from "../icons/rowicon.js?v=6bac2526";
 export const writeCss = css`
 .bw{display:flex;flex-direction:column}
 .bw-in{display:flex;gap:var(--간격-칸여백);padding:var(--간격-20)}
@@ -14,6 +14,9 @@ export const writeCss = css`
 .bw-h,.bw-m,.bw-f>.bw-c{margin-left:calc(var(--간격-기본) * -1)}   /* 글이 제목 줄 시작선에 맞게 입력칸 여백만큼 */
 .bw-c{position:relative}
 .bw-c>:is(.in-t,.pk,.dt),.bw-c .in-lt-v,.bw-c .in-lt-a{padding-left:var(--간격-기본);padding-right:var(--간격-기본)}
+.bw-c.t>.in-t.on,.bw-f>.bw-c>.in-lt:not(.err) .in-lt-a{box-shadow:none;resize:none}   /* 적는 동안 테두리 없음(대표 261223) */
+.bw-f>.bw-c :is(.in-lt-v,.in-lt-a){min-height:calc(3lh + var(--간격-5) * 2)}   /* 내용은 처음부터 세 줄 자리(대표 261223) */
+.bw-f>.bw-c .in-lt-v{justify-content:flex-start;line-height:var(--줄높이-긴글)}
 .bw-m{display:flex;flex-wrap:wrap;align-items:center;gap:var(--간격-붙임)}
 .bw-m>.bw-c{border:var(--선-1) solid transparent;border-radius:var(--모서리-4);font-size:var(--글자-13);color:var(--회색-7)}
 .bw-m>.bw-c:hover{background:var(--바탕-종이)}

@@ -2,19 +2,19 @@
 //   serverList(m, own, SPEC, whose) → 명세. SPEC = { all, at, own }(menus/index.js) · whose = 주인 하나의 것만(개별 페이지의 탭) { by 주인 id 열, id, row 주인 줄, key 주인 메뉴, range 서버에 알릴 기간 }. m = 메뉴 구성(server/menu-spec.mjs 의 하위 메뉴) · own(H) → 이 메뉴만 가진 것(없으면 구성만으로 돎). H = { STU 줄(server/rows.mjs), option(열, 목록), picks { 보기: [줄] } 고를 줄들, call }
 //     own 이 줄 수 있는 것: cols { 열: 얹을 값 } · picks [더 읽을 보기] · meta { 보기: 흐린 글로 보일 열 } · base() 새 줄에 늘 붙는 값 · subs { 부품 이름: 딸린 목록 } · acts { 부품 이름: (열) → 정보 줄 단추 } · jobs · est · save(보내기를 감쌈) · make { keys, have, find } · took() 읽은 뒤
 // 원본: menus/student-list.js 가 학생 목록 하나로 하던 일을 메뉴와 상관없는 꼴로 옮김
-import { dayOf, span, step, ymd } from "../core/span.mjs?v=ea4b673c";
-import { josa } from "../core/josa.mjs?v=ea4b673c";
-import { PERSON, toneOf } from "../inputs/pick-board/draw.js?v=ea4b673c";
-import { HOME, homeView, hues, needsOf, ownerOf } from "./hues.mjs?v=ea4b673c";
-import { GRIDS, PICKS } from "./grids.js?v=ea4b673c";
-import { BRANCH } from "../server/branch.js?v=ea4b673c";
-import { optionLists } from "../server/options.mjs?v=ea4b673c";
-import { rowTone, tableRules } from "../server/row-tone.mjs?v=ea4b673c";
-import { cellText, listCodec, serverRows } from "../server/rows.mjs?v=ea4b673c";
-import { SRV } from "../server/server.js?v=ea4b673c";
-import { threads } from "../server/thread.mjs?v=ea4b673c";
-import { talk } from "../talk/draw.js?v=ea4b673c";
-import { columns, cuts, groups, headKey, look, pages, rowViews, way } from "./fields.mjs?v=ea4b673c";
+import { dayOf, span, step, ymd } from "../core/span.mjs?v=6bac2526";
+import { josa } from "../core/josa.mjs?v=6bac2526";
+import { PERSON, toneOf } from "../inputs/pick-board/draw.js?v=6bac2526";
+import { HOME, homeView, hues, needsOf, ownerOf } from "./hues.mjs?v=6bac2526";
+import { GRIDS, PICKS } from "./grids.js?v=6bac2526";
+import { BRANCH } from "../server/branch.js?v=6bac2526";
+import { optionLists } from "../server/options.mjs?v=6bac2526";
+import { rowTone, tableRules } from "../server/row-tone.mjs?v=6bac2526";
+import { cellText, listCodec, serverRows } from "../server/rows.mjs?v=6bac2526";
+import { SRV } from "../server/server.js?v=6bac2526";
+import { threads } from "../server/thread.mjs?v=6bac2526";
+import { talk } from "../talk/draw.js?v=6bac2526";
+import { columns, cuts, groups, headKey, look, pages, rowViews, way } from "./fields.mjs?v=6bac2526";
 
 const LOCK = "바꿀 권한이 없는 칸입니다", TONE = ["파랑-1", "파랑-7-2"], INFO = { icon: "doc" }, TABLE = { icon: "table" };
 const call = (op) => SRV.call(op), slice = (name) => call({ op: "slice", name }).catch(() => null);

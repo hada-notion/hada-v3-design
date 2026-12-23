@@ -1,10 +1,11 @@
 // 메뉴의 본문 부품(part) → 격자 · 교차표 한 장. 모양은 마스터(cal/draw.js 주간 · cross/draw.js 교차표)가, 여기는 어느 열이 어느 자리인지만.
 //   GRIDS[part](h) → (줄들, 탭이 거는 값) → 글 또는 ""(그릴 것이 없음). h = { val(줄, 열) 보이는 글, id(줄, 열) 서버가 준 값, tone(열, 값) → [바탕, 글자, 띠], opts(열) → [값], lists(보기 이름) → 읽어 둔 줄 [{ row, cells }], at(줄, 칸) }
 //   PICKS[part] = 같이 읽어 둘 보기
-import { weekOf, minutes } from "../cal/logic.mjs?v=ea4b673c";
-import { calCss, weekHtml } from "../cal/draw.js?v=ea4b673c";
-import { style } from "../core/dom.js?v=ea4b673c";
-import { card, crossCss, crossHtml, mark } from "../cross/draw.js?v=ea4b673c";
+import { weekOf, minutes } from "../cal/logic.mjs?v=6bac2526";
+import { calCss, weekHtml } from "../cal/draw.js?v=6bac2526";
+import { DEF } from "../cal/look.mjs?v=6bac2526";
+import { style } from "../core/dom.js?v=6bac2526";
+import { card, crossCss, crossHtml, mark } from "../cross/draw.js?v=6bac2526";
 const DAYS = ["월", "화", "수", "목", "금", "토", "일"], uniq = (L) => [...new Set(L)];
 export const PICKS = { "과목지도": ["코스목록", "단계목록"] };
 export const GRIDS = {
@@ -13,7 +14,7 @@ export const GRIDS = {
     style(calCss);
     const W = weekOf("2024-01-01"), E = rows.map((row) => { const i = DAYS.indexOf(h.val(row, "요일")), s = minutes(h.val(row, "시작")), t = h.tone("클래스", h.val(row, "클래스")), z = h.val(row, "시즌"), hit = ["겹침", "강사겹침"].filter((k) => h.val(row, k) && h.val(row, k) !== "false");
       return i < 0 || s == null ? null : { id: row, from: W[i], to: W[i], s, e: minutes(h.val(row, "끝")), title: h.val(row, "클래스"), more: [h.val(row, "강사"), h.val(row, "강의실")].filter(Boolean).join(" · "), tone: [t[0], t[1], z ? h.tone("시즌", z)[2] : t[2]], hit: hit.length > 0 }; }).filter(Boolean);
-    return weekHtml({ day: W[0], E, max: 1, plain: true });
+    return weekHtml({ day: W[0], E, max: 1, plain: true, L: DEF });
   },
   /* 과목마다 지도 하나: 줄 = 코스 · 열 = 단계 · 칸 = 교재 한 권 */
   "과목지도": (h) => (rows, cut) => {

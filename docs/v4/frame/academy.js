@@ -2,9 +2,9 @@
 //   눌림 이름(data-act): aca(칸) · acax(닫기 바탕) · br(관 줄, data-v = 관 번호)
 // 원본: project/Full.dc.html ▼틀:위 107~111줄(학원 칸) · ▼틀:채팅 363~379줄(학원 · 관 전환 메뉴)
 // 지금 눌러도 일이 없는 줄(단추만 제자리에): 전체 관 · 관 추가 · 관 정보 · '<관> 외관 사진'(전체 관일 때는 없음) · 관 순서 · 숨김 관리
-import { css, esc } from "../core/dom.js?v=ea4b673c";
-import { icon } from "../icons/icon.js?v=ea4b673c";
-import { shut, box, line } from "./popover.js?v=ea4b673c";
+import { css, esc } from "../core/dom.js?v=6bac2526";
+import { icon } from "../icons/icon.js?v=6bac2526";
+import { shut, box, line } from "./popover.js?v=6bac2526";
 export const academyCss = css`
 .ac{border:0;font-family:inherit;text-align:left;cursor:pointer;grid-column:1;grid-row:1;box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-칸여백);padding:0 var(--간격-틀);background:var(--회색-1);border-right:var(--선-구분);border-bottom:var(--선-구분);justify-content:flex-start}
 .ac-logo{width:var(--크기-32);height:var(--크기-32);flex:none;box-sizing:border-box;border-radius:var(--모서리-4);background:var(--회색-1);box-shadow:var(--고리-안쪽);display:flex;align-items:center;justify-content:center}
