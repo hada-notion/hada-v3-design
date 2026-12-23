@@ -109,7 +109,7 @@ export const rowDays = (m) => (m.views || []).filter((v) => CALS.includes(v));
 /* 여러 메뉴를 세는 요약 화면인가: 카드 이름이나 세는 법이 있음(세는 법이 없는 카드는 준비 중) */
 export const sums = (m) => !!m.cardIs || ((m.views || []).includes("요약") && (m.cards || []).length > 0);
 /* 월간 · 주간으로 그릴 메뉴 */
-export const calViews = (m) => (m.view && ["week", "month"].includes(m.nav) ? (m.views || []).filter((v) => ["월간", "주간", "연간", "일정목록"].includes(v)) : []);
+export const calViews = (m) => (m.view && ["week", "month"].includes(m.nav) ? (m.views || []).filter((v) => ["월간", "주간", "연간", "일정목록", "근무표"].includes(v)) : []);
 /* 탭마다 보기가 따로인 메뉴(법정서류) → 탭 [{ key, label, menu | wait }] */
 /* 출석부 = 한 달의 출결을 학생 × 날짜로. 결과의 이름 · 색은 출결 메뉴의 그 항목 그대로 */
 const BOOK = ["학생", "날짜", "수업", "결과"];
