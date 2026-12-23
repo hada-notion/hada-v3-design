@@ -5,10 +5,10 @@
 //     none = 머리 아래 한 줄(목록의 빈 말 · 찾는 중의 안내 — 월간 · 주간은 빈 칸으로 알 수 있어 없음, 대표 261223) · 눌림 이름(data-pg): day(data-day) 날짜 숫자 → 그 주 · ev(data-id) 일정 · bundle(data-id) 묶음 · more(data-day) 더보기
 // 모양 원본: tools/parts/tpl/cal-month.html · cal-week.html(왼쪽 띠 3 + 연한 바탕 · 제목 굵게 · 날짜 동그라미 24 · 시각 칸 64 · 이어지는 막대 ‹ ›) · tools/menus/parts/cal-lib.js
 // 규칙: 겹침 = 주간 나란히(통합일정의 수업은 하나로 묶음 — 대표 261223) · 월간 넘침 = '+n개 더보기' · 타임라인 0~24시가 화면에 가득(서버 저장소 docs/결정/화면/캘린더-눈금-간격.md) · 띠 + 바탕, 점 없음
-import { css, esc } from "../core/dom.js?v=40ddee9a";
-import { icon } from "../icons/icon.js?v=40ddee9a";
-import { span, step, weekday } from "../core/span.mjs?v=40ddee9a";
-import { HOUR, clock, hourSpan, lanes, monthWeeks, onDay, split, weekOf } from "./logic.mjs?v=40ddee9a";
+import { css, esc } from "../core/dom.js?v=21b3be4e";
+import { icon } from "../icons/icon.js?v=21b3be4e";
+import { span, step, weekday } from "../core/span.mjs?v=21b3be4e";
+import { HOUR, clock, hourSpan, lanes, monthWeeks, onDay, split, weekOf } from "./logic.mjs?v=21b3be4e";
 
 export const calCss = css`
 .cx{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;overflow-y:auto}   /* 아래 끝까지 가득 */
@@ -105,7 +105,7 @@ const DOW = ["일", "월", "화", "수", "목", "금", "토"], dow = weekday;
 const hue = (n) => (n === 0 ? " sun" : n === 6 ? " sat" : ""), num = (d, o, go) => (go ? '<button type="button" data-pg="day" data-day="' + d + '" title="이 주 보기" aria-label="' + dayName(d) + ' 주간 보기"' : "<span") + ' class="cx-n' + (d === o.today ? " now" : hue(dow(d))) + (d === o.at ? " at" : "") + '">' + Number(d.slice(8)) + (go ? "</button>" : "</span>");
 const none = (o) => (o.none ? '<div class="cx-e" role="status">' + esc(o.none) + "</div>" : "");   /* 판은 지우지 않고 머리 아래 한 줄 */
 /* 주를 넘는 막대(대표 261223): 띠는 시작하는 주에만, 이어지는 쪽에 띠 색 화살표와 기간 — 시작 줄은 '~끝', 이어진 줄은 '시작 – 끝' */
-const md = (d) => d.slice(5).replace("-", "."), term = (b, how) => (!how ? "" : how === 2 && !b.prev && !b.next && b.e.to > b.e.from ? md(b.e.from) + " – " + md(b.e.to) : b.prev ? md(b.e.from) + " – " + md(b.e.to) : b.next ? "~" + md(b.e.to) : "");
+const md = (d) => d.slice(5).replace("-", "."), term = (b, how) => (!how ? "" : b.e.open ? md(b.e.from) + " –" : how === 2 && !b.prev && !b.next && b.e.to > b.e.from ? md(b.e.from) + " – " + md(b.e.to) : b.prev ? md(b.e.from) + " – " + md(b.e.to) : b.next ? "~" + md(b.e.to) : "");
 /* 막대 = 제목 + 시각 · 시간 칸 블록 = 제목 아래 시각 */
 const hours = (e, how) => (!how || e.s == null ? "" : clock(e.s) + (how === 2 && e.e != null ? "–" + clock(e.e) : ""));
 const bar = (e, t, how) => "<span><b>" + esc(e.title) + "</b>" + [hours(e, how), e.more, t].filter(Boolean).map((x) => "<i>" + esc(x) + "</i>").join("") + "</span>";
@@ -140,7 +140,7 @@ export const yearHtml = (o) => '<div class="cx" data-part="연간">' + Array.fro
 }).join("") + "</div>";
 export function agendaHtml(o) {
   const M = new Map(); o.E.filter((e) => e.to >= o.from && e.from <= o.to).forEach((e) => { const d = e.from < o.from ? o.from : e.from; M.set(d, (M.get(d) || []).concat(e)); });
-  return '<div class="cx" data-part="목록">' + none(o) + [...M].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([d, L]) => '<div class="cx-r"><div class="cx-rd' + (d === o.today ? " today" : hue(dow(d))) + '">' + Number(d.slice(5, 7)) + "월 " + Number(d.slice(8)) + "일<small>" + DOW[dow(d)] + "요일" + (d === o.today ? " · 오늘" : "") + '</small></div><div class="cx-rl">' + onDay(L, d).map((e) => block(e, "", "", "<i>" + esc(e.to > e.from ? md(e.from) + "–" + md(e.to) : hours(e, 2) || "시간 없음") + "</i>" + face(e, "") + "<em>" + esc(e.sub) + "</em>")).join("") + "</div></div>").join("") + "</div>";
+  return '<div class="cx" data-part="목록">' + none(o) + [...M].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([d, L]) => '<div class="cx-r"><div class="cx-rd' + (d === o.today ? " today" : hue(dow(d))) + '">' + Number(d.slice(5, 7)) + "월 " + Number(d.slice(8)) + "일<small>" + DOW[dow(d)] + "요일" + (d === o.today ? " · 오늘" : "") + '</small></div><div class="cx-rl">' + onDay(L, d).map((e) => block(e, "", "", "<i>" + esc(e.open ? md(e.from) + " –" : e.to > e.from ? md(e.from) + "–" + md(e.to) : hours(e, 2) || "시간 없음") + "</i>" + face(e, "") + "<em>" + esc(e.sub) + "</em>")).join("") + "</div></div>").join("") + "</div>";
 }
 export const listHtml = (title, E) => '<div class="cx-pt">' + esc(title) + '<button type="button" class="pg-pb" data-pg="popx" aria-label="닫기" title="닫기">' + icon("x", 16, 2) + '</button></div><div class="cx-pl">' + E.map((e) => block(Object.assign({}, e, { card: false }), "", "", bar(e, "", 2))).join("") + "</div>";
 export const dayName = (d) => Number(d.slice(5, 7)) + "월 " + Number(d.slice(8)) + "일 (" + DOW[dow(d)] + ")";

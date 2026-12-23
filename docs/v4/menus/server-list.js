@@ -2,32 +2,32 @@
 //   serverList(m, own, SPEC, whose) → 명세. SPEC = { all, at, own }(menus/index.js) · whose = 주인 하나의 것만(개별 페이지의 탭) { by 주인 id 열, id, row 주인 줄, key 주인 메뉴, range 서버에 알릴 기간 }. m = 메뉴 구성(server/menu-spec.mjs 의 하위 메뉴) · own(H) → 이 메뉴만 가진 것(없으면 구성만으로 돎). H = { STU 줄(server/rows.mjs), option(열, 목록), picks { 보기: [줄] } 고를 줄들, call }
 //     own 이 줄 수 있는 것: cols { 열: 얹을 값 } · picks [더 읽을 보기] · meta { 보기: 흐린 글로 보일 열 } · base() 새 줄에 늘 붙는 값 · subs { 부품 이름: 딸린 목록 } · acts { 부품 이름: (열) → 정보 줄 단추 } · jobs · est · save(보내기를 감쌈) · make { keys, have, find } · took() 읽은 뒤
 // 원본: menus/student-list.js 가 학생 목록 하나로 하던 일을 메뉴와 상관없는 꼴로 옮김
-import { dayOf, span, step, ymd } from "../core/span.mjs?v=40ddee9a";
-import { josa } from "../core/josa.mjs?v=40ddee9a";
-import { LOGO, PERSON, toneOf } from "../inputs/pick-board/draw.js?v=40ddee9a";
-import { HOME, homeView, hues, needsOf, ownerOf } from "./hues.mjs?v=40ddee9a";
-import { dayList } from "./day-list.js?v=40ddee9a";
-import { DRAGS, GRIDS, LINK, PICKS } from "./grids.js?v=40ddee9a";
-import { BRANCH } from "../server/branch.js?v=40ddee9a";
-import { issuer } from "./issue.js?v=40ddee9a";
-import { FOUND, finder } from "./found.js?v=40ddee9a";
-import { mapEdit } from "./map-edit.js?v=40ddee9a";
-import { optionLists } from "../server/options.mjs?v=40ddee9a";
-import { rowTone, tableRules } from "../server/row-tone.mjs?v=40ddee9a";
-import { cellText, idsOf, listCodec, say, serverRows } from "../server/rows.mjs?v=40ddee9a";
-import { photos } from "../server/photos.js?v=40ddee9a";
-import { FACES } from "../icons/faces.js?v=40ddee9a";
-import { linkMark } from "../icons/rowicon.js?v=40ddee9a";
-import { LOGOS } from "../icons/logos.js?v=40ddee9a";
-import { SRV } from "../server/server.js?v=40ddee9a";
-import { threads } from "../server/thread.mjs?v=40ddee9a";
-import { talk } from "../talk/draw.js?v=40ddee9a";
-import { actJobs } from "./acts.js?v=40ddee9a";
-import { cellParts } from "./cell-parts.js?v=40ddee9a";
-import { askForm, startOf } from "./form.js?v=40ddee9a";
-import { partList } from "./part-list.js?v=40ddee9a";
-import { countOf } from "./counts.mjs?v=40ddee9a";
-import { columns, cuts, groups, headKey, look, pages, rowViews, way } from "./fields.mjs?v=40ddee9a";
+import { dayOf, span, step, ymd } from "../core/span.mjs?v=21b3be4e";
+import { josa } from "../core/josa.mjs?v=21b3be4e";
+import { LOGO, PERSON, toneOf } from "../inputs/pick-board/draw.js?v=21b3be4e";
+import { HOME, homeView, hues, needsOf, ownerOf } from "./hues.mjs?v=21b3be4e";
+import { dayList } from "./day-list.js?v=21b3be4e";
+import { DRAGS, GRIDS, LINK, PICKS } from "./grids.js?v=21b3be4e";
+import { BRANCH } from "../server/branch.js?v=21b3be4e";
+import { issuer } from "./issue.js?v=21b3be4e";
+import { FOUND, finder } from "./found.js?v=21b3be4e";
+import { mapEdit } from "./map-edit.js?v=21b3be4e";
+import { optionLists } from "../server/options.mjs?v=21b3be4e";
+import { rowTone, tableRules } from "../server/row-tone.mjs?v=21b3be4e";
+import { cellText, idsOf, listCodec, say, serverRows } from "../server/rows.mjs?v=21b3be4e";
+import { photos } from "../server/photos.js?v=21b3be4e";
+import { FACES } from "../icons/faces.js?v=21b3be4e";
+import { linkMark } from "../icons/rowicon.js?v=21b3be4e";
+import { LOGOS } from "../icons/logos.js?v=21b3be4e";
+import { SRV } from "../server/server.js?v=21b3be4e";
+import { threads } from "../server/thread.mjs?v=21b3be4e";
+import { talk } from "../talk/draw.js?v=21b3be4e";
+import { actJobs } from "./acts.js?v=21b3be4e";
+import { cellParts } from "./cell-parts.js?v=21b3be4e";
+import { askForm, startOf } from "./form.js?v=21b3be4e";
+import { partList } from "./part-list.js?v=21b3be4e";
+import { countOf } from "./counts.mjs?v=21b3be4e";
+import { columns, cuts, groups, headKey, look, pages, rowViews, way } from "./fields.mjs?v=21b3be4e";
 
 const BR = ["관목록", "전체관"];   /* 한 줄이 관 하나인 보기 = 표지가 그 관의 로고 */
 const LOCK = "바꿀 권한이 없는 칸입니다", TONE = ["강조-연함", "강조-진함"], INFO = { icon: "doc" }, TABLE = { icon: "table" };
@@ -106,7 +106,7 @@ export function serverList(m, own, SPEC, whose) {
   const tone = m.tone || TONE;
   const hint = Object.assign(look(m), { lines: NUMS.map((n) => n.key) }), own1 = (row) => HUE.of(m.view, (k) => cellOf(row, k)), kindTone = (row) => hint.kind && (optsOf(hint.kind).find((x) => x.v === words(row, hint.kind)) || {}).c;
   /* 직원 자신의 줄 = 사람 동그라미(줄-아이콘 결정) — 직원 목록과 직원 페이지를 여는 곳 모두 */
-  const isStaff = [m, SPEC.at(m.page)].some((x) => x && x.view === "직원목록");
+  const isStaff = [m, SPEC.at(m.page)].some((x) => x && ["직원목록", "전체직원"].includes(x.view));   /* 전체직원 = 직원 목록 메뉴가 아직 꺼져 있어도 사람 */
   const rowIcon = (row) => ({ pic: BR.includes(m.view) ? LOGOS.of(cellOf(row, "관id") || row) : "", face: isStaff ? words(row, m.title) : "", icon: SPEC.icon(HOME[m.view]) || m.icon, tone: toneOf(!OWNER ? own1(row) || kindTone(row) || "초록" : (!OWNER.by ? own1(row) : OWNER.view === "직원목록" ? "파랑" : HUE.by(OWNER.view, cellOf(row, OWNER.by))) || "회색") });
   /* 댓글: 이 메뉴의 정보 묶음에 댓글 부품이 있으면 — 피드의 글 밑과 보조창이 같은 방 */
   const TALK = "댓글", roomOf = (host, o, full) => talk(host, { at: ROOM(m.table, o.row.slice(4)), count: Number(cellOf(o.row, "댓글수")) || 0, me: o.me, notice: o.notice, full }), talks = !!m.table && (m.sections || []).some((s) => (s.part || []).includes(TALK));
@@ -139,7 +139,7 @@ export function serverList(m, own, SPEC, whose) {
     Object.entries(MK.start || {}).forEach(([k, x]) => { const c = COLS[k], v = c && (!c.ro || c.sub) ? startOf(x, c, { me: name, day: dayNow() }) : ""; if (v !== "") V[k] = v; }); Object.entries(follow).forEach(([k, of]) => { if (V[of]) V[k] = V[of]; }); return V;
   }
   const twin = MK.same && ((row) => { const get = (r) => MK.same.map((k) => words(r, k)), mine = get(row); return mine.every(Boolean) && STU.rows().some((r) => r !== row && get(r).join("|") === mine.join("|")) ? "같은 " + MK.same.map((k) => COLS[k].label).join(" · ") + "의 " + m.noun + josa(m.noun, "이", "가") + " 이미 있습니다" : ""; });
-  const adder = MK.op && { name: MK.name || m.noun + " 추가", why: blocked, open: (o) => askForm(HF, Object.assign({ fields: MK.fields, title: MK.name || m.noun + " 추가", label: "추가", numbers: true, of: () => "", day: dayNow() }, o, { run: async ({ v }) => { const r = await call(Object.assign({ op: MK.op, branch: branch() }, MK.args, v)).catch(() => null); if (r && r.ok) o.done(); return r && r.ok ? r : { ok: false, why: say(r ? r.why : "net") }; } })) };
+  const adder = MK.op && { name: MK.name || m.noun + " 추가", why: () => ((MK.fields || []).some((f) => f.key === "branch") && BRANCH.list().length ? "" : blocked()) /* 관을 창에서 고르면 전체 관에서도 추가 */, open: (o) => askForm(HF, Object.assign({ fields: MK.fields, title: MK.name || m.noun + " 추가", note: MK.note, label: "추가", numbers: true, of: () => "", day: dayNow() }, o, { run: async ({ v }) => { const r = await call(Object.assign({ op: MK.op, branch: branch() }, MK.args, v)).catch(() => null); if (r && r.ok) o.done(); return r && r.ok ? r : { ok: false, why: say(r ? r.why : "net") }; } })) };
   /* 읽기만 하는 자리의 추가(관 추가) = 물을 칸을 창에서 적어 그 표에 한 줄. 관이 늘면 앱이 관 목록을 다시 읽음 */
   const asked = m.readonly && MK.ask && need.length ? MK.ask.map((k) => m.fields.find((f) => f.key === k)).filter(Boolean).map((f) => Object.assign({}, f, { need: need.includes(f.key), start: (MK.start || {})[f.key] })) : null;
   /* 수업 하나에서 여러 학생 것을 한꺼번에(menus/issue.js). 수업 페이지의 탭이면 그 수업 */

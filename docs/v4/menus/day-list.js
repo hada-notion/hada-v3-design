@@ -2,20 +2,20 @@
 //   dayList(m 메뉴 구성, SPEC, { by 주인 id 가 든 열, id }, { call 창구, branch() 지금 관 id }) → 명세
 //   일정으로 바꾸는 것 · 옵션 색 = cal/source.mjs, 원본으로 가는 길 = menus/fields.mjs originOf — 캘린더 메뉴와 같은 것
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 통합캘린더의 student(학생 id 하나 또는 목록)
-import { WHOLE, events, needs, tones } from "../cal/source.mjs?v=40ddee9a";
-import { clock } from "../cal/logic.mjs?v=40ddee9a";
-import { span, step, ymd } from "../core/span.mjs?v=40ddee9a";
-import { toneOf } from "../inputs/pick-board/draw.js?v=40ddee9a";
-import { optionLists } from "../server/options.mjs?v=40ddee9a";
-import { say } from "../server/rows.mjs?v=40ddee9a";
-import { originOf, rowDays } from "./fields.mjs?v=40ddee9a";
+import { WHOLE, events, needs, tones } from "../cal/source.mjs?v=21b3be4e";
+import { clock } from "../cal/logic.mjs?v=21b3be4e";
+import { span, step, ymd } from "../core/span.mjs?v=21b3be4e";
+import { toneOf } from "../inputs/pick-board/draw.js?v=21b3be4e";
+import { optionLists } from "../server/options.mjs?v=21b3be4e";
+import { say } from "../server/rows.mjs?v=21b3be4e";
+import { originOf, rowDays } from "./fields.mjs?v=21b3be4e";
 
 const dot = (d) => d.replace(/-/g, "."), COLS = [["title", "제목", { lead: true, pinned: true }], ["day", "날짜", { input: "날짜", kind: "날짜" }], ["end", "끝나는 날", { input: "날짜", kind: "날짜", hidden: true }], ["from", "시작"], ["to", "끝"], ["top", "분류", { input: "고르기" }], ["sub", "세부", { input: "고르기" }], ["sum", "요약"]];
 export function dayList(m, SPEC, whose, { call, branch }) {
   const ITEMS = optionLists(call); let day = ymd(new Date()), term = wide(day), E = [], M = new Map();
   function wide(d) { const s = span("month", d); return { from: span("week", s.from).from, to: span("week", s.to).to, label: s.label }; }
   const color = (e, top) => tones(ITEMS, E)(e, top), picks = (k) => () => [...new Map(E.map((e) => [e[k], { v: e[k], t: e[k], c: color(e, k === "top") }])).values()].filter((x) => x.v);
-  const OF = { title: (e) => e.title, day: (e) => dot(e.from), end: (e) => (e.to > e.from ? dot(e.to) : ""), from: (e) => clock(e.s), to: (e) => clock(e.e), top: (e) => e.top, sub: (e) => e.sub, sum: (e) => e.sum || "" };
+  const OF = { title: (e) => e.title, day: (e) => dot(e.from), end: (e) => (e.to > e.from && !e.open ? dot(e.to) : ""), from: (e) => clock(e.s), to: (e) => clock(e.e), top: (e) => e.top, sub: (e) => e.sub, sum: (e) => e.sum || "" };
   const text = (row, k) => (M.has(row) ? OF[k](M.get(row)) : "");
   function load() {
     const range = { from: term.from, to: term.to }, ask = (name) => call(Object.assign({ op: "slice", name }, name === "옵션항목" ? {} : { range, month: range.from.slice(0, 7), branch: branch() })).then((r) => r || {}, () => ({ ok: false, why: "net" }));

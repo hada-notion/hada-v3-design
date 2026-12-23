@@ -2,13 +2,13 @@
 // 학원 색 고르기: 하다 기본 · 정해진 10색 · 직접 고르기. 누르면 바로 화면 전체에 입고 저장된다. viewSet 과 같은 약속(show · left · editing · back · destroy)
 //   skinView(host, spec, env): spec = { group, skin: { m 메뉴 구성, call 창구 } }
 // 모양 원본: tools/parts/values 의 '스킨' 시안(261213) — 색 단추 줄 + 견본 상자
-import { css, esc, on, put, style } from "../core/dom.js?v=40ddee9a";
-import { env as SET } from "../frame/env.js?v=40ddee9a";
-import { skin } from "../frame/skin.js?v=40ddee9a";
-import { icon } from "../icons/icon.js?v=40ddee9a";
-import { colorInput } from "../inputs/color/draw.js?v=40ddee9a";
-import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=40ddee9a";
-import { say } from "../server/rows.mjs?v=40ddee9a";
+import { css, esc, on, put, style } from "../core/dom.js?v=21b3be4e";
+import { env as SET } from "../frame/env.js?v=21b3be4e";
+import { skin } from "../frame/skin.js?v=21b3be4e";
+import { icon } from "../icons/icon.js?v=21b3be4e";
+import { colorInput } from "../inputs/color/draw.js?v=21b3be4e";
+import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=21b3be4e";
+import { say } from "../server/rows.mjs?v=21b3be4e";
 
 const skinCss = css`
 .sk{position:absolute;inset:0;overflow:auto;box-sizing:border-box;padding:var(--간격-묶음) var(--간격-틀);display:flex;flex-direction:column;gap:var(--간격-묶음)}

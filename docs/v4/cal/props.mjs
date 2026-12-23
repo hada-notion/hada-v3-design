@@ -3,13 +3,13 @@
 //   SORTS · GROUPS · CARDS = 정렬 · 그룹화 · 미리보기에 고를 수 있는 속성 이름 · columns(일정들) → 필터 판의 열 선언(고르기의 선택지 = 지금 읽은 일정에 있는 값)
 //   sift(필터 값, 오늘) → (일정들 → 맞는 일정들) · ranked(일정들, 정렬, { 분류, 세부 옵션 순서 }) → 정렬 차례가 pri 에 든 일정들(정렬이 없으면 옵션 순서 그대로 · 같은 값끼리는 옵션 순서)
 //   card(일정, 숨긴 속성들) → { title, rows [[이름, 값]] } · toolChips(보기 설정, 필터 값) → 설정 줄의 켜진 것 칩
-import { arrange } from "../table/logic.mjs?v=40ddee9a";
-import { filterTest, live, sayRule } from "../table/filter.mjs?v=40ddee9a";
-import { clock, order } from "./logic.mjs?v=40ddee9a";
+import { arrange } from "../table/logic.mjs?v=21b3be4e";
+import { filterTest, live, sayRule } from "../table/filter.mjs?v=21b3be4e";
+import { clock, order } from "./logic.mjs?v=21b3be4e";
 
 const PICKS = ["담당", "클래스", "강의실", "학교"], WORDS = ["제목", "장소", "메모"];
 export const GROUPS = ["분류", "세부", "담당"], SORTS = ["제목", "시각", "분류", "세부"].concat(PICKS, "장소"), CARDS = ["날짜", "분류", "세부"].concat(PICKS, "장소", "메모");
-const dot = (d) => d.replace(/-/g, "."), when = (e) => dot(e.from) + (e.to > e.from ? " – " + dot(e.to) : "") + (e.s == null ? "" : " · " + clock(e.s) + (e.e == null ? "" : "–" + clock(e.e)));
+const dot = (d) => d.replace(/-/g, "."), when = (e) => dot(e.from) + (e.open ? " –" : e.to > e.from ? " – " + dot(e.to) : "") + (e.s == null ? "" : " · " + clock(e.s) + (e.e == null ? "" : "–" + clock(e.e)));
 export const valueOf = (e, k) => ({ 분류: e.top, 세부: e.sub, 제목: e.title, 날짜: when(e), 시각: clock(e.s) })[k] ?? (e.info[k] || "");
 export const columns = (E) => PICKS.map((key) => ({ key, label: key, input: "고르기", opts: [...new Set(E.map((e) => valueOf(e, key)).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ko", { numeric: true })).map((v) => ({ v, t: v, c: "없음" })) })).concat(WORDS.map((key) => ({ key, label: key, input: "글" })));
 const kind = (k) => (PICKS.includes(k) ? "sel" : "text");
