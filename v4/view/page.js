@@ -2,7 +2,7 @@
 //   page(host, o, hk) → { setTab, setCut · cut 나눔 탭, tabName, rows, cols, ready, change, refresh, focus, editing, asideOpen, asideToggle, asideClose, asideStep, infoCur, table, hist, back, value, bad, fix, paste, left 저장 안 된 줄 · 칸 수, runJob(탭, 일, [줄]), find() 찾기 칸을 펼침(표 탭이 아니면 false), has(탭, 줄) 걸러져 안 보여도 받은 줄인가, destroy }
 //     o = { path [{ label(글 또는 함수), icon, go }], close, icon, tone, badge() → 한 줄의 페이지면 그 줄 아이콘 { icon, tone }, title(글 또는 함수), sub, tab 처음 탭 번호, mark 처음 고를 정보 줄,
 //           tabs [{ label, icon, keys [도구 단추 이름], list 또는 info }],
-//           span 기간 전환 { unit, label(), go(-1 · 1 · 0 오늘) 기간을 옮김(그 뒤 다시 읽음) }(있으면 탭 자리에 놓임) · cuts 표 하나를 조건으로 나눠 보는 탭 [{ key, label, icon, 조건(core/cond.mjs — col, is [값] …) }](탭 하나인 페이지에만 — 있으면 탭 줄에 tabs 대신 보임) · cut 처음 나눔 번호,
+//           span 기간 전환 { unit, label(), go(-1 · 1 · 0 오늘) 기간을 옮김(그 뒤 다시 읽음) }(있으면 탭 자리에 놓임) · cuts 표 하나를 조건으로 나눠 보는 탭 [{ key, label, icon, 조건(core/cond.mjs — col, is [값] …), count 탭 숫자(menus/counts.mjs) }](탭 하나인 페이지에만 — 있으면 탭 줄에 tabs 대신 보임) · cut 처음 나눔 번호,
 //           place 화면 자리 글자(뒤에 '/탭 key'를 붙여 저장 자리가 됨 · 나눔 탭에 저장한 것이 없으면 '/전체'에 저장한 것), prefs 보기 설정 저장 길 { get(자리) → Promise 값 또는 없음, set(자리, 값) → Promise{ ok, why } · 연결 끊김 = 거절된 Promise }(없으면 저장 안 함) }
 //       list = 표 탭: { noun 줄 이름, load() → Promise{ ok, why, rows [줄 열쇠], cols [열 선언] }, text(줄, 열) 칸 글, value(줄, 열) 저장된 값, save([{ row, col, v }], 되돌리는 중) → 화면 값을 바로 바꾸고 Promise{ ok, why, net, lost [저장 못 한 칸의 번호] — 못 한 칸은 명세가 옛 값으로 돌려 놓음 }, title(줄), sub(줄), expand 크게 보기 단추,
 //                        make 추가할 수 있는 표면 { need [꼭 넣는 열], unit 세는 말(없으면 줄), add([{ 열: 값 }] 열 줄까지) → Promise{ ok, why, rows [{ row 새 줄 열쇠, left }], net · unsure(unsaved.mjs) }, why() → 지금 추가할 수 없는 이유 글 또는 "", sync([만든 줄]) 서버 값으로 다시 읽기, find(값) 보내기 직전에 같은 줄 찾기(unsaved.mjs),
@@ -147,10 +147,14 @@ export function page(box, o, hk) {
   // ── 머리 ──
   const nav = (s) => spanNav({ unit: s.unit, label: s.label() }), spanOf = () => o.span || o.tabs[P.tab].span;
   const faced = (x, t) => (LAY[t.mode] ? Object.assign({}, x, { icon: LAY[t.mode] }) : x);   /* 탭 아이콘 = 지금 보기 */
+  /* 탭 숫자: 필터 · 찾기와 상관없이 그 탭의 줄 전부에서, 아직 저장 안 된 새 줄은 빼고 */
+  const nums = () => { const t = T[0], L = listOf(0), day = isoDay(new Date()); return C.map((c) => { if (!c.count || t.st !== "ok") return null; const hit = c.count.hit(day); return { n: t.rows.filter((row) => { const get = (k) => L.value(row, k); return !t.U.isNew(row) && inCut(c, L, row) && hit(get); }).length, todo: c.count.todo, lead: c.count.lead }; }); };
+  let toldAt = ""; const told = () => (C && C.some((c) => c.count) ? JSON.stringify(nums()) : "");
   function head() {
+    toldAt = told();
     const tab = o.tabs[P.tab], t = T[P.tab]; t.dirty = isDirty(P.tab);
     put(headEl, pageHead({ path: val(o.path), close: o.close, fold: P.fold, icon: o.icon, tone: o.tone, badge: val(o.badge), title: val(o.title), help: o.help, state: stateHtml(val(o.state)), sub: val(o.sub),
-      row: (o.span ? nav(o.span) : tabs(C ? { tabs: C.map((c) => faced(c, t)), cur: P.cut } : { tabs: o.tabs.map((x, i) => (x.list ? faced(x, T[i]) : x)), cur: P.tab })) + toolBtns({ lead: tab.span && !o.span ? nav(tab.span) : "", keys: tab.keys.filter((k) => (k !== "add" || tab.list.make || tab.list.adder) && (k !== "search" || t.mode !== DASH)), on: { settings: P.tools, aside: P.aside, search: !!P.q }, dirty: t.dirty ? Math.max(1, Object.values(changed(t)).filter(Boolean).length) : 0, filter: !!t.tbl && t.tbl.state().filter.rules.some(live), find: P.find, chips: t.tbl ? cutChip(t).concat(wordChip(t), fchips(t).map((i) => chipOf(t, i))) : [], add: tab.list ? ((tab.list.make || tab.list.adder || {}).name || tab.list.noun + " 추가") : "" }), under: tab.list && P.tools ? viewRow() : "" }));
+      row: (o.span ? nav(o.span) : tabs(C ? { tabs: C.map((c, i) => Object.assign(faced(c, t), { num: nums()[i] })), cur: P.cut } : { tabs: o.tabs.map((x, i) => (x.list ? faced(x, T[i]) : x)), cur: P.tab })) + toolBtns({ lead: tab.span && !o.span ? nav(tab.span) : "", keys: tab.keys.filter((k) => (k !== "add" || tab.list.make || tab.list.adder) && (k !== "search" || t.mode !== DASH)), on: { settings: P.tools, aside: P.aside, search: !!P.q }, dirty: t.dirty ? Math.max(1, Object.values(changed(t)).filter(Boolean).length) : 0, filter: !!t.tbl && t.tbl.state().filter.rules.some(live), find: P.find, chips: t.tbl ? cutChip(t).concat(wordChip(t), fchips(t).map((i) => chipOf(t, i))) : [], add: tab.list ? ((tab.list.make || tab.list.adder || {}).name || tab.list.noun + " 추가") : "" }), under: tab.list && P.tools ? viewRow() : "" }));
     if (FP) FP.sync();
     popDraw(); const pe = flEl.querySelector(".vp");   /* 판 자리: 누른 단추의 오른쪽 끝에 맞춤 · 창 아래로 넘치지 않게 */
     if (pe) { const b = headEl.querySelector('.ps-b[aria-pressed="true"]').getBoundingClientRect(), h = pe.offsetParent.getBoundingClientRect(); pe.style.setProperty("--pop-x", Math.round(h.right - b.right) + "px"); pe.style.setProperty("--pop-y", Math.round(h.bottom) + "px"); }
@@ -309,6 +313,7 @@ export function page(box, o, hk) {
     const r = arrange(rows.filter((row) => !S0.has(row)), { same: by.length ? (row, col) => { const g = by.find((x) => x.col === col); return String(L.value(row, g ? g.id : col)); } : null, sort: S.sort, group: S.group, cols: info, keep: t.held == null ? null : { row: t.held, at: S.rows.indexOf(t.held) },
       text: (row, col) => sortText(L, row, col) });
     t.tbl.send({ type: "rowsChanged", rows: t.mode === "피드" ? low.concat(r.rows) : r.rows.concat(low), heads: S.group.length ? r.heads.map((h) => h.concat(low)) : null, near, dim });
+    if (told() !== toldAt) head();
   }
   /* 값이 바뀌면 줄을 다시 세워야 하는가 */
   const placed = (i) => sorted(i) || (!!T[i].tbl && (cutting() || sieved(i)));

@@ -18,6 +18,7 @@ import { talk } from "../talk/draw.js";
 import { actJobs } from "./acts.js";
 import { askForm, startOf } from "./form.js";
 import { partList } from "./part-list.js";
+import { countOf } from "./counts.mjs";
 import { columns, cuts, groups, headKey, look, pages, rowViews, way } from "./fields.mjs";
 
 const LOCK = "바꿀 권한이 없는 칸입니다", TONE = ["파랑-1", "파랑-7-2"], INFO = { icon: "doc" }, TABLE = { icon: "table" };
@@ -127,7 +128,7 @@ export function serverList(m, own, SPEC, whose) {
   const grid = GRIDS[m.part] && GRIDS[m.part]({ val: words, id: cellOf, at, lists: all, opts: (k) => optsOf(k).map((x) => x.v), tone: (k, v) => toneOf((optsOf(k).find((x) => x.v === v) || {}).c) });
   const when = COLS[m.date] && !COLS[m.date].ro && COLS[m.date].input === "날짜";
   return {
-    key: m.key, title: m.name, icon: m.icon, tone, noun: m.noun, cuts: parts.map((c) => Object.assign({}, TABLE, c)), tabs: [Object.assign({ key: "list", label: m.name }, TABLE)],
+    key: m.key, title: m.name, icon: m.icon, tone, noun: m.noun, cuts: parts.map((c) => Object.assign({ count: countOf(m.key, c.label) }, TABLE, c)), tabs: [Object.assign({ key: "list", label: m.name }, TABLE)],
     load, text: val, value: val, save: X.save || STU.save, preview: STU.preview, trash: STU.trash, restore: STU.restore, watch: (f) => { const A = [STU.watch(f), PH.watch(f)]; return () => A.forEach((x) => x()); }, photo: PH, self: !!m.self, renamed: (f) => { NAMED.add(f); return () => NAMED.delete(f); },
     make: adds && !m.self ? Object.assign({ need, unit: m.unit, add: STU.add, sync: STU.sync, why: noAdd, fit, follow, twin, ask: MK.ask, name: MK.name }, X.make) : null, adder, chips, sort: m.sort, empty: m.self && BRANCH.isAll() ? "관을 하나 골라 주세요" : m.empty, help: m.help,
     span: unit && { unit, now: () => rows.span, label: () => rows.span.label, go(n) { day = typeof n === "string" ? n : n ? step(unit, day, n) : now(); rows.span = span(unit, day); } }, expand: (row) => !!goTo(row), goTo,
