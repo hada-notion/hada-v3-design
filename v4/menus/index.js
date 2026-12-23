@@ -4,11 +4,12 @@
 import { calViews, drawable, sheets, sums } from "./fields.mjs";
 import { serverList, sheetSet } from "./server-list.js";
 import { studentParts } from "./student-list.js";
+import { examList } from "./exam-list.js";
 import { optionList } from "./option-list.js";
 import { trashList } from "./trash-list.js";
 import { SRV } from "../server/server.js";
 
-const OWN = { "학생/학생 목록": studentParts }, KEEP = new Map(), PART = { "휴지통": trashList, "옵션표": optionList };   /* 보기(slice) 하나로 그리지 않는 메뉴 */
+const OWN = { "학생/학생 목록": studentParts }, KEEP = new Map(), PART = { "휴지통": trashList, "옵션표": optionList, "시험표": examList };   /* 보기(slice) 하나로 그리지 않는 메뉴 */
 export function screenOf(m, group, SPEC) {
   const parts = m && sheets(m, SPEC.at); if (!m || (!PART[m.part] && !parts && !drawable(m) && !calViews(m).length && !sums(m))) return null;
   const others = [...(m.pages || []).map((p) => p.open), (m.go || {}).menu, m.page].filter(Boolean).map(SPEC.at), t = JSON.stringify([m, group, others]), env = { all: SPEC.all, at: SPEC.at, icon: SPEC.icon, own: OWN }, was = KEEP.get(m.key); if (was && was.t === t) return was.spec;
