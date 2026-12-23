@@ -9,3 +9,7 @@ test('condOf: 없으면 늘 맞음 · { 열: [값] } · 조건 목록은 모두'
 test('from · to: 그 사이의 날(양 끝 포함) · 점으로 적은 날도 · 빈 값은 아님', () => {
   const m = cond({ col: '날', from: '2026-12-01', to: '2026-12-31' }); assert.deepEqual(['2026.12.01', '2026-12-31', '2026.11.30', '2027-01-01', ''].map((날) => m(get({ 날 }))), [true, true, false, false, false]);
 });
+test('soon: 오늘부터 n일 안(양 끝 포함) · over: 다른 열보다 큰 수(빈 값은 아님)', () => {
+  const m = cond({ col: '날', soon: 14 }, '2026-12-23'); assert.deepEqual(['2026.12.23', '2027-01-06', '2027-01-07', '2026-12-22', ''].map((날) => m(get({ 날 }))), [true, true, false, false, false]);
+  const o = cond({ col: '가', over: '나' }); assert.deepEqual([['12', '10'], ['10', '10'], ['1,200', '300'], ['5', ''], ['', '3']].map(([가, 나]) => o(get({ 가, 나 }))), [true, false, true, false, false]);
+});
