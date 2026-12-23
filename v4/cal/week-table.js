@@ -9,11 +9,13 @@ import { onDay } from "./logic.mjs";
 const boxCss = css`
 .cw-b{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column}
 .cw-b>.cr{flex:none}
+.cw-b>.cr .cx-ev{display:block;width:100%;height:auto;margin:0;padding:var(--간격-기본);text-align:center}
+.cw-b>.cr .cx-ev+.cx-ev{margin-top:var(--간격-붙임)}
 `;
 export function weekTable(o) {
   [calCss, crossCss, boxCss].forEach(style); const E = o.E.map((e) => Object.assign({}, e, { grab: null })), add = o.add || (() => ""), wrap = (h) => '<div class="cw-b">' + h + "</div>";
   if (!o.corner) return wrap(stackHtml({ days: o.days, E, dates: o.dates, today: o.today, unit: o.unit, add: (d) => add(d, "") }));
-  const who = new Map(E.map((e) => [e.id, o.of(e).filter(Boolean)])), names = [...new Set((o.names || []).concat(E.flatMap((e) => who.get(e.id))))].concat(E.some((e) => !who.get(e.id).length) ? "" : []), mine = (y) => E.filter((e) => (y.k ? who.get(e.id).includes(y.k) : !who.get(e.id).length)), n = (L) => L.length || "", here = (L) => L.filter((e) => o.days.some((d) => e.from <= d && e.to >= d));
+  const who = new Map(E.map((e) => [e.id, o.of(e).filter(Boolean)])), names = [...new Set((o.names || []).concat(E.flatMap((e) => who.get(e.id))))].concat(E.some((e) => !who.get(e.id).length) ? "" : []), mine = (y) => E.filter((e) => (y.k ? who.get(e.id).includes(y.k) : !who.get(e.id).length));
   return !names.length ? "" : wrap(crossHtml({ name: o.name, full: true, corner: o.corner, ys: names.map((k) => ({ k, t: k || "미정", face: k && o.face ? o.face(k) : "" })), xs: o.days.map((d) => ({ k: d, t: DOW[weekday(d)], s: o.dates ? d.slice(5).replace("-", ".") : "", hue: d === o.today ? " now" : [" sun", , , , , , " sat"][weekday(d)] })),
-    cell: (y, x) => pile(onDay(mine(y), x.k), o.more), add: (y, x) => add(x.k, y.k), ends: [{ t: "합계", at: (y) => n(here(mine(y))) }], foot: [{ t: "합계", at: (x) => n(onDay(E, x.k)) }] }));   /* 빈 것은 맨 아래 */
+    cell: (y, x) => pile(onDay(mine(y), x.k), o.more), add: (y, x) => add(x.k, y.k) }));   /* 빈 것은 맨 아래 */
 }

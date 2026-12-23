@@ -122,7 +122,7 @@ export function calView(host, spec, env) {
   function sideTo(x) { const el = box.querySelector(".cx"); if (!el) return; el.at = sideKey(); if (el.scrollWidth <= el.clientWidth) return; const d = el.querySelector('.cx-n.now,[data-day="' + now.day + '"]'); el.scrollLeft = x != null ? x : d ? d.getBoundingClientRect().right - el.getBoundingClientRect().right + el.clientWidth / 2 : 0; }
   /* 주간의 「표」 — 담당 · 강의실처럼 여럿이면 줄마다 하나씩 */
   const table1 = (o) => { const k = look().row; return weekTable({ name: "주간 표", corner: k, days: weekOf(now.day, look().wd), E: o.E, of: (e) => valueOf(e, k).split(", "), names: [...new Set(o.E.flatMap((e) => valueOf(e, k).split(", ")))].filter(Boolean).sort((a, b) => a.localeCompare(b, "ko", { numeric: true })), dates: true, today: o.today, more: true }) || stateBox({ icon: "info", title: term().label + " 일정이 없습니다" }); };
-  const roster = (o) => { const [staff, hours, leaves] = STAFF.map((k) => ((got[k] || {}).ok ? got[k].rows : [])); return rosterHtml(Object.assign(o, { staff, hours, leaves })) || (got[STAFF[0]] ? stateBox({ icon: "info", title: "근무하는 직원이 없습니다" }) : ""); };
+  const roster = (o) => { const [staff, hours, leaves] = STAFF.map((k) => ((got[k] || {}).ok ? got[k].rows : [])); return rosterHtml(Object.assign(o, { staff, hours, leaves, work: toneOf("초록"), away: toneOf("빨강") })) || (got[STAFF[0]] ? stateBox({ icon: "info", title: "근무하는 직원이 없습니다" }) : ""); };
   /* 눈금 사이 높이는 그대로 두고 단계만 바뀜 = 60분일 때의 높이(24시간이 화면에 가득)를 단계만큼 늘림 */
   const tall = (el) => { el.style.minHeight = ""; if (look().gap < HOUR) el.style.minHeight = (el.offsetHeight * HOUR) / look().gap + "px"; };
   /* 한 칸에 들어가는 줄 수 = 실제로 놓인 한 주의 높이로 */
@@ -131,7 +131,7 @@ export function calView(host, spec, env) {
     const w = box.querySelector(".cx-w"), c = getComputedStyle(w), px = (s) => parseFloat(s), one = N["크기-26"] + N["간격-붙임"], n = box.querySelectorAll(".cx-w").length, all = box.clientHeight - px(getComputedStyle(w.parentElement).paddingBottom) - w.parentElement.firstChild.offsetHeight;
     return Math.max(2, Math.floor((Math.max(all / n, px(c.minHeight)) - N["크기-32"]) / one));
   }
-  const mark = () => box.querySelectorAll(".cx-ev,.cw-e[data-id]").forEach((b) => b.classList.toggle("on", !!cur && b.dataset.id.split(",").includes(cur.id)));
+  const mark = () => box.querySelectorAll(".cx-ev,.cr-b[data-id]").forEach((b) => b.classList.toggle("on", !!cur && b.dataset.id.split(",").includes(cur.id)));
 
   // ── 공통 일정 보조창 ──
   const asideOn = () => !!asideEl.firstChild;
