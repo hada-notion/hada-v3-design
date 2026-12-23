@@ -104,7 +104,7 @@ export const boardCss = css`
 .bd-bg.tl{left:var(--간격-기본)}
 .bd-bg.tr{right:var(--간격-기본)}
 .bd.feed .bd-in{padding:0 var(--간격-틀) var(--간격-88) 0}
-.bd-fd{width:100%;max-width:calc(var(--크기-320) * 2);box-sizing:border-box;margin:0 auto}
+.bd-fd,.bd.feed .bd-end>span{width:100%;max-width:calc(var(--크기-320) * 2);box-sizing:border-box;margin:0 auto}
 .bd.feed .bd-r{flex-direction:column;gap:var(--간격-칸여백);padding:var(--간격-묶음) var(--간격-틀)}
 .bd.feed .bd-r+.bd-r,.bd-fd>:not(:empty)+.bd-ls{border-top:var(--선-구분)}
 .bd.feed .bd-r:hover{background:var(--편집기-올림)}
