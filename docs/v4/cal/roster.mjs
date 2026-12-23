@@ -2,9 +2,9 @@
 //   CREW = 이 표의 줄이 사는 메뉴의 표 · STAFF = 같이 읽을 보기들 · rosterOf({ days [날], E 일정, staff · hours · leaves(STAFF 의 답 줄들) }) → { names [줄 이름 — 이름 차례], say { 이름: 흐린 글 }, plans [정해 둔 근무 일정] }
 //   정해 둔 근무 = 적용 기간 안의 요일 시각. 그날 적힌 근무가 있거나 승인된 휴가(반차는 빼고)면 없음 · 줄 = 재직 · 휴직 직원(그 밖의 직원은 적힌 근무가 있으면 일정이 줄을 만듦)
 // 정한 것: 서버 저장소 docs/결정/화면/캘린더-보기-글자-한-벌.md · 캘린더-주간-타임라인과-표.md
-import { dayOf, weekday } from "../core/span.mjs?v=b0b59544";
-import { plainText } from "../server/rows.mjs?v=b0b59544";
-import { minutes } from "./logic.mjs?v=b0b59544";
+import { dayOf, weekday } from "../core/span.mjs?v=e2413979";
+import { plainText } from "../server/rows.mjs?v=e2413979";
+import { minutes } from "./logic.mjs?v=e2413979";
 
 export const CREW = "work_logs", STAFF = ["직원목록", "직원근무시각", "휴가신청"];
 const DAYS = "일월화수목금토", at = (x, k) => plainText(x.cells[k]), inside = (x, a, b, d) => (!at(x, a) || dayOf(at(x, a)) <= d) && (!at(x, b) || dayOf(at(x, b)) >= d);

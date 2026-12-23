@@ -7,21 +7,21 @@
 //   묶음 머리 = 값 · n건 + 뒷 칸 1 이 단추 · 체크면 모두 바꾸는 단추(목록 = 오른쪽 끝, 카드 = 글 바로 옆 · 갤러리는 없음)
 // 규칙 · 모양 원본: 서버 저장소 docs/기준/화면/조립-넘김-목록-카드-261219.md · 보기-어긋남-261219.md 15 · 16 · 19장 · 시안/보기-시안-41판.html
 //   피드의 틀(한 판 안에 선으로 이어짐)은 이전 보드 · 갤러리의 표지 아래 줄(이름 + 값)도 이전 보드(대표 261223)
-import { css, esc, put, style } from "../core/dom.js?v=b0b59544";
-import { linkAt, linkWords } from "../core/links.js?v=b0b59544";
-import { icon } from "../icons/icon.js?v=b0b59544";
-import { people } from "../icons/avatar.js?v=b0b59544";
-import { rowIcon, rowIconCss } from "../icons/rowicon.js?v=b0b59544";
-import { toneOf } from "../inputs/pick-board/draw.js?v=b0b59544";
-import { checkCell } from "../inputs/check/draw.js?v=b0b59544";
-import * as T from "../table/logic.mjs?v=b0b59544";
-import { ICON, KINDS, bar, ratioOf, shape, slotsOf, thin, when } from "./logic.mjs?v=b0b59544";
+import { css, esc, put, style } from "../core/dom.js?v=e2413979";
+import { linkAt, linkWords } from "../core/links.js?v=e2413979";
+import { icon } from "../icons/icon.js?v=e2413979";
+import { people } from "../icons/avatar.js?v=e2413979";
+import { rowIcon, rowIconCss } from "../icons/rowicon.js?v=e2413979";
+import { toneOf } from "../inputs/pick-board/draw.js?v=e2413979";
+import { checkCell } from "../inputs/check/draw.js?v=e2413979";
+import * as T from "../table/logic.mjs?v=e2413979";
+import { ICON, KINDS, bar, ratioOf, shape, slotsOf, thin, when } from "./logic.mjs?v=e2413979";
 
 export const boardCss = css`
 .bd{height:100%;overflow-y:auto;outline:none;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9);--칸-왼:0}
 .bd-in{min-height:100%;box-sizing:border-box;padding-bottom:var(--간격-틀)}
-.bd .ri{width:var(--크기-40);height:var(--크기-40)}
-.bd .ri>svg{width:var(--크기-20);height:var(--크기-20);stroke-width:1.8}
+.bd .ri.pic{width:var(--크기-40);height:var(--크기-40)}
+.bd .ri>svg{width:var(--크기-20);height:var(--크기-20)}
 .bd-r{position:relative;display:flex;box-sizing:border-box;cursor:pointer}
 .bd-r.dm{opacity:.5}
 .bd-m,.bw-f{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--간격-붙임)}   /* .bw-f = 피드 쓰기 상자(write.js)의 같은 칸 */
@@ -63,8 +63,6 @@ export const boardCss = css`
 .bd-new>svg{flex:none}
 .bd.list .bd-in{padding-right:var(--간격-틀)}
 .bd.list .bd-new{width:100%;height:var(--크기-64);padding:0 var(--간격-기본);gap:var(--간격-칸여백);font-weight:var(--굵기-500);color:var(--회색-6)}
-.bd.list .bd-new>svg{margin:0 var(--간격-10)}
-.bd.list .ri>svg{width:var(--크기-22);height:var(--크기-22)}
 .bd.list .bd-r{align-items:center;gap:var(--간격-칸여백);min-height:var(--크기-64);padding:var(--간격-칸여백) var(--크기-40) var(--간격-칸여백) var(--간격-기본);border-bottom:var(--선-구분)}
 .bd.list .bd-r:hover{background:var(--회색-2)}
 .bd-r.on{box-shadow:inset 0 0 0 var(--선-굵게) var(--강조)}

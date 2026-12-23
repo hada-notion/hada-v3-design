@@ -1,15 +1,15 @@
 // 학부모 보고서의 화면 — PAGES[이름](C, 길) → Promise(글을 돌려주는 함수). 읽기는 C 로만, 그리기는 look.js 로만.
 //   C = { get(보고서 id) , some([id]) 여럿(못 읽은 것은 빠짐) , letter(달) , list() 받은 보고서 줄 , student() , day 오늘 , pick(어느 것, 처음 값) 고른 값 , on(이름) 펼침 · 숨김 , fee 수강료 화면이 있나 }
 //   길 = home · feed { cls } 비교과만 · report { id · 받은 것이 없으면 cls } · cal { cls, m } · book { cls } · record { cls, title } · plan { cls } · letter { m }. 누름(data-a): open(보고서) · class(클래스로 들어감 = 최근 보고서 · 비교과는 소식) · fee(수강료) · rep(앞뒤) · pick · tog · month · book · letter · print
-import { esc } from "../core/dom.js?v=b0b59544";
-import { icon } from "../icons/icon.js?v=b0b59544";
-import { step, weekday } from "../core/span.mjs?v=b0b59544";
-import { seg } from "../page/seg.js?v=b0b59544";
-import { lanes, monthWeeks } from "../cal/logic.mjs?v=b0b59544";
-import { docHtml } from "./doc.js?v=b0b59544";
-import { chart } from "./chart.js?v=b0b59544";
-import * as D from "./data.mjs?v=b0b59544";
-import { bars, blank, feedTop, go, li, mark, nums, pager, pickTabs, post, say, score, sec, stateMark, stateWord, tone } from "./look.js?v=b0b59544";
+import { esc } from "../core/dom.js?v=e2413979";
+import { icon } from "../icons/icon.js?v=e2413979";
+import { step, weekday } from "../core/span.mjs?v=e2413979";
+import { seg } from "../page/seg.js?v=e2413979";
+import { lanes, monthWeeks } from "../cal/logic.mjs?v=e2413979";
+import { docHtml } from "./doc.js?v=e2413979";
+import { chart } from "./chart.js?v=e2413979";
+import * as D from "./data.mjs?v=e2413979";
+import { bars, blank, feedTop, go, li, mark, nums, pager, pickTabs, post, say, score, sec, stateMark, stateWord, tone } from "./look.js?v=e2413979";
 const head = (t, sub) => "<h1>" + esc(t) + '</h1><p class="rp-s1">' + esc(sub) + "</p>", RATE = [["출석률", "출석", "%"], ["과제이행률", "과제", "%"]];
 const isPhoto = (u) => typeof u === "string" && /^(https:\/\/|data:image\/)/.test(u), cover = (b) => '<span class="rp-cv">' + (isPhoto(b.cover) ? '<img src="' + esc(b.cover) + '" alt="">' : D.isProg(b) ? icon("star", 22, 1.8) : esc(b.title.slice(0, 2))) + "</span>";
 const KIN = { 학습: ["book", "blue"], 과제: ["check", "late"], 테스트: ["edit", "good"] }, kin = (k) => ({ icon: KIN[k][0], tone: KIN[k][1] });

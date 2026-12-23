@@ -4,18 +4,18 @@
 //   cellWidth(열 선언, 글로 본 값들) → 너비를 정한 열 선언 · cellOpen(열 선언, 표가 준 req, { value 지금 값, of(열) 그 줄의 다른 칸 값, put(값) 저장(범위면 범위의 줄 모두 — req.rows), notice, over(닫힘), esc(버리고 닫힘) }) = 그 칸의 입력기를 열어 표와 이음
 // 규칙: 서버 저장소 docs/기준/화면/상태.md 2장(추정 값 = 흐린 글 '(추정)') · docs/결정/화면/줄-아이콘.md
 // 모양 원본: tools/parts/tpl/table-grid.html(이름 칸 = 아이콘 상자 + 간격-기본 + 이름) · tools/menus/parts/info-lib.js(ivDim 흐린 글 회색-5)
-import { css, esc, style } from "../core/dom.js?v=b0b59544";
-import { linkWords } from "../core/links.js?v=b0b59544";
-import { people } from "../icons/avatar.js?v=b0b59544";
-import { linked, rowIconCss, rowIcon } from "../icons/rowicon.js?v=b0b59544";
-import { errNote } from "../inputs/text/draw.js?v=b0b59544";
-import { mateOf } from "../inputs/date-board/logic.mjs?v=b0b59544";
-import { EST } from "../paste/own.mjs?v=b0b59544";
-import { inputOf } from "./inputs.js?v=b0b59544";
-import { N } from "../values/values.js?v=b0b59544";
+import { css, esc, style } from "../core/dom.js?v=e2413979";
+import { linkWords } from "../core/links.js?v=e2413979";
+import { people } from "../icons/avatar.js?v=e2413979";
+import { linked, rowIconCss, rowIcon } from "../icons/rowicon.js?v=e2413979";
+import { errNote } from "../inputs/text/draw.js?v=e2413979";
+import { mateOf } from "../inputs/date-board/logic.mjs?v=e2413979";
+import { EST } from "../paste/own.mjs?v=e2413979";
+import { inputOf } from "./inputs.js?v=e2413979";
+import { N } from "../values/values.js?v=e2413979";
 
 export const cellCss = css`
-.cl-lead{display:flex;align-items:center;gap:var(--간격-기본);min-width:0}
+.cl-lead{min-width:0;display:flex;align-items:center;gap:var(--간격-붙임)}
 .cl-t{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .cl-hot{color:var(--주황-7)}
 .cl-dim{color:var(--회색-5)}
@@ -60,7 +60,7 @@ export function cellHtml(c, v, x) {
   if (x.bad) h = '<span class="cl-t">' + esc(x.bad.t) + "</span>";
   else if (est) h = '<span class="cl-t cl-dim">' + esc(est + EST) + "</span>";
   else { if (h == null) h = esc(x.text); if (!h.includes("<")) h = '<span class="cl-t">' + h + "</span>"; }
-  if (x.icon) h = '<span class="cl-lead">' + rowIcon(x.icon) + h + "</span>";
+  if (x.icon && !/class="(lk-m|av)[" ]/.test(h)) h = '<span class="cl-lead">' + rowIcon(x.icon) + h + "</span>";   /* 값에 이미 표지가 있으면(이어진 자료가 이름인 표) 하나만 */
   if (x.bad) h += '<span class="cl-bad">' + (x.bad.on ? errNote(x.bad.err) : "") + "</span>";
   return h;
 }

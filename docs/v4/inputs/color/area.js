@@ -1,8 +1,8 @@
 // 색 영역 — 색 영역 · 색상 막대 · R G B. 색 추가(이름 붙이는 색)와 직접 고르기(색코드 값)가 같이 쓴다. 값의 저장 · 검사는 모른다.
 //   colorArea(box, 끌 때 부르는 함수(색코드)) → { set(색코드) 밖에서 바꿈 }
 // 모양 · 동작 원본: tools/menus/parts/grid-lib.js colorPickInit(색 영역 140 · 막대 12 · 손잡이 14/16 · 견본 30 · R G B 칸)
-import { css, style } from "../../core/dom.js?v=b0b59544";
-import { fromHsv, toHsv } from "./logic.mjs?v=b0b59544";
+import { css, style } from "../../core/dom.js?v=e2413979";
+import { fromHsv, toHsv } from "./logic.mjs?v=e2413979";
 
 export const areaCss = css`
 .ca{display:flex;flex-direction:column;gap:var(--간격-칸여백);user-select:none}
