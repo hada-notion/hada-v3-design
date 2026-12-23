@@ -3,6 +3,7 @@
 //     host = 자리가 주는 상자(position:relative). o = 작동 층 init 에 넘기는 값 그대로 + size('칸' = 표 칸에 꼭 맞춤 · 그 밖 = 줄 높이 36) · el(자리가 이미 가진 키 받는 요소 — 표 칸) · ph(빈 값 흐린 글)
 //       opts 는 목록 또는 목록을 돌려주는 함수(열 때마다 다시 읽음) · edit = 옵션을 여기서 고치는 자리(값 또는 돌려주는 함수, 없으면 고르기만): { add(글) 새 값 · order([값]) · color(값, 색 이름) · name(값, 새 이름) · remove(값) 목록에서 뺌 — add · name · remove 는 셋이 같이 있거나 없음(서버가 정한 목록 = 색 · 순서만) }
 //         모두 부르는 즉시 opts 가 바뀌고 Promise{ ok, why } 를 준다. 거절이면 opts 를 되돌려 둔 채 why
+//       flat = 칸 없이 목록을 펼친 채로 놓음(옵션 화면의 값 판): 고르지 않고 · 줄을 누르면 ⋯ 판 · 닫히지 않음
 //     cb(효과) = 자리가 받을 것: save{v 글 — 여럿이면 ', ' 로 이은 글} · enter(고르고 닫힘) · cancel(Esc · 칸 누름으로 판만 닫힘) · next · prev · drop(고름 풀림) · notice · make · recent
 //     send(ev) = 자리가 넣는 것: press(한 번 = 고름 · 한 번 더 = 엶) · focus · blur · open{text?} · compose · set{v}
 //   pickCell(o, 값) → 닫힌 모습 글(HTML) — 표 칸이 입력기를 열지 않고 그릴 때
@@ -10,14 +11,14 @@
 // 닫힌 모습: 상태(선택지의 dot) = 점 + 글자 · 옵션 = 색 칩(고정 10색 · 색 이름은 선택지의 c · '없음' = 글만) · 이어진 값(kind 가 있는 값) = 밑줄 글. 자리가 무엇인지 모른다.
 // 모양 원본: tools/parts/tpl/pick-rows.html(줄 높이 32 · 묶음 머리 · 방향키 자리 바탕 · ✓) · tools/menus/parts/opt-lib.js optChipCss(칩 24 · 좌우 8 · 모서리 6 · 12/600) · tools/menus/parts/core/04-js.txt OPTPAL0(10색)
 //   · tools/menus/parts/title-row.html 칸 목록 상자(안쪽 4 · 모서리 큰 · 팝오버 그림자 · 폭 320까지) · 찾기 칸 · 손잡이 · ✓ · ⋯ = 시안 Inputs ③(대표 261223). ⋯ 판의 색 줄 = 색 입력기와 같은 것
-import { css, esc, put, style } from "../../core/dom.js?v=4548af28";
-import { place } from "../../core/pop.js?v=4548af28";
-import { icon } from "../../icons/icon.js?v=4548af28";
-import { linked } from "../../icons/rowicon.js?v=4548af28";
-import { people } from "../../icons/avatar.js?v=4548af28";
-import { colorCss, colorHead, colorRow } from "../color/draw.js?v=4548af28";
-import { faceCss } from "../face.js?v=4548af28";
-import * as L from "./logic.mjs?v=4548af28";
+import { css, esc, put, style } from "../../core/dom.js?v=49f1e137";
+import { place } from "../../core/pop.js?v=49f1e137";
+import { icon } from "../../icons/icon.js?v=49f1e137";
+import { linked } from "../../icons/rowicon.js?v=49f1e137";
+import { people } from "../../icons/avatar.js?v=49f1e137";
+import { colorCss, colorHead, colorRow } from "../color/draw.js?v=49f1e137";
+import { faceCss } from "../face.js?v=49f1e137";
+import * as L from "./logic.mjs?v=49f1e137";
 
 export const pickCss = css`
 .pk{border-radius:var(--모서리-4);box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-붙임);min-width:0;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);outline:none;cursor:pointer;font-size:var(--글자-14);color:var(--회색-9)}
@@ -29,6 +30,9 @@ export const pickCss = css`
 .pk-chip{display:inline-flex;align-items:center;box-sizing:border-box;flex:0 1 auto;min-width:0;height:var(--크기-24);padding:0 var(--간격-기본);border-radius:var(--모서리-4);font-size:var(--글자-12);font-weight:var(--굵기-600);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--bg);color:var(--ink)}
 .pk-link{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pk-link[data-ln]{text-decoration:underline;text-underline-offset:var(--간격-2)}
+.pk.flat{display:none}
+.pk-pop.flat{position:relative;width:auto;max-width:none;max-height:none;padding:0;background:transparent;box-shadow:none}
+.flat>.pk-list{overflow:visible}
 /* 정보 줄처럼 높이가 늘어나는 자리 · 펼친 목록: 긴 이름을 자르지 않고 줄바꿈(대표 261223). 표 칸은 줄 높이가 정해져 있어 한 줄 */
 .pk.sz-m{padding-block:var(--간격-6)}
 .sz-m .pk-vals{flex-wrap:wrap}
@@ -111,19 +115,19 @@ export function pickInput(host, o, cb) {
   function paint() {
     if (dead) return;
     const v = L.view(s);
-    box.className = "pk " + (o.size === "칸" ? "sz-cell" : "sz-m") + (v.open ? " on" : "");
+    box.className = "pk " + (o.size === "칸" ? "sz-cell" : "sz-m") + (v.open ? " on" : "") + (o.flat ? " flat" : "");
     box.setAttribute("aria-expanded", String(v.open));
     box.innerHTML = '<span class="pk-vals">' + (v.picked.length ? many(v.picked, o.link) : '<span class="pk-ph">' + esc(o.ph || "") + "</span>") + "</span>"
       + (v.open ? '<span class="pk-ic">' + icon("down", IC) + "</span>" : sel && v.icon ? '<span class="pk-ic" title="' + esc(v.iconTitle) + '">' + icon(v.icon === "계산" ? "calc" : "lock", IC) + "</span>" : "");
     if (!v.open) { if (pop) { pop.remove(); pop = findEl = listEl = tail = menu = nameEl = null; } return; }
     if (!pop) {
-      pop = document.createElement("div"); pop.className = "pk-pop";
+      pop = document.createElement("div"); pop.className = "pk-pop" + (o.flat ? " flat" : "");
       pop.innerHTML = '<input class="pk-find" type="text" autocomplete="off" spellcheck="false" aria-label="찾기"><div class="pk-list" role="listbox"></div><div class="pk-cnt" role="status"></div>';
       findEl = pop.firstChild; listEl = findEl.nextSibling; tail = pop.lastChild;
       if (s.multi) listEl.setAttribute("aria-multiselectable", "true");
       pop.addEventListener("mousedown", (e) => { if (e.target !== findEl && e.target !== nameEl) e.preventDefault(); });   /* 줄을 눌러도 초점이 칸 · 찾기 칸에 남게 */
       pop.addEventListener("click", (e) => { e.stopPropagation(); if (menu && menu.contains(e.target)) { if (e.target.closest(".pk-del")) { step({ type: "remove" }); back(); return; } const c = e.target.closest("[data-c]"); if (c) step({ type: "color", c: c.dataset.c }); return; }
-        const m = e.target.closest("[data-mo]"), r = e.target.closest("[data-pk]"); if (m || menu) menuGo(m ? m.dataset.mo : null); else if (r) step({ type: "pick", key: r.dataset.pk }); });   /* 자리의 누름(고름 · 다시 엶)으로 번지지 않게 */
+        const m = e.target.closest("[data-mo]"), r = e.target.closest("[data-pk]"); if (m || menu) menuGo(m ? m.dataset.mo : null); else if (r && o.flat && r.querySelector(".pk-more")) menuGo(r.querySelector(".pk-more").dataset.mo); else if (r && (!o.flat || /^add|^make/.test(r.dataset.pk))) step({ type: "pick", key: r.dataset.pk }); });   /* 자리의 누름(고름 · 다시 엶)으로 번지지 않게 */
       findEl.addEventListener("input", (e) => { if (!composing && !e.isComposing) step({ type: "input", text: findEl.value }); });
       findEl.addEventListener("compositionend", () => step({ type: "input", text: findEl.value }));
       findEl.addEventListener("keydown", key); findEl.addEventListener("focusout", out);
@@ -135,7 +139,7 @@ export function pickInput(host, o, cb) {
     if (document.activeElement !== findEl && findEl.value !== v.find.text) findEl.value = v.find.text;   /* 찾기 칸에서 치는 동안은 다시 쓰지 않음(한글 조합) */
     listEl.innerHTML = v.rows.map(rowHtml).join("") + (v.none.on ? '<div class="pk-none">' + esc(v.none.text) + "</div>" : "");
     tail.hidden = !v.count; tail.textContent = v.count;
-    place(host, pop); paintMenu(v.menu);
+    if (!o.flat) place(host, pop); paintMenu(v.menu);
   }
   /* ⋯ 판(모양 = 노션, 대표 261223): 이름 칸 · 삭제(고칠 수 있는 목록만) · 색 줄 10개, 목록 옆에 뜸. 이름은 Enter · 밖을 누름 = 저장, Esc = 버림 · 색은 누르는 즉시 */
   function paintMenu(m) {
@@ -210,11 +214,13 @@ export function pickInput(host, o, cb) {
     p.then((r) => { if (r.ok) return; again(to || null, from); note(r.why); });
   }
   /* 까닭 알림: 판이 열려 있으면 판 맨 아래 줄(자리의 알림은 판에 가림 — 다음 동작에 사라짐), 닫혀 있으면 자리에 넘김 */
-  function note(text) { if (!pop) return say({ t: "notice", text }); tail.hidden = false; tail.textContent = text; place(host, pop); }
+  function note(text) { if (!pop) return say({ t: "notice", text }); tail.hidden = false; tail.textContent = text; if (!o.flat) place(host, pop); }
   function step(ev) {
     if (dead) return;
     if (!s.open) s = state(o, val);   /* 열 때마다 선택지를 다시 읽음 */
-    const r = L.on(s, ev); s = r.s; val = join(s.val); paint(); run(r.fx, ev);
+    const r = L.on(s, ev); s = r.s;
+    if (o.flat) { if (!s.open) s = L.on(state(o, ""), { type: "open" }).s; s = Object.assign({}, s, { val: state(o, "").val }); paint(); return run(r.fx.filter((f) => !["save", "close", "enter"].includes(f.t) && !(ev.type === "open" && f.t === "focus")), ev); }
+    val = join(s.val); paint(); run(r.fx, ev);
   }
   function clear() {   /* 고른 채 지우기 = 값 비우기 */
     if (s.ro) { step({ type: "open" }); return; }
@@ -256,7 +262,7 @@ export function pickInput(host, o, cb) {
     else if (T === "compose") { composing = true; step({ type: "open" }); }   /* 한글 조합이 이미 시작됨: 판만 열어 두고, 조합이 끝난 글자를 찾는 글로 잇는다 */
     else if (T === "blur") { if (s.menu != null && nameEl) step({ type: "menu", text: nameEl.value }); if (s.open) step({ type: "blur" }); else if (sel) { sel = false; paint(); say({ t: "drop" }); } }
   }
-  paint();
+  if (o.flat) step({ type: "open" }); else paint();
 
   return {
     el, send, value: () => val, view: () => Object.assign(L.view(s), { mode: mode() }),

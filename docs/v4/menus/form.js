@@ -3,12 +3,12 @@
 //     H = { rows(보기, 기간) → Promise([줄] | null), list(목록) → 선택지, face(보기, 줄) → 표지, me 내 직원 id }
 //   startOf(처음 값, 열 선언, { me(열) , day }) → 화면 값. 말: today · now · me · tab · at(누른 날짜, 없으면 보는 날) · { is 값 } — { of 다른 항목 }은 부르는 쪽이 따라가게 함
 // 꼴의 원본: 서버 저장소 docs/화면-창구-연결.md 판 160(ask · make) · 161(start · list · opts · 금액)
-import { condOf } from "../core/cond.mjs?v=4548af28";
-import { josa } from "../core/josa.mjs?v=4548af28";
-import { dayOf, step, ymd } from "../core/span.mjs?v=4548af28";
-import { CODEC, cellText } from "../server/rows.mjs?v=4548af28";
-import { subWin } from "../view/sub-win.js?v=4548af28";
-import { columns } from "./fields.mjs?v=4548af28";
+import { condOf } from "../core/cond.mjs?v=49f1e137";
+import { josa } from "../core/josa.mjs?v=49f1e137";
+import { dayOf, step, ymd } from "../core/span.mjs?v=49f1e137";
+import { CODEC, cellText } from "../server/rows.mjs?v=49f1e137";
+import { subWin } from "../view/sub-win.js?v=49f1e137";
+import { columns } from "./fields.mjs?v=49f1e137";
 
 const at = (x, k) => cellText(x.cells[k]), nameOf = (x) => at(x, "제목") || at(x, "이름"), z2 = (n) => String(n).padStart(2, "0"), WON = /금액|숫자/;
 const dated = (f, x) => { const n = nameOf(x), d = f.dates && dayOf(at(x, f.dates.col)).replace(/-/g, "."); return !d || n.includes(d) ? n : d + " " + n; };   /* 날짜로 고르는 줄은 언제인지 보이게 */

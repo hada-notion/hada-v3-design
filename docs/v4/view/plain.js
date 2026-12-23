@@ -1,9 +1,9 @@
 // 읽는 보기 — 격자 · 교차표처럼 글로 다 그려 넣는 보기를 표(table/draw.js)와 같은 이음새로 감싼다. 어느 메뉴 · 어떤 모양인지 모른다.
 //   plain(box, o) → { send, redraw, focus, show, state, slots, chips, destroy } · o = { rows, cols, noun, name 보기 이름, lead 줄을 고를 때의 열, draw(줄들) → 글(줄 하나 = data-id), top(box) 처음 한 번 굴릴 자리, after() 그릴 때마다, link 다른 자료를 가리키는 열, drag 끌기(cal/drag.js dragOn 의 것 — over 는 여기서) 있으면, onSel, fx }
 //   누름 = 고르고 보조창 · 한 번 더 = 그 자료로(link) · 방향키 = 앞 · 뒤 줄 · Enter · Space = 보조창 · Esc = 풂 · Ctrl+Z · Ctrl+Y · 우클릭 = 줄 메뉴
-import { dragOn } from "../cal/drag.js?v=4548af28";
-import * as T from "../table/logic.mjs?v=4548af28";
-import { css, put, style } from "../core/dom.js?v=4548af28";
+import { dragOn } from "../cal/drag.js?v=49f1e137";
+import * as T from "../table/logic.mjs?v=49f1e137";
+import { css, put, style } from "../core/dom.js?v=49f1e137";
 const plainCss = css`
 .pn{height:100%;box-sizing:border-box;display:flex;flex-direction:column;overflow:auto;outline:none}
 `;
