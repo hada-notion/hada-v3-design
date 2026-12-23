@@ -7,15 +7,15 @@
 //   묶음 머리 = 값 · n건 + 뒷 칸 1 이 단추 · 체크면 모두 바꾸는 단추(목록 = 오른쪽 끝, 카드 = 글 바로 옆 · 갤러리는 없음)
 // 규칙 · 모양 원본: 서버 저장소 docs/기준/화면/조립-넘김-목록-카드-261219.md · 보기-어긋남-261219.md 15 · 16 · 19장 · 시안/보기-시안-41판.html
 //   피드의 틀(한 판 안에 선으로 이어짐)은 이전 보드 · 갤러리의 표지 아래 줄(이름 + 값)도 이전 보드(대표 261223)
-import { css, esc, put, style } from "../core/dom.js?v=bc099de7";
-import { linkAt, linkWords } from "../core/links.js?v=bc099de7";
-import { icon } from "../icons/icon.js?v=bc099de7";
-import { people } from "../icons/avatar.js?v=bc099de7";
-import { rowIcon, rowIconCss } from "../icons/rowicon.js?v=bc099de7";
-import { toneOf } from "../inputs/pick-board/draw.js?v=bc099de7";
-import { checkCell } from "../inputs/check/draw.js?v=bc099de7";
-import * as T from "../table/logic.mjs?v=bc099de7";
-import { ICON, KINDS, bar, ratioOf, shape, slotsOf, thin, when } from "./logic.mjs?v=bc099de7";
+import { css, esc, put, style } from "../core/dom.js?v=18c94596";
+import { linkAt, linkWords } from "../core/links.js?v=18c94596";
+import { icon } from "../icons/icon.js?v=18c94596";
+import { people } from "../icons/avatar.js?v=18c94596";
+import { rowIcon, rowIconCss } from "../icons/rowicon.js?v=18c94596";
+import { toneOf } from "../inputs/pick-board/draw.js?v=18c94596";
+import { checkCell } from "../inputs/check/draw.js?v=18c94596";
+import * as T from "../table/logic.mjs?v=18c94596";
+import { ICON, KINDS, bar, ratioOf, shape, slotsOf, thin, when } from "./logic.mjs?v=18c94596";
 
 export const boardCss = css`
 .bd{height:100%;overflow-y:auto;outline:none;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9);--칸-왼:0}
@@ -59,6 +59,7 @@ export const boardCss = css`
 .bd-end>span{display:block;padding:var(--간격-칸여백) var(--간격-틀) var(--간격-칸여백) 0}
 .bd-new{box-sizing:border-box;border:0;background:transparent;display:flex;align-items:center;font-family:inherit;font-size:var(--글자-14);cursor:pointer}   /* 끝의 새 줄 · 새 카드 — 서버 저장소 docs/결정/화면/추가-단추-하나.md */
 .bd-new:hover{background:var(--갤러리-올림)}
+.shut .bd-new{display:none}
 .bd-new>svg{flex:none}
 .bd.list .bd-in{padding-right:var(--간격-틀)}
 .bd.list .bd-new{width:100%;height:var(--크기-64);padding:0 var(--간격-기본);gap:var(--간격-칸여백);font-weight:var(--굵기-500);color:var(--회색-6)}
