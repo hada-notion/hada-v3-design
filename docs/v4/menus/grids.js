@@ -1,10 +1,10 @@
 // 메뉴의 본문 부품(part) → 격자 · 교차표 한 장. 모양은 마스터(cal/draw.js 주간 · cross/draw.js 교차표)가, 여기는 어느 열이 어느 자리인지만.
 //   GRIDS[part](h) → (줄들, 탭이 거는 값) → 글 또는 ""(그릴 것이 없음). h = { val(줄, 열) 보이는 글, id(줄, 열) 서버가 준 값, tone(열, 값) → [바탕, 글자, 띠], opts(열) → [값], lists(보기 이름) → 읽어 둔 줄 [{ row, cells }], at(줄, 칸) }
 //   PICKS[part] = 같이 읽어 둘 보기
-import { weekOf, minutes } from "../cal/logic.mjs?v=fef2e8bc";
-import { calCss, weekHtml } from "../cal/draw.js?v=fef2e8bc";
-import { style } from "../core/dom.js?v=fef2e8bc";
-import { card, crossCss, crossHtml, mark } from "../cross/draw.js?v=fef2e8bc";
+import { weekOf, minutes } from "../cal/logic.mjs?v=5763bf72";
+import { calCss, weekHtml } from "../cal/draw.js?v=5763bf72";
+import { style } from "../core/dom.js?v=5763bf72";
+import { card, crossCss, crossHtml, mark } from "../cross/draw.js?v=5763bf72";
 const DAYS = ["월", "화", "수", "목", "금", "토", "일"], uniq = (L) => [...new Set(L)];
 export const PICKS = { "과목지도": ["코스목록", "단계목록"] };
 export const GRIDS = {

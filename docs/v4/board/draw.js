@@ -6,13 +6,13 @@
 //   누름: 줄 어디든 한 번 = 보조창 · 뒷 칸의 단추 · 체크 = 바로 바뀜 · 칩 = 고르는 목록. 키: 방향키 = 줄 옮김 · Space · Enter = 보조창 · Delete = 지우기 물음 · Ctrl+Z · Ctrl+Y · 메뉴 키 = 줄 메뉴
 //   묶음 머리 = 값 · n건 + 뒷 칸 1 이 단추 · 체크면 모두 바꾸는 단추(목록 = 오른쪽 끝, 카드 = 글 바로 옆 · 갤러리는 없음)
 // 규칙 · 모양 원본: 서버 저장소 docs/기준/화면/조립-넘김-목록-카드-261219.md · 보기-어긋남-261219.md 15 · 16 · 19장 · 시안/보기-시안-41판.html
-import { css, esc, style } from "../core/dom.js?v=fef2e8bc";
-import { icon } from "../icons/icon.js?v=fef2e8bc";
-import { rowIcon, rowIconCss } from "../icons/rowicon.js?v=fef2e8bc";
-import { toneOf } from "../inputs/pick-board/draw.js?v=fef2e8bc";
-import { checkCell } from "../inputs/check/draw.js?v=fef2e8bc";
-import * as T from "../table/logic.mjs?v=fef2e8bc";
-import { ICON, KINDS, bar, shape, slotsOf, thin, when } from "./logic.mjs?v=fef2e8bc";
+import { css, esc, style } from "../core/dom.js?v=5763bf72";
+import { icon } from "../icons/icon.js?v=5763bf72";
+import { rowIcon, rowIconCss } from "../icons/rowicon.js?v=5763bf72";
+import { toneOf } from "../inputs/pick-board/draw.js?v=5763bf72";
+import { checkCell } from "../inputs/check/draw.js?v=5763bf72";
+import * as T from "../table/logic.mjs?v=5763bf72";
+import { ICON, KINDS, bar, shape, slotsOf, thin, when } from "./logic.mjs?v=5763bf72";
 
 export const boardCss = css`
 .bd{height:100%;overflow-y:auto;outline:none;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9);--칸-왼:0}
