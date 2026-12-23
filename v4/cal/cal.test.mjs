@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { bundle, clock, lanes, minutes, monthWeeks, split, weekOf } from "./logic.mjs";
+import { bundle, clock, lanes, minutes, monthWeeks, onDay, split, weekOf } from "./logic.mjs";
 import { clean, digit, frame, turn, walk, zoom } from "./look.mjs";
+import { card, columns, ranked, sift, toolChips, valueOf } from "./props.mjs";
 import { WHOLE, editor, events, homes, needs, subsOf, tones, tops } from "./source.mjs";
 import { optionLists } from "../server/options.mjs";
 
@@ -18,7 +19,7 @@ test("줄 나누기: 여러 날 먼저 · 우선순위 먼저 · 넘치면 마�
 test("겹치는 시각은 나란히 · 끝이 없으면 한 시간 · 묶음은 겹치는 것끼리", () => {
   const E = [e("가", D[0], { s: H(16), e: H(18) }), e("나", D[0], { s: H(17) }), e("다", D[0], { s: H(18), e: H(19) })];
   assert.deepEqual(split(E).map((x) => [x.e.title, x.i, x.n, x.bottom]), [["가", 0, 2, H(18)], ["나", 1, 2, H(18)], ["다", 0, 1, H(19)]]);
-  const B = bundle(E.concat(e("회의", D[0], { s: H(16), k: 1 })), (x) => !x.k, "수업"); assert.deepEqual(B.map((x) => [x.title, x.s, x.e]), [["회의", H(16), null], ["수업 2개", H(16), H(18)], ["다", H(18), H(19)]]);
+  const B = bundle(E.concat(e("회의", D[0], { s: H(16), k: 1 })), (x) => (x.k ? "" : "수업")); assert.deepEqual(B.map((x) => [x.title, x.s, x.e]), [["회의", H(16), null], ["수업 2개", H(16), H(18)], ["다", H(18), H(19)]]);
   assert.deepEqual([clock(H(9) + 5), minutes("2026-12-22 17:10:00"), minutes("08:30:00"), minutes("")], ["09:05", 1030, 510, null]);
 });
 test("보기 설정: 기간 · 넘기기 · 키 · 확대 · 모르는 값은 처음 값", () => {
@@ -56,8 +57,18 @@ test("같은 일정 = 어느 캘린더에서나 같은 구분 · 같은 색(대�
   const MENUS = [["일정목록", "events", "제목", ["학원", "업무"]], ["학사일정목록", "school_events", "이름", ["시험"]], ["근무목록", "work_logs", "직원", ["근무", "휴가"]], ["수업목록", "lessons", "이름", ["정규", "보강", "휴강"]], ["통합캘린더", "", "", ["상담", "신규문의", "수강 시작", "종료", "휴원"]], ["통합캘린더", "", "", ["청구", "결제", "비용"]]]; let n = 0;
   MENUS.forEach(([view, table, title, chips]) => { const E = events({ view, table, title, chips }, got, O).filter((e) => homes({ view, chips }).includes(e.top)); E.forEach((e) => { n++; assert.deepEqual(face(E, tones(O, [e]))(e).slice(1), whole.get(e.src.id), view + " " + e.sub); }); }); assert.equal(n, 14);
 });
+test("도구: 고른 정렬이 겹칠 때 차례 · 필터 · 묶을 값이 없으면 그대로 · 미리보기 · 저장한 값 다듬기(대표 261223)", () => {
+  const x = (n, s, who, o) => e(n, D[0], Object.assign({ s: H(s), e: H(s) + 90, top: "수업", sub: "정규", pri: 5000, info: { 담당: who } }, o)), L = [x("가", 16, "예시 다"), x("나", 17, "예시 가"), x("다", 17, "")], opts = { 분류: ["수업"], 세부: ["정규"] };
+  assert.equal(ranked(L, [], opts), L); const R = ranked(L, [["담당", "asc"]], opts); assert.deepEqual(onDay(R, D[0]).map((y) => y.title), ["나", "가", "다"]); assert.deepEqual(split(R, true).map((y) => [y.e.title, y.i, y.n]), [["나", 0, 3], ["가", 1, 3], ["다", 2, 3]]);
+  assert.deepEqual(ranked(L, [["제목", "desc"]], opts).map((y) => y.title), ["다", "나", "가"]);
+  assert.deepEqual(sift({ any: false, rules: [["담당", "is", ["예시 가"]]] }, "20261221")(L).map((y) => y.title), ["나"]); assert.equal(sift({ any: false, rules: [] }, "")(L), L); assert.deepEqual(columns(L)[0].opts.map((o) => o.v), ["예시 가", "예시 다"]);
+  assert.deepEqual(bundle(L.concat(x("라", 16, "예시 다"), x("마", 16, "예시 다", { from: D[1], to: D[1] })), (y) => valueOf(y, "담당"), []).map((y) => y.title), ["다", "예시 다 2개", "나", "마"]);
+  assert.deepEqual(card(L[1], ["분류", "세부"]), { title: "나", rows: [["날짜", D[0].replace(/-/g, ".") + " · 17:00–18:30"], ["담당", "예시 가"]] });
+  const V = ["월간"], C = clean({ sort: [["담당", "desc"], ["없음", "asc"]], group: "없는 것", hide: ["메모", "없음"] }, V, "분류"); assert.deepEqual([C.sort, C.group, C.hide, clean(null, V, "분류").group, clean({ group: "" }, V, "분류").group], [[["담당", "desc"]], "분류", ["메모"], "분류", ""]);
+  assert.deepEqual(toolChips(C, { any: false, rules: [["담당", "is", ["예시 가"]]] }).map((c) => c.t), ["정렬 · 담당 ↓", "필터 · 담당 예시 가", "그룹화 · 분류", "숨김 1"]);
+});
 test("묶음의 색: 모두 같으면 그 색 · 섞이면 기본색 · 휴강은 빼고 봄(대표 261223)", () => {
-  const x = (n, tone, off) => e(n, D[0], { s: H(16), tone: [tone], off }), of = (...L) => bundle(L, () => true, "수업", ["기본"])[0].tone[0];
+  const x = (n, tone, off) => e(n, D[0], { s: H(16), tone: [tone], off }), of = (...L) => bundle(L, () => "수업", ["기본"])[0].tone[0];
   assert.deepEqual([of(x("가", "초록"), x("나", "초록")), of(x("가", "초록"), x("나", "파랑")), of(x("가", "회색", true), x("나", "초록")), of(x("가", "회색", true), x("나", "회색", true))], ["초록", "기본", "초록", "회색"]);
 });
 test("분류 · 세부의 순서 = 보이는 차례: 옵션 순서를 바꾸면 그대로 · 안 보이는 값은 제자리 · 옵션 하나에 세부 둘 · 목록에 없는 값은 까닭(대표 261223)", async () => {
