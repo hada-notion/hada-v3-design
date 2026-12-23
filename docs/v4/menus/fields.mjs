@@ -4,11 +4,11 @@
 //   cuts(m) → [{ key, label, 조건(core/cond.mjs) }] 목록의 탭(조건으로 나눔) · pages(m, at) → 개별 페이지의 탭 · way(m, at, 줄, 칸 값) → ⤢ 가 가는 곳 · calViews(m) → 캘린더로 그릴 보기 · sheets(m) → 탭마다 보기가 따로인 메뉴의 탭
 //   모르는 입력기 · 종류면 그것만 빼고 나머지는 그대로 만든다 · 모르는 부품은 { wait 이름 }(그 자리에 준비 중)
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 145 · 146
-import { KINDS as TEXTS } from "../inputs/text/logic.mjs?v=49f1e137";
-import { KINDS } from "../board/logic.mjs?v=49f1e137";
-import { listCodec } from "../server/rows.mjs?v=49f1e137";
-import { seen } from "../server/menu-spec.mjs?v=49f1e137";
-import { states } from "./states.mjs?v=49f1e137";
+import { KINDS as TEXTS } from "../inputs/text/logic.mjs?v=1fde34e2";
+import { KINDS } from "../board/logic.mjs?v=1fde34e2";
+import { listCodec } from "../server/rows.mjs?v=1fde34e2";
+import { seen } from "../server/menu-spec.mjs?v=1fde34e2";
+import { states } from "./states.mjs?v=1fde34e2";
 
 const AUTO = /^자동으로/;   /* 읽기만 하는 까닭 글 — 저절로 정해지는 값은 자물쇠 대신 계산 표지 */
 const THERE = "그 관으로 들어가서 고칩니다";   /* 여러 관을 한 번에 보는 자리(readonly) */
