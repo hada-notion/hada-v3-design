@@ -2,8 +2,8 @@
 //   일정 하나 = { from, to 'YYYY-MM-DD', s, e 분(시각이 없으면 null), pri 우선순위(작을수록 위), title … }
 //   monthWeeks(날짜, 주 수(5 = 그 달이 걸친 주 모두), 요일 수) → [[날짜]](월요일 시작) · weekOf(날짜, 요일 수(1 = 그날만)) → [날짜]
 //   lanes(일정들, 날짜들, 줄 수) → { bars [{ e, c 시작 칸, n 칸 수, r 줄, prev · next 앞뒤 주로 이어짐 }], more [날마다 못 보인 수] } — 우선순위 → 여러 날 → 시각 → 이름 차례. 넘치는 날은 마지막 줄을 비움
-//   split(그날 시각 있는 일정들) → [{ e, i 몇째 칸, n 칸 수 }] 겹치면 나란히 · bundle(일정들, 묶을 것인가, 이름, 섞임) → 겹치는 것끼리 하나({ list 묶인 것 }). 바탕 · 띠마다 색이 여럿 섞이면(휴강은 빼고 봄) 섞임 색(대표 261223)
-import { span, step } from "../core/span.mjs?v=9db1bbca";
+//   split(그날 시각 있는 일정들, 차례대로인가) → [{ e, i 몇째 칸, n 칸 수 }] 겹치면 나란히 — 보통은 먼저 시작한 것이 왼쪽, 차례대로면 우선순위가 앞선 것이 왼쪽 · bundle(일정들, (일정) → 묶을 값, 섞임) → 같은 날 · 같은 값이고 시각이 겹치는 것끼리 하나({ list 묶인 것 }, 제목 = 값 n개). 값이 없으면 그대로. 바탕 · 띠마다 색이 여럿 섞이면(휴강은 빼고 봄) 섞임 색(대표 261223)
+import { span, step } from "../core/span.mjs?v=a00723db";
 
 export const HOUR = 60, DAY = 24 * HOUR;
 export const weekOf = (day, n = 7) => { const from = n === 1 ? day : span("week", day).from; return Array.from({ length: n }, (_, i) => step("day", from, i)); };
@@ -14,7 +14,7 @@ export function monthWeeks(day, n = 5, d = 7) {
   return out;
 }
 const long = (e) => (e.to > e.from ? 0 : 1);
-const order = (a, b) => a.pri - b.pri || long(a) - long(b) || (a.s ?? -1) - (b.s ?? -1) || (a.from < b.from ? -1 : a.from > b.from ? 1 : 0) || a.title.localeCompare(b.title, "ko");
+export const order = (a, b) => a.pri - b.pri || long(a) - long(b) || (a.s ?? -1) - (b.s ?? -1) || (a.from < b.from ? -1 : a.from > b.from ? 1 : 0) || a.title.localeCompare(b.title, "ko");
 export const onDay = (E, day) => E.filter((e) => e.from <= day && e.to >= day).sort(order);
 export function lanes(E, days, max) {
   const used = [], all = [], D = days.length;
@@ -35,13 +35,15 @@ function groups(E) {
   E.slice().sort((a, b) => a.s - b.s || end(b) - end(a) || order(a, b)).forEach((e) => { if (e.s >= to) { out.push([]); to = -1; } out[out.length - 1].push(e); to = Math.max(to, end(e)); });
   return out;
 }
-export const split = (E) => groups(E).flatMap((g) => {
+export const split = (E, ranked) => groups(E).flatMap((g) => {
+  if (ranked) { const C = [], P = g.sort(order).map((e) => { let i = C.findIndex((c) => c.every((x) => end(x) <= e.s || x.s >= end(e))); if (i < 0) i = C.push([]) - 1; C[i].push(e); return { e, i, top: e.s, bottom: end(e) }; }); return P.map((x) => Object.assign(x, { n: C.length })); }
   const ends = [], L = g.map((e) => { let i = ends.findIndex((x) => x <= e.s); if (i < 0) i = ends.length; ends[i] = end(e); return { e, i, top: e.s, bottom: end(e) }; });
   return L.map((x) => Object.assign(x, { n: ends.length }));
 });
 const blend = (g, mix) => { const L = g.filter((e) => !e.off), t = (L[0] || g[0]).tone; return t.map((c, i) => (L.some((e) => e.tone[i] !== c) ? mix[i] : c)); };
-export function bundle(E, hit, name, mix) {
-  return E.filter((e) => !hit(e)).concat(groups(E.filter(hit)).map((g) => (g.length === 1 ? g[0] : Object.assign({}, g[0], { id: g.map((e) => e.id).join(","), title: name + " " + g.length + "개", s: g[0].s, e: Math.max(...g.map(end)), list: g, tone: blend(g, mix), off: g.every((e) => e.off), plan: g.every((e) => e.plan) }))));
+export function bundle(E, by, mix) {
+  const M = new Map(), rest = []; E.forEach((e) => { const v = e.s == null || e.from !== e.to ? "" : by(e), k = e.from + "|" + v; if (!v) rest.push(e); else M.set(k, (M.get(k) || []).concat(e)); });
+  return rest.concat([...M.values()].flatMap((L) => groups(L).map((g) => (g.length === 1 ? g[0] : Object.assign({}, g[0], { id: g.map((e) => e.id).join(","), title: by(g[0]) + " " + g.length + "개", more: "", pri: Math.min(...g.map((e) => e.pri)), s: g[0].s, e: Math.max(...g.map(end)), list: g, tone: blend(g, mix), off: g.every((e) => e.off), plan: g.every((e) => e.plan) })))));
 }
 const p2 = (n) => String(n).padStart(2, "0");
 export const clock = (m) => (m == null ? "" : p2(Math.floor(m / HOUR)) + ":" + p2(m % HOUR));

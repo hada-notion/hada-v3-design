@@ -1,15 +1,15 @@
 // 서버 줄 → 캘린더 일정. 보기마다 어느 칸이 무엇인지 여기 표 하나로 정하고, 그 밖은 메뉴 구성(server/menu-spec.mjs)이 준 것만 쓴다.
-//   needs() → 읽을 보기 이름들 · homes(메뉴 구성) → 처음 켜 둘 분류들 · events(메뉴 구성, { 보기: 답 }, 옵션, at(메뉴 key) → 구성) → [{ id, top 분류, sub 세부, title, more 이름 뒤 흐린 글, from, to, s, e, off 휴강, plan 예정 회차, sum 요약, src { t, id }, cell(칸), who [매인 학생 id], pri 옵션 순서(분류 → 세부) }]
+//   needs() → 읽을 보기 이름들 · homes(메뉴 구성) → 처음 켜 둘 분류들 · events(메뉴 구성, { 보기: 답 }, 옵션, at(메뉴 key) → 구성) → [{ id, top 분류, sub 세부, title, more 이름 뒤 흐린 글, from, to, s, e, off 휴강, plan 예정 회차, sum 요약, info { 속성 이름: 값 }(props.mjs), src { t, id }, cell(칸), who [매인 학생 id], pri 옵션 순서(분류 → 세부) }]
 //   옵션 = server/options.mjs optionLists 가 준 것 · tones(옵션, 일정들) → (일정, 분류의 색인가) → 색 이름
 //   tops(옵션) · subsOf(옵션, 일정들, 고른 분류들) → 필터 칩의 선택지 [{ v, t, c, group }] 옵션 순서대로
 //   editor(옵션, 목록들, 바뀜) → 고르기 판의 edit(색 · 순서) 또는 null — 목록이 여럿이면 바뀐 값이 든 목록만 고침. TOP = 분류의 목록, TAG = 분류마다 세부의 목록
 //   통합캘린더 줄에는 분류가 없어 줄이 온 표로 나눈다(8분류의 뜻 = 서버 저장소 docs/결정/제품/일정-분류-8가지.md). 세부 · 시각은 메뉴 목록(TWIN)을 같이 읽어 맞춤
 //   색 = 옵션 한 곳(docs/결정/화면/일정-세부-색-한-곳.md). 옵션에 색이 없는 세부 = 그 분류에서 안 쓴 색을 옵션 차례 → REST 차례로(보이는 일정과 상관없이 늘 같음)
-import { plainText } from "../server/rows.mjs?v=9db1bbca";
-import { spare } from "../server/options.mjs?v=9db1bbca";
-import { LESSON } from "../menus/states.mjs?v=9db1bbca";
-import { dayOf } from "../core/span.mjs?v=9db1bbca";
-import { minutes } from "./logic.mjs?v=9db1bbca";
+import { plainText } from "../server/rows.mjs?v=a00723db";
+import { spare } from "../server/options.mjs?v=a00723db";
+import { LESSON } from "../menus/states.mjs?v=a00723db";
+import { dayOf } from "../core/span.mjs?v=a00723db";
+import { minutes } from "./logic.mjs?v=a00723db";
 
 const ALL = "통합캘린더", OPTS = "옵션항목";
 const TOPS = { "학원": "파랑", "업무": "갈색", "근무": "빨강", "학생": "초록", "학사": "보라", "수업": "주황", "재무": "노랑", "발송": "분홍" };
@@ -17,12 +17,12 @@ const FIRST = ["학원", "업무", "학사"];   /* 통합일정에서 처음 켜
 const FROM = { students: "학생", enrollments: "학생", enrollment_pauses: "학생", student_schools: "학생", school_events: "학사", exam_notes: "학사", lessons: "수업", timetables: "수업", work_logs: "근무", leave_requests: "근무", class_charges: "재무", enrollment_adjusts: "재무", month_adjusts: "재무", payments: "재무", cash_entries: "재무" };
 /* 날짜 꼬리표 이름 → 메뉴 구성의 칩 이름(다른 것만) */
 const NAME = { "students:문의": "신규문의", "enrollments:수강 종료": "종료", "class_charges:청구 달": "청구", "month_adjusts:청구 달": "청구", "cash_entries:결제": "비용", "exam_notes:학교 시험": "시험" };
-/* 보기마다: 분류 · 세부 · 시각 · 요약에 쓸 칸 */
+/* 보기마다: 분류 · 세부 · 시각 · 요약에 쓸 칸 · info = 필터 · 정렬 · 미리보기의 속성 이름 → 칸 */
 const LIST = {
-  "일정목록": { sub: (at) => at("구분"), s: "시작시각", e: "끝시각", sum: ["장소", "기록"] },
-  "학사일정목록": { top: "학사", sub: (at) => at("구분"), more: "학교", sum: ["학교", "메모"] },
-  "수업목록": { top: "수업", sub: (at) => (at("휴강") === "true" ? "휴강" : at("클래스id") ? "정규" : "보강"), s: "시작", e: "끝", sum: ["담당", "강의실"] },   /* 보강 = 시간표 없는 수업 */
-  "근무목록": { top: "근무", sub: () => "근무", s: "출근", e: "퇴근", sum: ["메모"] },
+  "일정목록": { sub: (at) => at("구분"), s: "시작시각", e: "끝시각", sum: ["장소", "기록"], info: { 장소: "장소", 메모: "기록" } },
+  "학사일정목록": { top: "학사", sub: (at) => at("구분"), more: "학교", sum: ["학교", "메모"], info: { 학교: "학교", 메모: "메모" } },
+  "수업목록": { top: "수업", sub: (at) => (at("휴강") === "true" ? "휴강" : at("클래스id") ? "정규" : "보강"), s: "시작", e: "끝", sum: ["담당", "강의실"], info: { 담당: "담당", 클래스: "클래스", 강의실: "강의실" } },   /* 보강 = 시간표 없는 수업 */
+  "근무목록": { top: "근무", sub: () => "근무", s: "출근", e: "퇴근", sum: ["메모"], info: { 담당: "직원", 메모: "메모" } },
 };
 /* 같이 읽어 맞추는 메뉴 목록 → 그 메뉴 표와 같은 구분 · 시각 · 요약(못 읽으면 통합캘린더 줄 그대로) */
 const TWIN = { "일정목록": { table: "events", title: "제목", home: "운영/운영일정" }, "학사일정목록": { table: "school_events", title: "이름", home: "학교/학사일정" }, "수업목록": { table: "lessons", title: "이름", home: "수업/수업일정" }, "근무목록": { table: "work_logs", title: "직원", home: "직원/근무일정" } };
@@ -51,14 +51,14 @@ const kinds = (O, E) => { const memo = {}; return (top) => memo[top] ||= (() => 
 function fromList(view, m, x, work, look) {
   const D = Object.assign({}, LIST[view], look), at = get(x), from = dayOf(at("날짜")), sub = D.sub(at);
   return { id: x.row, src: { t: m.table, id: x.row }, top: D.top || (work.has(sub) ? "업무" : "학원"), sub, title: at(D.title || m.title) || at("클래스") || sub, more: D.more ? at(D.more) : "", from, to: dayOf(at("끝날짜")) || from,
-    s: D.s ? minutes(at(D.s)) : null, e: D.e ? minutes(at(D.e)) : null, off: at("휴강") === "true", sum: D.sum.map(at).filter(Boolean).join(" · "), cell: at };
+    s: D.s ? minutes(at(D.s)) : null, e: D.e ? minutes(at(D.e)) : null, off: at("휴강") === "true", sum: D.sum.map(at).filter(Boolean).join(" · "), info: Object.fromEntries(Object.entries(D.info).map(([k, c]) => [k, at(c)])), cell: at };
 }
 function fromAll(x, twin) {
   const t = x.src.t, stamp = /\d:\d\d/.test(x.date), day = dayOf(x.date), y = twin[x.src.id], who = [].concat(x.student || []); if (y) return Object.assign({}, y, { who });
   const d = stamp ? new Date(x.date.replace(" ", "T").replace(/([+-]\d{2})$/, "$1:00")) : null, extra = x.extra || {}, top = FROM[t]; if (!top) return null;
   return { who, id: [t, x.src.id, x.src.c || "", day].join(":"), src: { t, id: x.src.id }, top, sub: extra.cancelled === "true" ? "휴강" : NAME[t + ":" + x.kind] || (top === "수업" ? "정규" : x.kind), title: x.title || x.kind, more: ["학생", "재무", "근무"].includes(top) ? NAME[t + ":" + x.kind] || x.kind : "",   /* 제목이 사람 이름이라 무슨 일정인지 같이 */
     from: day, to: dayOf(x.end) || day,
-    s: d ? d.getHours() * 60 + d.getMinutes() : minutes(extra.start_time), e: minutes(extra.end_time), off: extra.cancelled === "true", plan: !!x.planned, sum: "", cell: () => "" };
+    s: d ? d.getHours() * 60 + d.getMinutes() : minutes(extra.start_time), e: minutes(extra.end_time), off: extra.cancelled === "true", plan: !!x.planned, sum: "", info: top === "근무" ? { 담당: x.title || "" } : {}, cell: () => "" };
 }
 /* 어느 캘린더든 전체 일정 하나(통합캘린더 + 자기 목록에만 있는 줄). 메뉴에 늘 거는 조건은 자기 목록의 줄에만 */
 export function events(m, got, O, at = () => null) {

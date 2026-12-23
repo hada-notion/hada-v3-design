@@ -2,14 +2,14 @@
 //   optionList(m 메뉴 구성, { call 창구 }) → 명세(server-list.js 와 같은 꼴). 줄 열쇠 = 'opt:목록 코드'
 //   어떤 목록이 있고 이름 · 묶음(탭) · 값까지 고칠 수 있는가는 서버의 표 정보(tables 의 optionLists: label · group · closed)가 정함
 // 정한 것: 서버 저장소 docs/결정/화면/옵션-화면-요약표.md(대표 261221)
-import { css, esc, put, style } from "../core/dom.js?v=9db1bbca";
-import { pickCell, pickInput } from "../inputs/pick-board/draw.js?v=9db1bbca";
-import { colorInput, hint } from "../inputs/color/draw.js?v=9db1bbca";
-import { optionLists } from "../server/options.mjs?v=9db1bbca";
-import { say } from "../server/rows.mjs?v=9db1bbca";
-import { listCss } from "../view/sub-list.js?v=9db1bbca";
-import { N } from "../values/values.js?v=9db1bbca";
-import { cuts } from "./fields.mjs?v=9db1bbca";
+import { css, esc, put, style } from "../core/dom.js?v=a00723db";
+import { pickCell, pickInput } from "../inputs/pick-board/draw.js?v=a00723db";
+import { colorInput, hint } from "../inputs/color/draw.js?v=a00723db";
+import { optionLists } from "../server/options.mjs?v=a00723db";
+import { say } from "../server/rows.mjs?v=a00723db";
+import { listCss } from "../view/sub-list.js?v=a00723db";
+import { N } from "../values/values.js?v=a00723db";
+import { cuts } from "./fields.mjs?v=a00723db";
 
 const optCss = css`
 .op-c{display:flex;align-items:center;gap:var(--간격-붙임);overflow:hidden}

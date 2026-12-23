@@ -7,8 +7,8 @@
 // 자리 기준: 서버 저장소 docs/결정/화면/머리접기-보조창-단추.md(보조창 단추 = 도구 단추 맨 끝) · 보기설정-줄-아이콘.md(아이콘만 · 초기화 · 저장과 도구 단추가 한 줄)
 //   켜진 것 칩 = tools/menus/parts/core/02-markup.txt 설정 줄의 칩(높이 28 · 강조 연한 바탕 · 강조 글자 · × 24) — 초기화 · 저장과 도구 단추 사이 같은 줄(좁으면 말줄임)
 // 지금 일이 있는 단추: search(찾기 칸) · settings(보기 설정 줄 여닫기) · add(새 줄 등록) · aside(보조창 여닫기) · 보기 설정 줄의 초기화 · 저장 · 필터 · 정렬 · 그룹화 · 숨기기. 나머지는 단추만 제자리에 있다.
-import { css, esc } from "../core/dom.js?v=9db1bbca";
-import { icon } from "../icons/icon.js?v=9db1bbca";
+import { css, esc } from "../core/dom.js?v=a00723db";
+import { icon } from "../icons/icon.js?v=a00723db";
 export const toolsCss = css`
 .pl{flex:0 1 auto;min-width:0;margin-left:auto;display:flex;align-items:center;gap:var(--간격-붙임);padding-bottom:var(--간격-붙임)}
 .pl-b[aria-pressed="true"],.pl-b[aria-pressed="true"]:hover{background:var(--강조-연한바탕);color:var(--강조)}
@@ -28,14 +28,15 @@ export const toolsCss = css`
 .pl-cv .pk-chip{height:var(--크기-20)}
 .pl-c>svg{flex:none;color:var(--회색-8)}
 .pl-c.cut{padding-right:var(--간격-칸여백)}
-.pl-c.dty{border-color:var(--주황-5)}   /* 바뀐 필터 칩은 테두리만 주황(대표 261223) */
+.pl-c.dty{border-color:var(--주황-5)}   /* 바뀐 칩은 테두리만 주황(대표 261223) */
 .ps{height:var(--크기-42);box-sizing:border-box;margin:calc(var(--간격-칸여백) * -1) calc(var(--간격-틀) * -1) 0;padding:0 var(--간격-틀);border-top:var(--선-구분);display:flex;align-items:center;justify-content:flex-end;gap:var(--간격-붙임)}
 .ps-b{width:var(--크기-32);height:var(--크기-32);flex:none;padding:0;border:0;border-radius:var(--모서리-4);background:transparent;color:var(--회색-8);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .ps-b.on,.ps-b[aria-pressed="true"]{color:var(--강조)}
 .ps-b[aria-pressed="true"]{background:var(--강조-연한바탕)}
-.ps-b.dty,.ps-b.dty[aria-pressed="true"],.ps-chip.dty{background:var(--주황-2);color:var(--주황-7)}
+.ps-b.dty,.ps-b.dty[aria-pressed="true"]{background:var(--주황-2);color:var(--주황-7)}
 .ps-on{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:var(--간격-붙임);overflow:hidden;margin-right:var(--간격-기본)}
 .ps-chip{flex:0 1 auto;min-width:0;display:inline-flex;align-items:center;gap:var(--간격-2);height:var(--크기-28);box-sizing:border-box;padding:0 var(--간격-붙임) 0 var(--간격-10);border-radius:var(--모서리-4);background:var(--강조-연한바탕);color:var(--강조);font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기);white-space:nowrap}
+.ps-chip.dty{box-shadow:inset 0 0 0 var(--선-1) var(--주황-5)}
 .ps-ct{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .ps-x{flex:none;width:var(--크기-24);height:var(--크기-24);padding:0;border:0;border-radius:var(--모서리-4);background:transparent;color:inherit;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 .ps-t{height:var(--크기-32);box-sizing:border-box;padding:0 var(--간격-칸여백);border:0;border-radius:var(--모서리-4);background:transparent;font-family:inherit;font-size:var(--글자-14);color:var(--회색-6);white-space:nowrap;cursor:pointer}
