@@ -15,7 +15,7 @@ export function dayList(m, SPEC, whose, { call, branch }) {
   const ITEMS = optionLists(call); let day = ymd(new Date()), term = wide(day), E = [], M = new Map();
   function wide(d) { const s = span("month", d); return { from: span("week", s.from).from, to: span("week", s.to).to, label: s.label }; }
   const color = (e, top) => tones(ITEMS, E)(e, top), picks = (k) => () => [...new Map(E.map((e) => [e[k], { v: e[k], t: e[k], c: color(e, k === "top") }])).values()].filter((x) => x.v);
-  const OF = { title: (e) => e.title, day: (e) => dot(e.from), end: (e) => (e.to > e.from ? dot(e.to) : ""), from: (e) => clock(e.s), to: (e) => clock(e.e), top: (e) => e.top, sub: (e) => e.sub, sum: (e) => e.sum || "" };
+  const OF = { title: (e) => e.title, day: (e) => dot(e.from), end: (e) => (e.to > e.from && !e.open ? dot(e.to) : ""), from: (e) => clock(e.s), to: (e) => clock(e.e), top: (e) => e.top, sub: (e) => e.sub, sum: (e) => e.sum || "" };
   const text = (row, k) => (M.has(row) ? OF[k](M.get(row)) : "");
   function load() {
     const range = { from: term.from, to: term.to }, ask = (name) => call(Object.assign({ op: "slice", name }, name === "옵션항목" ? {} : { range, month: range.from.slice(0, 7), branch: branch() })).then((r) => r || {}, () => ({ ok: false, why: "net" }));

@@ -106,7 +106,7 @@ export function serverList(m, own, SPEC, whose) {
   const tone = m.tone || TONE;
   const hint = Object.assign(look(m), { lines: NUMS.map((n) => n.key) }), own1 = (row) => HUE.of(m.view, (k) => cellOf(row, k)), kindTone = (row) => hint.kind && (optsOf(hint.kind).find((x) => x.v === words(row, hint.kind)) || {}).c;
   /* 직원 자신의 줄 = 사람 동그라미(줄-아이콘 결정) — 직원 목록과 직원 페이지를 여는 곳 모두 */
-  const isStaff = [m, SPEC.at(m.page)].some((x) => x && x.view === "직원목록");
+  const isStaff = [m, SPEC.at(m.page)].some((x) => x && ["직원목록", "전체직원"].includes(x.view));   /* 전체직원 = 직원 목록 메뉴가 아직 꺼져 있어도 사람 */
   const rowIcon = (row) => ({ pic: BR.includes(m.view) ? LOGOS.of(cellOf(row, "관id") || row) : "", face: isStaff ? words(row, m.title) : "", icon: SPEC.icon(HOME[m.view]) || m.icon, tone: toneOf(!OWNER ? own1(row) || kindTone(row) || "초록" : (!OWNER.by ? own1(row) : OWNER.view === "직원목록" ? "파랑" : HUE.by(OWNER.view, cellOf(row, OWNER.by))) || "회색") });
   /* 댓글: 이 메뉴의 정보 묶음에 댓글 부품이 있으면 — 피드의 글 밑과 보조창이 같은 방 */
   const TALK = "댓글", roomOf = (host, o, full) => talk(host, { at: ROOM(m.table, o.row.slice(4)), count: Number(cellOf(o.row, "댓글수")) || 0, me: o.me, notice: o.notice, full }), talks = !!m.table && (m.sections || []).some((s) => (s.part || []).includes(TALK));
@@ -139,7 +139,7 @@ export function serverList(m, own, SPEC, whose) {
     Object.entries(MK.start || {}).forEach(([k, x]) => { const c = COLS[k], v = c && (!c.ro || c.sub) ? startOf(x, c, { me: name, day: dayNow() }) : ""; if (v !== "") V[k] = v; }); Object.entries(follow).forEach(([k, of]) => { if (V[of]) V[k] = V[of]; }); return V;
   }
   const twin = MK.same && ((row) => { const get = (r) => MK.same.map((k) => words(r, k)), mine = get(row); return mine.every(Boolean) && STU.rows().some((r) => r !== row && get(r).join("|") === mine.join("|")) ? "같은 " + MK.same.map((k) => COLS[k].label).join(" · ") + "의 " + m.noun + josa(m.noun, "이", "가") + " 이미 있습니다" : ""; });
-  const adder = MK.op && { name: MK.name || m.noun + " 추가", why: blocked, open: (o) => askForm(HF, Object.assign({ fields: MK.fields, title: MK.name || m.noun + " 추가", label: "추가", numbers: true, of: () => "", day: dayNow() }, o, { run: async ({ v }) => { const r = await call(Object.assign({ op: MK.op, branch: branch() }, MK.args, v)).catch(() => null); if (r && r.ok) o.done(); return r && r.ok ? r : { ok: false, why: say(r ? r.why : "net") }; } })) };
+  const adder = MK.op && { name: MK.name || m.noun + " 추가", why: () => ((MK.fields || []).some((f) => f.key === "branch") && BRANCH.list().length ? "" : blocked()) /* 관을 창에서 고르면 전체 관에서도 추가 */, open: (o) => askForm(HF, Object.assign({ fields: MK.fields, title: MK.name || m.noun + " 추가", note: MK.note, label: "추가", numbers: true, of: () => "", day: dayNow() }, o, { run: async ({ v }) => { const r = await call(Object.assign({ op: MK.op, branch: branch() }, MK.args, v)).catch(() => null); if (r && r.ok) o.done(); return r && r.ok ? r : { ok: false, why: say(r ? r.why : "net") }; } })) };
   /* 읽기만 하는 자리의 추가(관 추가) = 물을 칸을 창에서 적어 그 표에 한 줄. 관이 늘면 앱이 관 목록을 다시 읽음 */
   const asked = m.readonly && MK.ask && need.length ? MK.ask.map((k) => m.fields.find((f) => f.key === k)).filter(Boolean).map((f) => Object.assign({}, f, { need: need.includes(f.key), start: (MK.start || {})[f.key] })) : null;
   /* 수업 하나에서 여러 학생 것을 한꺼번에(menus/issue.js). 수업 페이지의 탭이면 그 수업 */

@@ -9,7 +9,7 @@ import { clock, order } from "./logic.mjs";
 
 const PICKS = ["담당", "클래스", "강의실", "학교"], WORDS = ["제목", "장소", "메모"];
 export const GROUPS = ["분류", "세부", "담당"], SORTS = ["제목", "시각", "분류", "세부"].concat(PICKS, "장소"), CARDS = ["날짜", "분류", "세부"].concat(PICKS, "장소", "메모");
-const dot = (d) => d.replace(/-/g, "."), when = (e) => dot(e.from) + (e.to > e.from ? " – " + dot(e.to) : "") + (e.s == null ? "" : " · " + clock(e.s) + (e.e == null ? "" : "–" + clock(e.e)));
+const dot = (d) => d.replace(/-/g, "."), when = (e) => dot(e.from) + (e.open ? " –" : e.to > e.from ? " – " + dot(e.to) : "") + (e.s == null ? "" : " · " + clock(e.s) + (e.e == null ? "" : "–" + clock(e.e)));
 export const valueOf = (e, k) => ({ 분류: e.top, 세부: e.sub, 제목: e.title, 날짜: when(e), 시각: clock(e.s) })[k] ?? (e.info[k] || "");
 export const columns = (E) => PICKS.map((key) => ({ key, label: key, input: "고르기", opts: [...new Set(E.map((e) => valueOf(e, key)).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ko", { numeric: true })).map((v) => ({ v, t: v, c: "없음" })) })).concat(WORDS.map((key) => ({ key, label: key, input: "글" })));
 const kind = (k) => (PICKS.includes(k) ? "sel" : "text");
