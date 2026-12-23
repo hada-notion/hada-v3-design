@@ -14,6 +14,7 @@ export const crossCss = css`
 .cr .x{min-width:var(--크기-28)}
 .cr .sun,.cr .sun small{color:var(--빨강-6)}
 .cr .sat,.cr .sat small{color:var(--파랑-7)}
+.cr .now,.cr .now small{color:var(--강조);font-weight:var(--굵기-700)}
 .cr .n{min-width:var(--크기-44);padding:0 var(--간격-기본);background:var(--바탕-종이)}
 .cr-m{display:inline-flex;align-items:center;justify-content:center;width:var(--크기-20);height:var(--크기-20);margin:var(--간격-1);border-radius:var(--모서리-4);background:var(--bg);color:var(--ink);font-size:var(--글자-12);font-weight:var(--굵기-500)}
 .cr.wide .x{width:var(--크기-200);min-width:var(--크기-200);max-width:var(--크기-200);padding:var(--간격-붙임);text-align:left}

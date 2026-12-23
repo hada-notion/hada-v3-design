@@ -24,12 +24,15 @@ export const toolsCss = css`
 .pl-cv{flex:0 1 auto;min-width:0;display:flex;align-items:center}
 [data-vw="phone"] .pl{flex-wrap:wrap;justify-content:flex-end;gap:var(--간격-2)}
 [data-vw="phone"] .pl-c+:not(.pl-c){margin-left:auto}   /* 칩은 왼쪽 시작선 · 단추는 오른쪽 끝 */
-[data-vw="phone"] .pl>.sg{margin-right:auto}
 [data-vw="phone"] .pl-b{width:var(--크기-32)}
 [data-vw="phone"] .pl-b:is([data-k="print"],[data-k="aside"]){display:none}   /* 휴대폰: 인쇄할 일이 없고 보조창은 줄을 누르면 화면 가득 열림(대표 261224) */
 [data-vw="phone"] .pl-find{flex:1 1 var(--크기-120);width:auto}   /* 찾기를 열어도 한 줄 */
 [data-vw="phone"] .pl-c{padding:0 var(--간격-붙임);gap:var(--간격-붙임)}
-[data-vw="phone"] .pl-cn:first-child{display:none}
+[data-vw="phone"] .pl:not(:has(.pl-c~.pl-c~.pl-c)) .pl-cn:first-child{display:none}
+[data-vw="phone"] .pl:has(.pl-c~.pl-c~.pl-c){justify-content:flex-start;row-gap:var(--간격-붙임)}   /* 칩이 많으면 고르기 전 이름을 보이고 다음 줄로 */
+.pl-cv:empty{display:none}
+/* 칩이 많고 폭이 좁으면 여백을 줄이고, 고른 칩은 값만 — 한 줄을 지킴 */
+@container (width < 72em){.pl:has(.pl-c~.pl-c~.pl-c) .pl-c{padding:0 var(--간격-붙임);gap:var(--간격-2)}.pl:has(.pl-c~.pl-c~.pl-c) .pl-c:not(.all) .pl-cn:has(+.pl-cv:not(:empty)),.pl:has(.pl-c~.pl-c~.pl-c) .all .pl-cv{display:none}.pl:has(.pl-c~.pl-c~.pl-c) .pl-cv{min-width:0;overflow:hidden}.pl:has(.pl-c~.pl-c~.pl-c) .pl-c:is(.all,:has(.pl-cv:empty)){flex-shrink:0}}
 .pl-cv *{font-size:inherit;font-weight:inherit}
 .pl-cv .pk-chip{height:var(--크기-20)}
 .pl-c>svg{flex:none;color:var(--회색-8)}
@@ -57,7 +60,7 @@ const BTN = {
   more: (o) => ["more", "더 보기", ""],
   aside: (o) => ["panel", (o.on.aside ? "보조창 닫기" : "보조창 열기") + " (Alt+])", o.on.aside],
 };
-export const toolBtns = (o) => '<div class="pl" data-part="도구 단추">' + (o.lead || "") + (o.chips || []).map((c) => '<button type="button" class="pl-c' + (c.dirty ? " dty" : "") + (c.cut ? ' cut" data-pg="cut" aria-pressed="' + !!c.on + '"' : '" data-pg="fchip" data-i="' + c.i + '" aria-haspopup="listbox"') + ' title="' + esc(c.t) + '"><span class="pl-cn">' + esc(c.name) + '</span><span class="pl-cv">' + c.face + "</span>" + (c.more ? '<span class="pl-cn">외 ' + c.more + "</span>" : "") + (c.cut ? (c.on ? icon("x", 12, 2.4) : "") : icon("down", 12, 2.4)) + "</button>").join("") + o.keys.map((k) => { const [ic, label, on, dty, has] = BTN[k](o);
+export const toolBtns = (o) => '<div class="pl" data-part="도구 단추">' + (o.lead || "") + (o.chips || []).map((c) => '<button type="button" class="pl-c' + (c.dirty ? " dty" : "") + (c.all ? " all" : "") + (c.cut ? ' cut" data-pg="cut" aria-pressed="' + !!c.on + '"' : '" data-pg="fchip" data-i="' + c.i + '" aria-haspopup="listbox"') + ' title="' + esc(c.t) + '"><span class="pl-cn">' + esc(c.name) + '</span><span class="pl-cv">' + c.face + "</span>" + (c.more ? '<span class="pl-cn">외 ' + c.more + "</span>" : "") + (c.cut ? (c.on ? icon("x", 12, 2.4) : "") : icon("down", 12, 2.4)) + "</button>").join("") + o.keys.map((k) => { const [ic, label, on, dty, has] = BTN[k](o);
   return k === "search" && o.find ? '<span class="pl-find"></span>' : '<button type="button" class="tbn mid pl-b' + (dty ? " dty" : has ? " has" : "") + '" data-pg="tool" data-k="' + k + '" aria-label="' + esc(label) + '" title="' + esc(label) + '"' + (on === "" ? "" : ' aria-pressed="' + (on ? "true" : "false") + '"') + ">" + icon(ic, 18) + (k === "settings" && o.dirty ? '<span class="pl-n">' + o.dirty + "</span>" : "") + "</button>"; }).join("") + "</div>";
 const VIEW = [["filter", "filter", "필터"], ["sort", "sort", "정렬"], ["group", "layers", "그룹화"], ["hide", "eye", "숨기기"], ["layout", "table", "레이아웃"]];
 const POP = { filter: true, sort: true, group: true, hide: true, layout: true };   /* 누르면 판이 뜨는 도구 */
