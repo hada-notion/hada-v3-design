@@ -1,14 +1,21 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><title>입력기 ③ 고르기 판 — 유형마다</title><style>@import url("../../values/values.css?v=253ece02");</style></head><body>
+<html lang="ko"><head><meta charset="utf-8"><title>입력기 ③ 고르기 판 — 유형마다</title><style>@import url("../../values/values.css?v=50373888");
+/* 여럿 연결의 간격 견본 — 대표가 고르면 icons/rowicon.js 한 곳에 넣고 이 줄들은 지운다 */
+.pk[aria-label="간격 8"] .lk:has(+.lk){margin-right:var(--간격-4)}
+.pk[aria-label="간격 16"] .lk:has(+.lk){margin-right:var(--간격-칸여백)}
+.pk[aria-label="간격 20"] .lk:has(+.lk){margin-right:var(--간격-묶음)}
+.pk[aria-label="하나씩 줄바꿈"] .lk{flex-basis:100%}</style></head><body>
 <!-- 유형 보기(값은 지어낸 예시). 틀은 inputs/kinds.js, 키 하나하나 시험은 keys/demo.html -->
 <script type="module">
-import { kinds, memoryOpts } from '../kinds.js?v=253ece02';
-import { pickInput } from './draw.js?v=253ece02';
+import { kinds, memoryOpts } from '../kinds.js?v=50373888';
+import { pickInput } from './draw.js?v=50373888';
 const COLOR = ['기본', '회색', '갈색', '주황', '노랑', '초록', '파랑', '보라', '분홍', '빨강'].map((c) => ({ v: c, c }));
 const ROUTE = [['전화', '파랑'], ['방문', '초록'], ['신청서', '주황'], ['지인소개', '보라'], ['블로그', '분홍'], ['누리소통망', '빨강'], ['간판 · 전단', '노랑'], ['현수막', '갈색'], ['기타', '회색']].map(([v, c]) => ({ v, c }));
 const LONG = '하다예시글로벌국제과학기술융합교육연구소부설초등학교 제2캠퍼스 별관';
-const SCHOOL = ['하다초등학교', '하다중학교', '하다고등학교', LONG].map((v, i) => ({ v, meta: ['초', '중', '고', '초'][i] }));
+const PROFILE = 'M14 22v-4a2 2 0 1 0-4 0v4M18 10l4 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8l4-2M18 5v17M4 6l8-4 8 4M6 5v17M12 7a2 2 0 1 0 0 4a2 2 0 1 0 0-4';   /* 학교 메뉴의 그림(서버 menu-base.mjs) · 색 = 학교 구분 */
+const SCHOOL = ['하다초등학교', '하다중학교', '하다고등학교', LONG].map((v, i) => ({ v, meta: ['초', '중', '고', '초'][i], c: ['초록', '파랑', '보라', '초록'][i], mark: PROFILE }));
 const SEX = [{ v: '남학생', c: '파랑' }, { v: '여학생', c: '분홍' }];
+const GAP = ['간격 8', '간격 12', '간격 16', '간격 20', '하나씩 줄바꿈'];
 kinds(pickInput, [
   ['옵션', '방문', { opts: () => ROUTE, edit: memoryOpts(ROUTE, true) }],
   ['정해진 값', '여학생', { opts: () => SEX, edit: memoryOpts(SEX) }],
@@ -16,6 +23,7 @@ kinds(pickInput, [
   ['상태', '재원', { opts: [{ v: '재원', dot: true, c: '초록' }, { v: '휴원', dot: true, c: '갈색' }, { v: '문의', dot: true, c: '노랑' }, { v: '퇴원', dot: true, c: '회색', off: true, tip: '퇴원은 수강을 끝내면 바뀝니다' }], sys: true }],
   ['연결 하나', '하다중학교', { kind: '학교', opts: SCHOOL, find: true }],
   ['연결 여럿', '하다중학교, ' + LONG, { kind: '학교', multi: true, opts: SCHOOL }],
-], ['상태']);
+  ...GAP.map((t) => [t, '하다초등학교, 하다중학교', { kind: '학교', multi: true, opts: SCHOOL }]),
+], ['상태', ...GAP]);
 </script>
 </body></html>

@@ -1,13 +1,13 @@
 // 캘린더에서 자기 일정에 바로 하는 일 — 옮기기 · 줄 메뉴(그 메뉴의 일 · 고치기 · 지우기) · 되돌리기. 저장 길은 그 메뉴의 명세(server-list.js)를 그대로 쓴다.
 //   자기 일정 = 이 캘린더 메뉴의 표에서 온 줄(예정 회차는 뺌). 다른 분류의 일정은 보기만 — 고치는 것은 원본 화면(서버 저장소 docs/결정/화면/캘린더-한-모델과-단면.md)
 //   calDo({ m 메뉴 구성, form(메뉴 key, 날짜) 그 날짜가 든 기간의 명세, env, home 창이 딸릴 자리, pin(점) → 창을 놓을 자리, set(일정, 자리) 화면에 먼저 그림, load() 다시 읽음, open(일정) 보조창, fixes(일정) 여기서 고치는 자료인가 }) → { own(일정), grab(일정) → { time 시각, stop 끝 시각, days 끝 날 — 바꿀 수 있는 것 } 또는 null, move(일정, 자리), menu(일정, 점), back("was" | "now"), hist() }
-import { ask } from "../core/ask.js?v=253ece02";
-import { popMenu } from "../core/menu.js?v=253ece02";
-import { changes } from "../cal/drag.mjs?v=253ece02";
-import { dayName } from "../cal/draw.js?v=253ece02";
-import { clock } from "../cal/logic.mjs?v=253ece02";
-import { seats } from "../cal/source.mjs?v=253ece02";
-import { editWin } from "./cal-form.js?v=253ece02";
+import { ask } from "../core/ask.js?v=50373888";
+import { popMenu } from "../core/menu.js?v=50373888";
+import { changes } from "../cal/drag.mjs?v=50373888";
+import { dayName } from "../cal/draw.js?v=50373888";
+import { clock } from "../cal/logic.mjs?v=50373888";
+import { seats } from "../cal/source.mjs?v=50373888";
+import { editWin } from "./cal-form.js?v=50373888";
 
 export function calDo(o) {
   const { m, form, env } = o, C = seats(m), undo = [], redo = []; let tail = Promise.resolve();

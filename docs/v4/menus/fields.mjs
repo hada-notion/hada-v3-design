@@ -4,11 +4,12 @@
 //   cuts(m) → [{ key, label, 조건(core/cond.mjs) }] 목록의 탭(조건으로 나눔) · pages(m, at) → 개별 페이지의 탭 · way(m, at, 줄, 칸 값) → ⤢ 가 가는 곳 · calViews(m) → 캘린더로 그릴 보기 · sheets(m) → 탭마다 보기가 따로인 메뉴의 탭
 //   모르는 입력기 · 종류면 그것만 빼고 나머지는 그대로 만든다 · 모르는 부품은 { wait 이름 }(그 자리에 준비 중)
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 145 · 146
-import { KINDS as TEXTS } from "../inputs/text/logic.mjs?v=253ece02";
-import { KINDS } from "../board/logic.mjs?v=253ece02";
-import { listCodec } from "../server/rows.mjs?v=253ece02";
-import { seen } from "../server/menu-spec.mjs?v=253ece02";
-import { states } from "./states.mjs?v=253ece02";
+import { KINDS as TEXTS } from "../inputs/text/logic.mjs?v=50373888";
+import { KINDS } from "../board/logic.mjs?v=50373888";
+import { byName } from "../inputs/color/own.mjs?v=50373888";
+import { listCodec } from "../server/rows.mjs?v=50373888";
+import { seen } from "../server/menu-spec.mjs?v=50373888";
+import { states } from "./states.mjs?v=50373888";
 
 const AUTO = /^자동으로/;   /* 읽기만 하는 까닭 글 — 저절로 정해지는 값은 자물쇠 대신 계산 표지 */
 const THERE = "그 관으로 들어가서 고칩니다";   /* 여러 관을 한 번에 보는 자리(readonly) */
@@ -17,7 +18,7 @@ const STAMP_W = 180;   /* 날짜 + 시각이 다 보이는 폭 */
 /* 입력기 이름 → 그 입력기에 넘길 값(없음 = 모르는 종류) */
 const INPUT = {
   "글": (f) => (f.kind === "비율" ? { kind: "숫자", as: "rate" } : !f.kind || TEXTS.includes(f.kind) ? { kind: f.kind, unit: f.unit } : DATE(f)),
-  "긴글": () => ({}), "색": () => ({}), "체크": () => ({ as: "bool" }),
+  "긴글": () => ({}), "색": () => ({ as: byName }), "체크": () => ({ as: "bool" }),
   "날짜": (f) => DATE(f),
   "시각": () => ({ input: "날짜", kind: "시각", as: "clock" }), "파일": (f) => (f.c ? { input: "사진" } : { input: "글", as: "file", ro: LATER }),   /* 표에 칸이 있는 파일 = 그림 칸(server/photos.js) · 그 밖은 이름만 보임 */
   /* 못 고치는 고르기 = 서버가 준 이름 글 그대로 */

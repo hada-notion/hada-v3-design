@@ -11,14 +11,16 @@
 // 닫힌 모습: 상태(선택지의 dot) = 점 + 글자 · 옵션 = 색 칩(고정 10색 · 색 이름은 선택지의 c · '없음' = 글만) · 이어진 값(kind 가 있는 값) = 밑줄 글. 자리가 무엇인지 모른다.
 // 모양 원본: tools/parts/tpl/pick-rows.html(줄 높이 32 · 묶음 머리 · 방향키 자리 바탕 · ✓) · tools/menus/parts/opt-lib.js optChipCss(칩 24 · 좌우 8 · 모서리 6 · 12/600) · tools/menus/parts/core/04-js.txt OPTPAL0(10색)
 //   · tools/menus/parts/title-row.html 칸 목록 상자(안쪽 4 · 모서리 큰 · 팝오버 그림자 · 폭 320까지) · 찾기 칸 · 손잡이 · ✓ · ⋯ = 시안 Inputs ③(대표 261223). ⋯ 판의 색 줄 = 색 입력기와 같은 것
-import { css, esc, put, style } from "../../core/dom.js?v=253ece02";
-import { place } from "../../core/pop.js?v=253ece02";
-import { icon } from "../../icons/icon.js?v=253ece02";
-import { linked } from "../../icons/rowicon.js?v=253ece02";
-import { people } from "../../icons/avatar.js?v=253ece02";
-import { colorCss, colorHead, colorRow } from "../color/draw.js?v=253ece02";
-import { faceCss } from "../face.js?v=253ece02";
-import * as L from "./logic.mjs?v=253ece02";
+import { css, esc, put, style } from "../../core/dom.js?v=50373888";
+import { place } from "../../core/pop.js?v=50373888";
+import { icon } from "../../icons/icon.js?v=50373888";
+import { linked } from "../../icons/rowicon.js?v=50373888";
+import { people } from "../../icons/avatar.js?v=50373888";
+import { colorInput } from "../color/draw.js?v=50373888";
+import { soft } from "../color/logic.mjs?v=50373888";
+import { ownOf } from "../color/own.mjs?v=50373888";
+import { faceCss } from "../face.js?v=50373888";
+import * as L from "./logic.mjs?v=50373888";
 
 export const pickCss = css`
 .pk{border-radius:var(--모서리-4);box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-붙임);min-width:0;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);outline:none;cursor:pointer;font-size:var(--글자-14);color:var(--회색-9)}
@@ -68,7 +70,11 @@ export const pickCss = css`
 /* 고정 10색 = [칩 바탕, 칩 글자, 점] 값 이름. 목록에 없는 색 이름 · 색 없는 값은 기본 */
 const TONE = { "기본": ["회색-2", "회색-7", "회색-5"], "회색": ["칩-회색-바탕", "칩-회색-글자", "회색-5"], "갈색": ["칩-갈색-바탕", "고르기-갈색-글자", "고르기-갈색-점"], "주황": ["칩-주황-바탕", "주황-7", "주황-5"], "노랑": ["고르기-노랑-바탕", "고르기-노랑-글자", "노랑-5"],
   "초록": ["초록-2", "초록-6", "초록-5"], "파랑": ["파랑-1", "파랑-7-2", "파랑-5"], "보라": ["칩-보라-바탕", "편집기-칩-글", "고르기-보라-점"], "분홍": ["칩-분홍-바탕", "고르기-분홍-글자", "고르기-분홍-점"], "빨강": ["칩-빨강-바탕", "빨강-6", "빨강-5"] };
-export const toneOf = (c) => TONE[c] || TONE["기본"];   /* 색 이름 → [바탕, 글자, 점] 값 이름(줄 아이콘처럼 같은 뜻 색을 쓰는 자리가 가져다 씀) */
+/* 학원이 더한 색 = 색코드에서 낸 [바탕, 글자, 점]을 그 색의 이름표로 걸어 둠 — 쓰는 쪽은 정해진 색과 똑같이 씀 */
+function mine(x) {
+  const S = soft(x.hex), R = document.documentElement.style; return [S.bg, S.ink, x.hex].map((v, i) => { const name = ["own", x.id, i].join("-"); R.setProperty("--" + name, v); return name; });
+}
+export const toneOf = (c) => { const x = !TONE[c] && ownOf(c); return x ? mine(x) : TONE[c] || TONE["기본"]; };   /* 색 이름 → [바탕, 글자, 점] 값 이름(줄 아이콘처럼 같은 뜻 색을 쓰는 자리가 가져다 씀) */
 const tone = (name) => (name === "없음" ? "transparent" : "var(--" + name + ")");
 const IC = 16, IC_S = 14, CK_W = 2.6, DOT_W = 3, PULL = 12;   /* 아이콘 크기 · ✓ 굵기 · 손잡이 점 굵기 · 끄는 줄이 목록 밖일 때 한 번에 굴리는 양 */
 const list = (o) => (typeof o.opts === "function" ? o.opts() : o.opts) || [];
@@ -95,7 +101,7 @@ export function pickInput(host, o, cb) {
   style(faceCss); style(pickCss);
   o = o || {};
   const own = !o.el, box = document.createElement("div"), el = o.el || box, say = (f) => { if (cb) cb(f); };
-  let val = o.v == null ? "" : o.v, s = state(o, val), sel = false, dead = false, composing = false, pop = null, findEl = null, listEl = null, tail = null, menu = null, nameEl = null;
+  let hues = null, val = o.v == null ? "" : o.v, s = state(o, val), sel = false, dead = false, composing = false, pop = null, findEl = null, listEl = null, tail = null, menu = null, nameEl = null;
   box.setAttribute("role", "combobox"); box.setAttribute("aria-haspopup", "listbox");
   if (o.label) box.setAttribute("aria-label", o.label);
   if (own) box.tabIndex = 0;
@@ -125,8 +131,8 @@ export function pickInput(host, o, cb) {
       pop.innerHTML = '<input class="pk-find" type="text" autocomplete="off" spellcheck="false" aria-label="찾기"><div class="pk-list" role="listbox"></div><div class="pk-cnt" role="status"></div>';
       findEl = pop.firstChild; listEl = findEl.nextSibling; tail = pop.lastChild;
       if (s.multi) listEl.setAttribute("aria-multiselectable", "true");
-      pop.addEventListener("mousedown", (e) => { if (e.target !== findEl && e.target !== nameEl) e.preventDefault(); });   /* 줄을 눌러도 초점이 칸 · 찾기 칸에 남게 */
-      pop.addEventListener("click", (e) => { e.stopPropagation(); if (menu && menu.contains(e.target)) { if (e.target.closest(".pk-del")) { step({ type: "remove" }); back(); return; } const c = e.target.closest("[data-c]"); if (c) step({ type: "color", c: c.dataset.c }); return; }
+      pop.addEventListener("mousedown", (e) => { if (e.target.tagName !== "INPUT") e.preventDefault(); });   /* 줄을 눌러도 초점이 칸 · 찾기 칸에 남게 */
+      pop.addEventListener("click", (e) => { e.stopPropagation(); if (menu && menu.contains(e.target)) { if (e.target.closest(".pk-del")) { step({ type: "remove" }); back(); } return; }
         const m = e.target.closest("[data-mo]"), r = e.target.closest("[data-pk]"); if (m || menu) menuGo(m ? m.dataset.mo : null); else if (r && o.flat && r.querySelector(".pk-more")) menuGo(r.querySelector(".pk-more").dataset.mo); else if (r && (!o.flat || /^add|^make/.test(r.dataset.pk))) step({ type: "pick", key: r.dataset.pk }); });   /* 자리의 누름(고름 · 다시 엶)으로 번지지 않게 */
       findEl.addEventListener("input", (e) => { if (!composing && !e.isComposing) step({ type: "input", text: findEl.value }); });
       findEl.addEventListener("compositionend", () => step({ type: "input", text: findEl.value }));
@@ -141,19 +147,21 @@ export function pickInput(host, o, cb) {
     tail.hidden = !v.count; tail.textContent = v.count;
     if (!o.flat) place(host, pop); paintMenu(v.menu);
   }
-  /* ⋯ 판(모양 = 노션, 대표 261223): 이름 칸 · 삭제(고칠 수 있는 목록만) · 색 줄 10개, 목록 옆에 뜸. 이름은 Enter · 밖을 누름 = 저장, Esc = 버림 · 색은 누르는 즉시 */
+  /* ⋯ 판(모양 = 노션, 대표 261223): 이름 칸 · 삭제(고칠 수 있는 목록만) · 색 판(색 입력기 그대로 — 학원이 더한 색 · + 새 색), 목록 옆에 뜸. 이름은 Enter · 밖을 누름 = 저장, Esc = 버림 · 색은 누르는 즉시 */
   function paintMenu(m) {
     if (!m) { if (menu) { menu.remove(); menu = nameEl = null; } return; }
     const fresh = !menu || menu.dataset.v !== m.v;
     if (fresh) {
-      style(colorCss); if (menu) menu.remove();
+      if (menu) menu.remove();
       menu = document.createElement("div"); menu.className = "pk-menu"; menu.dataset.v = m.v; menu.setAttribute("role", "dialog"); menu.setAttribute("aria-label", m.t + " 이름 · 색");
-      menu.innerHTML = (m.named ? '<input class="pk-name" type="text" autocomplete="off" spellcheck="false" aria-label="옵션 이름"><button type="button" class="pk-del" tabindex="-1">' + icon("trash", IC) + "삭제</button>" : "") + '<div class="in-c-grid" role="radiogroup" aria-label="색"></div>';
+      menu.innerHTML = (m.named ? '<input class="pk-name" type="text" autocomplete="off" spellcheck="false" aria-label="옵션 이름"><button type="button" class="pk-del" tabindex="-1">' + icon("trash", IC) + "삭제</button>" : "");
       nameEl = menu.querySelector(".pk-name"); pop.appendChild(menu);
       if (nameEl) { nameEl.value = m.t; nameEl.addEventListener("keydown", nameKey); nameEl.addEventListener("focusout", out); }
     }
-    put(menu.querySelector(".in-c-grid"), colorHead + Object.keys(TONE).map((c) => colorRow(c, tone(TONE[c][0]), c === m.c, 'tabindex="-1" data-c="' + c + '"')).join(""));
-    place(pop, menu, [...listEl.querySelectorAll("[data-mo]")].find((b) => b.dataset.mo === m.v) || listEl, true);
+    const put1 = () => place(pop, menu, [...listEl.querySelectorAll("[data-mo]")].find((b) => b.dataset.mo === m.v) || listEl, true);
+    if (fresh && editOf(o).color) hues = colorInput(menu, { flat: true, v: m.c, grow: put1 }, (f) => { if (f.t === "save") step({ type: "color", c: f.v }); else if (f.t === "cancel") menuGo(null); });
+    else if (editOf(o).color) hues.send({ type: "set", v: m.c });
+    put1();
     if (fresh && nameEl) { nameEl.focus({ preventScroll: true }); nameEl.select(); }
   }
   const back = () => { if (!menu && s.open) (findEl.hidden ? el : findEl).focus({ preventScroll: true }); };   /* ⋯ 판이 닫히면 초점은 찾기 칸으로 */
