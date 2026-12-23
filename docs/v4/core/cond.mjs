@@ -2,7 +2,7 @@
 //   cond(c, 오늘) — c = { col, is [값] | not [값] | days n | older n, period [시작 열, 끝 열] + when now · next · past, and [조건 …] }. 여럿을 담은 칸(쉼표 글)은 하나라도 맞으면 맞음
 //   whereOf({ 열: 값, not: { 열: 값 } }) → 같은 꼴의 조건
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 145 · 146
-import { dayOf, daysAgo } from "./span.mjs?v=352e1691";
+import { dayOf, daysAgo } from "./span.mjs?v=77e77a06";
 export function cond(c, today) {
   const all = (c.and || []).map((x) => cond(x, today));
   if (c.col) all.push((get) => {
