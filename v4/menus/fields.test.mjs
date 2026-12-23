@@ -7,14 +7,14 @@ import { CODEC, listCodec } from '../server/rows.mjs';
 const raw = readFileSync(new URL('./menu-spec.sample.json', import.meta.url), 'utf8'), at = (key) => JSON.parse(raw).flatMap((g) => g.menus).find((m) => m.key === key);
 const make = (m, more) => columns(m, { opts: (list) => ({ list }), pick: (view, key, many) => ({ view, many }), more });
 test('학생 목록의 열: 서버 차례 · 이름 열은 고정 · 읽기만의 표지 · 날짜와 시각', () => {
-  const C = make(at('학생/학생 목록'), { 이름: { names: ['성명'] } }); assert.equal(Object.keys(C).length, 18); assert.equal(Object.keys(C)[0], '이름');
-  assert.deepEqual([C.이름.lead, C.이름.pinned, C.이름.lock, C.이름.names], [true, true, true, ['성명']]); assert.equal(C.상태.roKind, '자동'); assert.equal(C.보호자이름.roKind, undefined); assert.match(C.보호자이름.ro, /보호자/);
+  const C = make(at('학생/학생 목록'), { 이름: { names: ['성명'] } }); assert.equal(Object.keys(C).length, 16); assert.equal(Object.keys(C)[0], '이름');
+  assert.deepEqual([C.이름.lead, C.이름.pinned, C.이름.lock, C.이름.names], [true, true, true, ['성명']]); assert.equal(C.상태.roKind, '자동'); assert.equal(C.보호자번호.roKind, undefined); assert.match(C.보호자번호.ro, /보호자/);
   assert.deepEqual([C.문의일.as, C.문의일.w, C.생년월일.as, C.보류.as, C.보류.c], ['stamp', 180, 'day', 'bool', 'on_hold']); assert.deepEqual([C.학교.view, C.학교.at, C.학교.c, C.성별.list], ['학교목록', '학교id', 'school_id', 'gender']);
 });
 test('클래스 목록의 열: 단위 · 여럿 · 처음 숨김', () => { const C = make(at('클래스/클래스 목록')); assert.deepEqual([C.정원.kind, C.정원.unit, C.학년ids.multi, C.리포트숨김.as, C.교습과정.hidden, C.영역.hidden], ['단위', '명', true, 'list', true, undefined]); });
 test('모르는 입력기 · 종류 · 부품과 hide 는 그것만 빠짐', () => {
   const m = at('학생/학생 목록'), f = (k) => m.fields.find((x) => x.key === k); f('주소').input = '지도'; f('학생번호').kind = '무전'; f('문의일').kind = '분기'; f('성별').hide = true; m.sections[2].part.push('없는 것'); m.sections[3].hide = true; m.tabs[0].hide = true;
-  const C = make(m); assert.deepEqual(['주소', '학생번호', '문의일', '성별'].map((k) => k in C), [false, false, false, false]); assert.equal(Object.keys(C).length, 14); assert.equal(cuts(m).length, 4);
+  const C = make(m); assert.deepEqual(['주소', '학생번호', '문의일', '성별'].map((k) => k in C), [false, false, false, false]); assert.equal(Object.keys(C).length, 12); assert.equal(cuts(m).length, 4);
   const g = groups(m, 'page', { 학적: 'a', 보호자: 'b', 형제자매: 'c' }); assert.deepEqual(g.groups.map((x) => x.subs), [[], ['a'], ['b', 'c', { key: '없는 것', wait: '없는 것' }]]); assert.ok(g.hide.includes('메모'));
 });
 test('정보 묶음: seq 차례 · 묶음 없는 항목은 안 보임 · 자리마다', () => {

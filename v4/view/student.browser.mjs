@@ -9,7 +9,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
 const HTML = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="/v4/values/values.css"><style>html,body{height:100%;margin:0}#set{position:fixed;inset:0}</style></head><body><div id="set"></div><script type="module">
-import { SRV } from "/v4/server/server.js"; import { viewSet } from "/v4/view/set.js"; import { toast } from "/v4/frame/toast.js"; import { screenOf } from "/v4/menus/index.js"; const studentList = screenOf((await (await fetch("/v4/menus/menu-spec.sample.json")).json()).flatMap((g) => g.menus).find((m) => m.key === "학생/학생 목록"), "학생", { all: false, at: () => null, twinOf: () => undefined, icon: () => "" }); import { BRANCH } from "/v4/server/branch.js";
+import { SRV } from "/v4/server/server.js"; import { viewSet } from "/v4/view/set.js"; import { toast } from "/v4/frame/toast.js"; import { screenOf } from "/v4/menus/index.js"; const studentList = screenOf((await (await fetch("/v4/menus/menu-spec.sample.json")).json()).flatMap((g) => g.menus).map((m) => { delete m.sort; m.tabs.forEach((t) => delete t.show); return m; }).find((m) => m.key === "학생/학생 목록"), "학생", { all: false, at: () => null, twinOf: () => undefined, icon: () => "" }); import { BRANCH } from "/v4/server/branch.js";
 window.hadaMe = { branches: [{ id: "b1", name: "예시 1관" }, { id: "b2", name: "예시 2관" }] };
 const DB = {}, OUT = new Set(), F = window.F = { DB, OUT, sent: [], how: null, wait: 0, BRANCH }; let made = 5;
 F.opts = [["gender", "남학생", "파랑"], ["gender", "여학생", "파랑"], ["student_status", "신규문의", "노랑"], ["student_status", "등록보류", "회색"], ["student_status", "등록예정", "초록"], ["student_status", "등록", "파랑"], ["student_status", "퇴원", "빨강"], ["inquiry_source", "전화", "파랑"], ["inquiry_source", "방문", "초록"], ["inquiry_source", "신청서", "주황"], ["guardian_relation", "어머니", ""], ["guardian_relation", "아버지", ""], ["guardian_relation", "할머니", ""]].map((x, i) => ({ id: "o" + i, list_key: x[0], name: x[1], color: x[2], ord: String(i) }));
@@ -99,7 +99,7 @@ const how = (h) => page.evaluate((h) => { F.how = h; }, h), db = (id, c) => page
 const names = () => page.evaluate(() => F.tbl.state().rows.map((r) => F.spec.rowTitle(r)));
 const asideX = async () => { await page.click(M + '[data-pg="asidex"]'); await wait(300); };   /* 추가하면 열린 보조창 닫기 */
 const drop = async (ri) => { await (await cell(ri, '이름')).click({ button: 'right' }); await page.locator('.mn-pop .mn-b', { hasText: '삭제' }).click(); await wait(); };
-const tone = (l) => l.first().evaluate((e) => getComputedStyle(e).color);   /* 머리는 상자 안의 선, 줄은 선만 — 선 색이 같아야 함 */
+const tone = (l) => l.first().evaluate((e) => getComputedStyle(e).backgroundColor), ink = (l) => l.first().evaluate((e) => getComputedStyle(e).color);   /* ink = 아이콘의 선 색: 머리는 상자 안의 선, 줄은 선만이라 선 색이 같아야 함 */
 const NET = '연결에 문제가 있습니다';
 
 console.log('학생 목록 + 가짜 창구');
@@ -270,10 +270,10 @@ await t('표에서 고른 줄 우클릭 [생년월일로 맞추기]: 물음 한 
   await pickRows(0, 1); await page.evaluate(() => F.tbl.send({ type: 'press', row: F.tbl.state().rows[200], col: '이름', shift: true })); await clear(); await page.evaluate(() => F.tbl.show('srv:s2', '이름')); await wait(); await menuGo(1); eq(await note(), '한 번에 200명까지 맞출 수 있습니다 · 지금 고른 학생 201명'); eq((await sent('schoolSync')).length, 0);
 });
 await t('아이콘: 표 줄 = 보조창 머리 = 개별 페이지 머리(상태 색) · 줄 · 상태가 바뀌면 같이 · 새 줄 · 메뉴 머리는 메뉴 색', async () => {
-  const menu = await tone(page.locator(M + '.pg-ic')), ri = async (n) => tone((await cell(n, '이름')).locator('.ri')), as = () => tone(page.locator(M + '.as-ic')); const a = await ri(1), b = await ri(2); yes(a !== b, '상태마다 다른 색');
-  await (await cell(1, '이름')).click(); await wait(); eq(await as(), a); await (await cell(2, '이름')).click(); await wait(); eq(await as(), b); eq(await tone(page.locator(M + '.pg-ic')), menu); await shot('4-icon');
+  const menu = await ink(page.locator(M + '.pg-ic')), ri = async (n) => ink((await cell(n, '이름')).locator('.ri')), as = () => ink(page.locator(M + '.as-ic')); const a = await ri(1), b = await ri(2); yes(a !== b, '상태마다 다른 색');
+  await (await cell(1, '이름')).click(); await wait(); eq(await as(), a); await (await cell(2, '이름')).click(); await wait(); eq(await as(), b); eq(await ink(page.locator(M + '.pg-ic')), menu); await shot('4-icon');
   await (await cell(1, '이름')).click(); await wait(); await page.evaluate(() => F.tbl.send({ type: 'pick', row: 'srv:s2', col: '보류' })); await page.locator(M + '.as .if-r', { hasText: '등록 보류' }).locator('.in-k-b').click(); await wait(300); const c = await ri(1); yes(c !== a, '상태가 바뀌면 다른 색'); eq(await as(), c);
-  await page.evaluate(() => { location.hash = '#/' + encodeURIComponent('srv:s2'); }); await wait(300); eq(await tone(page.locator(I + '.pg-ic')), c); await page.locator(I + '.if-r', { hasText: '등록 보류' }).locator('.in-k-b').click(); await wait(300); eq(await tone(page.locator(I + '.pg-ic')), a, '개별 페이지에서 바꿔도'); await shot('5-item');
+  await page.evaluate(() => { location.hash = '#/' + encodeURIComponent('srv:s2'); }); await wait(300); eq(await ink(page.locator(I + '.pg-ic')), c); await page.locator(I + '.if-r', { hasText: '등록 보류' }).locator('.in-k-b').click(); await wait(300); eq(await ink(page.locator(I + '.pg-ic')), a, '개별 페이지에서 바꿔도'); await shot('5-item');
   await page.evaluate(() => { location.hash = '#/'; }); await wait(300); eq(await ri(1), a); await page.locator(M + '[data-add]').click(); await wait(); await page.locator(M + '.tb-row').last().locator('[data-ci="0"]').click(); await wait(); yes(![menu, a, b].includes(await as()), '새 줄 = 회색');
 });
 
