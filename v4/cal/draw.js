@@ -38,6 +38,8 @@ button.cx-n:hover{background:var(--회색-2)}
 .cx-e{flex:none;padding:var(--간격-칸여백) var(--간격-묶음);border-bottom:var(--선-구분);font-size:var(--글자-14);color:var(--회색-6)}
 .cx-b{grid-column:var(--c)/span var(--n);grid-row:var(--r);height:var(--크기-20);margin:0 var(--간격-붙임);display:flex;align-items:center;gap:var(--간격-붙임);white-space:nowrap}
 .cx-b>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.cx-b svg{flex:none;color:var(--ink)}
+.cx-b.prev::before{display:none}
 .cx-b.prev{margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0}
 .cx-b.next{margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
 .cx-m{position:relative;grid-column:var(--c);grid-row:var(--r);height:var(--크기-20);margin:0 var(--간격-붙임);padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-4);background:transparent;font-family:inherit;font-size:var(--글자꼴-세부설명-크기);color:var(--회색-6);text-align:left;white-space:nowrap;overflow:hidden;cursor:pointer}
@@ -62,14 +64,16 @@ button.cx-n:hover{background:var(--회색-2)}
 const DOW = ["일", "월", "화", "수", "목", "금", "토"], dow = (d) => { const [y, m, n] = d.split("-").map(Number); return new Date(y, m - 1, n).getDay(); };
 const hue = (n) => (n === 0 ? " sun" : n === 6 ? " sat" : ""), num = (d, today, go) => (go ? '<button type="button" data-pg="day" data-day="' + d + '" title="이 주 보기" aria-label="' + dayName(d) + ' 주간 보기"' : "<span") + ' class="cx-n' + (d === today ? " now" : hue(dow(d))) + '">' + Number(d.slice(8)) + (go ? "</button>" : "</span>");
 const none = (o) => (o.none ? '<div class="cx-e" role="status">' + esc(o.none) + "</div>" : "");   /* 판은 지우지 않고 머리 아래 한 줄 */
+/* 주를 넘는 막대(대표 261223): 띠는 시작하는 주에만, 이어지는 쪽에 띠 색 화살표와 기간 — 시작 줄은 '~끝', 이어진 줄은 '시작 – 끝' */
+const md = (d) => d.slice(5).replace("-", "."), term = (b) => (b.prev ? md(b.e.from) + " – " + md(b.e.to) : b.next ? "~" + md(b.e.to) : "");
 /* 막대 = 시각 + 제목(기획 §17) · 시간 칸 블록 = 제목 아래 시각 */
-const bar = (e) => "<span>" + (e.s != null ? "<i>" + clock(e.s) + "</i> " : "") + "<b>" + esc(e.title) + "</b>" + (e.more ? " <i>" + esc(e.more) + "</i>" : "") + "</span>";
+const bar = (e, t) => "<span>" + (e.s != null ? "<i>" + clock(e.s) + "</i> " : "") + "<b>" + esc(e.title) + "</b>" + (e.more ? " <i>" + esc(e.more) + "</i>" : "") + (t ? " <i>" + t + "</i>" : "") + "</span>";
 const face = (e, time) => "<span><b>" + esc(e.title) + "</b>" + [e.more, time].filter(Boolean).map((t) => " <i>" + esc(t) + "</i>").join("") + "</span>";
 const block = (e, kind, at, inner) => '<button type="button" class="cx-ev ' + kind + (e.off ? " off" : "") + (e.plan ? " plan" : "") + '" data-pg="' + (e.list ? "bundle" : "ev") + '" data-id="' + esc(e.id) + '" title="' + esc([e.title, e.more, clock(e.s)].filter(Boolean).join(" · ")) + '" style="--bg:var(--' + e.tone[0] + ");--ink:var(--" + e.tone[2] + ");" + at + '">' + inner + "</button>";
 /* 한 주의 막대 + 넘친 수. top = 막대가 시작하는 격자 줄 */
 function bars(E, days, max, top) {
   const L = lanes(E, days, max);
-  return L.bars.map((b) => block(b.e, "cx-b" + (b.prev ? " prev" : "") + (b.next ? " next" : ""), "--c:" + (b.c + 1) + ";--n:" + b.n + ";--r:" + (b.r + top) + ";", (b.prev ? icon("left", 12, 3) : "") + bar(b.e) + (b.next ? icon("right", 12, 3) : ""))).join("")
+  return L.bars.map((b) => block(b.e, "cx-b" + (b.prev ? " prev" : "") + (b.next ? " next" : ""), "--c:" + (b.c + 1) + ";--n:" + b.n + ";--r:" + (b.r + top) + ";", (b.prev ? icon("left", 12, 3) : "") + bar(b.e, term(b)) + (b.next ? icon("right", 12, 3) : ""))).join("")
     + L.more.map((n, i) => (n ? '<button type="button" class="cx-m" data-pg="more" data-day="' + days[i] + '" style="--c:' + (i + 1) + ";--r:" + (max + top - 1) + '">+' + n + "개 더보기</button>" : "")).join("");
 }
 const cells = (days, cls, inner) => '<div class="cx-g">' + days.map((d) => '<div class="cx-c' + cls(d) + '">' + inner(d) + "</div>").join("") + "</div>";

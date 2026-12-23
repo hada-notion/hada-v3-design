@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { bundle, clock, lanes, minutes, monthWeeks, split, weekOf } from "./logic.mjs";
 import { events, needs, subsOf, tones } from "./source.mjs";
 
-const D = weekOf("2026-12-23"), e = (title, from, o) => Object.assign({ id: title, title, from, to: from, s: null, e: null, pri: 0 }, o), H = (h) => h * 60;
+const D = weekOf("2026-12-23"), e = (title, from, o) => Object.assign({ id: title, title, from, to: from, s: null, e: null, pri: 0, tone: [] }, o), H = (h) => h * 60;
 test("한 주 = 월요일부터 · 달 = 그 달이 걸친 주만", () => {
   assert.deepEqual([D[0], D[6]], ["2026-12-21", "2026-12-27"]);
   const M = monthWeeks("2026-12-23"); assert.deepEqual([M.length, M[0][0], M[4][6]], [5, "2026-11-30", "2027-01-03"]); assert.equal(monthWeeks("2027-02-10").length, 4);
