@@ -13,6 +13,7 @@ export const spanCss = segCss + css`
 .pd .pg-pb{width:var(--크기-36);height:var(--크기-36);color:var(--회색-8)}
 .pl>.pd{padding:0;margin:0 var(--간격-기본) 0 0}
 .pl:has(>.pd){flex-shrink:0}
+@container (width < 72em){.pd:has(~.pl .pl-c~.pl-c~.pl-c) .pd-t{min-width:0;padding:0}.pd:has(~.pl .pl-c~.pl-c~.pl-c) .st-b{padding:0 var(--간격-기본)}}   /* 칩이 많은 줄은 날짜 여백을 줄여 자리를 냄 */
 .pd>.sg{margin-left:var(--간격-붙임)}
 .pd .st-b{margin-left:var(--간격-붙임);font-size:var(--글자-14);font-weight:var(--굵기-600)}
 `;
