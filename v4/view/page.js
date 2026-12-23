@@ -241,7 +241,7 @@ export function page(box, o, hk) {
   /* 새 줄에 미리 넣는 탭의 값 — 사람이 고를 수 있는 열일 때만(서버가 정하는 열이면 비워 둠) */
   const cutFit = (t) => { const n = cutting() && C[P.cut], fit = t.L.make.fit ? t.L.make.fit() : {}; (n ? [n].concat(n.and || []) : []).forEach((x) => { const c = t.colOf[x.col]; if (c && !c.ro && x.is && x.is[0] !== "false") fit[x.col] = c.input === "체크" ? true : x.is[0]; }); return fit; };
   function cutChip(t) {
-    if (!C) return []; const n = C[P.cut], c = t.colOf[n.col], on = P.cutOn, one = n.is && !n.and && !(c && c.input === "체크"), name = c && one ? c.label : n.is && !one ? "나눔" : c ? c.label : n.col || "기간", face = (v) => pickCell({ opts: (c && val(c.opts)) || [{ v, t: v, c: "없음" }] }, v);
+    if (!C) return []; const n = C[P.cut], c = t.colOf[n.col], on = P.cutOn, one = n.is && !n.and && !(c && c.input === "체크"), name = c && one ? c.label : n.is && !one ? "구분" : c ? c.label : n.col || "기간", face = (v) => pickCell({ opts: (c && val(c.opts)) || [{ v, t: v, c: "없음" }] }, v);
     return [{ cut: true, on, t: on ? name + " " + (one ? n.is.join(", ") : n.label) + " · 누르면 모두 보기" : name + " 전체 · 누르면 " + n.label + "만 보기", name, face: on ? (one ? face(n.is[0]) : pickCell({ opts: [{ v: n.label, t: n.label, c: "없음" }] }, n.label)) : pickCell({ opts: [ALL] }, ALL.v), more: on && one ? n.is.length - 1 : 0 }];
   }
   function cutSet(on) { P.cutOn = on; const t = T[0]; t.late.clear(); reorder(0); head(); asideLeft(); t.tbl.focus(); }
