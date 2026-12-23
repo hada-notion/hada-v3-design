@@ -98,6 +98,8 @@ export function infoRows(box, o) {
     if (w) { if (!whyEl) { whyEl = document.createElement("div"); whyEl.className = "if-why"; whyEl.setAttribute("role", "status"); } whyEl.classList.toggle("bad", !!b); whyEl.textContent = w.why; R.get(w.key).el.after(whyEl); }
     else if (whyEl) { whyEl.remove(); whyEl = null; }
   }
+  /* 위아래로만 보이게: 보조창이 옆에서 나오는 동안 화면이 옆으로 끌려가지 않음(대표 261224 직원 추가에서 봄) */
+  function upDown(el) { const L = []; for (let p = el.parentElement; p; p = p.parentElement) L.push([p, p.scrollLeft]); el.scrollIntoView({ block: "nearest" }); L.forEach(([p, x]) => { if (p.scrollLeft !== x) p.scrollLeft = x; }); }
   function apply(fx, e) {
     for (const f of fx) {
       const x = f.row != null ? R.get(f.row) : null;
@@ -106,7 +108,7 @@ export function infoRows(box, o) {
       else if (f.t === "unmark") { if (modeOf(x) && document.activeElement !== x.inp.el) x.inp.send({ type: "blur" }); }   /* 포커스 없이 고른 꼴이던 줄 */
       else if (f.t === "focus") { if (!modeOf(x)) x.inp.send({ type: "focus" }); if (!f.soft) x.inp.el.focus({ preventScroll: true }); }
       else if (f.t === "open") x.inp.send({ type: "open" });
-      else if (f.t === "show") x.el.scrollIntoView({ block: "nearest" });
+      else if (f.t === "show") upDown(x.el);
     }
   }
   function send(ev, e) {
@@ -142,7 +144,7 @@ export function infoRows(box, o) {
   rows.forEach((r, i) => {
     const el = sec.querySelector('[data-if="' + i + '"]'), host = el.querySelector(".if-v"), v0 = o.value(r.key), x = { r, el, host, v: v0, inp: null, dim: null, clr: null, act: null };
     R.set(r.key, x);
-    x.inp = o.input(host, Object.assign({}, r, mateOf(r, o.value, (k) => R.has(k) && !R.get(k).r.ro), { v: v0, label: r.label, ph: "비어 있음", size: "기본" }), (f) => send({ type: "fx", row: r.key, f, to: r.pair && r.pair.key }));
+    x.inp = o.input(host, Object.assign({}, r, mateOf(r, o.value, (k) => R.has(k) && !R.get(k).r.ro), { v: v0, label: r.label, ph: "비어 있음", size: "기본" }, !r.ro && typeof r.ex === "string" ? { ph: r.ex, hint: r.ex } : {}), (f) => send({ type: "fx", row: r.key, f, to: r.pair && r.pair.key }));
     /* 누름: 한 번 = 고름 · 고른 줄을 한 번 더 = 입력. 입력 중이 아니면 브라우저가 먼저 포커스를 주지 않게(포커스 = 고름이라 첫 누름이 바로 입력이 됨) */
     el.addEventListener("mousedown", (e) => { if (e.button === 0 && modeOf(x) !== "edit") e.preventDefault(); });
     el.addEventListener("click", (e) => { if (modeOf(x) === "edit") return; if (r.ro && host.contains(e.target) && linksOf(r).length) return linkGo(x, x.act, linkAt(e.target)); if (r.ro && r.sub && toSub(r.sub)) return; x.inp.send({ type: "press" }); if (modeOf(x)) send({ type: "in", row: r.key }); });

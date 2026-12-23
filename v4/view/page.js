@@ -605,7 +605,7 @@ export function page(box, o, hk) {
     if (t.mode === "피드") { t.box.querySelector(".bd").scrollTop = 0; t.box.querySelector(".bw input").focus(); return; }   /* 피드는 맨 위 쓰기 상자에서 */
     const fit = given(t.tbl.state().filter, (k) => (t.colOf[k].ro || t.colOf[k].lead === true ? "" : kindOf(t.colOf[k]))), row = t.U.add({}, Object.assign(fit, cutFit(t), at0)), at = t.rows.length; t.rows.push(row); rowNote(i, [{ row, at }], true); reorder(i);
     pickAt(i, row, leadOf(t)); t.tbl.focus(); hk.changed();
-    fx(i, { t: "aside", row, col: leadOf(t) }); const el = asideEl.querySelector(".if-r input"); if (el) el.focus();   /* 본문에서 추가 = 어느 보기든 보조창에서 바로 적음(대표 261223) */
+    fx(i, { t: "aside", row, col: leadOf(t) }); const el = asideEl.querySelector(".if-r input"); if (el) el.focus({ preventScroll: true });   /* 본문에서 추가 = 어느 보기든 보조창에서 바로 적음(대표 261223) */
   }
 
   // ── 표 칸의 입력기(표는 이 함수만 안다) ──
