@@ -12,7 +12,7 @@ import { css, esc } from "../core/dom.js";
 import { icon } from "../icons/icon.js";
 import { seg, segCss } from "./seg.js";
 export const viewPopCss = segCss + css`
-.vp{position:absolute;z-index:var(--층-팝오버);right:var(--pop-x);top:100%;max-height:calc(100vh - var(--pop-y) - var(--간격-12));overflow-y:auto;margin-top:var(--간격-1);overscroll-behavior:contain;box-sizing:border-box;background:var(--회색-1);border-radius:var(--모서리-4);box-shadow:var(--그림자-메뉴);padding:var(--간격-묶음);display:flex;flex-direction:column;gap:var(--간격-칸여백);color:var(--회색-9)}
+.vp{position:absolute;z-index:var(--층-팝오버);right:var(--pop-x);top:100%;max-height:calc(100vh / var(--hz,1) - var(--pop-y) - var(--간격-12));overflow-y:auto;margin-top:var(--간격-1);overscroll-behavior:contain;box-sizing:border-box;background:var(--회색-1);border-radius:var(--모서리-4);box-shadow:var(--그림자-메뉴);padding:var(--간격-묶음);display:flex;flex-direction:column;gap:var(--간격-칸여백);color:var(--회색-9)}
 .vp.sort{width:var(--크기-320)}
 .vp.group{width:var(--크기-280);gap:var(--간격-기본)}
 .vp.hide{width:var(--크기-300);gap:var(--간격-기본)}

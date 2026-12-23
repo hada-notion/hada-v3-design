@@ -4,7 +4,7 @@
 //   줄 = 재직 · 휴직 직원, 차례는 이름. 그 밖의 직원도 이 주에 적힌 근무가 있으면 보임
 // 정한 것: 서버 저장소 docs/결정/화면/캘린더-보기-글자-한-벌.md('근무일정의 근무표만 덧붙인다'). 원본: tools/menus/parts/cal-lib.js calRoster
 import { css, esc } from "../core/dom.js";
-import { dayOf, span, step } from "../core/span.mjs";
+import { dayOf, span, step, weekday } from "../core/span.mjs";
 import { crossCss, crossHtml } from "../cross/draw.js";
 import { plainText } from "../server/rows.mjs";
 import { clock } from "./logic.mjs";
@@ -23,9 +23,9 @@ export const STAFF = ["직원목록", "직원근무시각", "휴가신청"], ros
 `;
 const DAYS = ["월", "화", "수", "목", "금", "토", "일"], at = (x, k) => plainText(x.cells[k]), until = (s, e) => [s, e].filter(Boolean).join(" – "), five = (t) => (t || "").slice(0, 5);
 export function rosterHtml(o) {
-  const from = span("week", o.day).from, days = DAYS.map((t, i) => ({ t, d: step("day", from, i) })), to = days[6].d, E = o.E.filter((e) => e.src.t === "work_logs" && e.from >= from && e.from <= to), here = new Set(E.map((e) => e.cell("직원id"))), rows = o.staff.filter((x) => ["재직", "휴직"].includes(at(x, "재직상태")) || here.has(x.row)).sort((a, b) => at(a, "이름").localeCompare(at(b, "이름"), "ko")); if (!rows.length) return "";
+  const from = span("week", o.day).from, days = DAYS.map((_, i) => step("day", from, i)).map((d) => ({ d, i: (weekday(d) + 6) % 7 })).map((x) => Object.assign(x, { t: DAYS[x.i] })), to = days[6].d, E = o.E.filter((e) => e.src.t === "work_logs" && e.from >= from && e.from <= to), here = new Set(E.map((e) => e.cell("직원id"))), rows = o.staff.filter((x) => ["재직", "휴직"].includes(at(x, "재직상태")) || here.has(x.row)).sort((a, b) => at(a, "이름").localeCompare(at(b, "이름"), "ko")); if (!rows.length) return "";
   const plan = (id, i, d) => o.hours.filter((h) => at(h, "직원id") === id && at(h, "요일").replace(/^\d$/, (n) => DAYS[(+n + 6) % 7]) === DAYS[i] && (!at(h, "적용시작") || dayOf(at(h, "적용시작")) <= d) && (!at(h, "적용끝") || dayOf(at(h, "적용끝")) >= d)).map((h) => until(five(at(h, "시작")), five(at(h, "끝")))).sort();
-  return '<div class="cw-r">' + crossHtml({ name: "근무표", corner: "직원", ys: rows.map((x) => ({ k: x.row, t: at(x, "이름"), s: at(x, "재직상태") === "휴직" ? "휴직" : at(x, "역할") })), xs: days.map(({ t, d }, i) => ({ k: d, i, t, s: d.slice(5).replace("-", "."), hue: d === o.today ? " now" : i === 6 ? " sun" : i === 5 ? " sat" : "" })),
+  return '<div class="cw-r">' + crossHtml({ name: "근무표", corner: "직원", ys: rows.map((x) => ({ k: x.row, t: at(x, "이름"), s: at(x, "재직상태") === "휴직" ? "휴직" : at(x, "역할") })), xs: days.map(({ t, d, i }) => ({ k: d, i, t, s: d.slice(5).replace("-", "."), hue: d === o.today ? " now" : i === 6 ? " sun" : i === 5 ? " sat" : "" })),
     cell(y, x) {
       const off = o.leaves.filter((l) => at(l, "직원id") === y.k && at(l, "상태") === "승인" && dayOf(at(l, "시작일")) <= x.k && (dayOf(at(l, "끝일")) || dayOf(at(l, "시작일"))) >= x.k);
       const rest = off.map((l) => '<div class="cw-e off">' + esc([at(l, "종류") || "휴가", at(l, "반차구분")].filter(Boolean).join(" · ")) + "</div>").join(""); if (off.some((l) => !at(l, "반차구분") && at(l, "반차") !== "true")) return rest;

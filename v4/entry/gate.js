@@ -9,6 +9,7 @@ import { ROLE } from "../server/role.js";
 import { GP, gateCss } from "./gate-parts.js";
 import { profileBtn, profileMenu, profileCss } from "../frame/profile.js";
 import { toast } from "../frame/toast.js";
+import { academyInfo } from "../frame/academy-info.js";
 import { popoverCss } from "../frame/popover.js";
 
 const KEY = 'hada-v3-app', INK = 'hada-v3-in';
@@ -20,7 +21,7 @@ const LERR = { nouser: '이 학원에 초대받지 않은 계정입니다. 원�
 const S = { err: '', busy: false };
 const MEERR = { '초대받지 않음': LERR.nouser, '메일 확인 안 됨': '구글 계정의 메일 확인이 안 되어 들어올 수 없습니다.', '초대받은 구글 계정으로 로그인해야 함': '초대받은 구글 계정으로 로그인해 주세요.', '이미 로그인이 붙은 직원': '이 직원 자리에 이미 다른 계정이 붙어 있습니다. 원장님께 문의하세요.', net: LERR.net };
 // 관리자 전용 · 처음 설정 — GET <서버>/functions/v1/academy-setup → {needed}, POST {code,name,owner,branches} (납품 지침 5단계)
-const SU = { code: '', name: '', owner: '', brs: ['본관'], err: '', busy: false };
+const SU = { code: '', name: '', owner: '', err: '', busy: false };
 const SUERR = { '틀린 설정 코드가 너무 많아 잠김 — 하다에 연락': '설정 코드를 여러 번 틀려 잠겼습니다. 하다에 연락해 주세요.', '서버에 설정 코드가 없음 — 납품 지침 2단계': '서버에 설정 코드가 아직 없습니다. 서버를 올린 사람에게 알려 주세요(납품 지침 2단계).', '학원 이름이 비었음': '학원 이름을 입력해 주세요.', '설정 코드가 다름': '설정 코드가 맞지 않습니다. 서버를 올린 사람에게 받은 코드를 그대로 입력해 주세요(대소문자 구분).', '학원 이름(1~60자)': '학원 이름을 입력해 주세요(60자까지).', '원장 구글 메일 꼴': '원장 구글 메일을 확인해 주세요. 예: owner@example.test', '관 이름(1~30자, 20개까지)': '관 이름은 1~30자로, 비우지 말고 입력해 주세요.', '관 이름이 비었거나 겹침': '관 이름이 비었거나 겹칩니다.', '이미 설정됨': '이 서버는 이미 설정되어 있습니다. 원장 계정으로 로그인하세요.' };
 const setupNeeded = () => !!S.need;
 // 관 목록: [번호, 이름, 설명, 바탕 색 이름, 글자 색 이름] — 서버 관 목록(me 답 branch_names) 순서 그대로
@@ -30,9 +31,11 @@ const bring = (names) => { BRS = names.map((b, i) => [i, b.name, '', PAL[i % PAL
 const d = new Date(), TODAY = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 function seenTxt(v) { if (!v) return ''; if (v === TODAY) return '최근 접속 오늘'; const p = v.split('-'); return '최근 접속 ' + (+p[1]) + '월 ' + (+p[2]) + '일'; }
 let gEl = null, hooks = {};
+export const ACA = academyInfo(SRV.call);   // 학원 이름 · 로고 = 서버가 준 것
+ACA.watch(() => { if (gEl.hidden) BRANCH.fire(); else if (G.user) paint(); });
 // 프로필(입구 머리줄): 틀과 같은 부품 — 관을 고르기 전이라 관 글은 "관을 고르기 전"
 function profHtml() { const n = G.name || '사용자', rl = ROLE.role() === '강사' ? '강사' : '관리자';
-  const v = { name: n, init: n.slice(0, 1), mail: G.user || '', role: rl, tone: rl === '강사' ? ['초록-2', '초록-6'] : ['파랑-1', '파랑-7-2'], where: '관을 고르기 전', open: S.prof };
+  const v = { aca: ACA.name(), name: n, init: n.slice(0, 1), mail: G.user || '', role: rl, tone: rl === '강사' ? ['초록-2', '초록-6'] : ['파랑-1', '파랑-7-2'], where: '관을 고르기 전', open: S.prof };
   return GP.top(profileBtn(v)) + (S.prof ? profileMenu(v) : ''); }
 // 로그인 · 관 고른 뒤 = 늘 첫 화면 — 지난 주소로 가지 않음
 //   keep = 주소가 가리키는 자리로 들어감(전체 관에서 그 관의 자료를 누름 · 뒤로)
@@ -48,16 +51,15 @@ function paint() {
     if (S.view === 'setup' || S.view === 'done') {
       const done = S.view === 'done';
       gEl.innerHTML = GP.page(HERO, GP.col(
-        GP.head('처음 설정', '원장이 아직 없는 새 서버에서 한 번만 합니다. 학원 이름과 원장 구글 메일을 입력하면, 그 메일로 원장이 로그인할 수 있습니다.') +
-        (done ? GP.card(GP.ok('설정했습니다 — ' + esc(SU.name.trim()) + ' · 원장 ' + esc(SU.owner.trim().toLowerCase()) + ' · 관 ' + esc(SU.brs.map((b) => b.trim()).join(', '))) + GP.note('이제 원장이 그 구글 메일로 로그인합니다. 직원은 로그인 뒤 설정 › 권한에서 초대합니다. 이 서버의 관리자 전용 버튼은 더 나오지 않습니다.') + GP.pri('로그인 화면으로', { act: 'login-back' })) :
+        GP.head('처음 설정', '학원 이름과 원장 구글 메일을 입력하면, 그 메일로 원장이 로그인할 수 있습니다. 원장이 처음 로그인하기 전까지는 다시 입력해 수정할 수 있습니다.') +
+        (done ? GP.card(GP.ok('설정했습니다 — ' + esc(SU.name.trim()) + ' · 원장 ' + esc(SU.owner.trim().toLowerCase())) + GP.field('원장에게 전달할 접속 주소', { id: 'su-url', type: 'text', value: location.origin + location.pathname, name: 'url' }) + GP.pri('접속 주소 복사', { act: 'copyurl' }) + GP.note('원장이 이 주소에서 위 구글 메일로 로그인하면 첫 관을 등록합니다. 메일을 잘못 적었으면 로그인 화면에서 처음 설정을 다시 하면 됩니다.')) :
         GP.card(
           GP.field('설정 코드', { id: 'su-code', type: 'password', auto: 'off', value: SU.code, name: 'code' }, '서버를 올린 사람이 원장에게만 알려 준 코드(16자 이상).') +
-          GP.field('학원 이름', { id: 'su-name', type: 'text', max: 60, ph: '하다학원', value: SU.name, name: 'name' }) +
+          GP.field('학원 이름', { id: 'su-name', type: 'text', max: 60, ph: '예: 새봄학원', value: SU.name, name: 'name' }) +
           GP.field('원장 구글 메일', { id: 'su-owner', type: 'email', ph: 'owner@example.test', value: SU.owner, name: 'owner' }, '원장이 로그인할 구글 계정(Gmail). 원장은 한 명입니다.') +
-          GP.multi({ id: 'su-brl', label: '관 이름', vals: SU.brs, name: 'br', max: 30, empty: '빈 관', del: 'br-del', add: 'br-add', addLabel: '+ 관 추가', help: '관이 하나면 그대로 두면 됩니다. 나중에 설정에서 늘릴 수 있습니다.' }) +
           (SU.err ? GP.err(esc(SUERR[SU.err] || SU.err)) : '') +
           GP.pri(SU.busy ? '저장하는 중…' : '저장', { submit: 1, off: SU.busy }), 'setup')) +
-        GP.foot(done ? null : GP.link('back', '로그인으로', 'login-back'), ''),
+        GP.foot(GP.link('back', '로그인으로', 'login-back'), ''),
         1), { tall: 1 });
       return; }
     // 서버에서 로그인 확인 중(구글에서 돌아온 직후 · 로그인 유지로 다시 열 때): 로그인 화면 대신 로고만
@@ -73,7 +75,7 @@ function paint() {
   }
   // 관 선택
   gEl.innerHTML = GP.page(heroB(),
-    GP.bcol(GP.bhead('하다학원', '어느 관으로 들어가시겠습니까?', '마지막으로 쓴 관이 맨 위에 옵니다.') + bList() +
+    GP.bcol(GP.bhead(esc(ACA.name() || '학원'), '어느 관으로 들어가시겠습니까?', '마지막으로 쓴 관이 맨 위에 옵니다.') + bList() +
       GP.bnote('고르면 그 관으로 열립니다. 들어간 뒤에는 왼쪽 위 학원 칸에서 관을 바꿀 수 있습니다.'))) + profHtml();
   if (!gEl.contains(document.activeElement)) { gEl.tabIndex = -1; gEl.focus({ preventScroll: true }); }
 }
@@ -97,13 +99,16 @@ function srvBoot() {
       G.user = s.user.email; G.name = md.full_name || md.name || String(s.user.email).split('@')[0]; G.role = m.role;
       window.hadaMe = { role: m.role, admin: !!m.admin, open: !!m.open, roles: m.roles || [], branches: names, staff: m.staff, email: s.user.email, name: G.name, avatar: md.avatar_url || md.picture || '' };
       ROLE.fire();
+      ACA.read();
+      // 관이 하나도 없는 관리자(처음 로그인한 원장) = 관 고르기 없이 전체 관 › 관(첫 관 등록)으로 — 결정 첫-로그인과-첫-관(대표 261223)
+      if (!names.length && m.admin) { enterBr(-1); if (m.joined) toast('환영합니다 — 첫 관을 추가해 주세요'); return; }
       if (!names.length) { S.err = '볼 수 있는 관이 없습니다. 원장님께 문의하세요.'; G.user = null; SRV.logout(); paint(); return; }
       paint(); if (inApp() && hooks.onEnter) hooks.onEnter(G.br, false);
       if (m.joined) toast('환영합니다 — ' + (m.role || '직원') + '으로 들어왔습니다.');
     });
   });
 }
-function heroB() { const k = BRS.length; return GP.bhero({ hi: esc(G.name || '사용자') + '님, 어서 오세요', aca: '하다학원', stats: [[k, '관']] }); }
+function heroB() { const k = BRS.length; return GP.bhero({ hi: esc(G.name || '사용자') + '님, 어서 오세요', aca: esc(ACA.name() || '학원'), stats: [[k, '관']] }); }
 /* 관 목록: 한 쪽 5개(첫 쪽 맨 위 = 마지막으로 쓴 관) · 6개부터 쪽 점 + ‹ › + ←/→ · 16개부터 점 위에 이름 찾기 · 전체 관 줄(관이 둘 이상일 때)은 점 아래 고정 */
 const BPN = 5;
 function lastOne() { const l = G.lastBr; return l == null || l < 0 ? ((G.lastOne != null && G.lastOne >= 0) ? G.lastOne : 0) : l; }   // 마지막으로 쓴 관(전체 관 제외)
@@ -127,20 +132,17 @@ export function startGate(el, h) {
     bpg: (t) => { S.bpg = +t.dataset.p; bRefresh(); },
     setup: () => { if (!setupNeeded()) return; S.view = 'setup'; SU.err = ''; paint(); const f = gEl.querySelector('#su-code'); if (f) f.focus(); },
     'login-back': () => { S.view = ''; paint(); },
-    'br-add': () => { SU.brs.push(''); paint(); const l = gEl.querySelectorAll('[data-in="br"]'); if (l.length) l[l.length - 1].focus(); },
-    'br-del': (t) => { SU.brs.splice(+t.dataset.i, 1); paint(); },
+    copyurl: () => { const u = gEl.querySelector('#su-url'); navigator.clipboard.writeText(location.origin + location.pathname).then(() => toast('접속 주소를 복사했습니다'), () => { u.focus(); u.select(); toast('주소를 선택했습니다 — Ctrl+C로 복사하세요'); }); },
   });
   on(gEl, 'input', 'data-in', {
     find: (t) => { S.bq = t.value; S.bpg = 0; bRefresh(); },
-    br: (t) => { SU.brs[+t.dataset.i] = t.value; },
     code: (t) => { SU.code = t.value; }, name: (t) => { SU.name = t.value; }, owner: (t) => { SU.owner = t.value; },
   });
   on(gEl, 'change', 'data-in', { keep: (t) => SRV.keep(t.checked) });
   gEl.addEventListener('submit', (e) => { if (!e.target.matches('[data-form="setup"]')) return; e.preventDefault(); if (SU.busy) return;
     SU.err = ''; SU.busy = true; paint();
-    const brs = SU.brs.map((b) => b.trim()).filter(Boolean);
-    SRV.setup({ code: SU.code, name: SU.name.trim(), owner: SU.owner.trim().toLowerCase(), branches: brs.length ? brs : ['본관'] }).then((r) => { SU.busy = false;
-      if (r && r.ok) { S.need = false; S.view = 'done'; paint(); return; }
+    SRV.setup({ code: SU.code, name: SU.name.trim(), owner: SU.owner.trim().toLowerCase() }).then((r) => { SU.busy = false;
+      if (r && r.ok) { S.view = 'done'; paint(); return; }
       const w = (r && r.why) || '확인하지 못함'; if (w === '이미 설정됨') { S.need = false; S.view = ''; S.err = SUERR[w]; paint(); return; }
       SU.err = SUERR[w] ? w : '설정을 저장하지 못했습니다(' + w + '). 다시 시도해 주세요.'; paint(); const a = gEl.querySelector('[role="alert"]'); if (a) a.scrollIntoView({ block: 'nearest' }); },
       () => { SU.busy = false; SU.err = '연결에 문제가 있습니다. 잠시 뒤 다시 시도해 주세요.'; paint(); });

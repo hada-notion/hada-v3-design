@@ -1,5 +1,5 @@
 // 학생 목록 — 구성(메뉴 · 탭 · 묶음 · 항목)은 서버가 주고(server/menu-spec.mjs), 여기에는 이 메뉴만 가진 부품과 계산만 둔다: 학적 · 보호자 · 형제/자매 작은 창 · 맞추기 ⟳ · 추정 생년월일 · 학년 저장 값 · 붙여 넣기에서 볼 다른 이름.
-//   studentParts(H) → server-list.js 의 own. H = { STU, option, picks, call }
+//   studentParts(H) → server-list.js 의 own. H = { STU, option, picks, call, branch() 이 목록의 관 }
 // 원본: tools/srv-stu.js(학생목록 조각 · 이름 칸 = '이름' · 문의일 = 이 기기 시각으로) · 붙여 넣기 이름 = tools/menus/students/stu-block.js SYN
 import { BRANCH } from "../server/branch.js";
 import { cellText } from "../server/rows.mjs";
@@ -25,7 +25,7 @@ const SYNC_MAX = 200, LV = [undefined, "고등학교", "중학교", "초등학�
 const ym = (t) => (t ? t.slice(0, 7).replace("-", ".") : "모름"), span = (p) => (p ? ym(p[0]) + " ~ " + ym(p[1]) : "줄 없앰");
 const moved = (x) => (x.col === "birth" ? BIRTH + " " + x.from.replace(/-/g, ".") + " → " + x.to.slice(0, 4) + EST : x.level + " " + span(x.from) + " → " + span(x.to));
 
-export function studentParts({ STU, option, picks, call, face, mine, goOf }) {
+export function studentParts({ STU, option, picks, call, face, mine, goOf, branch }) {
   /* 붙여 넣을 때만 보는 값: names 머리글로 볼 다른 이름 · past 오늘 뒤 날짜는 틀린 값. also · alsoC = 추정 생년월일 표시 칸 */
   const cols = {
     [NAME]: { names: ["이름", "학생 이름", "학생명", "성명", "원생명"] },
@@ -60,7 +60,7 @@ export function studentParts({ STU, option, picks, call, face, mine, goOf }) {
   const SCH = schoolSub({ call, STU, schools, goOf }), [KIN, SIB] = familySubs({ call, STU, ask, mine, rel: option("보호자관계", "guardian_relation") });
   return {
     cols, est, meta: { [SCHOOLS]: "학교구분" }, picks: [SCHOOLS, GRADES],
-    base: () => ({ branch_id: window.hadaMe.branches[BRANCH.cur()].id }),
+    base: () => ({ branch_id: branch() }),
     save: (list, back) => { const p = STU.save(list, back); list.forEach((x) => { if (x.col === SCHOOL) SCH.school(x.row, x.v); }); return p; },   /* 학교를 고르면 열린 학적도 먼저 바뀜 */
     make: { keys: (v) => sameKeys(v[NAME], [v[TEL]], String(v[BIRTH] || "").includes(EST) ? "" : v[BIRTH]), have, find: (vs) => findStudents(call, vs.map((v) => ({ name: v[NAME], phones: [v[TEL]].filter(Boolean) }))) },
     jobs: [Object.assign({ label: "생년월일로 맞추기" }, fit("birth", BIRTH))],

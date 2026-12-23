@@ -15,7 +15,7 @@ export function screenOf(m, group, SPEC) {
   if (m && m.doc) return { group, key: m.key, doc: { m, call: (op) => SRV.call(op) } };
   if (m && m.part === "환경설정") return { group, key: m.key, skin: { m, call: (op) => SRV.call(op) } };
   const parts = m && sheets(m, SPEC.at); if (!m || (!PART[m.part] && !parts && !drawable(m) && !calViews(m).length && !sums(m))) return null;
-  const others = [...(m.pages || []).map((p) => p.open), (m.go || {}).menu, m.page].filter(Boolean).map(SPEC.at), t = JSON.stringify([m, group, others]), env = { all: SPEC.all, at: SPEC.at, icon: SPEC.icon, own: OWN }, was = KEEP.get(m.key); if (was && was.t === t) return was.spec;
+  const others = [...(m.pages || []).map((p) => p.open), (m.go || {}).menu, m.page].filter(Boolean).map(SPEC.at), t = JSON.stringify([m, group, others]), env = { all: SPEC.all, at: SPEC.at, icon: SPEC.icon, homeOf: SPEC.homeOf, own: OWN }, was = KEEP.get(m.key); if (was && was.t === t) return was.spec;
   if (PART[m.part]) { const spec = Object.assign(PART[m.part](m, { call: (op) => SRV.call(op) }), { group }); KEEP.set(m.key, { t, spec }); return spec; }
   if (sums(m)) { const spec = { group, key: m.key, cards: { m, listOf: (key) => { const x = SPEC.at(key); return x ? screenOf(x, "", SPEC) : null; }, now: {} } }; KEEP.set(m.key, { t, spec }); return spec; }
   const forms = new Map(), form = (key) => { const x = SPEC.at(key); if (!x || !x.view || !x.fields.length || !x.table) return null; if (!forms.has(x)) forms.set(x, serverList(x, OWN[key], env)); return forms.get(x); };

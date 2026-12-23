@@ -9,7 +9,6 @@ import { KINDS } from "../board/logic.mjs";
 import { byName } from "../inputs/color/own.mjs";
 import { listCodec } from "../server/rows.mjs";
 import { seen } from "../server/menu-spec.mjs";
-import { states } from "./states.mjs";
 
 const AUTO = /^자동으로/;   /* 읽기만 하는 까닭 글 — 저절로 정해지는 값은 자물쇠 대신 계산 표지 */
 const THERE = "그 관으로 들어가서 고칩니다";   /* 여러 관을 한 번에 보는 자리(readonly) */
@@ -20,34 +19,34 @@ const INPUT = {
   "글": (f) => (f.kind === "비율" ? { kind: "숫자", as: "rate" } : !f.kind || TEXTS.includes(f.kind) ? { kind: f.kind, unit: f.unit } : DATE(f)),
   "긴글": () => ({}), "색": () => ({ as: byName }), "체크": () => ({ as: "bool" }),
   "날짜": (f) => DATE(f),
-  "시각": () => ({ input: "날짜", kind: "시각", as: "clock" }), "파일": (f) => (f.c ? { input: "사진" } : { input: "글", as: "file", ro: LATER }),   /* 표에 칸이 있는 파일 = 그림 칸(server/photos.js) · 그 밖은 이름만 보임 */
+  "시각": () => ({ input: "날짜", kind: "시각", as: "clock" }), "파일": (f) => (f.c ? { input: "사진", square: !!f.square } : { input: "글", as: "file", ro: LATER }),   /* 표에 칸이 있는 파일 = 그림 칸(server/photos.js) · 그 밖은 이름만 보임 */
   /* 못 고치는 고르기 = 서버가 준 이름 글 그대로 */
-  "고르기": (f, o) => (f.list ? o.opts(f.list, f.key) : f.lists ? o.lists(f.lists, f.key) : f.opts ? fixed(f.opts, !!f.many, f.tone) : f.rel ? tied(f, o) : f.pick && (f.many || !f.ro) ? o.pick(f.pick, f.key, !!f.many) : f.ro ? { input: "글" } : null),
+  "고르기": (f, o) => (f.list ? o.opts(f.list, f.key) : f.lists ? o.lists(f.lists, f.key) : f.opts ? fixed(f.opts, !!f.many, f.tone, f.dot) : f.rel ? tied(f, o) : f.pick && (f.many || !f.ro) ? o.pick(f.pick, f.key, !!f.many) : f.ro ? { input: "글" } : null),
 };
 const DATE = (f) => (!f.kind || f.kind === "날짜" ? { input: "날짜", kind: "날짜", as: "day" } : f.kind === "달" ? { input: "날짜", kind: f.kind, as: "month" } : f.kind === "날짜시각" ? { input: "날짜", kind: f.kind, as: "stamp", w: STAMP_W } : null);
 function tied(f, o) { const t = tieOf(f); if (!t || !f.pick) return { input: "글", multi: undefined, as: undefined }; const p = o.pick(f.pick, f.key, true); return { opts: p.opts, as: undefined, tie: Object.assign({}, t, p.by) }; }
 /* 값이 정해진 고르기. 요일은 차례(0 일 ~ 6 토)가 저장 값 */
 const DAYS = "일월화수목금토";
-function fixed(opts, many, tone = []) {
-  const o = { opts: opts.map((v, i) => Object.assign({ v, t: v }, tone[i] && { c: tone[i] })) }; if (opts.join("") !== DAYS) return o;
+function fixed(opts, many, tone = [], dot) {
+  const o = { opts: opts.map((v, i) => Object.assign({ v, t: v }, tone[i] && { c: tone[i] }, dot && { dot: true })) }; if (opts.join("") !== DAYS) return o;
   const id = (t) => (opts.includes(t) ? { v: String(opts.indexOf(t)) } : { why: "고를 수 없는 요일입니다" }), name = (v) => opts[v] || v;
   return Object.assign(o, many ? { as: listCodec(name, id) } : { as: { as: name, to: id } });
 }
 const STAFF = "직원/직원 목록", isWho = (f) => ["작성자", "쓴사람"].includes(f.key) || f.link === STAFF || f.pick === "직원목록";
 /* 이음 표에 따로 저장하는 칸(rel) → [이 줄의 id 칸, 이은 것의 id 칸] */
 const TIE = { record_students: ["record_id", "student_id"] }, tieOf = (f) => TIE[f.rel] && { t: f.rel, own: TIE[f.rel][0], to: TIE[f.rel][1] };
-const PASS = ["c", "at", "max", "lock", "when"];
+const PASS = ["c", "at", "max", "lock", "when", "sub", "pair"];   /* sub = 이 값은 그 딸린 목록에서 고침(표에서 열면 보조창의 그 목록으로) */
 export function columns(m, o) {
   const out = {}, more = o.more || {}, lead = headKey(m);
   seen(m.fields).forEach((f0) => {
-    const f = m.readonly && !f0.ro ? Object.assign({}, f0, { ro: THERE }) : f0;
+    const f = m.readonly && !f0.ro && !f0.edit ? Object.assign({}, f0, { ro: THERE }) : f0;
     let own = INPUT[f.input] && INPUT[f.input](f, o); if (!own) return;
-    const st = states(f.home || m.key, f.key); if (st) own = Object.assign({}, own, { input: "고르기", opts: st });
     const c = Object.assign({ label: f.name, input: f.input }, f.many ? { multi: true, as: "list" } : {}, own);
     PASS.forEach((k) => { if (f[k] != null) c[k] = f[k]; });
-    if (f.ro || (f.rel && !c.tie)) { c.ro = f.ro || LATER; delete c.edit; if (f.ro && AUTO.test(f.ro)) c.roKind = "자동"; }
+    if (f.ro || (f.rel && !c.tie)) { c.ro = f.ro || LATER; delete c.edit; if (f.ro && AUTO.test(f.ro)) c.roKind = "자동"; if (f.dot && c.input === "고르기") c.peek = true; }   /* 못 고치는 상태 칸도 누르면 어떤 상태가 있는지 열어 봄(대표 261223) */
     if (o.linked && o.linked(f)) c.link = true;   /* 다른 자료를 가리키는 칸 = 밑줄 글 · 누르면 그 자료로 */
     if (isWho(f) && !(f.key === lead && f.link === m.page)) c.who = true;   /* 직원 이름 = 앞에 사람 동그라미 */
+    if (f.add && f.pick && !c.ro) c.make = { kind: f.pick.replace(/목록$/, "") };   /* 없으면 그 자리에서 추가(server-list.js newOf) */
     if (f.off) c.hidden = true; if ((m.groupBy || []).some((g) => g.col === f.key)) c.groups = true;   /* 이름 열이어도 묶을 수 있음 */
     if (f.key === lead) { c.lead = true; c.pinned = true; }
     out[f.key] = Object.assign(c, more[f.key]);
@@ -116,6 +115,6 @@ export const calViews = (m) => (m.view && ["week", "month"].includes(m.nav) ? (m
 const BOOK = ["학생", "날짜", "수업", "결과"];
 function book(m, p, x) {
   const y = sheet(m, { key: p.key, name: p.name, view: p.view, views: p.views, cols: BOOK, inputs: { 날짜: ["날짜", "날짜"] } });
-  return Object.assign(y, { part: p.part, nav: "month", date: "날짜", fields: y.fields.map((f) => Object.assign({}, f, f.key === "결과" && x && Object.assign({ home: x.key }, x.fields.find((q) => q.key === f.key)), { ro: f.ro, c: null, section: f.section, seq: f.seq })) });
+  return Object.assign(y, { part: p.part, nav: "month", date: "날짜", fields: y.fields.map((f) => Object.assign({}, f, f.key === "결과" && x && x.fields.find((q) => q.key === f.key), { ro: f.ro, c: null, section: f.section, seq: f.seq })) });
 }
 export const sheets = (m, at) => (m.nav === "tab" && !m.view && seen(m.tabs).some((t) => t.view && t.cols) ? seen(m.tabs).map((t) => Object.assign({ key: t.key, label: t.name }, t.view && t.cols && rowViews(t).length ? { menu: sheet(m, t) } : t.view && t.part === "출석부" ? { menu: book(m, t, at && at("수업/출결")) } : { wait: true })) : null);

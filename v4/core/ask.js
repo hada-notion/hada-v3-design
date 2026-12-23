@@ -7,7 +7,7 @@ import { icon } from "../icons/icon.js";
 
 export const askCss = css`
 .ak{position:fixed;inset:0;z-index:var(--층-창);background:var(--그림자-회색9-32);display:flex;align-items:center;justify-content:center;font-family:var(--글꼴-기본);color:var(--회색-9)}
-.ak-w{width:min(var(--창폭-작은),calc(100vw - 2 * var(--간격-묶음)));box-sizing:border-box;background:var(--회색-1);border-radius:var(--모서리-4);box-shadow:var(--그림자-창);max-height:calc(100vh - 2 * var(--간격-묶음));padding:var(--간격-틀);display:flex;flex-direction:column;gap:var(--간격-묶음)}
+.ak-w{width:min(var(--창폭-작은),calc(100vw / var(--hz,1) - 2 * var(--간격-묶음)));box-sizing:border-box;background:var(--회색-1);border-radius:var(--모서리-4);box-shadow:var(--그림자-창);max-height:calc(100vh / var(--hz,1) - 2 * var(--간격-묶음));padding:var(--간격-틀);display:flex;flex-direction:column;gap:var(--간격-묶음)}
 .ak-t{font-size:var(--글자꼴-소제목-크기);font-weight:var(--글자꼴-소제목-굵기);line-height:var(--글자꼴-소제목-줄높이)}
 .ak-s{font-size:var(--글자꼴-세부설명-크기);color:var(--회색-6)}
 .ak-l{margin:0;padding:0 0 0 var(--간격-묶음);display:flex;flex-direction:column;gap:var(--간격-붙임);font-size:var(--글자꼴-본문-크기);min-height:0;overflow-y:auto}

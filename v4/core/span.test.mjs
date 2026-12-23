@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dayOf, span, step } from './span.mjs';
+import { dayOf, span, step, weekFrom } from './span.mjs';
+import { monthWeeks, weekOf } from '../cal/logic.mjs';
+import { filterTest } from '../table/filter.mjs';
 import { cond, whereOf } from './cond.mjs';
 const of = (o) => (k) => o[k] == null ? '' : o[k];
 test('기간: 한 주는 월요일부터 · 해와 달이 걸친 주 · 달 끝날 · 옆 기간', () => {
@@ -16,4 +18,14 @@ test('탭 조건: 값 · 여럿 · 함께 거는 조건 · 요즘과 지난 · �
   assert.deepEqual(['2026-11-22', '2026-11-21', ''].map((일시) => [on({ col: '일시', days: 30 }, { 일시 }), on({ col: '일시', older: 30 }, { 일시 })]), [[true, false], [false, true], [false, false]]);
   const span3 = (o) => ['now', 'next', 'past'].map((when) => on({ period: ['시작', '끝'], when }, o)); assert.deepEqual([span3({ 시작: '2026.09.01' }), span3({ 시작: '2027.01.01' }), span3({ 시작: '2026.01.01', 끝: '2026.12.21' }), span3({ 시작: '2026.01.01', 끝: '2026.12.22' })], [[true, false, false], [false, true, false], [false, false, true], [true, false, false]]);
   const w = cond(whereOf({ 구분: '할일', not: { 종류: '메모' } }), T); assert.deepEqual([w(of({ 구분: '할일' })), w(of({ 구분: '행사' })), w(of({ 구분: '할일', 종류: '메모' }))], [true, false, false]);
+});
+test('한 주 시작 요일 = 일요일: 한 주 · 달력 줄 · 평일만은 월~금 · 이번 주 필터', () => {
+  assert.equal(weekFrom(0), true); assert.equal(weekFrom(0), false);
+  try {
+    assert.deepEqual([span('week', '2026-12-27').from, span('week', '2026-12-26').from], ['2026-12-27', '2026-12-20']);
+    assert.deepEqual(weekOf('2026-12-23', 5), ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25']); assert.deepEqual(weekOf('2026-12-23', 1), ['2026-12-23']);
+    const m = monthWeeks('2026-11-10'), five = monthWeeks('2026-08-10', 5, 5); assert.deepEqual([m[0][0], m.length, m.at(-1).at(-1)], ['2026-11-01', 5, '2026-12-05']); assert.equal(five[0][0], '2026-08-03'); assert.equal(five.at(-1)[0], '2026-08-31');
+    const week = filterTest({ any: false, rules: [['d', 'week', '']] }, () => 'date', (r) => r, '20261227'); if (week) assert.deepEqual([week('2026-12-26'), week('2026-12-27')], [false, true]);
+  } finally { weekFrom(1); }
+  assert.deepEqual(monthWeeks('2026-08-10', 5, 5)[0][0], '2026-08-03');
 });

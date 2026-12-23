@@ -7,7 +7,7 @@
 // 규칙: 겹침 = 주간 나란히(통합일정의 수업은 하나로 묶음 — 대표 261223) · 월간 넘침 = '+n개 더보기' · 타임라인 0~24시가 화면에 가득(서버 저장소 docs/결정/화면/캘린더-눈금-간격.md) · 띠 + 바탕, 점 없음
 import { css, esc } from "../core/dom.js";
 import { icon } from "../icons/icon.js";
-import { span, step } from "../core/span.mjs";
+import { span, step, weekday } from "../core/span.mjs";
 import { DAY, HOUR, clock, lanes, monthWeeks, onDay, split, weekOf } from "./logic.mjs";
 
 export const calCss = css`
@@ -101,7 +101,7 @@ button.cx-n:hover{background:var(--회색-2)}
 .cx-pl .cx-ev{flex:none;height:var(--크기-26);white-space:nowrap}
 .cx-pl i{margin-left:var(--간격-기본)}
 `;
-const DOW = ["일", "월", "화", "수", "목", "금", "토"], dow = (d) => { const [y, m, n] = d.split("-").map(Number); return new Date(y, m - 1, n).getDay(); };
+const DOW = ["일", "월", "화", "수", "목", "금", "토"], dow = weekday;
 const hue = (n) => (n === 0 ? " sun" : n === 6 ? " sat" : ""), num = (d, o, go) => (go ? '<button type="button" data-pg="day" data-day="' + d + '" title="이 주 보기" aria-label="' + dayName(d) + ' 주간 보기"' : "<span") + ' class="cx-n' + (d === o.today ? " now" : hue(dow(d))) + (d === o.at ? " at" : "") + '">' + Number(d.slice(8)) + (go ? "</button>" : "</span>");
 const none = (o) => (o.none ? '<div class="cx-e" role="status">' + esc(o.none) + "</div>" : "");   /* 판은 지우지 않고 머리 아래 한 줄 */
 /* 주를 넘는 막대(대표 261223): 띠는 시작하는 주에만, 이어지는 쪽에 띠 색 화살표와 기간 — 시작 줄은 '~끝', 이어진 줄은 '시작 – 끝' */
@@ -122,7 +122,7 @@ function bars(E, days, max, top, V, year) {
 }
 const cells = (days, cls, inner) => '<div class="cx-g">' + days.map((d) => '<div class="cx-c' + cls(d) + '" data-day="' + d + '">' + inner(d) + "</div>").join("") + "</div>";
 const grid = (n) => ' style="--n:' + n + '"';
-export const monthHtml = (o) => '<div class="cx" data-part="월간"' + grid(o.L.md) + '><div class="cx-s cx-h">' + [1, 2, 3, 4, 5, 6, 0].slice(0, o.L.md).map((n) => '<div class="cx-d' + hue(n) + '">' + DOW[n] + "</div>").join("") + "</div>" + none(o) +
+export const monthHtml = (o) => '<div class="cx" data-part="월간"' + grid(o.L.md) + '><div class="cx-s cx-h">' + weekOf(o.day, o.L.md).map(dow).map((n) => '<div class="cx-d' + hue(n) + '">' + DOW[n] + "</div>").join("") + "</div>" + none(o) +
   monthWeeks(o.day, o.L.wk, o.L.md).map((days) => '<div class="cx-w">' + cells(days, (d) => (o.L.wk < 5 || d.slice(0, 7) === o.day.slice(0, 7) ? "" : " out"), (d) => num(d, o, !o.still)) + bars(o.E, days, o.max, 2, o.L) + "</div>").join("") + "</div>";
 export function weekHtml(o) {
   const days = weekOf(o.day, o.L.wd), timed = (e) => e.s != null && e.from === e.to, at = (m) => (m / DAY).toFixed(4);

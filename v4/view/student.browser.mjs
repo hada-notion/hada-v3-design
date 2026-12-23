@@ -97,6 +97,7 @@ const W = '.sw ', aside = async (ri) => { await (await cell(ri, '이름')).click
 const field = async (label, v) => { const f = page.locator(W + '.if-r', { has: page.locator('.if-l', { hasText: new RegExp('^' + label + '$') }) }); await f.locator('.if-v').click(); if (v == null) return; await page.keyboard.type(v); await key('Enter'); }, choose = async (label, t) => { await field(label); if (!(await page.locator(W + '.pk-pop').count())) await field(label); await page.locator(W + '.pk-row', { hasText: t }).click(); }, winT = () => page.evaluate(() => { const e = document.querySelector('.sw .sw-t'); return e ? e.textContent : ''; }), labels = (s) => page.locator(s + '.if-l').allInnerTexts();
 const how = (h) => page.evaluate((h) => { F.how = h; }, h), db = (id, c) => page.evaluate(([id, c]) => F.DB[id][c], [id, c]);
 const names = () => page.evaluate(() => F.tbl.state().rows.map((r) => F.spec.rowTitle(r)));
+const asideX = async () => { await page.click(M + '[data-pg="asidex"]'); await wait(300); };   /* 추가하면 열린 보조창 닫기 */
 const drop = async (ri) => { await (await cell(ri, '이름')).click({ button: 'right' }); await page.locator('.mn-pop .mn-b', { hasText: '삭제' }).click(); await wait(); };
 const tone = (l) => l.first().evaluate((e) => getComputedStyle(e).backgroundColor);
 const NET = '연결에 문제가 있습니다';
@@ -130,7 +131,7 @@ await t('추가: 이름을 적으면 저절로 저장 · 답을 안 기다리고
 });
 await t('추가 거절 = 적은 것 그대로 · 이유 · 고치면 다시 보냄 / 전체 관이면 줄을 만들지 않고 알림', async () => {
   await how({ create: '값이 맞지 않습니다' }); await page.locator(M + '[data-add]').click(); await wait(); await page.keyboard.type('예시 새학생'); await key('Enter'); await wait(); yes((await note()).startsWith('값이 맞지 않습니다'), await note()); eq((await names()).length, 6); eq(await page.locator(M + '.cl-bad .in-t-err').innerText(), '값이 맞지 않습니다');
-  await how(null); await clear(); await page.keyboard.type('예시 고침'); await key('Enter'); await wait(); eq((await sent('create')).length, 1); eq((await names())[5], '예시 고침'); eq(await page.locator(M + '.cl-bad').count(), 0);
+  await how(null); await clear(); await key('Control+a'); await page.keyboard.type('예시 고침'); await key('Enter'); await wait(); eq((await sent('create')).length, 1); eq((await names())[5], '예시 고침'); eq(await page.locator(M + '.cl-bad').count(), 0);
   await page.evaluate(() => F.BRANCH.set(-1)); await page.locator(M + '[data-add]').click(); await wait(); yes((await note()).startsWith('전체 관에서는'), await note()); eq((await names()).length, 6); await page.evaluate(() => F.BRANCH.set(0));
 });
 await t('삭제: 바로 · 알림 띠 되돌리기 · 거절 = 줄 그대로 · 끊긴 되돌리기는 목록에 남아 다시 됨', async () => {
@@ -188,7 +189,7 @@ await t('지운 뒤 다른 창에서 줄이 더 빠져도 되돌린 줄은 위�
   await page.evaluate(() => { F.OUT.add('s1'); F.OUT.add('s2'); const D = Date.now; Date.now = () => D() + 1e7; window.dispatchEvent(new Event('focus')); Date.now = D; }); await wait(); eq(await names(), ['예시 셋', '예시 다섯']); await key('Control+z'); await wait(); eq(await names(), ['예시 셋', '예시 넷', '예시 다섯']);
 });
 await t('저장 안 된 새 줄이 섞임: 서버에는 있는 줄만 · 되돌리면 새 줄까지 제자리 · 새 줄만이면 서버에 안 보냄', async () => {
-  for (let k = 0; k < 2; k++) await page.locator(M + '[data-add]').click(); const n0 = await page.evaluate(() => F.tbl.state().rows); await page.evaluate(() => F.tbl.send({ type: 'pick', row: 'srv:s5', col: '이름' })); await key('Escape'); await key('Shift+ArrowDown'); eq(await lines(), ['예시 다섯', '새 줄']);
+  for (let k = 0; k < 2; k++) await page.locator(M + '[data-add]').click(); await asideX(); const n0 = await page.evaluate(() => F.tbl.state().rows); await page.evaluate(() => F.tbl.send({ type: 'pick', row: 'srv:s5', col: '이름' })); await key('Escape'); await key('Shift+ArrowDown'); eq(await lines(), ['예시 다섯', '새 줄']);
   await clear(); await key('Delete'); await wait(); eq(await asks(), ['2명 삭제']); await go(); eq((await sent('trash'))[0].items.map((x) => x.id), ['s5']); eq((await names()).length, 5); await key('Control+z'); await wait(); eq(await page.evaluate(() => F.tbl.state().rows), n0);
   await page.evaluate(() => F.tbl.send({ type: 'pick', row: F.tbl.state().rows[6], col: '이름' })); await key('Escape'); await clear(); await key('Delete'); await wait(); await go(); eq((await names()).length, 6); eq(await page.evaluate(() => F.sent.length), 0);
 });
@@ -283,7 +284,7 @@ await t('자리 상태: 늦게 오면 불러오는 중 · 못 읽으면 까닭�
 });
 await t('필터가 걸린 채 [추가] = 그 값이 미리 들어감 · 이름만 적으면 같이 저장 · 저장한 필터는 옵션 이름을 바꿔도 따라감', async () => {
   await page.evaluate(() => { F.keep = true; return F.open(); }); await wait(); const f = () => page.evaluate(() => F.tbl.state().filter.rules), set = (v) => page.evaluate((v) => F.tbl.send({ type: 'filter', value: v }), v);
-  await set({ any: false, rules: [['문의경로', 'is', ['방문']], ['보류', 'on', '']] }); await wait(); await page.click(M + '[data-add]'); await wait(); const n = await page.evaluate(() => F.tbl.state().rows.length - 1); eq(await page.evaluate(() => F.set.left()), 0, '적기 전에는 저장 안 된 줄이 아님'); eq(await text(n, '문의경로'), '방문'); await shot('add-fit');
+  await set({ any: false, rules: [['문의경로', 'is', ['방문']], ['보류', 'on', '']] }); await wait(); await page.click(M + '[data-add]'); await wait(); const n = await page.evaluate(() => F.tbl.state().rows.length - 1); eq(await page.evaluate(() => F.set.left()), 0, '적기 전에는 저장 안 된 줄이 아님'); await asideX(); eq(await text(n, '문의경로'), '방문'); await shot('add-fit');
   await page.keyboard.type('예시 여섯'); await key('Enter'); await wait(500); eq((await sent('create'))[0].items[0].values.inquiry_source, '방문');
   await page.click(M + '[data-pg="tool"][data-k="settings"]'); await page.click(M + '.ps-t[data-k="save"]'); await wait();
   await (await cell(n, '문의경로')).click(); await key('Enter'); await wait(); await page.locator('.pk-pop [data-mo="방문"]').click(); await wait(); await key('Control+a'); await page.keyboard.type('직접 방문'); await key('Enter'); await wait(300); eq((await f())[0], ['문의경로', 'is', ['직접 방문']], '걸린 필터'); eq(await page.locator(M + '.ps-t[data-k="save"]').count(), 0, '저장 안 한 변경으로 보이지 않음');
@@ -300,7 +301,7 @@ await t('옵션 고치기: 표 칸 · 보조창의 고르기 판에서 이름 ·
   await clear(); await page.locator('.pk-find').click(); await page.keyboard.type('현수막'); await key('Enter'); await wait(300); eq((await sent('create'))[0].items, [{ t: 'option_items', values: { list_key: 'inquiry_source', name: '현수막', ord: '4' } }]); eq(await page.evaluate(() => F.DB.s1.inquiry_source), '현수막'); eq(await chip(0), '현수막');
   await page.locator(M + '[data-pg="tool"][data-k="aside"]').click(); await wait(400); const openLine = async (n) => { await line(M + '.as ', n).click(); await wait(600); if (!(await page.locator('.pk-pop').count())) await line(M + '.as ', n).click(); await wait(); }; await openLine('문의 경로'); eq(await rows(), ['방문', '전화상담', '신청서', '현수막']); await shot('5-opt-aside'); await key('Escape');
   await openLine('성별'); await opt('남학생').click(); await wait(); eq(await page.locator('.pk-menu .pk-name, .pk-menu .pk-del').count(), 0, '정해진 값 = 색 · 순서만'); await key('Escape'); await key('Escape');
-  await page.evaluate(() => { F.poor = true; return F.open(); }); await wait(); await show(); await wait(); await key('Enter'); await wait(); eq([await page.locator('.pk-pop .pk-row').count(), await page.locator('.pk-grip, .pk-more').count()], [4, 0], '권한이 없으면 고르기만');
+  await page.evaluate(() => { F.poor = true; return F.open(); }); await wait(); await show(); await wait(); await key('Enter'); await wait(); eq([await page.locator('.pk-pop .pk-row').count(), await page.locator('.pk-grip, .pk-more').count()], [4, 8], '권한이 없어도 같은 모양 — 고치려 하면 까닭');
 });
 
 await t('특이사항: 긴 글 · 긴 글 입력기(줄 바꿈 · 2000자) · remarks 로 저장 · 보조창 기본 묶음의 끝 줄', async () => {

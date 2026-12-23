@@ -131,7 +131,7 @@ import { BLOCKS, TAG, COLORS, HELP, esc, colorOk, linkOk, blockName, shortcut, t
   .fmt .lk button{width:auto;padding:0 var(--간격-8);font-size:var(--글자-12)}
   .fmt .ca{position:relative;display:block}
   .fmt .ca .bar2{position:absolute;left:0;top:0;color:var(--편집기-글-빨강)}
-  .help{width:var(--크기-340);max-height:70vh;overflow:auto;padding:var(--간격-4) var(--간격-12) var(--간격-12)}
+  .help{width:var(--크기-340);max-height:calc(70vh / var(--hz,1));overflow:auto;padding:var(--간격-4) var(--간격-12) var(--간격-12)}
   .help b{display:block;margin:var(--간격-10) 0 var(--간격-4);font-size:var(--글자-11);font-weight:var(--굵기-600);color:var(--편집기-흐린글)}
   .help div{display:flex;justify-content:space-between;gap:var(--간격-12);padding:var(--간격-3) 0;color:var(--회색-9)}
   .help kbd{font:inherit;font-size:var(--글자-12);color:var(--회색-6);white-space:nowrap}

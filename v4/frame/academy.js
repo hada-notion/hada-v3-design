@@ -4,11 +4,11 @@
 // 지금 눌러도 일이 없는 줄(단추만 제자리에): 관 정보 · '<관> 외관 사진'(전체 관일 때는 없음) · 관 순서 · 숨김 관리
 import { css, esc } from "../core/dom.js";
 import { icon } from "../icons/icon.js";
+import { picOf } from "../icons/rowicon.js";
 import { shut, box, line } from "./popover.js";
 export const academyCss = css`
 .ac{border:0;font-family:inherit;text-align:left;cursor:pointer;grid-column:1;grid-row:1;box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-칸여백);padding:0 var(--간격-틀);background:var(--회색-1);border-right:var(--선-구분);border-bottom:var(--선-구분);justify-content:flex-start}
-.ac-logo{width:var(--크기-32);height:var(--크기-32);flex:none;box-sizing:border-box;border-radius:var(--모서리-4);background:var(--회색-1);box-shadow:var(--고리-안쪽);display:flex;align-items:center;justify-content:center}
-.ac-logo img{width:var(--크기-22);height:var(--크기-22);display:block}
+.ac-logo{width:var(--크기-32);height:var(--크기-32);flex:none;box-sizing:border-box;border-radius:var(--모서리-4);background:var(--회색-1)}
 .ac-txt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
 .ac-txt b{font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기);white-space:nowrap}
 .ac-txt span{font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-6)}
@@ -26,8 +26,7 @@ export const academyCss = css`
 .ac-sub>i.h{top:var(--크기-24);width:var(--간격-10);height:var(--선-1)}
 .ac-br[aria-checked="true"]{background:var(--강조-연한바탕)}
 .ac-ini{width:var(--크기-28);height:var(--크기-28);flex:none;box-sizing:border-box;border-radius:var(--모서리-4);background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기)}
-.ac-ini.logo{background:var(--회색-1);box-shadow:var(--고리-안쪽)}
-.ac-ini img{width:var(--크기-20);height:var(--크기-20);display:block}
+.ac-ini.logo{background:var(--회색-1)}
 .ac-nm{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
 .ac-nm b{font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);font-weight:var(--굵기-500)}
 .ac-br[aria-checked="true"] .ac-nm b{font-weight:var(--굵기-700)}
@@ -38,15 +37,16 @@ export const academyCss = css`
 .ac-row i{flex:1}
 .ac-row small{font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-6)}
 `;
-const LOGO = '<img src="assets/academy-logo.svg" alt="">';
+const LOGO = (o) => (o.logo || o.none ? picOf(o.logo || "assets/academy-logo.svg") : "");   /* 안 올린 것이 확인되면 기본 그림, 아직 모르면 빈 자리(대표 261223) */
 const PAL = [["파랑-1", "파랑-7-2"], ["초록-2", "초록-6"], ["주황-2", "주황-7"], ["보라-2", "보라-7"]];
-export const academy = (o) => '<button type="button" class="ac drawer" data-part="학원 칸" data-act="aca" aria-haspopup="menu" aria-expanded="' + (o.open ? "true" : "false") + '" aria-label="학원·관 전환"><span class="ac-logo" role="img" aria-label="하다학원 로고">' + LOGO + '</span><span class="ac-txt"><b>하다학원</b><span>' + esc(o.name) + "</span></span>" + icon("updown", 16, 2) + "</button>";
+export const academy = (o) => '<button type="button" class="ac drawer" data-part="학원 칸" data-act="aca" aria-haspopup="menu" aria-expanded="' + (o.open ? "true" : "false") + '" aria-label="학원·관 전환"><span class="ac-logo" role="img" aria-label="학원 로고">' + LOGO(o) + '</span><span class="ac-txt"><b>' + esc(o.aca || "학원") + '</b><span>' + esc(o.name) + "</span></span>" + icon("updown", 16, 2) + "</button>";
 const br = (act, v, on, ini, name, meta) => '<button type="button" role="menuitemradio" class="ac-br"' + (act ? ' data-act="' + act + '" data-v="' + v + '"' : "") + ' aria-checked="' + (on ? "true" : "false") + '">' + ini + '<span class="ac-nm"><b>' + esc(name) + "</b><span>" + esc(meta) + "</span></span>" + (on ? icon("check", 18, 2.5) : "") + "</button>";
-const row = (ic, name, note) => '<button type="button" role="menuitem" class="ac-row" data-part="관 메뉴 줄">' + icon(ic, 18) + esc(name) + (note ? "<i></i><small>" + esc(note) + "</small>" : "") + "</button>";
-export const academyMenu = (o) => shut("acax") + box("학원·관 전환", '<div class="ac-cap">하다학원 · 관 ' + o.list.length + "개</div>" +
-  (o.list.length < 2 ? "" : br("br", -1, o.all, '<span class="ac-ini logo">' + LOGO + "</span>", "전체 관", o.list.map((b) => b.name).join(" · "))) +
-  o.list.map((b, k) => '<div class="ac-sub"><i class="v' + (k === o.list.length - 1 ? " end" : "") + '"></i><i class="h"></i>' + br("br", b.i, !o.all && b.i === o.cur, '<span class="ac-ini" style="--bg:var(--' + PAL[b.i % PAL.length][0] + ");--ink:var(--" + PAL[b.i % PAL.length][1] + ')">' + esc(b.name.slice(0, 1)) + "</span>", b.name, b.closed ? "휴관" : "") + "</div>").join("") +
+const row = (ic, name, note, act) => '<button type="button" role="menuitem" class="ac-row" data-part="관 메뉴 줄"' + (act ? ' data-act="' + act + '"' : "") + ">" + icon(ic, 18) + esc(name) + (note ? "<i></i><small>" + esc(note) + "</small>" : "") + "</button>";
+export const academyMenu = (o) => shut("acax") + box("학원·관 전환", '<div class="ac-cap">' + esc(o.aca || "학원") + ' · 관 ' + o.list.length + "개</div>" +
+  (o.list.length < 2 ? "" : br("br", -1, o.all, '<span class="ac-ini logo">' + LOGO(o) + "</span>", "전체 관", o.list.map((b) => b.name).join(" · "))) +
+  o.list.map((b, k) => '<div class="ac-sub"><i class="v' + (k === o.list.length - 1 ? " end" : "") + '"></i><i class="h"></i>' + br("br", b.i, !o.all && b.i === o.cur, b.logo ? '<span class="ac-ini logo">' + picOf(b.logo) + '</span>' : '<span class="ac-ini" style="--bg:var(--' + PAL[b.i % PAL.length][0] + ");--ink:var(--" + PAL[b.i % PAL.length][1] + ')">' + esc(b.name.slice(0, 1)) + "</span>", b.name, b.closed ? "휴관" : "") + "</div>").join("") +
   '<button type="button" role="menuitem" class="ac-row add" data-act="addbr">' + icon("plus", 18, 2) + "관 추가</button>" + line() +
-  row("flag", "관 정보", "학원명 · 관 · 로고 · 주소") +
+  (o.admin ? row("info", "학원 정보", "이름 · 로고", "acainfo") : "") +
+  (o.all ? "" : row("flag", "관 정보", ((o.list.find((b) => b.i === o.cur) || {}).name || "") + " · 전화 · 주소", "brinfo")) +
   (o.all ? "" : row("cam", ((o.list.find((b) => b.i === o.cur) || {}).name || "") + " 외관 사진", "관 선택 화면 바탕")) +
-  row("list", "관 순서 · 숨김 관리", ""), "ac-menu");
+  (o.list.length ? row("list", "관 순서 · 숨김 관리", "") : ""), "ac-menu");

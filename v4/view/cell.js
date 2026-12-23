@@ -51,7 +51,7 @@ export function cellOpen(c, req, x) {
 }
 export function cellHtml(c, v, x) {
   const I = inputOf(c), est = x.est || "";
-  let h = I.cell ? I.cell(c, v) : null;
+  let h = I.cell ? I.cell(x.notes ? Object.assign({}, c, { notes: x.notes }) : c, v) : null;   /* notes = 이름 뒤에 붙는 글 { 이름: 글 } */
   if (c.who && !est && !x.bad && x.text) h = people(x.text);
   else if (c.link && c.input !== "고르기" && x.text && !est && !x.bad) { style(cellCss); h = '<span class="cl-t">' + linkWords(c.kind && I.say ? I.say(c, v) : x.text, x.links) + "</span>"; if (x.mark) h = linked(x.mark, h); }
   if (c.warn && Number(v) > 0) { style(cellCss); h = '<span class="cl-hot">' + (h == null ? esc(x.text) : h) + "</span>"; }   /* 0 이 아니면 눈에 띄게(열 선언의 warn) */

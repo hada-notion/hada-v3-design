@@ -1,5 +1,5 @@
 // 메뉴 구성 받는 곳 — 창구 op menuSpec 한 번으로 메뉴 · 탭 · 묶음 · 항목을 받아 둔다. 마지막에 받은 구성은 기기에 두고 먼저 쓴다(들어올 때 기다리지 않게).
-//   menuSpec(call, disk, all) → { all 검토용인가, menus() 지금 쓰는 구성 — 보이는 것만 [{ key, name, icon, menus [하위] }], across() 전체 관일 때의 구성(같은 꼴 — 큰 메뉴 하나), at(key) → 하위 메뉴 또는 없음, icon(key) → 그 메뉴의 아이콘(아직 안 여는 메뉴도 — 이어진 값의 표지), read() → Promise{ ok, why, fresh 쓰는 것과 다른 구성이 왔는가 }, take() 받아 둔 새 구성으로 바꿈 → 바뀐 메뉴 key 들 }
+//   menuSpec(call, disk, all) → { all 검토용인가, menus() 지금 쓰는 구성 — 보이는 것만 [{ key, name, icon, menus [하위] }], across() 전체 관일 때의 구성(같은 꼴 — 큰 메뉴 하나), at(key) → 하위 메뉴 또는 없음, homeOf(보기) → 그 자료가 사는 메뉴 key, icon(key) → 그 메뉴의 아이콘(아직 안 여는 메뉴도 — 이어진 값의 표지), read() → Promise{ ok, why, fresh 쓰는 것과 다른 구성이 왔는가 }, take() 받아 둔 새 구성으로 바꿈 → 바뀐 메뉴 key 들 }
 //     call = 창구 부르기 · disk = { getItem, setItem }(localStorage 꼴 — 없거나 막혀 있으면 기억하지 않음)
 //   보이는 메뉴 = ready 이고 hide 가 아닌 것(all = ready 가 아닌 것도 — 검토용 주소). 하나도 없는 큰 메뉴는 뺌. 차례는 서버가 준 그대로
 //   read 는 쓰는 구성이 없으면 바로 쓰고, 있으면 받아만 둔다 — 언제 바꿀지는 부르는 쪽이 정함(적는 중인 화면을 갈아엎지 않게)
@@ -14,6 +14,7 @@ export function menuSpec(call, disk, all) {
   try { use(disk.getItem(KEY)); } catch (e) { raw = ""; now = wide = []; }
   return {
     all: !!all, menus: () => now, across: () => wide, icon: (key) => icons[key] || "", at: (key) => every().flatMap((g) => g.menus).find((m) => m.key === key),
+    homeOf: (view) => (now.flatMap((g) => g.menus).filter((m) => m.view === view).sort((a, b) => !!a.where - !!b.where)[0] || {}).key || "",   /* 그 보기의 자료가 사는 메뉴 */
     async read() {
       const r = (await Promise.resolve(call({ op: "menuSpec" })).catch(() => null)) || { ok: false, why: "net" }; if (!r.ok || !Array.isArray(r.menus)) return { ok: false, why: r.why };
       const t = JSON.stringify({ menus: r.menus, across: r.across }); try { disk.setItem(KEY, t); } catch (e) { /* 기억 못 해도 지금은 씀 */ }

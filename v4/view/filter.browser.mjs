@@ -143,7 +143,7 @@ await t('줄을 고른 뒤 거르면 걸러진 줄은 고름에서 빠짐', asyn
 });
 await t('새 빈 줄은 거름에 걸려도 보임 · 저장된 뒤 다른 줄로 옮기면 거름대로 · 정렬 · 2단계 그룹화와 함께', async () => {
   await send(F([['gender', 'is', ['남학생']], ['grade', 'has', '초']]), { type: 'group', col: 'grade' }, { type: 'group', col: 'cls' }, { type: 'sort', list: [['name', 'asc']] }); const n = (await st()).n; await tool('add').click(); await wait(); eq((await st()).n, n + 1); eq((await st()).dim, []); 
-  await type('예시 새줄'); await key('Enter'); await wait(200); eq((await st()).n, n + 1); eq((await st()).dim.length, 1, '저장된 줄은 흐리게'); eq(await page.evaluate(() => { const L = Object.values(hadaTable.data), d = L[L.length - 1]; return [d.gender, d.grade || '']; }), ['남학생', ''], '하나로 정해지는 필터 값만 미리 들어감'); await key('ArrowUp'); await wait(); eq((await st()).n, n); await key('Control+z'); await wait(); eq((await st()).n, n);
+  await type('예시 새줄'); await key('Enter'); await wait(200); eq((await st()).n, n + 1); eq((await st()).dim.length, 1, '저장된 줄은 흐리게'); eq(await page.evaluate(() => { const L = Object.values(hadaTable.data), d = L[L.length - 1]; return [d.gender, d.grade || '']; }), ['남학생', ''], '하나로 정해지는 필터 값만 미리 들어감'); await page.evaluate(() => { const T = hadaTable.tbl; T.send({ type: 'pick', row: T.state().rows[0], col: 'name' }); T.focus(); }); await wait(); eq((await st()).n, n); await key('Control+z'); await wait(); eq((await st()).n, n);
   const g = await page.evaluate(() => { const s = hadaTable.tbl.state(), d = hadaTable.data, k = s.rows.map((r) => d[r].grade + d[r].cls), run = k.filter((x, i) => !i || k[i - 1] !== x); return [new Set(run).size === run.length, s.rows.every((r) => d[r].gender === '남학생')]; }); eq(g, [true, true]);
 });
 await t('틀린 값인 줄은 걸러지지 않음', async () => {

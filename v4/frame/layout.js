@@ -18,14 +18,14 @@ html,body,*{scrollbar-width:thin;scrollbar-color:transparent transparent}
 *::-webkit-scrollbar-thumb{background:transparent;border-radius:var(--모서리-작은)}
 *:hover::-webkit-scrollbar-thumb{background:var(--회색-3)}
 button{font-family:inherit}
-[data-root]{width:100%;max-width:var(--틀-최대폭);height:100vh;box-sizing:border-box;display:grid;grid-template-columns:var(--틀-사이드-펼침) minmax(0,1fr) var(--chat-w);grid-template-rows:var(--틀-상단) minmax(0,1fr);position:relative;background:var(--회색-1);color:var(--회색-9);font-family:var(--글꼴-기본);overflow:hidden}
+[data-root]{width:100%;max-width:var(--틀-최대폭);height:calc(100vh / var(--hz,1));box-sizing:border-box;display:grid;grid-template-columns:var(--틀-사이드-펼침) minmax(0,1fr) var(--chat-w);grid-template-rows:var(--틀-상단) minmax(0,1fr);position:relative;background:var(--회색-1);color:var(--회색-9);font-family:var(--글꼴-기본);overflow:hidden}
 [data-root][data-side="fold"]{grid-template-columns:var(--틀-사이드-접힘) minmax(0,1fr) var(--chat-w)}
 [data-root][data-nar="1"]{grid-template-columns:0 minmax(0,1fr) 0}
 .fr-wrap{grid-column:2;grid-row:2;min-width:0;min-height:0;display:flex}
 .fr-main{position:relative;flex:1;min-width:0;display:flex;flex-direction:column}
 .fr-body{position:relative;flex:1;min-height:0}
 .fr-slot{display:contents}
-[data-root][data-nar="1"] .drawer{position:fixed;left:0;width:min(88vw,var(--크기-320));z-index:var(--층-서랍);transform:translateX(-100%);visibility:hidden;transition:transform var(--시간-서랍) var(--시간-곡선),visibility 0s linear var(--시간-서랍)}
+[data-root][data-nar="1"] .drawer{position:fixed;left:0;width:min(calc(88vw / var(--hz,1)),var(--크기-320));z-index:var(--층-서랍);transform:translateX(-100%);visibility:hidden;transition:transform var(--시간-서랍) var(--시간-곡선),visibility 0s linear var(--시간-서랍)}
 [data-root][data-nar="1"][data-drawer="1"] .drawer{transform:none;visibility:visible;transition:transform var(--시간-서랍) var(--시간-곡선),visibility 0s}
 [data-root][data-nar="1"] .ac{top:0;height:var(--틀-상단)}
 @media (prefers-reduced-motion:reduce){[data-root][data-nar="1"] .drawer{transition:none}}

@@ -8,6 +8,7 @@
 //   given(필터 값, 성격(열)) → { 열: 값 } 걸린 필터가 하나로 정해 주는 값(새 줄에 미리 넣을 것) — 고르기 한 개 '이다' · 글 '이다' · 숫자 '같음' · 체크함
 // 규칙: 서버 저장소 docs/기준/화면/모듈기획/3-01-검색 · 3-02-필터 · 보기-어긋남-261219.md 8장
 // 작동 원리 원본: tools/menus/parts/core/06-js.txt(defRule · 조건 맞추기 — 이후 · 이전은 그날도 듦) · 05-js.txt(칩 글)
+import { span } from "../core/span.mjs";
 export const FILTER_MAX = 8;
 const NUM = ['숫자', '금액', '단위'], EMPTY = [['empty', '비어 있음'], ['some', '비어 있지 않음']];
 export const OPS = {
@@ -62,8 +63,8 @@ const same = (a, b) => { const k = (t) => (/^[\d\s-]+$/.test(t) ? t.replace(/\D/
 const num = (t) => { const s = t.replace(/[^0-9.-]/g, ''); return s === '' ? NaN : Number(s); };
 const day = (t) => { const m = t.match(/(\d{4})\D+(\d{1,2})(?:\D+(\d{1,2}))?/); return m ? m[1] + m[2].padStart(2, '0') + (m[3] || '01').padStart(2, '0') : ''; };
 export const ymd = (d) => String(d.getFullYear()) + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
-/* 이번 주 = 월요일부터 일요일 */
-function week(now) { const d = new Date(+now.slice(0, 4), now.slice(4, 6) - 1, +now.slice(6)), at = (n) => ymd(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)), m = -((d.getDay() + 6) % 7); return [at(m), at(m + 6)]; }
+/* 이번 주 = 달력의 한 주와 같음(환경 설정의 한 주 시작 요일) */
+function week(now) { const w = span("week", now.slice(0, 4) + "-" + now.slice(4, 6) + "-" + now.slice(6)), at = (d) => d.replace(/-/g, ""); return [at(w.from), at(w.to)]; }
 function pass(kind, op, want, v, now) {
   const t = str(v);
   if (op === 'empty') return t === ''; if (op === 'some') return t !== '';

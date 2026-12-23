@@ -605,7 +605,7 @@ const endAdd = () => page.locator(M + '[data-add]'), redN = () => page.locator(M
 const toEnd = () => page.locator(M + '.tbx').evaluate((e) => { e.scrollTop = e.scrollHeight; }).then(() => wait());
 await t('추가: 표 끝 한 줄(높이 40 · 상자 없음) = 빈 줄이 바로 생기고 이름 칸이 골라짐 · 바로 치면 적히고 저절로 저장 · 되돌리기 · 다시 하기', async () => {
   await toEnd(); const h = await endAdd().evaluate((e) => [e.parentElement.offsetHeight, getComputedStyle(e).borderStyle, e.innerText.trim()]); eq(h, [40, 'none', '추가']); await addShot('1-end');
-  await endAdd().click(); await wait(); eq(await rowN(), 201); eq(await pickAt(), [200, 'name']); eq(await editing(), false); eq(await redN(), 0, '빈 줄은 빨강 아님'); yes(await page.locator(M + '.tb-row[data-ri="200"]').isVisible(), '새 줄이 보임');
+  await endAdd().click(); await wait(); eq(await rowN(), 201); eq(await pickAt(), [200, 'name']); eq(await editing(), true, '보조창 이름 칸에서 바로 적음'); eq(await redN(), 0, '빈 줄은 빨강 아님'); yes(await page.locator(M + '.tb-row[data-ri="200"]').isVisible(), '새 줄이 보임');
   await page.keyboard.type('예시 새학생'); await key('Enter'); await wait(); eq(await picked(), '예시 새학생'); eq(await redN(), 0); await addShot('2-saved');
   await key('Control+z'); await wait(); eq(await rowN(), 200); yes((await note()).startsWith('되돌림 · 1줄'), await note()); await key('Control+y'); await wait(); eq(await rowN(), 201);
 });

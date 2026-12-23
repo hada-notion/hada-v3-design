@@ -147,6 +147,12 @@ test('추가 줄 자리 = 걸러진 줄 맨 아래, 새로 만들기 줄은 그 
   assert.deepEqual(view(s).rows.map((r) => r.type), ['opt', 'opt', 'add', 'make']);
 });
 
+test('못 고치는 상태 칸(peek): 열어서 값은 보이고, 다른 값은 이유만 알리고 열린 채 · 저장 없음 · 지금 값을 누르면 닫힘', () => {
+  const o = run(init({ v: '학원', opts: FIVE, ro: '자동으로 정해집니다', peek: true, add: true }), { type: 'open' }); assert.equal(o.s.open, true);
+  const n = run(o.s, { type: 'pick', v: '업무' }); assert.deepEqual([n.fx, n.s.open, n.s.val], [[{ t: 'notice', text: '자동으로 정해집니다' }], true, '학원']);
+  assert.deepEqual(run(o.s, { type: 'pick', v: '학원' }).fx.map((f) => f.t), ['close', 'focus']);
+  const t = run(run(o.s, key('ArrowDown')).s, key('Tab')); assert.equal(t.s.open, false); assert.ok(!t.fx.some((f) => f.t === 'save'));
+});
 test('못 고치는 칸(B14): 열려고 하면 열지 않고 이유 한 줄, 값은 그대로', () => {
   const s0 = init({ v: '학원', opts: FIVE, ro: '반 배정에서 정해지는 값입니다' });
   for (const ev of [key('Enter'), key('ArrowDown'), key('근'), { type: 'open' }, { type: 'toggle' }, { type: 'input', text: '근' }]) {
@@ -358,6 +364,6 @@ test('view 의 색 값 이름은 값 이름표(values.json)에 있는 이름이�
 
 test('시스템이 정한 목록(상태): 손잡이 · ⋯ 는 보이되 끌거나 누르면 까닭만 알리고 그대로', () => {
   const S = run(init({ v: '등록', sys: true, opts: [{ v: '신규', c: '노랑', dot: true }, { v: '등록', c: '파랑', dot: true }] }), { type: 'open' }).s, V = view(S);
-  assert.deepEqual(V.rows.map((r) => [r.v, r.dot, r.drag, r.more]), [['신규', true, true, true], ['등록', true, true, true]]); assert.equal(V.find.on, false); assert.equal(V.picked[0].dot, true);
+  assert.deepEqual(V.rows.map((r) => [r.v, r.dot, r.drag, r.more]), [['신규', true, true, true], ['등록', true, true, true]]); assert.equal(V.find.on, true); assert.equal(V.picked[0].dot, true);
   for (const [ev, text] of [[{ type: 'move', v: '신규', to: '등록' }, '순서는 시스템이 정한 대로 따릅니다'], [{ type: 'menu', v: '신규' }, '색은 시스템이 정한 대로 따릅니다']]) { const r = on(S, ev); assert.deepEqual(r.fx, [{ t: 'notice', text }]); assert.equal(r.s, S); }
 });

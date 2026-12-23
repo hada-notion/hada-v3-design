@@ -81,7 +81,7 @@ html[data-vw="phone"] .g-rlogo,html[data-vw="tablet"] .g-rlogo,html[data-vw="pho
 .g-note.g-c{font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-6);text-align:center;white-space:nowrap}
 .g-fbar{align-self:stretch;display:flex;align-items:center;justify-content:space-between}
 .g-si{flex:none}
-.g-load{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--간격-묶음);background:var(--회색-1-7)}
+.g-load{min-height:calc(100vh / var(--hz,1));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--간격-묶음);background:var(--회색-1-7)}
 .g-load-t{font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-6)}
 .g-blogo{color:var(--회색-9)}
 .g-bcol{width:var(--크기-440);display:flex;flex-direction:column;gap:var(--간격-묶음)}
