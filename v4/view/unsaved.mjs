@@ -1,6 +1,6 @@
 // 저장 안 된 줄 · 칸 — 작동 층(그리기 없음). 표에 먼저 놓이고 아직 서버에 없는 새 줄과, 틀린 값이라 저장하지 못한 칸(빨강)을 들고, 새 줄을 하나씩 보낸다. 어느 메뉴인지 모른다.
 //   unsaved(o) → 아래 함수 묶음
-//     o = { value(줄, 열) → 서버 줄의 값, miss(열) → 꼭 넣는 값이 비었을 때의 까닭 글, make 추가할 수 있는 표면 { need [꼭 넣는 열], add([값] 열 줄까지) → Promise{ ok, rows [{ row, left [같이 못 만든 열] }] 모두 들어가거나 하나도 안 들어감, why, net 연결 문제, unsure 들어갔는지 모름 }, find?([값]) → Promise[{ ok, why, net, hit 이미 있으면 그 글 }] 받은 차례 — 기다리는 줄까지 한꺼번에 물음 } }
+//     o = { value(줄, 열) → 서버 줄의 값, miss(열) → 꼭 넣는 값이 비었을 때의 까닭 글, make 추가할 수 있는 표면 { need [꼭 넣는 열], free?(열, 값) 그 줄에는 안 넣어도 되는가, add([값] 열 줄까지) → Promise{ ok, rows [{ row, left [같이 못 만든 열] }] 모두 들어가거나 하나도 안 들어감, why, net 연결 문제, unsure 들어갔는지 모름 }, find?([값]) → Promise[{ ok, why, net, hit 이미 있으면 그 글 }] 받은 차례 — 기다리는 줄까지 한꺼번에 물음 } }
 //     새 줄 열쇠 = 'new:번호'. 서버에 만들어지면 서버 열쇠로 바뀜 — now(줄) = 지금 열쇠(옛 열쇠로 불러도 됨) · isNew(줄)
 //     add(값, 미리 넣어 주는 값) → 새 줄 열쇠 · get(줄, 열) → 값 또는 틀린 값 · value(줄, 열) → 값 · put(줄, 열, 값 또는 틀린 값) → 서버로 보낼 줄인가 · bad(줄, 열) → { t 적힌 글, err 까닭 } 또는 null
 //     틀린 값 = wrong(적힌 글, 까닭, 원래 값) → { bad, t, err, base }. 원래 값은 빨간 동안에도 서버에 그대로 있음
@@ -20,12 +20,13 @@ export function unsaved(o) {
   const now = (row) => (alias.has(row) ? alias.get(row) : row), isNew = (row) => N.has(row), wrongs = (row) => B.get(row) || {};
   const value = (row, col) => { row = now(row); const n = N.get(row); return n ? (n.v[col] == null ? "" : n.v[col]) : o.value(row, col); };
   const get = (row, col) => wrongs(now(row))[col] || value(row, col);
-  const full = (row) => need.every((k) => !empty(N.get(row).v[k]));
+  const must = (row, k) => need.includes(k) && !(o.make.free && o.make.free(k, (c) => N.get(row).v[c]));   /* free(열, 이 줄의 값) = 이 줄에는 해당하지 않는 칸이라 비워도 됨(정규 클래스의 시즌) */
+  const full = (row) => need.every((k) => !must(row, k) || !empty(N.get(row).v[k]));
   const some = (row) => { const n = N.get(row); return Object.keys(n.v).some((k) => !empty(n.v[k]) && n.v[k] !== n.pre[k]) || B.has(row); };   /* 미리 넣어 준 값은 적은 것으로 치지 않음 */
   const ready = (row) => isNew(row) && N.get(row).st === "" && full(row);
   function bad(row, col) {
     row = now(row); const b = wrongs(row)[col], n = N.get(row); if (b) return { t: b.t, err: b.err };
-    if (!n || !need.includes(col)) return null;
+    if (!n || !must(row, col)) return null;
     if (n.why && col === need[0]) return { t: String(value(row, col)), err: n.why };
     return empty(n.v[col]) && some(row) ? { t: "", err: o.miss(col) } : null;
   }
