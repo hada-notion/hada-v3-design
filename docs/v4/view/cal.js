@@ -4,29 +4,29 @@
 //   필터 칩 = 어느 캘린더든 분류 · 세부(분류를 풀면 전체 일정, 처음 켜진 분류만 메뉴마다 다름 — 서버 저장소 docs/결정/화면/캘린더-단계-통합과-개별.md). 고른 것 · 보기는 계정마다 저장(자리 = 메뉴 key/캘린더)
 //   색 = 필터 칩 1단계 → 왼쪽 띠, 2단계 → 바탕(보기-색-규칙.md — 대표 261223). 휴강은 회색 · 일정을 누르면 어느 캘린더든 공통 일정 보조창 먼저(캘린더-한-모델과-단면.md) — 보기만, 고치는 것은 [이동]한 원본에서
 // 지금 없는 것: 추가 · 끌어 옮기기 · 연간 · 목록
-import { css, on, put, style } from "../core/dom.js?v=bd5f61d4";
-import { place, unplace } from "../core/pop.js?v=bd5f61d4";
-import { calViews, drawable, pages, way } from "../menus/fields.mjs?v=bd5f61d4";
-import { span, step, ymd } from "../core/span.mjs?v=bd5f61d4";
-import { DAY, HOUR, clock, onDay } from "../cal/logic.mjs?v=bd5f61d4";
-import { TAG, TOP, WHOLE, editor, events, homes, needs, subsOf, tones, tops } from "../cal/source.mjs?v=bd5f61d4";
-import { calCss, dayName, listHtml, monthHtml, weekHtml } from "../cal/draw.js?v=bd5f61d4";
-import { pickCell, pickInput, toneOf } from "../inputs/pick-board/draw.js?v=bd5f61d4";
-import { infoRows } from "../info/rows.js?v=bd5f61d4";
-import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=bd5f61d4";
-import { asideCss, asideFrame, asideGrip, asideHead, asideMove } from "../page/aside.js?v=bd5f61d4";
-import { spanCss, spanNav } from "../page/span.js?v=bd5f61d4";
-import { toolsCss, toolBtns } from "../page/tools.js?v=bd5f61d4";
-import { tabsCss } from "../page/tabs.js?v=bd5f61d4";
-import { stateBox } from "../page/state.js?v=bd5f61d4";
-import { N } from "../values/values.js?v=bd5f61d4";
-import { BRANCH } from "../server/branch.js?v=bd5f61d4";
-import { optionLists } from "../server/options.mjs?v=bd5f61d4";
-import { say } from "../server/rows.mjs?v=bd5f61d4";
-import { SRV } from "../server/server.js?v=bd5f61d4";
-import { inputOf } from "./inputs.js?v=bd5f61d4";
-import { viewPageCss } from "./page.js?v=bd5f61d4";
-import { viewSet, viewSetCss } from "./set.js?v=bd5f61d4";
+import { css, on, put, style } from "../core/dom.js?v=ea4b673c";
+import { place, unplace } from "../core/pop.js?v=ea4b673c";
+import { calViews, drawable, pages, way } from "../menus/fields.mjs?v=ea4b673c";
+import { span, step, ymd } from "../core/span.mjs?v=ea4b673c";
+import { DAY, HOUR, clock, onDay } from "../cal/logic.mjs?v=ea4b673c";
+import { TAG, TOP, WHOLE, editor, events, homes, needs, subsOf, tones, tops } from "../cal/source.mjs?v=ea4b673c";
+import { calCss, dayName, listHtml, monthHtml, weekHtml } from "../cal/draw.js?v=ea4b673c";
+import { pickCell, pickInput, toneOf } from "../inputs/pick-board/draw.js?v=ea4b673c";
+import { infoRows } from "../info/rows.js?v=ea4b673c";
+import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=ea4b673c";
+import { asideCss, asideFrame, asideGrip, asideHead, asideMove } from "../page/aside.js?v=ea4b673c";
+import { spanCss, spanNav } from "../page/span.js?v=ea4b673c";
+import { toolsCss, toolBtns } from "../page/tools.js?v=ea4b673c";
+import { tabsCss } from "../page/tabs.js?v=ea4b673c";
+import { stateBox } from "../page/state.js?v=ea4b673c";
+import { N } from "../values/values.js?v=ea4b673c";
+import { BRANCH } from "../server/branch.js?v=ea4b673c";
+import { optionLists } from "../server/options.mjs?v=ea4b673c";
+import { say } from "../server/rows.mjs?v=ea4b673c";
+import { SRV } from "../server/server.js?v=ea4b673c";
+import { inputOf } from "./inputs.js?v=ea4b673c";
+import { viewPageCss } from "./page.js?v=ea4b673c";
+import { viewSet, viewSetCss } from "./set.js?v=ea4b673c";
 
 export const calViewCss = css`
 .cv-go{margin:var(--간격-칸여백) 0 0;font-size:var(--글자-14)}
