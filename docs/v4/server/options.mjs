@@ -6,7 +6,7 @@
 //   spare(쓴 색들) → 안 쓴 색(쓴 색에 더함)
 //   고치면 여기 목록이 바로 바뀌고, 보내기는 한 줄로 세운다. 거절이면 되돌리고 { ok: false, why }
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 67 · 81 · 116 · 124
-import { cellText, say } from "./rows.mjs?v=1fde34e2";
+import { cellText, say } from "./rows.mjs?v=371839d9";
 
 const TABLE = "option_items", MAX = 20;   /* edits 한 번에 보낼 칸 */
 const COL = { 값: "name", 순서: "ord", 사용: "in_use", 색: "color" };

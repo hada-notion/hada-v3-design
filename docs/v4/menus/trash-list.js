@@ -3,7 +3,7 @@
 //   같이 지운 줄(batch)은 직접 지운 줄(top) 하나로 접고 '같이 지운 것'에 몇 개인지 적음 — 복원하면 같이 돌아온다
 //   지금 할 수 있는가(부모가 휴지통에 있음 · 원장만 …)는 서버가 정하고, 화면은 거절된 까닭만 알림
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 5-8(같이 휴지통 · 복원 · 영구 삭제 · 휴지통 목록)
-import { CODEC, say } from "../server/rows.mjs?v=1fde34e2";
+import { CODEC, say } from "../server/rows.mjs?v=371839d9";
 
 const RO = "휴지통에서는 고칠 수 없습니다 · 복원한 뒤 고쳐 주세요", TONE = ["파랑-1", "파랑-7-2"];
 const COLS = [["title", "이름", "글", { lead: true, pinned: true }], ["label", "종류", "고르기"], ["with", "같이 지운 것", "글"], ["at", "지운 때", "날짜", { kind: "날짜" }], ["left", "남은 날", "글", { unit: "일", align: "right" }]];
