@@ -3,12 +3,12 @@
 // 원본: tools/parts/tpl/aside-head.html(보조창 머리 — 단추 28 아이콘 16 · 제목 16 굵게), 배치는 대표가 고른 시안 261223 · tools/menus/parts/aside-lib.js(폭 380 · 왼쪽 선 · 본문 여백 24)
 // 자리 기준: 서버 저장소 docs/결정/화면/머리접기-보조창-단추.md(보조창 머리 = ⤢ · ⋯ · X 를 제목 줄 끝)
 // 폭: 왼쪽 끝을 끌어 기본(380) ~ 본문의 절반(대표 261223). ← → = 한 칸씩 · 두 번 누르면 기본. 이 브라우저에 기억하고 모든 메뉴가 같은 폭을 씀. asideGrip(자리) = 손잡이를 받는 일(자리마다 한 번)
-import { css, esc } from "../core/dom.js?v=f52dfe26";
-import { slideIn, slideOut, still } from "../core/move.js?v=f52dfe26";
-import { avatar } from "../icons/avatar.js?v=f52dfe26";
-import { icon } from "../icons/icon.js?v=f52dfe26";
-import { picOf } from "../icons/rowicon.js?v=f52dfe26";
-import { tabs } from "./tabs.js?v=f52dfe26";
+import { css, esc } from "../core/dom.js?v=a6ba3613";
+import { slideIn, slideOut, still } from "../core/move.js?v=a6ba3613";
+import { avatar } from "../icons/avatar.js?v=a6ba3613";
+import { icon } from "../icons/icon.js?v=a6ba3613";
+import { picOf } from "../icons/rowicon.js?v=a6ba3613";
+import { tabs } from "./tabs.js?v=a6ba3613";
 export const asideCss = css`
 .as{position:relative;width:clamp(var(--보조창-폭-최소),var(--as-w,var(--보조창-폭-기본)),max(var(--보조창-폭-최소),50%));flex:none;box-sizing:border-box;display:flex;flex-direction:column;min-height:0;background:var(--회색-1);border-left:var(--선-구분)}
 .as-rs{position:absolute;z-index:var(--층-겹침);top:0;bottom:0;left:calc(var(--간격-9) / -2);width:var(--간격-9);cursor:col-resize;touch-action:none;outline:none}

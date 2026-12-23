@@ -4,11 +4,11 @@
 //   cuts(m) → [{ key, label, 조건(core/cond.mjs) }] 목록의 탭(조건으로 나눔) · pages(m, at) → 개별 페이지의 탭 · way(m, at, 줄, 칸 값) → ⤢ 가 가는 곳 · calViews(m) → 캘린더로 그릴 보기 · sheets(m) → 탭마다 보기가 따로인 메뉴의 탭
 //   모르는 입력기 · 종류면 그것만 빼고 나머지는 그대로 만든다 · 모르는 부품은 { wait 이름 }(그 자리에 준비 중)
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 145 · 146
-import { KINDS as TEXTS } from "../inputs/text/logic.mjs?v=f52dfe26";
-import { KINDS } from "../board/logic.mjs?v=f52dfe26";
-import { byName } from "../inputs/color/own.mjs?v=f52dfe26";
-import { listCodec } from "../server/rows.mjs?v=f52dfe26";
-import { seen } from "../server/menu-spec.mjs?v=f52dfe26";
+import { KINDS as TEXTS } from "../inputs/text/logic.mjs?v=a6ba3613";
+import { KINDS } from "../board/logic.mjs?v=a6ba3613";
+import { byName } from "../inputs/color/own.mjs?v=a6ba3613";
+import { listCodec } from "../server/rows.mjs?v=a6ba3613";
+import { seen } from "../server/menu-spec.mjs?v=a6ba3613";
 
 const AUTO = /^자동으로/;   /* 읽기만 하는 까닭 글 — 저절로 정해지는 값은 자물쇠 대신 계산 표지 */
 const THERE = "그 관으로 들어가서 고칩니다";   /* 여러 관을 한 번에 보는 자리(readonly) */
@@ -89,9 +89,9 @@ function owned(x, by) {
 }
 /* m 의 탭 → [{ key, label, info 정보 탭 | menu 표로 열 메뉴 구성 + by 주인 id 열 | wait 아직 못 그림 }]. at(메뉴 key, off) → 볼 수 있는 메뉴 구성(없으면 그 탭을 뺌). 탭에 ready 가 있으면 메뉴가 꺼져 있어도 그 탭은 엶 */
 export const pages = (m, at) => seen(m.pages).map((p) => {
-  const T = { key: p.key, label: p.name }, x = p.open ? at(p.open, !!p.ready) : p.view && (p.cols || []).length ? sheet(m, p) : null; if (p.key === "page:정보") return Object.assign(T, { info: true }); if (p.open && !x) return null;
+  const T = Object.assign({ key: p.key, label: p.name }, typeof p.panel === "string" && { panel: p.panel }), x = p.open ? at(p.open, !!p.ready) : p.view && (p.cols || []).length ? sheet(m, p) : null; if (p.key === "page:정보") return Object.assign(T, { info: true }); if (p.open && !x) return null;
   const y = x && Object.assign({}, x, { views: p.views || x.views }, p.open && p.title ? { title: p.title } : {}, p.open && p.sub ? { sub: p.sub } : {}, p.open ? { nav: ["day", "week", "month"].includes(x.nav) ? (m.nav === "tab" ? "month" : "tab") : "tab" } : {});   /* 끼운 날짜 메뉴 = 한 달씩 · 주인이 날짜 하나짜리(수업 회차)면 넘길 것이 없음 */
-  if (y && p.by && !y.fields.length && p.open && rowDays(y).length) return Object.assign(T, { days: y, by: p.by }, p.panel && { panel: true });   /* 항목 없이 통합캘린더를 읽는 메뉴 = 일정만 거름(menus/day-list.js) */
+  if (y && p.by && !y.fields.length && p.open && rowDays(y).length) return Object.assign(T, { days: y, by: p.by }, p.panel === true && { panel: true });   /* 항목 없이 통합캘린더를 읽는 메뉴 = 일정만 거름(menus/day-list.js) */
   return y && p.by && drawable(Object.assign({}, y, { tabs: [] })) ? Object.assign(T, { menu: p.open ? owned(y, p.by) : y, by: p.by }) : Object.assign(T, { wait: true });
 }).filter(Boolean);
 /* ⤢ 가 가는 곳: { key 메뉴, row 그 개별 페이지의 줄, tab, open 거기서 보조창으로 펼 줄 } 또는 null(갈 곳이 없음 · 볼 수 없는 메뉴). cell(칸) → 그 줄의 값 */

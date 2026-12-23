@@ -3,14 +3,15 @@
 //     X = 명세(load · text · value · hint.cal · span · rowIcon · goTo · about) · o = { day 처음 볼 날(없으면 오늘), changed() 머리를 다시 그려 달라, pick(단추, 날, 끝(날)) 날짜 고르기, notice }
 //   일정을 누름 = 보조창 안에서 한 단계(그 일정의 정보, 보기만 — 돌아가기로 달력). 원본으로 가는 것은 머리의 ⤢
 // 규칙: 서버 저장소 docs/결정/화면/학생-페이지-일정-탭.md · 캘린더-한-모델과-단면.md(일정을 누르면 정보 먼저)
-import { css, on, put, style } from "../core/dom.js?v=f52dfe26";
-import { dayOf } from "../core/span.mjs?v=f52dfe26";
-import { minutes } from "../cal/logic.mjs?v=f52dfe26";
-import { infoRows } from "../info/rows.js?v=f52dfe26";
-import { spanCss, spanNav } from "../page/span.js?v=f52dfe26";
-import { loadingBox, stateBox } from "../page/state.js?v=f52dfe26";
-import { calPart } from "./cal-part.js?v=f52dfe26";
-import { inputOf } from "./inputs.js?v=f52dfe26";
+import { css, on, put, style } from "../core/dom.js?v=a6ba3613";
+import { dayOf } from "../core/span.mjs?v=a6ba3613";
+import { minutes } from "../cal/logic.mjs?v=a6ba3613";
+import { infoRows } from "../info/rows.js?v=a6ba3613";
+import { spanCss, spanNav } from "../page/span.js?v=a6ba3613";
+import { loadingBox, stateBox } from "../page/state.js?v=a6ba3613";
+import { calPart } from "./cal-part.js?v=a6ba3613";
+import { inputOf } from "./inputs.js?v=a6ba3613";
+import { subList } from "./sub-list.js?v=a6ba3613";
 
 const sideCss = css`
 .as-body.side{padding:0;overflow:hidden}
@@ -23,6 +24,11 @@ const sideCss = css`
 .sc>.sc-i{flex:1;min-height:0;overflow-y:auto;padding:var(--간격-틀)}
 .sc.in>:not(.sc-i){display:none}
 `;
+/* 보조창의 부품 탭 — 딸린 목록 · 칸 격자 하나(view/sub-list.js 의 선언 D · o 그대로)를 정보 자리에 */
+export function asidePart(body, D, o) {
+  style(sideCss); const el = document.createElement("div"); el.className = "sc"; el.innerHTML = '<div class="sc-i"><div></div></div>'; body.appendChild(el); const v = subList(el.firstChild.firstChild, D, o);
+  return { at: () => null, day: () => "", editing: v.editing, destroy() { v.destroy(); el.remove(); } };
+}
 export function asideCal(body, X, o) {
   [spanCss, sideCss].forEach(style); const el = document.createElement("div"), H = X.hint.cal; el.className = "sc"; el.innerHTML = '<div data-pslot="nav"></div><div class="sc-b"></div>'; body.appendChild(el);
   const box = el.lastChild; let cal = null, cols = [], row = null, info = null, dead = false, seq = 0; if (o.day) X.span.go(o.day);
