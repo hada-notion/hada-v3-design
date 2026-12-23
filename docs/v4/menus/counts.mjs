@@ -1,7 +1,7 @@
 // 메뉴 위 탭의 숫자 — 어느 탭에 무엇을 세는지 여기 표 한 곳. 여기 없는 탭은 숫자가 없다(세어도 할 일이 달라지지 않는 탭).
 //   countOf(메뉴 key, 탭 이름) → { todo 처리해야 줄어드는 것(배지), lead 숫자 앞 글, hit(오늘) → (열 → 값 글) → 셀 줄인가 } 또는 null. 탭의 조건에 맞는 줄 가운데서만 셈 · 0이면 안 보임(page/tabs.js)
 // 기준: 서버 저장소 docs/결정/화면/탭-숫자-없음.md(대표 261223)
-import { dayOf, span } from "../core/span.mjs?v=371839d9";
+import { dayOf, span } from "../core/span.mjs?v=49a316b8";
 const NOW = {}, TODO = { todo: true };
 const month = (from, to = from, not) => ({ lead: "이번 달", hit: (today) => { const m = span("month", today); return (get) => { const a = dayOf(get(from)), b = dayOf(get(to)) || a; return !!a && a <= m.to && b >= m.from && !(not && String(get(not)) === "true"); }; } });
 const talk = month("일시", "일시", "취소");
