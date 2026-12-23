@@ -2,13 +2,13 @@
 //   cardsView(host, spec, env): spec = { group, cards { m 메뉴 구성, listOf(메뉴 key) → 그 메뉴의 명세(menus/server-list.js) 또는 null, now 보던 달 { day } } } · env = 보기 묶음(set.js)과 같음
 //     cardIs { 카드: { menu, when 조건, sum 더할 열(없으면 줄 수), unit } } — 화면은 세기만 하고 숫자를 지어내지 않음
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 160
-import { condOf } from "../core/cond.mjs?v=86faed80";
-import { on, put, style } from "../core/dom.js?v=86faed80";
-import { span, step, ymd } from "../core/span.mjs?v=86faed80";
-import { numCards, numCss } from "../dash/num.js?v=86faed80";
-import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=86faed80";
-import { spanCss, spanNav } from "../page/span.js?v=86faed80";
-import { SOON, loadingBox, stateBox, stateCss } from "../page/state.js?v=86faed80";
+import { condOf } from "../core/cond.mjs?v=ece0823b";
+import { on, put, style } from "../core/dom.js?v=ece0823b";
+import { span, step, ymd } from "../core/span.mjs?v=ece0823b";
+import { numCards, numCss } from "../dash/num.js?v=ece0823b";
+import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=ece0823b";
+import { spanCss, spanNav } from "../page/span.js?v=ece0823b";
+import { SOON, loadingBox, stateBox, stateCss } from "../page/state.js?v=ece0823b";
 
 export function cardsView(host, spec, env) {
   [pageCss, spanCss, stateCss, numCss].forEach(style);
