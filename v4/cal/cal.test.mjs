@@ -34,10 +34,11 @@ const rows = (L) => ({ ok: true, rows: L.map(({ row, ...c }) => ({ row, cells: O
 const OPT = rows([["event_kind_academy", "학원 행사", "파랑"], ["event_kind_work", "청소", null], ["event_kind_work", "직원 회의", "노랑"], ["school_event_kind", "시험", "빨강"], ["student_event_kind", "수강 시작", "주황"], ["student_event_kind", "종료", "주황"]].map((x, i) => ({ row: "o" + i, 목록: x[0], 값: x[1], 색: x[2], 순서: String(i), 사용: "true" })));
 const opt = (r, how) => { const O = optionLists(how || (async () => ({ ok: true }))); O.take(r.rows); return O; }, O = opt(OPT), subs = (...a) => subsOf(...a).map((x) => x.v), order = (E) => E.slice().sort((a, b) => a.pri - b.pri);
 const all = (kind, t, id, o) => Object.assign({ kind, date: "2026-12-22", end: null, title: kind, extra: {}, src: { t, id, c: "c" } }, o);
-test("통합일정: 분류는 줄이 온 표로 · 학원 · 업무와 세부 · 시각은 같이 읽은 목록으로 · 예정 회차", () => {
+test("통합일정: 분류는 줄이 온 표로 · 학원 · 업무와 세부 · 시각은 같이 읽은 목록으로 · 아직 줄이 없는 회차", () => {
   const m = { key: WHOLE, view: "통합캘린더", chips: ["학원", "업무", "근무", "학생", "학사", "수업", "재무", "발송"] }; assert.deepEqual(homes(m), ["학원", "업무", "학사"]);
-  assert.deepEqual(needs(), ["옵션항목", "통합캘린더", "일정목록", "학사일정목록", "수업목록", "근무목록"]);
+  assert.deepEqual(needs(), ["옵션항목", "통합캘린더", "시간표목록", "일정목록", "학사일정목록", "수업목록", "근무목록"]);
   const got = { "옵션항목": OPT, "일정목록": rows([{ row: "e1", 제목: "회의", 구분: "직원 회의", 날짜: "2026-12-22", 시작시각: "10:00:00", 끝시각: "11:00:00" }]), "학사일정목록": { ok: false }, "통합캘린더": { ok: true, rows: [all("일정", "events", "e1"), all("학사일정", "school_events", "k1", { end: "2026-12-24" }), all("수강 종료", "enrollments", "n1"), all("결제", "cash_entries", "c1"), all("수업", "timetables", "t1", { planned: true, extra: { start_time: "16:00:00", end_time: "19:00:00" } }), all("모름", "nowhere", "z")] } };
+  const slot = (v) => events(m, Object.assign({}, got, { "시간표목록": rows([{ row: "t1", 보강시간: v, 강사: "예시 강사 가", 강의실: "예시 1강의실", 클래스: "예시 A" }]) }), O).find((e) => e.src.id === "t1"); assert.deepEqual([slot("true").sub, slot("false").sub, slot("true").sum, slot("true").info.담당], ["보강", "정규", "예시 강사 가 · 예시 1강의실", "예시 강사 가"]);   /* 앞으로의 수업도 정규 · 보강(대표 261224) */
   const E = events(m, got, O); assert.deepEqual(E.map((x) => [x.top, x.sub, x.s, x.plan || false, x.to]), [["업무", "직원 회의", 600, false, "2026-12-22"], ["학사", "학사일정", null, false, "2026-12-24"], ["학생", "종료", null, false, "2026-12-22"], ["재무", "비용", null, false, "2026-12-22"], ["수업", "정규", 960, true, "2026-12-22"]].map((x) => x));
   const c = tones(O, E); assert.deepEqual(E.map((x) => c(x)), ["노랑", "파랑", "주황", "주황", "초록"]); assert.equal(c(E[0], true), "갈색"); assert.deepEqual(subs(O, E, ["수업", "업무"]), ["청소", "직원 회의", "정규", "보강", "휴강"]);
   assert.deepEqual(order(E).map((x) => x.top), ["업무", "학생", "학사", "수업", "재무"]);
