@@ -15,17 +15,17 @@
 //     키: 고른 줄에서 Tab = 단추로 · 단추에서 Tab = 다음 줄 · Shift+Tab · Esc = 값으로(입력 중 Tab 은 그대로 다음 줄)
 //   mark = 밖에서 그 줄을 고른 꼴로(표 칸을 누르면 그 칸의 줄) · refresh = 밖에서 값이 바뀜(표 · 다른 자리에서 고침)
 // 모양 원본: tools/parts/tpl/info-rows.html(.ifr 줄 높이 36 · 이름 칸 108 / 좁은 꼴 88 · 값 칸 292 · 줄 고른 바탕 · 구역 제목) · tools/menus/parts/info-lib.js(빈 값 '비어 있음')
-import { SOON } from "../page/state.js?v=6eccdd73";
-import { EST } from "../paste/own.mjs?v=6eccdd73";
-import { css, esc, style } from "../core/dom.js?v=6eccdd73";
-import { linkAt } from "../core/links.js?v=6eccdd73";
-import { popMenu } from "../core/menu.js?v=6eccdd73";
-import { icon } from "../icons/icon.js?v=6eccdd73";
-import { avatar } from "../icons/avatar.js?v=6eccdd73";
-import { linkMark } from "../icons/rowicon.js?v=6eccdd73";
-import { mateOf } from "../inputs/date-board/logic.mjs?v=6eccdd73";
-import { OPENS, openOf } from "./open.mjs?v=6eccdd73";
-import * as L from "./logic.mjs?v=6eccdd73";
+import { SOON } from "../page/state.js?v=86f5937f";
+import { EST } from "../paste/own.mjs?v=86f5937f";
+import { css, esc, style } from "../core/dom.js?v=86f5937f";
+import { linkAt } from "../core/links.js?v=86f5937f";
+import { popMenu } from "../core/menu.js?v=86f5937f";
+import { icon } from "../icons/icon.js?v=86f5937f";
+import { avatar } from "../icons/avatar.js?v=86f5937f";
+import { linkMark } from "../icons/rowicon.js?v=86f5937f";
+import { mateOf } from "../inputs/date-board/logic.mjs?v=86f5937f";
+import { OPENS, openOf } from "./open.mjs?v=86f5937f";
+import * as L from "./logic.mjs?v=86f5937f";
 
 export const infoCss = css`
 .if{display:flex;flex-direction:column;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}
@@ -58,8 +58,8 @@ export const infoCss = css`
 .if-v.ln .in-t:not(:placeholder-shown){text-decoration:underline;text-underline-offset:var(--간격-2)}
 .if-v>.lk-m{position:absolute;left:var(--간격-묶음);top:var(--간격-10);z-index:var(--층-겹침);pointer-events:none}
 .if-v.mw>.lk-m{top:var(--간격-8)}
-.if-v.mw .in-t{padding-left:calc(var(--간격-묶음) + var(--크기-20) + var(--간격-6))}
-.if-v.mk .in-t{padding-left:calc(var(--간격-묶음) + var(--크기-16) + var(--간격-6))}
+.if-v.mw .in-t{padding-left:calc(var(--간격-묶음) + var(--크기-20) + var(--간격-붙임))}
+.if-v.mk .in-t{padding-left:calc(var(--간격-묶음) + var(--크기-16) + var(--간격-붙임))}
 .if-wait{height:var(--크기-40);display:flex;align-items:center;color:var(--회색-6)}
 .if.nar .if-why{padding-left:calc(var(--정보-이름-폭-좁은) + var(--간격-칸여백))}
 `;
