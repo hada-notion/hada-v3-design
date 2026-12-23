@@ -99,7 +99,7 @@ const how = (h) => page.evaluate((h) => { F.how = h; }, h), db = (id, c) => page
 const names = () => page.evaluate(() => F.tbl.state().rows.map((r) => F.spec.rowTitle(r)));
 const asideX = async () => { await page.click(M + '[data-pg="asidex"]'); await wait(300); };   /* 추가하면 열린 보조창 닫기 */
 const drop = async (ri) => { await (await cell(ri, '이름')).click({ button: 'right' }); await page.locator('.mn-pop .mn-b', { hasText: '삭제' }).click(); await wait(); };
-const tone = (l) => l.first().evaluate((e) => getComputedStyle(e).backgroundColor);
+const tone = (l) => l.first().evaluate((e) => getComputedStyle(e).color);   /* 머리는 상자 안의 선, 줄은 선만 — 선 색이 같아야 함 */
 const NET = '연결에 문제가 있습니다';
 
 console.log('학생 목록 + 가짜 창구');

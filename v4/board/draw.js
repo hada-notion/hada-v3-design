@@ -20,8 +20,8 @@ import { ICON, KINDS, bar, ratioOf, shape, slotsOf, thin, when } from "./logic.m
 export const boardCss = css`
 .bd{height:100%;overflow-y:auto;outline:none;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9);--칸-왼:0}
 .bd-in{min-height:100%;box-sizing:border-box;padding-bottom:var(--간격-틀)}
-.bd .ri{width:var(--크기-40);height:var(--크기-40)}
-.bd .ri>svg{width:var(--크기-20);height:var(--크기-20);stroke-width:1.8}
+.bd .ri.pic{width:var(--크기-40);height:var(--크기-40)}
+.bd .ri>svg{width:var(--크기-20);height:var(--크기-20)}
 .bd-r{position:relative;display:flex;box-sizing:border-box;cursor:pointer}
 .bd-r.dm{opacity:.5}
 .bd-m,.bw-f{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--간격-붙임)}   /* .bw-f = 피드 쓰기 상자(write.js)의 같은 칸 */
@@ -63,8 +63,6 @@ export const boardCss = css`
 .bd-new>svg{flex:none}
 .bd.list .bd-in{padding-right:var(--간격-틀)}
 .bd.list .bd-new{width:100%;height:var(--크기-64);padding:0 var(--간격-기본);gap:var(--간격-칸여백);font-weight:var(--굵기-500);color:var(--회색-6)}
-.bd.list .bd-new>svg{margin:0 var(--간격-10)}
-.bd.list .ri>svg{width:var(--크기-22);height:var(--크기-22)}
 .bd.list .bd-r{align-items:center;gap:var(--간격-칸여백);min-height:var(--크기-64);padding:var(--간격-칸여백) var(--크기-40) var(--간격-칸여백) var(--간격-기본);border-bottom:var(--선-구분)}
 .bd.list .bd-r:hover{background:var(--회색-2)}
 .bd-r.on{box-shadow:inset 0 0 0 var(--선-굵게) var(--강조)}

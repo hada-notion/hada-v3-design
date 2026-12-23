@@ -41,7 +41,7 @@ export const faceCss = css`
 .ds .bd-in{padding-bottom:0}
 .ds .bd.list .bd-in{padding-right:0}
 .ds .bd.list .bd-r{height:var(--크기-44);min-height:0;padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-4)}
-.ds .bd.list .ri{width:var(--크기-28);height:var(--크기-28)}
+.ds .bd.list .ri.pic{width:var(--크기-28);height:var(--크기-28)}
 .ds .bd.list .ri>svg{width:var(--크기-16);height:var(--크기-16)}
 .ds .bd.list .bd-m{flex-direction:row;align-items:baseline;gap:var(--간격-기본)}
 .ds .bd.list .bd-t{flex:0 1 auto;font-size:var(--글자-14)}
