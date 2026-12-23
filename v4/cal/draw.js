@@ -5,6 +5,7 @@
 // 모양 원본: tools/parts/tpl/cal-month.html · cal-week.html(왼쪽 띠 3 + 연한 바탕 · 제목 굵게 · 날짜 동그라미 24 · 시각 칸 64 · 이어지는 막대 ‹ ›) · tools/menus/parts/cal-lib.js
 // 규칙: 겹침 = 주간 나란히(통합일정의 수업은 하나로 묶음 — 대표 261223) · 월간 넘침 = '+n개 더보기' · 타임라인 0~24시가 화면에 가득(서버 저장소 docs/결정/화면/캘린더-눈금-간격.md) · 띠 + 바탕, 점 없음
 import { css, esc } from "../core/dom.js";
+import { icon } from "../icons/icon.js";
 import { DAY, HOUR, bundle, clock, lanes, monthWeeks, onDay, split, weekOf } from "./logic.mjs";
 
 export const calCss = css`
@@ -37,11 +38,11 @@ button.cx-n:hover{background:var(--회색-2)}
 .cx-e{flex:none;padding:var(--간격-칸여백) var(--간격-묶음);border-bottom:var(--선-구분);font-size:var(--글자-14);color:var(--회색-6)}
 .cx-b{grid-column:var(--c)/span var(--n);grid-row:var(--r);height:var(--크기-20);margin:0 var(--간격-붙임);display:flex;align-items:center;gap:var(--간격-붙임);white-space:nowrap}
 .cx-b>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.cx-b.prev{margin-left:0;padding-left:var(--간격-묶음);border-radius:0 var(--모서리-4) var(--모서리-4) 0;clip-path:polygon(var(--간격-기본) 0,100% 0,100% 100%,var(--간격-기본) 100%,0 50%)}
-.cx-b.next{margin-right:0;padding-right:var(--간격-묶음);border-radius:var(--모서리-4) 0 0 var(--모서리-4);clip-path:polygon(0 0,calc(100% - var(--간격-기본)) 0,100% 50%,calc(100% - var(--간격-기본)) 100%,0 100%)}
-.cx-b.prev.next{border-radius:0;clip-path:polygon(var(--간격-기본) 0,calc(100% - var(--간격-기본)) 0,100% 50%,calc(100% - var(--간격-기본)) 100%,var(--간격-기본) 100%,0 50%)}
-.cx-b.prev::before,.cx-b.next::after{width:var(--간격-기본)}
-.cx-b.next::after{content:"";position:absolute;right:0;top:0;bottom:0;background:var(--ink)}
+.cx-b svg{position:absolute;top:var(--간격-2);right:0;color:var(--ink)}
+.cx-b svg:first-child{right:auto;left:0}
+.cx-b.prev::before{display:none}
+.cx-b.prev{margin-left:0;padding-left:var(--간격-묶음);border-top-left-radius:0;border-bottom-left-radius:0}
+.cx-b.next{margin-right:0;padding-right:var(--간격-묶음);border-top-right-radius:0;border-bottom-right-radius:0}
 .cx-m{position:relative;grid-column:var(--c);grid-row:var(--r);height:var(--크기-20);margin:0 var(--간격-붙임);padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-4);background:transparent;font-family:inherit;font-size:var(--글자꼴-세부설명-크기);color:var(--회색-6);text-align:left;white-space:nowrap;overflow:hidden;cursor:pointer}
 .cx-m:hover{background:var(--회색-2)}
 .cx.week{--w:var(--크기-64)}
@@ -64,7 +65,7 @@ button.cx-n:hover{background:var(--회색-2)}
 const DOW = ["일", "월", "화", "수", "목", "금", "토"], dow = (d) => { const [y, m, n] = d.split("-").map(Number); return new Date(y, m - 1, n).getDay(); };
 const hue = (n) => (n === 0 ? " sun" : n === 6 ? " sat" : ""), num = (d, today, go) => (go ? '<button type="button" data-pg="day" data-day="' + d + '" title="이 주 보기" aria-label="' + dayName(d) + ' 주간 보기"' : "<span") + ' class="cx-n' + (d === today ? " now" : hue(dow(d))) + '">' + Number(d.slice(8)) + (go ? "</button>" : "</span>");
 const none = (o) => (o.none ? '<div class="cx-e" role="status">' + esc(o.none) + "</div>" : "");   /* 판은 지우지 않고 머리 아래 한 줄 */
-/* 주를 넘는 막대(대표 261223): 이어지는 쪽 끝은 띠 색의 뾰족한 세모, 그리고 기간 — 시작 줄은 '~끝', 이어진 줄은 '시작 – 끝' */
+/* 주를 넘는 막대(대표 261223): 띠는 시작하는 주에만, 이어지는 쪽에 띠 색 화살표와 기간 — 시작 줄은 '~끝', 이어진 줄은 '시작 – 끝' */
 const md = (d) => d.slice(5).replace("-", "."), term = (b) => (b.prev ? md(b.e.from) + " – " + md(b.e.to) : b.next ? "~" + md(b.e.to) : "");
 /* 막대 = 시각 + 제목(기획 §17) · 시간 칸 블록 = 제목 아래 시각 */
 const bar = (e, t) => "<span>" + (e.s != null ? "<i>" + clock(e.s) + "</i> " : "") + "<b>" + esc(e.title) + "</b>" + (e.more ? " <i>" + esc(e.more) + "</i>" : "") + (t ? " <i>" + t + "</i>" : "") + "</span>";
@@ -73,7 +74,7 @@ const block = (e, kind, at, inner) => '<button type="button" class="cx-ev ' + ki
 /* 한 주의 막대 + 넘친 수. top = 막대가 시작하는 격자 줄 */
 function bars(E, days, max, top) {
   const L = lanes(E, days, max);
-  return L.bars.map((b) => block(b.e, "cx-b" + (b.prev ? " prev" : "") + (b.next ? " next" : ""), "--c:" + (b.c + 1) + ";--n:" + b.n + ";--r:" + (b.r + top) + ";", bar(b.e, term(b)))).join("")
+  return L.bars.map((b) => block(b.e, "cx-b" + (b.prev ? " prev" : "") + (b.next ? " next" : ""), "--c:" + (b.c + 1) + ";--n:" + b.n + ";--r:" + (b.r + top) + ";", (b.prev ? icon("left", 16, 2.6) : "") + bar(b.e, term(b)) + (b.next ? icon("right", 16, 2.6) : ""))).join("")
     + L.more.map((n, i) => (n ? '<button type="button" class="cx-m" data-pg="more" data-day="' + days[i] + '" style="--c:' + (i + 1) + ";--r:" + (max + top - 1) + '">+' + n + "개 더보기</button>" : "")).join("");
 }
 const cells = (days, cls, inner) => '<div class="cx-g">' + days.map((d) => '<div class="cx-c' + cls(d) + '">' + inner(d) + "</div>").join("") + "</div>";
