@@ -9,9 +9,9 @@
 //   edits 한 번은 20칸까지라 넘으면 나눠 보낸다. 거절된 묶음은 한 줄씩 다시 보내 맞는 줄은 들어가게 하고, 답이 끊기면 그 뒤는 보내지 않는다. 저장 못 한 칸의 화면 글은 S 로 되돌린다.
 //   휴지통 · 되살리기는 한 번에 200줄까지라 넘으면 나눠 보내고, 거절된 데서 멈춘다(done = 거기까지).
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 5-4(create · slice) · 5-8 · 5-18(trashPreview · trash · restore · need_confirm) · 판 129(edits · eq). 확인 창 글 · 연결 문구 = tools/srv-rows.js srvTrashAsk · srvSay
-import { EST } from "../paste/own.mjs?v=1d3a36c4";
-import { cond, whereOf } from "../core/cond.mjs?v=1d3a36c4";
-import { dayOf } from "../core/span.mjs?v=1d3a36c4";
+import { EST } from "../paste/own.mjs?v=253ece02";
+import { cond, whereOf } from "../core/cond.mjs?v=253ece02";
+import { dayOf, pieces } from "../core/span.mjs?v=253ece02";
 
 const MANY = 200, WAIT = 30000;   /* 휴지통 한 번에 보낼 줄 = 한 번에 다시 읽을 줄 · 새 줄의 답을 기다리는 때(ms) */
 const LOST = "로그인 정보 없음", BLUR = "확인하지 못함";   /* server.js 의 글: 보내기 전에 로그인이 끊김 · 답을 읽지 못함 */
@@ -77,7 +77,9 @@ export function serverRows(call, o) {
   const inSpan = (get) => { const p = o.span; if (!p || !o.date) return true; const d = dayOf(get(o.date)); return d >= p.from && d <= p.to; };
   /* 교차표로 온 답({ rows, cols, cells: { '줄|열': [칸들] } })은 칸 하나를 줄 하나로 */
   const flat = (r) => (r.ok && r.cols ? Object.assign({}, r, { rows: Object.entries(r.cells).flatMap(([k, L]) => { const n = k.lastIndexOf("|"); return L.map((x, i) => ({ row: k + "|" + i, cells: Object.assign({ 학생: { v: k.slice(0, n) }, 날짜: { v: k.slice(n + 1) } }, x) })); }) }) : r);
-  const slice = (eq) => ask(Object.assign({ op: "slice", name: o.view }, o.branch && { branch: o.branch() }, o.span || o.range ? { range: { from: (o.span || o.range).from, to: (o.span || o.range).to }, month: (o.span || o.range).from.slice(0, 7) } : {}, eq ? { eq } : {})).then(flat).then((r) => (r.ok && (o.where || o.span) ? Object.assign({}, r, { rows: r.rows.filter((x) => { const get = (k) => plainText(x.cells[k]); return fits(get) && inSpan(get); }) }) : r));
+  const part = (eq, range) => ask(Object.assign({ op: "slice", name: o.view }, o.branch && { branch: o.branch() }, range ? { range, month: range.from.slice(0, 7) } : {}, eq ? { eq } : {})).then(flat);
+  const whole = (eq) => { const term = o.span || o.range; return term ? Promise.all(pieces(term).map((range) => part(eq, range))).then((A) => A.find((r) => !r.ok) || (A.length > 1 ? Object.assign({}, A[0], { rows: [...new Map(A.flatMap((r) => r.rows).map((x) => [x.row, x])).values()] }) : A[0])) : part(eq); };
+  const slice = (eq) => whole(eq).then((r) => (r.ok && (o.where || o.span) ? Object.assign({}, r, { rows: r.rows.filter((x) => { const get = (k) => plainText(x.cells[k]); return fits(get) && inSpan(get); }) }) : r));
   function again(rows) {
     rows.forEach((r) => stale.delete(r));
     const parts = o.eq ? [] : [slice()]; if (o.eq) for (let n = 0; n < rows.length; n += MANY) parts.push(slice({ [o.eq]: rows.slice(n, n + MANY).map(idOf) }));   /* 한 줄씩 나란히 부르면 서버가 크게 느려짐(판 134) */
