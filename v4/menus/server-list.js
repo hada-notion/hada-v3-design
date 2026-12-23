@@ -9,6 +9,7 @@ import { HOME, homeView, hues, needsOf, ownerOf } from "./hues.mjs";
 import { dayList } from "./day-list.js";
 import { DRAGS, GRIDS, LINK, PICKS } from "./grids.js";
 import { BRANCH } from "../server/branch.js";
+import { issuer } from "./issue.js";
 import { FOUND, finder } from "./found.js";
 import { mapEdit } from "./map-edit.js";
 import { optionLists } from "../server/options.mjs";
@@ -111,6 +112,8 @@ export function serverList(m, own, SPEC, whose) {
   const adder = MK.op && { name: MK.name || m.noun + " 추가", why: noAdd, open: (o) => askForm(HF, Object.assign({ fields: MK.fields, title: MK.name || m.noun + " 추가", label: "추가", numbers: true, of: () => "", day: dayNow() }, o, { run: async ({ v }) => { const r = await call(Object.assign({ op: MK.op, branch: branch() }, MK.args, v)).catch(() => null); if (r && r.ok) o.done(); return r && r.ok ? r : { ok: false, why: say(r ? r.why : "net") }; } })) };
   /* 읽기만 하는 자리의 추가(관 추가) = 물을 칸을 창에서 적어 그 표에 한 줄. 관이 늘면 앱이 관 목록을 다시 읽음 */
   const asked = m.readonly && MK.ask && need.length ? MK.ask.map((k) => m.fields.find((f) => f.key === k)).filter(Boolean).map((f) => Object.assign({}, f, { need: need.includes(f.key), start: (MK.start || {})[f.key] })) : null;
+  /* 수업 하나에서 여러 학생 것을 한꺼번에(menus/issue.js). 수업 페이지의 탭이면 그 수업 */
+  const issue = MK.issue && issuer(MK.issue, { call, form: HF, branch, noun: m.noun, lesson: () => (whose && whose.by === "수업id" && whose.range ? { id: whose.id, day: whose.range.from } : null) });
   const newOne = asked && { name: MK.name, why: () => "", open: (o) => askForm(HF, Object.assign({ fields: asked, title: MK.name, note: MK.note, label: "추가", of: () => "" }, o, { run: async ({ v }) => { const r = await call({ op: "create", items: [{ t: m.table, values: Object.fromEntries(Object.entries(v).map(([k, x]) => [asked.find((f) => f.key === k).c, x])) }] }).catch(() => null); if (!r || !r.ok) return { ok: false, why: say(r ? r.why : "net") }; if (m.table === "branches") window.dispatchEvent(new Event("hada-branches")); o.done(); return r; } })) };
   /* 칩 → 조건(chipIs). 모두 같은 항목의 값이면 그 항목의 이름 · 색 */
   const CH = m.chipIs ? (m.chips || []).filter((k) => m.chipIs[k]) : [], chCol = CH.length && CH.every((k) => m.chipIs[k].is && !m.chipIs[k].and && m.chipIs[k].col === m.chipIs[CH[0]].col) ? m.chipIs[CH[0]].col : "";
@@ -147,7 +150,7 @@ export function serverList(m, own, SPEC, whose) {
   return {
     key: m.key, title: m.name, icon: m.icon, tone, noun: m.noun, cuts: parts.map((c) => Object.assign({ count: countOf(m.key, c.label) }, TABLE, c)), tabs: [Object.assign({ key: "list", label: m.name }, TABLE)],
     load, text: val, value: val, save: X.save || STU.save, preview: STU.preview, trash: STU.trash, restore: STU.restore, watch: (f) => { const A = [STU.watch(f), PH.watch(f)]; return () => A.forEach((x) => x()); }, photo: PH, self: !!m.self, renamed: (f) => { NAMED.add(f); return () => NAMED.delete(f); },
-    make: adds && !m.self ? Object.assign({ need, unit: m.unit, add: STU.add, sync: STU.sync, why: noAdd, fit, follow, twin, ask: MK.ask, name: MK.name, seek: FOUND[MK.find] && finder(MK.find, { call, form: HF, noun: m.noun }) }, X.make) : null, adder: adder || newOne, chips, sort: m.sort, todo: m.todo, empty: m.self && BRANCH.isAll() ? "관을 하나 골라 주세요" : m.empty, help: m.help,
+    make: adds && !m.self ? Object.assign({ need, unit: m.unit, add: STU.add, sync: STU.sync, why: noAdd, fit, follow, twin, ask: MK.ask, name: MK.name, seek: FOUND[MK.find] && finder(MK.find, { call, form: HF, noun: m.noun }) }, X.make) : null, adder: issue || adder || newOne, chips, sort: m.sort, todo: m.todo, empty: m.self && BRANCH.isAll() ? "관을 하나 골라 주세요" : m.empty, help: m.help,
     span: unit && { get unit() { return unit; }, now: () => rows.span, day: () => day, label: () => rows.span.label, go(n) { day = typeof n === "string" ? n : n ? step(unit, day, n) : now(); rows.span = termOf(); }, fit(v) { const was = JSON.stringify(rows.span); view = v; unit = { "주간": "week", "월간": "month", "일정목록": "month" }[v] || home; rows.span = termOf(); return JSON.stringify(rows.span) !== was; } }, expand: (row) => !!goTo(row), goTo,
     groupBy: m.groupBy, views: rowViews(m), viewFrom: parts.length ? null : m.viewFrom, grid, gridDrag, gridLink: LINK[m.part], gridTool: mapped ? mapEdit({ call, lists: all, at, branch, form: HF }) : null, hint, talk: talks ? roomOf : null, loose: (m.sub || []).filter((k) => !COLS[k]).map((key) => ({ key, label: key, input: "글", ro: LOCK, loose: true })), owner: headKey(m) !== m.title, cover: m.image && ((row) => { const v = val(row, m.image); return /^(https?|blob):/.test(v) ? v : ""; }), unit: m.unit, drop: m.table && !m.readonly ? { label: "삭제", sub: "휴지통으로", done: "휴지통으로 이동했습니다" } : null,
     jobs, est: X.est, rowTitle: (row) => words(row, m.title), rowSub: (row) => subOf(row).map((x) => x.label).join(" · "), rowSubs: subOf, trail, rowIcon, markOf, linksOf, leadIcon: ownIs && ((row) => ({ icon: ownIs.icon, tone: kinTone(ownIs, cellOf(row, headIs.at)) })), rowState,

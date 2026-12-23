@@ -576,7 +576,7 @@ export function page(box, o, hk) {
   // ── 추가: 표 맨 아래에 빈 줄 하나(누른 만큼 · 앞 줄이 비어 있어도) ──
   function addRow(i, at0, own) {
     const t = T[i], L = listOf(i); if (!t.tbl || t.edit) return;
-    if (!L.make && L.adder) { const no = L.adder.why(); return no ? hk.notice(no) : L.adder.open({ home: flEl, at: headEl.querySelector('[data-pg="tool"][data-k="add"]'), notice: hk.notice, done: () => { hk.notice(L.noun + josa(L.noun, "을", "를") + " 추가했습니다"); pull(i); } }); }
+    if (!L.make && L.adder) { const no = L.adder.why(); return no ? hk.notice(no) : L.adder.open({ home: flEl, at: headEl.querySelector('[data-pg="tool"][data-k="add"]'), notice: hk.notice, done: (said) => { hk.notice(said || L.noun + josa(L.noun, "을", "를") + " 추가했습니다"); pull(i); } }); }
     if (!L.make) return;
     const no = L.make.why && L.make.why(); if (no) { hk.notice(no); return; }
     if (L.make.seek && !at0 && !own) return L.make.seek.open({ home: flEl, at: headEl.querySelector('[data-pg="tool"][data-k="add"]'), notice: hk.notice, own: () => addRow(i, null, true), done: (row, say) => { if (say) hk.notice(say); const show = () => fx(i, { t: "aside", row, col: leadOf(t) }); if (t.rows.includes(row)) show(); else pull(i).then(() => { if (t.rows.includes(row)) show(); }); } });   /* 찾아서 추가 — 없으면 직접 적기(빈 줄) */
