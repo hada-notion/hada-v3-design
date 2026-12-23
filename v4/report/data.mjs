@@ -48,7 +48,10 @@ export function books(last, done) {
   const at = (x, r) => ({ title: x.title, kind: x.kind || "교재", unit: x.unit || "단원", pct: r ? 100 : num(x.진도), all: num(x.units), cur: num(x.current), cover: x.cover, names: x.unit_names || null, end: r ? r.to : x.completed_on || (num(x.진도) === 100 ? last.to : ""), report: r || null });
   return P.filter((x) => !ends.has(x.title)).map((x) => at(x)).concat(done.map((r) => at(Object.assign({}, r.summary, { title: r.summary.과정 }), r))).sort((a, b) => (a.end === b.end ? 0 : !a.end ? -1 : !b.end ? 1 : a.end < b.end ? 1 : -1));
 }
-export const bookWord = (B) => { const p = B.some((x) => x.kind === "진도 프로그램"), b = B.some((x) => x.kind !== "진도 프로그램"); return p && b ? "교재 · 프로그램" : p ? "프로그램" : "교재"; };
+/* 그 클래스가 하는 것의 이름 — 받은 보고서(진도 · 학습기록 · 수료)에 적힌 종류로. 비교과는 프로그램만 하므로 「프로그램」(대표 261224) */
+export const bookKinds = (r) => { const s = r.summary || {}; return [...(s.진도 || []), ...(s.학습기록 || []), s].filter((x) => x.kind); };
+export const isProg = (x) => /프로그램$/.test(x.kind || "");   /* 예전에 보낸 보고서에는 옛 값 「진도 프로그램」이 남아 있음 */
+export const bookWord = (B) => { const p = B.some(isProg), b = B.some((x) => !isProg(x)); return p && b ? "교재 · 프로그램" : p ? "프로그램" : "교재"; };
 /* 그 교재의 기록 — 일간 보고서들(최근 것부터)에서 이어진 이름(title)이 같은 줄 */
 export function logs(title, reports) {
   return reports.flatMap((r) => { const s = r.summary || {}; return (s.학습기록 || []).filter((x) => x.title === title).map((x) => ({ t: "학습", r, x }))

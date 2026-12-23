@@ -101,9 +101,9 @@ let answer;
     '2026-10': [{ class: A, memo: '2-1 닮은 도형 · 2-2 삼각형의 닮음 조건' }]
   };
   // 판 39 값(서버-요청 3 · 4): 날짜별 출결 · 진도 units/current/completed_on
-  // 요청 10(124b73c): 진도 줄 · 수료 요약 kind · unit — 영어 클리닉은 진도 프로그램(강) 예시
+  // 요청 10(124b73c): 진도 줄 · 수료 요약 kind · unit — 영어 클리닉은 프로그램(강) 예시
   var UNITS = {}; UNITS[BOOK] = 15; UNITS[BOOK0] = 12; UNITS['영어 말하기 프로그램 2단계'] = 12;
-  var KIND = { '영어 말하기 프로그램 2단계': ['진도 프로그램', '강'] };
+  var KIND = { '영어 말하기 프로그램 2단계': ['프로그램', '강'] };
   // 요청 11(f11db17): 일일 학습결과 · 과제 줄 title, 진도 줄 · 수료 요약 unit_names · cover(짧은 서명 주소 — 예시는 그림 데이터)
   var NAMES = {};
   NAMES[BOOK] = ['1-1. 이등변삼각형의 성질', '1-2. 직각삼각형의 합동', '1-3. 삼각형의 외심', '1-4. 삼각형의 내심', '1-5. 평행사변형', '1-6. 여러 가지 사각형', '2-1. 닮은 도형', '2-2. 삼각형의 닮음 조건', '2-3. 닮음의 응용', '2-4. 평행선과 선분의 길이의 비', '2-5. 닮음의 활용', '3-1. 피타고라스 정리', '3-2. 피타고라스 정리의 활용', '4-1. 경우의 수', '4-2. 확률'];
@@ -152,7 +152,7 @@ let answer;
     }
     // 비교과 — 과제 · 평가 없이 글과 한 일만(사진 · 영상 값은 서버에 생기면 더함)
     if (q.t === 'art') {
-      var C = '초등 수채화 B반', D = [['2026-12-08', '저녁 풍경 그리기', '물을 먼저 칠하고 색을 떨어뜨리는 순서를 스스로 지켰어요. 노을 부분의 번짐이 특히 자연스러웠어요.'], ['2026-12-03', '마른 종이에 겹쳐 칠하기', '색이 마를 때까지 기다렸다가 한 겹 더 올렸어요. 서두르지 않는 모습이 좋았어요.'], ['2026-12-01', '물 조절하기', null]].map(function (d, i) { return { id: 'art-' + i, cycle: '일일', from: d[0], to: d[0], class: C, summary: { 결과: '출석', 한마디: d[2], 학습준비: [], 학습기록: [{ title: null, range: null, content: d[1] }], 숨김: ['평가'] }, memo: null, class_memo: null, sent_at: sent(d[0], '18:20') }; });
+      var C = '초등 수채화 B반', D = [['2026-12-08', '저녁 풍경 그리기', '물을 먼저 칠하고 색을 떨어뜨리는 순서를 스스로 지켰어요. 노을 부분의 번짐이 특히 자연스러웠어요.'], ['2026-12-03', '마른 종이에 겹쳐 칠하기', '색이 마를 때까지 기다렸다가 한 겹 더 올렸어요. 서두르지 않는 모습이 좋았어요.'], ['2026-12-01', '물 조절하기', null]].map(function (d, i) { return { id: 'art-' + i, cycle: '일일', from: d[0], to: d[0], class: C, summary: { 결과: '출석', 한마디: d[2], 학습준비: [], 학습기록: [{ title: '예시 수채화 기초', kind: '프로그램', range: null, content: d[1] }], 숨김: ['평가'] }, memo: null, class_memo: null, sent_at: sent(d[0], '18:20') }; }).concat({ id: 'art-m', cycle: '월간', from: '2026-11-01', to: '2026-11-30', class: C, summary: { 출석률: 100, 출석: '8/8', 진도: [{ title: '예시 수채화 기초', kind: '프로그램', unit: '회', units: 12, current: 5, 진도: 42 }], 학습기록: [], 숨김: ['평가'] }, memo: '한 달 동안 물 조절이 눈에 띄게 늘었어요.', class_memo: null, sent_at: sent('2026-12-01', '18:50') });
       if (q.op === 'reportView') { var a = q.report ? D.filter(function (x) { return x.id === q.report; })[0] : D[0]; return a ? { status: 200, body: { ok: true, report: Object.assign({ student: S }, a), list: D.map(function (x) { return { id: x.id, cycle: x.cycle, from: x.from, to: x.to, class: x.class, sent_at: x.sent_at, 결과: '출석' }; }) } } : GONE; }
       return q.month && q.month !== '2026-12' ? GONE : { status: 200, body: { ok: true, academy: '하다학원(예시)', branch: BR, student: S, classes: [C], month: '2026-12', letter: null, plans: [], months: [] } };
     }
