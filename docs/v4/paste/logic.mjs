@@ -6,8 +6,8 @@
 //           need [꼭 넣는 열], value(줄, 열), check(열 선언, 글) → { v, err } 꼴 검사, keys(값) → [같은 줄로 볼 글], have [이미 있는 줄들의 것] }
 //   머리글까지 복사한 것(첫 줄의 글이 열 이름과 맞음) = 열 이름으로 맞추고 모두 새 줄. 이름표(label) · 다른 이름(names) 모두 봄 — 이름표가 먼저
 // 짝 짓기 원본 = tools/menus/students/stu-block.js bkAutoMap
-import { CHECK, GUESS, kindOf, take } from "./own.mjs?v=338a43e3";
-import { tidy } from "./values.mjs?v=338a43e3";
+import { CHECK, GUESS, kindOf, take } from "./own.mjs?v=db6a5360";
+import { tidy } from "./values.mjs?v=db6a5360";
 
 export const MAX = 1000;   /* 한 번에 받는 줄 수 */
 const norm = (s) => String(s || "").replace(/[\s_\-·().*]/g, "").toLowerCase(), blank = (t) => String(t || "").trim() === "", none = (x) => blank(x.t) && x.v !== "true";

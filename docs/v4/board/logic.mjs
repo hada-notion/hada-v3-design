@@ -15,14 +15,14 @@ export const KINDS = {
   "피드": { slots: S("info", [["x1", "덧붙일 항목 1"], ["x2", "덧붙일 항목 2"]]), group: 0, sort: true },
 };
 const BIG = ["긴글", "파일", "사진", "색", "편집기"];
-export const canPlace = (c) => c.lead !== true && !BIG.includes(c.input);
+export const canPlace = (c) => (c.lead !== true || !!c.owner) && !BIG.includes(c.input);
 const isTime = (c) => c.input === "날짜" || c.as === "clock" || c.kind === "날짜";
 function first(kind, cols, h) {
   const free = cols.filter((c) => canPlace(c) && !c.hidden).map((c) => c.key), has = (k) => (free.includes(k) ? k : ""), out = {};
   if (kind === "피드") return { x1: "", x2: "" };
   if (kind === "갤러리") return { tl: "", tr: has(h.state), bt: has(h.date) || (h.sub || []).map(has).find(Boolean) || "" };
   out.fr = has(h.date) || ICON; out.b1 = has(h.state); out.b2 = "";
-  const used = [out.fr, out.b1], rest = [...new Set((h.sub || []).filter(has).concat(free))].filter((k) => !used.includes(k) && ((h.sub || []).includes(k) || !isTime(cols.find((c) => c.key === k))) && cols.find((c) => c.key === k).input !== "체크");
+  const used = [out.fr, out.b1], rest = [...new Set((h.sub || []).filter(has).concat(free))].filter((k) => !used.includes(k) && ((h.sub || []).includes(k) || !isTime(cols.find((c) => c.key === k))) && cols.find((c) => c.key === k).input !== "체크").filter((k) => (h.sub || []).includes(k) || !cols.some((c) => c.loose || (c.owner && c.key === k)));
   INFO.forEach(([k], i) => { out[k] = rest[i] || ""; });
   return out;
 }
