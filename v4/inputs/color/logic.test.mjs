@@ -65,15 +65,15 @@ test('+ = 색 추가 열기(addable을 끄면 + 없음)', () => {
 test('색 추가: 이름 + 색코드 → Enter = 더함을 효과로 알리고 판에 바로 보임(고르지는 않음)', () => {
   const { s, fx } = run(init(O), { type: 'open' }, { type: 'input', field: 'n', text: ' 남색 ' }, { type: 'input', field: 'hex', text: '3a4fa8' }, key('Enter'));
   assert.deepEqual(fx, [{ t: 'addColor', n: '남색', hex: '#3A4FA8' }]);
-  assert.equal(view(s).form.on, false);
-  assert.equal(view(s).swatches.at(-1).v, '남색');
-  assert.equal(s.val, '주황');
+  assert.equal(view(s).form.on, true); assert.deepEqual(run(s, key('Enter')).fx, []);   // 저장을 기다리는 동안 또 눌러도 한 번만
+  const ok = run(s, { type: 'added', n: '남색', hex: '#3A4FA8' }).s; assert.equal(view(ok).form.on, false); assert.equal(view(ok).swatches.at(-1).v, '남색'); assert.equal(ok.val, '주황');
+  const no = run(s, { type: 'refused', why: '같은 색코드가 이미 있음' }).s; assert.equal(view(no).form.err, '같은 색코드가 이미 있음'); assert.equal(run(no, key('Enter')).fx.length, 1);
 });
 
 test('색 추가: 추천 색을 누르면 이름 · 색코드가 채워짐', () => {
   const { s, fx } = run(init(O), { type: 'open' }, { type: 'preset', n: '민트' }, { type: 'add' });
   assert.deepEqual(fx, [{ t: 'addColor', n: '민트', hex: '#3CBFA0' }]);
-  assert.deepEqual(view(run(s, { type: 'open' }).s).form.presets, []);
+  assert.deepEqual(view(run(s, { type: 'added', n: '민트', hex: '#3CBFA0' }, { type: 'open' }).s).form.presets, []);
 });
 
 test('색 추가: 틀리면 붙잡고 이유를 보임, 다시 치면 이유가 걷힘', () => {

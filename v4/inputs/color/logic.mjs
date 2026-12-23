@@ -99,12 +99,13 @@ function addNow(s) {
   const known = s.direct && (!n || n === nameOf(s, h));   /* 직접 고르기: 이름은 안 적어도 됨 · 이미 있는 이름이면 더하지 않음 */
   const why = known ? (h ? '' : T.hex) : !n ? T.name : n.length > NAME_MAX ? T.long : !h ? T.hex : dup(s, n, h);
   if (why) return { s: Object.assign({}, s, { form: Object.assign({}, F, { err: why }) }), fx: [] };   // 틀리면 붙잡고 이유를 보임
+  if (F.wait) return { s, fx: [] };
   if (s.direct) return { s: Object.assign({}, s, { val: h, more: known ? s.more : s.more.concat([{ n, hex: h, off: false }]) }), fx: (known ? [] : [{ t: 'addColor', n, hex: h }]).concat(h === s.val ? [] : [{ t: 'save', v: h }], [{ t: 'done' }]) };
-  return { s: Object.assign({}, s, { more: s.more.concat([{ n, hex: h, off: false }]), form: null, act: n }), fx: [{ t: 'addColor', n, hex: h }] };
+  return { s: Object.assign({}, s, { form: Object.assign({}, F, { wait: true }) }), fx: [{ t: 'addColor', n, hex: h }] };   // 저장이 끝나면 added · 거절이면 refused
 }
 
 /* ev = { type:'pick', v }(색 누름) | { type:'key', key }(←→ 옮김 · Enter/Space 고름 · Esc 닫음)
-        | { type:'set', v } | { type:'clear' }(비움) | { type:'close' }(판이 닫힘) | { type:'open' }(+ 누름 = 색 추가 열기) | { type:'input', field:'n'|'hex', text } | { type:'preset', n }(추천 색 누름) | { type:'add' }(더하기) | { type:'cancel' } */
+        | { type:'set', v } | { type:'clear' }(비움) | { type:'close' }(판이 닫힘) | { type:'open' }(+ 누름 = 색 추가 열기) | { type:'input', field:'n'|'hex', text } | { type:'preset', n }(추천 색 누름) | { type:'add' }(더하기) | { type:'added', n, hex }(더한 색이 저장됨) | { type:'refused', why }(거절) | { type:'cancel' } */
 export function on(s, ev) {
   ev = ev || {};
   const F = s.form;
@@ -116,6 +117,8 @@ export function on(s, ev) {
     case 'input': return F ? { s: Object.assign({}, s, { form: typed(s, F, ev.field === 'hex' ? 'hex' : 'n', str(ev.text)) }), fx: [] } : { s, fx: [] };
     case 'preset': { const p = s.presets.find((x) => x.n === str(ev.n)); return F && p ? { s: Object.assign({}, s, { form: { n: p.n, hex: p.hex, err: '' } }), fx: [] } : { s, fx: [] }; }
     case 'add': return F ? addNow(s) : { s, fx: [] };
+    case 'added': return { s: Object.assign({}, s, { more: s.more.concat([{ n: ev.n, hex: ev.hex, off: false }]), form: null, act: ev.n }), fx: [] };
+    case 'refused': return { s: F ? Object.assign({}, s, { form: Object.assign({}, F, { wait: false, err: str(ev.why) }) }) : s, fx: [] };
     case 'close': return s.act == null && !F ? { s, fx: [] } : { s: Object.assign({}, s, { act: null, form: null }), fx: [] };   // 판이 닫힘 = 옮겨 둔 자리 · 색 추가를 걷음(다음에 열면 지금 색부터)
     case 'cancel': return F && s.direct ? { s, fx: [{ t: 'close' }] } : F ? { s: Object.assign({}, s, { form: null }), fx: [] } : { s, fx: [] };
     case 'key': {

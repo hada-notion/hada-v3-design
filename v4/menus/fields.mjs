@@ -6,6 +6,7 @@
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 145 · 146
 import { KINDS as TEXTS } from "../inputs/text/logic.mjs";
 import { KINDS } from "../board/logic.mjs";
+import { byName } from "../inputs/color/own.mjs";
 import { listCodec } from "../server/rows.mjs";
 import { seen } from "../server/menu-spec.mjs";
 import { states } from "./states.mjs";
@@ -17,7 +18,7 @@ const STAMP_W = 180;   /* 날짜 + 시각이 다 보이는 폭 */
 /* 입력기 이름 → 그 입력기에 넘길 값(없음 = 모르는 종류) */
 const INPUT = {
   "글": (f) => (f.kind === "비율" ? { kind: "숫자", as: "rate" } : !f.kind || TEXTS.includes(f.kind) ? { kind: f.kind, unit: f.unit } : DATE(f)),
-  "긴글": () => ({}), "색": () => ({}), "체크": () => ({ as: "bool" }),
+  "긴글": () => ({}), "색": () => ({ as: byName }), "체크": () => ({ as: "bool" }),
   "날짜": (f) => DATE(f),
   "시각": () => ({ input: "날짜", kind: "시각", as: "clock" }), "파일": (f) => (f.c ? { input: "사진" } : { input: "글", as: "file", ro: LATER }),   /* 표에 칸이 있는 파일 = 그림 칸(server/photos.js) · 그 밖은 이름만 보임 */
   /* 못 고치는 고르기 = 서버가 준 이름 글 그대로 */

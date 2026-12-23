@@ -12,6 +12,7 @@ export const rowIconCss = css`
 const markCss = css`
 .lk-m{flex:none;display:inline-flex;color:var(--ink)}
 .lk{display:inline-flex;min-width:0;align-items:center;gap:var(--간격-6)}
+.lk:has(+.lk){margin-right:var(--간격-기본)}   /* 여럿이면 다음 표지가 앞 이름에 붙어 보이지 않게(대표 261223) — 뒤에 두어 줄이 바뀌어도 들여지지 않음 */
 `;
 /* 이어진 값(학생 · 학교 · 클래스 · 교재)의 앞 표지 — 바탕 없이 주인 색 선만. 뒤에 올 이름 글을 받아 한 덩이로 */
 export const linkMark = (o) => { style(markCss); return '<span class="lk-m" aria-hidden="true" style="--ink:var(--' + o.tone[1] + ')">' + icon(o.icon, 16, 2) + "</span>"; };

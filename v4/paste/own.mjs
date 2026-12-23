@@ -8,6 +8,7 @@
 //     추정 날짜 = '2012(추정)' 그대로 값이 되어 추정인 채로 저장됨(열 선언에 추정 표시 칸 also 가 있을 때만)
 // 규칙: 서버 저장소 docs/결정/화면/붙여넣기-받는-칸.md
 import { names } from "../inputs/color/logic.mjs";
+import { own } from "../inputs/color/own.mjs";
 export const TYPE = "application/x-hada-cells", CHECK = "체크", GUESS = "추정", EST = "(추정)";
 export const kindOf = (c) => (c.input === "고르기" ? "고르기:" + c.key : [CHECK, "색", "파일", "사진"].includes(c.input) ? c.input : "");
 const idOf = (c, v) => (c.id ? c.id(v) : String(v));
@@ -27,6 +28,6 @@ export function take(c, x) {
   if (x.k === GUESS) return c.also && /^(19|20)\d\d\(추정\)$/.test(x.v) ? x.v : undefined;
   if (x.k !== kindOf(c)) return undefined;
   if (x.k === CHECK) return x.v === "true"; if (x.v === "") return "";
-  if (x.k === "색") return names(c).find((n) => n === x.v);
+  if (x.k === "색") return names(Object.assign({ more: own() }, c)).find((n) => n === x.v);
   const L = ((typeof c.opts === "function" ? c.opts() : c.opts) || []).map((q) => (q && typeof q === "object" ? q.v : q)); return L.find((v) => idOf(c, v) === x.v);
 }

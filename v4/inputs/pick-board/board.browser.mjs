@@ -110,7 +110,7 @@ await T('옵션 고치기: 입력창 · 검색창 · 줄(손잡이 · 이름 · 
   const tops = () => q('.pk-row').evaluateAll((L) => L.map((x) => x.getBoundingClientRect().top)), T0 = await tops(), pitch = c.y - (await q('.pk-row').nth(1).evaluate((x) => x.offsetTop + x.parentNode.getBoundingClientRect().top - x.parentNode.offsetTop)); eq(Math.round(T0[2]), Math.round(c.y - pitch), '셋째 줄이 한 칸 위로 비켜남'); eq(T0[0] > T0[2], true, '잡은 줄은 손을 따라감');
   await p.mouse.up(); await tick(p); const T1 = await tops(); await p.waitForTimeout(250); const T2 = await tops(); eq(T1[2] !== T2[2], true, '놓으면 미끄러져 들어감'); eq(Math.round(T2[2]), Math.round(c.y), '끝나면 제자리');
   same((await h.rows()).slice(0, 3), [n0[1], n0[2], n0[0]]); eq(await h.saved() || '', '', '값은 그대로'); eq(await h.open(), true);
-  await q('.pk-more').nth(0).click(); await tick(p); eq(await h.focus(), 'pk-name'); await shot(p, 'pick-menu'); await q('[data-c="빨강"]').click(); await tick(p); eq(await q('[data-c="빨강"]').getAttribute('aria-checked'), 'true');
+  await q('.pk-more').nth(0).click(); await tick(p); eq(await h.focus(), 'pk-name'); await shot(p, 'pick-menu'); await q('.pk-menu [data-v="빨강"]').click(); await tick(p); eq(await q('.pk-menu [data-v="빨강"]').getAttribute('aria-checked'), 'true');
   await p.keyboard.press('Control+a'); await p.keyboard.type(n0[2]); await K(p, 'Enter'); eq(await q('.pk-menu').count(), 1, '겹친 이름은 그대로 열어 둠'); eq(await h.note(), '같은 이름이 이미 있습니다');
   await p.keyboard.press('Control+a'); await p.keyboard.type('찾아옴'); await K(p, 'Enter'); eq(await q('.pk-menu').count(), 0); eq((await h.rows())[0], '찾아옴'); eq(await h.focus(), 'pk-find');
   await q('.pk-more').nth(1).click(); await tick(p); await p.keyboard.type('버림'); await K(p, 'Escape'); eq((await h.rows())[1], n0[2]); eq(await h.open(), true, '⋯ 판만 닫힘');

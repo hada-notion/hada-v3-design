@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { optionLists } from './options.mjs';
+import { adder, own, takeOwn } from '../inputs/color/own.mjs';
 
 const row = (id, key, v, ord, c, on = 'true', src = true) => ({ row: id, cells: { 목록: { v: key }, 값: { v }, 순서: { v: String(ord) }, 사용: { v: on }, 색: { v: c, src: src ? { t: 'option_items', id, c: 'color' } : null } } });
 const ROWS = () => [row('b', 'route', '방문', 2, null), row('a', 'route', '전화', 1, '파랑'), row('z', 'route', '옛 길', 3, null, 'false'), row('m', 'gender', '남', 1, '파랑')];
@@ -28,4 +29,9 @@ test('새 값: 맨 뒤에 만들고 이어서 고칠 수 있음 · 쓰지 않던
 test('거절이면 되돌리고 까닭을 줌', async () => {
   const { O } = make((q) => (q.op === 'edits' || q.op === 'create' ? { ok: false, why: '잠긴 항목' } : null)), said = [], E = O.edit('route', false, () => said.push(1));
   assert.deepEqual(await E.name('전화', '통화'), { ok: false, why: '잠긴 항목' }); assert.deepEqual(names(O), ['전화', '방문']); assert.equal((await E.add('소개')).ok, false); assert.deepEqual(names(O), ['전화', '방문']); assert.deepEqual(said, []);
+});
+test('학원 추가 색: 받은 목록이 색을 고르는 자리의 목록이 되고, 옵션의 색은 번호로 저장 · 이름으로 보임 · 새 색은 이름과 색코드로', async () => {
+  const C = (id, n, hex, on) => { const r = row(id, 'color', n, 1, null, on); r.cells.색값 = { v: hex }; return r; }, sent = [], O = optionLists(async (q) => { sent.push(q); return q.op === 'create' ? { ok: true, made: [{ id: 'c9' }] } : { ok: true }; });
+  O.take([row('a', 'route', '전화', 1, 'c1'), C('c1', '남색', '#3A4FA8'), C('c2', '민트', '#3CBFA0', 'false')]); assert.deepEqual(own().map((x) => [x.id, x.n, x.off]), [['c1', '남색', false], ['c2', '민트', true]]); assert.equal(O.of('route')[0].c, '남색'); assert.equal(O.edit('color', false, () => {}).color, undefined);
+  assert.deepEqual(await adder()('하늘', '#1A9BD7'), { ok: true }); assert.deepEqual(sent[0].items, [{ t: 'option_items', values: { list_key: 'color', name: '하늘', ord: '2', hex: '#1A9BD7' } }]); await O.edit('route', false, () => {}).color('전화', '하늘'); assert.equal(sent[1].items[0].value, 'c9'); assert.equal(O.of('route')[0].c, '하늘'); takeOwn([]);
 });

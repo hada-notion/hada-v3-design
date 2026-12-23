@@ -7,7 +7,7 @@ const avatarCss = css`
 .av.soft{width:var(--크기-22);height:var(--크기-22);color:var(--ink);font-size:var(--글자-12)}
 .av.soft+.av-n{margin-left:var(--간격-3)}
 .av-p{display:inline-flex;align-items:center;gap:var(--간격-5);min-width:0}
-.av-p+.av-p{margin-left:var(--간격-기본)}
+.av-p:has(+.av-p){margin-right:var(--간격-칸여백)}
 .av-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 `;
 const TONE = [["파랑-7", "파랑-1", "파랑-7-2"], ["주황-5", "칩-주황-바탕", "주황-7"], ["초록-6", "초록-2", "초록-6"], ["고르기-보라-점", "칩-보라-바탕", "보라-7"], ["고르기-분홍-점", "칩-분홍-바탕", "고르기-분홍-글자"]];   /* 진한 바탕 · 연한 바탕 · 그 글자 */
