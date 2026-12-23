@@ -26,7 +26,7 @@ const ans = (q) => {
   if (F.no[q.op]) return { ok: false, why: F.no[q.op] };
   if (q.op === 'me') return { ok: true, role: '원장', admin: true, open: true, branch_names: [{ id: 'b1', name: '예시 1관' }] };
   if (q.op === 'menuSpec') return { ok: true, menus: F.spec };
-  if (q.op === 'viewPrefs') return { ok: true, prefs: {} };
+  if (q.op === 'viewPrefs') return { ok: true, prefs: Object.fromEntries(F.sent.filter((x) => x.op === 'setViewPref').map((x) => [x.place, x.value])) };
   if (q.op === 'tables') return { ok: true, tables: { students: { icon: { 색: { 칸: 'status', 목록: 'student_status', 끝맞춤: {}, 먼저: [] } } } }, optionLists: { school_level: { closed: false }, report_hide: { closed: true } } };
   if (q.op === 'slice' && F.RAW && F.RAW[q.name]) return { ok: true, rows: F.RAW[q.name] };
   if (q.op === 'slice') { const t = VIEW[q.name], L = (F.DB[q.name] || []).filter((x) => !q.eq || Object.entries(q.eq).every(([k, v]) => [].concat(v).includes(x[k]))); return { ok: true, rows: L.map(({ row, ...c }) => ({ row, cells: Object.fromEntries(Object.entries(c).map(([k, v]) => [k, { v, src: t && COLS[t][k] ? { t, id: row, c: COLS[t][k] } : null }])) })) }; }
@@ -169,5 +169,14 @@ await t('서버가 준 타이틀 · 아랫줄 · 경로: 제목은 표에 없고
   await page.click(M + '[data-pg="expand"]'); await page.waitForSelector(I + '.pg-h1'); eq(await txt(I + '.pg-cr'), ['예시 하나 · 예시 수학 A', '예시 하나', '예시 하나 · 예시 수학 A', '예시 날 출결']); eq(await txt(I + 'button.pg-cr'), ['예시 하나']); await shot('path');
   await page.click(I + 'button.pg-cr'); await page.waitForFunction(() => decodeURIComponent(location.hash).startsWith('#/학생/학생 목록/')); await page.goBack(); await wait(400); await page.click(I + '[data-pg="close"]'); await wait();
   await lay('목록'); eq(await txt(RW + ' .bd-t'), ['예시 날 출결', '예시 날 출결']); eq(await txt(RW + ' .bd-i'), ['예시 하나 · 예시 수학 A', '예시 둘 · 예시 수학 A']);
+});
+await t('대시보드: 첫 줄은 데이터베이스 | 대시보드 · 처음 카드 · 카드마다 제 설정(필터 · 종류 · 크기) · 줄 누름 = 보조창 · 저장하면 그대로 · 데이터베이스는 보던 보기로', async () => {
+  const C = '.ds-c', open = async (n) => { await page.locator(C).nth(n).hover(); await page.locator(C).nth(n).locator('[data-ds="set"]').click(); await wait(); }, to = async (k, v) => { await page.click('.vp.card [data-k="' + k + '"]'); await wait(); await page.locator('.vp [data-n="' + v + '"]').first().click(); await wait(); };
+  await enter(); await ready(); await page.click(M + '.pl-c.cut'); await wait(); await lay('목록'); await lay('대시보드'); eq(await txt('.ds-t'), ['학생 수', '상태별 학생', '학생']); eq(await txt('.ds-n'), ['4명']); eq((await txt('.ds-l span')).sort(), ['등록', '신규문의', '퇴원'].sort()); eq(await page.locator(M + '[data-k="search"]').count(), 0); eq(await page.locator('.ps-b').count(), 1);
+  await page.locator('.ds .bd-r').first().click(); await wait(); eq(await page.locator('.as-t').count(), 1); eq(await page.locator('.ds .bd-r.on').count(), 1); await page.keyboard.press('Escape'); await wait();
+  await open(0); await page.click('.vp.card [data-k="filter"]'); await wait(); await page.locator('.vp.filter [data-n="상태"]').click(); await wait(); await page.locator('.vp.filter .fp-r .fp-i').nth(2).click(); await wait(); await page.locator('.pk-pop [data-pk="o:등록"]').click(); await wait(); await page.keyboard.press('Escape'); await wait(); eq(await txt('.ds-n'), ['2명']); eq((await txt('.ds-t'))[0], '등록 학생 수'); eq((await txt('.ds-t')).length, 3);
+  for (let i = 0; i < 4 && (await page.locator('.ds-set.open').count()); i++) await page.keyboard.press('Escape'); eq(await page.locator('.ds-set.open').count(), 0);
+  await open(1); await to('kind', '막대 차트'); eq(await page.locator(C).nth(1).evaluate((e) => e.style.getPropertyValue('--w')), '2'); eq(await page.locator('.vp.card [data-ds="wide"][disabled]').count(), 1); await page.click('.vp.card [data-ds="tall"][data-k="크게"]'); await shot('dash'); await page.click('.vp.card [data-ds="move"][data-k="-1"]'); await wait(); eq((await txt('.ds-t'))[0], '상태별 학생'); await page.click('.vp.card [data-ds="del"]'); await wait(); eq(await txt('.ds-t'), ['등록 학생 수', '학생']);
+  await page.click('[data-pg="view"][data-k="save"]'); await wait(); await enter(); await page.waitForSelector('.ds-c'); await wait(); eq((await txt('.ds-t')).length, 2); eq((await txt('.ds-t'))[0], '등록 학생 수'); await page.click('[data-ds="more"]:visible'); await wait(400); assert.ok(await page.locator('.bd.list,.tb-row').count()); eq(await page.locator('.ds').count(), 0);
 });
 eq(errs, [], '쪽 오류'); console.log('\n통과 ' + good + ' · 실패 ' + bad); await browser.close(); srv.close(); process.exit(bad ? 1 : 0);
