@@ -2,15 +2,15 @@
 //   calPart(box, o) → plain.js 와 같은 것 · o = plain.js 의 것 + { kind 월간 · 주간 · 일정목록, day() 보는 기간의 날짜(없으면 달력이 제 머리에서 넘김), event(줄) → cal/logic.mjs 의 일정({ id 줄 열쇠, tone … }) 또는 null(날짜가 없는 줄) }
 //   '+n개 더보기' = 그날 전체 판 · 일정을 누름 = 그 줄을 고르고 보조창(plain.js)
 // 규칙: 서버 저장소 docs/결정/화면/메인-캘린더.md(개별 페이지 일정 탭 = 메인 캘린더를 그 항목으로 거른 것) · 격자-카드-최소-크기.md(작은 전용 그림은 만들지 않음)
-import { css, style } from "../core/dom.js?v=72c27334";
-import { place, unplace } from "../core/pop.js?v=72c27334";
-import { step, ymd } from "../core/span.mjs?v=72c27334";
-import { HOUR, monthWeeks, onDay } from "../cal/logic.mjs?v=72c27334";
-import { AGENDA, DEF, WEEK, frame } from "../cal/look.mjs?v=72c27334";
-import { agendaHtml, calCss, dayName, hourPos, listHtml, monthHtml, weekHtml } from "../cal/draw.js?v=72c27334";
-import { spanCss, spanNav } from "../page/span.js?v=72c27334";
-import { N } from "../values/values.js?v=72c27334";
-import { plain } from "./plain.js?v=72c27334";
+import { css, style } from "../core/dom.js?v=c8b0565d";
+import { place, unplace } from "../core/pop.js?v=c8b0565d";
+import { step, ymd } from "../core/span.mjs?v=c8b0565d";
+import { HOUR, monthWeeks, onDay } from "../cal/logic.mjs?v=c8b0565d";
+import { AGENDA, DEF, WEEK, frame } from "../cal/look.mjs?v=c8b0565d";
+import { agendaHtml, calCss, dayName, hourPos, listHtml, monthHtml, weekHtml } from "../cal/draw.js?v=c8b0565d";
+import { spanCss, spanNav } from "../page/span.js?v=c8b0565d";
+import { N } from "../values/values.js?v=c8b0565d";
+import { plain } from "./plain.js?v=c8b0565d";
 
 const partCss = css`
 .pn.cp{overflow:hidden}

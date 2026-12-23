@@ -1,12 +1,12 @@
 // 메뉴의 본문 부품(part) → 격자 · 교차표 한 장. 모양은 마스터(cal/draw.js 주간 · cross/draw.js 교차표)가, 여기는 어느 열이 어느 자리인지만.
 //   GRIDS[part](h) → (줄들, 탭이 거는 값) → 글 또는 ""(그릴 것이 없음). h = { val(줄, 열) 보이는 글, id(줄, 열) 서버가 준 값, tone(열, 값) → [바탕, 글자, 띠], opts(열) → [값], lists(보기 이름) → 읽어 둔 줄 [{ row, cells }], at(줄, 칸) }
 //   PICKS[part] = 같이 읽어 둘 보기 · LINK[part] = 고른 칸을 한 번 더 누르면 그 자료로 가는 열
-import { clock, weekOf, minutes } from "../cal/logic.mjs?v=72c27334";
-import { weekday } from "../core/span.mjs?v=72c27334";
-import { calCss, weekHtml } from "../cal/draw.js?v=72c27334";
-import { DEF } from "../cal/look.mjs?v=72c27334";
-import { style } from "../core/dom.js?v=72c27334";
-import { blank, card, crossCss, crossHtml, mark } from "../cross/draw.js?v=72c27334";
+import { clock, weekOf, minutes } from "../cal/logic.mjs?v=c8b0565d";
+import { weekday } from "../core/span.mjs?v=c8b0565d";
+import { calCss, weekHtml } from "../cal/draw.js?v=c8b0565d";
+import { DEF } from "../cal/look.mjs?v=c8b0565d";
+import { style } from "../core/dom.js?v=c8b0565d";
+import { blank, card, crossCss, crossHtml, mark } from "../cross/draw.js?v=c8b0565d";
 const DAYS = ["월", "화", "수", "목", "금", "토", "일"], uniq = (L) => [...new Set(L)];
 export const PICKS = { "과목지도": ["코스목록", "단계목록", "과목목록"] }, LINK = { "주간시간표": "클래스", "과목지도": "라이브러리" };
 const MON = "2024-01-01", dayName = (d) => DAYS[(weekday(d) + 6) % 7], week0 = () => Object.fromEntries(weekOf(MON).map((d) => [dayName(d), d])), SLOT = ["요일", "시작", "끝"];   /* 날짜 없이 요일만 있는 한 주 = 아무 한 주에 놓고 그림 */
