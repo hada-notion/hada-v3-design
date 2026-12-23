@@ -9,9 +9,9 @@
  * 몸짓: '/' 블록 메뉴 · '{' 채움 칸 · 글자를 고르면 서식 막대(굵게 · 기울임 · 밑줄 · 취소선 · 링크 · 색) · 줄임('# ' · '## ' · '- ' · '1. ' · '[] ' · '> ' · '---')
  *   Esc = 블록 고름(↑↓ · Shift+↑↓ · Enter · Del · Ctrl+D · Ctrl+C/X · Ctrl+A) · Ctrl+Shift+↑↓ 옮기기 · Ctrl+Shift+0~8 블록 종류 · Ctrl+/ 단축키 안내 · 마크다운 붙여넣기 = 블록으로
  * 원본: tools/editor/hada-doc.js · 도면: 서버 저장소 docs/기준/화면/편집기-261219.md */
-import { css } from '../../core/dom.js?v=efee99e9';
-import { icon } from '../../icons/icon.js?v=efee99e9';
-import { BLOCKS, TAG, COLORS, HELP, esc, colorOk, linkOk, blockName, shortcut, trigger, menuItems, menuStep, keyCmd, selCmd, selRange, selSet, selGo, selExtend, moveStep, dupSel, afterRemove, turnTo, numbers, enterRule, backToText, todoHit, callHit, dropAt, dropMoves, chipHtml, previewHtml, toMd, pasteParts, parseValue } from './logic.mjs?v=efee99e9';
+import { css } from '../../core/dom.js?v=1d3a36c4';
+import { icon } from '../../icons/icon.js?v=1d3a36c4';
+import { BLOCKS, TAG, COLORS, HELP, esc, colorOk, linkOk, blockName, shortcut, trigger, menuItems, menuStep, keyCmd, selCmd, selRange, selSet, selGo, selExtend, moveStep, dupSel, afterRemove, turnTo, numbers, enterRule, backToText, todoHit, callHit, dropAt, dropMoves, chipHtml, previewHtml, toMd, pasteParts, parseValue } from './logic.mjs?v=1d3a36c4';
 (function () {
   if (typeof customElements === 'undefined' || customElements.get('hada-doc')) return;
   const CSS = css`
@@ -40,7 +40,7 @@ import { BLOCKS, TAG, COLORS, HELP, esc, colorOk, linkOk, blockName, shortcut, t
   .ed div[data-t="call"]::before{content:attr(data-i);position:absolute;left:var(--간격-12);top:var(--간격-9);width:var(--크기-22);height:var(--크기-24);font-size:var(--글자-17);line-height:var(--크기-24);text-align:center;cursor:pointer;border-radius:var(--모서리-4)}
   .ed div[data-t="call"]:not([data-i])::before,.ed div[data-t="call"][data-i=""]::before{content:'';}
   .ed div[data-t="call"][data-i=""]{padding-left:var(--간격-14)}
-  .ed div[data-t="call"][data-i=""]:hover::before{content:'＋';left:calc(-1 * var(--간격-2));width:var(--크기-16);font-size:var(--글자-12);color:var(--편집기-자리글)}
+  :host(:not([readonly])) .ed div[data-t="call"][data-i=""]:hover::before{content:'＋';left:calc(-1 * var(--간격-2));width:var(--크기-16);font-size:var(--글자-12);color:var(--편집기-자리글)}
   .cm{position:fixed;z-index:var(--층-팝오버);width:var(--크기-236);padding:var(--간격-8);background:var(--회색-1);border:var(--선-구분);border-radius:var(--모서리-4);box-shadow:var(--편집기-그림자-상자);font-size:var(--글자-12);color:var(--편집기-메뉴글)}
   .cm .hd{padding:var(--간격-2) var(--간격-4) var(--간격-6);font-weight:var(--굵기-600);color:var(--편집기-흐린글)}
   .cm .row{display:flex;flex-wrap:wrap;gap:var(--간격-4);margin-bottom:var(--간격-8)}
