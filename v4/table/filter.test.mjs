@@ -1,7 +1,7 @@
 // 필터 · 찾기 계산 시험
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { byIds, clean, filterTest, findTest, first, given, pinIds, renamed, FILTER_MAX, kindOf, live, sayRule, withOp } from './filter.mjs';
+import { byIds, clean, filterTest, findIn, findTest, first, given, pinIds, renamed, FILTER_MAX, kindOf, live, sayRule, withOp } from './filter.mjs';
 
 const K = { name: 'text', tel: 'text', fee: 'num', day: 'date', cls: 'sel', hold: 'check' }, kind = (k) => (Object.prototype.hasOwnProperty.call(K, k) ? K[k] : '');
 const D = {
@@ -52,6 +52,10 @@ const find = (q, typing) => { const f = findTest(q, typing); return f ? Object.k
 test('찾기: 보이는 글 · 줄표 · 쉼표 없이 · 낱말 여럿 · 달 이름 · 초성은 이름 열 · 빈 글 = 거르지 않음', () => {
   assert.equal(find('  '), null); assert.equal(find('01000000002'), 'b'); assert.equal(find('250,000원'), 'b'); assert.equal(find('250000'), 'b');
   assert.equal(find('하 0001'), 'a'); assert.equal(find('2026.12'), 'ab'); assert.equal(find('11월'), 'd'); assert.equal(find('ㅎㄷ'), 'a'); assert.equal(find('1월'), 'd', '11월에 든 글'); assert.equal(find('-'), 'abd');
+});
+test('찾기: 띄어 쓴 글이 한 칸에 그대로 든 줄이 있으면 그 줄만 · 없으면 낱말마다', () => {
+  const L = [['예시 학생 01', '010-0000-0002'], ['예시 학생 02', '010-0000-0011'], ['예시 학생 03', '']], go = (q) => { const f = findIn(q, false, L, (r) => r.map((t) => ({ t }))); return f && L.filter(f).map((r) => r[0].slice(-2)).join(); };
+  assert.equal(go('학생 02'), '02'); assert.equal(go('02'), '01,02'); assert.equal(go('학생 0011'), '02'); assert.equal(go(' '), null);
 });
 test('찾기 조합 중: 다 치지 않은 글자도 앞까지 맞으면 남음 · 조합이 끝나면 보이는 글 그대로', () => {
   assert.equal(find('김핟', true), 'a'); assert.equal(find('김ㅎ', true), 'a'); assert.equal(find('김핟'), ''); assert.equal(find('하'), 'ab');

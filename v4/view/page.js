@@ -67,7 +67,7 @@ import { cond, condOf } from "../core/cond.mjs";
 import { dayOf, ymd as isoDay } from "../core/span.mjs";
 import { minutes } from "../cal/logic.mjs";
 import { spanCss, spanNav } from "../page/span.js";
-import { byIds, filterTest, findTest, given, kindOf, live, pinIds, alike, renamed, sayRule, ymd } from "../table/filter.mjs";
+import { byIds, filterTest, findIn, given, kindOf, live, pinIds, alike, renamed, sayRule, ymd } from "../table/filter.mjs";
 import { findInput } from "../inputs/find/draw.js";
 import { filterPop } from "./filter-pop.js";
 import { printOut } from "./print.js";
@@ -255,9 +255,9 @@ export function page(box, o, hk) {
   const shown = (L, c, row) => { const e = L.est ? L.est(row, c.key) : "", say = inputOf(c).say; return e ? e + EST : say ? say(c, L.value(row, c.key)) : String(L.text(row, c.key)); };
   /* 지금 걸린 거름 → (줄 → 남는가) 또는 null */
   function sieve(i) {
-    const t = T[i], L = listOf(i), S = t.tbl.state(), f = filterTest(S.filter, (k) => S.cols[k].filter, L.value, ymd(new Date())), q = findTest(P.q, P.typing), n = P.cutOn && C ? C[P.cut] : null, w = wordHit(t); if (!f && !q && !n && !w) return null;
-    const cols = S.order.map((k) => t.colOf[k]);
-    return (row) => (!n || inCut(n, L, row)) && (!w || w((k) => L.value(row, k))) && (!f || f(row)) && (!q || q(cols.map((c) => ({ t: shown(L, c, row), name: c.lead === true, date: c.input === "날짜" }))));
+    const t = T[i], L = listOf(i), S = t.tbl.state(), f = filterTest(S.filter, (k) => S.cols[k].filter, L.value, ymd(new Date())), n = P.cutOn && C ? C[P.cut] : null, w = wordHit(t), cols = S.order.map((k) => t.colOf[k]);
+    const base = (row) => (!n || inCut(n, L, row)) && (!w || w((k) => L.value(row, k))) && (!f || f(row)), q = findIn(P.q, P.typing, t.rows.filter(base), (row) => cols.map((c) => ({ t: shown(L, c, row), name: c.lead === true, date: c.input === "날짜" })));
+    return f || q || n || w ? (row) => base(row) && (!q || q(row)) : null;
   }
   const inCut = (n, L, row) => n.hit(isoDay(new Date()))((k) => L.value(row, k));
   const cutting = () => !!C && P.cutOn;
@@ -690,7 +690,7 @@ export function page(box, o, hk) {
   function calOf(i, el, kind, rows, onSel) {
     const t = T[i], L = listOf(i), H = L.hint.cal, sp = spanOf(), at = (row, k) => (k && t.colOf[k] ? String(L.text(row, k)) : ""), hue = [L.hint.kind, L.hint.state].map((k) => t.colOf[k]).find((c) => c && val(c.opts));
     const event = (row) => { const from = dayOf(at(row, H.date)); if (!from) return null; const to = dayOf(at(row, H.to)), s = minutes(at(row, H.s)) ?? minutes(at(row, H.date)), c = hue && (val(hue.opts).find((x) => x.v === L.value(row, hue.key)) || {}).c, tone = toneOf(c || "기본"), title = at(row, H.title) || L.title(row);
-      return { id: row, from, to: to > from ? to : from, s, e: s == null ? null : minutes(at(row, H.e)), title: title || L.noun, more: at(row, H.more), pri: 0, off: !!L.hint.off && L.value(row, L.hint.off) === true, tone }; };
+      return { id: row, from, to: to > from ? to : from, s, e: s == null ? null : minutes(at(row, H.e)), title: title || L.noun, more: at(row, H.more), pri: 0, off: !!L.hint.off && L.value(row, L.hint.off) === true, tone, ...(L.about && L.about(row)) }; };
     return calPart(el, { rows, cols: slotCols(i), noun: L.noun, kind, lead: leadOf(t), day: sp && sp.day, event, fx: (f, e) => fx(i, f, e), onSel: onSel || ((sel) => moved(i, sel)) });
   }
   /* 대시보드 — 카드마다 거르고 줄 세우는 것은 표와 같은 계산, 줄 보기 카드는 boardOf 그대로 */

@@ -31,7 +31,7 @@ import { N } from "../values/values.js";
 import { BRANCH } from "../server/branch.js";
 import { optionLists } from "../server/options.mjs";
 import { say } from "../server/rows.mjs";
-import { findTest, live, ymd as dayNum } from "../table/filter.mjs";
+import { findIn, live, ymd as dayNum } from "../table/filter.mjs";
 import { SRV } from "../server/server.js";
 import { addWin, editWin } from "./cal-form.js";
 import { dragOn } from "../cal/drag.js";
@@ -81,7 +81,7 @@ export function calView(host, spec, env) {
 
   // ── 거르기 · 색 ──
   const inTop = (e) => !now.top.length || now.top.includes(e.top), inSub = (e) => !now.sub.length || now.sub.includes(e.sub);
-  const cellsOf = (e) => [{ t: e.title, name: true }, { t: dot(e.from), date: true }].concat([e.sub, e.top, e.more, e.sum].filter(Boolean).map((t) => ({ t }))), finds = (L) => { const f = findTest(q, typing); return f ? L.filter((e) => f(cellsOf(e))) : L; };
+  const cellsOf = (e) => [{ t: e.title, name: true }, { t: dot(e.from), date: true }].concat([e.sub, e.top, e.more, e.sum].filter(Boolean).map((t) => ({ t }))), finds = (L) => { const f = findIn(q, typing, L, cellsOf); return f ? L.filter(f) : L; };
   const fits = (L) => sift(now.filter, dayNum(new Date()))(L.filter(inTop).filter(inSub)), opts = () => { const T = tops(ITEMS), V = (L) => L.map((x) => x.v); return { 분류: V(T), 세부: V(subsOf(ITEMS, E, V(T))) }; };
   function pickOut() {
     const color = tones(ITEMS, E); shown = ranked(finds(fits(E)), look().sort, opts()).map((e) => { const t = toneOf(color(e)); return Object.assign({}, e, { card: true, grab: DO.grab(e), tone: [t[0], t[1], toneOf(color(e, true))[2]] }); });
