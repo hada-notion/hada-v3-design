@@ -388,7 +388,7 @@ await t('묶음: 뒤로 · 앞으로 · 경로(메뉴 이름은 글자만) · Es
 // ── 고르기 판 · 날짜 판(표 칸 · 보조창 줄 · 개별 페이지 줄이 같은 입력기) ──
 const popOn = () => page.locator('.pk-pop').count(), chip = (ri, ci) => cell(ri, ci).locator('.pk-chip,.pk-link').allInnerTexts();
 await t('고르기 판: 표 칸 = 칩 · 한 번 더 누름 = 판 · ↑↓ Enter = 고르고 그 칸에 머묾 · Esc = 판만 닫음 · 보조창 줄도 같이 바뀜', async () => {
-  await scrollX(9999); eq(await chip(1, 12), ['여학생']); eq(await cell(1, 14).locator('.pk-link').evaluate((e) => getComputedStyle(e).textDecorationLine), 'underline');
+  await scrollX(9999); eq(await chip(1, 12), ['여학생']); eq(await cell(1, 14).locator('.pk-link').evaluate((e) => getComputedStyle(e).textDecorationLine), 'none');
   await cell(1, 12).click(); await wait(); eq(await popOn(), 0); await cell(1, 12).click(); await wait(); eq(await popOn(), 1); await setShot('9-pick-cell');
   await key('ArrowUp'); await key('Enter'); await wait(); eq(await popOn(), 0); eq(await val(1, 'gender'), '남학생'); eq(await chip(1, 12), ['남학생']); eq(await sel(), [1, 12]);
   eq(await line(M + '.as ', '성별').locator('.pk-chip').innerText(), '남학생');

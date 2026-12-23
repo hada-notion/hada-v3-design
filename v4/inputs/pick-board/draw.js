@@ -27,7 +27,8 @@ export const pickCss = css`
 .pk-ph{color:var(--회색-5);white-space:nowrap}
 .pk-ic{flex:none;display:inline-flex;color:var(--회색-6)}
 .pk-chip{display:inline-flex;align-items:center;box-sizing:border-box;flex:0 1 auto;min-width:0;height:var(--크기-24);padding:0 var(--간격-기본);border-radius:var(--모서리-4);font-size:var(--글자-12);font-weight:var(--굵기-600);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--bg);color:var(--ink)}
-.pk-link{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:underline;text-underline-offset:var(--간격-2)}
+.pk-link{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk-link[data-ln]{text-decoration:underline;text-underline-offset:var(--간격-2)}
 /* 정보 줄처럼 높이가 늘어나는 자리 · 펼친 목록: 긴 이름을 자르지 않고 줄바꿈(대표 261223). 표 칸은 줄 높이가 정해져 있어 한 줄 */
 .pk.sz-m{padding-block:var(--간격-6)}
 .sz-m .pk-vals{flex-wrap:wrap}
@@ -73,16 +74,16 @@ const join = (v) => (Array.isArray(v) ? v.join(", ") : v);
 
 export const PERSON = "사람";   /* 선택지의 mark 가 이것이면 아이콘 대신 사람 동그라미 */
 /* 값 하나: 이어진 값 = 표지(mark 아이콘 이름 · c 주인 색) + 밑줄 글 · 상태(선택지의 dot) = 점 + 글자(대표 261223) · 옵션 = 색 칩(색 '없음' = 칩 없이 글 — 열 이름 · 조건처럼 옵션이 아닌 목록) */
-function one(p) {
+function one(p, ln) {
   if (p.mark === PERSON) return people(p.t);
-  if (p.kind) { const name = '<span class="pk-link">' + esc(p.t) + "</span>"; return p.mark ? linked({ icon: p.mark, tone: toneOf(p.c) }, name) : name; }
+  if (p.kind) { const name = '<span class="pk-link"' + (ln == null ? "" : ' data-ln="' + ln + '"') + ">" + esc(p.t) + "</span>"; return p.mark ? linked({ icon: p.mark, tone: toneOf(p.c) }, name) : name; }
   if (p.c === "없음") return '<span class="pk-t">' + esc(p.t) + "</span>";
   const c = toneOf(p.c);
   if (p.dot) return '<span class="pk-st"><span class="pk-dot" style="--bg:' + tone(c[2]) + '"></span><span class="pk-t">' + esc(p.t) + "</span></span>";
   return '<span class="pk-chip" style="--bg:' + tone(c[0]) + ";--ink:" + tone(c[1]) + '">' + esc(p.t) + "</span>";
 }
-const many = (picked) => picked.map(one).join("");
-export function pickCell(o, v) { style(faceCss); style(pickCss); return many(L.view(state(o || {}, v)).picked); }
+const many = (picked, link) => picked.map((p, i) => one(p, link ? i : null)).join("");   /* link = 누르면 갈 자료가 있는 열(밑줄 · 몇째 이름인지) */
+export function pickCell(o, v) { style(faceCss); style(pickCss); return many(L.view(state(o || {}, v)).picked, o && o.link); }
 
 export const pickSay = (o, v) => L.view(state(o, v)).text;
 
@@ -112,7 +113,7 @@ export function pickInput(host, o, cb) {
     const v = L.view(s);
     box.className = "pk " + (o.size === "칸" ? "sz-cell" : "sz-m") + (v.open ? " on" : "");
     box.setAttribute("aria-expanded", String(v.open));
-    box.innerHTML = '<span class="pk-vals">' + (v.picked.length ? many(v.picked) : '<span class="pk-ph">' + esc(o.ph || "") + "</span>") + "</span>"
+    box.innerHTML = '<span class="pk-vals">' + (v.picked.length ? many(v.picked, o.link) : '<span class="pk-ph">' + esc(o.ph || "") + "</span>") + "</span>"
       + (v.open ? '<span class="pk-ic">' + icon("down", IC) + "</span>" : sel && v.icon ? '<span class="pk-ic" title="' + esc(v.iconTitle) + '">' + icon(v.icon === "계산" ? "calc" : "lock", IC) + "</span>" : "");
     if (!v.open) { if (pop) { pop.remove(); pop = findEl = listEl = tail = menu = nameEl = null; } return; }
     if (!pop) {

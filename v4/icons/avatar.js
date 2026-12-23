@@ -15,4 +15,4 @@ export function avatar(name, soft) {
   style(avatarCss); const h = [...String(name)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 0), t = TONE[h % TONE.length];
   return '<span class="av' + (soft ? " soft" : "") + '" aria-hidden="true" style="--bg:var(--' + (soft ? t[1] + ");--ink:var(--" + t[2] : t[0]) + ')">' + esc(String(name).slice(0, 1)) + "</span>";
 }
-export const people = (text, soft) => String(text).split(", ").filter(Boolean).map((n) => '<span class="av-p">' + avatar(n, soft) + '<span class="av-n">' + esc(n) + "</span></span>").join("");
+export const people = (text, soft) => String(text).split(", ").filter(Boolean).map((n, i) => '<span class="av-p" data-ln="' + i + '">' + avatar(n, soft) + '<span class="av-n">' + esc(n) + "</span></span>").join("");

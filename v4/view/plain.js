@@ -1,6 +1,6 @@
 // 읽는 보기 — 격자 · 교차표처럼 글로 다 그려 넣는 보기를 표(table/draw.js)와 같은 이음새로 감싼다. 어느 메뉴 · 어떤 모양인지 모른다.
-//   plain(box, o) → { send, redraw, focus, show, state, slots, chips, destroy } · o = { rows, cols, noun, name 보기 이름, lead 줄을 고를 때의 열, draw(줄들) → 글(줄 하나 = data-id), top(box) 처음 한 번 굴릴 자리, onSel, fx }
-//   누름 = 고르고 보조창 · 방향키 = 앞 · 뒤 줄 · Enter · Space = 보조창 · Esc = 풂 · Ctrl+Z · Ctrl+Y · 우클릭 = 줄 메뉴
+//   plain(box, o) → { send, redraw, focus, show, state, slots, chips, destroy } · o = { rows, cols, noun, name 보기 이름, lead 줄을 고를 때의 열, draw(줄들) → 글(줄 하나 = data-id), top(box) 처음 한 번 굴릴 자리, link 다른 자료를 가리키는 열, onSel, fx }
+//   누름 = 고르고 보조창 · 한 번 더 = 그 자료로(link) · 방향키 = 앞 · 뒤 줄 · Enter · Space = 보조창 · Esc = 풂 · Ctrl+Z · Ctrl+Y · 우클릭 = 줄 메뉴
 import * as T from "../table/logic.mjs";
 import { css, put, style } from "../core/dom.js";
 const plainCss = css`
@@ -17,7 +17,7 @@ export function plain(box, o) {
   }
   const pick = (row) => send({ type: "pick", row, col: o.lead }), aside = (row) => { pick(row); o.fx({ t: "aside", row, col: o.lead }); }, idOf = (e) => { const b = e.target.closest("[data-id]"); return b && s.rows.includes(b.dataset.id) ? b.dataset.id : null; };
   const H = {
-    click(e) { const row = idOf(e); e.stopPropagation(); box.focus({ preventScroll: true }); if (row) aside(row); else send({ type: "away" }); },
+    click(e) { const row = idOf(e); e.stopPropagation(); box.focus({ preventScroll: true }); if (row && o.link && s.sel && s.sel.row === row) o.fx({ t: "go", row, col: o.link }, e); else if (row) aside(row); else send({ type: "away" }); },
     contextmenu(e) { const row = idOf(e); if (!row) return; e.preventDefault(); pick(row); o.fx({ t: "rowMenu", row, col: o.lead, x: e.clientX, y: e.clientY }); },
     keydown(e) {
       const mod = e.ctrlKey || e.metaKey; if (mod && /^[zZyY]$/.test(e.key)) return send({ type: "key", key: e.key, ctrl: true, shift: e.shiftKey }, e); if (mod || e.altKey) return;

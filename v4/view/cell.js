@@ -1,10 +1,11 @@
 // 표 칸의 닫힌 모습 한 곳 — 입력기가 보이는 꼴(inputs.js 의 cell)에 줄 아이콘 · 추정 값을 얹어 표에 넘길 글(HTML)을 만든다. 표는 이 글을 그리기만 한다.
 //   cellAlign(열 선언) → 표 열의 정렬(열 선언의 align 이 먼저, 없으면 입력기가 정한 것 — 숫자 · 금액 · 단위 = 오른쪽)
-//   cellHtml(열 선언, 값, { text 글로 본 값, icon 줄 아이콘 { icon, tone }(이름 열에만), mark 이어진 값의 표지 { icon, tone }, est 추정 값 글(있으면 값 대신 흐린 글 '…(추정)'), bad 틀린 값 { t 적힌 글, err 까닭, on 고른 칸 }(적힌 글 그대로 + 빨간 테두리 · 고르면 아래에 까닭) }) → 글(HTML) 또는 null(= 표가 글 그대로)
+//   cellHtml(열 선언, 값, { text 글로 본 값, icon 줄 아이콘 { icon, tone }(이름 열에만), mark 이어진 값의 표지 { icon, tone }, links 갈 수 있는 자료 수(이어진 값 = 밑줄 · 0 이면 글자만), est 추정 값 글(있으면 값 대신 흐린 글 '…(추정)'), bad 틀린 값 { t 적힌 글, err 까닭, on 고른 칸 }(적힌 글 그대로 + 빨간 테두리 · 고르면 아래에 까닭) }) → 글(HTML) 또는 null(= 표가 글 그대로)
 //   cellWidth(열 선언, 글로 본 값들) → 너비를 정한 열 선언 · cellOpen(열 선언, 표가 준 req, { value 지금 값, of(열) 그 줄의 다른 칸 값, put(값) 저장(범위면 범위의 줄 모두 — req.rows), notice, over(닫힘), esc(버리고 닫힘) }) = 그 칸의 입력기를 열어 표와 이음
 // 규칙: 서버 저장소 docs/기준/화면/상태.md 2장(추정 값 = 흐린 글 '(추정)') · docs/결정/화면/줄-아이콘.md
 // 모양 원본: tools/parts/tpl/table-grid.html(이름 칸 = 아이콘 상자 + 간격-기본 + 이름) · tools/menus/parts/info-lib.js(ivDim 흐린 글 회색-5)
 import { css, esc, style } from "../core/dom.js";
+import { linkWords } from "../core/links.js";
 import { people } from "../icons/avatar.js";
 import { linked, rowIconCss, rowIcon } from "../icons/rowicon.js";
 import { errNote } from "../inputs/text/draw.js";
@@ -16,7 +17,6 @@ import { N } from "../values/values.js";
 export const cellCss = css`
 .cl-lead{display:flex;align-items:center;gap:var(--간격-기본);min-width:0}
 .cl-t{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.cl-ln{text-decoration:underline;text-underline-offset:var(--간격-2)}
 .cl-dim{color:var(--회색-5)}
 .cl-bad{position:absolute;inset:var(--칸선);z-index:var(--층-겹침-위);box-shadow:inset 0 0 0 var(--선-1) var(--빨강-7);pointer-events:none}
 .ed .cl-bad{display:none}
@@ -51,7 +51,7 @@ export function cellHtml(c, v, x) {
   const I = inputOf(c), est = x.est || "";
   let h = I.cell ? I.cell(c, v) : null;
   if (c.who && !est && !x.bad && x.text) h = people(x.text);
-  else if (c.link && h && !est && !x.bad) { style(cellCss); h = '<span class="cl-t cl-ln">' + h + "</span>"; if (x.mark) h = linked(x.mark, h); }   /* 이어진 값 = 밑줄 */
+  else if (c.link && c.input !== "고르기" && x.text && !est && !x.bad) { style(cellCss); h = '<span class="cl-t">' + linkWords(x.text, x.links) + "</span>"; if (x.mark) h = linked(x.mark, h); }
   if (!x.icon && !est && !x.bad) return h;
   [rowIconCss, cellCss].forEach(style);
   if (x.bad) h = '<span class="cl-t">' + esc(x.bad.t) + "</span>";

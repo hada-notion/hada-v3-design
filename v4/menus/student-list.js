@@ -25,7 +25,7 @@ const SYNC_MAX = 200, LV = [undefined, "고등학교", "중학교", "초등학�
 const ym = (t) => (t ? t.slice(0, 7).replace("-", ".") : "모름"), span = (p) => (p ? ym(p[0]) + " ~ " + ym(p[1]) : "줄 없앰");
 const moved = (x) => (x.col === "birth" ? BIRTH + " " + x.from.replace(/-/g, ".") + " → " + x.to.slice(0, 4) + EST : x.level + " " + span(x.from) + " → " + span(x.to));
 
-export function studentParts({ STU, option, picks, call, face, mine }) {
+export function studentParts({ STU, option, picks, call, face, mine, goOf }) {
   /* 붙여 넣을 때만 보는 값: names 머리글로 볼 다른 이름 · past 오늘 뒤 날짜는 틀린 값. also · alsoC = 추정 생년월일 표시 칸 */
   const cols = {
     [NAME]: { names: ["이름", "학생 이름", "학생명", "성명", "원생명"] },
@@ -57,7 +57,7 @@ export function studentParts({ STU, option, picks, call, face, mine }) {
     /* 다시 하기 = 앞뒤를 바꿔 같은 말로 */
     back: (items, rows, undo) => STU.run(() => ({ op: "schoolSyncUndo", items: undo ? items : items.map((x) => ({ id: x.id, before: x.after, after: x.before })) }), rows),
   });
-  const SCH = schoolSub({ call, STU, schools }), [KIN, SIB] = familySubs({ call, STU, ask, mine, rel: option("보호자관계", "guardian_relation") });
+  const SCH = schoolSub({ call, STU, schools, goOf }), [KIN, SIB] = familySubs({ call, STU, ask, mine, rel: option("보호자관계", "guardian_relation") });
   return {
     cols, est, meta: { [SCHOOLS]: "학교구분" }, picks: [SCHOOLS, GRADES],
     base: () => ({ branch_id: window.hadaMe.branches[BRANCH.cur()].id }),

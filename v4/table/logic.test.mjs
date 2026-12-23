@@ -288,11 +288,10 @@ test('[2-10] Enter = 고른 칸에서 한 번에 입력창(방향키로 옮겨 �
   assert.deepEqual(on(mk(['r1', 'memo']), key(' ')).fx, [{ t: 'eat' }, { t: 'aside', row: 'r1', col: 'memo' }]);
 });
 
-test('[2-10] 이어진 값 칸: linkGo 를 켜면 Enter = 그 페이지로 · F2 는 켜도 늘 입력창', () => {
+test('[2-10] 이어진 값 칸: linkGo 를 켜도 Enter · F2 = 입력창', () => {
   const s = mk(['r1', 'school'], { linkGo: true });
-  assert.deepEqual(on(s, key('Enter')).fx, [{ t: 'eat' }, { t: 'go', row: 'r1', col: 'school' }]);
+  assert.deepEqual(ts(on(s, key('Enter')).fx), ['eat', 'open']);
   assert.deepEqual(ts(on(s, key('F2')).fx), ['eat', 'open']);
-  assert.deepEqual(ts(on(mk(['r1', 'school']), key('Enter')).fx), ['eat', 'open']);   /* 끄면 입력창 */
 });
 
 test('[2-11] 방향키 · Tab 으로 칸을 옮겨도 보조창 신호는 없음(열린 보조창은 그 줄 그대로)', () => {

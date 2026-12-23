@@ -34,6 +34,7 @@ export const CODEC = {
 
 /* 여럿을 담는 칸(서버 글 '{가,나}') ↔ 쉼표로 이은 글. nameOf · idOf = 담긴 것이 이어진 줄의 id 일 때만 — 이름(id) · (이름) → { v, why } */
 const bits = (t) => (t.replace(/^\{|\}$/g, "").match(/"(?:\\.|[^"\\])*"|[^,]+/g) || []).map((x) => (x[0] === '"' ? x.slice(1, -1).replace(/\\(.)/g, "$1") : x));
+export const idsOf = (t) => (t[0] === "{" ? bits(t) : t.split(", ")).filter(Boolean);   /* 줄 id 가 하나든 여럿이든 → [id] */
 const wrap = (L) => "{" + L.map((x) => (/[{},"\\\s]/.test(x) ? '"' + x.replace(/(["\\])/g, "\\$1") + '"' : x)).join(",") + "}";
 export const listCodec = (nameOf, idOf) => ({ none: "{}", as: (t) => bits(t).map(nameOf || ((x) => x)).filter(Boolean).join(", "), to: (t) => { const L = t.split(", ").map(idOf || ((v) => ({ v }))), no = L.find((x) => x.why); return no || { v: wrap(L.map((x) => x.v)) }; } });
 /* 보기만 하는 칸: 시각 'HH:MM' · 파일은 이름만 */

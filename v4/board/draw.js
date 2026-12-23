@@ -1,13 +1,14 @@
 // 줄 보기 — 그리기 층. 목록 · 카드 · 갤러리 · 피드 네 보기를 이 부품 하나가 그린다(보기마다 다른 것은 줄 하나의 모양뿐). 표(table/draw.js)와 같은 이음새라 페이지는 어느 쪽인지 몰라도 된다.
 //   board(box, o) → { send(ev), redraw(), focus(), show(줄), state(), chips(), destroy() } — 상태(정렬 · 필터 · 묶음 · 자리 · 고른 줄)는 표의 작동 층(table/logic.mjs)
 //     o = { kind 보기 이름(logic.mjs KINDS), rows, cols(표에 넘기는 것과 같은 꼴 + 열 선언), noun, unit 세는 말, hint 처음 자리의 힌트(logic.mjs slotsOf),
-//       title(줄), icon(줄) → { icon, tone }, note(줄) → 아직 저장 안 된 까닭 글, off(줄) → 취소된 줄인가, say(줄, 열) → 보이는 글, value(줄, 열), html(줄, 열) → 표 칸과 같은 모습, opts(열) → [{ v, t, c }], cover(줄) → 표지 그림 주소,
+//       links(줄, 열) → 그 칸의 이름마다 갈 자리, go(자리) 그리로 감, title(줄), icon(줄) → { icon, tone }, note(줄) → 아직 저장 안 된 까닭 글, off(줄) → 취소된 줄인가, say(줄, 열) → 보이는 글, value(줄, 열), html(줄, 열) → 표 칸과 같은 모습, opts(열) → [{ v, t, c }], cover(줄) → 표지 그림 주소,
 //       set([줄], 열, 값) 값 바꾸기, open(req) 그 자리에 입력기 열기(표와 같은 req), write(놓을 자리) → { destroy } 피드 맨 위 쓰기 상자(추가할 수 있을 때만), talk(놓을 자리, 줄) → { destroy } | null 피드의 글 밑 댓글(댓글이 있는 자료만 · 저장 안 된 줄은 null), add 끝에 '+ 추가'를 둘지, none() 줄이 없을 때의 글, onSel(고른 것), fx(효과, 일) }
 //   누름: 줄 어디든 한 번 = 보조창 · 뒷 칸의 단추 · 체크 = 바로 바뀜 · 칩 = 고르는 목록. 키: 방향키 = 줄 옮김 · Space · Enter = 보조창 · Delete = 지우기 물음 · Ctrl+Z · Ctrl+Y · 메뉴 키 = 줄 메뉴
 //   묶음 머리 = 값 · n건 + 뒷 칸 1 이 단추 · 체크면 모두 바꾸는 단추(목록 = 오른쪽 끝, 카드 = 글 바로 옆 · 갤러리는 없음)
 // 규칙 · 모양 원본: 서버 저장소 docs/기준/화면/조립-넘김-목록-카드-261219.md · 보기-어긋남-261219.md 15 · 16 · 19장 · 시안/보기-시안-41판.html
 //   피드의 틀(한 판 안에 선으로 이어짐)은 이전 보드 · 갤러리의 표지 아래 줄(이름 + 값)도 이전 보드(대표 261223)
 import { css, esc, put, style } from "../core/dom.js";
+import { linkAt, linkWords } from "../core/links.js";
 import { icon } from "../icons/icon.js";
 import { people } from "../icons/avatar.js";
 import { rowIcon, rowIconCss } from "../icons/rowicon.js";
@@ -24,6 +25,9 @@ export const boardCss = css`
 .bd-r{position:relative;display:flex;box-sizing:border-box;cursor:pointer}
 .bd-r.dm{opacity:.5}
 .bd-m,.bw-f{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--간격-붙임)}   /* .bw-f = 피드 쓰기 상자(write.js)의 같은 칸 */
+.bd-lk{display:contents}
+.bd [data-ln]{text-decoration:none}
+.bd-r [data-ln]:hover{text-decoration:underline;text-underline-offset:var(--간격-2)}
 .bd-t,.bd-i{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bd-t{font-size:var(--글자-15);font-weight:var(--굵기-600)}
 .bd-r.no .bd-t{text-decoration:line-through;color:var(--회색-6)}
@@ -136,7 +140,9 @@ export function board(box, o) {
   const seg = (k, v, at) => '<span class="bd-sg" role="group" aria-label="' + esc(C[k].label) + '">' + optsOf(k).map((x) => { const t = toneOf(x.c); return '<button type="button" tabindex="-1" data-bk="' + at + '" data-c="' + esc(k) + '" data-v="' + esc(x.v) + '" aria-pressed="' + (v === x.v) + '" style="--bg:var(--' + t[0] + ");--ink:var(--" + t[1] + ')">' + esc(x.t) + "</button>"; }).join("") + "</span>";
   /* 상자는 체크 입력기의 닫힌 모습 그대로(안에 단추가 있어 겉은 span) */
   const tick = (k, on, at, ro) => '<span class="bd-ck" role="button"' + (ro ? ' aria-disabled="true"' : ' data-bk="' + at + '"') + ' data-c="' + esc(k) + '" aria-pressed="' + on + '">' + checkCell({}, on) + esc(C[k].label) + "</span>";
-  const face = (row, k) => o.html(row, k);
+  /* 다른 자료의 이름 = 누르면 그 자료로(한 번) */
+  const lk = (k, h) => '<span class="bd-lk" data-lk="' + esc(k) + '">' + h + "</span>", linked = (row, k) => o.links(row, k).length, name = (row, k) => { const n = linked(row, k), t = o.say(row, k); return n && t ? lk(k, linkWords(t, n)) : esc(t); };
+  const face = (row, k) => { const h = o.html(row, k); return h && linked(row, k) ? lk(k, h) : h; };
   let top = {};   /* 막대의 기준 = 보이는 줄 가운데 가장 큰 값 */
   function back(row, k, first) {
     if (!k) return ""; const c = C[k], f = form(k), v = o.value(row, k);
@@ -146,7 +152,7 @@ export function board(box, o) {
     const h = face(row, k), can = !c.ro && c.input === "고르기"; if (!h && !can) return "";
     return '<span class="bd-v" title="' + esc(c.label) + '"' + (can ? ' data-bk="edit" data-ed="' + esc(k) + '"' : "") + '><span class="bd-vv">' + (h || "<small>" + esc(c.label) + "</small>") + "</span></span>";
   }
-  const info = (row, L) => { const bad = o.note(row); return '<span class="bd-i">' + (bad ? '<span class="bad">' + esc(bad) + "</span>" : L.map((k) => (k ? (C[k].input === "체크" ? (o.value(row, k) === true ? C[k].label : "") : o.say(row, k)) : "")).filter(Boolean).map((t) => "<span>" + esc(t) + "</span>").join("")) + "</span>"; };
+  const info = (row, L) => { const bad = o.note(row); return '<span class="bd-i">' + (bad ? '<span class="bad">' + esc(bad) + "</span>" : L.map((k) => (k ? (C[k].input === "체크" ? (o.value(row, k) === true ? esc(C[k].label) : "") : name(row, k)) : "")).filter(Boolean).map((h) => "<span>" + h + "</span>").join("")) + "</span>"; };
   const title = (row) => '<span class="bd-t">' + esc(o.title(row)) + "</span>", at = (row, k) => when(o.say(row, k));
   const DRAW = {
     "목록": (row, P) => { const d = P.fr && P.fr !== ICON ? at(row, P.fr) : null, keep = [P.i1, P.i2, P.i3].slice(0, size >= 5 ? 0 : size >= 3 ? 1 : size >= 1 ? 2 : 3);
@@ -154,11 +160,11 @@ export function board(box, o) {
     "카드": (row, P) => { const d = P.fr && P.fr !== ICON ? at(row, P.fr) : null, b = [back(row, P.b1, true), back(row, P.b2)];
       return (d ? '<span class="bd-fr">' + esc([d.d, d.t].filter(Boolean).join(" ") || "–") + "</span>" : "") + '<span class="bd-h">' + (P.fr ? rowIcon(o.icon(row)) : "") + '<span class="bd-m">' + title(row) + info(row, [P.i1, P.i2, P.i3]) + "</span></span>" + (P.b1 || P.b2 ? '<span class="bd-bk">' + b.map((x) => x || "<span></span>").join("") + "</span>" : ""); },
     "갤러리": (row, P) => '<span class="bd-cv">' + ["tl", "tr"].map((k) => { const h = P[k] && (C[P[k]].input === "체크" ? (o.value(row, P[k]) === true ? esc(C[P[k]].label) : "") : face(row, P[k])); return h ? '<span class="bd-bg ' + k + '">' + h + "</span>" : ""; }).join("") + title(row) + (P.bt || o.note(row) ? info(row, [P.bt]) : "") + "</span>" +
-      (P.p1 || P.p2 || P.p3 ? '<span class="bd-pl">' + [P.p1, P.p2, P.p3].filter(Boolean).map((k) => "<span><small>" + esc(C[k].label) + "</small>" + esc((C[k].input === "체크" ? (o.value(row, k) === true ? "예" : "") : o.say(row, k)) || "–") + "</span>").join("") + "</span>" : ""),
+      (P.p1 || P.p2 || P.p3 ? '<span class="bd-pl">' + [P.p1, P.p2, P.p3].filter(Boolean).map((k) => "<span><small>" + esc(C[k].label) + "</small>" + ((C[k].input === "체크" ? (o.value(row, k) === true ? "예" : "") : name(row, k)) || "–") + "</span>").join("") + "</span>" : ""),
     "피드": (row, P) => { const H = o.hint, who = H.who && o.say(row, H.who), d = H.date && at(row, H.date), part = (k) => k && C[k] && face(row, k), X = [P.x1, P.x2].filter(Boolean), text = H.body && C[H.body] ? String(o.value(row, H.body) || "") : "", used = [H.who, H.date, H.kind, H.state];
       const meta = [part(H.kind)].concat((H.sub || []).filter((k) => C[k] && !used.includes(k)).map(part), part(H.state)).filter(Boolean), line = (L) => (L.length ? '<span class="bd-meta">' + L.map((h) => "<span>" + h + "</span>").join("") + "</span>" : "");
       return rowIcon(o.icon(row)) + '<span class="bd-m"><span class="bd-top">' + title(row) + (who ? '<span class="bd-who">' + people(who, true) + "</span>" : "") + "</span>" + line(d && d.d ? [esc([d.d, d.t].filter(Boolean).join(" "))] : []) +
-        line(meta.concat(X.map((k) => esc(C[k].label) + " <b>" + (C[k].input === "체크" ? (o.value(row, k) === true ? "예" : "아니오") : esc(o.say(row, k) || "–")) + "</b>"))) + (o.note(row) ? info(row, []) : "") + (text ? '<span class="bd-body">' + esc(text) + "</span>" : "") + "</span>"; },
+        line(meta.concat(X.map((k) => esc(C[k].label) + " <b>" + (C[k].input === "체크" ? (o.value(row, k) === true ? "예" : "아니오") : name(row, k) || "–") + "</b>"))) + (o.note(row) ? info(row, []) : "") + (text ? '<span class="bd-body">' + esc(text) + "</span>" : "") + "</span>"; },
   };
   /* 묶음 머리: 모두 바꾸기는 바로 바꿀 수 있는 뒷 칸 1 에만 */
   function headHtml(rows, P) {
@@ -215,6 +221,7 @@ export function board(box, o) {
   const H = {
     click(e) {
       if (e.target.closest(".bw,.tk")) return; const b = e.target.closest("[data-bk]"), row = rowAt(e.target); if (edit && edit.host.contains(e.target)) return;
+      const g = e.target.closest("[data-lk]"), to = g && !(b && b.dataset.bk === "edit") && row !== undefined ? o.links(row, g.dataset.lk)[Math.max(0, linkAt(e.target))] : null; if (to) return o.go(to);
       if (b) { focus(); return ACT[b.dataset.bk](b, row); } if (row !== undefined) { focus(); return aside(row); } if (!e.target.closest(".bd-g")) send({ type: "away" });
     },
     contextmenu(e) { const row = e.target === box && s.sel ? s.sel.row : rowAt(e.target); if (row === undefined || edit || e.target.closest(".tk")) return; e.preventDefault(); pick(row); const q = els.get(row).el.getBoundingClientRect(), key = e.target === box; o.fx({ t: "rowMenu", row, col: lead, x: key ? q.left : e.clientX, y: key ? q.bottom : e.clientY }); },

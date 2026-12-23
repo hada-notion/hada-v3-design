@@ -1,9 +1,9 @@
 // 보기 묶음 — 메뉴 페이지 ↔ 보조창 ↔ 개별 페이지를 한 벌로 엮는 조립 규칙. 명세 하나를 받아 두 페이지(같은 페이지 틀)와 그 사이의 이동을 모두 맡는다. 어느 메뉴인지 모른다.
-//   viewSet(host, spec, env) → { show(자리), back("was" 되돌리기 | "now" 다시 하기), asideToggle(), left() 저장 안 된 줄 · 칸 수(0 이 아니면 떠나기 전에 되물을 것), menu, destroy() }
+//   viewSet(host, spec, env) → { show(자리), spot() 지금 고른 줄(떠나기 전에 적어 둘 것), back("was" 되돌리기 | "now" 다시 하기), asideToggle(), left() 저장 안 된 줄 · 칸 수(0 이 아니면 떠나기 전에 되물을 것), menu, destroy() }
 //     spec(명세) = { key 메뉴 열쇠(보기 설정 자리 — 없으면 '큰 메뉴/메뉴'), group 큰 메뉴 이름, title 메뉴 이름, cuts 나눔 탭(page.js — 있으면 tabs 는 하나), span 기간 전환(page.js — 탭 대신), expand(줄) → ⤢ 를 둘지 · goTo(줄) → 갈 자리(없으면 이 메뉴의 개별 페이지), icon, tone [바탕, 글자], noun 줄 이름, tabs [{ key, label, icon, spec 그 탭만의 명세, wait }] 보기 탭,
 //                   load() → Promise{ ok, why, rows [줄 열쇠], cols [열 선언] }, text(줄, 열), value(줄, 열), save(묶음), rowTitle(줄), rowSub(줄), rowIcon(줄) → 줄 아이콘 { icon, tone [바탕, 글자] }, rowState(줄) → 이름 옆 상태 배지 { t 글, c 색 이름 } | null(없음 — 보조창 · 개별 페이지 머리, 읽기만), est(줄, 열) → 추정 값 글, make 추가할 수 있으면 { need, add, why } · drop 지울 수 있으면 · trash · restore · watch · renamed · sum · jobs(모두 page.js list),
 //                   aside { groups, hide, acts } 보조창의 정보 줄(없으면 item 것), item { tabs [{ key, label, icon, list(줄) → 표 탭 명세(page.js list) | spec(줄) → 이 명세와 같은 꼴 | wait 아직 못 그림 }] } — 첫 탭은 늘 정보(list 없음 = 그 줄의 모든 칸을 정보 줄로), groups [{ title, cols [열 열쇠] | subs [딸린 목록 선언 — sub-list.js] }] 정보 줄의 묶음과 차례 · hide [거기에 정보 줄로 두지 않는 열], acts { 열: 일 } 정보 줄의 단추(page.js 의 일 + tip 풍선말) — 개별 페이지 · 보조창(표 칸에는 없음) }
-//     env = { hist({ undo, redo }) 되돌릴 것 · 다시 할 것이 있는지 알림, go({ key 다른 메뉴, row, tab, open 거기서 보조창으로 펼 줄, day 기간을 맞출 날짜 }, 바꿔치기) 주소를 바꿔 달라는 부탁, sign() 인쇄물 머리글(page.js hk), notice(글, 되돌리는 함수), prefs 보기 설정 저장 길(page.js prefs — 화면 자리 = 메뉴 key/탭 key) }. 자리(loc) = { row 줄 열쇠 또는 없음, tab 개별 페이지 탭 key · 줄이 없으면 나눔 탭 key }
+//     env = { hist({ undo, redo }) 되돌릴 것 · 다시 할 것이 있는지 알림, go({ key 다른 메뉴, row, tab, open 거기서 보조창으로 펼 줄, day 기간을 맞출 날짜 }, 바꿔치기) 주소를 바꿔 달라는 부탁, sign() 인쇄물 머리글(page.js hk), notice(글, 되돌리는 함수), prefs 보기 설정 저장 길(page.js prefs — 화면 자리 = 메뉴 key/탭 key) }. 자리(loc) = { row 줄 열쇠 또는 없음, tab 개별 페이지 탭 key · 줄이 없으면 나눔 탭 key, spot 돌아온 자리의 고른 줄 }
 //   이동은 한 방향: 묶음은 env.go 로 주소만 바꾸고, 부르는 쪽이 주소가 바뀔 때마다 show(자리)를 부른다 — 그래서 뒤로 · 앞으로가 그대로 돈다.
 //   메뉴 페이지는 개별 페이지가 떠 있는 동안에도 그대로 있다(가려 둘 뿐) — 닫고 돌아오면 고른 줄 · 굴림 자리 · 보조창이 그대로.
 // 규칙: 표 칸 한 번 = 보조창(그 줄) · 보조창 ⤢ = 개별 페이지 · 개별 페이지 X · Esc · 경로 앞 마디 = 메뉴 페이지 · Alt+] = 보조창 · Ctrl+F = 찾기 칸 · PageUp · PageDown = 앞 · 뒤 항목(표의 순서 · 보던 탭 · 보던 줄 그대로 · 처음과 끝에서 멈춤 · 입력 중이면 넘기지 않음)
@@ -33,7 +33,7 @@ export function viewSet(host, spec, env) {
   const place = spec.key || spec.group + "/" + spec.title, AS = spec.aside || spec.item, CUT = spec.cuts || [], tabKey = (t) => t.key || t.label;
   const toMenu = (swap) => env.go({ row: null, tab: CUT.length && menu.cut() ? CUT[menu.cut()].key : "" }, swap);
   /* 명세 하나 → 표 탭 하나(page.js list) */
-  const listOf = (x) => ({ noun: x.noun, load: x.load, text: x.text, value: x.value, save: x.save, title: x.rowTitle, sub: x.rowSub, subs: x.rowSubs, icon: x.rowIcon, leadIcon: x.leadIcon, markOf: x.markOf, est: x.est, make: x.make, drop: x.drop, jobs: x.jobs, preview: x.preview, trash: x.trash, restore: x.restore, watch: x.watch, renamed: x.renamed, sum: x.sum, groupBy: x.groupBy, views: x.views, grid: x.grid, dash: !!x.views, hint: x.hint || {}, talk: x.talk, loose: x.loose || [], owner: !!x.owner, cover: x.cover, unit: x.unit, expand: x.expand || (() => true), groups: (x.aside || x.item).groups, hide: (x.aside || x.item).hide, acts: (x.aside || x.item).acts, state: x.rowState });
+  const listOf = (x) => ({ noun: x.noun, load: x.load, text: x.text, value: x.value, save: x.save, title: x.rowTitle, sub: x.rowSub, subs: x.rowSubs, icon: x.rowIcon, leadIcon: x.leadIcon, markOf: x.markOf, links: x.linksOf || (() => []), est: x.est, make: x.make, drop: x.drop, jobs: x.jobs, preview: x.preview, trash: x.trash, restore: x.restore, watch: x.watch, renamed: x.renamed, sum: x.sum, groupBy: x.groupBy, views: x.views, grid: x.grid, gridLink: x.gridLink, dash: !!x.views, hint: x.hint || {}, talk: x.talk, loose: x.loose || [], owner: !!x.owner, cover: x.cover, unit: x.unit, expand: x.expand || (() => true), groups: (x.aside || x.item).groups, hide: (x.aside || x.item).hide, acts: (x.aside || x.item).acts, state: x.rowState });
   const tabOf = (t, x, keys) => (t.wait ? { key: t.key, label: t.label, icon: t.icon, keys: [], wait: true } : { key: t.key, label: t.label, icon: t.icon, keys, span: x.span, list: listOf(x) });
   /* ⤢ = 그 줄의 개별 페이지 또는 주인 페이지의 탭 */
   const goRow = (x, row, col) => { const to = x.goTo ? x.goTo(row) : { row, tab: "" }; if (!to) return; if (to.row === row) carry = col; env.go(to); };
@@ -52,21 +52,24 @@ export function viewSet(host, spec, env) {
       title: () => spec.rowTitle(row), state: spec.rowState && (() => spec.rowState(row)), sub: () => spec.rowSub(row), tab: i, open, mark: carry, place, prefs: env.prefs,
       tabs: T.map((t, n) => (LS[n] || t.wait ? tabOf(t, LS[n], ITEM_LIST_KEYS) : t.list ? { key: t.key, label: t.label, icon: t.icon, keys: ITEM_LIST_KEYS, list: t.list(row) }
         : { label: t.label, icon: t.icon, keys: ITEM_INFO_KEYS, info: { row, groups: groupsOf(menu.cols(0), spec.item.groups, spec.item.hide, t.label),
-          sub: (el, D, first) => subList(el, D, { row, first, me: env.sign().name, notice: env.notice, run: (job) => menu.runJob(0, job, [row]), go: (to) => (menu.has(0, to) ? env.go({ row: to, tab: "" }) : env.notice("이 목록에 없는 " + spec.noun + "입니다")) }), value: (c) => menu.value(0, row, c), bad: (c) => menu.bad(0, row, c), fix: (c, blank) => menu.fix(0, row, c, blank), est: spec.est && ((c) => spec.est(row, c)), mark: spec.markOf && ((c) => spec.markOf(row, c)), save: (c, v) => menu.change(0, [{ row, col: c, v }]), acts: spec.item.acts, act: (c) => menu.runJob(0, spec.item.acts[c], [row]) } })) },
+          sub: (el, D, first) => subList(el, D, { row, first, me: env.sign().name, notice: env.notice, run: (job) => menu.runJob(0, job, [row]), go: (to) => (to.key ? env.go(to) : menu.has(0, to) ? env.go({ row: to, tab: "" }) : env.notice("이 목록에 없는 " + spec.noun + "입니다")) }), value: (c) => menu.value(0, row, c), bad: (c) => menu.bad(0, row, c), fix: (c, blank) => menu.fix(0, row, c, blank), est: spec.est && ((c) => spec.est(row, c)), mark: spec.markOf && ((c) => spec.markOf(row, c)), links: spec.linksOf && ((c) => spec.linksOf(row, c)), go: env.go, save: (c, v) => menu.change(0, [{ row, col: c, v }]), acts: spec.item.acts, act: (c) => menu.runJob(0, spec.item.acts[c], [row]) } })) },
       { close: () => toMenu(), crumb: (i) => env.go(trail(row)[i].go), front() {}, hist: () => hist(), sign: env.sign, notice: env.notice, changed, go: env.go, expand: (r, col, n) => { if (LS[n]) goRow(LS[n], r, col); }, tab: (k) => env.go({ row, tab: k ? tabKey(T[k]) : "" }, true) });
     carry = null; menuEl.classList.add("off"); itemEl.classList.remove("off");
   }
+  /* 다른 자료로 떠나기 전의 자리(앱이 그 주소에 적어 둠) — 뒤로 돌아오면 show 의 spot 으로 받음 */
+  const spot = () => (item || menu).spot();
+  const seat = (pg, p) => pg.ready(pg.tab()).then(() => { if (!dead) pg.seat(p); });
   const toDay = (day) => { if (spec.span && (day < spec.span.now().from || day > spec.span.now().to)) menu.setSpan(day); };
   /* 주소가 가리키는 자리를 보여 줌. 줄 목록을 읽은 뒤에 그 줄을 찾고, 없는 줄이면 메뉴 페이지로 */
   function show(loc) {
     const row = loc && loc.row != null ? loc.row : null, tab = (loc && loc.tab) || "";
-    if (row == null) { at = { row: null, tab: "" }; closeItem(); const n = (CUT.length ? CUT : spec.tabs).findIndex((t) => t.key === tab); if (n >= 0) { if (CUT.length) menu.setCut(n); else if (spec.tabs.length > 1) menu.setTab(n); } hist(); if (loc && loc.day) toDay(loc.day); menu.focus(); return; }
+    if (row == null) { at = { row: null, tab: "" }; closeItem(); const n = (CUT.length ? CUT : spec.tabs).findIndex((t) => t.key === tab); if (n >= 0) { if (CUT.length) menu.setCut(n); else if (spec.tabs.length > 1) menu.setTab(n); } hist(); if (loc && loc.day) toDay(loc.day); if (loc && loc.spot) seat(menu, loc.spot); menu.focus(); return; }
     if (loc.day) toDay(loc.day);
     menu.ready(0).then(() => {
       if (dead) return;
-      if (!menu.has(0, row) || !spec.item.tabs.length) { toMenu(true); return; }
+      if (!menu.has(0, row) || !spec.item.tabs.length) { const on = menu.has(0, row); toMenu(true); if (on) seat(menu, { row, aside: true }); return; }   /* 개별 페이지가 없는 메뉴 = 그 줄의 보조창 */
       if (item && at.row === row) { if (at.tab !== tab) { at.tab = tab; item.setTab(Math.max(0, spec.item.tabs.findIndex((t) => tabKey(t) === tab))); hist(); } return; }
-      at = { row, tab }; openItem(row, tab, loc.open, loc.day); hist();
+      at = { row, tab }; openItem(row, tab, loc.open, loc.day); if (loc.spot) seat(item, loc.spot); hist();
     });
   }
   /* 개별 페이지를 표의 순서대로 앞 · 뒤 항목으로(보던 탭 · 보던 정보 줄 그대로) */
@@ -102,5 +105,5 @@ export function viewSet(host, spec, env) {
   const left = () => menu.left() + (item ? item.left() : 0), leaving = (e) => { if (left()) e.preventDefault(); };   /* 새로 고침 · 창 닫기 = 브라우저가 되물음 */
   window.addEventListener("paste", pasteAt); window.addEventListener("beforeunload", leaving);
   window.addEventListener("keydown", key); window.addEventListener("keydown", backKey, true);
-  return { show, menu, left, editing: () => (item || menu).editing(), back: (k) => { back(k); (item || menu).focus(); }, asideToggle: () => (item || menu).asideToggle(), destroy() { dead = true; window.removeEventListener("paste", pasteAt); window.removeEventListener("beforeunload", leaving); window.removeEventListener("keydown", key); window.removeEventListener("keydown", backKey, true); if (item) item.destroy(); menu.destroy(); host.innerHTML = ""; } };
+  return { show, spot, menu, left, editing: () => (item || menu).editing(), back: (k) => { back(k); (item || menu).focus(); }, asideToggle: () => (item || menu).asideToggle(), destroy() { dead = true; window.removeEventListener("paste", pasteAt); window.removeEventListener("beforeunload", leaving); window.removeEventListener("keydown", key); window.removeEventListener("keydown", backKey, true); if (item) item.destroy(); menu.destroy(); host.innerHTML = ""; } };
 }
