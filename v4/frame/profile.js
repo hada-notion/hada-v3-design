@@ -11,6 +11,7 @@ export const profileCss = css`
 .pf-btn>svg{color:var(--회색-6)}
 .pf-face{--img:none;width:var(--크기-32);height:var(--크기-32);border-radius:var(--모서리-둥근);background:var(--강조);background-image:var(--img);background-size:cover;background-position:center;color:var(--회색-1);display:flex;align-items:center;justify-content:center;font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기)}
 .pf-name{font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기);white-space:nowrap}
+[data-vw="phone"] .pf-btn>.pf-name{display:none}
 .pf-menu{right:var(--간격-묶음);top:var(--틀-상단);width:var(--크기-280);color:var(--회색-9);font-family:var(--글꼴-기본)}
 .pf-who{display:flex;align-items:center;gap:var(--간격-칸여백);padding:var(--간격-칸여백) var(--간격-칸여백) var(--간격-칸여백)}
 .pf-who .pf-face{--img:none;width:var(--크기-44);height:var(--크기-44);flex:none;font-size:var(--글자꼴-소제목-크기);font-weight:var(--글자꼴-소제목-굵기)}

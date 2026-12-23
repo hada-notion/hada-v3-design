@@ -42,10 +42,10 @@ const K = async (page, ...keys) => { for (const k of keys) { await page.keyboard
 const eq = assert.equal, same = assert.deepEqual;
 const shot = async (page, name, clip) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, name + '.png'), clip }); };
 
-await T('닫힌 모습: 옵션 = 색 칩 · 이어진 값 = 밑줄 글 · 빈 값 = 흐린 글', async (p) => {
+await T('닫힌 모습: 옵션 = 색 칩 · 이어진 값 = 글(밑줄은 열리는 곳이 있을 때만) · 빈 값 = 흐린 글', async (p) => {
   same(await H(p, 'one').chips(), ['chip:여학생']); same(await H(p, 'many').chips(), ['chip:주황', 'chip:초록']); same(await H(p, 'link').chips(), ['link:하다중학교']); same(await H(p, 'links').chips(), ['link:하다초등학교', 'link:하다중학교']); same(await H(p, 'open').chips(), ['ph:비어 있음']);
   eq(await H(p, 'one').css('.pk-chip', 'backgroundColor'), 'rgb(248, 225, 236)'); eq(await H(p, 'one').css('.pk-chip', 'color'), 'rgb(138, 45, 92)'); eq(await H(p, 'one').css('.pk-chip', 'height'), '24px');
-  eq((await H(p, 'link').css('.pk-link', 'textDecorationLine')), 'underline');
+  eq((await H(p, 'link').css('.pk-link', 'textDecorationLine')), 'none', '열리는 곳이 없으면 밑줄 없음');
   await shot(p, 'pick-closed', { x: 0, y: 0, width: 460, height: 520 });
 });
 await T('고정 10색 칩이 모두 값 이름으로 칠해짐', async (p) => {

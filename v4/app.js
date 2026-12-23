@@ -9,7 +9,7 @@ import { say } from "./server/rows.mjs";
 import { viewPrefs } from "./server/view-prefs.mjs";
 import { menuSpec } from "./server/menu-spec.mjs";
 import { ROLE } from "./server/role.js";
-import { startGate, logout, switchBr, inApp, G } from "./entry/gate.js";
+import { startGate, logout, reBranch, switchBr, inApp, G } from "./entry/gate.js";
 import { routes } from "./route.js";
 import { layout, place, layoutCss, fit } from "./frame/layout.js";
 import { academy, academyMenu, academyCss } from "./frame/academy.js";
@@ -25,13 +25,14 @@ import { loadingBox, stateBox, stateCss } from "./page/state.js";
 import { viewSet } from "./view/set.js";
 import { calView } from "./view/cal.js";
 import { cardsView } from "./view/cards.js";
+import { acrossView } from "./view/across.js";
 import { soonView } from "./view/soon.js";
 import { screenOf } from "./menus/index.js";
 
 // 주소에 ?menus=all 이면 아직 켜지 않은 메뉴도 보임(대표 검토용 — 서버 저장소 넘김 뒤 47)
 // 메뉴 구성 = 서버가 주는 것 하나(이름 · 차례 · 탭 · 항목). 기기에 둔 마지막 구성으로 먼저 그리고, 새로 받은 것이 다르면 바꾼다(syncMenus)
 const disk = { getItem: (k) => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) };
-const SPEC = menuSpec(SRV.call, disk, new URLSearchParams(location.search).get("menus") === "all"), R = routes(SPEC.menus);
+const SPEC = menuSpec(SRV.call, disk, new URLSearchParams(location.search).get("menus") === "all"), M = () => (BRANCH.isAll() ? SPEC.across() : SPEC.menus()), R = routes(M);   /* 전체 관 = 여러 관을 한 번에 보는 메뉴만(대표 261223) */
 
 const PREFS = viewPrefs(SRV.call);   /* 보기 설정 저장 자리 — 관에 들어올 때마다 새로 읽음 */
 
@@ -48,7 +49,7 @@ function paint() {
     academy: academy({ name: me.where, open: S.aca }),
     topbar: topbar({ sideOn: f.nar ? S.drawer : wide, sideLabel, prof: me, hist: S.hist }),
     sidebar: sidebar({ head: g, base: false, prog: null,
-      rail: SPEC.menus().map((x, i) => ({ i, label: x.name, icon: x.icon, cur: x === G0, dot: false })),
+      rail: M().map((x, i) => ({ i, label: x.name, icon: x.icon, cur: x === G0, dot: false })),
       subs: R.subs(G0).map((x, j) => ({ j, label: x.name, icon: x.icon, cur: x.key === S.m, grp: "", num: "", markIcon: "", mark: "", tip: "" })) }),
     chat: chat({ open: chatOn || (f.nar && S.chat), nar: f.nar, name: now.name, path: g + " › " + now.name, icon: now.icon }),
     bottombar: bottombar(((view && view.keys) || []).concat(BASE_KEYS)),
@@ -65,15 +66,21 @@ function screen(fresh) {
   if (!key) { if (view) view.destroy(); view = null; viewKey = ""; hist({}); body.innerHTML = '<div class="app-wait" role="status">' + (S.miss ? stateBox({ icon: "info", title: "메뉴를 읽지 못했습니다", sub: S.miss, act: { do: "menus", label: "다시 읽기" } }) : loadingBox()) + "</div>"; return; }
   const spec = screenOf(SPEC.at(key), R.group(key).name, SPEC);
   if (fresh || key !== viewKey) { if (view) view.destroy(); viewKey = key; hist({}); body.innerHTML = "";
-    view = !spec ? soonView(body, SPEC.at(key), R.group(key).name) : (spec.cal ? calView : spec.cards ? cardsView : viewSet)(body, spec, { hist, sign: () => ({ place: who().where, name: who().name }), notice: toast, prefs: PREFS, go: (loc, swap) => {
-      const u = R.url(loc.key || S.m, loc.row, loc.tab), day = loc.day || (swap && loc.row ? (history.state || {}).day : null), to = { open: loc.open, day, only: loc.only };
-      if (swap) { history.replaceState(to, "", u); return fromHash(); } if (location.hash === u) return;
-      history.replaceState(Object.assign({}, history.state, { spot: view.spot ? view.spot() : null }), ""); history.pushState(to, "", u); moved();   /* 뒤로 돌아오면 보던 줄 그대로 */
+    view = !spec ? soonView(body, SPEC.at(key), R.group(key).name) : (spec.cal ? calView : spec.cards ? cardsView : spec.across ? acrossView : viewSet)(body, spec, { hist, sign: () => ({ place: who().where, name: who().name }), notice: toast, prefs: BRANCH.isAll() ? null : PREFS, go: (loc, swap) => {   /* 전체 관은 보기 설정을 둘 관이 없음 */
+      const u = R.url(loc.key || S.m, loc.row, loc.tab), day = loc.day || (swap && loc.row ? (history.state || {}).day : null), to = { open: loc.open, day, only: loc.only }, br = loc.branch ? numOf(loc.branch) : BRANCH.cur();
+      if (swap) { history.replaceState(to, "", u); return fromHash(); } if (location.hash === u && br === BRANCH.cur()) return;
+      history.replaceState(Object.assign({}, history.state, { spot: view.spot ? view.spot() : null }), ""); history.pushState(Object.assign(to, { br: loc.branch || idNow() }), "", u); moved();   /* 뒤로 돌아오면 보던 줄 그대로 */
     } }); }
-  const to = history.state || {}; if (view) view.show({ row: S.row, tab: S.tab, open: to.open, day: to.day, spot: to.spot, only: to.only }); if (to.open || to.spot) history.replaceState({ day: S.row ? to.day : null, only: to.only }, ""); paint();   /* 펼 줄 · 고를 줄은 한 번만. 날짜는 새로 고침해도 그 줄을 찾게 남김 */
+  const to = history.state || {}; if (view) view.show({ row: S.row, tab: S.tab, open: to.open, day: to.day, spot: to.spot, only: to.only }); if (to.open || to.spot) history.replaceState({ day: S.row ? to.day : null, only: to.only, br: to.br }, ""); paint();   /* 펼 줄 · 고를 줄은 한 번만. 날짜는 새로 고침해도 그 줄을 찾게 남김 */
+}
+/* 주소마다 그때의 관(id · 전체 관 "all")을 적어 둠 — 뒤로 가서 다른 관의 자리에 닿으면 그 관으로 바꿈. 안 적힌 주소 = 지금 관(전체 관의 메뉴면 전체 관) */
+const brOf = () => window.hadaMe.branches, idNow = () => (BRANCH.isAll() ? "all" : (brOf()[BRANCH.cur()] || {}).id), numOf = (id) => (id === "all" ? -1 : brOf().findIndex((b) => b.id === id));
+function brWant() {
+  const key = SPEC.across().flatMap((g) => g.menus).map((m) => m.key).find((k) => location.hash.startsWith(R.url(k))), n = key ? -1 : numOf((history.state || {}).br || idNow());
+  return (n < 0 && brOf().length < 2) || (n < 0 && !key && !BRANCH.isAll()) ? BRANCH.cur() : n;
 }
 // 주소 → 지금 메뉴. 잘못된 주소 · 못 보는 칸이면 첫 화면(첫 메뉴의 첫 칸). 받은 구성이 아직 없으면 기다리는 자리
-function fromHash(fresh) { let to = R.of(location.hash); if (!to || !R.see(to.key)) { to = { key: R.home() }; if (to.key) history.replaceState(null, "", R.url(to.key)); } S.m = to.key; S.row = to.row || null; S.tab = to.tab || ""; paint(); screen(fresh); }
+function fromHash(fresh) { let to = R.of(location.hash); if (!to || !R.see(to.key)) { to = { key: R.home() }; if (to.key) history.replaceState(null, "", R.url(to.key)); } S.m = to.key; S.row = to.row || null; S.tab = to.tab || ""; paint(); screen(fresh); if (S.m) history.replaceState(Object.assign({}, history.state, { br: idNow() }), ""); }
 /* 새로 받은 구성으로 바꿈: 지금 화면의 메뉴가 달라졌으면 그 화면도 새로 놓음. 적는 중 · 저장 안 된 것이 있으면 다음에 메뉴를 옮길 때 */
 function swapMenus() { if (view && (view.left() || view.editing())) return; const D = SPEC.take(); if (D.length) fromHash(D.includes(S.m)); }
 function syncMenus() { S.miss = ""; SPEC.read().then((r) => { if (!inApp()) return; if (r.fresh) return swapMenus(); if (S.m) return; if (!r.ok) S.miss = say(r.why); else if (!R.home()) S.miss = "볼 수 있는 메뉴가 없습니다"; fromHash(true); }); }
@@ -87,9 +94,10 @@ on(appEl, "click", "data-act", {
   side: sideTog, chat: chatTog, drawerx: () => { S.drawer = false; paint(); },
   undo: () => { if (S.hist.undo) view.back("was"); }, redo: () => { if (S.hist.redo) view.back("now"); },
   back: () => history.back(), fwd: () => history.forward(),
-  rail: (t) => { const i = +t.dataset.i, f = fit(S); if (!S.wide || f.side) { S.wide = true; S.suser = true; } go(R.first(SPEC.menus()[i])); },
+  rail: (t) => { const i = +t.dataset.i, f = fit(S); if (!S.wide || f.side) { S.wide = true; S.suser = true; } go(R.first(M()[i])); },
   sub: (t) => go(R.subs(R.group(S.m))[+t.dataset.j].key),
   aca: () => { S.aca = !S.aca; S.prof = false; paint(); }, acax: () => { S.aca = false; paint(); },
+  addbr: () => { const L = SPEC.across().flatMap((g) => g.menus).filter((m) => m.make).map((m) => screenOf(m, "", SPEC)).find((x) => x && x.adder); S.aca = false; paint(); if (L) L.adder.open({ home: document.body, at: appEl.querySelector('[data-act="aca"]'), notice: toast, done: () => toast(L.noun + "을 추가했습니다") }); },
   br: (t) => { S.aca = false; S.drawer = false; leave().then((ok) => { if (ok) switchBr(+t.dataset.v); else paint(); }); },
   prof: () => { S.prof = !S.prof; S.aca = false; paint(); }, profx: () => { S.prof = false; paint(); },
   logout: () => { S.prof = false; leave().then((ok) => { if (ok) logout(); else paint(); }); },
@@ -97,12 +105,13 @@ on(appEl, "click", "data-act", {
 on(appEl, "click", "data-pg", { menus: () => { syncMenus(); fromHash(true); } });
 /* 주소가 바뀜(누른 링크 · 뒤로 · 앞으로) */
 function moved() {
-  if (!inApp()) return; const to = R.of(location.hash), was = R.url(S.m, S.row, S.tab), move = () => { if (S.m && SPEC.take().length) fromHash(true); else fromHash(); }; if (to && to.key === viewKey) return fromHash(); if (!view || !view.left()) return move();
+  if (!inApp()) return; const br = brWant(); if (br !== BRANCH.cur()) return void leave().then((ok) => { if (ok) switchBr(br, true); else history.pushState(null, "", R.url(S.m, S.row, S.tab)); });
+  const to = R.of(location.hash), was = R.url(S.m, S.row, S.tab), move = () => { if (S.m && SPEC.take().length) fromHash(true); else fromHash(); }; if (to && to.key === viewKey) return fromHash(); if (!view || !view.left()) return move();
   leave().then((ok) => { if (ok) move(); else history.pushState(null, "", was); });
 }
 window.addEventListener("hashchange", moved);
 window.addEventListener("resize", () => { vwTag(); S.vw = window.innerWidth; if (S.vw > N["폭-폰-끝"]) S.drawer = false; paint(); });
-window.addEventListener("hada-branch", paint); window.addEventListener("hada-role", () => { if (inApp()) fromHash(); });
+window.addEventListener("hada-branch", paint); window.addEventListener("hada-branches", reBranch); window.addEventListener("hada-role", () => { if (inApp()) fromHash(); });
 // Alt+[ 사이드 메뉴 · Alt+\ 채팅 · Esc = 열린 메뉴 · 서랍 닫기
 window.addEventListener("keydown", (e) => { if (!inApp()) return;
   if (e.key === "Escape" && (S.aca || S.prof || S.drawer)) { e.preventDefault(); S.aca = false; S.prof = false; S.drawer = false; return paint(); }
@@ -112,5 +121,5 @@ window.addEventListener("keydown", (e) => { if (!inApp()) return;
 startGate(gateEl, {
   onShow: (app) => { appEl.hidden = !app; },
   // 관을 고르면(fresh) 늘 첫 화면, 같은 탭 새로고침이면 주소 그대로
-  onEnter: (v, fresh) => { PREFS.enter((window.hadaMe.branches[v] || {}).id); if (fresh) { history.replaceState(null, "", R.home() ? R.url(R.home()) : "#"); S.aca = false; S.prof = false; S.drawer = false; } S.miss = ""; fromHash(true); syncMenus(); },
+  onEnter: (v, fresh) => { if (!fresh && brWant() !== v) return switchBr(brWant(), true); PREFS.enter((window.hadaMe.branches[v] || {}).id); if (fresh) { history.replaceState(null, "", R.home() ? R.url(R.home()) : "#"); S.aca = false; S.prof = false; S.drawer = false; } S.miss = ""; fromHash(true); syncMenus(); },
 });

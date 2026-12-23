@@ -134,6 +134,7 @@ test('필터: 하나씩 다 고르면 = 전체(빈 목록) · 전체에서 하�
   const o = { opts: [{ v: '가', t: '가' }, { v: '나', t: '나' }], multi: true, v: ['가'] }, go = (x, k) => on(x, { type: 'pick', key: 'o:' + k }), open = (y) => on(init(y), { type: 'open' }).s;
   let r = go(open({ ...o, all: true }), '나'); assert.deepEqual(r.s.val, []); assert.deepEqual(r.fx[0], { t: 'save', v: [] }); r = go(r.s, '나'); assert.deepEqual(r.s.val, ['나']);
   assert.deepEqual(go(open(o), '나').s.val, ['가', '나']);
+  assert.deepEqual(go(open({ opts: o.opts.slice(0, 1), multi: true, all: true, v: [] }), '가').s.val, ['가'], '고를 것이 하나뿐');
 });
 test('필터: 전체 줄 = 빈 목록 저장(대표 261222)', () => {
   const a = run(init({ v: ['학원', '업무'], opts: FIVE, multi: true, all: true }), { type: 'open' }, { type: 'pick', key: 'all' });
