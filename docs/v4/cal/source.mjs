@@ -3,11 +3,11 @@
 //   tones({ 보기: 답 }, 일정들) → (일정, 분류의 색인가) → 색 이름 · subsOf(메뉴 구성, { 보기: 답 }, 일정들) → 세부 이름들(칩 차례 → 옵션 차례)
 //   통합캘린더 줄에는 분류가 없어 줄이 온 표로 나눈다(8분류의 뜻 = 서버 저장소 docs/결정/제품/일정-분류-8가지.md). 세부 · 시각은 메뉴 목록(TWIN)을 같이 읽어 맞춤
 //   색 = 옵션 한 곳(docs/결정/화면/일정-세부-색-한-곳.md). 옵션에 색이 없는 세부 = 그 분류에서 안 쓴 색을 옵션 차례 → REST 차례로(보이는 일정과 상관없이 늘 같음)
-import { cellText } from "../server/rows.mjs?v=5763bf72";
-import { spare, tint } from "../server/options.mjs?v=5763bf72";
-import { LESSON } from "../menus/states.mjs?v=5763bf72";
-import { dayOf } from "../core/span.mjs?v=5763bf72";
-import { minutes } from "./logic.mjs?v=5763bf72";
+import { cellText } from "../server/rows.mjs?v=402010ef";
+import { spare, tint } from "../server/options.mjs?v=402010ef";
+import { LESSON } from "../menus/states.mjs?v=402010ef";
+import { dayOf } from "../core/span.mjs?v=402010ef";
+import { minutes } from "./logic.mjs?v=402010ef";
 
 const ALL = "통합캘린더", OPTS = "옵션항목";
 export const TOPS = { "학원": "파랑", "업무": "갈색", "근무": "빨강", "학생": "초록", "학사": "보라", "수업": "주황", "재무": "노랑", "발송": "분홍" };

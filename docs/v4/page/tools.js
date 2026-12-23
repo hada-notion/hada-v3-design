@@ -7,8 +7,8 @@
 // 자리 기준: 서버 저장소 docs/결정/화면/머리접기-보조창-단추.md(보조창 단추 = 도구 단추 맨 끝) · 보기설정-줄-아이콘.md(아이콘만 · 초기화 · 저장과 도구 단추가 한 줄)
 //   켜진 것 칩 = tools/menus/parts/core/02-markup.txt 설정 줄의 칩(높이 28 · 강조 연한 바탕 · 강조 글자 · × 24) — 초기화 · 저장과 도구 단추 사이 같은 줄(좁으면 말줄임)
 // 지금 일이 있는 단추: search(찾기 칸) · settings(보기 설정 줄 여닫기) · add(새 줄 등록) · aside(보조창 여닫기) · 보기 설정 줄의 초기화 · 저장 · 필터 · 정렬 · 그룹화 · 숨기기. 나머지는 단추만 제자리에 있다.
-import { css, esc } from "../core/dom.js?v=5763bf72";
-import { icon } from "../icons/icon.js?v=5763bf72";
+import { css, esc } from "../core/dom.js?v=402010ef";
+import { icon } from "../icons/icon.js?v=402010ef";
 export const toolsCss = css`
 .pl{flex:none;margin-left:auto;display:flex;align-items:center;gap:var(--간격-붙임);padding-bottom:var(--간격-붙임)}
 .pl-b[aria-pressed="true"],.pl-b[aria-pressed="true"]:hover{background:var(--강조-연한바탕);color:var(--강조)}
@@ -50,4 +50,4 @@ const POP = { filter: true, sort: true, group: true, hide: true, layout: true };
 export const toolRow = (o) => '<div class="ps" role="toolbar" aria-label="보기 설정">' +
   (o.dirty ? '<button type="button" class="ps-t" data-pg="view" data-k="reset" aria-label="변경된 도구 모두 초기화">초기화</button><button type="button" class="ps-t main" data-pg="view" data-k="save" aria-label="변경된 도구 모두 저장">저장</button><span class="ps-bar" aria-hidden="true"></span>' : "") +
   (o.chips.length ? '<div class="ps-on" aria-label="켜진 보기 설정">' + o.chips.map((c) => '<span class="ps-chip' + (o.was[c.k] ? " dty" : "") + '" data-chip="' + c.k + '" title="' + esc(c.t) + '"><span class="ps-ct">' + esc(c.t) + '</span><button type="button" class="ps-x" data-pg="chipx" data-k="' + c.k + '"' + (c.col ? ' data-c="' + esc(c.col) + '"' : "") + (c.k === "filter" ? ' data-i="' + c.i + '"' : "") + ' aria-label="' + esc(c.t) + ' 풀기" title="' + esc(c.t) + ' 풀기">' + icon("x", 12, 2) + "</button></span>").join("") + "</div>" : "") +
-  VIEW.filter(([k]) => !o.only || o.only.includes(k)).map(([k, ic, label]) => '<button type="button" class="ps-b' + (o.on[k] ? " on" : "") + (o.was[k] ? " dty" : "") + '" data-pg="view" data-k="' + k + '" aria-label="' + label + '" title="' + label + '" aria-pressed="' + (o.open === k ? "true" : "false") + '"' + (POP[k] ? ' aria-haspopup="dialog"' : "") + ">" + icon(ic, 16) + "</button>").join("") + "</div>";
+  VIEW.filter(([k]) => !o.only || o.only.includes(k)).map(([k, ic, label]) => '<button type="button" class="ps-b' + (o.on[k] ? " on" : "") + (o.was[k] ? " dty" : "") + '" data-pg="view" data-k="' + k + '" aria-label="' + label + '" title="' + label + '" aria-pressed="' + (o.open === k ? "true" : "false") + '"' + (POP[k] ? ' aria-haspopup="dialog"' : "") + ">" + icon((k === "layout" && o.icon) || ic, 16) + "</button>").join("") + "</div>";

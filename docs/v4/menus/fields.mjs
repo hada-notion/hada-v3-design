@@ -4,11 +4,11 @@
 //   cuts(m) → [{ key, label, 조건(core/cond.mjs) }] 목록의 탭(조건으로 나눔) · pages(m, at) → 개별 페이지의 탭 · way(m, at, 줄, 칸 값) → ⤢ 가 가는 곳 · calViews(m) → 캘린더로 그릴 보기 · sheets(m) → 탭마다 보기가 따로인 메뉴의 탭
 //   모르는 입력기 · 종류면 그것만 빼고 나머지는 그대로 만든다 · 모르는 부품은 { wait 이름 }(그 자리에 준비 중)
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 145 · 146
-import { KINDS as TEXTS } from "../inputs/text/logic.mjs?v=5763bf72";
-import { KINDS } from "../board/logic.mjs?v=5763bf72";
-import { listCodec } from "../server/rows.mjs?v=5763bf72";
-import { seen } from "../server/menu-spec.mjs?v=5763bf72";
-import { states } from "./states.mjs?v=5763bf72";
+import { KINDS as TEXTS } from "../inputs/text/logic.mjs?v=402010ef";
+import { KINDS } from "../board/logic.mjs?v=402010ef";
+import { listCodec } from "../server/rows.mjs?v=402010ef";
+import { seen } from "../server/menu-spec.mjs?v=402010ef";
+import { states } from "./states.mjs?v=402010ef";
 
 const AUTO = /^자동으로/;   /* 읽기만 하는 까닭 글 — 저절로 정해지는 값은 자물쇠 대신 계산 표지 */
 const LATER = "아직 화면에서 바꿀 수 없습니다";   /* 입력기 · 저장 길이 준비 중인 칸 */
@@ -30,6 +30,7 @@ function fixed(opts, many) {
   const id = (t) => (opts.includes(t) ? { v: String(opts.indexOf(t)) } : { why: "고를 수 없는 요일입니다" }), name = (v) => opts[v] || v;
   return Object.assign(o, many ? { as: listCodec(name, id) } : { as: { as: name, to: id } });
 }
+const STAFF = "직원/직원 목록", isWho = (f) => ["작성자", "쓴사람"].includes(f.key) || f.link === STAFF || f.pick === "직원목록";
 const PASS = ["c", "at", "max", "lock"];
 export function columns(m, o) {
   const out = {}, more = o.more || {}, lead = headKey(m);
@@ -40,6 +41,7 @@ export function columns(m, o) {
     PASS.forEach((k) => { if (f[k] != null) c[k] = f[k]; });
     if (f.ro || f.rel) { c.ro = f.ro || LATER; delete c.edit; if (f.ro && AUTO.test(f.ro)) c.roKind = "자동"; }
     if (f.link && c.input === "글") c.link = true;   /* 다른 자료의 이름인데 여기서 못 고치는 칸 = 고르는 칸과 같은 밑줄 글 */
+    if (isWho(f)) c.who = true;   /* 직원 이름 = 앞에 사람 동그라미 */
     if (f.off) c.hidden = true; if ((m.groupBy || []).some((g) => g.col === f.key)) c.groups = true;   /* 이름 열이어도 묶을 수 있음 */
     if (f.key === lead) { c.lead = true; c.pinned = true; }
     out[f.key] = Object.assign(c, more[f.key]);
@@ -61,7 +63,7 @@ export const rowViews = (m) => (m.views || ["표"]).filter((v) => v === "표" ||
 /* 줄 보기의 처음 자리에 쓸 힌트: date 때 · state 상태 · body 본문 · who 쓴 사람 · kind 세부 · off 취소 표시 · sub 작은 글(board/logic.mjs) */
 export function look(m) {
   const F = seen(m.fields).filter((f) => !f.off && f.key !== headKey(m)), sub = m.sub || [], key = (test) => (F.find(test) || {}).key || "", time = (f) => f.input === "날짜" || f.input === "시각" || f.kind === "날짜";
-  const state = m.badge || key((f) => f.dot || f.key === "상태") || key((f) => f.input === "고르기" && f.opts && !f.many), who = key((f) => ["작성자", "쓴사람"].includes(f.key) || (f.link === "직원/직원 목록" && !f.many)), chip = (f) => f.input === "고르기" && !f.pick && !f.many && (f.list || f.lists || f.opts);
+  const state = m.badge || key((f) => f.dot || f.key === "상태") || key((f) => f.input === "고르기" && f.opts && !f.many), who = key((f) => isWho(f) && !f.many), chip = (f) => f.input === "고르기" && !f.pick && !f.many && (f.list || f.lists || f.opts);
   return { sub, state, who, date: key((f) => time(f) && sub.includes(f.key)) || (m.nav !== "day" && m.date) || "", body: key((f) => f.input === "긴글"), kind: key((f) => chip(f) && f.key !== state), off: key((f) => f.input === "체크" && f.key === "취소") };
 }
 /* 지금 그릴 수 있는 보기가 있는가: 줄을 주는 보기 + 항목 + 표. 탭으로 나눈 메뉴는 조건을 아는 탭이, 날짜 메뉴는 거를 날짜 열이 있어야 */

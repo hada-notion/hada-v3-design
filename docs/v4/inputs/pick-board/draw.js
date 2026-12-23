@@ -10,12 +10,14 @@
 // 닫힌 모습: 상태(선택지의 dot) = 점 + 글자 · 옵션 = 색 칩(고정 10색 · 색 이름은 선택지의 c · '없음' = 글만) · 이어진 값(kind 가 있는 값) = 밑줄 글. 자리가 무엇인지 모른다.
 // 모양 원본: tools/parts/tpl/pick-rows.html(줄 높이 32 · 묶음 머리 · 방향키 자리 바탕 · ✓) · tools/menus/parts/opt-lib.js optChipCss(칩 24 · 좌우 8 · 모서리 6 · 12/600) · tools/menus/parts/core/04-js.txt OPTPAL0(10색)
 //   · tools/menus/parts/title-row.html 칸 목록 상자(안쪽 4 · 모서리 큰 · 팝오버 그림자 · 폭 320까지) · 찾기 칸 · 손잡이 · ✓ · ⋯ = 시안 Inputs ③(대표 261223). ⋯ 판의 색 줄 = 색 입력기와 같은 것
-import { css, esc, put, style } from "../../core/dom.js?v=5763bf72";
-import { place } from "../../core/pop.js?v=5763bf72";
-import { icon } from "../../icons/icon.js?v=5763bf72";
-import { colorCss, colorHead, colorRow } from "../color/draw.js?v=5763bf72";
-import { faceCss } from "../face.js?v=5763bf72";
-import * as L from "./logic.mjs?v=5763bf72";
+import { css, esc, put, style } from "../../core/dom.js?v=402010ef";
+import { place } from "../../core/pop.js?v=402010ef";
+import { icon } from "../../icons/icon.js?v=402010ef";
+import { linked } from "../../icons/rowicon.js?v=402010ef";
+import { people } from "../../icons/avatar.js?v=402010ef";
+import { colorCss, colorHead, colorRow } from "../color/draw.js?v=402010ef";
+import { faceCss } from "../face.js?v=402010ef";
+import * as L from "./logic.mjs?v=402010ef";
 
 export const pickCss = css`
 .pk{border-radius:var(--모서리-4);box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-붙임);min-width:0;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);outline:none;cursor:pointer;font-size:var(--글자-14);color:var(--회색-9)}
@@ -69,9 +71,11 @@ const editOf = (o) => (typeof o.edit === "function" ? o.edit() : o.edit) || null
 const state = (o, v) => { const E = editOf(o); return L.init(Object.assign({}, o, { v, opts: list(o), edit: !!E, named: !!(E && E.name), add: !!(E && E.add) })); };
 const join = (v) => (Array.isArray(v) ? v.join(", ") : v);
 
-/* 값 하나: 이어진 값 = 밑줄 글 · 상태(선택지의 dot) = 점 + 글자(대표 261223) · 옵션 = 색 칩(색 '없음' = 칩 없이 글 — 열 이름 · 조건처럼 옵션이 아닌 목록) */
+export const PERSON = "사람";   /* 선택지의 mark 가 이것이면 아이콘 대신 사람 동그라미 */
+/* 값 하나: 이어진 값 = 표지(mark 아이콘 이름 · c 주인 색) + 밑줄 글 · 상태(선택지의 dot) = 점 + 글자(대표 261223) · 옵션 = 색 칩(색 '없음' = 칩 없이 글 — 열 이름 · 조건처럼 옵션이 아닌 목록) */
 function one(p) {
-  if (p.kind) return '<span class="pk-link">' + esc(p.t) + "</span>";
+  if (p.mark === PERSON) return people(p.t);
+  if (p.kind) { const name = '<span class="pk-link">' + esc(p.t) + "</span>"; return p.mark ? linked({ icon: p.mark, tone: toneOf(p.c) }, name) : name; }
   if (p.c === "없음") return '<span class="pk-t">' + esc(p.t) + "</span>";
   const c = toneOf(p.c);
   if (p.dot) return '<span class="pk-st"><span class="pk-dot" style="--bg:' + tone(c[2]) + '"></span><span class="pk-t">' + esc(p.t) + "</span></span>";

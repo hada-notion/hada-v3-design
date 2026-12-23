@@ -13,13 +13,15 @@
 //     키: 고른 줄에서 Tab = 단추로 · 단추에서 Tab = 다음 줄 · Shift+Tab · Esc = 값으로(입력 중 Tab 은 그대로 다음 줄)
 //   mark = 밖에서 그 줄을 고른 꼴로(표 칸을 누르면 그 칸의 줄) · refresh = 밖에서 값이 바뀜(표 · 다른 자리에서 고침)
 // 모양 원본: tools/parts/tpl/info-rows.html(.ifr 줄 높이 36 · 이름 칸 108 / 좁은 꼴 88 · 값 칸 292 · 줄 고른 바탕 · 구역 제목) · tools/menus/parts/info-lib.js(빈 값 '비어 있음')
-import { SOON } from "../page/state.js?v=5763bf72";
-import { EST } from "../paste/own.mjs?v=5763bf72";
-import { css, esc, style } from "../core/dom.js?v=5763bf72";
-import { icon } from "../icons/icon.js?v=5763bf72";
-import { mateOf } from "../inputs/date-board/logic.mjs?v=5763bf72";
-import { OPENS, openOf } from "./open.mjs?v=5763bf72";
-import * as L from "./logic.mjs?v=5763bf72";
+import { SOON } from "../page/state.js?v=402010ef";
+import { EST } from "../paste/own.mjs?v=402010ef";
+import { css, esc, style } from "../core/dom.js?v=402010ef";
+import { icon } from "../icons/icon.js?v=402010ef";
+import { avatar } from "../icons/avatar.js?v=402010ef";
+import { linkMark } from "../icons/rowicon.js?v=402010ef";
+import { mateOf } from "../inputs/date-board/logic.mjs?v=402010ef";
+import { OPENS, openOf } from "./open.mjs?v=402010ef";
+import * as L from "./logic.mjs?v=402010ef";
 
 export const infoCss = css`
 .if{display:flex;flex-direction:column;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}
@@ -49,6 +51,10 @@ export const infoCss = css`
 .if.nar .if-v{flex:1 1 0;margin-right:var(--간격-틀)}
 .if-why{padding:0 0 var(--간격-붙임) calc(var(--정보-이름-폭) + var(--간격-칸여백));font-size:var(--글자꼴-세부설명-크기);line-height:var(--글자꼴-세부설명-줄높이);color:var(--회색-6)}
 .if-v.ln .in-t:not(:placeholder-shown){text-decoration:underline;text-underline-offset:var(--간격-2)}
+.if-v .lk-m{position:absolute;left:var(--간격-묶음);top:var(--간격-10);z-index:var(--층-겹침);pointer-events:none}
+.if-v.mw .lk-m{top:var(--간격-8)}
+.if-v.mw .in-t{padding-left:calc(var(--간격-묶음) + var(--크기-20) + var(--간격-6))}
+.if-v.mk .in-t{padding-left:calc(var(--간격-묶음) + var(--크기-16) + var(--간격-6))}
 .if-wait{height:var(--크기-40);display:flex;align-items:center;color:var(--회색-6)}
 .if.nar .if-why{padding-left:calc(var(--정보-이름-폭-좁은) + var(--간격-칸여백))}
 `;
@@ -61,8 +67,9 @@ export function infoRows(box, o) {
   const rows = o.groups.flatMap((g) => g.rows), subs = [];   /* subs = 놓은 딸린 목록 */
   let s = L.init({ rows: rows.map((r) => r.key) }), whyEl = null, dead = false;
   box.innerHTML = '<section class="if' + (o.nar ? " nar" : "") + (rows.some(actOf) ? " act" : "") + '" aria-label="정보">' + o.groups.map((g) => '<div class="if-g">' + (g.title ? '<div class="if-h">' + esc(g.title) + "</div>" : "") +
-    g.rows.map((r) => '<div class="if-r" data-if="' + rows.indexOf(r) + '"><span class="if-l" title="' + esc(r.label) + '">' + esc(r.label) + '</span><div class="if-v' + (r.link ? " ln" : "") + '"></div></div>').join("") + g.subs.map((D) => (D.wait ? '<div class="if-wait">' + esc(D.wait) + ' · ' + SOON + '</div>' : '<div class="if-sub" data-sub="' + esc(D.key) + '"></div>')).join("") + "</div>").join("") + "</section>";
+    g.rows.map((r) => '<div class="if-r" data-if="' + rows.indexOf(r) + '"><span class="if-l" title="' + esc(r.label) + '">' + esc(r.label) + '</span><div class="if-v' + (r.link && !r.who ? " ln" : "") + '"></div></div>').join("") + g.subs.map((D) => (D.wait ? '<div class="if-wait">' + esc(D.wait) + ' · ' + SOON + '</div>' : '<div class="if-sub" data-sub="' + esc(D.key) + '"></div>')).join("") + "</div>").join("") + "</section>";
   const sec = box.firstChild;
+  const markAt = (r, host) => { const v = r.ro && r.input === "글" ? String(o.value(r.key) ?? "") : "", m = v && (r.who ? (v.includes(", ") ? "" : '<span class="lk-m">' + avatar(v) + "</span>") : r.link && o.mark && o.mark(r.key)); if (m) { host.classList.add(r.who ? "mw" : "mk"); host.insertAdjacentHTML("beforeend", r.who ? m : linkMark(m)); } };   /* 여기서 못 고치는 이어진 값의 표지 · 직원은 사람 동그라미 */
   const modeOf = (x) => x.inp.view().mode;
   const clears = (x) => !x.r.ro && !x.r.req && !x.r.lead && modeOf(x) !== "edit" && (!!badOf(x.r.key) || (x.v != null && String(x.v) !== "" && x.inp.view().clearOn !== false));
 
@@ -126,6 +133,7 @@ export function infoRows(box, o) {
     x.dim = document.createElement("span"); x.dim.className = "if-est"; host.append(x.dim);
     host.insertAdjacentHTML("beforeend", '<button type="button" class="if-x" tabindex="-1" aria-label="' + esc(r.label) + ' 지우기" title="값 지우기" hidden>' + icon("x", 12, 2) + "</button>"); x.clr = host.lastElementChild;
     x.clr.addEventListener("click", (e) => { e.stopPropagation(); send({ type: "mark", row: r.key }); x.inp.el.focus({ preventScroll: true }); x.inp.el.dispatchEvent(new KeyboardEvent("keydown", { key: "Delete", bubbles: true, cancelable: true })); });
+    markAt(r, host);
     if (actOf(r)) x.act = actBtn(x, actOf(r));
   });
   paint();

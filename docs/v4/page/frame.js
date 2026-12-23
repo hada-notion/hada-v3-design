@@ -6,13 +6,13 @@
 //   눌림 이름(data-pg): fold · close · crumb(data-i) · icon · help
 // 모양 원본: tools/menus/parts/title-row.html(화면 머리 — 이동경로 줄 높이 32 · 경로 접기 · 페이지 닫기 · 표지 40 · 제목 두 줄 · 이 화면 안내 · 탭 줄 높이)
 // 자리 기준: 서버 저장소 docs/기준/화면/시안/개별페이지-단추-시안-2판.html(경로 줄 오른쪽 끝 ^ · X, 접어도 같은 자리) · docs/결정/화면/머리접기-보조창-단추.md
-import { css, esc } from "../core/dom.js?v=5763bf72";
-import { icon } from "../icons/icon.js?v=5763bf72";
+import { css, esc } from "../core/dom.js?v=402010ef";
+import { icon } from "../icons/icon.js?v=402010ef";
 export const pageCss = css`
 .pg{position:absolute;inset:0;display:flex;flex-direction:column;min-height:0;background:var(--회색-1);color:var(--회색-9);font-family:var(--글꼴-기본)}
 .pg-slot{display:contents}
-.pg-head{position:relative;flex:none;box-sizing:border-box;padding:var(--간격-묶음) var(--간격-틀) 0;display:flex;flex-direction:column;gap:var(--간격-틀);border-bottom:var(--선-구분)}
-.pg-path{display:flex;align-items:center;gap:var(--간격-기본);height:var(--크기-32);margin-bottom:calc(var(--간격-묶음) * -1)}
+.pg-head{position:relative;flex:none;box-sizing:border-box;padding:var(--간격-기본) var(--간격-틀) 0;display:flex;flex-direction:column;gap:var(--간격-칸여백);border-bottom:var(--선-구분)}
+.pg-path{display:flex;align-items:center;gap:var(--간격-기본);height:var(--크기-32);margin-bottom:calc(var(--간격-기본) * -1)}
 .pg-nav{flex:1;min-width:0;display:flex;align-items:center;gap:var(--간격-붙임);font-size:var(--글자-12);color:var(--회색-6);overflow:hidden;white-space:nowrap}
 .pg-cr{flex:none;height:var(--크기-24);box-sizing:border-box;padding:0 var(--간격-붙임);border:0;border-radius:var(--모서리-4);background:transparent;display:flex;align-items:center;gap:var(--간격-붙임);font:inherit;color:inherit}
 button.pg-cr{cursor:pointer}

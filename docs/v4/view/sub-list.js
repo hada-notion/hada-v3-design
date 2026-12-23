@@ -5,10 +5,11 @@
 //                       cols(줄) 그 줄에만 쓰는 열 선언(없으면 cols 대로), go(줄) → { label, row } 작은 창 맨 아래 단추와 그것이 여는 개별 페이지의 줄 열쇠(없으면 함수도 없음), now(줄) 저장되어 바뀐 지금 열쇠, value(줄, 칸), opts(줄, 칸) → 그 칸의 선택지(없으면 열 선언대로),
 //                       add() → 아직 목록에 없는 새 줄, change(줄, 칸, 값, run) → 창을 닫을 일이면 true, leave(줄) 창을 닫음 → 저장 안 하고 버렸으면 그 까닭, drop(줄, run) 없으면 삭제 단추 없음, out { tip, run(줄, run) } 줄 끝 ×(묻지 않고 바로 빼기 — 없으면 단추 없음) }
 //   줄을 빨리 넘기는 동안에는 읽지 않게 잠깐 머문 뒤에 읽음
+//   D 에 draw(놓을 자리, o) 가 있으면 그것이 그림(o.row 주인 줄 · o.me 내 이름 · o.notice) → { editing(), destroy() }
 // 모양 원본: 서버 저장소 test/screen/aside-window.html(대표 261223 — 결정 정보-탭-학적-가족은-목록과-작은창)
-import { css, esc, put, style } from "../core/dom.js?v=5763bf72";
-import { icon } from "../icons/icon.js?v=5763bf72";
-import { LATE, subWin } from "./sub-win.js?v=5763bf72";
+import { css, esc, put, style } from "../core/dom.js?v=402010ef";
+import { icon } from "../icons/icon.js?v=402010ef";
+import { LATE, subWin } from "./sub-win.js?v=402010ef";
 
 const listCss = css`
 .sl-h{padding:var(--간격-칸여백) 0 var(--간격-기본);color:var(--회색-6)}
@@ -35,6 +36,7 @@ const STAY = 200;   /* 이만큼 머문 줄만 읽음(ms) */
 const rowHtml = (k, x, on, out) => '<div class="sl-r' + (on ? " on" : "") + '" data-k="' + esc(k) + '"><button type="button" class="sl-b"><span class="sl-m"><span class="sl-1">' + esc(x.t) + "</span>" + (x.s ? '<span class="sl-2">' + esc(x.s) + "</span>" : "") + "</span>" + (x.c ? '<span class="sl-c' + (x.on ? " on" : "") + '">' + esc(x.c) + "</span>" : "") + "</button>" + (out ? '<button type="button" class="sl-x" aria-label="' + esc(x.t + " " + out.tip) + '" title="' + esc(out.tip) + '">' + icon("x", 14, 2) + "</button>" : "") + "</div>";
 
 export function subList(host, D, o) {
+  if (D.draw) return D.draw(host, o);   /* 목록이 아닌 부품(댓글)은 스스로 그림 */
   style(listCss);
   const live = D.live(o.row), m = live.m; let win = null, dead = false;   /* win = { k 줄, fresh 새 줄로 열었나, w 작은 창 } */
   host.innerHTML = (D.title ? '<div class="sl-h' + (o.first ? " top" : "") + '">' + esc(D.title) + "</div>" : "") + '<div data-part="' + esc(D.key) + ' 리스트"></div>';

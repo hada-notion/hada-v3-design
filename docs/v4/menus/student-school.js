@@ -3,9 +3,9 @@
 //   읽기 slice '학적목록'(학생id) · 고치기 edits · 새 줄 create · 지우기 trash(student_schools) · 되돌리기 schoolSyncUndo. 약속 = 서버 저장소 docs/화면-창구-연결.md 판 132 · 134
 //   새 줄은 학교나 학교구분을 고르는 순간 저장 — 학교를 모르면 학교구분만(대표 261223). 학교를 고르면 학교구분은 그 학교의 것. 있는 줄에서는 같은 학교구분의 학교만
 // 작동 원본: 서버 저장소 test/screen/v4-item.js · aside-window.html
-import { cellText, say } from "../server/rows.mjs?v=5763bf72";
-import { shared, sideRows } from "../server/side-rows.mjs?v=5763bf72";
-import "../server/hada-preview.js?v=5763bf72";
+import { cellText, say } from "../server/rows.mjs?v=402010ef";
+import { shared, sideRows } from "../server/side-rows.mjs?v=402010ef";
+import "../server/hada-preview.js?v=402010ef";
 
 const PV = window.hadaPreview, LV = ["유치원/어린이집", "초등학교", "중학교", "고등학교"], TABLE = "student_schools";
 const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" }), raw = (c) => (c && c.v != null && c.v !== "" ? c.v : null);
@@ -51,7 +51,7 @@ export function schoolSub({ call, STU, schools }) {
       /* 높은 학교구분부터 · 다니는 줄 먼저 · 늦게 들어간 줄 먼저 */
       rows: () => D.slice().sort((a, b) => LV.indexOf(b.level) - LV.indexOf(a.level) || on(b) - on(a) || String(b.starts_on || "").localeCompare(String(a.starts_on || ""))).map((x) => x.id),
       line(k) { const x = of(k), a = ym(x.starts_on), b = ym(x.ends_on); return { t: school(x.school_id).name || "학교 모름", s: a || b ? (a || "모름") + " ~ " + (b || "모름") : "", c: x.level || "" }; },
-      opts: (k, c) => (c === "level" ? LV.filter((z) => !of(k).school_id || z === of(k).level).map((z) => ({ v: z, t: z })) : c !== "school_id" ? null : schools().filter((z) => (z.on || z.id === of(k).school_id) && (!of(k).level || z.kind === of(k).level)).map((z) => ({ v: z.id, t: z.name, meta: z.kind }))),
+      opts: (k, c) => (c === "level" ? LV.filter((z) => !of(k).school_id || z === of(k).level).map((z) => ({ v: z, t: z })) : c !== "school_id" ? null : schools().filter((z) => (z.on || z.id === of(k).school_id) && (!of(k).level || z.kind === of(k).level)).map((z) => ({ v: z.id, t: z.name, meta: z.kind, ...z.face }))),
       add() { draft = { id: "new" + ++made, level: null, school_id: null, starts_on: null, ends_on: null }; return draft.id; },
       change(k, c, v, run) {
         const to = isDay(c) ? day(v) : v || null;

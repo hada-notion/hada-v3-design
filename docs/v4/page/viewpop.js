@@ -7,8 +7,8 @@
 //   눌림 이름(data-vp): sortcol(data-i 그 단계의 열을 다음 열로) · sortdir(data-i) · sortdel(data-i) · sortpick(data-k 열) · sortadd · sortclear · group(data-k 열 · 빈 값 = 그룹화 없음) · eye(data-k 열) · showall · hideall
 // 원본: tools/parts/tpl/tool-sort.html(폭 320 · 단계 줄 32 · 차례 단추 72 · 빈 정렬 = 바로 칸 고르기 · + 정렬 추가 · 초기화) · tool-group.html(폭 280 · 줄 36 · 동그라미 16 · 줄 끝 'n단계') · tool-eye.html(폭 300 · 줄 32 · 눈 단추 28 · 모두 보이기 · 모두 숨기기) · 값 = tools/menus/parts/core/06-js.txt(sRows · sPick · gOpts · eRows)
 //   원본과 다르게 한 곳: 숨기기 판의 끄는 손잡이(순서 바꾸기)와 판 안 속성 찾기 칸은 아직 없음 — 열 순서는 표의 열 머리를 끌어 바꾼다
-import { css, esc } from "../core/dom.js?v=5763bf72";
-import { icon } from "../icons/icon.js?v=5763bf72";
+import { css, esc } from "../core/dom.js?v=402010ef";
+import { icon } from "../icons/icon.js?v=402010ef";
 export const viewPopCss = css`
 .vp{position:absolute;z-index:var(--층-팝오버);right:var(--pop-x);top:100%;max-height:calc(100vh - var(--pop-y) - var(--간격-12));overflow-y:auto;margin-top:var(--간격-1);overscroll-behavior:contain;box-sizing:border-box;background:var(--회색-1);border-radius:var(--모서리-4);box-shadow:var(--그림자-메뉴);padding:var(--간격-묶음);display:flex;flex-direction:column;gap:var(--간격-칸여백);color:var(--회색-9)}
 .vp.sort{width:var(--크기-320)}
@@ -20,6 +20,8 @@ export const viewPopCss = css`
 .vp-slot>span:first-child{flex:none;width:var(--크기-112);color:var(--회색-6)}
 .vp-slot>.vp-sb{flex:1}
 .vp-lay{display:flex;flex-wrap:wrap;gap:var(--간격-기본)}
+.vp-mv{display:flex;align-items:center;gap:var(--간격-기본);padding-top:var(--간격-칸여백);border-top:var(--선-구분);font-size:var(--글자-13);color:var(--주황-7)}
+.vp-mv::before{content:"";width:var(--크기-6);height:var(--크기-6);border-radius:var(--모서리-원);background:var(--주황-5)}
 .vp-lb{flex:1 1 var(--크기-72);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--간격-붙임);min-height:var(--크기-56);border:var(--선-테두리);border-radius:var(--모서리-4);background:var(--회색-1);font-family:inherit;font-size:var(--글자-13);color:var(--회색-7);cursor:pointer}
 .vp-lb:hover{background:var(--바탕-종이)}
 .vp-lb[aria-pressed="true"]{border-color:var(--강조);background:var(--강조-연한바탕);color:var(--강조)}
@@ -71,9 +73,10 @@ export function slotPop(o) {
   if (s) return '<div class="vp-h" data-nf>' + esc(s.label) + '</div><div class="vp-pick">' + row("", "없음") + (s.what === "front" ? row("*", "아이콘") : "") + o.cols.filter((c) => !c.off).map((c) => row(c.key, c.label, where(c.key), true)).join("") + "</div>";
   return '<div class="vp-say">이 보기에만 적용</div><div class="vp-slot"><span>제목</span><span class="vp-fix">' + esc(o.title) + "</span></div>" + o.slots.map((x) => slotLine(x.label, say(o.now[x.k]) + (o.group.includes(o.now[x.k]) ? " (묶는 동안 비움)" : ""), x.k)).join("");
 }
-const LAY = { "표": "table", "목록": "side", "카드": "layers", "갤러리": "cam", "피드": "chat", "격자": "grid", "교차표": "table" };
+export const LAY = { "표": "table", "목록": "list", "카드": "layers", "갤러리": "image", "피드": "chat", "격자": "grid", "교차표": "table", "대시보드": "grid" };   /* 보기의 아이콘 — 탭에도 같은 것 */
 const layBtn = (k, ic, on, name) => '<button type="button" class="vp-lb" data-vp="layout" data-k="' + k + '" aria-pressed="' + on + '">' + icon(ic, 18) + (name || k) + "</button>";
 /* 첫 줄 = 그릇(데이터베이스 · 대시보드), 그 아래 = 고른 그릇의 것(서버 저장소 docs/결정/화면/레이아웃-이름.md). base = 데이터베이스를 누르면 갈 보기 */
 export const layoutPop = (o) => (o.dash ? '<div class="vp-lay">' + layBtn(o.base, "table", o.cur !== o.dash, "데이터베이스") + layBtn(o.dash, "grid", o.cur === o.dash) + "</div>" : "") +
   (o.dash && o.cur === o.dash ? '<div class="vp-say">필터 · 정렬 · 크기는 카드마다 오른쪽 위 설정 단추에서 고릅니다</div>' : '<div class="vp-h">보기</div><div class="vp-lay">' + o.list.map((k) => layBtn(k, LAY[k], k === o.cur)).join("") + "</div>") +
-  (o.ratio ? '<div class="vp-h">표지</div><div class="vp-lay">' + [["가로", "가로 16:9"], ["세로", "세로 3:4"]].map(([k, t]) => '<button type="button" class="vp-lb" data-vp="ratio" data-k="' + k + '" aria-pressed="' + (k === o.ratio) + '">' + t + "</button>").join("") + "</div>" : "");
+  (o.ratio ? '<div class="vp-h">표지</div><div class="vp-lay">' + [["가로", "가로 16:9"], ["세로", "세로 3:4"]].map(([k, t]) => '<button type="button" class="vp-lb" data-vp="ratio" data-k="' + k + '" aria-pressed="' + (k === o.ratio) + '">' + t + "</button>").join("") + "</div>" : "") +
+  (o.moved ? '<div class="vp-mv" role="status">보기 방식이 변경되었습니다</div>' : "");
