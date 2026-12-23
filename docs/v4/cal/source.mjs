@@ -5,11 +5,11 @@
 //   editor(옵션, 목록들, 바뀜) → 고르기 판의 edit(색 · 순서) 또는 null — 목록이 여럿이면 바뀐 값이 든 목록만 고침. TOP = 분류의 목록, TAG = 분류마다 세부의 목록
 //   통합캘린더 줄에는 분류가 없어 줄이 온 표로 나눈다(8분류의 뜻 = 서버 저장소 docs/결정/제품/일정-분류-8가지.md). 세부 · 시각은 메뉴 목록(TWIN)을 같이 읽어 맞춤
 //   색 = 옵션 한 곳(docs/결정/화면/일정-세부-색-한-곳.md). 옵션에 색이 없는 세부 = 그 분류에서 안 쓴 색을 옵션 차례 → REST 차례로(보이는 일정과 상관없이 늘 같음)
-import { plainText } from "../server/rows.mjs?v=22da9caf";
-import { spare } from "../server/options.mjs?v=22da9caf";
-import { LESSON } from "../menus/states.mjs?v=22da9caf";
-import { dayOf } from "../core/span.mjs?v=22da9caf";
-import { minutes } from "./logic.mjs?v=22da9caf";
+import { plainText } from "../server/rows.mjs?v=81cc4fc5";
+import { spare } from "../server/options.mjs?v=81cc4fc5";
+import { LESSON } from "../menus/states.mjs?v=81cc4fc5";
+import { dayOf } from "../core/span.mjs?v=81cc4fc5";
+import { minutes } from "./logic.mjs?v=81cc4fc5";
 
 const ALL = "통합캘린더", OPTS = "옵션항목";
 const TOPS = { "학원": "파랑", "업무": "갈색", "근무": "빨강", "학생": "초록", "학사": "보라", "수업": "주황", "재무": "노랑", "발송": "분홍" };
@@ -32,6 +32,8 @@ export const TAG = { "학원": "event_kind_academy", "업무": "event_kind_work"
 export const TOP = "event_top";
 const byTop = (m) => !!m.chips && m.chips.length > 1 && m.chips.every((c) => TOPS[c]);   /* 칩이 분류인 캘린더 */
 export const WHOLE = "홈/통합일정";   /* 다른 분류의 원본 메뉴를 아는 곳 */
+/* 이 메뉴의 표에서 날짜 · 시각을 적는 칸 { from, to, s, e }(고칠 수 없으면 빈 이름) */
+export const seats = (m) => { const L = LIST[m.view] || {}, F = m.fields || [], can = (k) => { const f = F.find((x) => x.key === k); return f && f.c && !f.ro ? k : ""; }; return { from: can(m.date), to: can("끝날짜"), s: can(L.s), e: can(L.e) }; };
 /* 이 캘린더의 분류 = 처음 켜 둘 것(대표 261223: 어느 캘린더든 분류를 풀면 전체 일정) */
 export const homes = (m) => (m.key === WHOLE ? FIRST : byTop(m) ? m.chips : [(LIST[m.view] || {}).top || Object.keys(TOPS).find((t) => m.chips.every((c) => REST[t] && REST[t].includes(c)))].filter(Boolean));
 export const needs = () => [OPTS, ALL].concat(Object.keys(TWIN));
