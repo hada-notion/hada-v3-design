@@ -2,9 +2,9 @@
 // 원본: 부품 tools/app/gate-parts.js(GP.*) · 모양 tools/build-app.cjs 입구 모양(.g-*, 원본 368~527줄).
 // 걷은 것: 관 외관 사진(ph · phbtn · phdlg · cam — 예시 사진과 기기 저장에 기대던 것) · 배포 매뉴얼 읽기 칸(read · ext · wait) · 꼬리표(tag).
 // 눌림 이름 = data-act, 입력 이름 = data-in. 입구의 글 칸(GP.input) · 로그인 유지 체크(GP.keep)는 여기서만 그린다.
-import { css, esc } from "../core/dom.js?v=d86d0535";
-import { icon } from "../icons/icon.js?v=d86d0535";
-import { LOGO } from "../icons/logo.js?v=d86d0535";
+import { css, esc } from "../core/dom.js?v=7184d346";
+import { icon } from "../icons/icon.js?v=7184d346";
+import { LOGO } from "../icons/logo.js?v=7184d346";
 export const gateCss = css`
 #gate{position:fixed;inset:0;z-index:var(--층-팝오버);display:flex;align-items:center;justify-content:center;background:var(--회색-1-2);color:var(--회색-9);font-family:var(--글꼴-기본);overflow:auto}
 #gate[hidden]{display:none}
@@ -28,10 +28,6 @@ export const gateCss = css`
 .g-rlogo{display:none;color:var(--회색-9)}
 .g-rlogo svg,.g-blogo svg{width:var(--크기-120);height:auto;display:block}
 .g-hi{font-size:var(--글자꼴-안내글-크기);font-weight:var(--글자꼴-안내글-굵기);color:var(--회색-6)}
-.g-stats{display:flex;gap:var(--간격-칸여백);margin-top:var(--간격-틀)}
-.g-stat{flex:1;box-sizing:border-box;padding:var(--간격-묶음) var(--간격-묶음);border-radius:var(--모서리-4);background:var(--회색-1);display:flex;flex-direction:column;gap:var(--간격-붙임)}
-.g-stat b{font-size:var(--글자꼴-타이틀-크기);font-weight:var(--글자꼴-타이틀-굵기);line-height:1.2}
-.g-stat span{font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-6)}
 .g-bot{display:flex;align-items:center;justify-content:space-between;gap:var(--간격-묶음)}
 .g-nar{display:none}
 html[data-vw="phone"] .g-hero,html[data-vw="tablet"] .g-hero{display:none}
@@ -41,6 +37,7 @@ html[data-vw="phone"] .g-rlogo,html[data-vw="tablet"] .g-rlogo,html[data-vw="pho
 .g-aca:hover{background:var(--회색-1-3)}
 .g-aca.on{border-color:var(--브랜드);background:var(--회색-1-6)}
 .g-ini{width:var(--크기-40);height:var(--크기-40);border-radius:var(--모서리-4);display:flex;align-items:center;justify-content:center;font-size:var(--글자꼴-소제목-크기);font-weight:var(--글자꼴-소제목-굵기);flex:none;background:var(--bg);color:var(--ink)}
+.g-pic{width:var(--크기-40);height:var(--크기-40);border-radius:var(--모서리-4);object-fit:cover;flex:none;display:block}
 .g-col{width:var(--크기-380);display:flex;flex-direction:column;align-items:center;gap:var(--간격-틀)}
 .g-card{box-sizing:border-box;border:var(--선-1) solid var(--회색-2-2);border-radius:var(--모서리-4);background:var(--회색-1);width:100%;padding:var(--간격-틀);display:flex;flex-direction:column;gap:var(--간격-묶음)}
 .g-btn{height:var(--크기-48);padding:0 var(--간격-묶음);border:var(--선-1) solid var(--회색-3);border-radius:var(--모서리-4);background:var(--회색-1);display:flex;align-items:center;justify-content:center;gap:var(--간격-칸여백);font-size:var(--글자꼴-본문-강조-크기);font-weight:var(--글자꼴-본문-강조-굵기);color:var(--회색-9);cursor:pointer;font-family:inherit}
@@ -143,14 +140,13 @@ export const GP = {
   // 불러오는 중: 로고 + 상태 글. logo = 늘 로고(첫 껍데기), 아니면 좁은 폭에서만(서버 확인 중)
   loading: (t, logo) => '<div class="g-load"><div class="' + (logo ? "g-blogo" : "g-rlogo") + '">' + LOGO + '</div><div role="status" class="g-load-t">' + t + "</div></div>",
   // 맞이 칸 숫자 칸들: list = [[숫자, 이름], …] — 모르는 숫자는 부르는 쪽이 빼고 넘김
-  stats: (l) => l && l.length ? '<div class="g-stats">' + l.map((x) => '<div class="g-stat"><b>' + x[0] + "</b><span>" + x[1] + "</span></div>").join("") + "</div>" : "",
-  // 관 선택 왼쪽 소개: 로고 · 인사 · 학원 이름 · 숫자 칸 · 아래(만든 곳). o = {hi, aca, stats}
-  bhero: (o) => GP.heroBox({ pitch: '<div class="g-hi">' + o.hi + '</div><div class="g-h1">' + o.aca + "</div>" + GP.stats(o.stats), bot: '<div class="g-bot">' + GP.hfoot() + "</div>" }),
+  // 관 선택 왼쪽 소개: 로고 · 인사 · 학원 이름 · 아래(만든 곳). o = {hi, aca}
+  bhero: (o) => GP.heroBox({ pitch: '<div class="g-hi">' + o.hi + '</div><div class="g-h1">' + o.aca + "</div>", bot: '<div class="g-bot">' + GP.hfoot() + "</div>" }),
   // 관 선택이 쓰는 칸: 기둥 · 머리(학원 이름 · 질문 · 설명) · 관 줄 · 아래 안내
   bcol: (inner) => '<div class="g-bcol">' + inner + "</div>",
   bhead: (aca, title) => '<div><div class="g-nar g-bk">' + aca + '</div><div class="g-hd-t">' + title + '</div></div>',
   // 관 줄 하나: 머리글자(관 색) + 이름 · 설명 + › . 데이터 값(관 색 이름)만 변수로 넘김
-  aca: (o) => '<button type="button" class="g-aca' + (o.on ? " on" : "") + '" data-act="br" data-v="' + o.v + '"><span class="g-ini" style="--bg:var(--' + o.bg + ");--ink:var(--" + o.ink + ')">' + esc(o.name.slice(0, 1)) + '</span><span class="g-am"><span class="g-an">' + esc(o.name) + '</span><span class="g-ad">' + o.meta + '</span></span><span class="g-ac" aria-hidden="true">›</span></button>',
+  aca: (o) => '<button type="button" class="g-aca' + (o.on ? " on" : "") + '" data-act="br" data-v="' + o.v + '">' + (o.logo ? '<img class="g-pic" src="' + esc(o.logo) + '" alt="">' : '<span class="g-ini" style="--bg:var(--' + o.bg + ");--ink:var(--" + o.ink + ')">' + esc(o.name.slice(0, 1)) + "</span>") + '<span class="g-am"><span class="g-an">' + esc(o.name) + '</span><span class="g-ad">' + o.meta + '</span></span><span class="g-ac" aria-hidden="true">›</span></button>',
   // '전체 관 보기' 단추: 관 카드와 다른 단추 — 연한 바탕 · 테두리 없음 · 낮게. 늘 목록 맨 아래(쪽 점 아래) 고정
   allbr: (meta) => '<button type="button" class="g-allbr" data-act="br" data-v="-1">' + SI("grid") + '<span class="g-allt">전체 관 보기</span><span class="g-allm">' + meta + "</span></button>",
   // 관 목록 칸: 줄 자리(.g-brows) + 아래 덧(찾기 · 쪽 점 · 전체 관 줄). 찾기 · 쪽을 바꾸면 줄 자리와 쪽 점만 다시 그림

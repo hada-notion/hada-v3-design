@@ -2,15 +2,16 @@
 // 원본: tools/build-app.cjs 입구 글(원본 530~860줄: G · S · paint · srvBoot · logout · 눌림 · 입력 · 키) + tools/app/gate-branch.js(관 선택 그리기).
 // 걷은 것: 예시 길 흉내(서버 없이 들어가던 로그인 · 처음 설정 시제품 코드 · 예시 관 목록 · 화면이 세어 적던 관별 숫자) · 실시간 알림 · 접속자 표시 · 관 외관 사진(보기 · 올리기 · 바꾸기 창) · 배포 매뉴얼 읽기 · 옛 화면(iframe) 넘기기.
 //   입구는 서버(v4/server/server.js)만 본다.
-import { style, on, esc } from "../core/dom.js?v=d86d0535";
-import { SRV } from "../server/server.js?v=d86d0535";
-import { BRANCH } from "../server/branch.js?v=d86d0535";
-import { ROLE } from "../server/role.js?v=d86d0535";
-import { GP, gateCss } from "./gate-parts.js?v=d86d0535";
-import { profileBtn, profileMenu, profileCss } from "../frame/profile.js?v=d86d0535";
-import { toast } from "../frame/toast.js?v=d86d0535";
-import { academyInfo } from "../frame/academy-info.js?v=d86d0535";
-import { popoverCss } from "../frame/popover.js?v=d86d0535";
+import { style, on, esc } from "../core/dom.js?v=7184d346";
+import { SRV } from "../server/server.js?v=7184d346";
+import { BRANCH } from "../server/branch.js?v=7184d346";
+import { ROLE } from "../server/role.js?v=7184d346";
+import { GP, gateCss } from "./gate-parts.js?v=7184d346";
+import { profileBtn, profileMenu, profileCss } from "../frame/profile.js?v=7184d346";
+import { toast } from "../frame/toast.js?v=7184d346";
+import { academyInfo } from "../frame/academy-info.js?v=7184d346";
+import { LOGOS } from "../icons/logos.js?v=7184d346";
+import { popoverCss } from "../frame/popover.js?v=7184d346";
 
 const KEY = 'hada-v3-app', INK = 'hada-v3-in';
 export let G = {}; try { G = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { G = {}; }
@@ -33,6 +34,7 @@ function seenTxt(v) { if (!v) return ''; if (v === TODAY) return '최근 접속 
 let gEl = null, hooks = {};
 export const ACA = academyInfo(SRV.call);   // 학원 이름 · 로고 = 서버가 준 것
 ACA.watch(() => { if (gEl.hidden) BRANCH.fire(); else if (G.user) paint(); });
+LOGOS.watch(() => { if (gEl && !gEl.hidden && G.user && gEl.querySelector('.g-brows')) bRefresh(); });   // 관이 올린 로고 — 받는 대로 글자 자리에
 // 프로필(입구 머리줄): 틀과 같은 부품 — 관을 고르기 전이라 관 글은 "관을 고르기 전"
 function profHtml() { const n = G.name || '사용자', rl = ROLE.role() === '강사' ? '강사' : '관리자';
   const v = { aca: ACA.name(), name: n, init: n.slice(0, 1), mail: G.user || '', role: rl, tone: rl === '강사' ? ['초록-2', '초록-6'] : ['파랑-1', '파랑-7-2'], where: '관을 고르기 전', open: S.prof };
@@ -98,7 +100,7 @@ function srvBoot() {
       G.user = s.user.email; G.name = md.full_name || md.name || String(s.user.email).split('@')[0]; G.role = m.role;
       window.hadaMe = { role: m.role, admin: !!m.admin, open: !!m.open, roles: m.roles || [], branches: names, staff: m.staff, email: s.user.email, name: G.name, avatar: md.avatar_url || md.picture || '' };
       ROLE.fire();
-      ACA.read();
+      ACA.read(); if (names.length) LOGOS.load(SRV.call);
       // 관이 하나도 없는 관리자(처음 로그인한 원장) = 관 고르기 없이 전체 관 › 관(첫 관 등록)으로 — 결정 첫-로그인과-첫-관(대표 261223)
       if (!names.length && m.admin) { enterBr(-1); if (m.joined) toast('환영합니다 — 첫 관을 추가해 주세요'); return; }
       if (!names.length) { S.err = '볼 수 있는 관이 없습니다. 원장님께 문의하세요.'; G.user = null; SRV.logout(); paint(); return; }
@@ -107,12 +109,12 @@ function srvBoot() {
     });
   });
 }
-function heroB() { const k = BRS.length; return GP.bhero({ hi: esc(G.name || '사용자') + '님, 어서 오세요', aca: esc(ACA.name() || '학원'), stats: [[k, '관']] }); }
+function heroB() { return GP.bhero({ hi: esc(G.name || '사용자') + '님, 어서 오세요', aca: esc(ACA.name() || '학원') }); }
 /* 관 목록: 한 쪽 5개(첫 쪽 맨 위 = 마지막으로 쓴 관) · 6개부터 쪽 점 + ‹ › + ←/→ · 16개부터 점 위에 이름 찾기 · 전체 관 줄(관이 둘 이상일 때)은 점 아래 고정 */
 const BPN = 5;
 function lastOne() { const l = G.lastBr; return l == null || l < 0 ? ((G.lastOne != null && G.lastOne >= 0) ? G.lastOne : 0) : l; }   // 마지막으로 쓴 관(전체 관 제외)
 function bCalc() { const last = lastOne(), all = BRS.slice().sort((a, b) => (b[0] === last) - (a[0] === last)), many = all.length >= 16, q = many ? (S.bq || '').trim() : '', L = q ? all.filter((b) => b[1].indexOf(q) >= 0) : all, n = Math.max(1, Math.ceil(L.length / BPN)), cur = Math.min(Math.max(S.bpg || 0, 0), n - 1); S.bpg = cur;
-  const row = ([v, name, meta, bg, ink]) => GP.aca({ v, name, bg, ink, on: v === last, meta: [esc(meta), seenTxt((G.seenBr || {})[v])].filter(Boolean).join(' · ') });   // 설명이 있을 때만 ' · '
+  const row = ([v, name, meta, bg, ink]) => GP.aca({ v, name, bg, ink, logo: LOGOS.of((((window.hadaMe || {}).branches || [])[v] || {}).id), on: v === last, meta: [esc(meta), seenTxt((G.seenBr || {})[v])].filter(Boolean).join(' · ') });   // 설명이 있을 때만 ' · '
   return { rows: L.slice(cur * BPN, cur * BPN + BPN).map(row).join('') + (L.length ? '' : GP.bnone('이름에 “' + esc(q) + '”가 든 관이 없습니다.')), paged: all.length > BPN, many, n, cur, tot: BRS.length > 1 ? GP.allbr('모든 관을 한 번에') : '' }; }
 function bList() { const c = bCalc(); return GP.blist(c.rows, (c.paged ? (c.many ? GP.bfind(S.bq || '') : '') + GP.pager(c.n, c.cur) : '') + c.tot); }
 function bRefresh(focusG) { const c = bCalc(), r = gEl.querySelector('.g-brows'), w = gEl.querySelector('.g-bpgw'); if (r) r.innerHTML = c.rows; if (w) w.outerHTML = GP.pager(c.n, c.cur); if (focusG) { const f = gEl.querySelector('[data-act="' + focusG + '"]'); if (f && !f.disabled) f.focus(); } }
