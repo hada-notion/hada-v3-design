@@ -40,7 +40,7 @@ import { BLOCKS, TAG, COLORS, HELP, esc, colorOk, linkOk, blockName, shortcut, t
   .ed div[data-t="call"]::before{content:attr(data-i);position:absolute;left:var(--간격-12);top:var(--간격-9);width:var(--크기-22);height:var(--크기-24);font-size:var(--글자-17);line-height:var(--크기-24);text-align:center;cursor:pointer;border-radius:var(--모서리-4)}
   .ed div[data-t="call"]:not([data-i])::before,.ed div[data-t="call"][data-i=""]::before{content:'';}
   .ed div[data-t="call"][data-i=""]{padding-left:var(--간격-14)}
-  .ed div[data-t="call"][data-i=""]:hover::before{content:'＋';left:calc(-1 * var(--간격-2));width:var(--크기-16);font-size:var(--글자-12);color:var(--편집기-자리글)}
+  :host(:not([readonly])) .ed div[data-t="call"][data-i=""]:hover::before{content:'＋';left:calc(-1 * var(--간격-2));width:var(--크기-16);font-size:var(--글자-12);color:var(--편집기-자리글)}
   .cm{position:fixed;z-index:var(--층-팝오버);width:var(--크기-236);padding:var(--간격-8);background:var(--회색-1);border:var(--선-구분);border-radius:var(--모서리-4);box-shadow:var(--편집기-그림자-상자);font-size:var(--글자-12);color:var(--편집기-메뉴글)}
   .cm .hd{padding:var(--간격-2) var(--간격-4) var(--간격-6);font-weight:var(--굵기-600);color:var(--편집기-흐린글)}
   .cm .row{display:flex;flex-wrap:wrap;gap:var(--간격-4);margin-bottom:var(--간격-8)}

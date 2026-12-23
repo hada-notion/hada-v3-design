@@ -45,6 +45,8 @@ const ans = (q) => {
   if (q.op === 'lessonRoutines') return { ok: true, rows: [{ attendance: 's1', routines: F.RT }] };
   if (q.op === 'saveRoutineChecks') { F.RT.forEach((x) => { x.done = q.marks.s1.includes(x.id); }); return { ok: true }; }
   if (q.op === 'saveBlockStudents') { F.DB['블록학생'] = q.enrollments.map((e) => ({ row: 'b' + e, 시간표id: q.timetable, 수강id: e })); return { ok: true }; }
+  if (q.op === 'integrations') return { ok: true, ready: true, rows: F.KEYS };
+  if (/IntegrationKey$/.test(q.op)) { const x = F.KEYS.find((k) => k.kind === q.kind), good = q.op !== 'setIntegrationKey' || q.value.startsWith('good'); Object.assign(x, q.op === 'clearIntegrationKey' ? { set: false, tail: null, test_ok: null, test_note: null, tested_at: null } : { set: true, tail: '••••0000', test_ok: good, test_note: good ? '성공' : '키를 받지 않음', tested_at: '2026-12-20 03:16:58.5+00' }); return { ok: true, row: { ...x }, test: { note: x.test_note } }; }
   if (q.op === 'trashList') return { ok: true, rows: F.BIN };
   if (q.op === 'restore' && F.BIN.some((x) => x.id === q.items[0].id && x.t === 'enrollments')) return { ok: false, why: '부모가 휴지통에 있음 — 부모부터 복원' };
   if (q.op === 'restore' || q.op === 'purge') { const gone = q.items.map((x) => x.id); F.BIN = F.BIN.filter((x) => !gone.includes(x.id) && !gone.includes(x.batch)); return { ok: true, n: gone.length }; }
@@ -260,6 +262,18 @@ await t('휴지통: 같이 지운 것은 한 줄로 · 복원 · 영구 삭제�
   await right(0, '복원'); eq(q().pop().items, [{ t: 'classes', id: 'c1' }]); eq(await names(), ['예시 수강', '예시 기록 1', '예시 기록 2']); assert.match((await txt('.toast')).join(), /'예시 반' · 복원했습니다/);
   const n = q().length; await right(1, '영구 삭제'); await page.waitForSelector('.ak'); await shot('trash-ask'); await page.keyboard.press('Escape'); await wait(300); eq(q().length, n); await right(1, '영구 삭제'); await page.locator('.ak-b.ok').click(); await wait(500); eq(q().pop(), { op: 'purge', items: [{ t: 'records', id: 'r1' }] }); eq(await names(), ['예시 수강', '예시 기록 2']);
   F.BIN = []; await page.reload(); await page.waitForSelector(M + '.st'); assert.match(await page.innerText(M + '.st'), /지운 자료가 없습니다/);
+});
+await t('연동: 키는 가린 칸 · 저장하면 칸을 비움 · 시험 결과 · 지우기는 물은 뒤 · 받는 법 글 / 매뉴얼: 메뉴의 doc 이 정한 글 · 없으면 빈 말', async () => {
+  F.KEYS = [{ kind: 'k1', label: '예시 서비스', set: false, tail: null, guide: 'https://example.com', guide_doc: 'integration.k1' }, { kind: 'k2', label: '예시 둘', set: false, fallback: true, guide: 'https://example.com/<b>', guide_doc: null }];
+  F.DB['매뉴얼문서'] = [{ row: 'd1', key: 'integration.k1', title: '받는 법', blocks: JSON.stringify([{ t: 'h2', h: '1. 가입' }, { t: 'call', h: '비밀번호처럼 다룹니다' }]), ver: '1', revised: '2026-12-10' }]; const base = { icon: F.spec[0].icon, ready: true, views: ['표'], tabs: [], pages: [], sections: [], fields: [] };
+  F.spec.push({ key: '키', name: '키', icon: 'book', menus: [{ ...base, key: '키/연동', name: '연동', nav: 'tab', part: '연동' }, { ...base, key: '키/글', name: '글', nav: 'doc', doc: 'integration.k1' }, { ...base, key: '키/빈글', name: '빈글', nav: 'doc', doc: 'manual.none' }] });
+  await enter('?menus=all' + at('키', '연동')); await ready(); await wait(); const state = () => page.locator(M + '.tb-row').evaluateAll((L) => L.map((r) => r.querySelectorAll('.tb-c')[1].innerText.trim())); eq(await state(), ['미입력', '서버 키 사용 중']);
+  await page.locator(M + '.tb-row').first().locator('.tb-c').nth(1).click(); await page.waitForSelector('.ky-i input'); await wait(); const I = page.locator('.ky-i input'), sent = () => F.sent.filter((q) => /IntegrationKey$/.test(q.op)); eq(await I.getAttribute('type'), 'password'); assert.match(await page.locator('.ky hada-doc').evaluate((d) => d.shadowRoot.querySelector('.ed').innerText), /가입[\s\S]*비밀번호처럼/);
+  await page.locator('[data-ky="put"]').click(); await wait(300); eq(sent().length, 0); await I.fill('bad-1'); await page.locator('[data-ky="put"]').click(); await wait(500); eq(sent().pop(), { op: 'setIntegrationKey', kind: 'k1', value: 'bad-1' }); eq(await I.inputValue(), ''); eq((await state())[0], '시험 실패'); await shot('keys');
+  await I.fill('good-1'); await I.press('Enter'); await wait(500); eq((await state())[0], '입력됨'); eq(sent().length, 2); eq(await page.evaluate(() => document.body.innerHTML.includes('good-1') || JSON.stringify(localStorage).includes('good-1')), false);
+  await page.locator('[data-ky="drop"]').click(); await page.waitForSelector('.ak'); await page.keyboard.press('Escape'); await wait(300); eq(sent().length, 2); await page.locator('[data-ky="drop"]').click(); await page.locator('.ak .ak-b.ok').click(); await wait(500); eq((await state())[0], '미입력');
+  await page.locator(M + '.tb-row').nth(1).locator('.tb-c').nth(1).click(); await wait(500); eq(await page.locator('.ky-a').getAttribute('href'), 'https://example.com/<b>');
+  await enter('?menus=all' + at('키', '글')); await page.waitForSelector('.dv hada-doc'); await wait(); assert.match(await page.innerText('.dv-d'), /2026\.12\.10/); await shot('doc'); await enter('?menus=all' + at('키', '빈글')); await page.waitForSelector('.pg-body .st'); assert.match(await page.innerText('.pg-body'), /아직 글이 없습니다/); F.spec.pop(); delete F.DB['매뉴얼문서'];
 });
 await t('시간표에서 짜기: 블록 옮기기 · 늘이기 · 되돌리기 · 빈 칸을 끌면 그 요일 · 시각의 새 줄 · 학생 넣기 · 빼기 · 다른 시즌으로 복사', async () => {
   const f = (key, o) => Object.assign({ key, name: key, section: '기본', seq: 1, input: '글' }, o); VIEW['시간표목록'] = 'timetables'; COLS.timetables = { 클래스: 'class_id', 요일: 'weekday', 시작: 'start_time', 끝: 'end_time', 시즌: 'season_id' };

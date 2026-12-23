@@ -1,5 +1,6 @@
 // 입력기 ① 글 — 그리기 층. 작동 층(logic.mjs)의 그릴 값을 입력칸 하나로 그리고, DOM 일을 이벤트로 넣고, 효과를 처리한다.
 //   textInput(host, o, cb) → { send(ev), value(), view(), el, destroy() }
+//     o.secret = 비밀값(키)을 적는 칸 — 적은 글을 가림. 자리가 이미 가진 el 에는 쓰지 않음
 //     host = 자리가 주는 상자(위치 · 크기는 자리 몫 — position:relative 인 상자). o = 작동 층 init 에 넘기는 값 그대로 + el(자리가 이미 가진 입력 요소 — 있으면 그것을 쓰고, 없으면 만든다)
 //     cb(효과) = 자리가 받을 것: save · cancel · enter · next · prev · drop · hold · undo · notice. focus · select · caret · eat 는 여기서 바로 처리한다
 //   textCell(o, 값) → 표 칸의 닫힌 모습 글(HTML) · textSay(o, 값) → 그 글(HTML 아님) · textAlign(o) → '왼쪽' | '오른쪽' — 입력기를 열지 않고 보이는 꼴만
@@ -58,7 +59,7 @@ export function textInput(host, o, cb) {
   o = o || {};
   const own = !o.el, el = o.el || document.createElement("input");
   let s = L.init(o), composing = false, dead = false, errEl = null, unitEl = null;
-  if (own) { el.type = "text"; el.autocomplete = "off"; el.spellcheck = false; host.appendChild(el); }
+  if (own) { el.type = o.secret ? "password" : "text"; el.autocomplete = o.secret ? "new-password" : "off"; el.spellcheck = false; host.appendChild(el); }
 
   function paint() {
     const v = L.view(s), edit = v.mode === "edit";
