@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>학습 리포트 시험판</title>
-<style>@import url("../values/values.css?v=a485a5b7");</style>
+<style>@import url("../values/values.css?v=d86d0535");</style>
 </head>
 <body>
 <div id="app"></div>
 <script type="module">
 // 학부모 보고서 시험판 — 서버 없이 지어낸 값으로 같은 화면을 봄(실제 학원 · 학생 아님). 답의 꼴은 서버 academy-guardian 과 같음.
-//   ?open=report-<id> · letter-YYYY-MM · ?t=gone(꺼진 링크) · busy(요청 많음) · edge(숨김 · 꺾쇠 · 겹치는 일정) · old(옛 보고서 — 새 키 없음) · new(보고서가 아직 없는 학생) · soon(수강 시작 전)
-import { start } from "./app.js?v=a485a5b7";
+//   ?open=report-<id> · letter-YYYY-MM · ?t=gone(꺼진 링크) · busy(요청 많음) · edge(숨김 · 꺾쇠 · 겹치는 일정) · old(옛 보고서 — 새 키 없음) · new(보고서가 아직 없는 학생) · soon(수강 시작 전) · art(비교과 클래스 하나)
+import { start } from "./app.js?v=d86d0535";
 let answer;
 (function () {
   var n = 0;
@@ -150,6 +150,12 @@ let answer;
       // 공용 편집기 블록 값(글 칸) — 허용 서식만 남는지
       L.body = [{ t: 'h2', h: '보충 수업 안내' }, { t: 'p', h: '<b>굵게</b> 쓴 글 <script>alert(1)<\/script><a href="javascript:alert(1)">나쁜 링크</a> <a href="https://example.com">좋은 링크</a><img src=x onerror=alert(1)>' }, { t: 'ul', h: '첫째 줄' }, { t: 'ul', h: '둘째 줄' }, { t: 'todo', h: '준비물 챙기기', c: true }, { t: 'hr' }];
       return { status: 200, body: { ok: true, academy: '하다학원(예시)', branch: BR, student: S, classes: q.t === 'soon' ? [] : q.t === 'edge' ? [A] : q.t === 'new' ? [A] : [A, B], month: '2026-12', letter: L, plans: [{ class: A, memo: null, weeks: [{ from: '2026-12-07', to: '2026-12-13', no: 2, topic: '<img src=x onerror=alert(1)>주제', items: ['<b>항목</b> & "따옴표"', '기말 총정리'] }] }], months: ['2026-12'] } };
+    }
+    // 비교과 — 과제 · 평가 없이 글과 한 일만(사진 · 영상 값은 서버에 생기면 더함)
+    if (q.t === 'art') {
+      var C = '초등 수채화 B반', D = [['2026-12-08', '저녁 풍경 그리기', '물을 먼저 칠하고 색을 떨어뜨리는 순서를 스스로 지켰어요. 노을 부분의 번짐이 특히 자연스러웠어요.', '젖은 종이에 색이 번지는 모습을 같이 살펴보고 저녁 풍경을 그렸어요.'], ['2026-12-03', '마른 종이에 겹쳐 칠하기', '색이 마를 때까지 기다렸다가 한 겹 더 올렸어요. 서두르지 않는 모습이 좋았어요.', null], ['2026-12-01', '물 조절하기', null, '붓에 머금은 물의 양에 따라 색이 달라지는 것을 견주어 봤어요.']].map(function (d, i) { return { id: 'art-' + i, cycle: '일일', from: d[0], to: d[0], class: C, summary: { 결과: '출석', 한마디: d[2], lesson_note: d[3], 학습준비: [], 학습기록: [{ title: null, range: null, content: d[1] }], 숨김: ['평가'] }, memo: null, class_memo: null, sent_at: sent(d[0], '18:20') }; });
+      if (q.op === 'reportView') { var a = q.report ? D.filter(function (x) { return x.id === q.report; })[0] : D[0]; return a ? { status: 200, body: { ok: true, report: Object.assign({ student: S }, a), list: D.map(function (x) { return { id: x.id, cycle: x.cycle, from: x.from, to: x.to, class: x.class, sent_at: x.sent_at, 결과: '출석' }; }) } } : GONE; }
+      return q.month && q.month !== '2026-12' ? GONE : { status: 200, body: { ok: true, academy: '하다학원(예시)', branch: BR, student: S, classes: [C], month: '2026-12', letter: null, plans: [], months: [] } };
     }
     if (q.op === 'reportView') {
       if (q.t === 'new' || q.t === 'soon') return GONE;

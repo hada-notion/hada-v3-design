@@ -1,14 +1,14 @@
 // 학부모 보고서의 모양 — 화면 넷(pages.js)이 같이 쓰는 덩이. 값을 받아 글(HTML)을 돌려줌.
 //   sec(제목, 옆 글, 안) 구역 · li({ icon, tone, title, sub, right, more, act, v }) 줄 · mark(색, 그림, 글) 꼬리표 · nums([{ label, text, unit, sub, up }]) 숫자 셋 · note(누구, 글) · blank(없음, 언제) · go(글, 누름, 값) 이어 보기
-//   누름 이름 = data-a(값 data-v). 크기는 손가락 기준(누르는 칸 44), 구역 사이는 넓게 · 구역 안은 선 하나로 나눔(상자 없음)
+//   누름 이름 = data-a(값 data-v). 크기는 손가락 기준(누르는 칸 44), post({ av, title, sub, big 크게 보일 글, body 이어지는 글, facts [작은 줄], id }) 소식의 게시물 하나 · 구역 사이는 넓게 · 구역 안은 선 하나로 나눔(상자 없음)
 // 규칙: 서버 저장소 docs/결정/화면/학부모-보고서-HTML-작업.md · 학부모-보고서-말투-날짜-단추.md. 모양 원본: docs/report
-import { css, esc } from "../core/dom.js?v=a485a5b7";
-import { icon } from "../icons/icon.js?v=a485a5b7";
-import { segCss } from "../page/seg.js?v=a485a5b7";
-import { tabsCss } from "../page/tabs.js?v=a485a5b7";
-import { stateCss } from "../page/state.js?v=a485a5b7";
-import { docCss } from "./doc.js?v=a485a5b7";
-import { chartCss } from "./chart.js?v=a485a5b7";
+import { css, esc } from "../core/dom.js?v=d86d0535";
+import { icon } from "../icons/icon.js?v=d86d0535";
+import { segCss } from "../page/seg.js?v=d86d0535";
+import { tabsCss } from "../page/tabs.js?v=d86d0535";
+import { stateCss } from "../page/state.js?v=d86d0535";
+import { docCss } from "./doc.js?v=d86d0535";
+import { chartCss } from "./chart.js?v=d86d0535";
 export const fontCss = '@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap")';
 export const reportCss = segCss + tabsCss + stateCss + docCss + chartCss + css`
 body{margin:0;background:var(--회색-1);color:var(--회색-9);font-family:var(--글꼴-기본);font-size:var(--글자-16);-webkit-text-size-adjust:100%}
@@ -100,6 +100,22 @@ button.rp-c{cursor:pointer}
 .rp-wk{padding:var(--간격-붙임) 0 var(--간격-기본);border-bottom:var(--선-구분)}
 .rp-wk .rp-c{height:var(--크기-34)}
 .rp-br{height:var(--크기-20);margin:var(--간격-1) var(--간격-1) 0;padding:0 var(--간격-5);border-radius:var(--모서리-2);background:var(--bg);color:var(--ink);font-size:var(--글자-11);font-weight:var(--굵기-600);line-height:var(--크기-20);text-align:left;overflow:hidden;white-space:nowrap;grid-column:var(--s)/span var(--n)}
+/* 소식 — 받은 보고서마다 게시물 하나(대표 261224 "SNS 피드 같은 느낌") */
+.rp-fd{max-width:var(--창폭-작은);margin:0 auto}
+.rp-av{flex:none;width:var(--크기-36);height:var(--크기-36);border-radius:var(--모서리-원);background:var(--강조-연함);color:var(--강조-진함);display:flex;align-items:center;justify-content:center;font-size:var(--글자-13);font-weight:var(--굵기-700)}
+.rp-ft,.rp-p>header{display:flex;align-items:center;gap:var(--간격-칸여백)}
+.rp-ft{padding-bottom:var(--간격-틀)}
+.rp-ft>.rp-av{width:var(--크기-64);height:var(--크기-64);font-size:var(--글자-20)}
+.rp-ft h1{font-size:var(--글자-20)}
+.rp-ft .rp-s1{margin-bottom:0}
+.rp-p{margin:0 calc(var(--간격-틀) * -1);padding:var(--간격-묶음) var(--간격-틀) var(--간격-기본);border-top:var(--선-구분)}
+.rp-p>header>div{min-width:0}
+.rp-p>header b{display:block;font-size:var(--글자-15);font-weight:var(--굵기-600);line-height:1.5;overflow-wrap:anywhere}
+.rp-p>header small{display:block;font-size:var(--글자-13);color:var(--회색-6)}
+.rp-pq{margin:var(--간격-칸여백) calc(var(--간격-틀) * -1) 0;padding:var(--간격-42) var(--간격-틀);background:var(--바탕-종이)}
+.rp-pq .rd{font-size:var(--글자-20);font-weight:var(--굵기-500);line-height:1.6}
+.rp-pt{margin-top:var(--간격-칸여백)}
+.rp-pt>small{display:block;font-size:var(--글자-14);line-height:1.7;color:var(--회색-6)}
 /* 대문 */
 .rp-hm{margin:calc(var(--간격-틀) * -1) calc(var(--간격-틀) * -1) 0;padding:var(--간격-56) var(--간격-틀) var(--간격-42);background:var(--바탕-종이);border-bottom:var(--선-구분)}
 .rp-hm>small{font-size:var(--글자-14);font-weight:var(--굵기-600);color:var(--강조)}
@@ -144,3 +160,6 @@ export const bars = (L) => '<div class="rp-b">' + L.map(([name, pct, text, c]) =
 export const pager = (label, prev, next, act) => { const b = (v, ic, tip) => '<button type="button" class="rp-ib" data-a="' + act + '" data-v="' + esc(v || "") + '" aria-label="' + tip + '"' + (v ? "" : " disabled") + ">" + icon(ic, 22, 2) + "</button>"; return '<div class="rp-pm">' + b(prev, "left", "이전") + '<span aria-live="polite">' + esc(label) + "</span>" + b(next, "right", "다음") + "</div>"; };
 /* 탭 — L = [{ k, label, n 수, off }] · 누름 pick(data-k = 어느 것, data-v = 값) */
 export const pickTabs = (key, L, cur, act = "pick") => '<div class="pt" role="tablist">' + L.map((t) => '<button type="button" class="pt-b" role="tab" data-a="' + act + '" data-k="' + key + '" data-v="' + esc(t.k) + '" aria-selected="' + (t.k === cur) + '"' + (t.off ? " disabled" : "") + ">" + esc(t.label) + (t.n == null ? "" : '<span class="pt-n">' + t.n + "</span>") + "</button>").join("") + "</div>";
+const face = (av) => '<span class="rp-av" aria-hidden="true">' + esc(av) + "</span>";
+export const feedTop = (av, title, sub) => '<div class="rp-ft">' + face(av) + "<div><h1>" + esc(title) + '</h1><p class="rp-s1">' + esc(sub) + "</p></div></div>";
+export const post = (o) => '<article class="rp-p"><header>' + face(o.av) + "<div><b>" + esc(o.title) + "</b><small>" + esc(o.sub) + "</small></div></header>" + (o.big ? '<div class="rp-pq">' + o.big + "</div>" : "") + (o.body ? '<div class="rp-pt">' + o.body + "</div>" : "") + (o.facts.length ? '<div class="rp-pt">' + o.facts.map((t) => "<small>" + esc(t) + "</small>").join("") + "</div>" : "") + go("자세히 보기", "open", o.id) + "</article>";

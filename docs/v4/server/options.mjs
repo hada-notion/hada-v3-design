@@ -8,8 +8,8 @@
 //   spare(쓴 색들) → 안 쓴 색(쓴 색에 더함)
 //   고치면 여기 목록이 바로 바뀌고, 보내기는 한 줄로 세운다. 거절이면 되돌리고 { ok: false, why }
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 67 · 81 · 116 · 124
-import { cellText, say } from "./rows.mjs?v=a485a5b7";
-import { byName, own, takeOwn } from "../inputs/color/own.mjs?v=a485a5b7";
+import { cellText, say } from "./rows.mjs?v=d86d0535";
+import { byName, own, takeOwn } from "../inputs/color/own.mjs?v=d86d0535";
 
 const TABLE = "option_items", COLOR = "color", MAX = 20;   /* edits 한 번에 보낼 칸 */
 const COL = { 값: "name", 순서: "ord", 사용: "in_use", 색: "color" };
@@ -42,9 +42,9 @@ export function optionLists(call) {
   }
   function add(key, t, hex = "") {
     const off = all(key).find((x) => x.값 === t); if (off) return put([[off, "사용", "true"]], () => {});   /* 쓰지 않던 값이면 다시 켬 */
-    const x = { id: null, key, 값: t, 순서: String(all(key).reduce((m, o) => Math.max(m, +o.순서), 0) + 1), 사용: "true", 색: "", hex, can: true }; L.push(x);
+    const color = EVENTS.includes(key) ? spare(all(key).map((o) => o.색).filter(Boolean)) : "", x = { id: null, key, 값: t, 순서: String(all(key).reduce((m, o) => Math.max(m, +o.순서), 0) + 1), 사용: "true", 색: color, hex, can: true }; L.push(x);   /* 일정 세부 = 보이는 색을 그대로 저장(하나를 바꿔도 다른 색은 그대로 — 대표 261224) */
     return line(async () => {
-      const r = await ask({ op: "create", items: [{ t: TABLE, values: Object.assign({ list_key: key, name: t, ord: x.순서 }, hex && { hex }) }] });
+      const r = await ask({ op: "create", items: [{ t: TABLE, values: Object.assign({ list_key: key, name: t, ord: x.순서 }, color && { color }, hex && { hex }) }] });
       if (r.ok) { x.id = r.made[0].id; if (hex) takeOwn(own().concat(mix(x)), (n, h) => add(COLOR, n, h)); return { ok: true }; }
       L = L.filter((o) => o !== x); return { ok: false, why: say(r.why) };
     });

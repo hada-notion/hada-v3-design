@@ -1,9 +1,9 @@
 // 학부모 보고서의 셈 — 서버 답(academy-guardian reportView · letterView)을 화면이 그릴 꼴로. 계산만, 그리기 없음.
 //   날짜 글: day('2026.11.04(수)') · period(보고서 줄) · monthName · sentAt(받은 때, 서울 시각)
-//   보고서: newest · classes(list → 반마다 받은 종류) · near(앞 · 뒤 줄) · rate(분모 0 이면 null) · delta(앞 보고서와의 차이) · byDate(기간 기록을 날짜로 묶음)
+//   보고서: newest · classes(list → 반마다 받은 종류) · feed(그 반의 소식 차례) · near(앞 · 뒤 줄) · rate(분모 0 이면 null) · delta(앞 보고서와의 차이) · byDate(기간 기록을 날짜로 묶음)
 //   교재: books(진도 줄 + 수료 보고서) · logs(일간 보고서에서 그 교재의 줄) · units(단원마다 2 마침 · 1 배우는 중 · 0) · trendOf(달별 6칸)
 // 서버 값 꼴: 서버 저장소 docs/화면-창구-연결.md 5-22. 옛 보고서에는 없는 키가 있다 — 없으면 그 자리를 비운다(지어내지 않음)
-import { fromTo, span, step, weekday } from "../core/span.mjs?v=a485a5b7";
+import { fromTo, span, step, weekday } from "../core/span.mjs?v=d86d0535";
 export const KIND = { 일일: "일간", 주간: "주간", 월간: "월간", 수료: "수료" };
 export const num = (v) => (v == null || v === "" || isNaN(+v) ? null : +v);
 const WD = "일월화수목금토", dots = (d) => d.replace(/-/g, "."), wd = (d) => "(" + WD[weekday(d)] + ")", r1 = (v) => Math.round(v * 10) / 10;
@@ -17,6 +17,8 @@ export const today = () => new Date(Date.now() + 9 * 36e5).toISOString().slice(0
 export const rows = (list, cycle, cls) => list.filter((x) => (!cycle || x.cycle === cycle) && (!cls || x.class === cls)).sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : 0));
 export const newest = (list, cls) => { const L = rows(list, "", cls), now = L.filter((x) => x.cycle !== "수료"); return (now.length ? now : L).at(-1) || null; };
 export const classes = (list) => [...new Set(list.map((x) => x.class))].sort((a, b) => a.localeCompare(b, "ko")).map((name) => ({ name, cycles: Object.keys(KIND).filter((k) => list.some((x) => x.class === name && x.cycle === k)) }));
+/* 소식의 차례 — 받은 때가 늦은 것부터(옛 답에는 받은 때가 없어 기간 끝으로) */
+export const feed = (list, cls) => { const at = (x) => x.sent_at || x.to; return list.filter((x) => x.class === cls).sort((a, b) => (at(a) < at(b) ? 1 : at(a) > at(b) ? -1 : 0)); };
 export const near = (list, r) => { const L = rows(list, r.cycle, r.class), i = L.findIndex((x) => x.id === r.id); return { prev: i > 0 ? L[i - 1] : null, next: (i >= 0 && L[i + 1]) || null }; };
 export const hides = (r, part) => ((r.summary || {}).숨김 || []).includes(part);
 /* 비율: 서버는 분모가 0 이면 null(옛 보고서는 0 과 '0/0') */
