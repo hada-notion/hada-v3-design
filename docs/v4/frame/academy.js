@@ -1,11 +1,11 @@
 // 학원 칸(왼쪽 위) · 학원 · 관 전환 메뉴. academy({ name, open, fold }) · academyMenu({ list, cur, all }) → 글
 //   눌림 이름(data-act): aca(칸) · acax(닫기 바탕) · br(관 줄, data-v = 관 번호 · 전체 관 -1) · addbr(관 추가)
 // 원본: project/Full.dc.html ▼틀:위 107~111줄(학원 칸) · ▼틀:채팅 363~379줄(학원 · 관 전환 메뉴)
-// 지금 눌러도 일이 없는 줄(단추만 제자리에): 관 정보 · '<관> 외관 사진'(전체 관일 때는 없음) · 관 순서 · 숨김 관리
-import { css, esc } from "../core/dom.js?v=49b9779d";
-import { icon } from "../icons/icon.js?v=49b9779d";
-import { picOf } from "../icons/rowicon.js?v=49b9779d";
-import { shut, box, line } from "./popover.js?v=49b9779d";
+// 아직 없는 줄(data-wait = 누르면 준비 중 안내): '<관> 외관 사진'(전체 관일 때는 없음) · 관 순서 · 숨김 관리
+import { css, esc } from "../core/dom.js?v=a02a32f6";
+import { icon } from "../icons/icon.js?v=a02a32f6";
+import { picOf } from "../icons/rowicon.js?v=a02a32f6";
+import { shut, box, line } from "./popover.js?v=a02a32f6";
 export const academyCss = css`
 .ac{border:0;font-family:inherit;text-align:left;cursor:pointer;grid-column:1;grid-row:1;box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-칸여백);padding:0 var(--간격-틀);background:var(--회색-1);border-right:var(--선-구분);border-bottom:var(--선-구분);justify-content:flex-start}
 .ac-logo{width:var(--크기-32);height:var(--크기-32);flex:none;box-sizing:border-box;border-radius:var(--모서리-4);background:var(--회색-1)}
@@ -41,12 +41,12 @@ const LOGO = (o) => (o.logo || o.none ? picOf(o.logo || "assets/academy-logo.svg
 const PAL = [["파랑-1", "파랑-7-2"], ["초록-2", "초록-6"], ["주황-2", "주황-7"], ["보라-2", "보라-7"]];
 export const academy = (o) => '<button type="button" class="ac drawer" data-part="학원 칸" data-act="aca" aria-haspopup="menu" aria-expanded="' + (o.open ? "true" : "false") + '" aria-label="학원·관 전환"><span class="ac-logo" role="img" aria-label="학원 로고">' + LOGO(o) + '</span><span class="ac-txt"><b>' + esc(o.aca || "학원") + '</b><span>' + esc(o.name) + "</span></span>" + icon("updown", 16, 2) + "</button>";
 const br = (act, v, on, ini, name, meta) => '<button type="button" role="menuitemradio" class="ac-br"' + (act ? ' data-act="' + act + '" data-v="' + v + '"' : "") + ' aria-checked="' + (on ? "true" : "false") + '">' + ini + '<span class="ac-nm"><b>' + esc(name) + "</b><span>" + esc(meta) + "</span></span>" + (on ? icon("check", 18, 2.5) : "") + "</button>";
-const row = (ic, name, note, act) => '<button type="button" role="menuitem" class="ac-row" data-part="관 메뉴 줄"' + (act ? ' data-act="' + act + '"' : "") + ">" + icon(ic, 18) + esc(name) + (note ? "<i></i><small>" + esc(note) + "</small>" : "") + "</button>";
+const row = (ic, name, note, act, wait) => '<button type="button" role="menuitem" class="ac-row" data-part="관 메뉴 줄"' + (act ? ' data-act="' + act + '"' : "") + (wait ? ' data-wait="' + esc(name) + '"' : "") + ">" + icon(ic, 18) + esc(name) + (note ? "<i></i><small>" + esc(note) + "</small>" : "") + "</button>";
 export const academyMenu = (o) => shut("acax") + box("학원·관 전환", '<div class="ac-cap">' + esc(o.aca || "학원") + ' · 관 ' + o.list.length + "개</div>" +
   (o.list.length < 2 ? "" : br("br", -1, o.all, '<span class="ac-ini logo">' + LOGO(o) + "</span>", "전체 관", o.list.map((b) => b.name).join(" · "))) +
   o.list.map((b, k) => '<div class="ac-sub"><i class="v' + (k === o.list.length - 1 ? " end" : "") + '"></i><i class="h"></i>' + br("br", b.i, !o.all && b.i === o.cur, b.logo ? '<span class="ac-ini logo">' + picOf(b.logo) + '</span>' : '<span class="ac-ini" style="--bg:var(--' + PAL[b.i % PAL.length][0] + ");--ink:var(--" + PAL[b.i % PAL.length][1] + ')">' + esc(b.name.slice(0, 1)) + "</span>", b.name, b.closed ? "휴관" : "") + "</div>").join("") +
   '<button type="button" role="menuitem" class="ac-row add" data-act="addbr">' + icon("plus", 18, 2) + "관 추가</button>" + line() +
   (o.admin ? row("info", "학원 정보", "이름 · 로고", "acainfo") : "") +
-  (o.all ? "" : row("flag", "관 정보", ((o.list.find((b) => b.i === o.cur) || {}).name || "") + " · 전화 · 주소", "brinfo")) +
-  (o.all ? "" : row("cam", ((o.list.find((b) => b.i === o.cur) || {}).name || "") + " 외관 사진", "관 선택 화면 바탕")) +
-  (o.list.length ? row("list", "관 순서 · 숨김 관리", "") : ""), "ac-menu");
+  (o.all || o.noInfo ? "" : row("flag", "관 정보", ((o.list.find((b) => b.i === o.cur) || {}).name || "") + " · 전화 · 주소", "brinfo")) +
+  (o.all ? "" : row("cam", ((o.list.find((b) => b.i === o.cur) || {}).name || "") + " 외관 사진", "관 선택 화면 바탕", "", true)) +
+  (o.list.length ? row("list", "관 순서 · 숨김 관리", "", "", true) : ""), "ac-menu");

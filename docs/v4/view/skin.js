@@ -2,16 +2,16 @@
 // 첫 줄 = 학원 색: 하다 기본 · 기본 10색 · 학원이 더한 색 · 새 색. 고르면 화면 전체에 입고, 단추 · 탭 · 줄이 어떻게 보이는지 줄 아래에 팝업으로 보여 줌(대표 261224)
 //   skinView(host, spec, env): spec = { group, skin: { m 메뉴 구성, call 창구 } } — viewSet 과 같은 약속(show · left · editing · back · destroy)
 // 모양 원본: 이전 화면의 설정 › 환경 설정(tools/gen-settings-vals.js · parts/form-methods.js) · 견본 = tools/parts/values 의 '스킨' 시안(261213)
-import { css, esc, on, put, style } from "../core/dom.js?v=49b9779d";
-import { env as SET } from "../frame/env.js?v=49b9779d";
-import { skin } from "../frame/skin.js?v=49b9779d";
-import { infoRows } from "../info/rows.js?v=49b9779d";
-import { hint } from "../inputs/color/draw.js?v=49b9779d";
-import { adder, own } from "../inputs/color/own.mjs?v=49b9779d";
-import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=49b9779d";
-import { optionLists } from "../server/options.mjs?v=49b9779d";
-import { say } from "../server/rows.mjs?v=49b9779d";
-import { inputOf } from "./inputs.js?v=49b9779d";
+import { css, esc, on, put, style } from "../core/dom.js?v=a02a32f6";
+import { env as SET } from "../frame/env.js?v=a02a32f6";
+import { skin } from "../frame/skin.js?v=a02a32f6";
+import { infoRows } from "../info/rows.js?v=a02a32f6";
+import { hint } from "../inputs/color/draw.js?v=a02a32f6";
+import { adder, own } from "../inputs/color/own.mjs?v=a02a32f6";
+import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=a02a32f6";
+import { optionLists } from "../server/options.mjs?v=a02a32f6";
+import { say } from "../server/rows.mjs?v=a02a32f6";
+import { inputOf } from "./inputs.js?v=a02a32f6";
 
 const skinCss = css`
 .sk{position:absolute;inset:0;overflow:auto;box-sizing:border-box;padding:var(--간격-틀)}

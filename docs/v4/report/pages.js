@@ -1,15 +1,15 @@
 // 학부모 보고서의 화면 — PAGES[이름](C, 길) → Promise(글을 돌려주는 함수). 읽기는 C 로만, 그리기는 look.js 로만.
 //   C = { get(보고서 id) , some([id]) 여럿(못 읽은 것은 빠짐) , letter(달) , list() 받은 보고서 줄 , student() , day 오늘 , pick(어느 것, 처음 값) 고른 값 , on(이름) 펼침 · 숨김 , fee 수강료 화면이 있나 }
 //   길 = home · report { id } · cal { cls, m } · book { cls } · record { cls, title } · letter { m }. 누름(data-a): open(보고서) · class(클래스로 들어감 = 최근 보고서) · fee(수강료) · rep(앞뒤) · pick · tog · month · book · letter · print
-import { esc } from "../core/dom.js?v=49b9779d";
-import { icon } from "../icons/icon.js?v=49b9779d";
-import { step, weekday } from "../core/span.mjs?v=49b9779d";
-import { seg } from "../page/seg.js?v=49b9779d";
-import { lanes, monthWeeks } from "../cal/logic.mjs?v=49b9779d";
-import { docHtml } from "./doc.js?v=49b9779d";
-import { chart } from "./chart.js?v=49b9779d";
-import * as D from "./data.mjs?v=49b9779d";
-import { bars, blank, go, li, mark, nums, pager, pickTabs, say, score, sec, stateMark, tone } from "./look.js?v=49b9779d";
+import { esc } from "../core/dom.js?v=a02a32f6";
+import { icon } from "../icons/icon.js?v=a02a32f6";
+import { step, weekday } from "../core/span.mjs?v=a02a32f6";
+import { seg } from "../page/seg.js?v=a02a32f6";
+import { lanes, monthWeeks } from "../cal/logic.mjs?v=a02a32f6";
+import { docHtml } from "./doc.js?v=a02a32f6";
+import { chart } from "./chart.js?v=a02a32f6";
+import * as D from "./data.mjs?v=a02a32f6";
+import { bars, blank, go, li, mark, nums, pager, pickTabs, say, score, sec, stateMark, tone } from "./look.js?v=a02a32f6";
 const head = (t, sub) => "<h1>" + esc(t) + '</h1><p class="rp-s1">' + esc(sub) + "</p>", RATE = [["출석률", "출석", "%"], ["과제이행률", "과제", "%"]];
 const isPhoto = (u) => typeof u === "string" && /^(https:\/\/|data:image\/)/.test(u), cover = (b) => '<span class="rp-cv">' + (isPhoto(b.cover) ? '<img src="' + esc(b.cover) + '" alt="">' : b.kind === "진도 프로그램" ? icon("star", 22, 1.8) : esc(b.title.slice(0, 2))) + "</span>";
 const KIN = { 학습: ["book", "blue"], 과제: ["check", "late"], 테스트: ["edit", "good"] }, kin = (k) => ({ icon: KIN[k][0], tone: KIN[k][1] });
@@ -57,13 +57,14 @@ async function report(C, R) {
     (r.cycle === "일일" ? daily(C, r, trend) : term(C, r, of(prev), trend, hw)) + '<button type="button" class="rp-bt" data-a="print">' + icon("print", 18, 1.8) + "인쇄 · PDF 저장</button>";
 }
 
-/* 대문 — 학원 이름 · 클래스마다 한 줄(누르면 그 클래스의 보고서) · 가정통신문 · 수강료. 보고서가 아직 없는 학생(수강을 막 시작함)도 열림 */
+/* 대문 — 학원 이름 · 다니는 클래스마다 한 줄(누르면 그 클래스의 보고서, 받은 것이 없으면 글만) · 다녔던 클래스 · 가정통신문 · 수강료. 학생 이름과 다니는 클래스 = letterView 의 student · classes(판 184), 못 읽으면 보고서에 있는 것 */
 async function home(C) {
   const none = (e) => { if (e.status === 404) return null; throw e; }, [r, L] = await Promise.all([C.get().catch(none), C.letter().catch(none)]); if (!r && !L) throw { status: 404 };
-  const list = C.list(), K = D.classes(list), name = L ? [L.academy, L.branch && L.branch.name].filter(Boolean).join(" ") : "", x = L && L.letter, open = x || (L && ((L.plans || []).length || (L.months || []).length));
+  const list = C.list(), K = D.classes(list).map((c) => c.name), now = (L && L.classes) || K, past = K.filter((c) => !now.includes(c)), name = L ? [L.academy, L.branch && L.branch.name].filter(Boolean).join(" ") : "", x = L && L.letter, open = x || (L && ((L.plans || []).length || (L.months || []).length));
+  const row = (c) => { const n = K.includes(c) && D.newest(list, c); return li(Object.assign({ icon: "book", tone: n ? "blue" : "plain", title: c, sub: n ? "최근 " + D.KIND[n.cycle] + " 보고서 · " + D.period(n) : "아직 받은 보고서가 없어요" }, n && { act: "class", v: c })); };
   return () => '<div class="rp-hm">' + (name ? "<small>" + esc(name) + "</small>" : "") + "<h1>" + (C.student() ? esc(C.student()) + " 학생의<br>" : "") + "학습 리포트</h1><p>클래스를 누르면 보고서와 학습 진도를 볼 수 있어요</p></div>" + '<div class="rp-2">' +
-    sec("클래스", K.length ? K.length + "개" : "", K.map((c) => { const n = D.newest(list, c.name); return li({ icon: "book", tone: "blue", title: c.name, sub: "최근 " + D.KIND[n.cycle] + " 보고서 · " + D.period(n), act: "class", v: c.name }); }).join("") || blank("아직 받은 보고서가 없어요", "보고서를 보내 드리면 알림톡으로 알려 드려요")) +
-    "<div>" + sec("가정통신문", "", open ? li({ icon: "mail", tone: "violet", title: D.monthName(L.month) + " 가정통신문", sub: x ? x.memo || "일정과 학습계획을 볼 수 있어요" : "이달 학습계획을 볼 수 있어요", act: "letter", v: L.month }) : blank("아직 받은 가정통신문이 없어요")) + (C.fee ? sec("수강료", "", li({ icon: "card", tone: "good", title: "수강료 보기", sub: "청구와 영수증을 볼 수 있어요", act: "fee", v: "" })) : "") + "</div></div>";
+    "<div>" + sec("클래스", now.length ? now.length + "개" : "", now.map(row).join("") || blank("지금 다니는 클래스가 없어요", past.length ? "" : "수강이 시작되면 여기에 나와요")) + (past.length ? sec("다녔던 클래스", "", past.map(row).join("")) : "") +
+    "</div><div>" + sec("가정통신문", "", open ? li({ icon: "mail", tone: "violet", title: D.monthName(L.month) + " 가정통신문", sub: x ? x.memo || "일정과 학습계획을 볼 수 있어요" : "이달 학습계획을 볼 수 있어요", act: "letter", v: L.month }) : blank("아직 받은 가정통신문이 없어요")) + (C.fee ? sec("수강료", "", li({ icon: "card", tone: "good", title: "수강료 보기", sub: "청구와 영수증을 볼 수 있어요", act: "fee", v: "" })) : "") + "</div></div>";
 }
 
 const WEEK = "월화수목금토일", dayCls = (d) => (weekday(d) === 0 ? " sun" : weekday(d) === 6 ? " sat" : ""), weekHead = '<div class="rp-c7 h">' + [...WEEK].map((w, i) => "<span" + (i === 6 ? ' class="sun"' : i === 5 ? ' class="sat"' : "") + ">" + w + "</span>").join("") + "</div>";

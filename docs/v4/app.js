@@ -1,39 +1,40 @@
 // 앱 — 입구(로그인 → 관 고르기)를 띄우고, 들어오면 공용 틀을 그린다. 틀의 상태는 여기 한 곳, 부품은 값을 받아 그리기만 한다.
 // 작동 원본: project/Full.dc.html ▼틀:코드(frSide · frFit · 메뉴 누름 · 프로필 · 학원 칸 · 채팅 여닫기) · tools/build-app.cjs(주소 ↔ 메뉴 · Alt 키 · 관 바꾸기)
-import { FACES } from "./icons/faces.js?v=49b9779d";
-import { css, style, put, on } from "./core/dom.js?v=49b9779d";
-import { iconBtnCss } from "./core/iconbtn.js?v=49b9779d";
-import { N } from "./values/values.js?v=49b9779d";
-import { BRANCH } from "./server/branch.js?v=49b9779d";
-import { SRV } from "./server/server.js?v=49b9779d";
-import { say } from "./server/rows.mjs?v=49b9779d";
-import { viewPrefs } from "./server/view-prefs.mjs?v=49b9779d";
-import { menuSpec } from "./server/menu-spec.mjs?v=49b9779d";
-import { ROLE } from "./server/role.js?v=49b9779d";
-import { LOGOS } from "./icons/logos.js?v=49b9779d";
-import { startGate, logout, reBranch, switchBr, inApp, G, ACA } from "./entry/gate.js?v=49b9779d";
-import { routes } from "./route.js?v=49b9779d";
-import { layout, place, layoutCss, fit } from "./frame/layout.js?v=49b9779d";
-import { academy, academyMenu, academyCss } from "./frame/academy.js?v=49b9779d";
-import { topbar, topbarCss } from "./frame/topbar.js?v=49b9779d";
-import { profileMenu, profileCss } from "./frame/profile.js?v=49b9779d";
-import { popoverCss } from "./frame/popover.js?v=49b9779d";
-import { sidebar, sidebarCss } from "./frame/sidebar.js?v=49b9779d";
-import { chat, chatCss } from "./frame/chat.js?v=49b9779d";
-import { bottombar, bottombarCss, BASE_KEYS } from "./frame/bottombar.js?v=49b9779d";
-import { toast } from "./frame/toast.js?v=49b9779d";
-import { env } from "./frame/env.js?v=49b9779d";
-import { skin } from "./frame/skin.js?v=49b9779d";
-import { ask } from "./core/ask.js?v=49b9779d";
-import { loadingBox, stateBox, stateCss } from "./page/state.js?v=49b9779d";
-import { viewSet } from "./view/set.js?v=49b9779d";
-import { calView } from "./view/cal.js?v=49b9779d";
-import { cardsView } from "./view/cards.js?v=49b9779d";
-import { docView } from "./view/doc.js?v=49b9779d";
-import { skinView } from "./view/skin.js?v=49b9779d";
-import { soonView } from "./view/soon.js?v=49b9779d";
-import { screenOf } from "./menus/index.js?v=49b9779d";
-import { badges } from "./menus/badges.mjs?v=49b9779d";
+import { FACES } from "./icons/faces.js?v=a02a32f6";
+import { css, style, put, on } from "./core/dom.js?v=a02a32f6";
+import { iconBtnCss } from "./core/iconbtn.js?v=a02a32f6";
+import { N } from "./values/values.js?v=a02a32f6";
+import { BRANCH } from "./server/branch.js?v=a02a32f6";
+import { SRV } from "./server/server.js?v=a02a32f6";
+import { say } from "./server/rows.mjs?v=a02a32f6";
+import { viewPrefs } from "./server/view-prefs.mjs?v=a02a32f6";
+import { menuSpec } from "./server/menu-spec.mjs?v=a02a32f6";
+import { ROLE } from "./server/role.js?v=a02a32f6";
+import { LOGOS } from "./icons/logos.js?v=a02a32f6";
+import { startGate, logout, reBranch, switchBr, inApp, G, ACA } from "./entry/gate.js?v=a02a32f6";
+import { routes } from "./route.js?v=a02a32f6";
+import { layout, place, layoutCss, fit } from "./frame/layout.js?v=a02a32f6";
+import { academy, academyMenu, academyCss } from "./frame/academy.js?v=a02a32f6";
+import { topbar, topbarCss } from "./frame/topbar.js?v=a02a32f6";
+import { profileMenu, profileCss } from "./frame/profile.js?v=a02a32f6";
+import { popoverCss } from "./frame/popover.js?v=a02a32f6";
+import { sidebar, sidebarCss } from "./frame/sidebar.js?v=a02a32f6";
+import { chat, chatCss } from "./frame/chat.js?v=a02a32f6";
+import { bottombar, bottombarCss, BASE_KEYS } from "./frame/bottombar.js?v=a02a32f6";
+import { toast } from "./frame/toast.js?v=a02a32f6";
+import { josa } from "./core/josa.mjs?v=a02a32f6";
+import { env } from "./frame/env.js?v=a02a32f6";
+import { skin } from "./frame/skin.js?v=a02a32f6";
+import { ask } from "./core/ask.js?v=a02a32f6";
+import { SOON, loadingBox, stateBox, stateCss } from "./page/state.js?v=a02a32f6";
+import { viewSet } from "./view/set.js?v=a02a32f6";
+import { calView } from "./view/cal.js?v=a02a32f6";
+import { cardsView } from "./view/cards.js?v=a02a32f6";
+import { docView } from "./view/doc.js?v=a02a32f6";
+import { skinView } from "./view/skin.js?v=a02a32f6";
+import { soonView } from "./view/soon.js?v=a02a32f6";
+import { screenOf } from "./menus/index.js?v=a02a32f6";
+import { badges } from "./menus/badges.mjs?v=a02a32f6";
 
 // 주소에 ?menus=all 이면 아직 켜지 않은 메뉴도 보임(대표 검토용 — 서버 저장소 넘김 뒤 47)
 // 메뉴 구성 = 서버가 주는 것 하나(이름 · 차례 · 탭 · 항목). 기기에 둔 마지막 구성으로 먼저 그리고, 새로 받은 것이 다르면 바꾼다(syncMenus)
@@ -64,7 +65,7 @@ function paint() {
       subs: R.subs(G0).map((x, j) => ({ j, label: x.name, icon: x.icon, cur: x.key === S.m, grp: "", num: NUM.num(x.key) ? (NUM.num(x.key) > 99 ? "99+" : String(NUM.num(x.key))) : "", markIcon: "", mark: "", tip: NUM.num(x.key) ? "챙길 것 " + NUM.num(x.key) + "건" : "" })) }),
     chat: chat({ open: chatOn || (f.nar && S.chat), nar: f.nar, name: now.name, path: g + " › " + now.name, icon: now.icon }),
     bottombar: bottombar(((view && view.keys) || []).concat(BASE_KEYS)),
-    over: (S.aca ? academyMenu({ aca: ACA.name(), logo: ACA.logo(), none: ACA.none(), admin: !!(window.hadaMe || {}).admin, list: BRANCH.list().map((b) => Object.assign(b, { logo: LOGOS.of(((window.hadaMe || {}).branches || [])[b.i].id) })), cur: BRANCH.cur(), all: BRANCH.isAll() }) : "") + (S.prof ? profileMenu(me) : ""),
+    over: (S.aca ? academyMenu({ aca: ACA.name(), logo: ACA.logo(), none: ACA.none(), admin: !!(window.hadaMe || {}).admin, list: BRANCH.list().map((b) => Object.assign(b, { logo: LOGOS.of(((window.hadaMe || {}).branches || [])[b.i].id) })), cur: BRANCH.cur(), all: BRANCH.isAll(), noInfo: !R.see("설정/학원정보") }) : "") + (S.prof ? profileMenu(me) : ""),
   } });
 }
 // 본문 자리의 화면: 메뉴가 바뀌면(또는 다시 들어오면) 새로 놓고, 같은 메뉴 안에서는 자리(줄 · 탭)만 알린다
@@ -115,6 +116,8 @@ on(appEl, "click", "data-act", {
   prof: () => { S.prof = !S.prof; S.aca = false; paint(); }, profx: () => { S.prof = false; paint(); },
   logout: () => { S.prof = false; leave().then((ok) => { if (ok) logout(); else paint(); }); },
 });
+/* 아직 없는 기능의 단추: 조용히 있지 않고 준비 중이라고 알림(처음 쓰는 눈 검수 261224) */
+appEl.addEventListener("click", (e) => { const b = e.target.closest("[data-wait]"); if (b) toast(b.dataset.wait + josa(b.dataset.wait, "은", "는") + " " + SOON + "입니다"); });
 on(appEl, "click", "data-pg", { menus: () => { syncMenus(); fromHash(true); } });
 /* 주소가 바뀜(누른 링크 · 뒤로 · 앞으로) */
 function moved() {

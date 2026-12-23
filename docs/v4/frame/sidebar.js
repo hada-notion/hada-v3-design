@@ -2,9 +2,9 @@
 //   rail = [{ i, label, icon, cur, dot }] · subs = [{ j, label, icon, cur, grp, num, mark, markIcon, tip }] · base = 시작하기 묶음인지 · prog = { now, max, text } 또는 없음
 //   눌림 이름(data-act): rail(data-i) · sub(data-j) · menuedit · drawerx(좁은 꼴 서랍 바깥)
 // 원본: project/Full.dc.html ▼틀:위 144~164줄(서랍 바깥 · 사이드 칸 · 메인 메뉴 · 서브 메뉴 · 메뉴 편집) · ▼틀:css 69~80줄(좁은 꼴 서랍)
-// 지금 없는 것: 서브 메뉴 줄 오른쪽 '처리할 것 n건' 표시(메뉴 화면이 세는 값 — 그 화면을 붙일 때) · 메뉴 편집(눌러도 일 없음)
-import { css, esc } from "../core/dom.js?v=49b9779d";
-import { icon } from "../icons/icon.js?v=49b9779d";
+// 지금 없는 것: 서브 메뉴 줄 오른쪽 '처리할 것 n건' 표시(메뉴 화면이 세는 값 — 그 화면을 붙일 때) · 메뉴 편집(누르면 준비 중 안내)
+import { css, esc } from "../core/dom.js?v=a02a32f6";
+import { icon } from "../icons/icon.js?v=a02a32f6";
 export const sidebarCss = css`
 .sd{grid-column:1;grid-row:2;box-sizing:border-box;display:flex;min-height:0;border-right:var(--선-구분);overflow:hidden}
 .sd-rail{width:var(--크기-80);flex:none;box-sizing:border-box;padding:var(--간격-칸여백) var(--간격-기본) var(--간격-기본);display:flex;flex-direction:column;gap:var(--간격-붙임);background:var(--회색-1);border-right:var(--선-1) solid var(--틀-고리);overflow-y:auto}
@@ -45,4 +45,4 @@ export const sidebar = (o) => '<button type="button" class="sd-out" data-part="�
   '<div class="sd-sub" aria-label="서브 메뉴"><div class="sd-head">' + esc(o.head) + "</div>" +
   (o.prog ? '<div class="sd-prog" role="progressbar" aria-valuemin="0" aria-valuemax="' + o.prog.max + '" aria-valuenow="' + o.prog.now + '" aria-label="' + esc(o.prog.text) + '"><div><i style="--w:' + (o.prog.max ? Math.round(o.prog.now / o.prog.max * 100) : 0) + '%"></i></div><span>' + esc(o.prog.text) + "</span></div>" : "") +
   '<div class="sd-list">' + o.subs.map(subBtn).join("") + (o.base ? '<div class="sd-tip">1번부터 순서대로 진행</div>' : "") + "</div>" +
-  '<button type="button" class="sd-edit" data-act="menuedit">' + icon("edit", 18) + "메뉴 편집</button></div></aside>";
+  '<button type="button" class="sd-edit" data-act="menuedit" data-wait="메뉴 편집">' + icon("edit", 18) + "메뉴 편집</button></div></aside>";

@@ -3,8 +3,8 @@
 //   읽기 slice '연락처목록'(보호자id) · '학생목록'(보호자) · 저장 contactSave · siblingLink · siblingUnlink · 되돌리기 familyUndo. 약속 = 서버 저장소 docs/화면-창구-연결.md 판 135 · 규칙은 서버(docs/결정/db/보호자-형제-규칙.md)
 //   새 연락처는 번호를 적는 순간 저장. 번호가 같은 학생이 있으면 저절로 잇지 않고 묻기만. 우선 연락은 끄지 않고 다른 사람을 켜면 옮겨 감
 // 작동 원본: 서버 저장소 test/screen/v4-item.js · aside-window.html
-import { cellText, say } from "../server/rows.mjs?v=49b9779d";
-import { shared, sideRows } from "../server/side-rows.mjs?v=49b9779d";
+import { cellText, say } from "../server/rows.mjs?v=a02a32f6";
+import { shared, sideRows } from "../server/side-rows.mjs?v=a02a32f6";
 
 const num = (t) => String(t || "").replace(/\D/g, ""), PRI = "is_primary";
 const CON = [   /* 맨 앞에 관계 — 선택지가 살아 있는 목록이라 familySubs 안에서 붙임 */
@@ -58,9 +58,9 @@ export function familySubs({ call, STU, ask, rel, mine }) {
       if (await ask({ title: "형제로 이을까요?", sub: "보호자 번호가 같은 학생이 있습니다", lines: [x.name, "이으면 두 학생의 연락처를 합쳐 같이 씁니다"], ok: "형제로 잇기" })) link(x.id, run);
     };
     const real = (k) => REAL.get(k) || k, con = (k) => (draft && k === draft.id ? draft : D.find((x) => x.id === k || x.id === real(k))) || {}, txt = (k, c) => String(con(k)[c] || "");
-    /* 관계를 안 골랐으면 아직 없는 어머니 → 아버지, 둘 다 있으면 비움 */
+    /* 관계를 안 골랐으면 비운 채 저장 — 짐작해 채우면 틀린 채 남음(처음 쓰는 눈 검수 261224) */
     function create(run) {
-      const x = draft, set = {}; draft = null; x.relation = x.relation || ["어머니", "아버지"].find((t) => !D.some((y) => y.relation === t)) || "";
+      const x = draft, set = {}; draft = null;
       COLS.forEach((c) => { if (x[c.key]) set[c.key] = c.key === PRI ? "true" : x[c.key]; }); const top = x[PRI] || !D.length; D.push(x); if (top) first(x.id);
       commit(() => save({ set }), "보호자를 추가했습니다", run, { at: (r) => { if (r.born.length === 1) REAL.set(x.id, r.born[0]); }, end: same(run) }, () => { draft = Object.assign({}, x, { phone: "" }); });   /* 거절 = 창에 적은 것은 남겨 번호를 다시 적게 */
     }

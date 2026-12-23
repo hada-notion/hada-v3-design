@@ -1,9 +1,9 @@
 // 문서 화면 — 메뉴 하나가 글 한 장(매뉴얼). 어느 문서인지는 메뉴 구성의 doc(문서 key)이 정하고, 글은 서버가 준다. viewSet 과 같은 약속(show · left · editing · back · destroy)
 //   docView(host, spec, env): spec = { group, doc: { m 메뉴 구성, call 창구 } }
-import { css, on, put, style } from "../core/dom.js?v=49b9779d";
-import { docOf, docRead } from "../inputs/doc/read.js?v=49b9779d";
-import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=49b9779d";
-import { loadingBox, stateBox, stateCss } from "../page/state.js?v=49b9779d";
+import { css, on, put, style } from "../core/dom.js?v=a02a32f6";
+import { docOf, docRead } from "../inputs/doc/read.js?v=a02a32f6";
+import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=a02a32f6";
+import { loadingBox, stateBox, stateCss } from "../page/state.js?v=a02a32f6";
 
 const docCss = css`
 .dv-w{position:absolute;inset:0;overflow:auto}

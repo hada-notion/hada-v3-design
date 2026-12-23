@@ -7,11 +7,11 @@
 //   눌림 이름(data-pg): fold · close · crumb(data-i) · icon · help
 // 모양 원본: tools/menus/parts/title-row.html(화면 머리 — 이동경로 줄 높이 32 · 경로 접기 · 페이지 닫기 · 표지 40 · 제목 두 줄 · 이 화면 안내 · 탭 줄 높이)
 // 자리 기준: 서버 저장소 docs/기준/화면/시안/개별페이지-단추-시안-2판.html(경로 줄 오른쪽 끝 ^ · X, 접어도 같은 자리) · docs/결정/화면/머리접기-보조창-단추.md
-import { css, esc } from "../core/dom.js?v=49b9779d";
-import { place } from "../core/pop.js?v=49b9779d";
-import { avatar } from "../icons/avatar.js?v=49b9779d";
-import { icon } from "../icons/icon.js?v=49b9779d";
-import { picOf } from "../icons/rowicon.js?v=49b9779d";
+import { css, esc } from "../core/dom.js?v=a02a32f6";
+import { place } from "../core/pop.js?v=a02a32f6";
+import { avatar } from "../icons/avatar.js?v=a02a32f6";
+import { icon } from "../icons/icon.js?v=a02a32f6";
+import { picOf } from "../icons/rowicon.js?v=a02a32f6";
 export const pageCss = css`
 .pg{position:absolute;inset:0;display:flex;flex-direction:column;min-height:0;background:var(--회색-1);color:var(--회색-9);font-family:var(--글꼴-기본)}
 .pg-slot{display:contents}
@@ -62,7 +62,7 @@ export const pageHead = (o) => '<div class="pg-head" aria-label="화면 머리(�
   '<div class="pg-path" data-part="이동경로"><nav class="pg-nav" aria-label="이동경로">' + o.path.map((c, i) => crumb(c, i, i === o.path.length - 1, o.tone)).join("") + "</nav>" +
   '<button type="button" class="pg-pb" data-pg="fold" data-part="경로 접기" aria-expanded="' + (o.fold ? "false" : "true") + '" aria-label="' + (o.fold ? "머리 펴기" : "머리 접기") + '" title="' + (o.fold ? "머리 펴기" : "머리 접기") + '">' + icon(o.fold ? "down" : "chevup", 18, 2) + "</button>" +
   (o.close ? '<button type="button" class="pg-pb" data-pg="close" data-part="페이지 닫기" aria-label="닫기 (Esc)" title="닫기 (Esc)">' + icon("x", 18, 2) + "</button>" : "") + "</div>" +
-  (o.fold ? "" : '<div class="pg-title">' + (o.badge && o.badge.face ? avatar(o.badge.face, false, "big") : '<button type="button" class="pg-ic" data-pg="icon" aria-label="아이콘 바꾸기" title="아이콘 바꾸기"' + (o.badge && o.badge.pic ? ' style="--bg:transparent">' + picOf(o.badge.pic) : tone((o.badge || o).tone) + ">" + icon((o.badge || o).icon, 22)) + "</button>") +
+  (o.fold ? "" : '<div class="pg-title">' + (o.badge && o.badge.face ? avatar(o.badge.face, false, "big") : '<button type="button" class="pg-ic" data-pg="icon" data-wait="아이콘 바꾸기" aria-label="아이콘 바꾸기" title="아이콘 바꾸기"' + (o.badge && o.badge.pic ? ' style="--bg:transparent">' + picOf(o.badge.pic) : tone((o.badge || o).tone) + ">" + icon((o.badge || o).icon, 22)) + "</button>") +
     '<div class="pg-tt" data-part="제목 두 줄"><div class="pg-tl"><h1 class="pg-h1">' + esc(o.title) + "</h1>" + (o.state ? '<span class="pg-st">' + o.state + "</span>" : "") + "</div>" + (o.sub ? '<div class="pg-sub" data-part="제목 소속">' + esc(o.sub) + "</div>" : "") + "</div>" +
     (o.help ? '<button type="button" class="pg-help" data-pg="help" aria-label="이 화면 안내" title="이 화면 안내">' + icon("help", 15) + "</button>" : "") + "</div>") +
   (o.row ? '<div class="pg-row">' + o.row + "</div>" : "") + (o.under || "") + "</div>";
