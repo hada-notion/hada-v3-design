@@ -67,7 +67,7 @@ import { cond, condOf } from "../core/cond.mjs";
 import { dayOf, ymd as isoDay } from "../core/span.mjs";
 import { minutes } from "../cal/logic.mjs";
 import { spanCss, spanNav } from "../page/span.js";
-import { byIds, filterTest, findTest, given, kindOf, live, pinIds, alike, renamed, sayRule, ymd } from "../table/filter.mjs";
+import { byIds, filterTest, findIn, given, kindOf, live, pinIds, alike, renamed, sayRule, ymd } from "../table/filter.mjs";
 import { findInput } from "../inputs/find/draw.js";
 import { filterPop } from "./filter-pop.js";
 import { printOut } from "./print.js";
@@ -255,9 +255,9 @@ export function page(box, o, hk) {
   const shown = (L, c, row) => { const e = L.est ? L.est(row, c.key) : "", say = inputOf(c).say; return e ? e + EST : say ? say(c, L.value(row, c.key)) : String(L.text(row, c.key)); };
   /* 지금 걸린 거름 → (줄 → 남는가) 또는 null */
   function sieve(i) {
-    const t = T[i], L = listOf(i), S = t.tbl.state(), f = filterTest(S.filter, (k) => S.cols[k].filter, L.value, ymd(new Date())), q = findTest(P.q, P.typing), n = P.cutOn && C ? C[P.cut] : null, w = wordHit(t); if (!f && !q && !n && !w) return null;
-    const cols = S.order.map((k) => t.colOf[k]);
-    return (row) => (!n || inCut(n, L, row)) && (!w || w((k) => L.value(row, k))) && (!f || f(row)) && (!q || q(cols.map((c) => ({ t: shown(L, c, row), name: c.lead === true, date: c.input === "날짜" }))));
+    const t = T[i], L = listOf(i), S = t.tbl.state(), f = filterTest(S.filter, (k) => S.cols[k].filter, L.value, ymd(new Date())), n = P.cutOn && C ? C[P.cut] : null, w = wordHit(t), cols = S.order.map((k) => t.colOf[k]);
+    const base = (row) => (!n || inCut(n, L, row)) && (!w || w((k) => L.value(row, k))) && (!f || f(row)), q = findIn(P.q, P.typing, t.rows.filter(base), (row) => cols.map((c) => ({ t: shown(L, c, row), name: c.lead === true, date: c.input === "날짜" })));
+    return f || q || n || w ? (row) => base(row) && (!q || q(row)) : null;
   }
   const inCut = (n, L, row) => n.hit(isoDay(new Date()))((k) => L.value(row, k));
   const cutting = () => !!C && P.cutOn;

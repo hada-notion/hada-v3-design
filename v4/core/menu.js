@@ -14,7 +14,7 @@ export const menuCss = css`
 .mn-l{flex:1}
 .mn-s{font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-6)}
 .mn-line{flex:none;margin:var(--간격-붙임) 0;border-top:var(--선-구분)}
-.mn-pop{position:fixed;left:0;top:0;z-index:var(--층-팝오버);width:max-content;min-width:var(--크기-200);margin:var(--pop-y) 0 0 var(--pop-x)}
+.mn-pop{position:fixed;inset:0 auto auto 0;border:0;color:inherit;width:max-content;min-width:var(--크기-200);margin:var(--pop-y) 0 0 var(--pop-x)}
 .mn-pop .mn-b:focus{background:var(--회색-2);outline:none}
 `;
 export const menuHtml = (label, items) => '<div class="mn" role="menu" aria-label="' + esc(label) + '">' + items.map((m) => (m.line ? '<span class="mn-line" role="separator"></span>' : "") +
@@ -25,7 +25,7 @@ export function popMenu(o) {
   const again = cur && o.from && cur.from === o.from; if (cur) cur.close(); if (again) return;
   style(menuCss);
   const box = document.createElement("div"), was = document.activeElement; box.innerHTML = menuHtml(o.label, o.items);
-  const el = box.firstChild, B = [...el.querySelectorAll(".mn-b")]; el.classList.add("mn-pop"); document.body.appendChild(el);
+  const el = box.firstChild, B = [...el.querySelectorAll(".mn-b")]; el.classList.add("mn-pop"); el.setAttribute("popover", "manual"); document.body.appendChild(el); el.showPopover();   /* 맨 위 층 — 휴대폰의 보조창에도 가려지지 않게 */
   const a = o.from && o.from.getBoundingClientRect(), gap = parseFloat(getComputedStyle(el).paddingTop), at = (n, size, max) => Math.max(gap, Math.min(n, max - size - gap)) + "px";
   el.style.setProperty("--pop-x", at(a ? a.right - el.offsetWidth : o.x, el.offsetWidth, window.innerWidth)); el.style.setProperty("--pop-y", at(a ? a.bottom : o.y, el.offsetHeight, window.innerHeight));
   const stop = new AbortController(), out = (e) => { if (e.type === "blur" || !(e.target instanceof Node) || !(el.contains(e.target) || (o.from && o.from.contains(e.target)))) close(); };

@@ -75,8 +75,7 @@ function paint() {
   }
   // 관 선택
   gEl.innerHTML = GP.page(heroB(),
-    GP.bcol(GP.bhead(esc(ACA.name() || '학원'), '어느 관으로 들어가시겠습니까?', '마지막으로 쓴 관이 맨 위에 옵니다.') + bList() +
-      GP.bnote('고르면 그 관으로 열립니다. 들어간 뒤에는 왼쪽 위 학원 칸에서 관을 바꿀 수 있습니다.'))) + profHtml();
+    GP.bcol(GP.bhead(esc(ACA.name() || '학원'), '어느 관으로 들어가시겠습니까?') + bList())) + profHtml();
   if (!gEl.contains(document.activeElement)) { gEl.tabIndex = -1; gEl.focus({ preventScroll: true }); }
 }
 export function logout() { try { sessionStorage.removeItem(INK); } catch (e) {} S.view = ''; S.prof = false; G.user = null; G.br = null; save(); SRV.logout(); window.hadaMe = null; paint(); }

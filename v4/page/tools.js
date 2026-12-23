@@ -25,6 +25,8 @@ export const toolsCss = css`
 [data-vw="phone"] .pl{flex-wrap:wrap;justify-content:flex-end;gap:var(--간격-2)}
 [data-vw="phone"] .pl-c+:not(.pl-c){margin-left:auto}   /* 칩은 왼쪽 시작선 · 단추는 오른쪽 끝 */
 [data-vw="phone"] .pl-b{width:var(--크기-32)}
+[data-vw="phone"] .pl-b:is([data-k="print"],[data-k="aside"]){display:none}   /* 휴대폰: 인쇄할 일이 없고 보조창은 줄을 누르면 화면 가득 열림(대표 261224) */
+[data-vw="phone"] .pl-find{flex:1 1 var(--크기-120);width:auto}   /* 찾기를 열어도 한 줄 */
 [data-vw="phone"] .pl-c{padding:0 var(--간격-붙임);gap:var(--간격-붙임)}
 [data-vw="phone"] .pl-cn:first-child{display:none}
 .pl-cv *{font-size:inherit;font-weight:inherit}
