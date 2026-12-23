@@ -2,11 +2,11 @@
 //   talk(host, { at { m 방, off() }(server/thread.mjs), count 읽기 전에 보일 수, me 내 이름, notice, full 모두 보임 }) → { editing(), destroy() }
 //   키: Enter 보내기 · Shift+Enter 줄바꿈 · Esc 답글 풀기 → 쓰는 칸 닫기
 // 모양 원본: 서버 저장소 docs/기준/화면/시안/보기-시안-41판.html 피드(cm2 · cmBox) · 규칙: 보기-어긋남-261219.md 19장
-import { ask } from "../core/ask.js?v=402010ef";
-import { css, esc, put, style } from "../core/dom.js?v=402010ef";
-import { avatar } from "../icons/avatar.js?v=402010ef";
-import { icon } from "../icons/icon.js?v=402010ef";
-import { LIKE, tree } from "../server/thread.mjs?v=402010ef";
+import { ask } from "../core/ask.js?v=2fefe405";
+import { css, esc, put, style } from "../core/dom.js?v=2fefe405";
+import { avatar } from "../icons/avatar.js?v=2fefe405";
+import { icon } from "../icons/icon.js?v=2fefe405";
+import { LIKE, tree } from "../server/thread.mjs?v=2fefe405";
 const talkCss = css`
 .tk{display:flex;flex-direction:column;gap:var(--간격-기본);cursor:default;font-size:var(--글자-14);color:var(--회색-9)}
 .tk [hidden]{display:none}

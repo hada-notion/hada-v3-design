@@ -4,9 +4,9 @@
 //     none = 일정이 없을 때 머리 아래 한 줄 · 눌림 이름(data-pg): day(data-day) 날짜 숫자 → 그 주 · ev(data-id) 일정 · bundle(data-id) 묶음 · more(data-day) 더보기
 // 모양 원본: tools/parts/tpl/cal-month.html · cal-week.html(왼쪽 띠 3 + 연한 바탕 · 제목 굵게 · 날짜 동그라미 24 · 시각 칸 64 · 이어지는 막대 ‹ ›) · tools/menus/parts/cal-lib.js
 // 규칙: 겹침 = 주간 나란히(통합일정의 수업은 하나로 묶음 — 대표 261223) · 월간 넘침 = '+n개 더보기' · 타임라인 0~24시가 화면에 가득(서버 저장소 docs/결정/화면/캘린더-눈금-간격.md) · 띠 + 바탕, 점 없음
-import { css, esc } from "../core/dom.js?v=402010ef";
-import { icon } from "../icons/icon.js?v=402010ef";
-import { DAY, HOUR, bundle, clock, lanes, monthWeeks, onDay, split, weekOf } from "./logic.mjs?v=402010ef";
+import { css, esc } from "../core/dom.js?v=2fefe405";
+import { icon } from "../icons/icon.js?v=2fefe405";
+import { DAY, HOUR, bundle, clock, lanes, monthWeeks, onDay, split, weekOf } from "./logic.mjs?v=2fefe405";
 
 export const calCss = css`
 .cx{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;overflow-y:auto}   /* 표와 같음: 제목 시작선에서 오른쪽 · 아래 끝까지 가득(대표 261223) */
@@ -58,6 +58,8 @@ button.cx-n:hover{background:var(--회색-2)}
 .cx-l{position:absolute;left:0;right:0;top:calc(var(--s) * 100%);border-top:var(--선-굵게) solid var(--캘린더-지금선);pointer-events:none}
 .cx-k{position:absolute;top:calc(var(--s) * 100%);height:calc((var(--e) - var(--s)) * 100% - var(--선-1));left:calc(var(--i) / var(--n) * 100% + var(--간격-2));width:calc(100% / var(--n) - var(--간격-붙임));padding:var(--간격-1) var(--간격-붙임) 0 var(--간격-7);line-height:1.4;word-break:break-all;display:flex;align-items:flex-start}
 .cx-k i{display:block;white-space:nowrap}
+.cx-k{container-type:size}
+@container (height < 2.1em){.cx-k i{display:none}.cx-k span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}}   /* 두 줄이 다 안 들어가는 낮은 칸 = 이름 한 줄만(대표 261223), 시각은 마우스를 올리면 */
 .cx-p{width:var(--크기-280);box-sizing:border-box;max-height:var(--크기-340);display:flex;flex-direction:column;background:var(--회색-1);border-radius:var(--모서리-4);box-shadow:var(--그림자-팝오버)}
 .cx-pt{flex:none;padding:var(--간격-칸여백) var(--간격-묶음) var(--간격-기본);font-size:var(--글자-14);font-weight:var(--굵기-700)}
 .cx-pl{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:var(--간격-붙임);padding:0 var(--간격-칸여백) var(--간격-칸여백)}
