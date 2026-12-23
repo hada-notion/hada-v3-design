@@ -70,6 +70,7 @@ export function serverList(m, own, SPEC, whose) {
   }
   /* 고를 줄이 그 관의 것만(항목의 pickAt = 그 보기에서 소속 관이 든 열): 관의 줄이면 그 줄의 관, 아니면 지금 관. 닫힌 칸은 모든 줄에서 이름을 찾음 */
   function narrow(row, col) {
+    const own = X.narrow && X.narrow(row, col); if (own) return own;
     const f = m.fields.find((x) => x.key === col), c = COLS[col]; if (!f || !f.pickAt || !c || !c.opts) return null;
     const b = m.table === "branches" ? row.slice(4) : HERE(), ok = new Set(all(f.pick).filter((x) => at(x, f.pickAt).includes(b)).map((x) => at(x, "이름"))); return { opts: () => c.opts().filter((o) => ok.has(o.v)) };
   }
@@ -184,7 +185,7 @@ export function serverList(m, own, SPEC, whose) {
   }
   const headIs = m.fields.find((f) => f.key === headKey(m)), ownIs = headIs && headIs.key !== m.title && headIs.link && SPEC.at(headIs.link);
   /* 개별 페이지의 탭: 정보 · 이 줄의 것만 담은 다른 메뉴의 표 */
-  const itemTab = (p) => Object.assign({ key: p.key, label: p.label }, p.info ? INFO : TABLE, p.wait ? { wait: true } : p.days ? { spec: (row) => dayList(p.days, SPEC, { by: p.by, id: row.slice(4) }, { call, branch }) } : p.menu ? { spec: (row) => { const d = dayAt(row); return serverList(p.menu, SPEC.own[p.menu.key], SPEC, { by: p.by, id: row.slice(4), row, key: m.key, range: d ? { from: d, to: d } : null }); } } : {});
+  const itemTab = (p) => Object.assign({ key: p.key, label: p.label }, p.info ? INFO : TABLE, p.wait ? { wait: true } : p.days ? { panel: p.panel, spec: (row) => dayList(p.days, SPEC, { by: p.by, id: row.slice(4) }, { call, branch }) } : p.menu ? { spec: (row) => { const d = dayAt(row); return serverList(p.menu, SPEC.own[p.menu.key], SPEC, { by: p.by, id: row.slice(4), row, key: m.key, range: d ? { from: d, to: d } : null }); } } : {});
   /* 추가할 수 있는가: 서버가 꼭 있어야 할 칸을 알려 주고 · 그 칸을 모두 여기서 적을 수 있고 · 늘 거는 조건의 값을 새 줄에 넣을 수 있을 때 */
   const adds = (!whose || m.own || m.tie) && m.table && need.length && need.every((k) => COLS[k] && !COLS[k].ro) && Object.keys(m.where || {}).every((k) => k === "not" || m.set || (COLS[k] && COLS[k].c));
   const optsOf = (k) => { const c = COLS[k], L = c && c.opts; return ((typeof L === "function" ? L() : L) || []).map((x) => (typeof x === "object" ? x : { v: x })); };

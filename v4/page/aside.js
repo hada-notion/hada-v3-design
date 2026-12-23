@@ -1,9 +1,8 @@
 // 보조창 틀(오른쪽) — 머리(단추 줄: 돌아가기 · ⤢ 크게 보기 · ⋯ · 닫기 X / 표지 · 제목 두 줄 · 오른쪽 끝 상태 배지 / 탭 줄 — 대표 261223) + 본문 자리. asideFrame() → 뼈대 글(머리 자리 + 본문 자리 .as-body — 본문은 부르는 쪽이 놓는다) · asideHead({ title, state 상태 배지(그린 글 — 제목이 길면 제목이 줄어듦), sub 정보 두 가지, icon, tone [바탕, 글자], back, expand, more, tab }) → 머리 글
-//   back = 한 단계 들어왔을 때만 돌아가기. expand = 크게 보기(개별 페이지로) 단추를 둘지. more = ⋯ 단추를 둘지. tab = 탭 이름(지금은 정보 하나) · 눌림 이름(data-pg): asideback · expand · asidemore(줄 메뉴) · asidex
+//   back = 한 단계 들어왔을 때만 돌아가기. expand = 크게 보기(개별 페이지로) 단추를 둘지. more = ⋯ 단추를 둘지. tab = 탭 이름 하나 또는 여럿(서버 구성의 탭 panel) · cur 고른 차례 · 눌림 이름(data-pg): asideback · expand · asidemore(줄 메뉴) · asidex
 // 원본: tools/parts/tpl/aside-head.html(보조창 머리 — 단추 28 아이콘 16 · 제목 16 굵게), 배치는 대표가 고른 시안 261223 · tools/menus/parts/aside-lib.js(폭 380 · 왼쪽 선 · 본문 여백 24)
 // 자리 기준: 서버 저장소 docs/결정/화면/머리접기-보조창-단추.md(보조창 머리 = ⤢ · ⋯ · X 를 제목 줄 끝)
 // 폭: 왼쪽 끝을 끌어 기본(380) ~ 본문의 절반(대표 261223). ← → = 한 칸씩 · 두 번 누르면 기본. 이 브라우저에 기억하고 모든 메뉴가 같은 폭을 씀. asideGrip(자리) = 손잡이를 받는 일(자리마다 한 번)
-// 지금 없는 것: 정보 말고 다른 탭(그 메뉴를 만들 때)
 import { css, esc } from "../core/dom.js";
 import { slideIn, slideOut, still } from "../core/move.js";
 import { avatar } from "../icons/avatar.js";
@@ -45,7 +44,7 @@ export const asideHead = (o) => '<div class="as-head"><div class="as-bar">' + (o
   '<div class="as-btns">' + (o.expand ? btn("expand", "expand", "확대 — 개별 페이지로 열기") : "") + (o.more ? btn("asidemore", "more", "더 보기") : "") + btn("asidex", "x", "보조창 닫기 (Esc)") + "</div></div>" +
   '<div class="as-id">' + (o.face ? avatar(o.face, false, "big") : o.pic ? '<span class="as-ic" style="--bg:transparent">' + picOf(o.pic) + "</span>" : '<span class="as-ic" style="--bg:var(--' + o.tone[0] + ");--ink:var(--" + o.tone[1] + ')">' + icon(o.icon, 22) + "</span>") +
   '<div class="as-tt"><div class="as-t">' + esc(o.title) + "</div>" + (o.sub.length ? '<div class="as-sub">' + o.sub.map((x, i) => (x.go ? '<button type="button" class="as-go" data-pg="owner" data-i="' + i + '">' + esc(x.label) + "</button>" : esc(x.label))).join(" · ") + "</div>" : "") + "</div>" + (o.state ? '<span class="as-st">' + o.state + "</span>" : "") + "</div>" +
-  (o.tab ? tabs({ tabs: [{ label: o.tab }], cur: 0 }) : "") + "</div>";
+  (o.tab ? tabs({ tabs: [].concat(o.tab).map((label) => ({ label })), cur: o.cur || 0 }) : "") + "</div>";
 /* 움직임(대표 261223): asideMove(보조창 자리, 'in' 열 때 | 'out' 지우기 직전 | 'deep' 한 단계 들어감 | 'back' 돌아옴) */
 export function asideMove(slot, how) {
   const el = slot.querySelector(".as"); if (how === "in") return slideIn(el, "r"); if (how === "out") return slideOut(el, slot.parentElement, "r");

@@ -103,7 +103,7 @@ export function serverRows(call, o) {
     const young = [...born].filter((row) => !r.rows.some((x) => keyOf(x.row) === row)).map((row) => [row, D.get(row)]);
     raw.clear(); S.clear(); stale.clear(); gone.clear(); young.forEach(([row, v]) => put(row, v)); const rows = r.rows.map(keep), names = r.rows.length ? Object.keys(r.rows[0].cells) : [];
     [...D.keys()].forEach((k) => { if (!raw.has(k)) D.delete(k); });
-    return { ok: true, rows, names, sum: r.sum, locked: Object.keys(o.cols).filter((k) => rows.length && !rows.some((w) => (o.cols[k].tie ? tiesOf(w, k) : seat(w, k)))) };
+    return { ok: true, rows, names, sum: r.sum, locked: Object.keys(o.cols).filter((k) => rows.length && !rows.some((w) => (o.cols[k].mark ? !((raw.get(w) || {})[k] || {}).hidden : o.cols[k].tie ? tiesOf(w, k) : seat(w, k)))) };
   }); });
 
   // ── 칸 고치기 ──
@@ -111,6 +111,7 @@ export function serverRows(call, o) {
   /* 칸 하나 → 보낼 것들. 표시 칸(also)은 켜져 있으면 끄고, 되돌리기로 켜져 있던 그 값이 돌아오면 다시 켬 */
   function jobs(x, back) {
     const c = o.cols[x.col], C = raw.get(x.row) || {}; if (c.tie) { const now = tiesOf(x.row, x.col), z = now ? retie(c.tie, now, x.v) : { why: NO }; return z.why ? z : Object.assign(z, { L: [] }); }
+    if (c.mark) { const z = c.mark(x.row, x.v); return z.why || !z.cell ? { why: z.why, L: [] } : { L: [{ cell: z.cell, src: z.cell.src, v: "true" }] }; }   /* 딸린 줄 가운데 하나를 켜는 칸 */
     const p = seat(x.row, x.col); if (!p) return { why: NO };
     const z = toSrv(x.col, x.v); if (z.why) return z;
     const L = str(p.cell) === z.v ? [] : [{ cell: p.cell, src: p.src, v: z.v }], f = c.also && C[c.also], id = at(x.row, x.col) + "|";

@@ -32,6 +32,7 @@ test('켜 둔 탭: 여는 메뉴가 아직 꺼져 있어도 ready 가 있는 탭
   const day = { key: '학생/학생일정', name: '학생일정', nav: 'month', view: '통합캘린더', views: ['월간', '주간'], chips: ['상담'], fields: [], tabs: [], pages: [] }, tab = (o) => Object.assign({ key: 'page:일정', name: '일정', open: '학생/학생일정', by: 'student', views: ['월간', '일정목록'] }, o);
   const at = (on) => { const S = menuSpec(async () => ({ ok: true, menus: [{ key: '학생', menus: [{ key: '학생/학생 목록', ready: true }, day] }] }), { getItem: () => '{', setItem() {} }, on); return S.read().then(() => S.at); }, tabs = (p, f) => pages({ key: '학생/학생 목록', nav: 'tab', pages: [p] }, f).map((x) => [x.label, x.by, !!x.days]);
   const f = await at(false); assert.equal(f('학생/학생일정'), undefined); assert.deepEqual(tabs(tab(), f), []); assert.deepEqual(tabs(tab({ ready: true }), f), [['일정', 'student', true]]);
+  assert.deepEqual([{}, { panel: true }].map((x) => !!pages({ key: '가/나', nav: 'tab', pages: [tab(Object.assign({ ready: true }, x))] }, f)[0].panel), [false, true]);   /* panel = 보조창에도 두는 탭 */
 });
 test('탭마다 표가 따로인 메뉴', () => { const T = [{ key: 'a', name: '원부', view: '원부', cols: ['가'] }, { key: 'b', name: '출석부', view: '출석부', views: ['교차표'], part: '출석부' }]; assert.deepEqual(sheets({ key: 'k', nav: 'tab', tabs: T, fields: [] }).map((t) => [t.label, !!t.menu, !!t.wait]), [['원부', true, false], ['출석부', true, false]]); assert.equal(sheets({ key: 'k', nav: 'tab', view: 'x', tabs: T }), null); });
 test('여럿을 담는 칸: 서버 글 ↔ 쉼표 글 · id ↔ 이름', () => {
