@@ -4,10 +4,10 @@
 // 자리 기준: 서버 저장소 docs/결정/화면/머리접기-보조창-단추.md(보조창 머리 = ⤢ · ⋯ · X 를 제목 줄 끝)
 // 폭: 왼쪽 끝을 끌어 기본(380) ~ 본문의 절반(대표 261223). ← → = 한 칸씩 · 두 번 누르면 기본. 이 브라우저에 기억하고 모든 메뉴가 같은 폭을 씀. asideGrip(자리) = 손잡이를 받는 일(자리마다 한 번)
 // 지금 없는 것: 정보 말고 다른 탭(그 메뉴를 만들 때)
-import { css, esc } from "../core/dom.js?v=200f79ba";
-import { slideIn, slideOut, still } from "../core/move.js?v=200f79ba";
-import { icon } from "../icons/icon.js?v=200f79ba";
-import { tabs } from "./tabs.js?v=200f79ba";
+import { css, esc } from "../core/dom.js?v=338a43e3";
+import { slideIn, slideOut, still } from "../core/move.js?v=338a43e3";
+import { icon } from "../icons/icon.js?v=338a43e3";
+import { tabs } from "./tabs.js?v=338a43e3";
 export const asideCss = css`
 .as{position:relative;width:clamp(var(--보조창-폭-최소),var(--as-w,var(--보조창-폭-기본)),max(var(--보조창-폭-최소),50%));flex:none;box-sizing:border-box;display:flex;flex-direction:column;min-height:0;background:var(--회색-1);border-left:var(--선-구분)}
 .as-rs{position:absolute;z-index:var(--층-겹침);top:0;bottom:0;left:calc(var(--간격-9) / -2);width:var(--간격-9);cursor:col-resize;touch-action:none;outline:none}

@@ -1,7 +1,7 @@
 // 서버 연결 한 곳 — 로그인(구글) · 처음 설정 · me · 창구 부르기.
 // 원본 tools/server.js 를 그대로 옮김(값 · 이름 · 순서 같음). 걷은 것: 예시 길 판정(V4는 서버 길 하나) · 옛 화면용 옵션 저장 거울 · 실시간 알림(live) · 접속자 표시(presence) — 그것을 쓰는 화면 부품을 붙일 때 원본에서 다시 가져옴.
 // 칸 · 문구 원본 = 서버 저장소 docs/화면-창구-연결.md. 키는 공개용(publishable) — 비밀값 아님.
-// 쓰는 법: import { SRV } from "./server.js?v=200f79ba" — SRV.login() · session() · call({op:…}) · logout() · keep() · check() · setupNeeded() · setup()
+// 쓰는 법: import { SRV } from "./server.js?v=338a43e3" — SRV.login() · session() · call({op:…}) · logout() · keep() · check() · setupNeeded() · setup()
 export const SRV = (function () {
   var BASE = 'https://twczhsxybkcvjkdfdxvs.supabase.co', REGION = 'ap-northeast-1', KEY = 'sb_publishable_Ha19iV4Th5SNRkKZSNtLdw_QBjIHU49';
   /* REGION = 그 DB가 있는 지역(BASE · KEY 와 함께 바뀜). 창구를 DB 옆에서 돌림 — 비우면 부른 사람과 가까운 곳에서 돎. 머리글(x-region)은 CORS 에서 막혀 주소에 붙임 */

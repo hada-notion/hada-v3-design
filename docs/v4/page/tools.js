@@ -7,8 +7,8 @@
 // 자리 기준: 서버 저장소 docs/결정/화면/머리접기-보조창-단추.md(보조창 단추 = 도구 단추 맨 끝) · 보기설정-줄-아이콘.md(아이콘만 · 초기화 · 저장과 도구 단추가 한 줄)
 //   켜진 것 칩 = tools/menus/parts/core/02-markup.txt 설정 줄의 칩(높이 28 · 강조 연한 바탕 · 강조 글자 · × 24) — 초기화 · 저장과 도구 단추 사이 같은 줄(좁으면 말줄임)
 // 지금 일이 있는 단추: search(찾기 칸) · settings(보기 설정 줄 여닫기) · add(새 줄 등록) · aside(보조창 여닫기) · 보기 설정 줄의 초기화 · 저장 · 필터 · 정렬 · 그룹화 · 숨기기. 나머지는 단추만 제자리에 있다.
-import { css, esc } from "../core/dom.js?v=200f79ba";
-import { icon } from "../icons/icon.js?v=200f79ba";
+import { css, esc } from "../core/dom.js?v=338a43e3";
+import { icon } from "../icons/icon.js?v=338a43e3";
 export const toolsCss = css`
 .pl{flex:none;margin-left:auto;display:flex;align-items:center;gap:var(--간격-붙임);padding-bottom:var(--간격-붙임)}
 .pl-b[aria-pressed="true"],.pl-b[aria-pressed="true"]:hover{background:var(--강조-연한바탕);color:var(--강조)}
@@ -46,7 +46,7 @@ const BTN = {
 export const toolBtns = (o) => '<div class="pl" data-part="도구 단추">' + (o.lead || "") + (o.chips || []).map((c) => '<button type="button" class="pl-c' + (c.dirty ? " dty" : "") + (c.cut ? ' cut" data-pg="cut" aria-pressed="' + !!c.on + '"' : '" data-pg="fchip" data-i="' + c.i + '" aria-haspopup="listbox"') + ' title="' + esc(c.t) + '"><span class="pl-cn">' + esc(c.name) + '</span><span class="pl-cv">' + c.face + "</span>" + (c.more ? '<span class="pl-cn">외 ' + c.more + "</span>" : "") + (c.cut ? (c.on ? icon("x", 14, 2) : "") : icon("down", 14, 2)) + "</button>").join("") + o.keys.map((k) => { const [ic, label, on, dty, has] = BTN[k](o);
   return (k === "search" && o.find ? '<span class="pl-find"></span>' : "") + '<button type="button" class="tbn mid pl-b' + (dty ? " dty" : has ? " has" : "") + '" data-pg="tool" data-k="' + k + '" aria-label="' + esc(label) + '" title="' + esc(label) + '"' + (on === "" ? "" : ' aria-pressed="' + (on ? "true" : "false") + '"') + ">" + icon(ic, 18) + "</button>"; }).join("") + "</div>";
 const VIEW = [["filter", "filter", "필터"], ["sort", "sort", "정렬"], ["group", "layers", "그룹화"], ["hide", "eye", "숨기기"], ["layout", "table", "레이아웃"]];
-const POP = { filter: true, sort: true, group: true, hide: true };   /* 누르면 판이 뜨는 도구 */
+const POP = { filter: true, sort: true, group: true, hide: true, layout: true };   /* 누르면 판이 뜨는 도구 */
 export const toolRow = (o) => '<div class="ps" role="toolbar" aria-label="보기 설정">' +
   (o.dirty ? '<button type="button" class="ps-t" data-pg="view" data-k="reset" aria-label="변경된 도구 모두 초기화">초기화</button><button type="button" class="ps-t main" data-pg="view" data-k="save" aria-label="변경된 도구 모두 저장">저장</button><span class="ps-bar" aria-hidden="true"></span>' : "") +
   (o.chips.length ? '<div class="ps-on" aria-label="켜진 보기 설정">' + o.chips.map((c) => '<span class="ps-chip' + (o.was[c.k] ? " dty" : "") + '" data-chip="' + c.k + '" title="' + esc(c.t) + '"><span class="ps-ct">' + esc(c.t) + '</span><button type="button" class="ps-x" data-pg="chipx" data-k="' + c.k + '"' + (c.col ? ' data-c="' + esc(c.col) + '"' : "") + (c.k === "filter" ? ' data-i="' + c.i + '"' : "") + ' aria-label="' + esc(c.t) + ' 풀기" title="' + esc(c.t) + ' 풀기">' + icon("x", 12, 2) + "</button></span>").join("") + "</div>" : "") +
