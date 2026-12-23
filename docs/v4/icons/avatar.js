@@ -1,7 +1,7 @@
 // 사람 동그라미 — 직원 이름 앞의 첫 글자. 색은 이름으로 정해져 어디서나 같다(학생은 둥근 사각 rowicon.js).
 //   avatar(이름, 연하게) → 글 · people(이름 글 'ㄱ, ㄴ', 연하게) → 사람마다 동그라미 + 이름. 연하게 = 피드 · 댓글의 얼굴(22 · 연한 바탕 + 진한 글자)
 // 규칙: 서버 저장소 docs/기준/화면/보기-어긋남-261219.md 19장(직원 = 동그라미 · 첫 글자) · 색 셈 원본: tools/menus/parts/chartfeed-lib.js
-import { css, esc, style } from "../core/dom.js?v=b94e885a";
+import { css, esc, style } from "../core/dom.js?v=b29d0833";
 const avatarCss = css`
 .av{flex:none;box-sizing:border-box;width:var(--크기-20);height:var(--크기-20);display:inline-flex;align-items:center;justify-content:center;border-radius:var(--모서리-원);background:var(--bg);color:var(--회색-1);font-size:var(--글자-11);font-weight:var(--굵기-600);line-height:1}
 .av.soft{width:var(--크기-22);height:var(--크기-22);color:var(--ink);font-size:var(--글자-12)}

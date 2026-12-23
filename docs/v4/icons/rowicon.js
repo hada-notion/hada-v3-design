@@ -3,8 +3,8 @@
 //   linked(같은 꼴, 이름 글) → 칸 안 이어진 값 = 표지 16(바탕 없이 색 선만) + 이름 · linkMark(같은 꼴) → 그 표지만
 // 규칙: docs/기준/화면/아이콘-제목-경로.md 2장(크기 넷) · 서버 저장소 docs/결정/화면/줄-아이콘.md(모양 = 그 메뉴 사이드 아이콘 · 색 = 보기 색, 학생 줄만 상태 색)
 // 모양 원본: tools/parts/tpl/table-grid.html 이름 칸 앞 아이콘 상자 · tools/parts/values/values.json 표지-줄(20 · 모서리-작은) · 표지-줄-그림(12 · 굵기 2)
-import { css, style } from "../core/dom.js?v=b94e885a";
-import { icon } from "./icon.js?v=b94e885a";
+import { css, style } from "../core/dom.js?v=b29d0833";
+import { icon } from "./icon.js?v=b29d0833";
 
 export const rowIconCss = css`
 .ri{flex:none;box-sizing:border-box;width:var(--크기-20);height:var(--크기-20);display:inline-flex;align-items:center;justify-content:center;overflow:hidden;border-radius:var(--모서리-작은);background:var(--bg);color:var(--ink)}

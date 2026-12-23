@@ -1,11 +1,11 @@
 // 메뉴 구성의 실행(acts) → 줄 메뉴의 일(view/page.js jobs). 어느 메뉴인지 모른다.
 //   actJobs(L, { STU 줄(server/rows.mjs), call 창구, H 물을 창의 재료(form.js), branch() 지금 관 }) → [일]. 일 = page.js 의 일 + { fits(줄) 그 줄에 맞는가, many 여러 줄도, danger 빨간 글, more 목록이 바뀔 수 있어 뒤에 다시 읽음, open(o) 물을 칸이 있으면 창을 엶 }
-//     하는 일은 하나: set 칸 값(되돌리기 됨) · op 창구 말(줄마다 한 번 · 되돌리기 없음) · add 딸린 줄 추가(되돌리기 = 휴지통) · drop 딸린 줄 휴지통(되돌리기 됨) · copy [열] 그 열들을 그대로 옮긴 새 줄(물은 칸이 덮어씀 · 되돌리기 = 휴지통)
+//     하는 일은 하나: set 칸 값(되돌리기 됨) · op 창구 말(줄마다 한 번 · 되돌리기 없음 — make { table, as, set } 가 있으면 물은 값으로 그 표에 하나를 먼저 만들어 그 id 를 as 로 같이 보냄) · add 딸린 줄 추가(되돌리기 = 휴지통) · drop 딸린 줄 휴지통(되돌리기 됨) · copy [열] 그 열들을 그대로 옮긴 새 줄(물은 칸이 덮어씀 · 되돌리기 = 휴지통)
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 160 · 161
-import { condOf } from "../core/cond.mjs?v=b94e885a";
-import { ymd } from "../core/span.mjs?v=b94e885a";
-import { cellText, idsOf, say } from "../server/rows.mjs?v=b94e885a";
-import { askForm } from "./form.js?v=b94e885a";
+import { condOf } from "../core/cond.mjs?v=b29d0833";
+import { ymd } from "../core/span.mjs?v=b29d0833";
+import { cellText, idsOf, say } from "../server/rows.mjs?v=b29d0833";
+import { askForm } from "./form.js?v=b29d0833";
 
 export function actJobs(L, X) {
   const { STU, call } = X, text = (row) => (k) => cellText(STU.cell(row, k)), send = (op) => Promise.resolve(call(op)).then((r) => r || { ok: false, why: "net" }, () => ({ ok: false, why: "net" }));
@@ -23,7 +23,11 @@ export function actJobs(L, X) {
         return n ? { ok: true, items: list.filter((q) => !lost.has(q.row)), n, say: r.ok ? "" : r.why } : r;
       },
       back: (items, rows, undo) => STU.save(items.map((q) => ({ row: q.row, col: q.col, v: undo ? q.was : q.v })), undo) }),
-    op: (a) => ({ icon: "check", numbers: true, more: true, run: (rows, x) => each(rows, (row) => STU.run(([id]) => Object.assign({ op: a.op, [a.by]: id }, a.args, x.v), [row])) }),
+    op: (a) => ({ icon: a.make ? "plus" : "check", numbers: true, more: true,
+      async run(rows, x) {
+        let v = x.v, fresh = null; if (a.make) { const r = await send({ op: "create", branch: X.branch(), items: [{ t: a.make.table, values: Object.assign({}, a.make.set, v) }] }); if (!r.ok) return bad(r); fresh = [{ t: a.make.table, id: r.made[0].id }]; v = { [a.make.as]: fresh[0].id }; }
+        const r = await each(rows, (row) => STU.run(([id]) => Object.assign({ op: a.op, [a.by]: id }, a.args, v), [row])); if (fresh && !r.ok) await put("trash", fresh); return r;   /* 한 줄도 못 하면 새로 만든 것을 거둠 */
+      } }),
     add: (a) => ({ icon: "plus", more: true,
       run: (rows, x) => each(rows, async (row) => { const r = await send({ op: "create", branch: X.branch(), items: [{ t: a.add.table, values: Object.assign({ [a.add.by]: row.slice(4) }, x.v) }] }); return r.ok ? { ok: true, items: r.made.map((m) => ({ t: a.add.table, id: m.id })) } : r; }),
       back: (items, rows, undo) => put(undo ? "trash" : "restore", items) }),
