@@ -3,13 +3,12 @@
 //   읽기 slice '연락처목록'(보호자id) · '학생목록'(보호자) · 저장 contactSave · siblingLink · siblingUnlink · 되돌리기 familyUndo. 약속 = 서버 저장소 docs/화면-창구-연결.md 판 135 · 규칙은 서버(docs/결정/db/보호자-형제-규칙.md)
 //   새 연락처는 번호를 적는 순간 저장. 번호가 같은 학생이 있으면 저절로 잇지 않고 묻기만. 우선 연락은 끄지 않고 다른 사람을 켜면 옮겨 감
 // 작동 원본: 서버 저장소 test/screen/v4-item.js · aside-window.html
-import { cellText, say } from "../server/rows.mjs?v=091d5afa";
-import { shared, sideRows } from "../server/side-rows.mjs?v=091d5afa";
+import { cellText, say } from "../server/rows.mjs?v=a485a5b7";
+import { shared, sideRows } from "../server/side-rows.mjs?v=a485a5b7";
 
 const num = (t) => String(t || "").replace(/\D/g, ""), PRI = "is_primary";
-const CON = [   /* 맨 앞에 관계 — 선택지가 살아 있는 목록이라 familySubs 안에서 붙임 */
+const CON = [   /* 보호자 이름은 안 물음(대표 261224) · 맨 앞에 관계 — 선택지가 살아 있는 목록이라 familySubs 안에서 붙임 */
   { key: "phone", label: "번호", input: "글", kind: "전화" },
-  { key: "name", label: "이름", input: "글" },
   { key: PRI, label: "우선 연락", input: "체크" },
 ];
 const SIB = [{ key: "who", label: "학생", input: "고르기", kind: "학생" }];
@@ -26,7 +25,7 @@ export function familySubs({ call, STU, ask, rel, mine }) {
       async fetch() {
         const gid = cellText(STU.cell(row, "보호자")); if (!gid) return { rows: [], sib: [] };
         const [c, b] = await Promise.all([send({ op: "slice", name: "연락처목록", eq: { 보호자id: gid } }), send({ op: "slice", name: "학생목록", eq: { 보호자: gid } })]); if (!c.ok || !b.ok) return null;
-        return { rows: c.rows.map((x) => ({ id: x.row, relation: cellText(x.cells["관계"]), name: cellText(x.cells["이름"]), phone: cellText(x.cells["번호"]), [PRI]: cellText(x.cells["우선"]) === "true" })),
+        return { rows: c.rows.map((x) => ({ id: x.row, relation: cellText(x.cells["관계"]), phone: cellText(x.cells["번호"]), [PRI]: cellText(x.cells["우선"]) === "true" })),
           sib: b.rows.filter((x) => x.row !== id).map((x) => ({ id: x.row, name: cellText(x.cells["이름"]), school: cellText(x.cells["학교"]), grade: cellText(x.cells["학년"]), status: cellText(x.cells["상태"]) })) };
       },
       take(x) { S = x; }, reset() { D = S.rows.map((x) => Object.assign({}, x)); B = S.sib.slice(); },
@@ -66,8 +65,8 @@ export function familySubs({ call, STU, ask, rel, mine }) {
     }
     const contacts = Object.assign({}, side, {
       rows: () => sorted(D).map((x) => x.id), now: (k) => (D.some((x) => x.id === k) ? k : real(k)), value: (k, c) => (c === PRI ? !!con(k)[PRI] : txt(k, c)), opts: () => null,
-      line: (k) => ({ t: [txt(k, "relation"), txt(k, "phone")].filter(Boolean).join(" "), s: txt(k, "name"), c: con(k)[PRI] ? "우선" : "", on: true }),
-      add() { draft = { id: "new" + ++made, relation: "", name: "", phone: "", [PRI]: false }; return draft.id; },
+      line: (k) => ({ t: [txt(k, "relation"), txt(k, "phone")].filter(Boolean).join(" "), s: "", c: con(k)[PRI] ? "우선" : "", on: true }),
+      add() { draft = { id: "new" + ++made, relation: "", phone: "", [PRI]: false }; return draft.id; },
       change(k, c, v, run) {
         const x = con(k);
         if (draft && k === draft.id) { draft[c] = v || ""; if (num(draft.phone)) create(run); return; }
@@ -75,7 +74,7 @@ export function familySubs({ call, STU, ask, rel, mine }) {
         if (c === PRI) first(x.id); else x[c] = v || "";
         commit(() => { const o = S.rows.find((y) => y.id === real(k)); return o && save({ id: o.id, set: { [c]: c === PRI ? "true" : v || null }, expect: { [c]: c === PRI ? String(o[PRI]) : o[c] || null } }); }, "", run, c === "phone" ? { end: same(run) } : null);
       },
-      leave(k) { const x = draft; if (!x || x.id !== k) return ""; draft = null; return x.relation || x.name ? "번호가 비어 있어 추가하지 않았습니다" : ""; },
+      leave(k) { const x = draft; if (!x || x.id !== k) return ""; draft = null; return x.relation ? "번호가 비어 있어 추가하지 않았습니다" : ""; },
       drop(k, run) { const g = con(k).id; D = D.filter((x) => x.id !== g); if (D.length && !D.some((x) => x[PRI])) first(sorted(D)[0].id); commit(() => S.rows.some((x) => x.id === real(k)) && save({ id: real(k), trash: true }), "연락처를 휴지통으로 보냈습니다", run); },
     });
     const sib = (k) => B.find((x) => x.id === k), siblings = Object.assign({}, side, {

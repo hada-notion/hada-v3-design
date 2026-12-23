@@ -2,13 +2,13 @@
 //   sec(제목, 옆 글, 안) 구역 · li({ icon, tone, title, sub, right, more, act, v }) 줄 · mark(색, 그림, 글) 꼬리표 · nums([{ label, text, unit, sub, up }]) 숫자 셋 · note(누구, 글) · blank(없음, 언제) · go(글, 누름, 값) 이어 보기
 //   누름 이름 = data-a(값 data-v). 크기는 손가락 기준(누르는 칸 44), 구역 사이는 넓게 · 구역 안은 선 하나로 나눔(상자 없음)
 // 규칙: 서버 저장소 docs/결정/화면/학부모-보고서-HTML-작업.md · 학부모-보고서-말투-날짜-단추.md. 모양 원본: docs/report
-import { css, esc } from "../core/dom.js?v=091d5afa";
-import { icon } from "../icons/icon.js?v=091d5afa";
-import { segCss } from "../page/seg.js?v=091d5afa";
-import { tabsCss } from "../page/tabs.js?v=091d5afa";
-import { stateCss } from "../page/state.js?v=091d5afa";
-import { docCss } from "./doc.js?v=091d5afa";
-import { chartCss } from "./chart.js?v=091d5afa";
+import { css, esc } from "../core/dom.js?v=a485a5b7";
+import { icon } from "../icons/icon.js?v=a485a5b7";
+import { segCss } from "../page/seg.js?v=a485a5b7";
+import { tabsCss } from "../page/tabs.js?v=a485a5b7";
+import { stateCss } from "../page/state.js?v=a485a5b7";
+import { docCss } from "./doc.js?v=a485a5b7";
+import { chartCss } from "./chart.js?v=a485a5b7";
 export const fontCss = '@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap")';
 export const reportCss = segCss + tabsCss + stateCss + docCss + chartCss + css`
 body{margin:0;background:var(--회색-1);color:var(--회색-9);font-family:var(--글꼴-기본);font-size:var(--글자-16);-webkit-text-size-adjust:100%}

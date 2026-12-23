@@ -3,11 +3,11 @@
 //   칸 = 승인된 휴가(반차면 근무도 같이) → 그날 적힌 근무 → 정해 둔 근무 시각(흐린 글, 적용 기간 안) → 빈 칸. 적힌 것은 누르면 그 일정
 //   줄 = 재직 · 휴직 직원, 차례는 이름. 그 밖의 직원도 이 주에 적힌 근무가 있으면 보임
 // 정한 것: 서버 저장소 docs/결정/화면/캘린더-보기-글자-한-벌.md('근무일정의 근무표만 덧붙인다'). 원본: tools/menus/parts/cal-lib.js calRoster
-import { css, esc } from "../core/dom.js?v=091d5afa";
-import { dayOf, span, step, weekday } from "../core/span.mjs?v=091d5afa";
-import { crossCss, crossHtml } from "../cross/draw.js?v=091d5afa";
-import { plainText } from "../server/rows.mjs?v=091d5afa";
-import { clock } from "./logic.mjs?v=091d5afa";
+import { css, esc } from "../core/dom.js?v=a485a5b7";
+import { dayOf, span, step, weekday } from "../core/span.mjs?v=a485a5b7";
+import { crossCss, crossHtml } from "../cross/draw.js?v=a485a5b7";
+import { plainText } from "../server/rows.mjs?v=a485a5b7";
+import { clock } from "./logic.mjs?v=a485a5b7";
 
 export const STAFF = ["직원목록", "직원근무시각", "휴가신청"], rosterCss = crossCss + css`
 .cw-r{flex:1;min-height:0;overflow:auto}
