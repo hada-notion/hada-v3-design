@@ -9,7 +9,7 @@ import { lanes, monthWeeks } from "../cal/logic.mjs";
 import { docHtml } from "./doc.js";
 import { chart } from "./chart.js";
 import * as D from "./data.mjs";
-import { bars, blank, go, li, mark, nums, pager, pickTabs, say, score, sec, stateMark, tone } from "./look.js";
+import { bars, blank, go, li, mark, nums, pager, pickTabs, say, score, sec, stateMark, stateWord, tone } from "./look.js";
 const head = (t, sub) => "<h1>" + esc(t) + '</h1><p class="rp-s1">' + esc(sub) + "</p>", RATE = [["출석률", "출석", "%"], ["과제이행률", "과제", "%"]];
 const isPhoto = (u) => typeof u === "string" && /^(https:\/\/|data:image\/)/.test(u), cover = (b) => '<span class="rp-cv">' + (isPhoto(b.cover) ? '<img src="' + esc(b.cover) + '" alt="">' : b.kind === "진도 프로그램" ? icon("star", 22, 1.8) : esc(b.title.slice(0, 2))) + "</span>";
 const KIN = { 학습: ["book", "blue"], 과제: ["check", "late"], 테스트: ["edit", "good"] }, kin = (k) => ({ icon: KIN[k][0], tone: KIN[k][1] });
@@ -20,8 +20,8 @@ const LONG = 160;   /* 반 전체 글은 이보다 길면 접음 */
 
 /* 선생님 글 — 반 전체 먼저, 그 아래 우리 아이 */
 function words(C, r) {
-  const long = docHtml(r.class_memo).replace(/<[^>]*>/g, "").length > LONG, key = "글:" + r.id, open = C.on(key), one = (who, k, t, cut) => '<div class="rp-w">' + mark(k, "", who) + "<div" + (cut ? ' class="rp-cut"' : "") + ">" + docHtml(t) + "</div>";
-  return (r.class_memo ? one("반 전체 · " + r.class, "plain", r.class_memo, long && !open) + (long ? '<button type="button" class="rp-go" data-a="tog" data-v="' + esc(key) + '" aria-expanded="' + !!open + '">' + (open ? "접기" : "더 보기") + icon(open ? "chevup" : "down", 16, 2) + "</button>" : "") + "</div>" : "") + (r.memo ? one((r.student || C.student()) + " 학생", "violet", r.memo) + "</div>" : "");
+  const long = docHtml(r.class_memo).replace(/<[^>]*>/g, "").length > LONG, key = "글:" + r.id, open = C.on(key), one = (who, t, cut) => '<div class="rp-w"><b>' + esc(who) + "</b><div" + (cut ? ' class="rp-cut"' : "") + ">" + docHtml(t) + "</div>";
+  return (r.class_memo ? one("반 전체 · " + r.class, r.class_memo, long && !open) + (long ? '<button type="button" class="rp-go" data-a="tog" data-v="' + esc(key) + '" aria-expanded="' + !!open + '">' + (open ? "접기" : "더 보기") + icon(open ? "chevup" : "down", 16, 2) + "</button>" : "") + "</div>" : "") + (r.memo ? one((r.student || C.student()) + " 학생", r.memo) + "</div>" : "");
 }
 const wordsSec = (C, r) => { const w = words(C, r); return w ? sec("선생님 한마디", "", w) : ""; };
 const modeSeg = (C) => seg({ label: "그래프 모양", list: [["막대", "막대"], ["선", "선"]], cur: C.pick("그래프", "막대"), act: 'data-a="pick" data-g="그래프"' });
@@ -30,7 +30,7 @@ const testGraph = (C, T) => graph(C, "테스트 점수", "달마다 평균 · �
 
 function daily(C, r, trend) {
   const s = r.summary || {}, done = D.homework(s), ok = done.filter((x) => x.state === "제출").length, next = D.homework(s, true), rt = D.routines(s), res = s.학습결과 || [], study = s.학습기록 || [], att = D.state(s.결과), L = !D.hides(r, "학습"), T = !D.hides(r, "평가"); let h = "";
-  h += nums([!D.hides(r, "출결") && { label: "출결", html: stateMark(att, s.결과) }, L && { label: "과제", text: done.length ? ok + "/" + done.length : null, unit: "건", sub: !done.length ? "검사한 과제가 없어요" : ok === done.length ? "모두 제출했어요" : done.length - ok + "건 남았어요", up: done.length ? (ok === done.length ? 1 : -1) : 0 }, T && { label: "테스트", text: res.length ? res[0].score : null, unit: "점", sub: !res.length ? "본 테스트가 없어요" : res[0].avg != null ? "반 평균 " + res[0].avg + "점" : "" }].filter(Boolean));
+  h += nums([!D.hides(r, "출결") && { label: "출결", text: stateWord(att, s.결과) }, L && { label: "과제", text: done.length ? ok + "/" + done.length : null, unit: "건", sub: !done.length ? "검사한 과제가 없어요" : ok === done.length ? "모두 제출했어요" : done.length - ok + "건 남았어요", up: done.length ? (ok === done.length ? 1 : -1) : 0 }, T && { label: "테스트", text: res.length ? res[0].score : null, unit: "점", sub: !res.length ? "본 테스트가 없어요" : res[0].avg != null ? "반 평균 " + res[0].avg + "점" : "" }].filter(Boolean));
   h += wordsSec(C, Object.assign({}, r, { memo: r.memo || s.한마디 }));
   if (L) {
     h += sec("오늘 배운 것", "", (s.lesson_note ? '<div class="rp-w">' + docHtml(s.lesson_note) + "</div>" : "") + (study.length ? study.map(studyRow).join("") : s.lesson_note ? "" : blank("이날 학습 기록이 없어요")));
