@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>입력기 ③ 고르기 판 — 꼴 다섯</title>
-<link href="../../../values/values.css?v=74a7d424" rel="stylesheet">
+<link href="../../../values/values.css?v=4548af28" rel="stylesheet">
 <style>body{margin:0;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}.box{width:360px;padding:var(--간격-24);margin:var(--간격-24)}h3{margin:var(--간격-20) 0 var(--간격-6);font-size:var(--글자-13);font-weight:var(--굵기-600)}.slot{position:relative}.slot.on{background:var(--강조-연한바탕);border-radius:var(--모서리-4)}pre{font-size:var(--글자-12);margin:var(--간격-4) 0 0;min-height:var(--크기-16);white-space:pre-wrap}.gap{height:200px}</style>
 </head><body>
 <!-- 고르기 판의 꼴을 한 쪽에 띄우는 작은 시험 쪽(작동과 닫힌 · 열린 모습을 봄). 값은 예시. 모듈 · 값 한 장 · 아이콘 부품을 읽으므로 v4 폴더를 뿌리로 하는 작은 서버로 연다(board.browser.mjs 가 그렇게 엶).
      자리 흉내: 줄을 한 번 누르면 고름, 한 번 더 누르면 판이 열림(정보 줄과 같은 규칙). 저장 · 닫기는 그리기 층(draw.js)이 낸 효과를 받아 적는다. -->
 <div class="box" id="box"></div>
 <script type="module">
-import { memoryOpts } from '../../kinds.js?v=74a7d424';
-import { pickInput } from '../draw.js?v=74a7d424';
+import { memoryOpts } from '../../kinds.js?v=4548af28';
+import { pickInput } from '../draw.js?v=4548af28';
 const COLOR = ['기본', '회색', '갈색', '주황', '노랑', '초록', '파랑', '보라', '분홍', '빨강'];
 const ROUTE = [['전화', '파랑'], ['방문', '초록'], ['신청서', '주황'], ['지인소개', '보라'], ['블로그', '분홍'], ['누리소통망', '빨강'], ['간판 · 전단', '노랑'], ['현수막', '갈색'], ['기타', '회색']].map(([v, c]) => ({ v, c }));
 const SCHOOL = ['하다초등학교', '하다중학교', '하다고등학교'].map((v, i) => ({ v, meta: ['초', '중', '고'][i] }));

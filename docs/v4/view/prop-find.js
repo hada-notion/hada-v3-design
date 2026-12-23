@@ -2,9 +2,9 @@
 //   propFind(판, 닫기) → { run() 판을 다시 그린 뒤 지금 글로 다시 거름, show(보임) 줄 목록이 있을 때만 보임, focus(), typed() 글이 있나 }
 //   판 안의 약속: data-n="속성 이름" = 거를 줄 · data-nf = 찾는 동안 숨길 것(모두 보이기 · 그룹화 없음처럼 한 속성의 줄이 아닌 것)
 //   Enter = 남은 첫 줄을 누름 · Esc = 글 지움 → 한 번 더 = 닫기. 초성 · 띄어쓰기 없이도 찾음
-import { css, style } from "../core/dom.js?v=74a7d424";
-import { findInput } from "../inputs/find/draw.js?v=74a7d424";
-import { findTest } from "../table/filter.mjs?v=74a7d424";
+import { css, style } from "../core/dom.js?v=4548af28";
+import { findInput } from "../inputs/find/draw.js?v=4548af28";
+import { findTest } from "../table/filter.mjs?v=4548af28";
 export const propFindCss = css`
 .vp [hidden]{display:none}
 .vp-f{height:var(--크기-36);flex:none;box-sizing:border-box;border:var(--선-테두리);border-radius:var(--모서리-4);background:var(--회색-1);display:flex;align-items:center;font-size:var(--글자-14)}

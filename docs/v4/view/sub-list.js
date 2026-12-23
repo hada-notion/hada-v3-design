@@ -7,11 +7,11 @@
 //   줄을 빨리 넘기는 동안에는 읽지 않게 잠깐 머문 뒤에 읽음
 //   D 에 draw(놓을 자리, o) 가 있으면 그것이 그림(o.row 주인 줄 · o.me 내 이름 · o.notice) → { editing(), destroy() }
 // 모양 원본: 서버 저장소 test/screen/aside-window.html(대표 261223 — 결정 정보-탭-학적-가족은-목록과-작은창)
-import { css, esc, put, style } from "../core/dom.js?v=74a7d424";
-import { icon } from "../icons/icon.js?v=74a7d424";
-import { LATE, subWin } from "./sub-win.js?v=74a7d424";
+import { css, esc, put, style } from "../core/dom.js?v=4548af28";
+import { icon } from "../icons/icon.js?v=4548af28";
+import { LATE, subWin } from "./sub-win.js?v=4548af28";
 
-const listCss = css`
+export const listCss = css`
 .sl-h{padding:var(--간격-칸여백) 0 var(--간격-기본);color:var(--회색-6)}
 .sl-h.top{padding-top:0}
 .sl-r{border-bottom:var(--선-구분);display:flex;align-items:center;gap:var(--간격-붙임)}
@@ -33,7 +33,7 @@ const listCss = css`
 .sl-add:hover,.sl-add:focus-visible,.sl-add.on{color:var(--회색-9);outline:none}
 `;
 const STAY = 200;   /* 이만큼 머문 줄만 읽음(ms) */
-const rowHtml = (k, x, on, out) => '<div class="sl-r' + (on ? " on" : "") + '" data-k="' + esc(k) + '"><button type="button" class="sl-b"><span class="sl-m"><span class="sl-1">' + esc(x.t) + "</span>" + (x.s ? '<span class="sl-2">' + esc(x.s) + "</span>" : "") + "</span>" + (x.c ? '<span class="sl-c' + (x.on ? " on" : "") + '">' + esc(x.c) + "</span>" : "") + "</button>" + (out ? '<button type="button" class="sl-x" aria-label="' + esc(x.t + " " + out.tip) + '" title="' + esc(out.tip) + '">' + icon("x", 14, 2) + "</button>" : "") + "</div>";
+export const rowHtml = (k, x, on, out) => '<div class="sl-r' + (on ? " on" : "") + '" data-k="' + esc(k) + '"><button type="button" class="sl-b"><span class="sl-m"><span class="sl-1">' + esc(x.t) + "</span>" + (x.s ? '<span class="sl-2">' + esc(x.s) + "</span>" : "") + "</span>" + (x.c ? '<span class="sl-c' + (x.on ? " on" : "") + '">' + esc(x.c) + "</span>" : "") + "</button>" + (out ? '<button type="button" class="sl-x" aria-label="' + esc(x.t + " " + out.tip) + '" title="' + esc(out.tip) + '">' + icon("x", 14, 2) + "</button>" : "") + "</div>";
 
 export function subList(host, D, o) {
   if (D.draw) return D.draw(host, o);   /* 목록이 아닌 부품(댓글)은 스스로 그림 */
