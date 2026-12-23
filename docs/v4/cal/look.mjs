@@ -2,9 +2,9 @@
 //   설정 = { cal 일정목록 · 주간 · 월간 · 연간 (목록 · 연간은 더 고를 것이 없음), wd 주간의 보이는 요일(1 · 5 · 7), gap 주간 눈금(분), md 월간의 보이는 요일(5 · 7), wk 월간의 보이는 주(5 = 한 달), way 주간의 모양(타임라인 · 표), row 표의 줄 기준(빈 값 = 요일별), time 시간 표기, term 기간 날짜, sort 겹칠 때 차례 [[속성, asc | desc]], group 겹치면 묶을 속성(없으면 ""), hide 미리보기에서 숨긴 속성들 }
 //   DEF = 처음 값 · parts(설정) → 레이아웃 판의 칸 [{ k, title, note, list [[값, 이름]] }] · clean(저장된 값, 이 캘린더의 보기들, 처음 묶을 속성) → 아는 값만 · frame(설정, 날짜) → { from, to, label, unit } · turn(설정, 날짜, ±1) = ‹ › · walk(설정, 날짜, 키) → 옮긴 날짜 또는 ""(이 키가 아님) · zoom(설정, ±1) → 바뀐 { 칸: 값 } 또는 null · digit(설정, 숫자) → 같은 꼴
 // 원본: tools/menus/parts/cal-lib.js calRES · calWheel · calSet · 키(기준 서버 저장소 docs/기준/화면/단축키.md · docs/결정/화면/캘린더-눈금-간격.md)
-import { fromTo, span, step } from "../core/span.mjs?v=a6ba3613";
-import { SORT_MAX } from "../table/logic.mjs?v=a6ba3613";
-import { CARDS, GROUPS, ROWS, SORTS } from "./props.mjs?v=a6ba3613";
+import { fromTo, span, step } from "../core/span.mjs?v=b0b59544";
+import { SORT_MAX } from "../table/logic.mjs?v=b0b59544";
+import { CARDS, GROUPS, ROWS, SORTS } from "./props.mjs?v=b0b59544";
 
 export const WEEK = "주간", MONTH = "월간", YEAR = "연간", AGENDA = "일정목록", TIMES = "타임라인", TABLE = "표", ROW_MAX = 99, YEAR_MAX = 5;   /* 끝 둘 = 주간 종일 자리 · 연간 한 달에 보일 줄 수 */
 export const WAYS = [[TIMES, TIMES], [TABLE, TABLE]], isTable = (L) => L.cal === WEEK && L.way === TABLE;
@@ -19,12 +19,6 @@ export const rowName = (k, who) => (k === "담당" ? who : k);
 export const parts = (L, who = "직원") => (!dayKey(L) ? [] : (L.cal === WEEK ? [{ k: "way", title: "주간의 모양", list: WAYS }] : []).concat(isTable(L) ? { k: "row", title: "줄 기준", list: ROWS.map((k) => [k, k ? rowName(k, who) + "별" : "요일별"]) } : [], { k: dayKey(L), title: "보이는 요일", note: "숫자 " + DAYS[dayKey(L)].map((x) => x[0]).join(" · "), list: DAYS[dayKey(L)] }, isTable(L) ? [] : [
   L.cal === WEEK ? { k: "gap", title: "눈금 간격", note: "Alt+휠", list: GAP } : { k: "wk", title: "보이는 주", note: "Alt+휠", list: WEEKS },
   { k: "time", title: "시간 표기", note: "일정 블록의 시각", list: TIME }, { k: "term", title: "기간 날짜", note: "여러 날 막대에 날짜", list: TERM }]));
-/* 주간만 있는 화면(시간표)의 레이아웃 판 칸 — 캘린더와 같은 이름 · 같은 처음 값. axes = 줄 기준들, 시간 = 타임라인. slots(저장한 값) → 보기 설정 · 판의 칸 [{ title, note, k, list, cur, base }] */
-export const weekLook = (S, axis) => { const v = S || {}; return Object.assign({}, DEF, { cal: WEEK, way: axis === "시간" ? TIMES : TABLE }, Object.fromEntries(["wd", "gap", "time"].filter((k) => ALL[k].some((x) => x[0] === +v[k] && v[k] != null)).map((k) => [k, +v[k]]))); };
-export function weekParts(S, X, axis) {
-  const L = weekLook(S, axis), table = axis !== "시간" ? axis : X.base !== "시간" ? X.base : X.list[0][0];
-  return parts(L).filter((p) => p.k !== "term").map((p) => (p.k === "way" ? { title: p.title, k: "axis", list: [["시간", TIMES], [table, TABLE]], cur: axis, base: X.base } : p.k === "row" ? { title: p.title, k: "axis", list: X.list.filter((x) => x[0] !== "시간"), cur: axis, base: X.base } : { title: p.title, note: p.k === "wd" ? "" : p.note, k: p.k, list: p.k === "wd" ? p.list.filter((x) => x[0] > 1) : p.list, cur: L[p.k], base: DEF[p.k] }));   /* 하루만 보기는 주를 넘기는 화면이라 없음 */
-}
 const ALL = Object.assign({ gap: GAP, way: WAYS, row: ROWS.map((k) => [k]), wk: WEEKS, time: TIME, term: TERM }, DAYS);
 const list = (v) => (Array.isArray(v) ? v : []);
 const OWN = { sort: (v) => list(v).filter((x) => list(x).length === 2 && SORTS.includes(x[0]) && ["asc", "desc"].includes(x[1])).slice(0, SORT_MAX), group: (v, first) => (v === "" || GROUPS.includes(v) ? v : first), hide: (v) => CARDS.filter((k) => list(v).includes(k)) };

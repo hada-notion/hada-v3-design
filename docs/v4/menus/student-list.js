@@ -1,15 +1,15 @@
 // 학생 목록 — 구성(메뉴 · 탭 · 묶음 · 항목)은 서버가 주고(server/menu-spec.mjs), 여기에는 이 메뉴만 가진 부품과 계산만 둔다: 학적 · 보호자 · 형제/자매 작은 창 · 맞추기 ⟳ · 추정 생년월일 · 학년 저장 값 · 붙여 넣기에서 볼 다른 이름.
 //   studentParts(H) → server-list.js 의 own. H = { STU, option, picks, call, branch() 이 목록의 관 }
 // 원본: tools/srv-stu.js(학생목록 조각 · 이름 칸 = '이름' · 문의일 = 이 기기 시각으로) · 붙여 넣기 이름 = tools/menus/students/stu-block.js SYN
-import { BRANCH } from "../server/branch.js?v=a6ba3613";
-import { cellText } from "../server/rows.mjs?v=a6ba3613";
-import { ask } from "../core/ask.js?v=a6ba3613";
-import { EST } from "../paste/own.mjs?v=a6ba3613";
-import { bare, findStudents } from "../server/students.mjs?v=a6ba3613";
-import "../server/hada-preview.js?v=a6ba3613";   /* 서버 설계에서 만든 계산(window.hadaPreview) — 서버 저장소 test/screen/hada-preview.js 를 그대로 가져옴. 손으로 고치지 않음 */
-import { FIRST, firstContact } from "./first-contact.js?v=a6ba3613";
-import { familySubs } from "./student-family.js?v=a6ba3613";
-import { schoolSub } from "./student-school.js?v=a6ba3613";
+import { BRANCH } from "../server/branch.js?v=b0b59544";
+import { cellText } from "../server/rows.mjs?v=b0b59544";
+import { ask } from "../core/ask.js?v=b0b59544";
+import { EST } from "../paste/own.mjs?v=b0b59544";
+import { bare, findStudents } from "../server/students.mjs?v=b0b59544";
+import "../server/hada-preview.js?v=b0b59544";   /* 서버 설계에서 만든 계산(window.hadaPreview) — 서버 저장소 test/screen/hada-preview.js 를 그대로 가져옴. 손으로 고치지 않음 */
+import { FIRST, firstContact } from "./first-contact.js?v=b0b59544";
+import { familySubs } from "./student-family.js?v=b0b59544";
+import { schoolSub } from "./student-school.js?v=b0b59544";
 
 const NAME = "이름", TEL = "학생번호", BIRTH = "생년월일", GRADE = "학년", SCHOOL = "학교", SCHOOLS = "학교목록", GRADES = "학년목록";
 /* 학년 ↔ 학년 번호: 이름은 서버와 같은 계산에서. 저장은 늘 학년 기준 해(grade_from) 하나 — 생년월일은 안 건드림(대표 261223) */

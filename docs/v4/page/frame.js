@@ -7,11 +7,11 @@
 //   눌림 이름(data-pg): fold · close · crumb(data-i) · icon · help
 // 모양 원본: tools/menus/parts/title-row.html(화면 머리 — 이동경로 줄 높이 32 · 경로 접기 · 페이지 닫기 · 표지 40 · 제목 두 줄 · 이 화면 안내 · 탭 줄 높이)
 // 자리 기준: 서버 저장소 docs/기준/화면/시안/개별페이지-단추-시안-2판.html(경로 줄 오른쪽 끝 ^ · X, 접어도 같은 자리) · docs/결정/화면/머리접기-보조창-단추.md
-import { css, esc } from "../core/dom.js?v=a6ba3613";
-import { place } from "../core/pop.js?v=a6ba3613";
-import { avatar } from "../icons/avatar.js?v=a6ba3613";
-import { icon } from "../icons/icon.js?v=a6ba3613";
-import { picOf } from "../icons/rowicon.js?v=a6ba3613";
+import { css, esc } from "../core/dom.js?v=b0b59544";
+import { place } from "../core/pop.js?v=b0b59544";
+import { avatar } from "../icons/avatar.js?v=b0b59544";
+import { icon } from "../icons/icon.js?v=b0b59544";
+import { picOf } from "../icons/rowicon.js?v=b0b59544";
 export const pageCss = css`
 .pg{position:absolute;inset:0;display:flex;flex-direction:column;min-height:0;background:var(--회색-1);color:var(--회색-9);font-family:var(--글꼴-기본)}
 .pg-slot{display:contents}
@@ -37,9 +37,7 @@ button.pg-cr{cursor:pointer}
 .pg-hp{box-sizing:border-box;max-width:var(--창폭-작은);padding:var(--간격-칸여백) var(--간격-묶음);border-radius:var(--모서리-4);background:var(--회색-1);box-shadow:var(--그림자-팝오버);font-size:var(--글자-14);line-height:1.6}
 .pg-help{width:var(--크기-24);height:var(--크기-24);flex:none;padding:0;border:0;border-radius:var(--모서리-4);background:transparent;color:var(--회색-4);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .pg-head>:is(.pg-path,.pg-title):last-child{margin-bottom:var(--간격-칸여백)}   /* 탭 · 도구가 없는 화면은 그 줄이 없음 */
-.pg-title>.sg{margin-left:auto}   /* 본문을 그리는 기준 고르기 = 도구 단추 위 오른쪽 끝(필터 칩과 한 줄에 다 안 들어감) */
 [data-vw="phone"] .pg-title:has(>.sg){flex-wrap:wrap}
-[data-vw="phone"] .pg-title>.sg{margin-left:0}
 .pg-row{container-type:inline-size;display:flex;align-items:flex-end;gap:var(--간격-기본);height:calc(var(--크기-44) - var(--선-1))}
 /* 휴대폰: 도구 단추가 윗줄 · 탭이 아랫줄(머리 선에 붙음). 탭이 넘치면 옆으로 밀어 봄 */
 html:not([data-vw="phone"]) .pg-row>.pt{flex-shrink:99;min-width:var(--크기-200)}   /* 자리가 모자라면 탭부터 줄어듦(옆으로 밀어 봄) — 칩 · 단추는 겹치지 않게 */
@@ -69,5 +67,5 @@ export const pageHead = (o) => '<div class="pg-head" aria-label="화면 머리(�
   (o.close ? '<button type="button" class="pg-pb" data-pg="close" data-part="페이지 닫기" aria-label="닫기 (Esc)" title="닫기 (Esc)">' + icon("x", 18, 2) + "</button>" : "") + "</div>" +
   (o.fold ? "" : '<div class="pg-title">' + (o.badge && o.badge.face ? avatar(o.badge.face, false, "big") : '<button type="button" class="pg-ic" data-pg="icon" data-wait="아이콘 바꾸기" aria-label="아이콘 바꾸기" title="아이콘 바꾸기"' + (o.badge && o.badge.pic ? ' style="--bg:transparent">' + picOf(o.badge.pic) : tone((o.badge || o).tone) + ">" + icon((o.badge || o).icon, 22)) + "</button>") +
     '<div class="pg-tt" data-part="제목 두 줄"><div class="pg-tl"><h1 class="pg-h1">' + esc(o.title) + "</h1>" + (o.twin ? '<button type="button" class="pg-tw" data-pg="twin" title="' + esc(o.twin) + ' 열기"><span aria-hidden="true">/</span> ' + esc(o.twin) + "</button>" : "") + (o.state ? '<span class="pg-st">' + o.state + "</span>" : "") + "</div>" + (o.sub ? '<div class="pg-sub" data-part="제목 소속">' + esc(o.sub) + "</div>" : "") + "</div>" +
-    (o.help ? '<button type="button" class="pg-help" data-pg="help" aria-label="이 화면 안내" title="이 화면 안내">' + icon("help", 15) + "</button>" : "") + (o.modes || "") + "</div>") +
+    (o.help ? '<button type="button" class="pg-help" data-pg="help" aria-label="이 화면 안내" title="이 화면 안내">' + icon("help", 15) + "</button>" : "") + "</div>") +
   (o.row ? '<div class="pg-row">' + o.row + "</div>" : "") + (o.under || "") + "</div>";

@@ -2,12 +2,12 @@
 //   partList(부품 이름, P 구성, { call 창구, H 물을 창의 재료(form.js), branch(), sync(주인 줄) 주인 줄을 다시 읽음 }) → 선언
 //     줄은 첫 열이 윗줄, 나머지가 아랫줄. 열의 꼴(날짜 · 금액 · 크기)은 추가 칸의 kind, 없으면 서버 칸 이름(…_on 날짜 · …_month 달 · …_at 시각)이나 값의 꼴(칸 주소가 없는 것)로 앎 — 고칠 수 있는 것은 이 표의 제 칸뿐(이어진 이름은 보기만)
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 160 · 161(subs)
-import { sizeText } from "../inputs/file/logic.mjs?v=a6ba3613";
-import { openFile, pickFile, putFile } from "../server/files.js?v=a6ba3613";
-import { CODEC, cellText, say } from "../server/rows.mjs?v=a6ba3613";
-import { shared, sideRows } from "../server/side-rows.mjs?v=a6ba3613";
-import { columns } from "./fields.mjs?v=a6ba3613";
-import { askForm } from "./form.js?v=a6ba3613";
+import { sizeText } from "../inputs/file/logic.mjs?v=b0b59544";
+import { openFile, pickFile, putFile } from "../server/files.js?v=b0b59544";
+import { CODEC, cellText, say } from "../server/rows.mjs?v=b0b59544";
+import { shared, sideRows } from "../server/side-rows.mjs?v=b0b59544";
+import { columns } from "./fields.mjs?v=b0b59544";
+import { askForm } from "./form.js?v=b0b59544";
 
 const RO = "여기서는 보기만 합니다", KIND = [[/_on$|_(start|end)$/, "날짜"], [/_month$/, "달"], [/_at$/, "날짜시각"]];
 export function partList(key, P, X) {
@@ -53,7 +53,7 @@ export function partList(key, P, X) {
         side.commit(run, { done: label(c) + " 바꿈", quiet: true, turn: true, run: async () => { if (z.why) return { ok: false, why: z.why }; const items = [{ src: x.src, value: z.v, expect: was }], r = await put("edits", items); return r.ok ? { ok: true, items, n: 1 } : r; },
           back: (items, rows, undo) => put("edits", items.map((q) => (undo ? { src: q.src, value: q.expect, expect: q.value } : q))).then((r) => { side.again(); return r; }) }); return false;
       },
-      start: A && ((at, run, notice) => (fields.length ? askForm(X.H, { fields: fields.map((f) => (f.skip ? Object.assign({}, f, { out: S.map((r) => cellText(r.c[f.skip])) }) : f)), title: P.noun + " 추가", label: A.file ? "파일 고르기" : "추가", home: at.parentElement, at, of: () => "", numbers: !!A.op, notice, run: async ({ v }) => { const r = await (A.file ? addFile(v, notice) : add(v)); if (r.ok) side.again(); return A.file ? Object.assign({}, r, { why: "" }) : r; } }) : addFile({}, notice))),
+      start: A && ((at, run, notice) => (fields.length ? askForm(X.H, { fields: fields.map((f) => (f.skip ? Object.assign({}, f, { out: S.filter((r) => !f.until || !cellText(r.c[f.until])).map((r) => cellText(r.c[f.skip])) }) : f)), title: P.noun + " 추가", label: A.file ? "파일 고르기" : "추가", home: at.parentElement, at, of: () => "", numbers: !!A.op, notice, run: async ({ v }) => { const r = await (A.file ? addFile(v, notice) : add(v)); if (r.ok) side.again(); return A.file ? Object.assign({}, r, { why: "" }) : r; } }) : addFile({}, notice))),
       tap: P.open && ((k, notice) => openFile(X.call, { op: P.open.op, [P.open.by]: k }).then((r) => { if (!r.ok) notice(r.why); })),
     }, P.go ? { go: (k) => { const c = (rowOf(k) || {}).c; return c ? { label: P.go.label, to: { key: P.go.menu, row: "srv:" + cellText(c[P.go.id]), tab: "", branch: cellText(c[P.go.branch]), out: true } } : null; } } : {}, P.drop ? (file ? { out: { tip: "삭제", run: drop } } : { drop }) : {});
   }

@@ -1,8 +1,8 @@
 // 끌어서 놓은 자리 → 일정의 새 날짜 · 시각(계산만). 눈금에 맞추고 하루를 넘지 않게 자른다.
 //   moved(e { from, to, s, e }, g 잡은 자리, h 놓을 자리 { day, min 시간 칸이면 분, band 주간의 '시간 없음' 줄 }, kind "" 옮기기 | "s" 시작 쪽 늘리기 | "e" 끝 쪽 늘리기, gap 눈금 분) → { from, to, s, e }
 //   room(day, a, b, gap) 빈 시간 칸을 끈 자리 → { day, s, e } · changes(칸 이름 { from, to, s, e }, 값(칸), 새 자리) → [{ col, was, v }] 바뀐 칸만
-import { step } from "../core/span.mjs?v=a6ba3613";
-import { DAY, HOUR, clock } from "./logic.mjs?v=a6ba3613";
+import { step } from "../core/span.mjs?v=b0b59544";
+import { DAY, HOUR, clock } from "./logic.mjs?v=b0b59544";
 
 const LAST = DAY - 5, MS = 24 * 3600 * 1000;   /* 끝 시각은 그날 안(23:55까지) */
 const snap = (m, gap) => Math.round(m / gap) * gap, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), far = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / MS), dot = (d) => d.replace(/-/g, ".");
