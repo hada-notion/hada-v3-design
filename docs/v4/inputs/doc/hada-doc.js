@@ -9,9 +9,9 @@
  * 몸짓: '/' 블록 메뉴 · '{' 채움 칸 · 글자를 고르면 서식 막대(굵게 · 기울임 · 밑줄 · 취소선 · 링크 · 색) · 줄임('# ' · '## ' · '- ' · '1. ' · '[] ' · '> ' · '---')
  *   Esc = 블록 고름(↑↓ · Shift+↑↓ · Enter · Del · Ctrl+D · Ctrl+C/X · Ctrl+A) · Ctrl+Shift+↑↓ 옮기기 · Ctrl+Shift+0~8 블록 종류 · Ctrl+/ 단축키 안내 · 마크다운 붙여넣기 = 블록으로
  * 원본: tools/editor/hada-doc.js · 도면: 서버 저장소 docs/기준/화면/편집기-261219.md */
-import { css } from '../../core/dom.js?v=86f5937f';
-import { icon } from '../../icons/icon.js?v=86f5937f';
-import { BLOCKS, TAG, COLORS, HELP, esc, colorOk, linkOk, blockName, shortcut, trigger, menuItems, menuStep, keyCmd, selCmd, selRange, selSet, selGo, selExtend, moveStep, dupSel, afterRemove, turnTo, numbers, enterRule, backToText, todoHit, callHit, dropAt, dropMoves, chipHtml, previewHtml, toMd, pasteParts, parseValue } from './logic.mjs?v=86f5937f';
+import { css } from '../../core/dom.js?v=6e36f50a';
+import { icon } from '../../icons/icon.js?v=6e36f50a';
+import { BLOCKS, TAG, COLORS, HELP, esc, colorOk, linkOk, blockName, shortcut, trigger, menuItems, menuStep, keyCmd, selCmd, selRange, selSet, selGo, selExtend, moveStep, dupSel, afterRemove, turnTo, numbers, enterRule, backToText, todoHit, callHit, dropAt, dropMoves, chipHtml, previewHtml, toMd, pasteParts, parseValue } from './logic.mjs?v=6e36f50a';
 (function () {
   if (typeof customElements === 'undefined' || customElements.get('hada-doc')) return;
   const CSS = css`
@@ -19,7 +19,7 @@ import { BLOCKS, TAG, COLORS, HELP, esc, colorOk, linkOk, blockName, shortcut, t
   .bar{display:flex;align-items:center;gap:var(--간격-6);min-height:var(--크기-32);margin-bottom:var(--간격-6);font-size:var(--글자-12);color:var(--회색-6)}
   .bar .sp{flex:1}
   .bar button,.pv select{height:var(--크기-28);padding:0 var(--간격-10);border:var(--선-테두리);border-radius:var(--모서리-4);background:var(--회색-1);font:inherit;font-size:var(--글자-12);color:var(--회색-8);cursor:pointer}
-  .bar button[aria-pressed="true"]{background:var(--파랑-1);border-color:var(--편집기-누름-테두리);color:var(--파랑-7-2)}
+  .bar button[aria-pressed="true"]{background:var(--강조-연함);border-color:var(--강조-중간);color:var(--강조-진함)}
   .saved{min-width:var(--크기-52);text-align:right;color:var(--초록-6)}
   .saved[data-on="1"]{color:var(--편집기-흐린글)}
   .ed{min-height:var(--크기-120);outline:none;font-size:var(--글자-14);line-height:1.7;padding:var(--간격-4) var(--간격-2);word-break:keep-all;overflow-wrap:anywhere}

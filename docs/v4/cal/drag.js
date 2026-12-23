@@ -1,10 +1,10 @@
 // 달력 판에서 끌기: 일정을 옮기고 · 끝을 끌어 늘리고 · 빈 곳을 끌거나 두 번 눌러 자리를 고른다. 무엇의 일정인지 · 어떻게 저장하는지는 모른다.
 //   dragOn(box, { find(id) → 옮길 수 있는 일정 { from, to, s, e, tone, title } 또는 null, gap() 눈금 분, makes() 빈 곳에 더할 수 있는가, move(일정, 새 자리), make({ day, s, e }, 점 { x, y }), over() 끌기가 끝남(미뤄 둔 다시 그리기) }) → { busy(), destroy() }
 //   따라다니는 복제는 없고 놓을 자리 하나만 보인다(대표 261210): 시간 칸 = 그 자리의 블록 · 날짜 칸 = 바탕. Esc · 창을 벗어남 = 옮기지 않음 · 5px 안에서 떼면 그냥 누름
-import { esc, css, style } from "../core/dom.js?v=86f5937f";
-import { N } from "../values/values.js?v=86f5937f";
-import { DAY, clock } from "./logic.mjs?v=86f5937f";
-import { moved, room } from "./drag.mjs?v=86f5937f";
+import { esc, css, style } from "../core/dom.js?v=6e36f50a";
+import { N } from "../values/values.js?v=6e36f50a";
+import { DAY, clock } from "./logic.mjs?v=6e36f50a";
+import { moved, room } from "./drag.mjs?v=6e36f50a";
 
 const dragCss = css`
 .cx-ev.grab{touch-action:none}
@@ -17,7 +17,7 @@ const dragCss = css`
 .cx-b>.cx-z[data-z="s"]{left:0}
 .cx-b>.cx-z[data-z="e"]{right:0}
 .cx-k.cx-gh{z-index:var(--층-겹침);box-shadow:inset 0 0 0 var(--선-1) var(--강조);pointer-events:none}
-.cx-c.drop{background:var(--파랑-1)}
+.cx-c.drop{background:var(--강조-연함)}
 `;
 const NEAR = 5, ROLL = 12;   /* 끌기로 볼 거리 · 끝에서 한 번에 굴릴 거리(px) */
 
@@ -33,7 +33,7 @@ export function dragOn(box, o) {
     wipe(); if (e) box.querySelectorAll(".cx-ev").forEach((b) => b.classList.toggle("gone", b.dataset.id === e.id));
     const col = z.s != null && z.from === z.to && box.querySelector('.cx-x[data-day="' + z.from + '"]');
     if (!col) return box.querySelectorAll(".cx-c[data-day]").forEach((c) => c.classList.toggle("drop", c.dataset.day >= z.from && c.dataset.day <= z.to));
-    const g = document.createElement("div"), end = z.e != null ? z.e : z.s + o.gap(), tone = e ? e.tone : ["파랑-1", "", "강조"]; g.className = "cx-ev cx-k cx-gh";
+    const g = document.createElement("div"), end = z.e != null ? z.e : z.s + o.gap(), tone = e ? e.tone : ["강조-연함", "", "강조"]; g.className = "cx-ev cx-k cx-gh";
     Object.entries({ "--s": z.s / DAY, "--e": end / DAY, "--i": 0, "--n": 1, "--bg": "var(--" + tone[0] + ")", "--ink": "var(--" + tone[2] + ")" }).forEach(([k, v]) => g.style.setProperty(k, v));
     g.innerHTML = "<span><b>" + esc(e ? e.title : "") + "</b> <i>" + clock(z.s) + (z.e != null ? "–" + clock(z.e) : "") + "</i></span>"; col.appendChild(g);
   }

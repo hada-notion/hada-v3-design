@@ -6,39 +6,39 @@
 //   색 = 필터 칩 1단계 → 왼쪽 띠, 2단계 → 바탕(보기-색-규칙.md — 대표 261223). 휴강은 회색 · 일정을 누르면 어느 캘린더든 공통 일정 보조창 먼저(캘린더-한-모델과-단면.md) — 보기만, 고치는 것은 [이동]한 원본에서
 // 키: 화살표 = 하루 · 한 주(보조창이 열려 있으면 앞뒤 일정) · PageUp · PageDown = 한 달 · 숫자 = 보이는 요일 · Alt+휠 = 확대 · 축소 · Ctrl+F = 찾기 · Alt+] = 보조창 · Esc = 가장 안쪽 겹 하나(서버 저장소 docs/기준/화면/단축키.md)
 // 자기 일정 = 끌어 옮기기 · 끝을 끌어 늘리기 · 우클릭 메뉴 · Ctrl+Z(cal-do.js). 빈 곳을 끌거나 두 번 누르면 그 자리가 채워진 추가 창
-import { css, on, put, style } from "../core/dom.js?v=86f5937f";
-import { place, unplace } from "../core/pop.js?v=86f5937f";
-import { calViews, originOf } from "../menus/fields.mjs?v=86f5937f";
-import { pieces, span, step, ymd } from "../core/span.mjs?v=86f5937f";
-import { DAY, HOUR, clock, onDay } from "../cal/logic.mjs?v=86f5937f";
-import { STAFF, rosterCss, rosterHtml } from "../cal/roster.mjs?v=86f5937f";
-import { AGENDA, MONTH, ROSTER, VIEWS, WEEK, YEAR, clean, digit, frame, parts, turn, walk, zoom } from "../cal/look.mjs?v=86f5937f";
-import { TAG, TOP, WHOLE, editor, events, homes, needs, seats, subsOf, tones, tops } from "../cal/source.mjs?v=86f5937f";
-import { agendaHtml, calCss, dayName, listHtml, monthHtml, weekHtml, yearHtml } from "../cal/draw.js?v=86f5937f";
-import { findInput } from "../inputs/find/draw.js?v=86f5937f";
-import { pickCell, pickInput, toneOf } from "../inputs/pick-board/draw.js?v=86f5937f";
-import { infoRows } from "../info/rows.js?v=86f5937f";
-import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=86f5937f";
-import { asideCss, asideFrame, asideGrip, asideHead, asideMove } from "../page/aside.js?v=86f5937f";
-import { spanCss, spanNav } from "../page/span.js?v=86f5937f";
-import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=86f5937f";
-import { optPop, viewPopCss } from "../page/viewpop.js?v=86f5937f";
-import { tabsCss } from "../page/tabs.js?v=86f5937f";
-import { stateBox } from "../page/state.js?v=86f5937f";
-import { N } from "../values/values.js?v=86f5937f";
-import { BRANCH } from "../server/branch.js?v=86f5937f";
-import { optionLists } from "../server/options.mjs?v=86f5937f";
-import { say } from "../server/rows.mjs?v=86f5937f";
-import { findTest } from "../table/filter.mjs?v=86f5937f";
-import { SRV } from "../server/server.js?v=86f5937f";
-import { addWin, editWin } from "./cal-form.js?v=86f5937f";
-import { dragOn } from "../cal/drag.js?v=86f5937f";
-import { calDo } from "./cal-do.js?v=86f5937f";
-import { inputOf } from "./inputs.js?v=86f5937f";
-import { viewPageCss } from "./page.js?v=86f5937f";
-import { printOut } from "./print.js?v=86f5937f";
-import { spanPick } from "./span-pick.js?v=86f5937f";
-import { viewSet, viewSetCss } from "./set.js?v=86f5937f";
+import { css, on, put, style } from "../core/dom.js?v=6e36f50a";
+import { place, unplace } from "../core/pop.js?v=6e36f50a";
+import { calViews, originOf } from "../menus/fields.mjs?v=6e36f50a";
+import { pieces, span, step, ymd } from "../core/span.mjs?v=6e36f50a";
+import { DAY, HOUR, clock, onDay } from "../cal/logic.mjs?v=6e36f50a";
+import { STAFF, rosterCss, rosterHtml } from "../cal/roster.mjs?v=6e36f50a";
+import { AGENDA, MONTH, ROSTER, VIEWS, WEEK, YEAR, clean, digit, frame, parts, turn, walk, zoom } from "../cal/look.mjs?v=6e36f50a";
+import { TAG, TOP, WHOLE, editor, events, homes, needs, seats, subsOf, tones, tops } from "../cal/source.mjs?v=6e36f50a";
+import { agendaHtml, calCss, dayName, listHtml, monthHtml, weekHtml, yearHtml } from "../cal/draw.js?v=6e36f50a";
+import { findInput } from "../inputs/find/draw.js?v=6e36f50a";
+import { pickCell, pickInput, toneOf } from "../inputs/pick-board/draw.js?v=6e36f50a";
+import { infoRows } from "../info/rows.js?v=6e36f50a";
+import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=6e36f50a";
+import { asideCss, asideFrame, asideGrip, asideHead, asideMove } from "../page/aside.js?v=6e36f50a";
+import { spanCss, spanNav } from "../page/span.js?v=6e36f50a";
+import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=6e36f50a";
+import { optPop, viewPopCss } from "../page/viewpop.js?v=6e36f50a";
+import { tabsCss } from "../page/tabs.js?v=6e36f50a";
+import { stateBox } from "../page/state.js?v=6e36f50a";
+import { N } from "../values/values.js?v=6e36f50a";
+import { BRANCH } from "../server/branch.js?v=6e36f50a";
+import { optionLists } from "../server/options.mjs?v=6e36f50a";
+import { say } from "../server/rows.mjs?v=6e36f50a";
+import { findTest } from "../table/filter.mjs?v=6e36f50a";
+import { SRV } from "../server/server.js?v=6e36f50a";
+import { addWin, editWin } from "./cal-form.js?v=6e36f50a";
+import { dragOn } from "../cal/drag.js?v=6e36f50a";
+import { calDo } from "./cal-do.js?v=6e36f50a";
+import { inputOf } from "./inputs.js?v=6e36f50a";
+import { viewPageCss } from "./page.js?v=6e36f50a";
+import { printOut } from "./print.js?v=6e36f50a";
+import { spanPick } from "./span-pick.js?v=6e36f50a";
+import { viewSet, viewSetCss } from "./set.js?v=6e36f50a";
 
 export const calViewCss = css`
 .cv-go{margin:var(--간격-칸여백) 0 0;font-size:var(--글자-14)}
@@ -49,7 +49,7 @@ const dot = (d) => d.replace(/-/g, ".");
 
 export function calView(host, spec, env) {
   [pageCss, tabsCss, toolsCss, spanCss, asideCss, viewPopCss, viewPageCss, viewSetCss, calCss, calViewCss, rosterCss].forEach(style);
-  const { m, at, now } = spec.cal, form = (key, day) => { const F = spec.cal.form(key); if (F && F.span && day) F.span.go(day); return F; }, HAS = calViews(m), V = VIEWS.filter((v) => HAS.includes(v[0])), tone = m.tone || ["파랑-1", "파랑-7-2"], prefAt = m.key + "/캘린더", HOME = homes(m), ITEMS = optionLists((q) => SRV.call(q));
+  const { m, at, now } = spec.cal, form = (key, day) => { const F = spec.cal.form(key); if (F && F.span && day) F.span.go(day); return F; }, HAS = calViews(m), V = VIEWS.filter((v) => HAS.includes(v[0])), tone = m.tone || ["강조-연함", "강조-진함"], prefAt = m.key + "/캘린더", HOME = homes(m), ITEMS = optionLists((q) => SRV.call(q));
   host.innerHTML = '<div class="vs"><div class="vs-pg" data-part="캘린더 페이지">' + pageFrame() + '</div><div class="vs-pg" hidden></div></div>';
   const calEl = host.firstChild.firstChild, listEl = host.firstChild.lastChild, headEl = calEl.querySelector('[data-pslot="head"]'), body = calEl.querySelector(".pg-body"), asideEl = calEl.querySelector('[data-pslot="aside"]');
   const flEl = document.createElement("div"), box = document.createElement("div"); flEl.className = "pv-fl"; headEl.after(flEl); box.className = "pv-tab list"; body.appendChild(box); asideGrip(asideEl);

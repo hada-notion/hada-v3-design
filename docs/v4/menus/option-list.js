@@ -2,14 +2,14 @@
 //   optionList(m 메뉴 구성, { call 창구 }) → 명세(server-list.js 와 같은 꼴). 줄 열쇠 = 'opt:목록 코드'
 //   어떤 목록이 있고 이름 · 묶음(탭) · 값까지 고칠 수 있는가는 서버의 표 정보(tables 의 optionLists: label · group · closed)가 정함
 // 정한 것: 서버 저장소 docs/결정/화면/옵션-화면-요약표.md(대표 261221)
-import { css, esc, put, style } from "../core/dom.js?v=86f5937f";
-import { pickCell, pickInput } from "../inputs/pick-board/draw.js?v=86f5937f";
-import { colorInput, hint } from "../inputs/color/draw.js?v=86f5937f";
-import { optionLists } from "../server/options.mjs?v=86f5937f";
-import { say } from "../server/rows.mjs?v=86f5937f";
-import { listCss } from "../view/sub-list.js?v=86f5937f";
-import { N } from "../values/values.js?v=86f5937f";
-import { cuts } from "./fields.mjs?v=86f5937f";
+import { css, esc, put, style } from "../core/dom.js?v=6e36f50a";
+import { pickCell, pickInput } from "../inputs/pick-board/draw.js?v=6e36f50a";
+import { colorInput, hint } from "../inputs/color/draw.js?v=6e36f50a";
+import { optionLists } from "../server/options.mjs?v=6e36f50a";
+import { say } from "../server/rows.mjs?v=6e36f50a";
+import { listCss } from "../view/sub-list.js?v=6e36f50a";
+import { N } from "../values/values.js?v=6e36f50a";
+import { cuts } from "./fields.mjs?v=6e36f50a";
 
 const optCss = css`
 .op-c{display:flex;align-items:center;gap:var(--간격-붙임);overflow:hidden}
@@ -18,7 +18,7 @@ const optCss = css`
 .op-o{margin:0;padding:0 var(--간격-기본);height:var(--크기-28);border:0;border-radius:var(--모서리-4);background:transparent;font:inherit;color:var(--강조);cursor:pointer}
 .op-o:hover,.op-o:focus-visible{background:var(--회색-2);outline:none}
 `;
-const RO = "값은 보조창에서 고쳐 주세요", TONE = ["파랑-1", "파랑-7-2"], HOW = ["값까지", "색 · 순서", "보기만"], SHOW = 8, COLOR = "color";   /* 학원 추가 색 — 값마다 색코드가 있어 새 값은 색 판의 「새 색」으로 */
+const RO = "값은 보조창에서 고쳐 주세요", TONE = ["강조-연함", "강조-진함"], HOW = ["값까지", "색 · 순서", "보기만"], SHOW = 8, COLOR = "color";   /* 학원 추가 색 — 값마다 색코드가 있어 새 값은 색 판의 「새 색」으로 */
 export function optionList(m, { call }) {
   const O = optionLists(call), eyes = new Set(); let META = {}, keys = [];
   const code = (row) => row.slice(4), told = (k) => eyes.forEach((f) => f(["opt:" + k])), edit = (k, done) => O.edit(k, META[k].closed, done, true), howOf = (k) => { const E = edit(k, () => {}); return HOW[!E ? 2 : E.name ? 0 : 1]; };

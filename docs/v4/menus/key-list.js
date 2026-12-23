@@ -2,12 +2,12 @@
 //   keyList(m 메뉴 구성, { call 창구 }) → 명세. 줄 열쇠 = 'key:종류'
 //   키 값은 화면 어디에도 남기지 않는다 — 가린 칸에 적고, 저장을 누르면 바로 비운다. 서버도 끝 네 글자만 돌려준다
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 5-26(연동 키)
-import { ask, askCss } from "../core/ask.js?v=86f5937f";
-import { css, esc, on, style } from "../core/dom.js?v=86f5937f";
-import { docOf, docRead } from "../inputs/doc/read.js?v=86f5937f";
-import { textInput } from "../inputs/text/draw.js?v=86f5937f";
-import { CODEC, say } from "../server/rows.mjs?v=86f5937f";
-import { N } from "../values/values.js?v=86f5937f";
+import { ask, askCss } from "../core/ask.js?v=6e36f50a";
+import { css, esc, on, style } from "../core/dom.js?v=6e36f50a";
+import { docOf, docRead } from "../inputs/doc/read.js?v=6e36f50a";
+import { textInput } from "../inputs/text/draw.js?v=6e36f50a";
+import { CODEC, say } from "../server/rows.mjs?v=6e36f50a";
+import { N } from "../values/values.js?v=6e36f50a";
 
 const keyCss = css`
 .ky{display:flex;flex-direction:column;gap:var(--간격-칸여백);padding:var(--간격-기본) 0}
@@ -17,7 +17,7 @@ const keyCss = css`
 .ky-d{padding-top:var(--간격-묶음);border-top:var(--선-구분)}
 .ky-a{color:var(--강조)}
 `;
-const RO = "키는 보조창에서 넣어 주세요", TONE = ["파랑-1", "파랑-7-2"], opt = (v, c) => ({ v, t: v, c }), STATE = [opt("입력됨", "초록"), opt("서버 키 사용 중", "파랑"), opt("시험 실패", "빨강"), opt("미입력", "회색")];
+const RO = "키는 보조창에서 넣어 주세요", TONE = ["강조-연함", "강조-진함"], opt = (v, c) => ({ v, t: v, c }), STATE = [opt("입력됨", "초록"), opt("서버 키 사용 중", "파랑"), opt("시험 실패", "빨강"), opt("미입력", "회색")];
 const COLS = [["label", "연동", "글", { lead: true, pinned: true }], ["state", "상태", "고르기", { opts: STATE }], ["tail", "키", "글"], ["test", "마지막 시험", "글", { w: N["크기-280"] }], ["by", "등록", "글", { w: N["크기-240"] }]].map(([key, label, input, x]) => Object.assign({ key, label, input, ro: RO }, x));
 export function keyList(m, { call }) {
   const M = new Map(), eyes = new Set(), send = (op) => Promise.resolve(call(op)).catch(() => null).then((r) => (r && r.ok ? r : { ok: false, why: say(r ? r.why : "net") })); let ready = true;
