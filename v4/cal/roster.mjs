@@ -11,6 +11,7 @@ import { clock } from "./logic.mjs";
 
 export const STAFF = ["직원목록", "직원근무시각", "휴가신청"], rosterCss = crossCss + css`
 .cw-r{flex:1;min-height:0;overflow:auto}
+.pv-tab>.cw-r{padding-right:var(--간격-틀)}
 .cw-r .cr{width:100%}
 .cw-r .cr .x{min-width:var(--크기-96);padding:var(--간격-붙임)}
 .cw-r .now{color:var(--강조);font-weight:var(--굵기-700)}

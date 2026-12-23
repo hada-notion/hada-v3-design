@@ -54,7 +54,7 @@ export function calView(host, spec, env) {
   const calEl = host.firstChild.firstChild, listEl = host.firstChild.lastChild, headEl = calEl.querySelector('[data-pslot="head"]'), body = calEl.querySelector(".pg-body"), asideEl = calEl.querySelector('[data-pslot="aside"]');
   const flEl = document.createElement("div"), box = document.createElement("div"); flEl.className = "pv-fl"; headEl.after(flEl); box.className = "pv-tab list"; body.appendChild(box); asideGrip(asideEl);
   if (!now.day) Object.assign(now, { day: ymd(new Date()), look: clean(null, HAS), saved: "" });
-  Object.assign(now, { top: HOME, sub: [] });   /* 필터는 보는 동안만 — 캘린더마다 맡은 일이 있어 저장하지 않고, 다시 열면 그 캘린더의 처음 필터(대표 261223). 뒤로 돌아온 것이면 spot 이 되살림 */
+  const FIRST = { top: HOME, sub: [] }; Object.assign(now, FIRST);   /* 필터는 보는 동안만 — 캘린더마다 맡은 일이 있어 저장하지 않고, 다시 열면 그 캘린더의 처음 필터(대표 261223). 뒤로 돌아온 것이면 spot 이 되살림 */
   let fold = false, tools = false, pane = null, finding = false, q = "", typing = false, aim = false, win = null, got = {}, E = [], shown = [], cur = null, info = null, table = null, FC = null, pop = null, dead = false, seq = 0, had = "", read = 0, why = "";
 
   // ── 읽기 ──
@@ -89,9 +89,9 @@ export function calView(host, spec, env) {
 
   // ── 그리기 ──
   function head() {
-    const L = CHIPS(), t = term(), dirty = moved();
-    put(headEl, pageHead({ path: [{ label: spec.group }, { label: m.name }], fold, icon: m.icon, tone, title: m.name, help: m.help, row: spanNav({ unit: t.unit, label: t.label, seg: { list: V, cur: look().cal } }) + toolBtns({ keys: ["search", "settings", "print"].concat(adds().length ? "add" : [], "aside"), add: (m.make || {}).name || (m.noun ? m.noun + " 추가" : ""), on: { settings: tools, aside: asideOn(), search: !!q }, find: finding, dirty: +dirty, chips: L.map((c, i) => {
-      const on = now[c.k], one = on.length ? c.opts().find((o) => o.v === on[0]) || { v: on[0], t: on[0] } : ALL; return { i, name: c.name, t: c.name + " " + (on.join(", ") || ALL.t), face: pickCell({ opts: [one] }, one.v), more: on.length > 1 ? on.length - 1 : 0 }; }) }), under: tools ? toolRow({ icon: "cal", only: ["layout"], dirty, chips: [], on: {}, was: { layout: dirty }, open: pane ? "layout" : null }) : "" }));
+    const L = CHIPS(), t = term(), look1 = moved(), dirty = look1 + sifted();
+    put(headEl, pageHead({ path: [{ label: spec.group }, { label: m.name }], fold, icon: m.icon, tone, title: m.name, help: m.help, row: spanNav({ unit: t.unit, label: t.label, seg: { list: V, cur: look().cal } }) + toolBtns({ keys: ["search", "settings", "print"].concat(adds().length ? "add" : [], "aside"), add: (m.make || {}).name || (m.noun ? m.noun + " 추가" : ""), on: { settings: tools, aside: asideOn(), search: !!q }, find: finding, dirty, chips: L.map((c, i) => {
+      const on = now[c.k], one = on.length ? c.opts().find((o) => o.v === on[0]) || { v: on[0], t: on[0] } : ALL; return { i, dirty: !same(on, FIRST[c.k]), name: c.name, t: c.name + " " + (on.join(", ") || ALL.t), face: pickCell({ opts: [one] }, one.v), more: on.length > 1 ? on.length - 1 : 0 }; }) }), under: tools ? toolRow({ icon: "cal", only: ["layout"], dirty, still: !look1, chips: [], on: {}, was: { layout: look1 }, open: pane ? "layout" : null }) : "" }));
     const f = headEl.querySelector(".pl-find"); FI.box.hidden = !f; if (f) over(FI.box, f); paneDraw();
     if (FC) { const b = headEl.querySelector('[data-pg="fchip"][data-i="' + FC.i + '"]'); if (b) over(FC.el, b); }
   }
@@ -145,9 +145,10 @@ export function calView(host, spec, env) {
   }
 
   // ── 보기 · 기간 ──
+  const same = (a, b) => a.length === b.length && a.every((v) => b.includes(v)), sifted = () => !(same(now.top, FIRST.top) && same(now.sub, FIRST.sub));   /* 필터가 처음과 다름 — 주황 표시와 [초기화]만, [저장]은 없음(대표 261223) */
   const moved = () => !!now.saved && JSON.stringify(now.look) !== now.saved;
   function save() { const v = JSON.stringify(now.look); env.prefs.set(prefAt, now.look).then((r) => { if (dead) return; if (!r.ok) return env.notice(r.why); now.saved = v; head(); env.notice("설정 저장"); }, () => env.notice("저장하지 못했어요 · 인터넷 연결을 확인해 주세요")); }
-  function reset() { setLook(JSON.parse(now.saved)); env.notice("설정 초기화"); }
+  function reset() { Object.assign(now, FIRST); setLook(JSON.parse(now.saved)); env.notice("설정 초기화"); }
   function setLook(v) { const cal = look().cal; now.look = Object.assign({}, look(), v); if (look().cal !== cal) { asideOff(); popOff(); box.innerHTML = ""; } show(); }
   const mode = (k) => { if (k !== look().cal) setLook({ cal: k }); };
   /* 보이는 기간이 그대로면 다시 그리기만 */
