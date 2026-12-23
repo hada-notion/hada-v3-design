@@ -33,7 +33,7 @@ function daily(C, r, trend) {
   h += nums([!D.hides(r, "출결") && { label: "출결", text: stateWord(att, s.결과) }, L && { label: "과제", text: done.length ? ok + "/" + done.length : null, unit: "건", sub: !done.length ? "검사한 과제가 없어요" : ok === done.length ? "모두 제출했어요" : done.length - ok + "건 남았어요", up: done.length ? (ok === done.length ? 1 : -1) : 0 }, T && { label: "테스트", text: res.length ? res[0].score : null, unit: "점", sub: !res.length ? "본 테스트가 없어요" : res[0].avg != null ? "반 평균 " + res[0].avg + "점" : "" }].filter(Boolean));
   h += wordsSec(C, Object.assign({}, r, { memo: r.memo || s.한마디 }));
   if (L) {
-    h += sec("오늘 배운 것", "", (s.lesson_note ? '<div class="rp-w">' + docHtml(s.lesson_note) + "</div>" : "") + (study.length ? study.map(studyRow).join("") : s.lesson_note ? "" : blank("이날 학습 기록이 없어요")));
+    h += sec("오늘 배운 것", "", study.map(studyRow).join("") || blank("이날 학습 기록이 없어요"));
     if (done.length) h += sec("과제 검사", ok + " / " + done.length + "건 제출", done.map((x) => li({ ...kin("과제"), title: x.name, right: hwMark(x.state) })).join(""));
     if (rt.length) h += sec("루틴", rt.filter((x) => x.done).length + " / " + rt.length + "개 했어요", rt.map((x) => li({ title: x.name, right: x.done ? mark("good", "check", "했어요") : mark("plain", "", "안 했어요") })).join(""));
     if (next.length) h += sec("다음 과제", next.length + "건", next.map((x) => li({ ...kin("과제"), title: x.name, sub: x.due ? D.day(x.due) + "까지" : "마감일은 아직 없어요", right: x.due ? mark("late", "", D.dday(r.to || r.from, x.due)) : "" })).join(""));
@@ -53,10 +53,10 @@ function term(C, r, prev, trend, hw) {
 const POSTS = 10, join = (L) => L.filter(Boolean).join(" · ");
 function story(r) {
   const s = r.summary || {}, day = r.cycle === "일일", end = r.cycle === "수료", L = !D.hides(r, "학습"), T = !D.hides(r, "평가"), A = !D.hides(r, "출결"), study = (L && day && s.학습기록) || [], hw = L && day ? D.homework(s) : [], test = (T && day && s.학습결과) || [], w = L && !day ? D.rate(s.과제이행률, s.과제) : null, avg = T && !day ? D.num(s.평가평균) : null;
-  const long = (t) => { const h = docHtml(t); return h.replace(/<[^>]*>/g, "").length > LONG ? '<div class="rp-cut">' + h + "</div>" : h; }, own = r.memo || (day && s.한마디) || "", rest = [L && day && s.lesson_note, r.class_memo].filter(Boolean);
+  const long = (t) => { const h = docHtml(t); return h.replace(/<[^>]*>/g, "").length > LONG ? '<div class="rp-cut">' + h + "</div>" : h; }, own = r.memo || (day && s.한마디) || "";
   return post({ av: r.class.slice(0, 2), id: r.id, title: end ? s.과정 || "수료" : day ? (study[0] && (study[0].content || study[0].title)) || "수업 기록" : (r.cycle === "월간" ? D.monthName(r.from) : "한 주") + " 돌아보기",
-    sub: join([day ? D.period(r) : D.KIND[r.cycle] + " 보고서", !day && r.cycle !== "월간" && D.period(r), A && day && stateWord(D.state(s.결과), s.결과)]), big: long(own), body: rest.map(long).join(""),
-    facts: study.map((x) => join([x.content && x.title, x.range])).concat(join([A && !day && D.rate(s.출석률, s.출석) != null && "출석 " + s.출석 + "회", hw.length && "과제 " + hw.filter((x) => x.state === "제출").length + "/" + hw.length + " 제출", w != null && "과제 이행률 " + w + "%", avg != null && "테스트 평균 " + avg + "점"].concat(test.map((x) => x.score != null && "테스트 " + x.score + "점" + (x.avg != null ? "(반 평균 " + x.avg + "점)" : ""))))).filter(Boolean) });
+    sub: join([day ? D.period(r) : D.KIND[r.cycle] + " 보고서", !day && r.cycle !== "월간" && D.period(r), A && day && stateWord(D.state(s.결과), s.결과)]), big: long(own), body: long(r.class_memo),
+    facts: study.map((x, i) => join([i && x.content, x.content && x.title, x.range])).concat(join([A && !day && D.rate(s.출석률, s.출석) != null && "출석 " + s.출석 + "회", hw.length && "과제 " + hw.filter((x) => x.state === "제출").length + "/" + hw.length + " 제출", w != null && "과제 이행률 " + w + "%", avg != null && "테스트 평균 " + avg + "점"].concat(test.map((x) => x.score != null && "테스트 " + x.score + "점" + (x.avg != null ? "(반 평균 " + x.avg + "점)" : ""))))).filter(Boolean) });
 }
 async function feed(C, R) {
   const all = D.feed(C.list(), R.cls), key = "소식:" + R.cls, n = POSTS * C.pick(key, 1), some = all.slice(0, n); if (some.length) await C.get(some[0].id);
