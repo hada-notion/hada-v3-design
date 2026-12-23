@@ -266,9 +266,9 @@ await t('올림: 고칠 수 있는 칸만 바탕이 바뀜(테두리 없음 · �
   await cell(4, 11).hover(); eq(await bg(4, 11), r0, '못 고치는 칸'); eq(await bg(4, 10), b0);
   await scrollX(0); await cell(2, 1).click(); const s0 = await bg(2, 1); await cell(3, 1).hover(); await cell(2, 1).hover(); eq(await bg(2, 1), s0, '고른 칸'); await shot('7-hover');
 });
-await t('머리: 높이 44 · 글자 12 · 굵기 500 · 위아래 선 · 열 구분 세로선이 머리 높이 전체 · 줄 높이 45 · 줄 아래 가로선', async () => {
-  eq(await page.locator('.tb-hr').evaluate((e) => { const c = getComputedStyle(e); return [e.getBoundingClientRect().height, c.borderTopWidth, c.borderBottomWidth, c.borderTopColor === getComputedStyle(document.querySelector('.tb-row')).borderBottomColor, c.borderBottomColor === getComputedStyle(document.querySelector('.tb-row')).borderBottomColor]; }), [44, '1px', '1px', false, true], '위 선이 더 진함 · 아래 선 = 줄 선');
-  eq(await page.locator('.tb-hc[data-ci="2"]').evaluate((e) => { const c = getComputedStyle(e), b = getComputedStyle(e, '::before'); return [c.fontSize, c.fontWeight, e.getBoundingClientRect().height, b.height, b.width]; }), ['12px', '500', 42, '42px', '1px']);
+await t('머리: 높이 44 · 글자 12 · 굵기 500 · 바탕 없음 · 아래 선만(윗선은 자리가 그음, 대표 261223) · 열 구분 세로선이 머리 높이 전체 · 줄 높이 45 · 줄 아래 가로선', async () => {
+  eq(await page.locator('.tb-hr').evaluate((e) => { const c = getComputedStyle(e); return [e.getBoundingClientRect().height, c.borderTopWidth, c.borderBottomWidth, c.backgroundColor === getComputedStyle(document.querySelector('.tb-hc.pin')).backgroundColor, c.borderBottomColor === getComputedStyle(document.querySelector('.tb-row')).borderBottomColor]; }), [44, '0px', '1px', true, true], '아래 선 = 줄 선');
+  eq(await page.locator('.tb-hc[data-ci="2"]').evaluate((e) => { const c = getComputedStyle(e), b = getComputedStyle(e, '::before'); return [c.fontSize, c.fontWeight, e.getBoundingClientRect().height, b.height, b.width]; }), ['12px', '500', 43, '43px', '1px']);
   eq(await page.locator('.tb-row[data-ri="3"]').evaluate((e) => { const c = getComputedStyle(e); return [e.getBoundingClientRect().height, c.borderBottomWidth, c.borderTopWidth, e.offsetTop]; }), [45, '1px', '0px', 135]);
   eq(await cell(3, 2).evaluate((e) => getComputedStyle(e).fontSize), '14px');
 });

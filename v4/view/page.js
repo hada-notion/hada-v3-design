@@ -81,10 +81,8 @@ export const viewPageCss = css`
 .pv-tab{position:absolute;inset:0;display:flex}
 .pv-tab.list{padding-left:var(--간격-틀)}   /* 표는 페이지 제목 시작선에서 시작(대표 261223) */
 .pv-tab.off{visibility:hidden}
-/* 표가 보이는 탭: 탭 줄 아래 연한 선 대신 표의 진한 윗선 하나(대표 261223) — 본문이 선 자리까지 1px 올라와 고른 탭의 파란 줄에 붙음. 표가 없으면(정보 · 불러오는 중) 연한 선 그대로 */
-.pg:has(.pv-tab.list:not(.off) .tb-hr)>.pg-slot>.pg-head{border-color:transparent}
-.pg-body:has(.pv-tab.list:not(.off) :is(.tb-hr,.cx-h)),.pg-body:has(.pv-tab.list:not(.off) :is(.tb-hr,.cx-h))~.pg-slot>.as{margin-top:calc(var(--선-1) * -1)}
-.pg-body:has(.pv-tab.list:not(.off) :is(.tb-hr,.cx-h))~.pg-slot>.as{border-top:var(--선-테두리)}   /* 보조창 위로도 같은 선이 이어짐 */
+/* 표 · 달력이 보이는 탭: 머리 아래 선이 표의 윗선 — 화면 왼쪽 끝에서 보조창 위까지 한 줄로(대표 261223) */
+.pg:has(.pv-tab.list:not(.off) :is(.tb-hr,.cx-h,.cr))>.pg-slot>.pg-head{border-bottom:var(--선-테두리)}
 .pv-grid{flex:1;min-width:0;min-height:0}
 .pv-fl{position:relative;flex:none;height:0;z-index:var(--층-팝오버)}
 .pv-find{position:absolute;right:var(--pop-x);top:var(--pop-y);width:var(--w);height:var(--크기-36);box-sizing:border-box;display:flex;align-items:center;border-radius:var(--모서리-4);background:var(--회색-1);font-size:var(--글자-14)}

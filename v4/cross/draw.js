@@ -6,7 +6,7 @@ import { css, esc } from "../core/dom.js";
 export const crossCss = css`
 .cr{border-collapse:separate;border-spacing:0;font-size:var(--글자-13);color:var(--회색-9)}
 .cr th,.cr td{box-sizing:border-box;height:var(--크기-40);padding:0;border-bottom:var(--선-구분);border-right:var(--선-구분);background:var(--회색-1);text-align:center;font-weight:var(--굵기-400);white-space:nowrap}
-.cr thead th{position:sticky;top:0;z-index:var(--층-고정);background:var(--바탕-종이);border-top:var(--선-테두리);color:var(--회색-6);font-size:var(--글자-12)}
+.cr thead th,.cr thead .n{position:sticky;top:0;z-index:var(--층-고정);background:var(--회색-1);color:var(--회색-6);font-size:var(--글자-12)}
 .cr tr>th:first-child{position:sticky;left:0;z-index:var(--층-고정);min-width:var(--크기-160);padding:0 var(--간격-묶음);text-align:left}
 .cr thead tr>th:first-child{z-index:calc(var(--층-고정) + 1)}
 .cr tbody th{font-weight:var(--굵기-500)}
