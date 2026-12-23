@@ -1,14 +1,14 @@
 // 서버가 준 메뉴 구성 → 열 선언 · 정보 묶음 · 탭(계산만 — 그리기 · 창구 없음).
-//   columns(m, o) → { 보기의 열: 열 선언 } 서버 차례대로. o = { opts(목록, 열) → 옵션 칸에 얹을 { opts, edit }, lists([목록], 열) 여러 목록을 이은 것, pick(보기, 열) → 줄 고르기 칸에 얹을 { opts, to, id … }, more { 열: 얹을 값 } 화면이 가진 것(붙여 넣기 이름 · 부품) }
+//   columns(m, o) → { 보기의 열: 열 선언 } 서버 차례대로. o = { opts(목록, 열) → 옵션 칸에 얹을 { opts, edit }, lists([목록], 열) 여러 목록을 이은 것, linked(항목) → 누르면 갈 메뉴를 볼 수 있는가, pick(보기, 열) → 줄 고르기 칸에 얹을 { opts, to, id … }, more { 열: 얹을 값 } 화면이 가진 것(붙여 넣기 이름 · 부품) }
 //   groups(m, 자리, subs) → { groups, hide } 정보 줄의 묶음과 거기 두지 않는 열. 자리 = panel(보조창) | page(개별 페이지) · subs { 부품 이름: 딸린 목록 선언 }
 //   cuts(m) → [{ key, label, 조건(core/cond.mjs) }] 목록의 탭(조건으로 나눔) · pages(m, at) → 개별 페이지의 탭 · way(m, at, 줄, 칸 값) → ⤢ 가 가는 곳 · calViews(m) → 캘린더로 그릴 보기 · sheets(m) → 탭마다 보기가 따로인 메뉴의 탭
 //   모르는 입력기 · 종류면 그것만 빼고 나머지는 그대로 만든다 · 모르는 부품은 { wait 이름 }(그 자리에 준비 중)
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 145 · 146
-import { KINDS as TEXTS } from "../inputs/text/logic.mjs?v=49899618";
-import { KINDS } from "../board/logic.mjs?v=49899618";
-import { listCodec } from "../server/rows.mjs?v=49899618";
-import { seen } from "../server/menu-spec.mjs?v=49899618";
-import { states } from "./states.mjs?v=49899618";
+import { KINDS as TEXTS } from "../inputs/text/logic.mjs?v=a45e2278";
+import { KINDS } from "../board/logic.mjs?v=a45e2278";
+import { listCodec } from "../server/rows.mjs?v=a45e2278";
+import { seen } from "../server/menu-spec.mjs?v=a45e2278";
+import { states } from "./states.mjs?v=a45e2278";
 
 const AUTO = /^자동으로/;   /* 읽기만 하는 까닭 글 — 저절로 정해지는 값은 자물쇠 대신 계산 표지 */
 const LATER = "아직 화면에서 바꿀 수 없습니다";   /* 입력기 · 저장 길이 준비 중인 칸 */
@@ -40,7 +40,7 @@ export function columns(m, o) {
     const c = Object.assign({ label: f.name, input: f.input }, f.many ? { multi: true, as: "list" } : {}, own);
     PASS.forEach((k) => { if (f[k] != null) c[k] = f[k]; });
     if (f.ro || f.rel) { c.ro = f.ro || LATER; delete c.edit; if (f.ro && AUTO.test(f.ro)) c.roKind = "자동"; }
-    if (f.link && c.input === "글") c.link = true;   /* 다른 자료의 이름인데 여기서 못 고치는 칸 = 고르는 칸과 같은 밑줄 글 */
+    if (o.linked && o.linked(f)) c.link = true;   /* 다른 자료를 가리키는 칸 = 밑줄 글 · 누르면 그 자료로 */
     if (isWho(f)) c.who = true;   /* 직원 이름 = 앞에 사람 동그라미 */
     if (f.off) c.hidden = true; if ((m.groupBy || []).some((g) => g.col === f.key)) c.groups = true;   /* 이름 열이어도 묶을 수 있음 */
     if (f.key === lead) { c.lead = true; c.pinned = true; }
@@ -72,7 +72,7 @@ export const cuts = (m) => seen(m.tabs).filter((t) => t.col || t.period).map((t)
 const inputOf = ([input = "글", kind] = []) => Object.assign({ input }, kind ? { kind } : {});
 /* 메뉴가 없는 자료(탭의 view + cols + names + inputs [입력기, 유형]) → 보기만 하는 표 하나의 메뉴 구성 */
 const sheet = (m, p) => ({ key: m.key + "/" + p.key, name: p.name, icon: m.icon, tone: m.tone, noun: p.name, nav: "tab", view: p.view, views: p.views, where: p.where, title: p.cols.includes("제목") ? "제목" : p.cols[0], sections: [{ key: "기본", name: "기본" }], tabs: [], pages: [],
-  fields: p.cols.map((k, i) => Object.assign({ key: k, name: (p.names || {})[k] || k, ro: LATER, section: "기본", seq: i }, inputOf((p.inputs || {})[k]))) });
+  fields: p.cols.map((k, i) => Object.assign({ key: k, name: (p.names || {})[k] || k, ro: LATER, section: "기본", seq: i }, inputOf((p.inputs || {})[k]), (p.links || {})[k] && { link: p.links[k][0], at: p.links[k][1] })) });
 /* 여는 메뉴를 주인 하나의 것으로: 주인 열은 빼고 · 탭으로 나누지 않고 · 늘 거는 조건에 주인을 더함(값은 줄을 열 때) */
 function owned(x, by) {
   const mine = x.fields.filter((f) => f.at === by || f.key === by), fields = x.fields.filter((f) => !mine.includes(f)), gone = mine.map((f) => f.key);
