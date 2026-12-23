@@ -35,7 +35,8 @@ export function writeBox(host, o) {
   function sync() { const miss = o.need.filter(empty).map((k) => cols.find((c) => c.key === k).label), on = cols.some((c) => !empty(c.key)); L.forEach((x) => x.el.classList.toggle("need", o.need.includes(x.key) && empty(x.key))); go.disabled = miss.length > 0; no.hidden = !on; say.textContent = miss.length ? miss.join(" · ") + josa(miss[miss.length - 1], "을", "를") + " 적으면 게시할 수 있습니다" : ""; }
   function fresh() {
     L.forEach((x) => { x.inp.destroy(); x.el.remove(); }); V = o.fit();
-    L = cols.map((c) => { const el = document.createElement("div"); el.className = "bw-c " + (c.cls || ""); if (o.meta.includes(c)) m.append(el); else if (c.cls) top.prepend(el); else f.append(el);
+    L = cols.map((c) => { const el = document.createElement("div"); el.className = "bw-c " + (c.cls || ""); el.onclick = () => { const x = L.find((y) => y.el === el).inp; if (x.view().mode !== "edit") x.send({ type: "open" }); };   /* 쓰는 상자라 한 번 누르면 바로 적음 */
+      if (o.meta.includes(c)) m.append(el); else if (c.cls) top.prepend(el); else f.append(el);
       return { key: c.key, el, inp: o.input(el, Object.assign({}, c, { v: V[c.key] == null ? "" : V[c.key], ph: c.cls ? "제목" : c === o.body ? "내용을 적으세요" : c.label }), (fx) => { if (fx.t === "save") { V[c.key] = fx.v; sync(); } else if (fx.t === "notice") o.notice(fx.text); }) }; }); sync();
   }
   const click = (e) => { const b = e.target.closest("[data-w]"); if (!b) return; if (b === no) return fresh(); const why = o.why(); if (why) return o.notice(why); const v = Object.fromEntries(Object.entries(V).filter(([k]) => !empty(k))); fresh(); o.post(v); };

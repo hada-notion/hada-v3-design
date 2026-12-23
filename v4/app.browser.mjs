@@ -201,6 +201,17 @@ await t('피드: 쓰기 상자는 제목을 적어야 게시 · 한 번에 저�
   await page.locator('.bw input').first().click(); await page.keyboard.type('예시 새 글'); await page.keyboard.press('Tab'); await wait(); eq(await page.locator('.bw .go').isDisabled(), false); eq(F.sent.length, n); await page.click('.bw .go'); await wait(600);
   eq(F.sent.filter((q) => q.op === 'create').map((q) => q.items.map((x) => x.values.name)), [['예시 새 글']]); eq((await page.locator(RW + ' .bd-t').allTextContents())[0], '예시 새 글'); eq(await page.locator('.bw .go').isDisabled(), true); await shot('feed');
 });
+await t('공지 쓰기: 내용을 한 번 눌러 바로 적음 · 지금 관이 저절로 붙음(기록 = 관 하나 · 일정 = 관 목록)', async () => {
+  const f = (key, c, o) => Object.assign({ key, name: key, input: '글', section: '기본', seq: 1, c }, o), S0 = { nav: 'tab', pages: [], tabs: [], sections: [{ key: '기본', name: '기본' }], icon: 'M3 3h7v7H3z' };
+  F.spec.push({ key: '쓰기', name: '쓰기', icon: 'M3 3h7v7H3z', menus: [
+    { ...S0, ready: true, key: '쓰기/공지', name: '공지', noun: '공지', view: '공지목록', views: ['피드'], table: 'records', set: { kind: '공지' }, need: ['제목'], title: '제목', fields: [f('제목', 'title', { lock: true }), f('본문', 'body', { input: '긴글', name: '내용' })] },
+    { ...S0, ready: true, key: '쓰기/할 일', name: '할 일', noun: '할 일', view: '할일목록', views: ['피드'], table: 'events', set: { kind: '할일' }, need: ['제목'], title: '제목', fields: [f('제목', 'title', { lock: true })] }] });
+  VIEW['공지목록'] = 'records'; VIEW['할일목록'] = 'events'; COLS.records = { 제목: 'title', 본문: 'body' }; COLS.events = { 제목: 'title' }; F.DB['공지목록'] = [{ row: 'r1', 제목: '예시 앞 공지', 본문: '앞' }]; F.DB['할일목록'] = [{ row: 'e1', 제목: '예시 앞 일' }]; const made = () => F.sent.filter((q) => q.op === 'create').flatMap((q) => q.items);
+  await enter(at('쓰기', '공지')); await page.waitForSelector(RW); await wait(); await page.locator('.bw input').first().click(); await page.keyboard.type('예시 공지'); await page.locator('.bw .in-lt-v').click(); await page.keyboard.type('예시 내용'); await shot('write'); await page.click('.bw .go'); await wait(600);
+  const br = made()[0].values.branch_id; assert.ok(br); eq(made(), [{ t: 'records', values: { branch_id: br, kind: '공지', title: '예시 공지', body: '예시 내용' } }]); eq(await page.locator('.bw .in-lt-t').innerText(), '내용을 적으세요');
+  await page.evaluate(() => { location.hash = '#/쓰기/할 일'; }); await wait(500); await page.locator('.bw:visible input').first().click(); await page.keyboard.type('예시 일'); await page.keyboard.press('Tab'); await page.locator('.bw:visible .go').click(); await wait(500); eq(made()[1], { t: 'events', values: { branch_ids: '{' + br + '}', kind: '할일', title: '예시 일' } });
+  ['공지목록', '할일목록'].forEach((k) => delete VIEW[k]); delete COLS.records; delete COLS.events;
+});
 await t('서버가 준 타이틀 · 아랫줄 · 경로: 제목은 표에 없고 머리에 · 첫 열 = 주인(주인 아이콘) · 앞 마디와 아랫줄을 누르면 주인 페이지 · 못 보는 메뉴 · 빈 마디', async () => {
   more(); const m = F.spec.flatMap((g) => g.menus).find((x) => x.key === '수업/출결'); Object.assign(m, { title: '제목', sub: ['수강'], go: { page: true }, pages: [{ key: 'page:정보', name: '정보' }], path: [{ menu: '학생/학생 목록', col: '학생', by: '학생id' }, { menu: '없는/메뉴', col: '수강', by: '학생id' }, { col: '빈칸' }] }); m.path.unshift({ menu: '학생/학생 목록', col: '수강', by: '없음' }); Object.assign(m.fields[0], { lock: true, link: '학생/학생 목록' });
   F.DB['출석목록'].forEach((r) => { r.학생id = 's1'; r.제목 = '예시 날 출결'; r.수강 = r.학생 + ' · 예시 수학 A'; });
