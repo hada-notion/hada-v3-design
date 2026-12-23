@@ -1,15 +1,15 @@
 // 서버 줄 → 캘린더 일정. 보기마다 어느 칸이 무엇인지 여기 표 하나로 정하고, 그 밖은 메뉴 구성(server/menu-spec.mjs)이 준 것만 쓴다.
-//   needs() → 읽을 보기 이름들 · homes(메뉴 구성) → 처음 켜 둘 분류들 · events(메뉴 구성, { 보기: 답 }, 옵션, at(메뉴 key) → 구성) → [{ id, top 분류, sub 세부, title, more 이름 뒤 흐린 글, from, to, s, e, off 휴강, plan 예정 회차, sum 요약, src { t, id }, cell(칸), pri 옵션 순서(분류 → 세부) }]
+//   needs() → 읽을 보기 이름들 · homes(메뉴 구성) → 처음 켜 둘 분류들 · events(메뉴 구성, { 보기: 답 }, 옵션, at(메뉴 key) → 구성) → [{ id, top 분류, sub 세부, title, more 이름 뒤 흐린 글, from, to, s, e, off 휴강, plan 예정 회차, sum 요약, src { t, id }, cell(칸), who [매인 학생 id], pri 옵션 순서(분류 → 세부) }]
 //   옵션 = server/options.mjs optionLists 가 준 것 · tones(옵션, 일정들) → (일정, 분류의 색인가) → 색 이름
 //   tops(옵션) · subsOf(옵션, 일정들, 고른 분류들) → 필터 칩의 선택지 [{ v, t, c, group }] 옵션 순서대로
 //   editor(옵션, 목록들, 바뀜) → 고르기 판의 edit(색 · 순서) 또는 null — 목록이 여럿이면 바뀐 값이 든 목록만 고침. TOP = 분류의 목록, TAG = 분류마다 세부의 목록
 //   통합캘린더 줄에는 분류가 없어 줄이 온 표로 나눈다(8분류의 뜻 = 서버 저장소 docs/결정/제품/일정-분류-8가지.md). 세부 · 시각은 메뉴 목록(TWIN)을 같이 읽어 맞춤
 //   색 = 옵션 한 곳(docs/결정/화면/일정-세부-색-한-곳.md). 옵션에 색이 없는 세부 = 그 분류에서 안 쓴 색을 옵션 차례 → REST 차례로(보이는 일정과 상관없이 늘 같음)
-import { plainText } from "../server/rows.mjs?v=ece0823b";
-import { spare } from "../server/options.mjs?v=ece0823b";
-import { LESSON } from "../menus/states.mjs?v=ece0823b";
-import { dayOf } from "../core/span.mjs?v=ece0823b";
-import { minutes } from "./logic.mjs?v=ece0823b";
+import { plainText } from "../server/rows.mjs?v=336f5da9";
+import { spare } from "../server/options.mjs?v=336f5da9";
+import { LESSON } from "../menus/states.mjs?v=336f5da9";
+import { dayOf } from "../core/span.mjs?v=336f5da9";
+import { minutes } from "./logic.mjs?v=336f5da9";
 
 const ALL = "통합캘린더", OPTS = "옵션항목";
 const TOPS = { "학원": "파랑", "업무": "갈색", "근무": "빨강", "학생": "초록", "학사": "보라", "수업": "주황", "재무": "노랑", "발송": "분홍" };
@@ -52,9 +52,9 @@ function fromList(view, m, x, work, look) {
     s: D.s ? minutes(at(D.s)) : null, e: D.e ? minutes(at(D.e)) : null, off: at("휴강") === "true", sum: D.sum.map(at).filter(Boolean).join(" · "), cell: at };
 }
 function fromAll(x, twin) {
-  const t = x.src.t, stamp = /\d:\d\d/.test(x.date), day = dayOf(x.date), y = twin[x.src.id]; if (y) return y;
+  const t = x.src.t, stamp = /\d:\d\d/.test(x.date), day = dayOf(x.date), y = twin[x.src.id], who = [].concat(x.student || []); if (y) return Object.assign({}, y, { who });
   const d = stamp ? new Date(x.date.replace(" ", "T").replace(/([+-]\d{2})$/, "$1:00")) : null, extra = x.extra || {}, top = FROM[t]; if (!top) return null;
-  return { id: [t, x.src.id, x.src.c || "", day].join(":"), src: { t, id: x.src.id }, top, sub: extra.cancelled === "true" ? "휴강" : NAME[t + ":" + x.kind] || (top === "수업" ? "정규" : x.kind), title: x.title || x.kind, more: ["학생", "재무", "근무"].includes(top) ? NAME[t + ":" + x.kind] || x.kind : "",   /* 제목이 사람 이름이라 무슨 일정인지 같이 */
+  return { who, id: [t, x.src.id, x.src.c || "", day].join(":"), src: { t, id: x.src.id }, top, sub: extra.cancelled === "true" ? "휴강" : NAME[t + ":" + x.kind] || (top === "수업" ? "정규" : x.kind), title: x.title || x.kind, more: ["학생", "재무", "근무"].includes(top) ? NAME[t + ":" + x.kind] || x.kind : "",   /* 제목이 사람 이름이라 무슨 일정인지 같이 */
     from: day, to: dayOf(x.end) || day,
     s: d ? d.getHours() * 60 + d.getMinutes() : minutes(extra.start_time), e: minutes(extra.end_time), off: extra.cancelled === "true", plan: !!x.planned, sum: "", cell: () => "" };
 }

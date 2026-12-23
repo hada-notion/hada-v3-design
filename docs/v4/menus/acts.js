@@ -2,10 +2,10 @@
 //   actJobs(L, { STU 줄(server/rows.mjs), call 창구, H 물을 창의 재료(form.js), branch() 지금 관 }) → [일]. 일 = page.js 의 일 + { fits(줄) 그 줄에 맞는가, many 여러 줄도, danger 빨간 글, more 목록이 바뀔 수 있어 뒤에 다시 읽음, open(o) 물을 칸이 있으면 창을 엶 }
 //     하는 일은 하나: set 칸 값(되돌리기 됨) · op 창구 말(줄마다 한 번 · 되돌리기 없음) · add 딸린 줄 추가(되돌리기 = 휴지통) · drop 딸린 줄 휴지통(되돌리기 됨)
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 160 · 161
-import { condOf } from "../core/cond.mjs?v=ece0823b";
-import { ymd } from "../core/span.mjs?v=ece0823b";
-import { cellText, idsOf, say } from "../server/rows.mjs?v=ece0823b";
-import { askForm } from "./form.js?v=ece0823b";
+import { condOf } from "../core/cond.mjs?v=336f5da9";
+import { ymd } from "../core/span.mjs?v=336f5da9";
+import { cellText, idsOf, say } from "../server/rows.mjs?v=336f5da9";
+import { askForm } from "./form.js?v=336f5da9";
 
 export function actJobs(L, X) {
   const { STU, call } = X, text = (row) => (k) => cellText(STU.cell(row, k)), send = (op) => Promise.resolve(call(op)).then((r) => r || { ok: false, why: "net" }, () => ({ ok: false, why: "net" }));

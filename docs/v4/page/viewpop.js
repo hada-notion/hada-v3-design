@@ -8,9 +8,9 @@
 //   눌림 이름(data-vp): sortcol(data-i 그 단계의 열을 다음 열로) · sortdir(data-i) · sortdel(data-i) · sortpick(data-k 열) · sortadd · sortclear · group(data-k 열 · 빈 값 = 그룹화 없음) · eye(data-k 열) · showall · hideall
 // 원본: tools/parts/tpl/tool-sort.html(폭 320 · 단계 줄 32 · 차례 단추 72 · 빈 정렬 = 바로 칸 고르기 · + 정렬 추가 · 초기화) · tool-group.html(폭 280 · 줄 36 · 동그라미 16 · 줄 끝 'n단계') · tool-eye.html(폭 300 · 줄 32 · 눈 단추 28 · 모두 보이기 · 모두 숨기기) · 값 = tools/menus/parts/core/06-js.txt(sRows · sPick · gOpts · eRows)
 //   원본과 다르게 한 곳: 숨기기 판의 끄는 손잡이(순서 바꾸기)와 판 안 속성 찾기 칸은 아직 없음 — 열 순서는 표의 열 머리를 끌어 바꾼다
-import { css, esc } from "../core/dom.js?v=ece0823b";
-import { icon } from "../icons/icon.js?v=ece0823b";
-import { seg, segCss } from "./seg.js?v=ece0823b";
+import { css, esc } from "../core/dom.js?v=336f5da9";
+import { icon } from "../icons/icon.js?v=336f5da9";
+import { seg, segCss } from "./seg.js?v=336f5da9";
 export const viewPopCss = segCss + css`
 .vp{position:absolute;z-index:var(--층-팝오버);right:var(--pop-x);top:100%;max-height:calc(100vh - var(--pop-y) - var(--간격-12));overflow-y:auto;margin-top:var(--간격-1);overscroll-behavior:contain;box-sizing:border-box;background:var(--회색-1);border-radius:var(--모서리-4);box-shadow:var(--그림자-메뉴);padding:var(--간격-묶음);display:flex;flex-direction:column;gap:var(--간격-칸여백);color:var(--회색-9)}
 .vp.sort{width:var(--크기-320)}
@@ -84,7 +84,7 @@ export function slotPop(o) {
   if (s) return '<div class="vp-h" data-nf>' + esc(s.label) + '</div><div class="vp-pick">' + row("", "없음") + (s.what === "front" ? row("*", "아이콘") : "") + o.cols.filter((c) => !c.off).map((c) => row(c.key, c.label, where(c.key), true)).join("") + "</div>";
   return '<div class="vp-say">이 보기에만 적용</div><div class="vp-slot"><span>제목</span><span class="vp-fix">' + esc(o.title) + "</span></div>" + o.slots.map((x) => slotLine(x.label, say(o.now[x.k]) + (o.group.includes(o.now[x.k]) ? " (묶는 동안 비움)" : ""), x.k)).join("");
 }
-export const LAY = { "표": "table", "목록": "list", "카드": "grid", "갤러리": "image", "피드": "chat", "격자": "grid", "교차표": "table", "대시보드": "grid" };   /* 보기의 아이콘 — 탭에도 같은 것 */
+export const LAY = { "표": "table", "목록": "list", "카드": "grid", "갤러리": "image", "피드": "chat", "격자": "grid", "교차표": "table", "주간": "cal", "월간": "cal", "일정목록": "list", "대시보드": "grid" };   /* 보기의 아이콘 — 탭에도 같은 것 */
 const layBtn = (k, ic, on, name) => '<button type="button" class="vp-lb" data-vp="layout" data-k="' + k + '" aria-pressed="' + on + '">' + icon(ic, 20) + (name || k) + "</button>";
 const movedLine = (on) => (on ? '<div class="vp-mv" role="status">보기 방식이 변경되었습니다</div>' : "");
 /* 첫 줄 = 그릇(데이터베이스 · 대시보드), 그 아래 = 고른 그릇의 것(서버 저장소 docs/결정/화면/레이아웃-이름.md). base = 데이터베이스를 누르면 갈 보기 · 카드는 목록 아래 작은 단추(목록이 없으면 큰 단추) */
@@ -92,7 +92,7 @@ const HR = '<div class="vp-hr"></div>', small = (act, k, t, on, ic) => '<button 
 export const layoutPop = (o) => {
   const two = o.list.includes("목록") && o.list.includes("카드"), row = two && (o.cur === "목록" || o.cur === "카드"), top = o.list.filter((k) => !two || k !== "카드");
   return (o.dash ? '<div class="vp-h">레이아웃</div>' + seg({ label: "레이아웃", wide: true, list: [[o.base, "데이터베이스"], [o.dash, "대시보드"]], cur: o.cur === o.dash ? o.dash : o.base, act: 'data-vp="layout"' }) + HR : "") +
-    (o.dash && o.cur === o.dash ? '<div class="vp-note">필터 · 정렬 · 크기는 카드마다 오른쪽 위 설정 단추에서 고릅니다.</div>' : '<div class="vp-h">보기 방식</div><div class="vp-lay">' + top.map((k) => layBtn(k, LAY[k], k === o.cur || (row && k === "목록"))).join("") + "</div>" +
+    (o.dash && o.cur === o.dash ? '<div class="vp-note">필터 · 정렬 · 크기는 카드마다 오른쪽 위 설정 단추에서 고릅니다.</div>' : '<div class="vp-h">보기 방식</div><div class="vp-lay">' + top.map((k) => layBtn(k, LAY[k], k === o.cur || (row && k === "목록"), k === "일정목록" && !o.list.includes("목록") && "목록")).join("") + "</div>" +
       (row ? '<div class="vp-sub">' + ["목록", "카드"].map((k) => small("layout", k, k, k === o.cur, LAY[k])).join("") + "</div>" : "") + (o.ratio ? '<div class="vp-sub">' + ["가로", "세로"].map((k) => small("ratio", k, k, k === o.ratio)).join("") + "</div>" : "") +
       (o.cur === "목록" || o.cur === "카드" ? HR + '<div class="vp-note">앞 칸 · 뒷 칸은 숨기기에서 고릅니다.</div>' : "")) + movedLine(o.moved);
 };

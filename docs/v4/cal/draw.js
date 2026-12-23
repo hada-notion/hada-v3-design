@@ -5,10 +5,10 @@
 //     none = 일정이 없을 때 머리 아래 한 줄 · 눌림 이름(data-pg): day(data-day) 날짜 숫자 → 그 주 · ev(data-id) 일정 · bundle(data-id) 묶음 · more(data-day) 더보기
 // 모양 원본: tools/parts/tpl/cal-month.html · cal-week.html(왼쪽 띠 3 + 연한 바탕 · 제목 굵게 · 날짜 동그라미 24 · 시각 칸 64 · 이어지는 막대 ‹ ›) · tools/menus/parts/cal-lib.js
 // 규칙: 겹침 = 주간 나란히(통합일정의 수업은 하나로 묶음 — 대표 261223) · 월간 넘침 = '+n개 더보기' · 타임라인 0~24시가 화면에 가득(서버 저장소 docs/결정/화면/캘린더-눈금-간격.md) · 띠 + 바탕, 점 없음
-import { css, esc } from "../core/dom.js?v=ece0823b";
-import { icon } from "../icons/icon.js?v=ece0823b";
-import { span, step } from "../core/span.mjs?v=ece0823b";
-import { DAY, HOUR, bundle, clock, lanes, monthWeeks, onDay, split, weekOf } from "./logic.mjs?v=ece0823b";
+import { css, esc } from "../core/dom.js?v=336f5da9";
+import { icon } from "../icons/icon.js?v=336f5da9";
+import { span, step } from "../core/span.mjs?v=336f5da9";
+import { DAY, HOUR, bundle, clock, lanes, monthWeeks, onDay, split, weekOf } from "./logic.mjs?v=336f5da9";
 
 export const calCss = css`
 .cx{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;overflow-y:auto}   /* 표와 같음: 제목 시작선에서 오른쪽 · 아래 끝까지 가득(대표 261223) */
@@ -17,7 +17,7 @@ export const calCss = css`
 .cx-h{height:var(--크기-44);box-sizing:border-box;border-bottom:var(--선-구분)}   /* 표의 열 머리(table/draw.js .tb-hr)와 같은 높이 · 선 · 글자 */
 .cx-d{display:flex;align-items:center;gap:var(--간격-붙임);padding:0 var(--간격-묶음);font-size:var(--글자-12);font-weight:var(--굵기-600);color:var(--회색-6)}
 .cx-d+.cx-d,.cx-c+.cx-c,.cx.week .cx-d{border-left:var(--선-구분)}
-.cx-n{display:inline-flex;align-items:center;justify-content:center;width:var(--크기-24);height:var(--크기-24);border-radius:var(--모서리-둥근);font-size:var(--글자-14);font-weight:var(--굵기-500);color:var(--회색-9)}
+.cx-n{flex:none;display:inline-flex;align-items:center;justify-content:center;width:var(--크기-24);height:var(--크기-24);border-radius:var(--모서리-둥근);font-size:var(--글자-14);font-weight:var(--굵기-500);color:var(--회색-9)}
 .week .cx-d{gap:var(--간격-기본);font-size:var(--글자-14);color:var(--회색-8)}
 .week .cx-n{font-weight:var(--굵기-600)}
 button.cx-n{padding:0;border:0;background:transparent;font-family:inherit;cursor:pointer}
@@ -53,6 +53,7 @@ button.cx-n:hover{background:var(--회색-2)}
 .cx-b.next{margin-right:0;padding-right:var(--간격-묶음);border-top-right-radius:0;border-bottom-right-radius:0}
 .cx-ev.hit{box-shadow:inset 0 0 0 var(--선-1) var(--빨강-5)}
 .cx-m{position:relative;grid-column:var(--c);grid-row:var(--r);justify-self:start;max-width:calc(100% - var(--간격-묶음));height:var(--크기-20);margin:0 var(--간격-기본);padding:0 var(--간격-붙임);border:0;border-radius:var(--모서리-4);background:transparent;font-family:inherit;font-size:var(--글자꼴-세부설명-크기);font-weight:var(--굵기-600);color:var(--회색-7);text-align:left;white-space:nowrap;overflow:hidden;cursor:pointer}
+.cx-m>i{font-style:normal}
 .cx-m:hover{background:var(--회색-2)}
 .cx.week{--w:var(--크기-64)}
 .cx.week .cx-h,.cx.week .cx-t{padding-left:var(--w)}
@@ -113,12 +114,12 @@ const block = (e, kind, at, inner) => '<button type="button" class="cx-ev ' + ki
 function bars(E, days, max, top, V, year) {
   const L = lanes(E, days, max);
   return L.bars.map((b) => block(b.e, "cx-b" + (b.prev ? " prev" : "") + (b.next ? " next" : "") + (b.n === 1 && !b.prev && !b.next && b.e.from === b.e.to ? " one" : ""), (year ? "--ink:var(--" + b.e.tone[1] + ");" : "") + "--c:" + (b.c + 1) + ";--n:" + b.n + ";--r:" + (b.r + top) + ";", (b.prev ? icon("left", 16, 2.6) : "") + bar(b.e, term(b, V.term), V.time) + (b.next ? icon("right", 16, 2.6) : ""))).join("")
-    + L.more.map((n, i) => (n ? '<button type="button" class="cx-m" data-pg="more" data-day="' + days[i] + '" style="--c:' + (i + 1) + ";--r:" + (max + top - 1) + '">+' + n + (year ? "" : "개 더보기") + "</button>" : "")).join("");
+    + L.more.map((n, i) => (n ? '<button type="button" class="cx-m" data-pg="more" data-day="' + days[i] + '" style="--c:' + (i + 1) + ";--r:" + (max + top - 1) + '">+' + n + (year ? "" : "개<i> 더보기</i>") + "</button>" : "")).join("");
 }
 const cells = (days, cls, inner) => '<div class="cx-g">' + days.map((d) => '<div class="cx-c' + cls(d) + '">' + inner(d) + "</div>").join("") + "</div>";
 const grid = (n) => ' style="--n:' + n + '"';
 export const monthHtml = (o) => '<div class="cx" data-part="월간"' + grid(o.L.md) + '><div class="cx-s cx-h">' + [1, 2, 3, 4, 5, 6, 0].slice(0, o.L.md).map((n) => '<div class="cx-d' + hue(n) + '">' + DOW[n] + "</div>").join("") + "</div>" + none(o) +
-  monthWeeks(o.day, o.L.wk, o.L.md).map((days) => '<div class="cx-w">' + cells(days, (d) => (o.L.wk < 5 || d.slice(0, 7) === o.day.slice(0, 7) ? "" : " out"), (d) => num(d, o, true)) + bars(o.E, days, o.max, 2, o.L) + "</div>").join("") + "</div>";
+  monthWeeks(o.day, o.L.wk, o.L.md).map((days) => '<div class="cx-w">' + cells(days, (d) => (o.L.wk < 5 || d.slice(0, 7) === o.day.slice(0, 7) ? "" : " out"), (d) => num(d, o, !o.still)) + bars(o.E, days, o.max, 2, o.L) + "</div>").join("") + "</div>";
 export function weekHtml(o) {
   const days = weekOf(o.day, o.L.wd), timed = (e) => e.s != null && e.from === e.to, at = (m) => (m / DAY).toFixed(4);
   return '<div class="cx week" data-part="주간"' + grid(days.length) + '><div class="cx-s"><div class="cx-h">' + days.map((d) => '<div class="cx-d' + hue(dow(d)) + '">' + DOW[dow(d)] + (o.plain ? "" : num(d, o)) + "</div>").join("") + "</div>" +

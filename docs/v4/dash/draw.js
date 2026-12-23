@@ -5,18 +5,18 @@
 //   카드 하나 = 머리(이름 · 종류 · 설정 ⋯, 아래 한 줄) + 보기 하나 + 줄 보기는 "모두 보기 ›". 숫자 카드는 작은 이름 · 큰 수 · 아랫줄(num.js). 설정 단추 = 그 카드의 이름 · 종류 · 셈 · 필터 · 정렬 · 자리 · 크기 · 차례 · 삭제
 //   칸 수 = 폭이 정함(넓으면 4 · 좁으면 2)
 // 규칙: 서버 저장소 docs/결정/화면/레이아웃-이름.md · 격자-카드-최소-크기.md · 설정-단추-순서.md
-import { css, esc, style } from "../core/dom.js?v=ece0823b";
-import { icon, line } from "../icons/icon.js?v=ece0823b";
-import { ymd } from "../core/span.mjs?v=ece0823b";
-import { N } from "../values/values.js?v=ece0823b";
-import { toneOf } from "../inputs/pick-board/draw.js?v=ece0823b";
-import { boardCss } from "../board/draw.js?v=ece0823b";
-import { place as slotPut } from "../board/logic.mjs?v=ece0823b";
-import { slotLine, viewPopCss, vpPick } from "../page/viewpop.js?v=ece0823b";
-import { filterPop } from "../view/filter-pop.js?v=ece0823b";
-import * as T from "../table/logic.mjs?v=ece0823b";
-import { numBody, numCss } from "./num.js?v=ece0823b";
-import { calc, clean, firstCards, fits, HEIGHTS, COLS, isChart, isRows, monthly, REST, scale, slices, tally, tones, TYPES } from "./logic.mjs?v=ece0823b";
+import { css, esc, style } from "../core/dom.js?v=336f5da9";
+import { icon, line } from "../icons/icon.js?v=336f5da9";
+import { ymd } from "../core/span.mjs?v=336f5da9";
+import { N } from "../values/values.js?v=336f5da9";
+import { toneOf } from "../inputs/pick-board/draw.js?v=336f5da9";
+import { boardCss } from "../board/draw.js?v=336f5da9";
+import { place as slotPut } from "../board/logic.mjs?v=336f5da9";
+import { slotLine, viewPopCss, vpPick } from "../page/viewpop.js?v=336f5da9";
+import { filterPop } from "../view/filter-pop.js?v=336f5da9";
+import * as T from "../table/logic.mjs?v=336f5da9";
+import { numBody, numCss } from "./num.js?v=336f5da9";
+import { calc, clean, firstCards, fits, HEIGHTS, COLS, isCal, isChart, isRows, monthly, REST, scale, slices, tally, tones, TYPES } from "./logic.mjs?v=336f5da9";
 
 const dashCss = css`
 .ds{height:100%;overflow-y:auto;outline:none;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}
@@ -25,6 +25,8 @@ const dashCss = css`
 .ds-c{position:relative;box-sizing:border-box;grid-column:span var(--w);height:var(--크기-130);display:flex;flex-direction:column;padding:var(--간격-묶음) var(--간격-틀);border:var(--선-테두리);border-radius:var(--모서리-4);background:var(--회색-1)}
 .ds-c.h1{height:var(--크기-300)}
 .ds-c.h2{height:var(--크기-420)}
+.ds-c.cal{height:var(--크기-520)}
+.ds-c.cal>.ds-u{display:none}   /* 캘린더 = 여섯 주가 다 보이는 높이 */
 .ds-h{flex:none;display:flex;align-items:baseline;height:var(--크기-24);padding-right:var(--크기-28);font-size:var(--글자-16);line-height:1.5;white-space:nowrap}
 .ds-t,.ds-l>span,.ds-u,.ds-x>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .ds-l>span,.ds-x>span{flex:1}
@@ -95,7 +97,7 @@ const dashCss = css`
 `;
 const TALL = { "보통": 3, "크게": 6 }, MANY = 12, WIDE = 8;   /* 카드에 보이는 줄 수: 목록은 높이대로, 나머지 줄 보기는 열둘 · 막대는 여덟까지 세로, 넘으면 가로 줄 */
 const short = (n) => (n >= 1e4 ? (n / 1e4).toLocaleString("ko-KR", { maximumFractionDigits: 1 }) + "만" : n.toLocaleString("ko-KR"));
-const AGG = ["합계", "평균"], typeName = (t) => t + (isChart(t) ? " 차트" : "");
+const AGG = ["합계", "평균"], typeName = (t) => t + (isChart(t) ? " 차트" : isCal(t) ? " 캘린더" : "");
 
 export function dash(box, o) {
   [viewPopCss, boardCss, numCss, dashCss].forEach(style);
@@ -144,10 +146,10 @@ export function dash(box, o) {
     if (dead) return; const L = cards(), small = box.clientWidth && box.clientWidth < N["대시보드-좁음"], cols = small ? 2 : COLS; box.classList.toggle("nar", !!small);
     while (els.length > L.length) drop(els.pop());
     L.forEach((c, i) => {
-      if (!els[i]) { els[i] = shell(c); grid.insertBefore(els[i].el, grid.querySelector(".ds-add")); } const x = els[i], rows = rowsOf(c), put = isRows(c.t), cut = put && rows.slice(0, c.t === "목록" ? TALL[c.h] : MANY);
-      x.el.dataset.i = i; x.el.className = "ds-c h" + HEIGHTS.indexOf(c.h) + (c.t === "숫자" ? " num" : ""); x.el.style.setProperty("--w", Math.min(cols, c.w)); x.el.querySelector(".ds-t").textContent = nameOf(c); x.el.querySelector(".ds-t").title = nameOf(c); x.el.querySelector(".ds-t").classList.toggle("nu-t", c.t === "숫자"); x.el.querySelector(".ds-k").textContent = c.t; x.el.querySelector(".ds-u").textContent = under(c, rows); x.body.className = "ds-b" + (put && cut.length ? " rows" : "");
-      x.el.querySelector('[data-ds="more"]').hidden = !put || !rows.length;
-      if (put && cut.length) {
+      if (!els[i]) { els[i] = shell(c); grid.insertBefore(els[i].el, grid.querySelector(".ds-add")); } const x = els[i], rows = rowsOf(c), put = isRows(c.t) || isCal(c.t), cut = put && (isCal(c.t) ? rows : rows.slice(0, c.t === "목록" ? TALL[c.h] : MANY));
+      x.el.dataset.i = i; x.el.className = "ds-c h" + HEIGHTS.indexOf(c.h) + (c.t === "숫자" ? " num" : isCal(c.t) ? " cal" : ""); x.el.style.setProperty("--w", Math.min(cols, c.w)); x.el.querySelector(".ds-t").textContent = nameOf(c); x.el.querySelector(".ds-t").title = nameOf(c); x.el.querySelector(".ds-t").classList.toggle("nu-t", c.t === "숫자"); x.el.querySelector(".ds-k").textContent = c.t; x.el.querySelector(".ds-u").textContent = under(c, rows); x.body.className = "ds-b" + (put && cut.length ? " rows" : "");
+      x.el.querySelector('[data-ds="more"]').hidden = !put || isCal(c.t) || !rows.length;
+      if (put && (cut.length || isCal(c.t))) {
         const sig = c.t + JSON.stringify(c.slots || null);
         if (x.sig !== sig || !x.inst) { if (x.inst) x.inst.destroy(); x.body.innerHTML = "<div></div>"; x.sig = sig; x.inst = o.board(x.body.firstChild, c.t, cut, (sel) => { if (!quiet && sel) picked(sel, x); }); if (c.slots) x.inst.send({ type: "slots", value: c.slots }); }
         else x.inst.send({ type: "rowsChanged", rows: cut, heads: null, dim: new Set() });
@@ -177,7 +179,7 @@ export function dash(box, o) {
   }
   const seg = (name, act, L, cur) => '<div class="vp-slot"><span>' + name + '</span><span class="bd-sg" role="group" aria-label="' + name + '">' + L.map(([k, t, off]) => '<button type="button" data-ds="' + act + '" data-k="' + k + '" aria-pressed="' + (k === cur) + '"' + (off ? " disabled" : "") + ' style="--bg:var(--강조-연한바탕);--ink:var(--강조)">' + t + "</button>").join("") + "</span></div>";
   const PICK = {   /* 판 안의 고르기: [안내, 고를 것들, 고르면 바뀌는 것] */
-    kind: () => ["종류", Object.keys(TYPES).filter((t) => !isChart(t) || D.some((c) => c.by)).map((k) => ({ key: k, label: typeName(k) })), (k) => ({ t: k, w: TYPES[k].w, h: TYPES[k].h, slots: undefined })],
+    kind: () => ["종류", Object.keys(TYPES).filter((t) => (isChart(t) ? D.some((c) => c.by) : !isCal(t) || o.dated)).map((k) => ({ key: k, label: typeName(k) })), (k) => ({ t: k, w: TYPES[k].w, h: TYPES[k].h, slots: undefined })],
     by: () => ["나눌 항목", D.filter((c) => c.by), (k) => ({ by: k })],
     agg: () => ["무엇을 셀까요", [{ key: "", label: o.noun + " 수" }].concat(D.filter((c) => c.num).flatMap((c) => AGG.map((a) => ({ key: a + "|" + c.key, label: c.label + " " + a })))), (k) => (k ? { agg: k.split("|")[0], num: k.slice(k.indexOf("|") + 1) } : { agg: undefined, num: undefined })],
     on: () => ["언제 것을 셀까요", [{ key: "", label: "전체" }].concat(D.filter((c) => c.time && c.by).map((c) => ({ key: c.key, label: "이번 달 " + c.label }))), (k) => ({ on: k || undefined })],
@@ -189,8 +191,8 @@ export function dash(box, o) {
     if (pop.at === "filter") { host.innerHTML = ""; FP = filterPop(host, { cols: o.filters, note: () => "", get: () => cards()[pop.i].filter || { any: false, rules: [] }, set: (v) => { patch(pop.i, { filter: v && v.rules.length ? v : undefined }); }, close: back }); return; }
     if (pop.at === "slot") return vp(o.slotsPop(c.t, c.slots, pop.slot));
     if (pop.at) { const [t, L] = PICK[pop.at](); return vp(vpPick(t, t, L, "set")); }
-    vp('<div class="vp-slot"><span>이름</span><span class="ds-nm"></span></div>' + line("종류", "kind", typeName(c.t)) + (isChart(c.t) ? line("나눌 항목", "by", label(c.by)) : "") + (isRows(c.t) ? "" : line("세는 것", "agg", c.agg ? label(c.num) + " " + c.agg : o.noun + " 수")) + (c.t === "숫자" && D.some((x) => x.time && x.by) ? line("기간", "on", c.on ? "이번 달 " + label(c.on) : "전체") : "") + line("필터", "filter", R.length ? R.length + "개" : "없음") +
-      (isRows(c.t) ? line("정렬", "sort", x ? label(x[0]) : "기본 순서") + (x ? seg("차례", "dir", [["asc", "오름차순"], ["desc", "내림차순"]], x[1]) : "") + line("표시할 정보", "slot", "고르기") : "") +
+    vp('<div class="vp-slot"><span>이름</span><span class="ds-nm"></span></div>' + line("종류", "kind", typeName(c.t)) + (isChart(c.t) ? line("나눌 항목", "by", label(c.by)) : "") + (isRows(c.t) || isCal(c.t) ? "" : line("세는 것", "agg", c.agg ? label(c.num) + " " + c.agg : o.noun + " 수")) + (c.t === "숫자" && D.some((x) => x.time && x.by) ? line("기간", "on", c.on ? "이번 달 " + label(c.on) : "전체") : "") + line("필터", "filter", R.length ? R.length + "개" : "없음") +
+      (isRows(c.t) ? line("정렬", "sort", x ? label(x[0]) : "기본 순서") + (x ? seg("차례", "dir", [["asc", "오름차순"], ["desc", "내림차순"]], x[1]) : "") + (c.t === "표" ? "" : line("표시할 정보", "slot", "고르기")) : "") +
       seg("폭", "wide", [1, 2, 3, 4].map((n) => [String(n), n + "칸", n < TYPES[c.t].w]), String(c.w)) + seg("높이", "tall", HEIGHTS.map((h) => [h, h, HEIGHTS.indexOf(h) < HEIGHTS.indexOf(TYPES[c.t].h)]), c.h) +
       '<div class="vp-foot"><button type="button" class="vp-fb" data-ds="move" data-k="-1"' + (pop.i ? "" : " disabled") + '>앞으로</button><button type="button" class="vp-fb" data-ds="move" data-k="1"' + (pop.i < cards().length - 1 ? "" : " disabled") + '>뒤로</button><button type="button" class="vp-fb clr" data-ds="del">카드 삭제</button></div>');
     pop.name = o.input(host.querySelector(".ds-nm"), { v: c.name || "", label: "카드 이름", ph: nameOf(Object.assign({}, c, { name: "" })) }, (f) => { if (f.t === "save") patch(pop.i, { name: f.v || undefined }); });
