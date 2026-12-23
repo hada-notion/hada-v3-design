@@ -107,3 +107,7 @@ test('그 밖의 창구 말(run): 앞서 고친 칸의 답 뒤에 · 줄 id 로 
   F.sent.length = 0; how = { ok: false, need_over: true, why: '물음', ask: [] }; assert.deepEqual(await go(), how); await idle(); assert.deepEqual(F.ops(), ['schoolSync']);
   how = { ok: false, why: '안 됨' }; assert.deepEqual(await go(), { ok: false, why: '안 됨', net: false }); await idle(); assert.deepEqual(F.ops(), ['schoolSync', 'schoolSync', 'slice1']); how = 'net'; assert.equal((await go()).net, true);
 });
+test('줄을 읽을 때 지금 관을 같이 보냄 — 관을 바꾸면 새 관으로, 전체 관이면 빈 값', async () => {
+  const sent = []; let b = 'b1'; const S = serverRows(async (q) => { sent.push(q); return { ok: true, rows: [] }; }, { view: '직원목록', eq: '직원id', table: 'staff', branch: () => b, cols: {} });
+  await S.read(); b = 'b2'; await S.read(); b = undefined; await S.read(); assert.deepEqual(sent.map((q) => [q.op, q.name, q.branch]), [['slice', '직원목록', 'b1'], ['slice', '직원목록', 'b2'], ['slice', '직원목록', undefined]]);
+});
