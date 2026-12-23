@@ -42,7 +42,7 @@ CODEC.month = { as: (t) => t.slice(0, 7).replace("-", "."), to: (t) => { const m
 const bits = (t) => (t.replace(/^\{|\}$/g, "").match(/"(?:\\.|[^"\\])*"|[^,]+/g) || []).map((x) => (x[0] === '"' ? x.slice(1, -1).replace(/\\(.)/g, "$1") : x));
 export const idsOf = (t) => (t[0] === "{" ? bits(t) : t.split(", ")).filter(Boolean);   /* 줄 id 가 하나든 여럿이든 → [id] */
 const wrap = (L) => "{" + L.map((x) => (/[{},"\\\s]/.test(x) ? '"' + x.replace(/(["\\])/g, "\\$1") + '"' : x)).join(",") + "}";
-export const listCodec = (nameOf, idOf) => ({ none: "{}", as: (t) => bits(t).map(nameOf || ((x) => x)).filter(Boolean).join(", "), to: (t) => { const L = t.split(", ").map(idOf || ((v) => ({ v }))), no = L.find((x) => x.why); return no || { v: wrap(L.map((x) => x.v)) }; } });
+export const listCodec = (nameOf, idOf) => ({ none: "{}", as: (t) => idsOf(t).map(nameOf || ((x) => x)).filter(Boolean).join(", "), to: (t) => { const L = t.split(", ").map(idOf || ((v) => ({ v }))), no = L.find((x) => x.why); return no || { v: wrap(L.map((x) => x.v)) }; } });
 /* 시각 'HH:MM' · 파일은 이름만(보기만) */
 CODEC.clock = { as: (t) => t.slice(0, 5), to: (t) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(t) ? { v: t } : { why: "09:00 꼴로 적어 주세요" }) }; CODEC.file = { as: (t) => t.split("/").pop() };
 CODEC.bool.none = "false"; CODEC.list = listCodec();   /* none = 비웠을 때 보낼 값(없으면 null) */
@@ -67,7 +67,8 @@ export function serverRows(call, o) {
   // ── 읽기 ──
   function keep(x) {
     const row = keyOf(x.row), C = x.cells, T = {}, d = D.get(row) || {}; raw.set(row, C); S.set(row, T); stale.delete(row);
-    Object.keys(o.cols).forEach((k) => { if (!C[k]) return; const t = cellText(C[k]), c = o.cols[k]; T[k] = c.as && t !== "" ? codec(c).as(t) : t; });
+    /* 줄 id 여럿을 이름으로 보이는 칸은 이은 이름 글이 아니라 id 칸(at)에서 읽음 */
+    Object.keys(o.cols).forEach((k) => { if (!C[k]) return; const c = o.cols[k], t = cellText((c.multi && typeof c.as === "object" && C[c.at]) || C[k]); T[k] = c.as && t !== "" ? codec(c).as(t) : t; });
     D.set(row, Object.assign({}, T, Object.fromEntries(Object.keys(d).filter((k) => pend.has(at(row, k))).map((k) => [k, d[k]]))));
     return row;
   }
