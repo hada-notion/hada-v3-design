@@ -11,6 +11,7 @@ import { spanCss, spanNav } from "../page/span.js";
 import { loadingBox, stateBox } from "../page/state.js";
 import { calPart } from "./cal-part.js";
 import { inputOf } from "./inputs.js";
+import { subList } from "./sub-list.js";
 
 const sideCss = css`
 .as-body.side{padding:0;overflow:hidden}
@@ -23,6 +24,11 @@ const sideCss = css`
 .sc>.sc-i{flex:1;min-height:0;overflow-y:auto;padding:var(--간격-틀)}
 .sc.in>:not(.sc-i){display:none}
 `;
+/* 보조창의 부품 탭 — 딸린 목록 · 칸 격자 하나(view/sub-list.js 의 선언 D · o 그대로)를 정보 자리에 */
+export function asidePart(body, D, o) {
+  style(sideCss); const el = document.createElement("div"); el.className = "sc"; el.innerHTML = '<div class="sc-i"><div></div></div>'; body.appendChild(el); const v = subList(el.firstChild.firstChild, D, o);
+  return { at: () => null, day: () => "", editing: v.editing, destroy() { v.destroy(); el.remove(); } };
+}
 export function asideCal(body, X, o) {
   [spanCss, sideCss].forEach(style); const el = document.createElement("div"), H = X.hint.cal; el.className = "sc"; el.innerHTML = '<div data-pslot="nav"></div><div class="sc-b"></div>'; body.appendChild(el);
   const box = el.lastChild; let cal = null, cols = [], row = null, info = null, dead = false, seq = 0; if (o.day) X.span.go(o.day);

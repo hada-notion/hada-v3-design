@@ -17,7 +17,7 @@ import { card, columns, ranked, sift, toolChips, valueOf } from "../cal/props.mj
 import { tipOn } from "../cal/tip.js";
 import { TAG, TOP, WHOLE, editor, events, homes, needs, seats, subsOf, tones, tops } from "../cal/source.mjs";
 import { weekTable } from "../cal/week-table.js";
-import { agendaHtml, calCss, dayName, hourPos, listHtml, monthHtml, weekHtml, yearHtml } from "../cal/draw.js";
+import { agendaHtml, band, calCss, dayName, hourPos, listHtml, monthHtml, weekHtml, yearHtml } from "../cal/draw.js";
 import { findInput } from "../inputs/find/draw.js";
 import { PERSON, pickCell, pickInput, toneOf } from "../inputs/pick-board/draw.js";
 import { infoRows } from "../info/rows.js";
@@ -63,7 +63,7 @@ export function calView(host, spec, env) {
   let fold = false, tools = false, finding = false, q = "", typing = false, aim = false, win = null, got = {}, E = [], shown = [], cur = null, info = null, table = null, FC = null, pop = null, dead = false, seq = 0, had = "", read = 0, why = "";
 
   // ── 읽기 ──
-  const today = () => ymd(new Date()), look = () => now.look, groups = () => [WEEK, MONTH].includes(look().cal) && !isTable(look()), term = () => frame(now.look, now.day);
+  const today = () => ymd(new Date()), look = () => now.look, groups = () => [WEEK, MONTH].includes(look().cal), term = () => frame(now.look, now.day);
   const range = () => { const s = term(); return look().cal === YEAR ? { from: s.from, to: s.to } : { from: span("week", s.from).from, to: span("week", s.to).to }; };
   const crew = () => m.table === CREW && isTable(look()) && look().row === "담당", WHO = ((m.fields || []).find((f) => f.key === "담당") || { name: "직원" }).name;   /* 직원별 근무 = 적힌 것이 없는 직원 · 날도 보임 */
   const need = () => JSON.stringify([range(), crew()]);   /* 이미 읽은 것과 다르면 다시 읽음 */
@@ -89,9 +89,10 @@ export function calView(host, spec, env) {
   const inTop = (e) => !now.top.length || now.top.includes(e.top), inSub = (e) => !now.sub.length || now.sub.includes(e.sub);
   const cellsOf = (e) => [{ t: e.title, name: true }, { t: dot(e.from), date: true }].concat([e.sub, e.top, e.more, e.sum].filter(Boolean).map((t) => ({ t }))), finds = (L) => { const f = findIn(q, typing, L, cellsOf); return f ? L.filter(f) : L; };
   const fits = (L) => sift(now.filter, dayNum(new Date()))(brought(L.filter(inTop).filter(inSub))), opts = () => { const T = tops(ITEMS), V = (L) => L.map((x) => x.v); return { 분류: V(T), 세부: V(subsOf(ITEMS, E, V(T))) }; };
+  const join = (L) => (look().group && groups() ? bundle(L, (e) => (e.src.t === "staff_hours" ? "" : valueOf(e, look().group)), toneOf("기본")) : L);   /* 그룹화를 고른 때만. 표는 칸마다 묶음 · 정해 둔 근무 시각은 적힌 일정이 아니라 묶지 않음 */
   function pickOut() {
     const color = tones(ITEMS, E); shown = ranked(finds(fits(E)), look().sort, opts()).map((e) => { const t = toneOf(color(e)); return Object.assign({}, e, { card: true, grab: DO.grab(e), tone: [t[0], t[1], toneOf(color(e, true))[2]] }); });
-    drawn = look().group && groups() ? bundle(shown, (e) => valueOf(e, look().group), toneOf("기본")) : shown;
+    drawn = isTable(look()) ? shown : join(shown);
   }
   /* 순서 · 색은 옵션 한 곳 — 바꾸면 보이는 차례(우선순위)와 색이 바로 따라감 */
   const changed = () => { if (dead) return; E = events(m, got, ITEMS, at); draw(); if (asideOn()) aside(); };
@@ -114,7 +115,7 @@ export function calView(host, spec, env) {
     const cal = look().cal, r = cal === AGENDA ? term() : range(), has = (L) => L.some((e) => e.to >= r.from && e.from <= r.to), t = new Date(), o = { day: now.day, L: look(), at: aim ? now.day : "", today: today(), now: t.getHours() * HOUR + t.getMinutes(), E: drawn, none: !got["통합캘린더"] || has(shown) ? "" : q.trim() ? "찾는 일정이 이 기간에 없습니다 · Enter를 누르면 앞뒤 석 달에서 찾습니다" : cal !== AGENDA ? "" : has(E) ? "조건에 맞는 일정이 없습니다 · 필터를 바꿔 보세요" : term().label + " 일정이 없습니다" };
     if (isTable(look())) { const w0 = box.querySelector(".cw-b"), y = w0 ? w0.scrollTop : 0; put(box, table1(o)); if (box.firstChild) box.firstChild.scrollTop = y; }
     else if (cal === WEEK) { const was = box.querySelector(".cx.week"), y = was && seenY ? (was.scrollTop + was.clientHeight / 2) / was.scrollHeight : null, first = Math.min(...shown.filter((e) => e.s != null).map((e) => e.s)); put(box, weekHtml(Object.assign(o, { max: ROW_MAX })));
-      const w = box.firstChild; seenY = E.length > 0; tall(w.lastChild); w.scrollTop = y != null ? Math.round(y * w.scrollHeight - w.clientHeight / 2) : (first < Infinity ? hourPos(w.lastChild, first) * w.lastChild.offsetHeight - N["크기-20"] : 0); }   /* 처음에는 첫 일정이 보이게 */
+      const w = box.firstChild; seenY = E.length > 0; band(w); tall(w.lastChild); w.scrollTop = y != null ? Math.round(y * w.scrollHeight - w.clientHeight / 2) : (first < Infinity ? hourPos(w.lastChild, first) * w.lastChild.offsetHeight - N["크기-20"] : 0); }   /* 처음에는 첫 일정이 보이게 */
     else put(box, cal === YEAR ? yearHtml(Object.assign(o, { max: YEAR_MAX })) : cal === AGENDA ? agendaHtml(Object.assign(o, r)) : monthHtml(Object.assign(o, { max: fit() })));
     mark(); sideTo(side);
   }
@@ -125,7 +126,7 @@ export function calView(host, spec, env) {
   const table1 = (o) => {
     const k = look().row, days = weekOf(now.day, look().wd), of = (e) => valueOf(e, k).split(", "), color = tones(ITEMS, E), R = crew() ? rosterOf(Object.assign({ days, E }, Object.fromEntries(["staff", "hours", "leaves"].map((n, i) => [n, (got[STAFF[i]] || {}).rows || []])))) : null, all = o.E.concat(R ? finds(fits(R.plans)).map((e) => Object.assign(e, { tone: toneOf(color(e)) })) : []);
     const whole = R && !q.trim() && !now.sub.length && !now.filter.rules.some(live), names = [...new Set(all.flatMap(of).concat(whole ? R.names : []))].filter(Boolean).sort((a, b) => a.localeCompare(b, "ko", { numeric: true }));
-    return weekTable({ name: "주간 표", corner: rowName(k, WHO), days, E: all, of, names, face: k === "담당" ? (v) => pickCell({ opts: [{ v, t: v, kind: "직원", mark: PERSON }] }, v) : null, say: R ? (v) => R.say[v] || "" : null, dates: true, today: o.today, more: true }) || stateBox({ icon: "info", title: term().label + " 일정이 없습니다" });
+    return weekTable({ name: "주간 표", corner: rowName(k, WHO), days, E: all, of, names, face: k === "담당" ? (v) => pickCell({ opts: [{ v, t: v, kind: "직원", mark: PERSON }] }, v) : null, say: R ? (v) => R.say[v] || "" : null, dates: true, today: o.today, more: true, join }) || stateBox({ icon: "info", title: term().label + " 일정이 없습니다" });
   };
   /* 눈금 사이 높이는 그대로 두고 단계만 바뀜 = 60분일 때의 높이(24시간이 화면에 가득)를 단계만큼 늘림 */
   const tall = (el) => { el.style.minHeight = ""; if (look().gap < HOUR) el.style.minHeight = (el.offsetHeight * HOUR) / look().gap + "px"; };
@@ -236,9 +237,10 @@ export function calView(host, spec, env) {
   const away = (e) => { if (pop && !pop.contains(e.target) && !pop.from.contains(e.target)) popOff(); };
   /* 보조창이 열려 있으면 화살표로 앞뒤 일정(기획 §17), 닫혀 있으면 날짜를 옮김 */
   function turnTo(e) {
+    const num = (/^(?:Digit|Numpad)([1-9])$/.exec(e.code) || /^([1-9])$/.exec(e.key) || [])[1], v = num && digit(look(), +num); if (num) { if (v) setLook(v); return !!v; }   /* 누른 자리로 앎 — 숫자 키패드는 NumLock · 한글 입력 상태에 따라 글자가 달라짐 */
     const n = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[e.key]; if (cur && n) { const L = inTerm(), x = L[L.findIndex((y) => y.id === cur.id) + n]; if (x) open(x.id); return true; }
     const d = walk(look(), now.day, e.key); if (d) { now.day = d; aim = true; if (asideOn()) asideOff(); show(); return true; }
-    const v = /^[1-9]$/.test(e.key) && digit(look(), +e.key); if (v) setLook(v); return !!v;
+    return false;
   }
   function key(e) {
     if (e.defaultPrevented || e.isComposing || !calEl.getClientRects().length || calEl.classList.contains("off") || document.querySelector(".ak,.sw")) return; const mod = e.ctrlKey || e.metaKey, eat = () => e.preventDefault();

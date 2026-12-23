@@ -21,12 +21,12 @@ export const DRAGS = {
     put: (z) => ({ 요일: dayName(z.day || z.from), 시작: clock(z.s), 끝: clock(z.e) }) }),
 };
 export const GRIDS = {
-  /* 시간대: 색 = 클래스, 띠 = 시즌(없으면 클래스) · 겹치면 나란히, 같은 강의실 · 강사와 겹친 것은 빨간 테두리(서버 저장소 docs/결정/화면/시간표-한-주-캘린더.md) */
+  /* 시간대: 색 = 클래스, 띠 = 시즌(없으면 클래스) · 겹치면 나란히(서버 저장소 docs/결정/화면/시간표-한-주-캘린더.md) */
   "주간시간표": (h) => (rows, cut, by) => {
     style(calCss);
-    const axis = by ? by.axis : "시간", bars = axis === "시간", W = week0(h), from = h.day() || MON, dates = !!h.day(), today = dates ? h.today() : "", HIT = bars ? ["겹침", "강사겹침"] : ["겹침"], free = h.makes() && h.free("요일");
-    const E = rows.map((row) => { const day = W[h.val(row, "요일")], s = minutes(h.val(row, "시작")), B = block(h, row), t = B.tone, z = bars && h.val(row, "시즌"), hit = HIT.filter((k) => h.val(row, k) && h.val(row, k) !== "false");
-      return !day || s == null ? null : { id: row, grab: bars && SLOT.every(h.free) ? { time: true, stop: true } : null, tip: hit.length ? "겹침 " + uniq(hit.map((k) => h.val(row, k))).join(", ") : "", from: day, to: day, s, e: minutes(h.val(row, "끝")), title: B.title, more: (axis === "없음" ? ["강사"] : ["강사", "강의실"]).map((k) => h.names(row, k).join(", ")).filter(Boolean).join(" · "), tone: [t[0], t[1], z ? h.tone("시즌", z)[2] : t[2]], hit: hit.length > 0 }; }).filter(Boolean);
+    const axis = by ? by.axis : "시간", bars = axis === "시간", W = week0(h), from = h.day() || MON, dates = !!h.day(), today = dates ? h.today() : "", free = h.makes() && h.free("요일");
+    const E = rows.map((row) => { const day = W[h.val(row, "요일")], s = minutes(h.val(row, "시작")), B = block(h, row), t = B.tone, z = bars && h.val(row, "시즌");
+      return !day || s == null ? null : { id: row, grab: bars && SLOT.every(h.free) ? { time: true, stop: true } : null, from: day, to: day, s, e: minutes(h.val(row, "끝")), title: B.title, more: (axis === "없음" ? ["강사"] : ["강사", "강의실"]).map((k) => h.names(row, k).join(", ")).filter(Boolean).join(" · "), tone: [t[0], t[1], z ? h.tone("시즌", z)[2] : t[2]] }; }).filter(Boolean);
     const days = weekOf(from).filter((d) => !by || weekday(d) % 6 || E.some((e) => e.from === d));   /* 수업이 없는 토 · 일은 접음 */
     if (bars) return weekHtml({ day: from, days, E, max: 1, plain: true, dates, today, L: DEF });
     const who = new Map(E.map((e) => [e.id, axis === "없음" ? [] : h.names(e.id, axis)])), has = [...who.values()].flat(), leads = new Set(axis === "강사" ? h.lists("클래스목록").map((x) => h.at(x, "담당id")) : []), all = axis === "없음" ? [] : axis === "강사" ? h.lists("직원목록").filter((x) => leads.has(x.row)).map((x) => h.at(x, "이름")) : h.opts(axis);   /* 줄 = 거름에 맞는 대상 전체 — 강사는 클래스를 맡은 직원만 */

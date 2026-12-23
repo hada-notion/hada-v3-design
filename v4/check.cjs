@@ -14,7 +14,7 @@ const CODE = Object.fromEntries(SRC.map((f) => [f, code(f)]));
 const cssOf = (s) => (s.match(/css`[\s\S]*?`/g) || []).join("\n");
 const hits = (re, pick) => { const out = []; for (const f of SRC) { if (pick && !pick(f)) continue; const m = CODE[f].match(re); if (m) out.push(f + " → " + [...new Set(m)].slice(0, 4).join(" , ")); } return out; };
 const VARS = new Set((read("values/values.css").match(/--[^:;\s]+(?=:)/g) || []).map((x) => x.slice(2)));
-const LOCAL = new Set(["bg", "ink", "w", "img", "chat-w", "as-w", "pop-x", "pop-y", "칸선", "칸-왼", "as-from", "칸선-위", "칸선-아래", "칸선-왼", "hue", "now", "pop-w", "c", "n", "r", "s", "e", "i", "h", "hz", "hours"]);   // 부품이 값(이름)을 건네받는 자리 — 값 자체는 늘 값 이름
+const LOCAL = new Set(["bg", "ink", "w", "img", "chat-w", "as-w", "pop-x", "pop-y", "칸선", "칸-왼", "as-from", "칸선-위", "칸선-아래", "칸선-왼", "hue", "now", "pop-w", "c", "n", "r", "s", "e", "i", "h", "hz", "hours", "lines"]);   // 부품이 값(이름)을 건네받는 자리 — 값 자체는 늘 값 이름
 
 const RULES = [
   ["날 색 0", "색은 값 이름으로만 — #hex · rgb() · hsl() 을 원본에 직접 적지 않는다(값 한 장 v4/values/ 와 그림 파일만 예외)",

@@ -26,7 +26,7 @@ export function dayList(m, SPEC, whose, { call, branch }) {
       return { ok: true, rows: E.map((e) => e.id), cols: COLS.map(([key, label, x]) => Object.assign({ key, label, input: "글", ro: "일정은 원본에서 바꿉니다" }, x, x && x.input === "고르기" && { opts: picks(key) })) };
     });
   }
-  const goTo = (row) => { const o = M.has(row) && originOf(m, SPEC.at, M.get(row), WHOLE); return o ? Object.assign({ tab: "" }, o.to) : null; };
+  const goTo = (row) => { const o = M.has(row) && originOf(m, SPEC.at, M.get(row), WHOLE); return o && o.to.row ? Object.assign({ tab: "" }, o.to) : null; };   /* 개별 페이지가 있는 원본만(대표 261224) */
   return {
     key: m.key, title: m.name, icon: m.icon, noun: "일정", load, text, value: text, save: () => Promise.resolve({ ok: true }), views: rowDays(m), sort: [{ col: "day" }, { col: "from" }], hint: { sub: ["day", "sub"], date: "day", kind: "sub", state: "", body: "", off: "", lines: [], cal: { date: "day", to: "end", s: "from", e: "to", title: "title", more: "" } }, loose: [],
     span: { unit: "month", now: () => term, day: () => day, label: () => term.label, go(n) { day = typeof n === "string" ? n : n ? step("month", day, n) : ymd(new Date()); term = wide(day); } },
