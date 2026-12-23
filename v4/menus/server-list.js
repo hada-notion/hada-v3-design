@@ -53,11 +53,11 @@ export function serverList(m, own, SPEC, whose) {
   function pick(view, col, many) {
     const meta = (X.meta || {})[view], opts = () => live(view).map((x) => ({ v: at(x, "이름"), t: at(x, "이름"), ...face(view, x), meta: meta ? at(x, meta) : "" }));
     const nameOf = (id) => { const x = all(view).find((q) => q.row === id); return x ? at(x, "이름") : ""; };
-    return Object.assign({ opts }, many ? { as: listCodec(nameOf, (t) => idOf(view, t)) } : { to: (t) => idOf(view, t), id: (t) => idOf(view, t).v || "" });
+    return Object.assign({ opts }, many ? { as: listCodec(nameOf, (t) => idOf(view, t)), by: { name: nameOf, id: (t) => idOf(view, t) } } : { to: (t) => idOf(view, t), id: (t) => idOf(view, t).v || "" });
   }
   /* 날짜로 넘기는 메뉴: 지금 보는 하루 · 한 주 · 한 달. 다른 메뉴에 다녀와도 그대로 */
   let unit = m.nav === "tab" ? null : m.nav; const home = unit, now = () => ymd(new Date()); let day = now();
-  const rows = { view: m.view, eq: m.idcol || m.self, self: m.self, table: m.table, where: whose ? Object.assign({}, m.where, { [whose.by]: whose.id }) : m.where, range: whose && whose.range, date: m.date, span: unit && span(unit, day), branch: () => (window.hadaMe.branches[BRANCH.cur()] || {}).id, base: () => Object.assign({}, m.set, X.base ? X.base() : {}, whose && m.own ? { [m.own]: whose.id } : {}), cols: {} };
+  const rows = { view: m.view, eq: m.idcol || m.self, self: m.self, table: m.table, where: whose ? Object.assign({}, m.where, { [whose.by]: whose.id }) : m.where, range: whose && whose.range, date: m.date, span: unit && span(unit, day), branch: () => (window.hadaMe.branches[BRANCH.cur()] || {}).id, base: () => Object.assign({}, m.set, X.base ? X.base() : {}, whose && m.own ? { [m.own]: whose.id } : {}), tie: whose && m.tie && Object.assign({ id: whose.id }, m.tie), cols: {} };
   /* 보기에 맞춘 기간: 주간 = 한 주 · 월간 = 그 달이 걸친 주 모두 · 그 밖 = 메뉴가 정한 단위 */
   let view = ""; const termOf = () => { const s = span(unit, day); return view === "월간" ? { from: span("week", s.from).from, to: span("week", s.to).to, label: s.label } : s; };
   /* 다른 자료로 가는 자리(env.go) — 볼 수 있는 메뉴이고 id 가 있을 때만. 개별 페이지가 없는 메뉴면 여는 쪽(view/set.js)이 그 줄의 보조창을 펼침 */
@@ -71,7 +71,7 @@ export function serverList(m, own, SPEC, whose) {
   const NUMS = m.nums || [], numAt = (k) => NUMS.find((n) => n.key === k);
   const COLS = Object.assign(rows.cols, columns(m, { opts: dotted, lists: (L, key) => ({ opts: () => L.flatMap((k) => dotted(k, key).opts()) }), linked: (f) => !!(f.link && f.at && SPEC.at(f.link)) || (OUT && f.key === headKey(m)) || !!(numAt(f.key) && SPEC.at(numAt(f.key).menu)), pick, more: Object.assign(Object.fromEntries(NUMS.map((n) => [n.key, { warn: !!n.warn }])), X.cols) }));
   const OWNER = ownerOf(m, SPEC.at), kin = (m.path || []).map((p) => p.menu).concat(m.fields.filter((f) => (f.key === headKey(m) && f.key !== m.title)).map((f) => f.link)).map((k) => k && SPEC.at(k)).filter((x) => x && x.key !== m.key).map((x) => x.view).concat(m.fields.filter((f) => f.at && !f.pick && f.link !== m.key).map((f) => homeView(f.link)).filter(Boolean)).filter((v) => v !== "직원목록");   /* 경로 · 첫 열 · 이어진 칸에 그림이 나오는 주인들 */
-  const views = needsOf(m.fields.filter((f) => f.pick && !f.rel && (f.many || !f.ro)).map((f) => f.pick).concat(X.picks || [], PICKS[m.part] || [], kin, OWNER ? (OWNER.by && OWNER.view !== "직원목록" ? OWNER.view : needsOf([OWNER.view]).slice(1)) : [])), late = m.fields.some((f) => f.pick && f.many && !f.rel);   /* late = 줄을 읽기 전에 고를 줄부터 알아야 함(id 여럿 → 이름) */
+  const views = needsOf(m.fields.filter((f) => f.pick && (f.many || !f.ro)).map((f) => f.pick).concat(X.picks || [], PICKS[m.part] || [], kin, OWNER ? (OWNER.by && OWNER.view !== "직원목록" ? OWNER.view : needsOf([OWNER.view]).slice(1)) : [])), late = m.fields.some((f) => f.pick && f.many && !f.rel);   /* late = 줄을 읽기 전에 고를 줄부터 알아야 함(id 여럿 → 이름) */
   const PH = photos(call, { path: (row, k) => cellOf(row, k), src: STU.src, sync: (row) => STU.sync([row]) }), isPic = (k) => !!COLS[k] && COLS[k].input === "사진";
   function load() {
     if (m.self && BRANCH.isAll()) return Promise.resolve({ ok: true, rows: [], cols: [] });
@@ -127,7 +127,7 @@ export function serverList(m, own, SPEC, whose) {
     const f = m.fields.find((x) => x.key === k), p = f && f.link ? null : (m.path || []).find((x) => x.col === k), c = COLS[k]; if (p) return [node(row, p).go].filter(Boolean); if (OUT && f && !f.link && k === headKey(m)) return [goTo(row)].filter(Boolean);
     const n = numAt(k); if (n) return words(row, k) !== "" && SPEC.at(n.menu) ? [into(row, { key: n.menu, row: null, tab: "", only: n.when ? { label: n.name, when: n.when } : null })] : [];
     if (!f || !c || !c.link) return [];
-    const v = STU.busy(row, k) && c.multi && c.as.to ? c.as.to(words(row, k)).v : STU.busy(row, k) && c.id ? c.id(words(row, k)) : cellOf(row, f.at), day = c.input === "날짜" ? dayOf(cellOf(row, k)) : dayAt(row);
+    const v = STU.busy(row, k) && c.tie ? words(row, k).split(", ").map((n) => c.tie.id(n).v).filter(Boolean).join(", ") : STU.busy(row, k) && c.multi && c.as.to ? c.as.to(words(row, k)).v : STU.busy(row, k) && c.id ? c.id(words(row, k)) : cellOf(row, f.at), day = c.input === "날짜" ? dayOf(cellOf(row, k)) : dayAt(row);
     return idsOf(v || "").map((id) => into(row, goOf(f.link, id, day)));
   }
   const subOf = (row) => (m.sub || []).flatMap((k) => { const L = linksOf(row, k), t = words(row, k); return (L.length > 1 ? t.split(/ · |, /) : [t]).map((label, i) => ({ label, go: L[i] || null })); }).filter((x) => x.label);
@@ -136,7 +136,7 @@ export function serverList(m, own, SPEC, whose) {
   /* 개별 페이지의 탭: 정보 · 이 줄의 것만 담은 다른 메뉴의 표 */
   const itemTab = (p) => Object.assign({ key: p.key, label: p.label }, p.info ? INFO : TABLE, p.wait ? { wait: true } : p.days ? { spec: (row) => dayList(p.days, SPEC, { by: p.by, id: row.slice(4) }, { call, branch }) } : p.menu ? { spec: (row) => { const d = dayAt(row); return serverList(p.menu, SPEC.own[p.menu.key], SPEC, { by: p.by, id: row.slice(4), row, key: m.key, range: d ? { from: d, to: d } : null }); } } : {});
   /* 추가할 수 있는가: 서버가 꼭 있어야 할 칸을 알려 주고 · 그 칸을 모두 여기서 적을 수 있고 · 늘 거는 조건의 값을 새 줄에 넣을 수 있을 때 */
-  const adds = (!whose || m.own) && m.table && need.length && need.every((k) => COLS[k] && !COLS[k].ro) && Object.keys(m.where || {}).every((k) => k === "not" || m.set || (COLS[k] && COLS[k].c));
+  const adds = (!whose || m.own || m.tie) && m.table && need.length && need.every((k) => COLS[k] && !COLS[k].ro) && Object.keys(m.where || {}).every((k) => k === "not" || m.set || (COLS[k] && COLS[k].c));
   const optsOf = (k) => { const c = COLS[k], L = c && c.opts; return ((typeof L === "function" ? L() : L) || []).map((x) => (typeof x === "object" ? x : { v: x })); };
   const grid = GRIDS[m.part] && GRIDS[m.part]({ val: words, id: cellOf, at, lists: all, opts: (k) => optsOf(k).map((x) => x.v), tone: (k, v) => toneOf((optsOf(k).find((x) => x.v === v) || {}).c) });
   const when = COLS[m.date] && !COLS[m.date].ro && COLS[m.date].input === "날짜";

@@ -405,7 +405,7 @@ export function page(box, o, hk) {
     const did = b.filter((x) => !rest.includes(x));
     from.splice(from.indexOf(b), 1, ...(rest.length ? [rest] : [])); to.push(did); if (b === t.barOf) t.bar.rest();   /* 되돌린 붙여넣기의 결과 글은 다시 보이지 않음 */
     if (mine.length) rowSet(i, mine, mine[0][k]);
-    if (cells.length) store(i, cells, k, did); else hk.hist();
+    if (cells.length) store(i, cells, k, did).then(([r]) => { if (!dead && !r.ok) hk.notice(r.why); }); else hk.hist();
     const n = did.length - cells.length;
     hk.notice((k === "was" ? "되돌림 · " : "다시 함 · ") + [n && n + "줄", cells.length && cells.length + "칸", rest.length && rest.length + "줄은 못 함 · " + why].filter(Boolean).join(" · "));
   }

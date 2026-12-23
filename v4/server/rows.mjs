@@ -15,6 +15,7 @@ import { dayOf } from "../core/span.mjs";
 
 const MANY = 200, WAIT = 30000;   /* 휴지통 한 번에 보낼 줄 = 한 번에 다시 읽을 줄 · 새 줄의 답을 기다리는 때(ms) */
 const LOST = "로그인 정보 없음", BLUR = "확인하지 못함";   /* server.js 의 글: 보내기 전에 로그인이 끊김 · 답을 읽지 못함 */
+const BATCH = 10;   /* create 한 번에 보낼 줄 */
 const MAX = 20;   /* edits 한 번에 보낼 칸 */
 const NET = "연결에 문제가 있습니다. 잠시 뒤 다시 시도해 주세요.", FAIL = "처리하지 못했습니다. 다시 시도해 주세요.", NO = "바꿀 수 없는 칸입니다", DATE = "날짜 꼴이 맞지 않습니다";
 export const say = (why) => (why === "net" ? NET : why || FAIL);
@@ -85,19 +86,28 @@ export function serverRows(call, o) {
   }
   /* 그 칸을 고칠 때 쓰는 서버 칸(고칠 수 없으면 없음) */
   const seat = (row, col) => { const k = o.cols[col], cell = (raw.get(row) || {})[k.at || col], src = cell && !cell.hidden && (k.at ? { t: o.table, id: idOf(row), c: k.c } : cell.src); return src ? { cell, src } : null; };
+  /* 이음 표에 저장하는 칸(tie): 지금 이어진 것 [{ v 이은 id, src 이음 줄 }] · 이름들로 바꾸면 → { add [이을 id], drop [뺄 이음 줄 id] }. 이름을 모르는 것(볼 수 없는 줄)은 그대로 둠 */
+  const tiesOf = (row, k) => { const x = (raw.get(row) || {})[o.cols[k].at]; return x && !x.hidden ? x.items || [] : null; };
+  const namesIn = (v) => [...new Set(String(v == null ? "" : v).split(", ").map((x) => x.trim()).filter(Boolean))];
+  function retie(T, now, v) {
+    const want = namesIn(v), has = now.map((x) => T.name(x.v)), Z = want.filter((n) => !has.includes(n)).map(T.id), off = now.filter((x, i) => has[i] && !want.includes(has[i])), no = Z.find((z) => z.why) || (off.some((x) => (x.src || {}).t !== T.t) && { why: "이미 이어진 것은 아직 뺄 수 없습니다" });   /* 서버가 이음 줄의 id 를 줄 때만 뺌 */
+    return no || { tie: T, add: Z.map((z) => z.v), drop: off.map((x) => x.src.id) };
+  }
+  const link = (T, own, id) => ({ t: T.t, values: { [T.own]: own, [T.to]: id } });
   const read = () => line(() => { born = new Set(); return slice(o.self && { [o.self]: [o.branch()] }).then((r) => {
     if (!r.ok) return bad(r);
     const young = [...born].filter((row) => !r.rows.some((x) => keyOf(x.row) === row)).map((row) => [row, D.get(row)]);
     raw.clear(); S.clear(); stale.clear(); gone.clear(); young.forEach(([row, v]) => put(row, v)); const rows = r.rows.map(keep), names = r.rows.length ? Object.keys(r.rows[0].cells) : [];
     [...D.keys()].forEach((k) => { if (!raw.has(k)) D.delete(k); });
-    return { ok: true, rows, names, sum: r.sum, locked: Object.keys(o.cols).filter((k) => rows.length && !rows.some((w) => seat(w, k))) };
+    return { ok: true, rows, names, sum: r.sum, locked: Object.keys(o.cols).filter((k) => rows.length && !rows.some((w) => (o.cols[k].tie ? tiesOf(w, k) : seat(w, k)))) };
   }); });
 
   // ── 칸 고치기 ──
   const toSrv = (col, v) => { const c = o.cols[col], t = typeof v === "string" ? v.trim() : v, k = c.as && codec(c), to = c.to || (k ? k.to : (x) => ({ v: x })); return t === "" || t == null ? { v: (k && k.none) || null } : to(t); };
   /* 칸 하나 → 보낼 것들. 표시 칸(also)은 켜져 있으면 끄고, 되돌리기로 켜져 있던 그 값이 돌아오면 다시 켬 */
   function jobs(x, back) {
-    const c = o.cols[x.col], C = raw.get(x.row) || {}, p = seat(x.row, x.col); if (!p) return { why: NO };
+    const c = o.cols[x.col], C = raw.get(x.row) || {}; if (c.tie) { const now = tiesOf(x.row, x.col), z = now ? retie(c.tie, now, x.v) : { why: NO }; return z.why ? z : Object.assign(z, { L: [] }); }
+    const p = seat(x.row, x.col); if (!p) return { why: NO };
     const z = toSrv(x.col, x.v); if (z.why) return z;
     const L = str(p.cell) === z.v ? [] : [{ cell: p.cell, src: p.src, v: z.v }], f = c.also && C[c.also], id = at(x.row, x.col) + "|";
     if (z.est && !(f && f.src)) return { why: NO };
@@ -115,6 +125,10 @@ export function serverRows(call, o) {
       const no = (part, r) => { part.forEach((n) => lost.add(n)); if (res.ok || cut(r)) res = Object.assign(bad(r), { net: cut(r) }); };
       J.forEach((j, n) => { if (j.why) no([n], j); });
       const send = async (part) => {   /* part = [번호] */
+        for (const n of part) {   /* 새 이음 먼저, 옛 이음은 그다음 휴지통 — 이어진 것이 하나도 없는 순간이 없게 */
+          const j = J[n], own = list[n].row, go = !j.tie ? [] : [j.add.length && { op: "create", items: j.add.map((id) => link(j.tie, idOf(own), id)) }, j.drop.length && { op: "trash", items: j.drop.map((id) => ({ t: j.tie.t, id })) }].filter(Boolean);
+          for (const q of go) { stale.add(own); const r = await ask(q); if (!r.ok) return r; if (q.op === "create") j.add = []; }
+        }
         const I = part.flatMap((n) => J[n].L), r = I.length ? await ask({ op: "edits", items: I.map((q) => ({ src: q.src, value: q.v, expect: str(q.cell) })) }) : { ok: true };
         if (I.length) part.forEach((n) => stale.add(list[n].row));   /* 됐든 거절됐든 서버의 지금 값을 다시 읽음 */
         if (!r.ok) return r;
@@ -136,14 +150,15 @@ export function serverRows(call, o) {
   // ── 줄 더하기 · 휴지통 ──
   /* 적은 값 → 서버 값(빈 칸은 뺌 · 새 줄에 넣을 서버 칸이 없는 칸은 left 로) */
   function values(v) {
-    const out = {}, left = [];
-    for (const k of Object.keys(v)) { const c = o.cols[k]; if (!c || v[k] === "" || v[k] == null || v[k] === false) continue; if (!c.c) { left.push(k); continue; } const z = toSrv(k, v[k]); if (z.why) return { why: z.why }; if (z.v != null) out[c.c] = z.v; if (z.est) out[c.alsoC] = "true"; }
-    return { out, left };
+    const out = {}, left = [], ties = o.tie ? [[o.tie, o.tie.id]] : [];
+    for (const k of Object.keys(v)) { const c = o.cols[k]; if (!c || v[k] === "" || v[k] == null || v[k] === false) continue; if (c.tie) { const z = retie(c.tie, [], v[k]); if (z.why) return z; z.add.forEach((id) => ties.push([c.tie, id])); continue; } if (!c.c) { left.push(k); continue; } const z = toSrv(k, v[k]); if (z.why) return { why: z.why }; if (z.v != null) out[c.c] = z.v; if (z.est) out[c.alsoC] = "true"; }
+    return { out, left, ties };
   }
   /* 보냈는데 답을 못 받음 = 들어갔는지 모름(unsure). 보내기 전에 막힌 것(연결 없음 · 로그인 끊김) · 서버의 거절 = 들어가지 않음 */
   async function add(list) {
     const Z = list.map(values), no = Z.find((z) => z.why); if (no) return { ok: false, why: no.why };
-    let tm = null; const items = Z.map((z) => ({ t: o.table, values: Object.assign({}, o.where && Object.fromEntries(W.filter(([k]) => o.cols[k] && o.cols[k].c).map(([k, v]) => [o.cols[k].c, v])), o.base(), z.out) }));
+    let tm = null; const items = Z.flatMap((z, n) => [Object.assign({ t: o.table, values: Object.assign({}, o.where && Object.fromEntries(W.filter(([k]) => o.cols[k] && o.cols[k].c).map(([k, v]) => [o.cols[k].c, v])), o.base(), z.out) }, z.ties.length ? { as: "r" + n } : {})].concat(z.ties.map(([T, id]) => link(T, "$r" + n, id))));
+    if (items.length > BATCH) return { ok: false, why: "한 번에 이을 수 있는 것은 " + (BATCH - 1) + "개까지입니다" };   /* 여러 줄이면 부른 쪽이 한 줄씩 다시 보냄(view/unsaved.mjs) */
     const r = await Promise.race([Promise.resolve().then(() => call(Object.assign({ op: "create" }, o.branch && { branch: o.branch() }, { items }))).catch(() => null), new Promise((ok) => { tm = setTimeout(ok, o.wait || WAIT, null); })]); clearTimeout(tm);
     const ids = ((r && r.ok && r.made) || []).filter((m) => !m.t || m.t === o.table).map((m) => m.id);
     if (ids.length === list.length) return { ok: true, rows: ids.map((id, n) => { const row = keyOf(id); put(row, list[n]); born.add(row); return { row, left: Z[n].left }; }) };

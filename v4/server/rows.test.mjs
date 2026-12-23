@@ -111,3 +111,25 @@ test('줄을 읽을 때 지금 관을 같이 보냄 — 관을 바꾸면 새 관
   const sent = []; let b = 'b1'; const S = serverRows(async (q) => { sent.push(q); return { ok: true, rows: [] }; }, { view: '직원목록', eq: '직원id', table: 'staff', branch: () => b, cols: {} });
   await S.read(); b = 'b2'; await S.read(); b = undefined; await S.read(); assert.deepEqual(sent.map((q) => [q.op, q.name, q.branch]), [['slice', '직원목록', 'b1'], ['slice', '직원목록', 'b2'], ['slice', '직원목록', undefined]]);
 });
+
+/* 이음 표에 저장하는 칸: 기록 ↔ 학생 */
+const WHO = { 가: "a", 나: "b", 다: "c" }, TIE = { t: "record_students", own: "record_id", to: "student_id", name: (id) => Object.keys(WHO).find((k) => WHO[k] === id) || "", id: (n) => (WHO[n] ? { v: WHO[n] } : { why: "없는 학생" }) };
+function tied(src, tie) {
+  const F = { sent: [], on: { r1: [["a", "L1"], ["z", "L9"]] } }; let n = 1;
+  F.S = serverRows(async (q) => {
+    F.sent.push(structuredClone(q)); if (q.op === "slice") return { ok: true, rows: Object.keys(F.on).map((id) => ({ row: id, cells: { 제목: { v: "예시" }, 학생: { many: true, items: F.on[id].map(([s]) => ({ v: TIE.name(s) })) }, 학생id: { many: true, items: F.on[id].map(([s, l]) => ({ v: s, src: src ? { t: "record_students", id: l } : { t: "students", id: s } })) } } })) };
+    if (q.op === "create") return { ok: true, made: q.items.map((x) => { if (x.t === "records") { F.on["r" + ++n] = []; return { t: x.t, id: "r" + n }; } F.on[x.values.record_id[0] === "$" ? Object.keys(F.on).pop() : x.values.record_id].push([x.values.student_id, "L" + ++n]); return { t: x.t, id: "L" + n }; }) };
+    q.items.forEach((x) => Object.values(F.on).forEach((L) => { const i = L.findIndex((y) => y[1] === x.id); if (i >= 0) L.splice(i, 1); })); return { ok: true };
+  }, { view: "학생기록", table: "records", base: () => ({}), tie, cols: { 제목: { c: "title" }, 학생: { at: "학생id", multi: true, tie: TIE } } });
+  F.ops = () => F.sent.splice(0).filter((q) => q.op !== "slice"); return F;
+}
+test('이음 칸: 새 줄 = 기록과 이음을 한 묶음으로 · 주인 하나의 표면 그 주인을 이음 · 열 줄을 넘으면 보내지 않음', async () => {
+  const F = tied(true), G = tied(true, Object.assign({}, TIE, { id: "c" })); assert.equal((await F.S.add([{ 제목: "새", 학생: "가, 나" }])).ok, true);
+  assert.deepEqual(F.ops(), [{ op: "create", items: [{ t: "records", values: { title: "새" }, as: "r0" }, ...["a", "b"].map((s) => ({ t: "record_students", values: { record_id: "$r0", student_id: s } }))] }]);
+  await G.S.add([{ 제목: "새" }]); assert.equal(G.ops()[0].items[1].values.student_id, "c"); assert.equal((await F.S.add(Array(6).fill({ 제목: "새", 학생: "가" }))).ok, false); assert.equal((await F.S.add([{ 제목: "새", 학생: "없음" }])).why, "없는 학생"); assert.deepEqual(F.ops(), []);
+});
+test('이음 칸: 바꾸기 = 새 이음 먼저, 옛 이음은 그다음 휴지통 · 이름을 모르는 이음은 그대로 · 이음 id 를 모르면 뺄 수 없다고 알림', async () => {
+  const F = tied(true); await F.S.read(); F.ops(); assert.equal((await F.S.save(put("r1", "학생", "나"))).ok, true);
+  assert.deepEqual(F.ops(), [{ op: "create", items: [{ t: "record_students", values: { record_id: "r1", student_id: "b" } }] }, { op: "trash", items: [{ t: "record_students", id: "L1" }] }]); assert.deepEqual(F.on.r1.map((x) => x[0]), ["z", "b"]);
+  const G = tied(false); await G.S.read(); G.ops(); const r = await G.S.save(put("r1", "학생", "나")); assert.equal(r.ok, false); assert.match(r.why, /뺄 수 없/); assert.deepEqual(G.ops(), []); assert.equal((await G.S.save(put("r1", "학생", "가, 나"))).ok, true); assert.equal(G.ops().length, 1);
+});
