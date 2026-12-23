@@ -1,12 +1,12 @@
 // 캘린더의 보기 설정 — 고를 수 있는 값 · 보이는 기간 · 넘기기 계산. 무슨 일정인지, 어느 메뉴인지 모른다.
-//   설정 = { cal 일정목록 · 주간 · 월간 · 연간(목록 · 연간은 더 고를 것이 없음), wd 주간의 보이는 요일(1 · 5 · 7), gap 주간 눈금(분), md 월간의 보이는 요일(5 · 7), wk 월간의 보이는 주(5 = 한 달), time 시간 표기, term 기간 날짜 }
+//   설정 = { cal 일정목록 · 주간 · 월간 · 연간 · 근무표(목록 · 연간 · 근무표는 더 고를 것이 없음), wd 주간의 보이는 요일(1 · 5 · 7), gap 주간 눈금(분), md 월간의 보이는 요일(5 · 7), wk 월간의 보이는 주(5 = 한 달), time 시간 표기, term 기간 날짜 }
 //   DEF = 처음 값 · parts(설정) → 레이아웃 판의 칸 [{ k, title, note, list [[값, 이름]] }] · clean(저장된 값, 이 캘린더의 보기들) → 아는 값만 · frame(설정, 날짜) → { from, to, label, unit } · turn(설정, 날짜, ±1) = ‹ › · walk(설정, 날짜, 키) → 옮긴 날짜 또는 ""(이 키가 아님) · zoom(설정, ±1) → 바뀐 { 칸: 값 } 또는 null · digit(설정, 숫자) → 같은 꼴
 // 원본: tools/menus/parts/cal-lib.js calRES · calWheel · calSet · 키(기준 서버 저장소 docs/기준/화면/단축키.md · docs/결정/화면/캘린더-눈금-간격.md)
-import { fromTo, span, step } from "../core/span.mjs?v=b29d0833";
+import { fromTo, span, step } from "../core/span.mjs?v=efee99e9";
 
-export const WEEK = "주간", MONTH = "월간", YEAR = "연간", AGENDA = "일정목록";
+export const WEEK = "주간", MONTH = "월간", YEAR = "연간", AGENDA = "일정목록", ROSTER = "근무표";
 /* 보기 고르기에 놓이는 차례와 글자(서버 저장소 docs/결정/화면/캘린더-보기-글자-한-벌.md) */
-export const VIEWS = [[AGENDA, "목록"], [WEEK, WEEK], [MONTH, MONTH], [YEAR, YEAR]];
+export const VIEWS = [[AGENDA, "목록"], [WEEK, WEEK], [MONTH, MONTH], [YEAR, YEAR], [ROSTER, ROSTER]];
 export const DEF = { cal: MONTH, wd: 7, gap: 60, md: 7, wk: 5, time: 2, term: 1 };
 const TIME = [[0, "숨김"], [1, "시작만"], [2, "시작–끝"]], TERM = [[0, "숨김"], [1, "잘릴 때만"], [2, "항상"]], GAP = [60, 30, 20, 15, 10, 5].map((n) => [n, n + "분"]);
 const DAYS = { wd: [[1, "1일"], [5, "5일(평일)"], [7, "7일"]], md: [[5, "5일(평일)"], [7, "7일"]] }, WEEKS = [[5, "한 달"], [4, "4주"], [3, "3주"], [2, "2주"]];
@@ -19,7 +19,7 @@ export const clean = (v, views) => Object.fromEntries(Object.keys(DEF).map((k) =
 const part = (L) => L.cal === MONTH && L.wk < 5;
 export function frame(L, day) {
   if (part(L)) { const from = span("week", day).from, to = span("week", step("week", from, L.wk - 1)).to; return { from, to, unit: "weeks", label: fromTo(from, to) }; }
-  const unit = L.cal === YEAR ? "year" : L.cal !== WEEK ? "month" : L.wd === 1 ? "day" : "week"; return Object.assign({ unit }, span(unit, day));
+  const unit = L.cal === YEAR ? "year" : L.cal === ROSTER ? "week" : L.cal !== WEEK ? "month" : L.wd === 1 ? "day" : "week"; return Object.assign({ unit }, span(unit, day));
 }
 export const turn = (L, day, n) => (part(L) ? step("week", day, n * L.wk) : step(frame(L, day).unit, day, n));
 const WALK = { ArrowLeft: ["day", -1], ArrowRight: ["day", 1], ArrowUp: ["week", -1], ArrowDown: ["week", 1], PageUp: ["month", -1], PageDown: ["month", 1] };
