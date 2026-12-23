@@ -9,6 +9,7 @@ export const spanCss = segCss + css`
 .pd-t{min-width:var(--크기-160);height:var(--크기-36);padding:0 var(--간격-칸여백);border:0;border-radius:var(--모서리-4);background:transparent;font-family:inherit;text-align:center;font-size:var(--글자-16);font-weight:var(--굵기-700);color:var(--회색-9);white-space:nowrap;cursor:pointer}
 .pd .pg-pb{width:var(--크기-36);height:var(--크기-36);color:var(--회색-8)}
 .pl>.pd{padding:0;margin:0 var(--간격-기본) 0 0}
+.pl:has(>.pd){flex-shrink:0}
 .pd>.sg{margin-left:var(--간격-붙임)}
 .pd .st-b{margin-left:var(--간격-붙임);font-size:var(--글자-14);font-weight:var(--굵기-600)}
 `;

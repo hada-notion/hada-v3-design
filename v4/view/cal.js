@@ -8,7 +8,7 @@
 // 지금 없는 것: 끌어 옮기기 · 연간 · 목록
 import { css, on, put, style } from "../core/dom.js";
 import { place, unplace } from "../core/pop.js";
-import { calViews, drawable, pages, way } from "../menus/fields.mjs";
+import { calViews, originOf } from "../menus/fields.mjs";
 import { span, step, ymd } from "../core/span.mjs";
 import { DAY, HOUR, clock, onDay } from "../cal/logic.mjs";
 import { AGENDA, MONTH, VIEWS, WEEK, YEAR, clean, digit, frame, parts, turn, walk, zoom } from "../cal/look.mjs";
@@ -113,12 +113,7 @@ export function calView(host, spec, env) {
 
   // ── 공통 일정 보조창 ──
   const asideOn = () => !!asideEl.firstChild;
-  /* 원본이 있는 곳: { to 갈 자리, name 메뉴 이름, icon 그 자료의 메뉴 아이콘 } 또는 null */
-  function source(e) {
-    const row = "srv:" + e.src.id, from = (m.go || {}).from || {};
-    if (e.src.t === m.table) { const to = !e.plan && way(m, at, row, e.cell); return to ? { to: Object.assign(to, { day: e.from }), name: to.key === m.key ? m.noun + " 페이지" : at(to.key).name } : null; }
-    const T = at(from[e.top] || from[e.sub] || (((at(WHOLE) || {}).go || {}).from || {})[e.top]); return T && T.key !== m.key ? { to: { key: T.key, row: T.table === e.src.t && !calViews(T).length && drawable(T) && pages(T, at).length ? row : null, day: e.from }, name: T.name, icon: T.icon } : null;
-  }
+  const source = (e) => originOf(m, at, e, WHOLE);
   function aside() {
     if (!cur) return asideOff(); const e = cur, first = !asideOn(), src = source(e); if (first) asideEl.innerHTML = asideFrame();
     const time = clock(e.s) + (e.e != null ? " ~ " + clock(e.e) : ""), val = { top: e.top, sub: e.sub, title: e.title, when: [dot(e.from) + (e.to > e.from ? " ~ " + dot(e.to) : ""), time].filter(Boolean).join(" "), sum: e.sum || (e.plan ? "예정 회차" : "") }, el = asideEl.querySelector(".as-body");

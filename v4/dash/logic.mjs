@@ -6,8 +6,8 @@
 // 규칙: 서버 저장소 docs/결정/화면/격자-카드-최소-크기.md · 레이아웃-이름.md · docs/기준/화면/조립/레이아웃-확정-261215.md 5장
 import { KINDS } from "../board/logic.mjs";
 export const DASH = "대시보드", COLS = 4, HEIGHTS = ["작게", "보통", "크게"];
-export const TYPES = { "숫자": { w: 1, h: "작게" }, "원": { w: 1, h: "보통" }, "막대": { w: 2, h: "보통" }, "선": { w: 2, h: "보통" }, "목록": { w: 1, h: "보통" }, "카드": { w: 2, h: "보통" }, "갤러리": { w: 2, h: "보통" }, "피드": { w: 2, h: "보통" } };
-export const isRows = (t) => !!KINDS[t], isChart = (t) => ["원", "막대", "선"].includes(t);
+export const TYPES = { "숫자": { w: 1, h: "작게" }, "원": { w: 1, h: "보통" }, "막대": { w: 2, h: "보통" }, "선": { w: 2, h: "보통" }, "목록": { w: 1, h: "보통" }, "카드": { w: 2, h: "보통" }, "갤러리": { w: 2, h: "보통" }, "피드": { w: 2, h: "보통" }, "표": { w: 2, h: "보통" }, "월간": { w: 2, h: "크게" }, "주간": { w: 2, h: "크게" } };
+export const isRows = (t) => !!KINDS[t] || t === "표", isCal = (t) => t === "월간" || t === "주간", isChart = (t) => ["원", "막대", "선"].includes(t);
 export const fits = (c) => { const m = TYPES[c.t], at = (h) => Math.max(HEIGHTS.indexOf(m.h), HEIGHTS.indexOf(h)); return Object.assign({}, c, { w: Math.min(COLS, Math.max(m.w, c.w || 0)), h: HEIGHTS[at(c.h)] }); };
 export function clean(cards, cols) {
   const has = (k, what) => cols.some((c) => c.key === k && c[what]);

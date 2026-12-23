@@ -84,7 +84,7 @@ export function slotPop(o) {
   if (s) return '<div class="vp-h" data-nf>' + esc(s.label) + '</div><div class="vp-pick">' + row("", "없음") + (s.what === "front" ? row("*", "아이콘") : "") + o.cols.filter((c) => !c.off).map((c) => row(c.key, c.label, where(c.key), true)).join("") + "</div>";
   return '<div class="vp-say">이 보기에만 적용</div><div class="vp-slot"><span>제목</span><span class="vp-fix">' + esc(o.title) + "</span></div>" + o.slots.map((x) => slotLine(x.label, say(o.now[x.k]) + (o.group.includes(o.now[x.k]) ? " (묶는 동안 비움)" : ""), x.k)).join("");
 }
-export const LAY = { "표": "table", "목록": "list", "카드": "grid", "갤러리": "image", "피드": "chat", "격자": "grid", "교차표": "table", "대시보드": "grid" };   /* 보기의 아이콘 — 탭에도 같은 것 */
+export const LAY = { "표": "table", "목록": "list", "카드": "grid", "갤러리": "image", "피드": "chat", "격자": "grid", "교차표": "table", "주간": "cal", "월간": "cal", "일정목록": "list", "대시보드": "grid" };   /* 보기의 아이콘 — 탭에도 같은 것 */
 const layBtn = (k, ic, on, name) => '<button type="button" class="vp-lb" data-vp="layout" data-k="' + k + '" aria-pressed="' + on + '">' + icon(ic, 20) + (name || k) + "</button>";
 const movedLine = (on) => (on ? '<div class="vp-mv" role="status">보기 방식이 변경되었습니다</div>' : "");
 /* 첫 줄 = 그릇(데이터베이스 · 대시보드), 그 아래 = 고른 그릇의 것(서버 저장소 docs/결정/화면/레이아웃-이름.md). base = 데이터베이스를 누르면 갈 보기 · 카드는 목록 아래 작은 단추(목록이 없으면 큰 단추) */
@@ -92,7 +92,7 @@ const HR = '<div class="vp-hr"></div>', small = (act, k, t, on, ic) => '<button 
 export const layoutPop = (o) => {
   const two = o.list.includes("목록") && o.list.includes("카드"), row = two && (o.cur === "목록" || o.cur === "카드"), top = o.list.filter((k) => !two || k !== "카드");
   return (o.dash ? '<div class="vp-h">레이아웃</div>' + seg({ label: "레이아웃", wide: true, list: [[o.base, "데이터베이스"], [o.dash, "대시보드"]], cur: o.cur === o.dash ? o.dash : o.base, act: 'data-vp="layout"' }) + HR : "") +
-    (o.dash && o.cur === o.dash ? '<div class="vp-note">필터 · 정렬 · 크기는 카드마다 오른쪽 위 설정 단추에서 고릅니다.</div>' : '<div class="vp-h">보기 방식</div><div class="vp-lay">' + top.map((k) => layBtn(k, LAY[k], k === o.cur || (row && k === "목록"))).join("") + "</div>" +
+    (o.dash && o.cur === o.dash ? '<div class="vp-note">필터 · 정렬 · 크기는 카드마다 오른쪽 위 설정 단추에서 고릅니다.</div>' : '<div class="vp-h">보기 방식</div><div class="vp-lay">' + top.map((k) => layBtn(k, LAY[k], k === o.cur || (row && k === "목록"), k === "일정목록" && !o.list.includes("목록") && "목록")).join("") + "</div>" +
       (row ? '<div class="vp-sub">' + ["목록", "카드"].map((k) => small("layout", k, k, k === o.cur, LAY[k])).join("") + "</div>" : "") + (o.ratio ? '<div class="vp-sub">' + ["가로", "세로"].map((k) => small("ratio", k, k, k === o.ratio)).join("") + "</div>" : "") +
       (o.cur === "목록" || o.cur === "카드" ? HR + '<div class="vp-note">앞 칸 · 뒷 칸은 숨기기에서 고릅니다.</div>' : "")) + movedLine(o.moved);
 };

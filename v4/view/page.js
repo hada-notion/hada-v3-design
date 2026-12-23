@@ -61,7 +61,8 @@ import { DASH } from "../dash/logic.mjs";
 import { plain } from "./plain.js";
 import { arrange, viewValue, SORT_MAX } from "../table/logic.mjs";
 import { cond, condOf } from "../core/cond.mjs";
-import { ymd as isoDay } from "../core/span.mjs";
+import { dayOf, ymd as isoDay } from "../core/span.mjs";
+import { minutes } from "../cal/logic.mjs";
 import { spanCss, spanNav } from "../page/span.js";
 import { byIds, filterTest, findTest, given, kindOf, live, pinIds, alike, renamed, sayRule, ymd } from "../table/filter.mjs";
 import { findInput } from "../inputs/find/draw.js";
@@ -71,6 +72,7 @@ import { propFind } from "./prop-find.js";
 import { pickCell, toneOf } from "../inputs/pick-board/draw.js";
 import { infoRows } from "../info/rows.js";
 import { groupsOf } from "../info/logic.mjs";
+import { calPart } from "./cal-part.js";
 import { subList } from "./sub-list.js";
 import { inputOf, idle } from "./inputs.js";
 import { josa } from "../core/josa.mjs";
@@ -631,17 +633,29 @@ export function page(box, o, hk) {
     t.nums = r.nums; const top = t.nums && t.mode !== DASH; t.box.classList.toggle("num", !!top); if (top) style(numCss); t.box.innerHTML = (top ? numCards(t.nums) : "") + '<div class="pv-grid" aria-label="' + esc(L.noun) + ' 표"></div>'; const grid = t.box.lastChild;   /* 줄들 위의 숫자 카드(서버가 센 합) */
     t.cellFx = cellFx({ tbl: () => t.tbl, cols: () => t.cols, noun: L.noun, make: L.make, text: L.text, value: L.value, est: L.est, change: (list) => change(i, list), notice: hk.notice, put: (p) => pasteIn(i, p),
       have: () => (L.make && L.make.have ? L.make.have().concat(t.rows.filter(t.U.isNew).flatMap((row) => L.make.keys(Object.fromEntries(t.cols.map((c) => [c.key, t.U.value(row, c.key)]))))) : []) });
-    if (board1(t)) { t.tbl = t.mode === DASH ? dashOf(i, r.rows) : !KINDS[t.mode] ? gridOf(i, r.rows) : boardOf(i, grid, t.mode, r.rows); return; }
-    t.tbl = table(grid, { rows: r.rows, cols: t.cols.map((c) => Object.assign({}, c, { lead: c.lead === true, group: canGroup(c), filter: canSift(c) ? kindOf(c) : "", align: cellAlign(c) })), linkGo: true, text: L.text, html: (row, col) => cellOf(i, row, col), keys: idle(L.noun + " 표"), hold: (row, col) => (inputOf(t.colOf[col]).hold && !t.colOf[col].ro ? String(seen(i, row, t.colOf[col])) : ""), none: () => noneHtml(i), sum: L.sum && ((k, rows) => sumOf(t, t.colOf[k], rows)), add: !!(L.make || L.adder), open: (req) => openCell(i, req), fx: (f, e) => fx(i, f, e), onSel: (sel) => moved(i, sel), keep: (e) => !!e.closest('.as,.ak,.toast,[popover],.pv-fl,.pl,.ps') });
+    t.tbl = t.mode === DASH ? dashOf(i, r.rows) : viewOf(i, grid, t.mode || TABLE, r.rows);
+  }
+  /* 보기 하나를 그 자리에 세움. onSel 을 받음 = 대시보드의 카드 */
+  const isCal = (k) => k === "월간" || k === "주간" || k === "일정목록", viewOf = (i, el, kind, rows, onSel) => (kind === TABLE ? tableOf : isCal(kind) ? calOf : KINDS[kind] ? boardOf : gridOf)(i, el, kind, rows, onSel);
+  function tableOf(i, grid, kind, rows, onSel) {
+    const t = T[i], L = listOf(i);
+    return table(grid, { rows, cols: t.cols.map((c) => Object.assign({}, c, { lead: c.lead === true, group: canGroup(c), filter: canSift(c) ? kindOf(c) : "", align: cellAlign(c) })), linkGo: true, text: L.text, html: (row, col) => cellOf(i, row, col), keys: idle(L.noun + " 표"), hold: (row, col) => (inputOf(t.colOf[col]).hold && !t.colOf[col].ro ? String(seen(i, row, t.colOf[col])) : ""), none: () => noneHtml(i), sum: L.sum && !onSel && ((k, rows) => sumOf(t, t.colOf[k], rows)), add: !!(L.make || L.adder) && !onSel, open: (req) => openCell(i, req), fx: (f, e) => fx(i, f, e), onSel: onSel || ((sel) => moved(i, sel)), keep: (e) => !!e.closest('.as,.ak,.toast,[popover],.pv-fl,.pl,.ps') });
   }
   /* 줄 보기가 쓰는 열 = 표의 열 + 머리에만 있는 글(수강 …). 제목이 따로 있으면 주인 열도 자리에 놓을 수 있음 */
   const slotCols = (i) => { const L = listOf(i); return T[i].cols.map((c) => Object.assign({}, c, { lead: c.lead === true, owner: c.lead === true && L.owner, group: canGroup(c), filter: canSift(c) ? kindOf(c) : "" })).concat(L.loose); };
   const unitOf = (L) => (L.make && L.make.unit) || L.unit || "줄", inputAt = (el, c, cb) => inputOf(c).open(el, c, cb);
   /* 줄 보기(목록 · 카드 · 갤러리 · 피드) — 표와 같은 이음새 */
   /* 격자 · 교차표 — 그리는 글은 메뉴 구성의 본문 부품(menus/grids.js)이 줌 */
-  function gridOf(i, rows) {
+  function gridOf(i, el0, kind, rows) {
     const t = T[i], L = listOf(i), cut = () => { const n = cutting() && C[P.cut]; return n && n.is ? n.is[0] : ""; }, first = (el) => { const b = [...el.querySelectorAll(".cx-k")]; if (b.length) el.querySelector(".cx").scrollTop = Math.min(...b.map((x) => x.offsetTop)); };
-    return plain(t.box.firstChild, { rows, cols: slotCols(i), noun: L.noun, name: t.mode, lead: leadOf(t), draw: (R) => L.grid(R, cut()) || noneHtml(i), top: first, link: L.gridLink, fx: (f, e) => fx(i, f, e), onSel: (sel) => moved(i, sel) });
+    return plain(el0, { rows, cols: slotCols(i), noun: L.noun, name: kind, lead: leadOf(t), draw: (R) => L.grid(R, cut()) || noneHtml(i), top: first, link: L.gridLink, fx: (f, e) => fx(i, f, e), onSel: (sel) => moved(i, sel) });
+  }
+  /* 달력 — 줄 하나가 일정 하나. 어느 열이 날짜 · 시각 · 제목인지는 메뉴 구성(menus/fields.mjs look)이, 색은 세부(없으면 상태)의 옵션이 정함 */
+  function calOf(i, el, kind, rows, onSel) {
+    const t = T[i], L = listOf(i), H = L.hint.cal, sp = spanOf(), at = (row, k) => (k && t.colOf[k] ? String(L.text(row, k)) : ""), hue = [L.hint.kind, L.hint.state].map((k) => t.colOf[k]).find((c) => c && val(c.opts));
+    const event = (row) => { const from = dayOf(at(row, H.date)); if (!from) return null; const to = dayOf(at(row, H.to)), s = minutes(at(row, H.s)) ?? minutes(at(row, H.date)), c = hue && (val(hue.opts).find((x) => x.v === L.value(row, hue.key)) || {}).c, tone = toneOf(c || "기본"), title = at(row, H.title) || L.title(row);
+      return { id: row, from, to: to > from ? to : from, s, e: s == null ? null : minutes(at(row, H.e)), title: title || L.noun, more: at(row, H.more), pri: 0, off: !!L.hint.off && L.value(row, L.hint.off) === true, tone }; };
+    return calPart(el, { rows, cols: slotCols(i), noun: L.noun, kind, lead: leadOf(t), day: sp && sp.day, event, fx: (f, e) => fx(i, f, e), onSel: onSel || ((sel) => moved(i, sel)) });
   }
   /* 대시보드 — 카드마다 거르고 줄 세우는 것은 표와 같은 계산, 줄 보기 카드는 boardOf 그대로 */
   function dashOf(i, rows) {
@@ -649,7 +663,7 @@ export function page(box, o, hk) {
     return dash(t.box.firstChild, { rows, noun: L.noun, unit: unitOf(L), hint: L.hint, value: L.value, opts: (k) => val(t.colOf[k].opts) || [], cols: slotCols(i).filter((c) => t.colOf[c.key]).map((c) => Object.assign(c, { by: canGroup(c) && !c.lead && c.kind !== "전화" && c.input !== "체크" && !info[c.key].num && !((o.span || o.tabs[i].span) && isDay(c)), num: info[c.key].num, won: c.kind === "금액", time: isDay(c) })),
       sayNum: (k, n) => inputOf(t.colOf[k]).say(t.colOf[k], String(n)), filters: () => t.cols.filter((c) => kinds(c.key)), input: inputAt, more: () => setMode(baseOf(i)),
       sift: (R, f, sort) => { const ok = f && filterTest(f, kinds, L.value, ymd(new Date())); return arrange(ok ? R.filter(ok) : R, { sort: (sort || []).filter((x) => info[x[0]]), group: [], cols: info, text: (row, col) => sortText(L, row, col) }).rows; },
-      board: (el, kind, R, onSel) => boardOf(i, el, kind, R, onSel), slotsPop: (kind, now, at) => slotPick(i, kind, now, at), fx: (f, e) => fx(i, f, e), onSel: (sel) => moved(i, sel) });
+      board: (el, kind, R, onSel) => viewOf(i, el, kind, R, onSel), dated: !!L.hint.cal, slotsPop: (kind, now, at) => slotPick(i, kind, now, at), fx: (f, e) => fx(i, f, e), onSel: (sel) => moved(i, sel) });
   }
   function boardOf(i, el0, kind, rows, onSel) {
     const t = T[i], L = listOf(i), H = L.hint, cols = slotCols(i), col = (k) => t.colOf[k] || L.loose.find((c) => c.key === k), unit = unitOf(L);
@@ -673,12 +687,14 @@ export function page(box, o, hk) {
   function setMode(k) {
     const i = P.tab, t = T[i]; if (!t.tbl || t.edit || k === t.mode || !viewsOf(i).includes(k)) return; if (P.pop !== "layout") popSet(null); chipOff();   /* 레이아웃 판은 열어 둔 채 — 목록 → 카드처럼 이어서 고름 */
     if (C) t.looks[P.cut] = Object.assign(t.looks[P.cut] || {}, { now: viewNow(t), kept: t.kept }); if (t.mode !== DASH) t.base = t.mode; t.been[t.mode] = { looks: t.looks, now: viewNow(t), kept: t.kept }; t.mode = k; t.late.clear(); t.low.clear(); t.held = null; t.looks = [];
-    const was = t.been[k], acol = t.acol; (was ? Promise.resolve(null) : Promise.resolve(prefOf(i))).then((pref) => { if (dead || t.mode !== k) return; if (was) t.looks = was.looks; build(i, { rows: t.rows, cols: t.cols, nums: t.nums }); reorder(i); dress(i, C ? null : was, pref); t.acol = acol; if (P.pop) popDraw(); asideSync(); if (t.arow != null && P.aside) pickAt(i, t.arow, leadOf(t)); if (!P.pop) t.tbl.focus(); });
+    const was = t.been[k], acol = t.acol; if (termed(i)) { head(); return load(i, was && { now: was.now, kept: was.kept }); } (was ? Promise.resolve(null) : Promise.resolve(prefOf(i))).then((pref) => { if (dead || t.mode !== k) return; if (was) t.looks = was.looks; build(i, { rows: t.rows, cols: t.cols, nums: t.nums }); reorder(i); dress(i, C ? null : was, pref); t.acol = acol; if (P.pop) popDraw(); asideSync(); if (t.arow != null && P.aside) pickAt(i, t.arow, leadOf(t)); if (!P.pop) t.tbl.focus(); });
   }
+  /* 보기에 맞춰 읽을 기간을 고침(주간 = 한 주 …) → 다시 읽어야 하면 true */
+  const termed = (i) => { const s = o.span || o.tabs[i].span; return !!s && !!s.fit && s.fit(T[i].mode); };
   function load(i, look) {
     const t = T[i], L = listOf(i);
     t.st = "loading"; if (t.tbl) { t.tbl.destroy(); t.tbl = null; } t.box.innerHTML = loadingBox();
-    Promise.all([L.load(), modeAt(i).then(() => prefOf(i))]).then(([r, pref]) => {
+    const mode = modeAt(i); Promise.all([rowsViews(i).some(isCal) ? mode.then(() => { if (termed(i) && i === P.tab) head(); return L.load(); }) : L.load(), mode.then(() => prefOf(i))]).then(([r, pref]) => {
       if (dead) return; if (t.more) { t.more = false; return load(i, look); }
       if (VT && !t.want && r && r.ok) t.mode = t.home = VT.find((v) => r.rows.length >= L.viewFrom[v]) || VT[0]; if (t.want) { t.mode = t.want; t.want = ""; }
       if (!r || !r.ok) { t.st = "err"; t.box.innerHTML = '<div role="status">' + stateBox({ icon: "info", title: "목록을 읽지 못했습니다", sub: r && r.why, act: { do: "again", label: "다시 읽기" } }) + "</div>"; }
@@ -779,7 +795,7 @@ export function page(box, o, hk) {
     tab: (el) => { const i = +el.dataset.i; if (VT) return hk.go({ row: null, tab: VT[i] }, true); if (C) { setCut(i); return hk.tab(i); } if (i === P.tab) return; setTab(i); hk.tab(i); },
     tool: (el) => { const k = el.dataset.k; if (k === "search") { if (T[P.tab].tbl) { if (P.find && !P.q) findSet(false); else findSet(true); } } else if (k === "settings") { P.tools = !P.tools; if (P.pop) popSet(null); else head(); } else if (k === "aside") asideToggle(); else if (k === "print") printNow(); else if (k === "add") addRow(P.tab); },
     view: (el) => { const k = el.dataset.k; if (k === "save") viewSave(); else if (k === "reset") viewReset(); else if (T[P.tab].tbl && (k === "filter" || k === "sort" || k === "group" || k === "hide" || k === "layout")) popSet(P.pop === k ? null : k); },
-    span: (el) => spanGo(+el.dataset.d), help: (el) => helpPop(el, o.help), spanpick: (el) => { const again = FC && FC.i === -1; chipOff(); if (!again) FC = spanPick(flEl, spanOf().now().from, (box) => over(box, el), (day) => { chipOff(); if (day) spanGo(day); }); }, cut: () => cutSet(!P.cutOn), fchip: (el) => chipOpen(+el.dataset.i, el), unsieve,
+    span: (el) => spanGo(+el.dataset.d), help: (el) => helpPop(el, o.help), spanpick: (el) => { const again = FC && FC.i === -1; chipOff(); if (!again) FC = spanPick(flEl, spanOf().day ? spanOf().day() : spanOf().now().from, (box) => over(box, el), (day) => { chipOff(); if (day) spanGo(day); }); }, cut: () => cutSet(!P.cutOn), fchip: (el) => chipOpen(+el.dataset.i, el), unsieve,
     chipx: (el) => { const k = el.dataset.k; if (k === "filter") ruleSet(T[P.tab], (R) => R.filter((_, n) => n !== +el.dataset.i)); else tsend(k === "sort" ? { type: "sort", list: [] } : k === "group" ? { type: "group", col: el.dataset.c } : { type: "colHideAll", hide: false }); },
     expand: () => { const t = T[P.tab]; if (t.arow != null) hk.expand(t.arow, t.acol, P.tab); }, asidex: asideClose, asideback: asideBack,
     asidemore: (el) => { const t = T[P.tab]; rowMenu(P.tab, t.arow, { from: el, col: t.acol }); },
