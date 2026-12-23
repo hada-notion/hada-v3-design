@@ -125,7 +125,7 @@ const MOVE = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -1, ArrowRight: 1 };
 
 export function board(box, o) {
   style(boardCss); style(rowIconCss);
-  const K = KINDS[o.kind], C = Object.fromEntries(o.cols.map((c) => [c.key, c])), lead = (o.cols.find((c) => c.lead) || o.cols[0]).key, small = () => o.kind === "카드" || size >= 2;
+  const K = KINDS[o.kind], C = Object.fromEntries(o.cols.map((c) => [c.key, c])), lead = (o.cols.find((c) => c.lead) || o.cols[0]).key, small = () => o.tight || o.kind === "카드" || size >= 2;
   let s = T.init({ rows: o.rows, cols: o.cols, groupMax: K.group }), size = 0, edit = null, els = new Map(), W = null, sig = "", dead = false;
   const GRID = o.kind === "카드" || o.kind === "갤러리", plus = (size, w) => '<button type="button" class="bd-new" data-bk="add">' + icon("plus", size, w) + "새 " + esc(o.noun) + "</button>";
   box.className += " bd " + CLS[o.kind]; box.tabIndex = 0; box.setAttribute("role", "listbox"); box.setAttribute("aria-label", o.noun + " " + o.kind);
@@ -156,7 +156,7 @@ export function board(box, o) {
   const title = (row) => '<span class="bd-t">' + esc(o.title(row)) + "</span>", at = (row, k) => when(o.say(row, k));
   const DRAW = {
     "목록": (row, P) => { const d = P.fr && P.fr !== ICON ? at(row, P.fr) : null, keep = [P.i1, P.i2, P.i3].slice(0, size >= 5 ? 0 : size >= 3 ? 1 : size >= 1 ? 2 : 3);
-      return (d ? '<span class="bd-fr">' + esc(d.d) + (d.t ? "<small>" + esc(d.t) + "</small>" : "") + "</span>" : "") + (P.fr ? rowIcon(o.icon(row)) : "") + '<span class="bd-m">' + title(row) + info(row, keep) + '</span><span class="bd-bk">' + back(row, P.b1, true) + (size >= 4 ? "" : back(row, P.b2)) + "</span>"; },
+      return (d ? '<span class="bd-fr' + (d.now ? " now" : "") + '">' + esc(o.tight ? d.near : d.d) + (d.t ? "<small>" + esc(d.t) + "</small>" : "") + "</span>" : "") + (P.fr ? rowIcon(o.icon(row)) : "") + '<span class="bd-m">' + title(row) + info(row, keep) + '</span><span class="bd-bk">' + back(row, P.b1, true) + (size >= 4 ? "" : back(row, P.b2)) + "</span>"; },
     "카드": (row, P) => { const d = P.fr && P.fr !== ICON ? at(row, P.fr) : null, b = [back(row, P.b1, true), back(row, P.b2)];
       return (d ? '<span class="bd-fr">' + esc([d.d, d.t].filter(Boolean).join(" ") || "–") + "</span>" : "") + '<span class="bd-h">' + (P.fr ? rowIcon(o.icon(row)) : "") + '<span class="bd-m">' + title(row) + info(row, [P.i1, P.i2, P.i3]) + "</span></span>" + (P.b1 || P.b2 ? '<span class="bd-bk">' + b.map((x) => x || "<span></span>").join("") + "</span>" : ""); },
     "갤러리": (row, P) => '<span class="bd-cv">' + ["tl", "tr"].map((k) => { const h = P[k] && (C[P[k]].input === "체크" ? (o.value(row, P[k]) === true ? esc(C[P[k]].label) : "") : face(row, P[k])); return h ? '<span class="bd-bg ' + k + '">' + h + "</span>" : ""; }).join("") + title(row) + (P.bt || o.note(row) ? info(row, [P.bt]) : "") + "</span>" +

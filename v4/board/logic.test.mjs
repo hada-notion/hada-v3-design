@@ -20,6 +20,6 @@ test("뒷 칸 모양", () => {
 });
 test("막대 · 날짜 · 좁은 차례", () => {
   assert.deepEqual(bar("4", 5, 0), { w: 80, t: "4", r: "80%" }); assert.deepEqual(bar("4", null, 8), { w: 50, t: "4", r: "" }); assert.equal(bar("", 5, 0).t, "–");
-  assert.deepEqual(when("2026.12.14 16:00"), { d: "2026.12.14(월)", t: "16:00" }); assert.deepEqual(when("16:00"), { d: "16:00", t: "" });
+  assert.deepEqual(when("2020.12.14 16:00"), { d: "2020.12.14(월)", t: "16:00", now: false, near: "2020.12.14(월)" }); assert.deepEqual(when("16:00"), { d: "16:00", t: "", near: "16:00" }); const n = new Date(), p = (x) => String(x).padStart(2, "0"); assert.equal(when(n.getFullYear() + "." + p(n.getMonth() + 1) + "." + p(n.getDate())).near, "오늘");
   assert.deepEqual([900, 590, 550, 450, 370, 330].map(thin), [0, 1, 2, 3, 4, 5]);
 });
