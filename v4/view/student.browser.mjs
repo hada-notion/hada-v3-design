@@ -188,8 +188,12 @@ await t('지운 뒤 다른 창에서 줄이 더 빠져도 되돌린 줄은 위�
   await page.evaluate(() => F.tbl.send({ type: 'pick', row: 'srv:s4', col: '이름' })); await key('Escape'); if (!(await lines()).length) await key('Escape'); await key('Delete'); await wait(); await go(); eq((await names()).length, 4);
   await page.evaluate(() => { F.OUT.add('s1'); F.OUT.add('s2'); const D = Date.now; Date.now = () => D() + 1e7; window.dispatchEvent(new Event('focus')); Date.now = D; }); await wait(); eq(await names(), ['예시 셋', '예시 다섯']); await key('Control+z'); await wait(); eq(await names(), ['예시 셋', '예시 넷', '예시 다섯']);
 });
+await t('추가하고 아무것도 안 적은 채 보조창을 닫으면 그 빈 줄이 사라짐(되돌리기에도 없음) · 적은 것이 있으면 남음', async () => {
+  const n = (await names()).length, add = () => page.locator(M + '[data-add]').click(); await add(); await wait(); eq((await names()).length, n + 1); await asideX(); await wait(); eq((await names()).length, n); eq(await page.locator(A).first().isVisible(), false); await key('Control+z'); await wait(); eq((await names()).length, n);
+  await add(); await wait(); await page.keyboard.type('예시 적던 이름'); await asideX(); await wait(400); eq((await names()).length, n + 1);
+});
 await t('저장 안 된 새 줄이 섞임: 서버에는 있는 줄만 · 되돌리면 새 줄까지 제자리 · 새 줄만이면 서버에 안 보냄', async () => {
-  for (let k = 0; k < 2; k++) await page.locator(M + '[data-add]').click(); await asideX(); const n0 = await page.evaluate(() => F.tbl.state().rows); await page.evaluate(() => F.tbl.send({ type: 'pick', row: 'srv:s5', col: '이름' })); await key('Escape'); await key('Shift+ArrowDown'); eq(await lines(), ['예시 다섯', '새 줄']);
+  for (let k = 0; k < 3; k++) await page.locator(M + '[data-add]').click(); await asideX(); const n0 = await page.evaluate(() => F.tbl.state().rows); await page.evaluate(() => F.tbl.send({ type: 'pick', row: 'srv:s5', col: '이름' })); await key('Escape'); await key('Shift+ArrowDown'); eq(await lines(), ['예시 다섯', '새 줄']);
   await clear(); await key('Delete'); await wait(); eq(await asks(), ['2명 삭제']); await go(); eq((await sent('trash'))[0].items.map((x) => x.id), ['s5']); eq((await names()).length, 5); await key('Control+z'); await wait(); eq(await page.evaluate(() => F.tbl.state().rows), n0);
   await page.evaluate(() => F.tbl.send({ type: 'pick', row: F.tbl.state().rows[6], col: '이름' })); await key('Escape'); await clear(); await key('Delete'); await wait(); await go(); eq((await names()).length, 6); eq(await page.evaluate(() => F.sent.length), 0);
 });
