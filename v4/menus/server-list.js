@@ -26,7 +26,7 @@ import { partList } from "./part-list.js";
 import { countOf } from "./counts.mjs";
 import { columns, cuts, groups, headKey, look, pages, rowViews, way } from "./fields.mjs";
 
-const LOCK = "바꿀 권한이 없는 칸입니다", TONE = ["파랑-1", "파랑-7-2"], INFO = { icon: "doc" }, TABLE = { icon: "table" };
+const LOCK = "바꿀 권한이 없는 칸입니다", TONE = ["강조-연함", "강조-진함"], INFO = { icon: "doc" }, TABLE = { icon: "table" };
 const call = (op) => SRV.call(op), slice = (name) => call({ op: "slice", name }).catch(() => null);
 const rules = tableRules(call), ROOM = threads(call);
 const at = (x, k) => cellText(x.cells[k]);

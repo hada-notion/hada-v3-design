@@ -20,12 +20,14 @@ import { sidebar, sidebarCss } from "./frame/sidebar.js";
 import { chat, chatCss } from "./frame/chat.js";
 import { bottombar, bottombarCss, BASE_KEYS } from "./frame/bottombar.js";
 import { toast } from "./frame/toast.js";
+import { skin } from "./frame/skin.js";
 import { ask } from "./core/ask.js";
 import { loadingBox, stateBox, stateCss } from "./page/state.js";
 import { viewSet } from "./view/set.js";
 import { calView } from "./view/cal.js";
 import { cardsView } from "./view/cards.js";
 import { docView } from "./view/doc.js";
+import { skinView } from "./view/skin.js";
 import { soonView } from "./view/soon.js";
 import { screenOf } from "./menus/index.js";
 import { badges } from "./menus/badges.mjs";
@@ -45,7 +47,7 @@ const appEl = document.getElementById("app"), gateEl = document.getElementById("
 const S = { m: "", miss: "", row: null, tab: "", wide: true, suser: false, chat: false, cuser: false, cw: N["틀-채팅-펼침"], vw: window.innerWidth, drawer: false, aca: false, prof: false, hist: {} };
 function vwTag() { const w = window.innerWidth; document.documentElement.dataset.vw = w <= N["폭-폰-끝"] ? "phone" : w <= N["폭-태블릿-끝"] ? "tablet" : "pc"; }
 function who() { const m = window.hadaMe || {}, n = G.name || "사용자", rl = ROLE.role() === "강사" ? "강사" : "관리자", cur = BRANCH.cur(), b = BRANCH.list().find((x) => x.i === cur);
-  return { name: n, init: n.slice(0, 1), img: m.avatar || "", mail: G.user || "", role: rl, tone: rl === "강사" ? ["초록-2", "초록-6"] : ["파랑-1", "파랑-7-2"], where: cur === -1 ? "전체 관" : b ? b.name : "", open: S.prof }; }
+  return { name: n, init: n.slice(0, 1), img: m.avatar || "", mail: G.user || "", role: rl, tone: rl === "강사" ? ["초록-2", "초록-6"] : ["강조-연함", "강조-진함"], where: cur === -1 ? "전체 관" : b ? b.name : "", open: S.prof }; }
 function paint() {
   if (!inApp()) return;
   const f = fit(S), wide = S.wide && !f.side, chatOn = S.chat && !f.chat, G0 = R.group(S.m), now = SPEC.at(S.m) || { name: "", icon: "" }, g = G0 ? G0.name : "", me = who(), sideLabel = f.nar ? "메뉴 열기" : wide ? "사이드 메뉴 접기" : "사이드 메뉴 펴기";
@@ -70,7 +72,7 @@ function screen(fresh) {
   if (!key) { if (view) view.destroy(); view = null; viewKey = ""; hist({}); body.innerHTML = '<div class="app-wait" role="status">' + (S.miss ? stateBox({ icon: "info", title: "메뉴를 읽지 못했습니다", sub: S.miss, act: { do: "menus", label: "다시 읽기" } }) : loadingBox()) + "</div>"; return; }
   const spec = screenOf(SPEC.at(key), R.group(key).name, SPEC);
   if (fresh || key !== viewKey) { if (view) view.destroy(); viewKey = key; hist({}); body.innerHTML = "";
-    view = !spec ? soonView(body, SPEC.at(key), R.group(key).name) : (spec.cal ? calView : spec.cards ? cardsView : spec.doc ? docView : viewSet)(body, spec, { hist, sign: () => ({ place: who().where, name: who().name }), notice: toast, prefs: BRANCH.isAll() ? null : PREFS, go: (loc, swap) => {   /* 전체 관은 보기 설정을 둘 관이 없음 */
+    view = !spec ? soonView(body, SPEC.at(key), R.group(key).name) : (spec.cal ? calView : spec.cards ? cardsView : spec.doc ? docView : spec.skin ? skinView : viewSet)(body, spec, { hist, sign: () => ({ place: who().where, name: who().name }), notice: toast, prefs: BRANCH.isAll() ? null : PREFS, go: (loc, swap) => {   /* 전체 관은 보기 설정을 둘 관이 없음 */
       const u = R.url(loc.key || S.m, loc.row, loc.tab), day = loc.day || (swap && loc.row ? (history.state || {}).day : null), to = { open: loc.open, day, only: loc.only }, br = loc.branch ? numOf(loc.branch) : BRANCH.cur();
       if (swap) { history.replaceState(to, "", u); return fromHash(); } if (location.hash === u && br === BRANCH.cur()) return;
       history.replaceState(Object.assign({}, history.state, { spot: view.spot ? view.spot() : null }), ""); history.pushState(Object.assign(to, { br: loc.branch || idNow() }), "", u); moved();   /* 뒤로 돌아오면 보던 줄 그대로 */
@@ -93,7 +95,7 @@ const sideTog = () => { const f = fit(S); if (f.nar) { S.drawer = !S.drawer; ret
 const chatTog = () => { const f = fit(S), onNow = f.nar ? S.chat : S.chat && !f.chat; S.chat = !onNow; S.cuser = S.chat; paint(); };
 
 style(css`.app-wait{padding:var(--간격-틀)}`); style(stateCss); style(iconBtnCss); style(layoutCss); style(popoverCss); style(academyCss); style(topbarCss); style(profileCss); style(sidebarCss); style(chatCss); style(bottombarCss);
-vwTag(); put(appEl, layout());
+vwTag(); skin.start(); put(appEl, layout());
 on(appEl, "click", "data-act", {
   side: sideTog, chat: chatTog, drawerx: () => { S.drawer = false; paint(); },
   undo: () => { if (S.hist.undo) view.back("was"); }, redo: () => { if (S.hist.redo) view.back("now"); },
@@ -125,5 +127,5 @@ window.addEventListener("keydown", (e) => { if (!inApp()) return;
 startGate(gateEl, {
   onShow: (app) => { appEl.hidden = !app; },
   // 관을 고르면(fresh) 늘 첫 화면, 같은 탭 새로고침이면 주소 그대로
-  onEnter: (v, fresh) => { if (!fresh && brWant() !== v) return switchBr(brWant(), true); PREFS.enter((window.hadaMe.branches[v] || {}).id); if (fresh) { history.replaceState(null, "", R.home() ? R.url(R.home()) : "#"); S.aca = false; S.prof = false; S.drawer = false; } S.miss = ""; fromHash(true); syncMenus(); },
+  onEnter: (v, fresh) => { if (!fresh && brWant() !== v) return switchBr(brWant(), true); PREFS.enter((window.hadaMe.branches[v] || {}).id); if (fresh) { history.replaceState(null, "", R.home() ? R.url(R.home()) : "#"); S.aca = false; S.prof = false; S.drawer = false; } S.miss = ""; fromHash(true); syncMenus(); skin.read(SRV.call); },
 });

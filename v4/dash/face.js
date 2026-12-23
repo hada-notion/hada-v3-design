@@ -49,7 +49,7 @@ export const faceCss = css`
 .ds .bd.list .bd-bk:has(.bd-ck),.ds .bd.list .bd-v:has(>.bd-ck){display:contents}
 .ds .bd.list .bd-ck{order:-1;flex:none;width:var(--크기-28);height:var(--크기-28);overflow:hidden;font-size:0}
 .ds .bd.list .bd-fr{order:1;width:auto;height:var(--크기-20);padding:0 var(--간격-기본);border-radius:var(--모서리-4);background:var(--회색-2);font-size:var(--글자-12);font-weight:var(--굵기-600);line-height:var(--크기-20);color:var(--회색-8)}
-.ds .bd.list .bd-fr.now{background:var(--파랑-1);color:var(--파랑-7-2)}
+.ds .bd.list .bd-fr.now{background:var(--강조-연함);color:var(--강조-진함)}
 .ds .bd.list .bd-fr>small{display:inline;margin-left:var(--간격-붙임);color:inherit}
 .ds .bd.list.t5 .bd-fr>small,.ds .bd.list.t5 .bd-fr~.bd-bk:not(:has(.bd-ck)){display:none}
 .ds-no{margin:auto;color:var(--회색-6)}

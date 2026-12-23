@@ -17,7 +17,7 @@ const keyCss = css`
 .ky-d{padding-top:var(--간격-묶음);border-top:var(--선-구분)}
 .ky-a{color:var(--강조)}
 `;
-const RO = "키는 보조창에서 넣어 주세요", TONE = ["파랑-1", "파랑-7-2"], opt = (v, c) => ({ v, t: v, c }), STATE = [opt("입력됨", "초록"), opt("서버 키 사용 중", "파랑"), opt("시험 실패", "빨강"), opt("미입력", "회색")];
+const RO = "키는 보조창에서 넣어 주세요", TONE = ["강조-연함", "강조-진함"], opt = (v, c) => ({ v, t: v, c }), STATE = [opt("입력됨", "초록"), opt("서버 키 사용 중", "파랑"), opt("시험 실패", "빨강"), opt("미입력", "회색")];
 const COLS = [["label", "연동", "글", { lead: true, pinned: true }], ["state", "상태", "고르기", { opts: STATE }], ["tail", "키", "글"], ["test", "마지막 시험", "글", { w: N["크기-280"] }], ["by", "등록", "글", { w: N["크기-240"] }]].map(([key, label, input, x]) => Object.assign({ key, label, input, ro: RO }, x));
 export function keyList(m, { call }) {
   const M = new Map(), eyes = new Set(), send = (op) => Promise.resolve(call(op)).catch(() => null).then((r) => (r && r.ok ? r : { ok: false, why: say(r ? r.why : "net") })); let ready = true;

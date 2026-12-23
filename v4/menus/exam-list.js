@@ -13,7 +13,7 @@ import { cuts } from "./fields.mjs";
 const examCss = css`
 .ex-h{display:flex;align-items:center;justify-content:space-between;gap:var(--간격-기본);padding:var(--간격-묶음) 0 var(--간격-기본);color:var(--회색-6)}
 `;
-const RO = "시험은 학사일정에서 저절로 만들어집니다 · 점수는 보조창에서 적어 주세요", TONE = ["파랑-1", "파랑-7-2"], STATE = [["예정", "회색"], ["입력 대기", "주황"], ["입력 완료", "초록"]], KINDS = [["지필고사", "파랑"], ["모의고사", "보라"]];
+const RO = "시험은 학사일정에서 저절로 만들어집니다 · 점수는 보조창에서 적어 주세요", TONE = ["강조-연함", "강조-진함"], STATE = [["예정", "회색"], ["입력 대기", "주황"], ["입력 완료", "초록"]], KINDS = [["지필고사", "파랑"], ["모의고사", "보라"]];
 const COLS = [["제목", "시험", "글", { lead: true, pinned: true }], ["종류", "종류", "고르기"], ["학교", "학교", "글"], ["학년", "학년", "글"], ["시작", "시작일", "날짜"], ["끝", "종료일", "날짜"], ["과목", "과목", "글"], ["응시", "응시", "글", { unit: "명", align: "right" }], ["입력", "입력", "글", { align: "right" }], ["상태", "상태", "고르기"]];
 /* 학년도 = 3월 ~ 다음 해 2월 */
 const term = (d) => { const y = +d.slice(0, 4) - (+d.slice(5, 7) < 3 ? 1 : 0); return { from: y + "-03-01", to: ymd(new Date(y + 1, 2, 0)) }; }, dot = (d) => (d || "").replace(/-/g, "."), step = (g) => String(g || "").replace(/\D/g, "");

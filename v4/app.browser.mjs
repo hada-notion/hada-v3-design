@@ -47,6 +47,8 @@ const ans = (q) => {
   if (q.op === 'saveBlockStudents') { F.DB['블록학생'] = q.enrollments.map((e) => ({ row: 'b' + e, 시간표id: q.timetable, 수강id: e })); return { ok: true }; }
   if (q.op === 'integrations') return { ok: true, ready: true, rows: F.KEYS };
   if (/IntegrationKey$/.test(q.op)) { const x = F.KEYS.find((k) => k.kind === q.kind), good = q.op !== 'setIntegrationKey' || q.value.startsWith('good'); Object.assign(x, q.op === 'clearIntegrationKey' ? { set: false, tail: null, test_ok: null, test_note: null, tested_at: null } : { set: true, tail: '••••0000', test_ok: good, test_note: good ? '성공' : '키를 받지 않음', tested_at: '2026-12-20 03:16:58.5+00' }); return { ok: true, row: { ...x }, test: { note: x.test_note } }; }
+  if (q.op === 'academyInfo') return { ok: true, name: '예시 학원', logo: null, accent_color: F.SKIN || null };
+  if (q.op === 'setAcademyAccent') { F.SKIN = q.accent_color; return { ok: true, accent_color: q.accent_color }; }
   if (q.op === 'trashList') return { ok: true, rows: F.BIN };
   if (q.op === 'restore' && F.BIN.some((x) => x.id === q.items[0].id && x.t === 'enrollments')) return { ok: false, why: '부모가 휴지통에 있음 — 부모부터 복원' };
   if (q.op === 'restore' || q.op === 'purge') { const gone = q.items.map((x) => x.id); F.BIN = F.BIN.filter((x) => !gone.includes(x.id) && !gone.includes(x.batch)); return { ok: true, n: gone.length }; }
@@ -292,6 +294,18 @@ await t('할 일 도우미: 줄 없이 연 보조창에 묶음 · 이 탭의 줄
   const go = async (tab) => { await enter(at('학생', '학생 목록') + '?tab=' + encodeURIComponent('list:' + tab)); await ready(); await wait(); await page.keyboard.press('Alt+]'); await wait(300); };
   await go('등록'); eq(await txt('.td-h'), ['보호자 연락처 없음1']); eq(await txt('.as-t'), ['할 일 도우미']); eq(await txt('.as .sl-1'), ['예시 하나']); eq(await txt('.as .sl-2'), ['하다중학교 · 중1']); await shot('todo'); await page.locator('.as .sl-b').first().click(); await wait(300); eq(await txt('.as-t'), ['예시 하나']); await page.click('.as-back'); await wait(300); eq(await txt('.as .sl-1'), ['예시 하나']);
   F.DB['학생목록'][0].보호자번호 = '010-0000-0003'; await go('등록'); eq(await txt('.as .sl-no'), ['지금 손볼 것이 없습니다']); delete m.todo; await go('등록'); eq(await page.locator('.as').count(), 1); eq(await page.locator('.td-h,.as .sl-no').count(), 0, await page.innerText('.as'));
+});
+await t('학원 스킨: 고르면 바로 강조색이 바뀌고 저장 · 새로 고침 · 다시 들어와도 그 색 · 연한 색은 진하게 · 거절이면 되돌림 · 기본으로', async () => {
+  F.spec.push({ key: '설정3', name: '설정3', icon: 'M3 3h7v7H3z', menus: [{ key: '설정3/환경', name: '환경 설정', icon: 'M3 3h7v7H3z', nav: 'tab', part: '환경설정', views: ['글'], pages: [], sections: [], fields: [], tabs: [] }] });
+  const at3 = '?menus=all' + at('설정3', '환경'), ink = (k = '강조') => page.evaluate((n) => getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim(), k), on3 = () => txt('.sk-b[aria-pressed="true"]'), B3 = (x) => page.locator('.sk-b', { hasText: x }).click(), sent = () => F.sent.filter((q) => q.op === 'setAcademyAccent').map((q) => q.accent_color), base = '#' + '2F4FA8';
+  await enter(at3); await page.waitForSelector('.sk-b'); await wait(); eq((await txt('.sk-b')).length, 11); eq(await on3(), ['하다 · 기본']); eq(await ink(), base); await shot('skin-0');
+  await B3('초록'); await wait(300); const green = await ink(); assert.notEqual(green, base); eq(sent(), [green]); eq(await on3(), ['초록']); eq(await ink('브랜드'), green); eq(await ink('파랑-7'), base); await shot('skin-1');
+  await page.evaluate(() => { document.documentElement.style.removeProperty('--강조'); }); await page.reload(); await page.waitForSelector('.sk-b'); await wait(300); eq(await ink(), green); eq(await on3(), ['초록']);
+  F.SKIN = '#' + 'B3261E'; await enter(at3); await page.waitForSelector('.sk-b'); await wait(300); eq(await ink(), F.SKIN);   /* 다른 기기에서 바꾼 색 */
+  const own = page.locator('.sk-o .in-c'); await own.click(); await page.locator('.in-c-form [data-in="hex"]').fill('#' + 'FFD700'); await page.keyboard.press('Enter'); await wait(400);
+  eq(sent().pop(), '#' + 'FFD700'); assert.notEqual(await ink(), '#' + 'FFD700'); assert.match(await page.innerText('.sk-n'), /진하게/); eq(await on3(), []); await shot('skin-2');
+  const dark = await ink(); F.no.setAcademyAccent = '학원 강조색은 관리자만'; await B3('보라'); await wait(300); eq(await ink(), dark); assert.match((await txt('.toast')).join(), /관리자만/); delete F.no.setAcademyAccent;
+  await B3('하다'); await wait(300); eq(sent().pop(), null); eq(await ink(), base); eq(await page.innerText('.sk-n'), ''); delete F.SKIN;
 });
 await t('학원 추가 색: 고르기 판의 ⋯ 에서 새 색을 더하고 그 색으로 · 칩이 그 색 · 옵션 화면에서 이름 바꾸기와 새 색 · 거절이면 까닭', async () => {
   VIEW['옵션항목'] = 'option_items'; COLS.option_items = { 목록: 'list_key', 값: 'name', 순서: 'ord', 사용: 'in_use', 색: 'color', 색값: 'hex' }; const it = (row, 목록, 값, 순서, 색, 색값 = null) => ({ row, 목록, 값, 순서, 색, 색값, 사용: 'true' }), C = '3A4FA8', D = '3CBFA0'; F.LISTS = { way: { label: '예시 경로', closed: false }, color: { label: '학원 추가 색', closed: false } };

@@ -18,7 +18,7 @@ const optCss = css`
 .op-o{margin:0;padding:0 var(--간격-기본);height:var(--크기-28);border:0;border-radius:var(--모서리-4);background:transparent;font:inherit;color:var(--강조);cursor:pointer}
 .op-o:hover,.op-o:focus-visible{background:var(--회색-2);outline:none}
 `;
-const RO = "값은 보조창에서 고쳐 주세요", TONE = ["파랑-1", "파랑-7-2"], HOW = ["값까지", "색 · 순서", "보기만"], SHOW = 8, COLOR = "color";   /* 학원 추가 색 — 값마다 색코드가 있어 새 값은 색 판의 「새 색」으로 */
+const RO = "값은 보조창에서 고쳐 주세요", TONE = ["강조-연함", "강조-진함"], HOW = ["값까지", "색 · 순서", "보기만"], SHOW = 8, COLOR = "color";   /* 학원 추가 색 — 값마다 색코드가 있어 새 값은 색 판의 「새 색」으로 */
 export function optionList(m, { call }) {
   const O = optionLists(call), eyes = new Set(); let META = {}, keys = [];
   const code = (row) => row.slice(4), told = (k) => eyes.forEach((f) => f(["opt:" + k])), edit = (k, done) => O.edit(k, META[k].closed, done, true), howOf = (k) => { const E = edit(k, () => {}); return HOW[!E ? 2 : E.name ? 0 : 1]; };

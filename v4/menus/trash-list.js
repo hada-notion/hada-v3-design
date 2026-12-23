@@ -5,7 +5,7 @@
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 5-8(같이 휴지통 · 복원 · 영구 삭제 · 휴지통 목록)
 import { CODEC, say } from "../server/rows.mjs";
 
-const RO = "휴지통에서는 고칠 수 없습니다 · 복원한 뒤 고쳐 주세요", TONE = ["파랑-1", "파랑-7-2"];
+const RO = "휴지통에서는 고칠 수 없습니다 · 복원한 뒤 고쳐 주세요", TONE = ["강조-연함", "강조-진함"];
 const COLS = [["title", "이름", "글", { lead: true, pinned: true }], ["label", "종류", "고르기"], ["with", "같이 지운 것", "글"], ["at", "지운 때", "날짜", { kind: "날짜" }], ["left", "남은 날", "글", { unit: "일", align: "right" }]];
 export function trashList(m, { call }) {
   let M = new Map();

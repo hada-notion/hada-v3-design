@@ -17,7 +17,7 @@ const dragCss = css`
 .cx-b>.cx-z[data-z="s"]{left:0}
 .cx-b>.cx-z[data-z="e"]{right:0}
 .cx-k.cx-gh{z-index:var(--층-겹침);box-shadow:inset 0 0 0 var(--선-1) var(--강조);pointer-events:none}
-.cx-c.drop{background:var(--파랑-1)}
+.cx-c.drop{background:var(--강조-연함)}
 `;
 const NEAR = 5, ROLL = 12;   /* 끌기로 볼 거리 · 끝에서 한 번에 굴릴 거리(px) */
 
@@ -33,7 +33,7 @@ export function dragOn(box, o) {
     wipe(); if (e) box.querySelectorAll(".cx-ev").forEach((b) => b.classList.toggle("gone", b.dataset.id === e.id));
     const col = z.s != null && z.from === z.to && box.querySelector('.cx-x[data-day="' + z.from + '"]');
     if (!col) return box.querySelectorAll(".cx-c[data-day]").forEach((c) => c.classList.toggle("drop", c.dataset.day >= z.from && c.dataset.day <= z.to));
-    const g = document.createElement("div"), end = z.e != null ? z.e : z.s + o.gap(), tone = e ? e.tone : ["파랑-1", "", "강조"]; g.className = "cx-ev cx-k cx-gh";
+    const g = document.createElement("div"), end = z.e != null ? z.e : z.s + o.gap(), tone = e ? e.tone : ["강조-연함", "", "강조"]; g.className = "cx-ev cx-k cx-gh";
     Object.entries({ "--s": z.s / DAY, "--e": end / DAY, "--i": 0, "--n": 1, "--bg": "var(--" + tone[0] + ")", "--ink": "var(--" + tone[2] + ")" }).forEach(([k, v]) => g.style.setProperty(k, v));
     g.innerHTML = "<span><b>" + esc(e ? e.title : "") + "</b> <i>" + clock(z.s) + (z.e != null ? "–" + clock(z.e) : "") + "</i></span>"; col.appendChild(g);
   }

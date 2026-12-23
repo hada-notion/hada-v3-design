@@ -29,7 +29,7 @@ const ROWS = { "작게": 2, "보통": 7, "크게": 12 };
 const val = (x) => (typeof x === "function" ? x() : x);
 export function cardsView(host, spec, env) {
   [pageCss, spanCss, stateCss, faceCss, numCss, cardsCss].forEach(style);
-  const { m, listOf, now } = spec.cards, IS = m.cardIs || {}, names = m.cards || Object.keys(IS), tone = m.tone || ["파랑-1", "파랑-7-2"]; let fold = false, dead = false, seq = 0; if (!now.day) now.day = ymd(new Date());
+  const { m, listOf, now } = spec.cards, IS = m.cardIs || {}, names = m.cards || Object.keys(IS), tone = m.tone || ["강조-연함", "강조-진함"]; let fold = false, dead = false, seq = 0; if (!now.day) now.day = ymd(new Date());
   host.innerHTML = '<div class="vs">' + pageFrame() + "</div>"; const headEl = host.querySelector('[data-pslot="head"]'), body = host.querySelector(".pg-body"), term = () => span("month", now.day), year = () => span("year", now.day);
   const head = () => put(headEl, pageHead({ path: [{ label: spec.group }, { label: m.name }], fold, icon: m.icon, tone, title: m.name, help: m.help, row: m.nav === "month" ? spanNav({ unit: "month", label: term().label }) : "" }));
   const cardOf = (k) => { const c = IS[k] || {}; return fits(Object.assign({}, c, { t: TYPES[c.t] ? c.t : "숫자", name: k, agg: c.sum ? "합계" : "", num: c.sum })); }, back = (c) => (c.months || HALF) - 1, dates = (c) => (c.term === YEAR ? year() : term());

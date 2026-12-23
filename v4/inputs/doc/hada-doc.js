@@ -19,7 +19,7 @@ import { BLOCKS, TAG, COLORS, HELP, esc, colorOk, linkOk, blockName, shortcut, t
   .bar{display:flex;align-items:center;gap:var(--간격-6);min-height:var(--크기-32);margin-bottom:var(--간격-6);font-size:var(--글자-12);color:var(--회색-6)}
   .bar .sp{flex:1}
   .bar button,.pv select{height:var(--크기-28);padding:0 var(--간격-10);border:var(--선-테두리);border-radius:var(--모서리-4);background:var(--회색-1);font:inherit;font-size:var(--글자-12);color:var(--회색-8);cursor:pointer}
-  .bar button[aria-pressed="true"]{background:var(--파랑-1);border-color:var(--편집기-누름-테두리);color:var(--파랑-7-2)}
+  .bar button[aria-pressed="true"]{background:var(--강조-연함);border-color:var(--강조-중간);color:var(--강조-진함)}
   .saved{min-width:var(--크기-52);text-align:right;color:var(--초록-6)}
   .saved[data-on="1"]{color:var(--편집기-흐린글)}
   .ed{min-height:var(--크기-120);outline:none;font-size:var(--글자-14);line-height:1.7;padding:var(--간격-4) var(--간격-2);word-break:keep-all;overflow-wrap:anywhere}

@@ -5,7 +5,7 @@ import { pageCss, pageFrame, pageHead } from "../page/frame.js";
 import { SOON, stateBox } from "../page/state.js";
 export function soonView(host, m, group) {
   style(pageCss); let fold = false; host.innerHTML = '<div class="vs">' + pageFrame() + "</div>";
-  const tone = m.tone || ["파랑-1", "파랑-7-2"], body = host.querySelector(".pg-body"), head = () => put(host.querySelector('[data-pslot="head"]'), pageHead({ path: [{ label: group }, { label: m.name }], fold, icon: m.icon, tone, title: m.name, row: "" }));
+  const tone = m.tone || ["강조-연함", "강조-진함"], body = host.querySelector(".pg-body"), head = () => put(host.querySelector('[data-pslot="head"]'), pageHead({ path: [{ label: group }, { label: m.name }], fold, icon: m.icon, tone, title: m.name, row: "" }));
   head(); body.classList.add("soon"); body.innerHTML = stateBox({ icon: m.icon, title: SOON + "입니다", sub: m.wait || "" });
   on(host.firstChild, "click", "data-pg", { fold: () => { fold = !fold; head(); } });
   return { show() {}, left: () => 0, editing: () => false, back() {}, destroy() { host.innerHTML = ""; } };
