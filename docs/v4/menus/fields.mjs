@@ -4,11 +4,11 @@
 //   cuts(m) → [{ key, label, 조건(core/cond.mjs) }] 목록의 탭(조건으로 나눔) · pages(m, at) → 개별 페이지의 탭 · way(m, at, 줄, 칸 값) → ⤢ 가 가는 곳 · calViews(m) → 캘린더로 그릴 보기 · sheets(m) → 탭마다 보기가 따로인 메뉴의 탭
 //   모르는 입력기 · 종류면 그것만 빼고 나머지는 그대로 만든다 · 모르는 부품은 { wait 이름 }(그 자리에 준비 중)
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 145 · 146
-import { KINDS as TEXTS } from "../inputs/text/logic.mjs?v=21b3be4e";
-import { KINDS } from "../board/logic.mjs?v=21b3be4e";
-import { byName } from "../inputs/color/own.mjs?v=21b3be4e";
-import { listCodec } from "../server/rows.mjs?v=21b3be4e";
-import { seen } from "../server/menu-spec.mjs?v=21b3be4e";
+import { KINDS as TEXTS } from "../inputs/text/logic.mjs?v=c509080b";
+import { KINDS } from "../board/logic.mjs?v=c509080b";
+import { byName } from "../inputs/color/own.mjs?v=c509080b";
+import { listCodec } from "../server/rows.mjs?v=c509080b";
+import { seen } from "../server/menu-spec.mjs?v=c509080b";
 
 const AUTO = /^자동으로/;   /* 읽기만 하는 까닭 글 — 저절로 정해지는 값은 자물쇠 대신 계산 표지 */
 const THERE = "그 관으로 들어가서 고칩니다";   /* 여러 관을 한 번에 보는 자리(readonly) */
@@ -35,7 +35,7 @@ function fixed(opts, many, tone = [], dot) {
 const STAFF = "직원/직원 목록", isWho = (f) => ["작성자", "쓴사람"].includes(f.key) || f.link === STAFF || f.pick === "직원목록";
 /* 이음 표에 따로 저장하는 칸(rel) → [이 줄의 id 칸, 이은 것의 id 칸] */
 const TIE = { record_students: ["record_id", "student_id"] }, tieOf = (f) => TIE[f.rel] && { t: f.rel, own: TIE[f.rel][0], to: TIE[f.rel][1] };
-const PASS = ["c", "at", "max", "lock", "when", "sub", "pair"];   /* sub = 이 값은 그 딸린 목록에서 고침(표에서 열면 보조창의 그 목록으로) */
+const PASS = ["c", "at", "max", "lock", "when", "sub", "pair", "ex"];   /* ex = 빈 값일 때 흐리게 보일 글(정보 줄 · 추가 창 — 대표 261224) · sub = 이 값은 그 딸린 목록에서 고침(표에서 열면 보조창의 그 목록으로) */
 export function columns(m, o) {
   const out = {}, more = o.more || {}, lead = headKey(m);
   seen(m.fields).forEach((f0) => {

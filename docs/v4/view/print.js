@@ -5,11 +5,11 @@
 //              또는 card [{ title, rows [[이름, 글]] }] }) — 표 = A4 가로(열을 고를 수 있음), card = 한 줄의 정보(A4 세로)
 //   인쇄 · PDF 는 브라우저의 인쇄 창이 함(그 창의 '대상'에서 PDF 저장). 인쇄할 때는 종이만 남기고 화면의 나머지를 숨김 · 표 머리는 쪽마다 되풀이
 // 모양 · 규칙 원본: tools/parts/tpl/print-dialog.html · tools/menus/parts/core/06-js.txt prVals(표에 표시할 열 · 머리글 · 쪽 번호 · 연락처 알림). 대상 = 지금 보이는 전체 — 서버 저장소 docs/결정/화면/표-체크-없음.md
-import { askCss } from "../core/ask.js?v=21b3be4e";
-import { css, esc, style } from "../core/dom.js?v=21b3be4e";
-import { icon } from "../icons/icon.js?v=21b3be4e";
-import { N } from "../values/values.js?v=21b3be4e";
-import { checkCell } from "../inputs/check/draw.js?v=21b3be4e";
+import { askCss } from "../core/ask.js?v=c509080b";
+import { css, esc, style } from "../core/dom.js?v=c509080b";
+import { icon } from "../icons/icon.js?v=c509080b";
+import { N } from "../values/values.js?v=c509080b";
+import { checkCell } from "../inputs/check/draw.js?v=c509080b";
 
 const printCss = css`
 .pr{padding:var(--간격-틀);box-sizing:border-box;font-size:var(--글자-14)}

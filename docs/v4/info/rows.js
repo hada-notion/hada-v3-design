@@ -15,17 +15,17 @@
 //     키: 고른 줄에서 Tab = 단추로 · 단추에서 Tab = 다음 줄 · Shift+Tab · Esc = 값으로(입력 중 Tab 은 그대로 다음 줄)
 //   mark = 밖에서 그 줄을 고른 꼴로(표 칸을 누르면 그 칸의 줄) · refresh = 밖에서 값이 바뀜(표 · 다른 자리에서 고침)
 // 모양 원본: tools/parts/tpl/info-rows.html(.ifr 줄 높이 36 · 이름 칸 108 / 좁은 꼴 88 · 값 칸 292 · 줄 고른 바탕 · 구역 제목) · tools/menus/parts/info-lib.js(빈 값 '비어 있음')
-import { SOON } from "../page/state.js?v=21b3be4e";
-import { EST } from "../paste/own.mjs?v=21b3be4e";
-import { css, esc, style } from "../core/dom.js?v=21b3be4e";
-import { linkAt } from "../core/links.js?v=21b3be4e";
-import { popMenu } from "../core/menu.js?v=21b3be4e";
-import { icon } from "../icons/icon.js?v=21b3be4e";
-import { avatar } from "../icons/avatar.js?v=21b3be4e";
-import { linkMark } from "../icons/rowicon.js?v=21b3be4e";
-import { mateOf } from "../inputs/date-board/logic.mjs?v=21b3be4e";
-import { OPENS, openOf } from "./open.mjs?v=21b3be4e";
-import * as L from "./logic.mjs?v=21b3be4e";
+import { SOON } from "../page/state.js?v=c509080b";
+import { EST } from "../paste/own.mjs?v=c509080b";
+import { css, esc, style } from "../core/dom.js?v=c509080b";
+import { linkAt } from "../core/links.js?v=c509080b";
+import { popMenu } from "../core/menu.js?v=c509080b";
+import { icon } from "../icons/icon.js?v=c509080b";
+import { avatar } from "../icons/avatar.js?v=c509080b";
+import { linkMark } from "../icons/rowicon.js?v=c509080b";
+import { mateOf } from "../inputs/date-board/logic.mjs?v=c509080b";
+import { OPENS, openOf } from "./open.mjs?v=c509080b";
+import * as L from "./logic.mjs?v=c509080b";
 
 export const infoCss = css`
 .if{display:flex;flex-direction:column;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}
@@ -98,6 +98,8 @@ export function infoRows(box, o) {
     if (w) { if (!whyEl) { whyEl = document.createElement("div"); whyEl.className = "if-why"; whyEl.setAttribute("role", "status"); } whyEl.classList.toggle("bad", !!b); whyEl.textContent = w.why; R.get(w.key).el.after(whyEl); }
     else if (whyEl) { whyEl.remove(); whyEl = null; }
   }
+  /* 위아래로만 보이게: 보조창이 옆에서 나오는 동안 화면이 옆으로 끌려가지 않음(대표 261224 직원 추가에서 봄) */
+  function upDown(el) { const L = []; for (let p = el.parentElement; p; p = p.parentElement) L.push([p, p.scrollLeft]); el.scrollIntoView({ block: "nearest" }); L.forEach(([p, x]) => { if (p.scrollLeft !== x) p.scrollLeft = x; }); }
   function apply(fx, e) {
     for (const f of fx) {
       const x = f.row != null ? R.get(f.row) : null;
@@ -106,7 +108,7 @@ export function infoRows(box, o) {
       else if (f.t === "unmark") { if (modeOf(x) && document.activeElement !== x.inp.el) x.inp.send({ type: "blur" }); }   /* 포커스 없이 고른 꼴이던 줄 */
       else if (f.t === "focus") { if (!modeOf(x)) x.inp.send({ type: "focus" }); if (!f.soft) x.inp.el.focus({ preventScroll: true }); }
       else if (f.t === "open") x.inp.send({ type: "open" });
-      else if (f.t === "show") x.el.scrollIntoView({ block: "nearest" });
+      else if (f.t === "show") upDown(x.el);
     }
   }
   function send(ev, e) {
@@ -142,7 +144,7 @@ export function infoRows(box, o) {
   rows.forEach((r, i) => {
     const el = sec.querySelector('[data-if="' + i + '"]'), host = el.querySelector(".if-v"), v0 = o.value(r.key), x = { r, el, host, v: v0, inp: null, dim: null, clr: null, act: null };
     R.set(r.key, x);
-    x.inp = o.input(host, Object.assign({}, r, mateOf(r, o.value, (k) => R.has(k) && !R.get(k).r.ro), { v: v0, label: r.label, ph: "비어 있음", size: "기본" }), (f) => send({ type: "fx", row: r.key, f, to: r.pair && r.pair.key }));
+    x.inp = o.input(host, Object.assign({}, r, mateOf(r, o.value, (k) => R.has(k) && !R.get(k).r.ro), { v: v0, label: r.label, ph: "비어 있음", size: "기본" }, !r.ro && typeof r.ex === "string" ? { ph: r.ex, hint: r.ex } : {}), (f) => send({ type: "fx", row: r.key, f, to: r.pair && r.pair.key }));
     /* 누름: 한 번 = 고름 · 고른 줄을 한 번 더 = 입력. 입력 중이 아니면 브라우저가 먼저 포커스를 주지 않게(포커스 = 고름이라 첫 누름이 바로 입력이 됨) */
     el.addEventListener("mousedown", (e) => { if (e.button === 0 && modeOf(x) !== "edit") e.preventDefault(); });
     el.addEventListener("click", (e) => { if (modeOf(x) === "edit") return; if (r.ro && host.contains(e.target) && linksOf(r).length) return linkGo(x, x.act, linkAt(e.target)); if (r.ro && r.sub && toSub(r.sub)) return; x.inp.send({ type: "press" }); if (modeOf(x)) send({ type: "in", row: r.key }); });

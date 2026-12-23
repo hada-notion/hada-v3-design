@@ -3,9 +3,9 @@
 //   읽기 slice '학적목록'(학생id) · 고치기 edits · 새 줄 create · 지우기 trash(student_schools) · 되돌리기 schoolSyncUndo. 약속 = 서버 저장소 docs/화면-창구-연결.md 판 132 · 134
 //   새 줄은 학교나 학교구분을 고르는 순간 저장 — 학교를 모르면 학교구분만(대표 261223). 학교를 고르면 학교구분은 그 학교의 것. 있는 줄에서는 같은 학교구분의 학교만
 // 작동 원본: 서버 저장소 test/screen/v4-item.js · aside-window.html
-import { cellText, say } from "../server/rows.mjs?v=21b3be4e";
-import { shared, sideRows } from "../server/side-rows.mjs?v=21b3be4e";
-import "../server/hada-preview.js?v=21b3be4e";
+import { cellText, say } from "../server/rows.mjs?v=c509080b";
+import { shared, sideRows } from "../server/side-rows.mjs?v=c509080b";
+import "../server/hada-preview.js?v=c509080b";
 
 const PV = window.hadaPreview, LV = ["유치원/어린이집", "초등학교", "중학교", "고등학교"], TABLE = "student_schools";
 const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" }), raw = (c) => (c && c.v != null && c.v !== "" ? c.v : null);
