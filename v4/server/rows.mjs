@@ -1,6 +1,6 @@
 // 서버 줄 묶음 — 보기(slice) 하나의 줄을 들고, 칸 고치기 · 줄 더하기 · 휴지통 · 되살리기를 창구 말로 바꿔 보낸다. 메뉴는 '어느 보기의 어느 칸인가'만 건네고 화면(page.js)은 약속만 받는다.
-//   serverRows(call, o) → { read(), rows() 지금 있는 줄, val(줄, 칸), cell(줄, 서버 칸 이름), busy(줄, 칸), save(묶음, 되돌림), add([값]), sync(줄들), preview(줄들), trash(줄들, 확인함), restore(줄들), run(말, 줄들), rowOf(서버 id) → 줄 열쇠, swap(칸, 앞 값, 새 값), watch(fn) }
-//     call = 창구 부르기(op 묶음 → Promise 답) · o = { view 보기 이름, eq 줄 id 목록으로 거르는 열 이름(없으면 다시 읽을 때 보기를 통째로), where { 열: 값, not: { 열: 값 } } 늘 거는 조건, date 기간으로 거르는 열 · span { from, to } 지금 보는 기간(바꾸고 read) · range 거르지는 않고 서버에만 알릴 기간 · branch() 지금 관 id(기간으로 읽을 때 · 새 줄을 만들 때 — 관을 꼭 적는 표는 서버가 이 관으로 채움, 창구 판 158), table 서버 표, base() → 새 줄에 늘 붙는 값, cols { 칸: { as 글 ↔ 서버 값(CODEC 이름 또는 listCodec 이 낸 것, 없으면 글 그대로), to(글) → { v, why } as 대신, at 이어진 줄의 id 칸(그 칸의 src 는 이어진 표를 가리키므로 이 줄의 c 칸으로 고침), c 새 줄을 만들 때의 서버 칸 이름, also 같이 끄는 표시 칸(추정 — 값이 '2012(추정)' 이면 그 해 1월 1일로 넣고 켬) · alsoC 새 줄을 만들 때 그 표시 칸의 서버 이름 } } }
+//   serverRows(call, o) → { read(), rows() 지금 있는 줄, val(줄, 칸), cell(줄, 서버 칸 이름), busy(줄, 칸), save(묶음, 되돌림), add([값]), sync(줄들), preview(줄들), trash(줄들, 확인함), restore(줄들), run(말, 줄들), rowOf(서버 id) → 줄 열쇠, swap(칸, 앞 값, 새 값), src(줄, 칸) 고칠 서버 자리, watch(fn) }
+//     call = 창구 부르기(op 묶음 → Promise 답) · o = { view 보기 이름, self 지금 관의 한 줄만 읽음(관 id 가 든 열 이름), eq 줄 id 목록으로 거르는 열 이름(없으면 다시 읽을 때 보기를 통째로), where { 열: 값, not: { 열: 값 } } 늘 거는 조건, date 기간으로 거르는 열 · span { from, to } 지금 보는 기간(바꾸고 read) · range 거르지는 않고 서버에만 알릴 기간 · branch() 지금 관 id(기간으로 읽을 때 · 새 줄을 만들 때 — 관을 꼭 적는 표는 서버가 이 관으로 채움, 창구 판 158), table 서버 표, base() → 새 줄에 늘 붙는 값, cols { 칸: { as 글 ↔ 서버 값(CODEC 이름 또는 listCodec 이 낸 것, 없으면 글 그대로), to(글) → { v, why } as 대신, at 이어진 줄의 id 칸(그 칸의 src 는 이어진 표를 가리키므로 이 줄의 c 칸으로 고침), c 새 줄을 만들 때의 서버 칸 이름, also 같이 끄는 표시 칸(추정 — 값이 '2012(추정)' 이면 그 해 1월 1일로 넣고 켬) · alsoC 새 줄을 만들 때 그 표시 칸의 서버 이름 } } }
 //     read() → { ok, why, rows [줄 열쇠], names [서버가 준 칸 이름], locked [어느 줄에서도 고칠 자리(src)가 없는 칸 — 권한으로 막힘] } · save([{ row, col, v }]) → { ok, why, net, lost [저장 못 한 칸의 번호] } · preview → { ok, why, lines [같이 휴지통으로 가는 것 — 글] }(아무것도 옮기지 않음 · 막힌 줄이 있거나 한 번에 옮길 수 있는 수를 넘으면 ok 아님) · trash → { ok, why, net, ask 확인 창에 넣을 것, done 실제로 옮긴 줄들 } · restore → { ok, why, net, done }
 //     add([값] 10줄까지) → { ok, why, rows [{ row, left 새 줄을 만들 때 못 넣는 칸 — 만든 뒤 save 로 }] 준 차례대로, net 연결 문제라 이어 보내지 않을 것, unsure 답을 못 받아 들어갔는지 알 수 없음 } — 한 묶음이라 모두 들어가거나 하나도 안 들어감. 차례를 기다리지 않고, 다시 읽지 않음(적은 값으로 보임) · sync(줄들) = 만든 줄들을 끝난 뒤 한 번 읽음
 //     run(말(서버 id 들) → 창구 말, 줄들) = 여러 칸을 함께 바꾸는 그 밖의 창구 말. 앞서 고친 칸의 답이 온 뒤에 보냄 → 서버 답 그대로(거절이면 { ok, why, net }) · 되물음(need_over)이 아니면 그 줄들을 다시 읽음
@@ -43,6 +43,7 @@ export const listCodec = (nameOf, idOf) => ({ none: "{}", as: (t) => bits(t).map
 /* 시각 'HH:MM' · 파일은 이름만(보기만) */
 CODEC.clock = { as: (t) => t.slice(0, 5), to: (t) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(t) ? { v: t } : { why: "09:00 꼴로 적어 주세요" }) }; CODEC.file = { as: (t) => t.split("/").pop() };
 CODEC.bool.none = "false"; CODEC.list = listCodec();   /* none = 비웠을 때 보낼 값(없으면 null) */
+export const plainText = (c) => { const t = cellText(c); return t[0] === "{" ? CODEC.list.as(t) : t; };   /* 여럿을 담는 칸도 읽는 글로 */
 const codec = (c) => (typeof c.as === "string" ? CODEC[c.as] : c.as);
 
 export function serverRows(call, o) {
@@ -73,7 +74,7 @@ export function serverRows(call, o) {
   const inSpan = (get) => { const p = o.span; if (!p || !o.date) return true; const d = dayOf(get(o.date)); return d >= p.from && d <= p.to; };
   /* 교차표로 온 답({ rows, cols, cells: { '줄|열': [칸들] } })은 칸 하나를 줄 하나로 */
   const flat = (r) => (r.ok && r.cols ? Object.assign({}, r, { rows: Object.entries(r.cells).flatMap(([k, L]) => { const n = k.lastIndexOf("|"); return L.map((x, i) => ({ row: k + "|" + i, cells: Object.assign({ 학생: { v: k.slice(0, n) }, 날짜: { v: k.slice(n + 1) } }, x) })); }) }) : r);
-  const slice = (eq) => ask(Object.assign({ op: "slice", name: o.view }, o.span || o.range ? { range: { from: (o.span || o.range).from, to: (o.span || o.range).to }, month: (o.span || o.range).from.slice(0, 7), branch: o.branch() } : {}, eq ? { eq } : {})).then(flat).then((r) => (r.ok && (o.where || o.span) ? Object.assign({}, r, { rows: r.rows.filter((x) => { const get = (k) => { const t = cellText(x.cells[k]); return t[0] === "{" ? CODEC.list.as(t) : t; }; return fits(get) && inSpan(get); }) }) : r));
+  const slice = (eq) => ask(Object.assign({ op: "slice", name: o.view }, o.span || o.range ? { range: { from: (o.span || o.range).from, to: (o.span || o.range).to }, month: (o.span || o.range).from.slice(0, 7), branch: o.branch() } : {}, eq ? { eq } : {})).then(flat).then((r) => (r.ok && (o.where || o.span) ? Object.assign({}, r, { rows: r.rows.filter((x) => { const get = (k) => plainText(x.cells[k]); return fits(get) && inSpan(get); }) }) : r));
   function again(rows) {
     rows.forEach((r) => stale.delete(r));
     const parts = o.eq ? [] : [slice()]; if (o.eq) for (let n = 0; n < rows.length; n += MANY) parts.push(slice({ [o.eq]: rows.slice(n, n + MANY).map(idOf) }));   /* 한 줄씩 나란히 부르면 서버가 크게 느려짐(판 134) */
@@ -84,7 +85,7 @@ export function serverRows(call, o) {
   }
   /* 그 칸을 고칠 때 쓰는 서버 칸(고칠 수 없으면 없음) */
   const seat = (row, col) => { const k = o.cols[col], cell = (raw.get(row) || {})[k.at || col], src = cell && !cell.hidden && (k.at ? { t: o.table, id: idOf(row), c: k.c } : cell.src); return src ? { cell, src } : null; };
-  const read = () => line(() => { born = new Set(); return slice().then((r) => {
+  const read = () => line(() => { born = new Set(); return slice(o.self && { [o.self]: [o.branch()] }).then((r) => {
     if (!r.ok) return bad(r);
     const young = [...born].filter((row) => !r.rows.some((x) => keyOf(x.row) === row)).map((row) => [row, D.get(row)]);
     raw.clear(); S.clear(); stale.clear(); gone.clear(); young.forEach(([row, v]) => put(row, v)); const rows = r.rows.map(keep), names = r.rows.length ? Object.keys(r.rows[0].cells) : [];
@@ -177,6 +178,7 @@ export function serverRows(call, o) {
     cell: (row, name) => (raw.get(row) || {})[name], busy: (row, col) => pend.has(at(row, col)),
     /* 서버가 그 칸의 값 이름을 바꿈(옵션 이름): 그 값을 쓰는 줄의 글자를 같이 바꾸고 다시 그리게 함. 색 · 순서만 바뀌었으면 다시 그리기만 */
     swap(col, from, to) { const R = [...D.keys()].filter((row) => from != null && S.get(row)[col] === from); if (from !== to) R.forEach((row) => { const C = (raw.get(row) || {})[col]; if (D.get(row)[col] === from) D.get(row)[col] = to; S.get(row)[col] = to; if (C) { C.v = to; delete C.text; } }); eyes.forEach((f) => f(R)); },
+    src: (row, col) => (seat(row, col) || {}).src,
     watch: (f) => { eyes.add(f); return () => eyes.delete(f); },
   };
 }

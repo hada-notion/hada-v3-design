@@ -18,7 +18,7 @@ const INPUT = {
   "글": (f) => (!f.kind || TEXTS.includes(f.kind) ? { kind: f.kind, unit: f.unit } : DATE(f)),
   "긴글": () => ({}), "색": () => ({}), "체크": () => ({ as: "bool" }),
   "날짜": (f) => DATE(f),
-  "시각": () => ({ input: "날짜", kind: "시각", as: "clock" }), "파일": () => ({ input: "글", as: "file", ro: LATER }),   /* 파일은 입력 방식이 정해질 때까지 보기만 */
+  "시각": () => ({ input: "날짜", kind: "시각", as: "clock" }), "파일": (f) => (f.c ? { input: "사진" } : { input: "글", as: "file", ro: LATER }),   /* 표에 칸이 있는 파일 = 그림 칸(server/photos.js) · 그 밖은 이름만 보임 */
   /* 못 고치는 고르기 = 서버가 준 이름 글 그대로 */
   "고르기": (f, o) => (f.list ? o.opts(f.list, f.key) : f.lists ? o.lists(f.lists, f.key) : f.opts ? fixed(f.opts, !!f.many, f.tone) : f.rel ? { input: "글", multi: undefined, as: undefined } : f.pick && (f.many || !f.ro) ? o.pick(f.pick, f.key, !!f.many) : f.ro ? { input: "글" } : null),
 };
@@ -57,9 +57,9 @@ export function groups(m, place, subs) {
   const on = new Set(G.flatMap((g) => g.cols));
   return { groups: G, hide: (m.fields || []).map((f) => f.key).filter((k) => !on.has(k)) };
 }
-/* 줄을 그리는 보기(표 · 목록 · 카드 · 갤러리 · 피드) — 서버가 적은 차례대로, 첫째가 처음 보기 */
+/* 줄을 그리는 보기(표 · 목록 · 카드 · 갤러리 · 피드) — 서버가 적은 차례대로, 첫째가 처음 보기. self(지금 관 한 줄)는 목록을 그리지 않아 볼 것이 없음 */
 const GRID = { "주간시간표": "격자", "과목지도": "격자", "출석부": "교차표" };   /* 본문 부품이 그리는 보기(menus/grids.js) */
-export const rowViews = (m) => (m.views || ["표"]).filter((v) => v === "표" || KINDS[v] || (m.part && v === GRID[m.part]));
+export const rowViews = (m) => ((!m.self && m.views) || ["표"]).filter((v) => v === "표" || KINDS[v] || (m.part && v === GRID[m.part]));
 /* 줄 보기의 처음 자리에 쓸 힌트: date 때 · state 상태 · body 본문 · who 쓴 사람 · kind 세부 · off 취소 표시 · sub 작은 글 · look 서버가 정한 처음 자리(board/logic.mjs) */
 export function look(m) {
   const F = seen(m.fields).filter((f) => !f.off && f.key !== headKey(m)), sub = m.sub || [], key = (test) => (F.find(test) || {}).key || "", time = (f) => f.input === "날짜" || f.input === "시각" || f.kind === "날짜";
@@ -67,7 +67,7 @@ export function look(m) {
   return { look: m.look, sub, state, who, date: key((f) => time(f) && sub.includes(f.key)) || (m.nav !== "day" && m.date) || "", body: key((f) => f.input === "긴글"), kind: key((f) => chip(f) && f.key !== state), off: key((f) => f.input === "체크" && f.key === "취소") };
 }
 /* 지금 그릴 수 있는 보기가 있는가: 줄을 주는 보기 + 항목 + 표. 탭으로 나눈 메뉴는 조건을 아는 탭이, 날짜 메뉴는 거를 날짜 열이 있어야 */
-export const drawable = (m) => !!m.view && m.fields.length > 0 && rowViews(m).length > 0 && (m.nav === "tab" ? !seen(m.tabs).length || cuts(m).length > 0 : ["day", "week", "month"].includes(m.nav) && !!m.date);
+export const drawable = (m) => !!m.view && m.fields.length > 0 && rowViews(m).length > 0 && (m.self ? true : m.nav === "tab" ? !seen(m.tabs).length || cuts(m).length > 0 : ["day", "week", "month"].includes(m.nav) && !!m.date);
 export const cuts = (m) => seen(m.tabs).filter((t) => t.col || t.period).map((t) => Object.assign({}, t, { label: t.name }));
 const inputOf = ([input = "글", kind] = []) => Object.assign({ input }, kind ? { kind } : {});
 /* 메뉴가 없는 자료(탭의 view + cols + names + inputs [입력기, 유형]) → 보기만 하는 표 하나의 메뉴 구성 */
@@ -91,7 +91,7 @@ export function way(m, at, row, cell) {
   const tab = G.tab && P.find((p) => p.label === G.tab || p.key === "page:" + G.tab); return { key, row: id, tab: tab && !tab.info ? tab.key : "", open: tab && tab.menu ? row : null };
 }
 /* 월간 · 주간으로 그릴 메뉴 */
-export const calViews = (m) => (m.view && ["week", "month"].includes(m.nav) ? (m.views || []).filter((v) => v === "월간" || v === "주간") : []);
+export const calViews = (m) => (m.view && ["week", "month"].includes(m.nav) ? (m.views || []).filter((v) => ["월간", "주간", "연간", "일정목록"].includes(v)) : []);
 /* 탭마다 보기가 따로인 메뉴(법정서류) → 탭 [{ key, label, menu | wait }] */
 /* 출석부 = 한 달의 출결을 학생 × 날짜로. 결과의 이름 · 색은 출결 메뉴의 그 항목 그대로 */
 const BOOK = ["학생", "날짜", "수업", "결과"];

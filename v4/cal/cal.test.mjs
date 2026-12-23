@@ -22,7 +22,7 @@ test("겹치는 시각은 나란히 · 끝이 없으면 한 시간 · 묶음은 
   assert.deepEqual([clock(H(9) + 5), minutes("2026-12-22 17:10:00"), minutes("08:30:00"), minutes("")], ["09:05", 1030, 510, null]);
 });
 test("보기 설정: 기간 · 넘기기 · 키 · 확대 · 모르는 값은 처음 값", () => {
-  const L = clean(null, "월간"), W = clean({ cal: "주간", wd: 5, gap: 3 }, "월간"); assert.deepEqual([L.cal, L.wk, W.wd, W.gap], ["월간", 5, 5, 60]);
+  const L = clean(null, ["월간", "주간"]), W = clean({ cal: "주간", wd: 5, gap: 3 }, ["월간", "주간"]); assert.deepEqual([L.cal, L.wk, W.wd, W.gap], ["월간", 5, 5, 60]);
   assert.equal(frame(L, "2026-12-23").label, "2026년 12월"); const T = Object.assign({}, L, { wk: 2 }); assert.deepEqual([frame(T, "2026-12-23").from, frame(T, "2026-12-23").to, turn(T, "2026-12-23", 1)], ["2026-12-21", "2027-01-03", "2027-01-06"]);
   assert.deepEqual([walk(L, "2026-12-31", "PageDown"), walk(L, "2027-01-31", "PageDown"), walk(W, "2026-12-25", "ArrowRight"), walk(W, "2026-12-28", "ArrowLeft"), walk(L, "2026-12-25", "ArrowRight"), walk(L, "2026-12-25", "a")], ["2027-01-31", "2027-02-28", "2026-12-28", "2026-12-25", "2026-12-26", ""]);
   assert.deepEqual([zoom(W, 1), zoom(W, -1), zoom(L, 1), digit(W, 1), digit(L, 1)], [{ gap: 30 }, null, { wk: 4 }, { wd: 1 }, null]);

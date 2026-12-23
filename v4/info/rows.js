@@ -31,7 +31,7 @@ export const infoCss = css`
 .if{display:flex;flex-direction:column;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}
 .if-h{padding:var(--간격-붙임) 0 var(--간격-기본);font-weight:var(--굵기-600);color:var(--강조)}
 .if-sub{max-width:calc(var(--정보-이름-폭) + var(--간격-칸여백) + var(--정보-값-폭) + var(--간격-틀))}
-.if-g+.if-g{padding-top:var(--간격-틀)}
+.if-g:not([hidden])~.if-g{margin-top:var(--간격-틀);padding-top:var(--간격-묶음);border-top:var(--선-구분)}
 .if-r{display:flex;align-items:flex-start;column-gap:var(--간격-붙임);box-sizing:content-box;min-height:var(--크기-36);max-width:calc(var(--정보-이름-폭) + var(--간격-칸여백) + var(--정보-값-폭) + var(--간격-틀));padding:0 var(--간격-기본);margin:0 calc(var(--간격-기본) * -1);border-radius:var(--모서리-4);cursor:pointer}
 .if-r[hidden],.if-g[hidden],.if-est[hidden]{display:none}
 .if-est.bad{color:var(--회색-9);box-shadow:inset 0 0 0 var(--선-1) var(--빨강-7)}
@@ -54,6 +54,7 @@ export const infoCss = css`
 .if.nar .if-l{width:var(--정보-이름-폭-좁은)}
 .if.nar .if-v{flex:1 1 0;margin-right:var(--간격-틀)}
 .if-why{padding:0 0 var(--간격-붙임) calc(var(--정보-이름-폭) + var(--간격-칸여백));font-size:var(--글자꼴-세부설명-크기);line-height:var(--글자꼴-세부설명-줄높이);color:var(--회색-6)}
+.if-v>.in-f{padding-left:var(--간격-묶음)}
 .if-v.ln .in-t:not(:placeholder-shown){text-decoration:underline;text-underline-offset:var(--간격-2)}
 .if-v>.lk-m{position:absolute;left:var(--간격-묶음);top:var(--간격-10);z-index:var(--층-겹침);pointer-events:none}
 .if-v.mw>.lk-m{top:var(--간격-8)}
