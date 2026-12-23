@@ -30,7 +30,7 @@ test("보기 설정: 기간 · 넘기기 · 키 · 확대 · 모르는 값은 �
   assert.deepEqual(monthWeeks("2026-12-23", 2, 5).map((w) => [w[0], w.length]), [["2026-12-21", 5], ["2026-12-28", 5]]); assert.equal(monthWeeks("2026-08-10", 5, 5)[0][0], "2026-08-03");
 });
 const rows = (L) => ({ ok: true, rows: L.map(({ row, ...c }) => ({ row, cells: Object.fromEntries(Object.entries(c).map(([k, v]) => [k, { v }])) })) });
-const OPT = rows([["event_kind_academy", "학원 행사", "파랑"], ["event_kind_work", "청소", null], ["event_kind_work", "직원 회의", "노랑"], ["school_event_kind", "시험", "빨강"], ["student_event_kind", "수강 시작 · 종료", "주황"]].map((x, i) => ({ row: "o" + i, 목록: x[0], 값: x[1], 색: x[2], 순서: String(i), 사용: "true" })));
+const OPT = rows([["event_kind_academy", "학원 행사", "파랑"], ["event_kind_work", "청소", null], ["event_kind_work", "직원 회의", "노랑"], ["school_event_kind", "시험", "빨강"], ["student_event_kind", "수강 시작", "주황"], ["student_event_kind", "종료", "주황"]].map((x, i) => ({ row: "o" + i, 목록: x[0], 값: x[1], 색: x[2], 순서: String(i), 사용: "true" })));
 const opt = (r, how) => { const O = optionLists(how || (async () => ({ ok: true }))); O.take(r.rows); return O; }, O = opt(OPT), subs = (...a) => subsOf(...a).map((x) => x.v), order = (E) => E.slice().sort((a, b) => a.pri - b.pri);
 const all = (kind, t, id, o) => Object.assign({ kind, date: "2026-12-22", end: null, title: kind, extra: {}, src: { t, id, c: "c" } }, o);
 test("통합일정: 분류는 줄이 온 표로 · 학원 · 업무와 세부 · 시각은 같이 읽은 목록으로 · 예정 회차", () => {
@@ -72,14 +72,14 @@ test("묶음의 색: 모두 같으면 그 색 · 섞이면 기본색 · 휴강�
   const x = (n, tone, off) => e(n, D[0], { s: H(16), tone: [tone], off }), of = (...L) => bundle(L, () => "수업", ["기본"])[0].tone[0];
   assert.deepEqual([of(x("가", "초록"), x("나", "초록")), of(x("가", "초록"), x("나", "파랑")), of(x("가", "회색", true), x("나", "초록")), of(x("가", "회색", true), x("나", "회색", true))], ["초록", "기본", "초록", "회색"]);
 });
-test("분류 · 세부의 순서 = 보이는 차례: 옵션 순서를 바꾸면 그대로 · 안 보이는 값은 제자리 · 옵션 하나에 세부 둘 · 목록에 없는 값은 까닭(대표 261223)", async () => {
+test("분류 · 세부의 순서 = 보이는 차례: 옵션 순서를 바꾸면 그대로 · 안 보이는 값은 제자리 · 목록에 없는 값은 까닭(대표 261223)", async () => {
   const sent = [], L = (key, vs) => vs.map((v, i) => ({ row: key + i, cells: Object.fromEntries(Object.entries({ 목록: key, 값: v, 순서: String(i + 1), 사용: "true", 색: "파랑" }).map(([k, x]) => [k, { v: x, src: {} }])) }));
-  const P = opt({ rows: [...L("event_top", ["수업", "학생"]), ...L("student_event_kind", ["상담", "신규문의", "수강 시작 · 종료", "휴원"]), ...L("send_kind", ["기타"])] }, async (q) => { sent.push(q); return { ok: true }; });
+  const P = opt({ rows: [...L("event_top", ["수업", "학생"]), ...L("student_event_kind", ["상담", "신규문의", "수강 시작", "종료", "휴원"]), ...L("send_kind", ["기타"])] }, async (q) => { sent.push(q); return { ok: true }; });
   const m = { view: "통합캘린더", chips: ["학원", "학생", "수업"] }, got = { "통합캘린더": { ok: true, rows: [all("수강 종료", "enrollments", "n1"), all("문의", "students", "s1"), all("생일", "students", "s2"), all("수업", "timetables", "t1")] } }, seen = () => order(events(m, got, P)).map((e) => e.sub);
   assert.deepEqual(tops(P).slice(0, 3).map((x) => [x.v, x.c]), [["수업", "파랑"], ["학생", "파랑"], ["학원", "파랑"]]); assert.deepEqual(seen(), ["정규", "신규문의", "종료", "생일"]);
   let n = 0; const E = editor(P, ["student_event_kind", "lesson_event_kind"], () => n++); assert.equal(E.add, undefined);
-  assert.deepEqual(await E.order(["종료", "수강 시작", "신규문의", "상담", "생일"]), { ok: true }); assert.equal(n, 1); assert.deepEqual(P.of("student_event_kind").map((o) => o.v), ["수강 시작 · 종료", "신규문의", "상담", "휴원"]); assert.deepEqual(seen(), ["정규", "종료", "신규문의", "생일"]);
-  await E.color("종료", "빨강"); assert.equal(P.of("student_event_kind")[0].c, "빨강"); assert.equal(sent.length, 2); assert.equal((await E.color("생일", "빨강")).ok, false); assert.equal((await E.order(["생일", "수강 시작", "종료", "신규문의", "상담"])).ok, false); assert.equal(sent.length, 2);
+  assert.deepEqual(await E.order(["종료", "수강 시작", "신규문의", "상담", "생일"]), { ok: true }); assert.equal(n, 1); assert.deepEqual(P.of("student_event_kind").map((o) => o.v), ["종료", "수강 시작", "신규문의", "상담", "휴원"]); assert.deepEqual(seen(), ["정규", "종료", "신규문의", "생일"]);
+  await E.color("종료", "빨강"); assert.equal(P.of("student_event_kind")[0].c, "빨강"); assert.equal(sent.length, 2); assert.equal((await E.color("생일", "빨강")).ok, false); assert.equal((await E.order(["생일", "종료", "수강 시작", "신규문의", "상담"])).ok, false); assert.equal(sent.length, 2);
   assert.equal(editor(P, ["lesson_event_kind"], () => {}), null);
 });
 

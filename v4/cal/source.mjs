@@ -27,7 +27,7 @@ const LIST = {
 /* 같이 읽어 맞추는 메뉴 목록 → 그 메뉴 표와 같은 구분 · 시각 · 요약(못 읽으면 통합캘린더 줄 그대로) */
 const TWIN = { "일정목록": { table: "events", title: "제목", home: "운영/운영일정" }, "학사일정목록": { table: "school_events", title: "이름", home: "학교/학사일정" }, "수업목록": { table: "lessons", title: "이름", home: "수업/수업일정" }, "근무목록": { table: "work_logs", title: "직원", home: "직원/근무일정" } };
 /* 옵션 목록에 없는 세부의 차례 — 색을 여기 차례대로 정해, 그 달에 무슨 일정이 있든 · 어느 캘린더든 같은 색 */
-const REST = { "학생": ["상담", "신규문의", "수강 시작", "종료", "휴원", "문의 종료", "다시 연락", "복귀", "생일", "입학 · 전학", "졸업 · 전학"], "수업": ["정규", "보강", "휴강"], "재무": ["청구", "결제", "비용", "조정 시작"], "근무": ["근무", "휴가", "휴직"], "발송": ["수강료 안내", "보고서", "가정통신문"] };
+const REST = { "학생": ["상담", "신규문의", "수강 시작", "종료", "휴원", "문의 종료", "복귀", "생일", "입학 · 전학", "졸업 · 전학"], "수업": ["정규", "보강", "휴강"], "재무": ["청구", "결제", "비용", "조정 시작"], "근무": ["근무", "휴가", "휴직"], "발송": ["수강료 안내", "보고서", "가정통신문"] };
 export const TAG = { "학원": "event_kind_academy", "업무": "event_kind_work", "학사": "school_event_kind", "학생": "student_event_kind", "발송": "send_kind", "수업": "lesson_event_kind", "재무": "bill_event_kind", "근무": "staff_event_kind" };   /* 분류 → 세부가 담긴 옵션 목록. 서버에 아직 없는 목록(event_top · 뒤 셋)은 비어 있어 여기 차례 · 색을 씀 */
 export const TOP = "event_top";
 const byTop = (m) => !!m.chips && m.chips.length > 1 && m.chips.every((c) => TOPS[c]);   /* 칩이 분류인 캘린더 */
@@ -38,12 +38,11 @@ export const seats = (m) => { const L = LIST[m.view] || {}, F = m.fields || [], 
 export const homes = (m) => (m.key === WHOLE ? FIRST : byTop(m) ? m.chips : [(LIST[m.view] || {}).top || Object.keys(TOPS).find((t) => m.chips.every((c) => REST[t] && REST[t].includes(c)))].filter(Boolean));
 export const needs = () => [OPTS, ALL].concat(Object.keys(TWIN));
 const rowsOf = (r) => (r && r.ok ? r.rows : []), get = (x) => (k) => plainText(x.cells[k]);
-const PART = new Set(Object.values(REST).flat()), parts = (v) => { const L = v.split(" · "); return L.every((x) => PART.has(x)) ? L : [v]; };   /* '수강 시작 · 종료' = 옵션 하나에 세부 둘 */
 export const tops = (O) => { const L = O.of(TOP).filter((o) => TOPS[o.v]), c = Object.fromEntries(L.map((o) => [o.v, o.c])); return [...new Set(L.map((o) => o.v).concat(Object.keys(TOPS)))].map((v) => ({ v, t: v, c: c[v] || TOPS[v] })); };
 /* 분류 하나의 세부들 — 옵션 순서 → REST 차례 → 그 밖(이름 차례): Map(이름 → { v, t, c, on 늘 고를 수 있는가 — 쓰는 옵션, 목록이 없는 분류면 REST 모두 }) */
 const kinds = (O, E) => { const memo = {}; return (top) => memo[top] ||= (() => {
   const on = O.of(TAG[top]), used = on.map((o) => o.c).filter(Boolean), M = new Map(), add = (v, c, live) => M.has(v) || M.set(v, { v, t: v, c: c || LESSON[v] || spare(used), on: !!live });
-  on.forEach((o) => parts(o.v).forEach((v) => add(v, o.c, true))); O.off(TAG[top]).forEach((o) => o.c && add(o.v, o.c));
+  on.forEach((o) => add(o.v, o.c, true)); O.off(TAG[top]).forEach((o) => o.c && add(o.v, o.c));
   (REST[top] || []).forEach((v) => add(v, "", !on.length)); [...new Set(E.filter((e) => e.top === top).map((e) => e.sub))].sort().forEach((v) => add(v)); return M;
 })(); };
 
@@ -79,13 +78,13 @@ export function tones(O, E) {
 }
 const no = () => Promise.resolve({ ok: false, why: "순서와 색을 바꿀 수 없는 값입니다" });
 export function editor(O, keys, done) {
-  const L = keys.map((k) => ({ E: O.edit(k, true, done), all: () => O.of(k).map((o) => o.v) })).filter((x) => x.E), name = (x, v) => x.all().find((o) => o === v || parts(o).includes(v)); if (!L.length) return null;
+  const L = keys.map((k) => ({ E: O.edit(k, true, done), all: () => O.of(k).map((o) => o.v) })).filter((x) => x.E); if (!L.length) return null;
   return {
     /* 판에 안 보이는 값은 제자리에 둠 */
     order(vs) {
-      const W = L.map((x) => { const to = [...new Set(vs.map((v) => name(x, v)).filter(Boolean))]; let n = 0; return { x, to: x.all().map((v) => (to.includes(v) ? to[n++] : v)) }; }).filter(({ x, to }) => to.some((v, i) => v !== x.all()[i]));
+      const W = L.map((x) => { const to = vs.filter((v) => x.all().includes(v)); let n = 0; return { x, to: x.all().map((v) => (to.includes(v) ? to[n++] : v)) }; }).filter(({ x, to }) => to.some((v, i) => v !== x.all()[i]));
       return W.length ? Promise.all(W.map(({ x, to }) => x.E.order(to))).then((R) => R.find((r) => !r.ok) || R[0]) : no();
     },
-    color: (v, c) => { const x = L.find((y) => name(y, v)); return x ? x.E.color(name(x, v), c) : no(); },
+    color: (v, c) => { const x = L.find((y) => y.all().includes(v)); return x ? x.E.color(v, c) : no(); },
   };
 }

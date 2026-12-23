@@ -40,3 +40,9 @@ test('학원 추가 색: 받은 목록이 색을 고르는 자리의 목록이 �
   O.take([row('a', 'route', '전화', 1, 'c1'), C('c1', '남색', '#3A4FA8'), C('c2', '민트', '#3CBFA0', 'false')]); assert.deepEqual(own().map((x) => [x.id, x.n, x.off]), [['c1', '남색', false], ['c2', '민트', true]]); assert.equal(O.of('route')[0].c, '남색'); assert.equal(O.edit('color', false, () => {}).color, undefined);
   assert.deepEqual(await adder()('하늘', '#1A9BD7'), { ok: true }); assert.deepEqual(sent[0].items, [{ t: 'option_items', values: { list_key: 'color', name: '하늘', ord: '2', hex: '#1A9BD7' } }]); await O.edit('route', false, () => {}).color('전화', '하늘'); assert.equal(sent[1].items[0].value, 'c9'); assert.equal(O.of('route')[0].c, '하늘'); takeOwn([]);
 });
+test("일정 세부를 추가하면 안 쓴 색을 같이 저장 · 바로 색을 바꿔도 서버 값과 맞음 · 다른 세부의 색은 그대로(대표 261224)", async () => {
+  const sent = [], O = optionLists(async (q) => { sent.push(q); return q.op === "create" ? { ok: true, made: [{ id: "n1" }] } : { ok: true }; }), c = (v) => ({ v, src: { t: "option_items" } });
+  O.take([["학원 행사", "파랑"], ["학원 휴원", "빨강"]].map(([v, t], i) => ({ row: "o" + i, cells: { 목록: { v: "event_kind_academy" }, 값: c(v), 색: c(t), 순서: { v: String(i + 1) }, 사용: { v: "true" } } })));
+  const E = O.edit("event_kind_academy", false, () => {}); E.add("설명회"); const p = E.color("설명회", "보라"); await p; assert.equal(sent[0].items[0].values.color, "초록");
+  assert.deepEqual([sent[1].items[0].value, sent[1].items[0].expect], ["보라", "초록"]); assert.deepEqual(O.of("event_kind_academy").map((o) => o.c), ["파랑", "빨강", "보라"]);
+});
