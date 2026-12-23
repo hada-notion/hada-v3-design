@@ -58,8 +58,8 @@ export const infoCss = css`
 .if-v.ln .in-t:not(:placeholder-shown){text-decoration:underline;text-underline-offset:var(--간격-2)}
 .if-v>.lk-m{position:absolute;left:var(--간격-묶음);top:var(--간격-10);z-index:var(--층-겹침);pointer-events:none}
 .if-v.mw>.lk-m{top:var(--간격-8)}
-.if-v.mw .in-t{padding-left:calc(var(--간격-묶음) + var(--크기-20) + var(--간격-6))}
-.if-v.mk .in-t{padding-left:calc(var(--간격-묶음) + var(--크기-16) + var(--간격-6))}
+.if-v.mw .in-t{padding-left:calc(var(--간격-묶음) + var(--크기-20) + var(--간격-붙임))}
+.if-v.mk .in-t{padding-left:calc(var(--간격-묶음) + var(--크기-16) + var(--간격-붙임))}
 .if-wait{height:var(--크기-40);display:flex;align-items:center;color:var(--회색-6)}
 .if.nar .if-why{padding-left:calc(var(--정보-이름-폭-좁은) + var(--간격-칸여백))}
 `;

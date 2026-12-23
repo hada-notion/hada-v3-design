@@ -5,8 +5,8 @@ import { css, esc, style } from "../core/dom.js";
 const avatarCss = css`
 .av{flex:none;box-sizing:border-box;width:var(--크기-20);height:var(--크기-20);display:inline-flex;align-items:center;justify-content:center;border-radius:var(--모서리-원);background:var(--bg);color:var(--회색-1);font-size:var(--글자-11);font-weight:var(--굵기-600);line-height:1}
 .av.soft{width:var(--크기-22);height:var(--크기-22);color:var(--ink);font-size:var(--글자-12)}
-.av.soft+.av-n{margin-left:var(--간격-3)}
-.av-p{display:inline-flex;align-items:center;gap:var(--간격-5);min-width:0}
+.av.soft+.av-n{margin-left:var(--간격-붙임)}
+.av-p{display:inline-flex;align-items:center;gap:var(--간격-붙임);min-width:0}
 .av-p:has(+.av-p){margin-right:var(--간격-칸여백)}
 .av-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 `;
