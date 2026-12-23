@@ -2,30 +2,30 @@
 //   calView(host, spec, env): spec.cal = { m 메뉴 구성, at(메뉴 key) → 메뉴 구성, now 다른 메뉴에 다녀와도 남길 것 { day, mode, top, sub } } · env = 보기 묶음(set.js)과 같음
 //   표도 있는 메뉴(수업일정 · 근무일정)는 [표]를 누르거나 개별 페이지로 가면 같은 명세의 보기 묶음(set.js)이 그 자리에 뜬다 — 달력은 뒤에 그대로
 //   필터 칩 = 분류가 칩인 캘린더는 분류 · 세부, 그 밖은 세부 하나(서버 저장소 docs/결정/화면/캘린더-단계-통합과-개별.md). 고른 것 · 보기는 계정마다 저장(자리 = 메뉴 key/캘린더)
-//   색 = 보이는 분류가 하나면 세부 색, 여럿이면 분류 색(보기-색-규칙.md) · 일정을 누르면 어느 캘린더든 공통 일정 보조창 먼저(캘린더-한-모델과-단면.md) — 보기만, 고치는 것은 [이동]한 원본에서
+//   색 = 바탕은 언제나 세부 색(어느 캘린더든 같음), 왼쪽 띠는 보이는 분류가 여럿이면 분류 색(보기-색-규칙.md — 대표 261223) · 일정을 누르면 어느 캘린더든 공통 일정 보조창 먼저(캘린더-한-모델과-단면.md) — 보기만, 고치는 것은 [이동]한 원본에서
 // 지금 없는 것: 추가 · 끌어 옮기기 · 연간 · 목록
-import { css, on, put, style } from "../core/dom.js?v=680cef95";
-import { place, unplace } from "../core/pop.js?v=680cef95";
-import { calViews, drawable, pages, way } from "../menus/fields.mjs?v=680cef95";
-import { span, step, ymd } from "../core/span.mjs?v=680cef95";
-import { DAY, HOUR, clock, onDay } from "../cal/logic.mjs?v=680cef95";
-import { FIRST, TOPS, byTop, events, needs, subsOf, tones, whole } from "../cal/source.mjs?v=680cef95";
-import { calCss, dayName, listHtml, monthHtml, weekHtml } from "../cal/draw.js?v=680cef95";
-import { pickCell, pickInput, toneOf } from "../inputs/pick-board/draw.js?v=680cef95";
-import { infoRows } from "../info/rows.js?v=680cef95";
-import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=680cef95";
-import { asideCss, asideFrame, asideGrip, asideHead, asideMove } from "../page/aside.js?v=680cef95";
-import { spanCss, spanNav } from "../page/span.js?v=680cef95";
-import { toolsCss, toolBtns } from "../page/tools.js?v=680cef95";
-import { tabsCss } from "../page/tabs.js?v=680cef95";
-import { stateBox } from "../page/state.js?v=680cef95";
-import { N } from "../values/values.js?v=680cef95";
-import { BRANCH } from "../server/branch.js?v=680cef95";
-import { say } from "../server/rows.mjs?v=680cef95";
-import { SRV } from "../server/server.js?v=680cef95";
-import { inputOf } from "./inputs.js?v=680cef95";
-import { viewPageCss } from "./page.js?v=680cef95";
-import { viewSet, viewSetCss } from "./set.js?v=680cef95";
+import { css, on, put, style } from "../core/dom.js?v=352e1691";
+import { place, unplace } from "../core/pop.js?v=352e1691";
+import { calViews, drawable, pages, way } from "../menus/fields.mjs?v=352e1691";
+import { span, step, ymd } from "../core/span.mjs?v=352e1691";
+import { DAY, HOUR, clock, onDay } from "../cal/logic.mjs?v=352e1691";
+import { FIRST, TOPS, byTop, events, needs, subsOf, tones, whole } from "../cal/source.mjs?v=352e1691";
+import { calCss, dayName, listHtml, monthHtml, weekHtml } from "../cal/draw.js?v=352e1691";
+import { pickCell, pickInput, toneOf } from "../inputs/pick-board/draw.js?v=352e1691";
+import { infoRows } from "../info/rows.js?v=352e1691";
+import { pageCss, pageFrame, pageHead } from "../page/frame.js?v=352e1691";
+import { asideCss, asideFrame, asideGrip, asideHead, asideMove } from "../page/aside.js?v=352e1691";
+import { spanCss, spanNav } from "../page/span.js?v=352e1691";
+import { toolsCss, toolBtns } from "../page/tools.js?v=352e1691";
+import { tabsCss } from "../page/tabs.js?v=352e1691";
+import { stateBox } from "../page/state.js?v=352e1691";
+import { N } from "../values/values.js?v=352e1691";
+import { BRANCH } from "../server/branch.js?v=352e1691";
+import { say } from "../server/rows.mjs?v=352e1691";
+import { SRV } from "../server/server.js?v=352e1691";
+import { inputOf } from "./inputs.js?v=352e1691";
+import { viewPageCss } from "./page.js?v=352e1691";
+import { viewSet, viewSetCss } from "./set.js?v=352e1691";
 
 export const calViewCss = css`
 .cv-go{margin:var(--간격-칸여백) 0 0;font-size:var(--글자-14)}
@@ -59,7 +59,7 @@ export function calView(host, spec, env) {
   const inTop = (e) => !now.top.length || now.top.includes(e.top), inSub = (e) => !now.sub.length || now.sub.includes(e.sub);
   function sift() {
     const L = E.filter(inTop), color = tones(got, E); shown = L.filter(inSub); const byT = two && new Set(shown.map((e) => e.top)).size > 1;
-    shown = shown.map((e) => Object.assign({}, e, { tone: toneOf(color(e, byT)) }));
+    shown = shown.map((e) => { const t = toneOf(color(e)); return Object.assign({}, e, { tone: byT ? [t[0], t[1], toneOf(color(e, true))[2]] : t }); });
     return { subs: subsOf(m, got, L).map((s) => { const e = L.find((x) => x.sub === s && !x.off); return { v: s, t: s, c: e ? color(e) : "" }; }) };
   }
   const CHIPS = () => [two && { k: "top", name: "분류", opts: m.chips.map((t) => ({ v: t, t, c: TOPS[t] })) }, { k: "sub", name: two ? "세부" : "구분", opts: subs }].filter(Boolean);
