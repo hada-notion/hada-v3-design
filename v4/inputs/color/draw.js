@@ -1,6 +1,7 @@
 // 입력기 ⑥ 색 — 그리기 층. 작동 층(logic.mjs)의 그릴 값을 닫힌 칸(색 점 + 이름)과 색 판(색 줄 목록 + 새 색)으로 그리고, DOM 일을 이벤트로 넣고, 효과를 처리한다.
 //   colorInput(host, o, cb) → { send(ev), value(), view(), el, open(), close(), destroy() }
 //     o.more 가 없으면 학원이 더한 색(own.mjs)과 그 저장을 씀 · flat = 닫힌 칸 없이 색 판만 펼쳐 둠(고르기 판의 ⋯ · 옵션 화면) · grow() = 색 추가가 열리고 닫혀 크기가 바뀜
+//     o.solid = 견본을 연한 바탕이 아니라 그 색 그대로(more 만 쓰는 자리 — 학원 색)
 //   colorCell(o, 값) → 표 칸의 닫힌 모습(색 점 + 이름)
 //     host = 자리가 주는 상자(위치 · 크기는 자리 몫 — position:relative 인 상자. 색 판이 그 아래 · 자리가 없으면 위에 뜬다). o = 작동 층 init 에 넘기는 값 그대로 + label(칸 이름)
 //     cb(효과) = 자리가 받을 것: save{v} · addColor{n, hex} · notice{text} · enter(고르고 닫힘) · cancel(판만 닫힘) · drop(칸 밖 · 고름이 풀림) · next · prev(Tab). focus 는 여기서 바로 처리한다
@@ -56,7 +57,7 @@ export const colorCss = css`
 .in-c-do.go{border-color:transparent;background:var(--강조);color:var(--강조-위글자)}
 `;
 const ref = (name) => "var(--" + String(name).split(".").join("-") + ")";   /* 값 이름 → 변수(점은 - 로: 회색-2.2 → --회색-2-2) */
-const bgOf = (x) => (x.fixed ? ref(toneOf(x.tone)[0]) : L.soft(x.hex).bg);   /* 견본 = 칩의 연한 바탕 그대로(시안 Inputs ⑥) */
+const bgOf = (x, solid) => (solid ? x.hex : x.fixed ? ref(toneOf(x.tone)[0]) : L.soft(x.hex).bg);   /* 견본 = 칩의 연한 바탕 그대로(시안 Inputs ⑥) */
 const RO = { "계산": "calc", "자물쇠": "lock" };
 const T = { name: "색 이름", hex: "#RRGGBB", hexL: "색코드 직접 입력(#RRGGBB)", head: "새 색", list: "색", pre: "추천 색", see: "미리 보기", add: "새 색", ok: "추가", pick: "선택", no: "취소", pop: "색 고르기" };
 
@@ -67,7 +68,7 @@ const from = (o, v) => L.init(Object.assign(o.more ? {} : { more: own(), addable
 const colorRow = (name, bg, on, at) => '<button type="button" class="in-c-sw" role="radio" aria-checked="' + !!on + '" ' + at + '><span class="in-c-dot" style="--bg:' + esc(bg) + '"></span>' + esc(name) + (on ? '<span class="in-c-ck">' + icon("check", 14, 2.6) + "</span>" : "") + "</button>";
 const colorHead = '<div class="in-c-gh" aria-hidden="true">' + T.list + "</div>";
 const curOf = (v) => (v.hex ? { now: v.hex } : v.swatches.find((x) => x.on));   /* 직접 고른 색은 그 색 그대로 */
-const dot = (x) => (x ? '<span class="in-c-dot" style="--bg:' + esc(x.now || bgOf(x)) + '"></span>' : '<span class="in-c-dot none"></span>');
+const dot = (x, solid) => (x ? '<span class="in-c-dot" style="--bg:' + esc(x.now || bgOf(x, solid)) + '"></span>' : '<span class="in-c-dot none"></span>');
 /* 표 칸의 닫힌 모습 = 색 점 + 이름(빈 칸은 비워 둠) */
 export function colorCell(o, v) { if (v == null || v === "") return ""; style(faceCss); style(colorCss); const w = L.view(from(o, v)); return '<span class="in-c-cell">' + dot(curOf(w)) + '<span class="in-c-name">' + esc(w.text) + "</span></span>"; }
 
@@ -85,7 +86,7 @@ export function colorInput(host, o, cb) {
     el.setAttribute("aria-expanded", open ? "true" : "false");
     el.setAttribute("aria-label", (o.label ? o.label + " " : "") + v.text);
     if (v.readOnly) el.setAttribute("aria-readonly", "true"); else el.removeAttribute("aria-readonly");
-    put(el, dot(cur) + '<span class="in-c-name">' + esc(v.text) + "</span>"
+    put(el, dot(cur, o.solid) + '<span class="in-c-name">' + esc(v.text) + "</span>"
       + (v.icon ? '<span class="in-c-ro" title="' + esc(v.iconTitle) + '">' + icon(RO[v.icon], 14) + "</span>" : ""));
   }
   function paintPop(v) {
@@ -105,7 +106,7 @@ export function colorInput(host, o, cb) {
       on(pop, "input", "data-in", { n: (t) => send({ type: "input", field: "n", text: t.value }), hex: (t) => send({ type: "input", field: "hex", text: t.value }) });
       host.appendChild(pop);
     }
-    put(grid, (v.swatches.length ? colorHead : "") + v.swatches.map((x) => colorRow(x.t, bgOf(x), x.on, 'tabindex="' + (x.act ? 0 : -1) + '" data-act="pick" data-v="' + esc(x.v) + '"')).join("")
+    put(grid, (v.swatches.length ? colorHead : "") + v.swatches.map((x) => colorRow(x.t, bgOf(x, o.solid), x.on, 'tabindex="' + (x.act ? 0 : -1) + '" data-act="pick" data-v="' + esc(x.v) + '"')).join("")
       + (v.addOn ? '<button type="button" class="in-c-sw add" data-act="open">' + icon("plus", 18) + T.add + "</button>" : ""));
     const F = v.form; grid.hidden = F.on;
     if (!F.on) {
