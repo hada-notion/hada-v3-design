@@ -2,15 +2,15 @@
 //   calPart(box, o) → plain.js 와 같은 것 · o = plain.js 의 것 + { kind 월간 · 주간 · 일정목록, day() 보는 기간의 날짜(없으면 달력이 제 머리에서 넘김), event(줄) → cal/logic.mjs 의 일정({ id 줄 열쇠, tone … }) 또는 null(날짜가 없는 줄) }
 //   '+n개 더보기' = 그날 전체 판 · 일정을 누름 = 그 줄을 고르고 보조창(plain.js)
 // 규칙: 서버 저장소 docs/결정/화면/메인-캘린더.md(개별 페이지 일정 탭 = 메인 캘린더를 그 항목으로 거른 것) · 격자-카드-최소-크기.md(작은 전용 그림은 만들지 않음)
-import { css, style } from "../core/dom.js?v=6e36f50a";
-import { place, unplace } from "../core/pop.js?v=6e36f50a";
-import { step, ymd } from "../core/span.mjs?v=6e36f50a";
-import { DAY, HOUR, monthWeeks, onDay } from "../cal/logic.mjs?v=6e36f50a";
-import { AGENDA, DEF, WEEK, frame } from "../cal/look.mjs?v=6e36f50a";
-import { agendaHtml, calCss, dayName, listHtml, monthHtml, weekHtml } from "../cal/draw.js?v=6e36f50a";
-import { spanCss, spanNav } from "../page/span.js?v=6e36f50a";
-import { N } from "../values/values.js?v=6e36f50a";
-import { plain } from "./plain.js?v=6e36f50a";
+import { css, style } from "../core/dom.js?v=2a351aac";
+import { place, unplace } from "../core/pop.js?v=2a351aac";
+import { step, ymd } from "../core/span.mjs?v=2a351aac";
+import { DAY, HOUR, monthWeeks, onDay } from "../cal/logic.mjs?v=2a351aac";
+import { AGENDA, DEF, WEEK, frame } from "../cal/look.mjs?v=2a351aac";
+import { agendaHtml, calCss, dayName, listHtml, monthHtml, weekHtml } from "../cal/draw.js?v=2a351aac";
+import { spanCss, spanNav } from "../page/span.js?v=2a351aac";
+import { N } from "../values/values.js?v=2a351aac";
+import { plain } from "./plain.js?v=2a351aac";
 
 const partCss = css`
 .pn.cp{overflow:hidden}
@@ -33,7 +33,7 @@ export function calPart(box, o) {
   }
   function html(rows) {
     const s = frame(L, day()), t = new Date(), w = box.querySelector(".cx.week"); at = w ? w.scrollTop : 0; E = rows.map(o.event).filter(Boolean);
-    const x = { day: day(), L, still: true, today: today(), now: t.getHours() * HOUR + t.getMinutes(), E, none: E.some((e) => e.to >= s.from && e.from <= s.to) ? "" : s.label + " " + o.noun + " 없음", from: s.from, to: s.to };
+    const x = { day: day(), L, still: true, today: today(), now: t.getHours() * HOUR + t.getMinutes(), E, none: o.kind !== AGENDA || E.some((e) => e.to >= s.from && e.from <= s.to) ? "" : s.label + " " + o.noun + " 없음", from: s.from, to: s.to };
     return nav() + (o.kind === WEEK ? weekHtml(Object.assign(x, { max: 99 })) : o.kind === AGENDA ? agendaHtml(x) : monthHtml(Object.assign(x, { max: fit() })));
   }
   const top = () => { const w = box.querySelector(".cx.week"), S = E.filter((e) => e.s != null).map((e) => e.s); if (w && S.length) w.scrollTop = (Math.min(...S) / DAY) * w.lastChild.offsetHeight - N["크기-20"]; };   /* 주간은 첫 일정이 보이게 */

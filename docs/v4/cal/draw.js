@@ -2,13 +2,13 @@
 //   monthHtml({ day 보는 날짜, today, at 키로 옮긴 날짜(테), E 일정들, max 한 칸에 보일 줄 수, L 보기 설정(look.mjs — 보이는 요일 · 주 · 시간 표기 · 기간 날짜) }) · weekHtml({ day, today, at, now 지금 분, E, max 시각 없는 줄 수, L, plain 날짜 없는 한 주(시간표 — 날짜 숫자 · 시각 없는 줄 · 지금 선 없음), join 겹치면 묶을 일정인가 · name 묶음 이름 · mix 색이 섞인 묶음의 tone }) → 글
 //     일정 = logic.mjs 의 것 + { id, title, more 흐린 글, tone [바탕, 글자, 띠] 값 이름, off 휴강, plan 예정, hit 같은 강의실 · 강사와 겹침(빨간 테두리) } · listHtml(제목, 일정들) → '+n개 더보기' 판
 //   yearHtml({ day, today, at, E, max 한 달에 보일 줄 수 }) 달마다 한 줄 · 가는 막대 · agendaHtml({ from, to 보는 기간, today, at, E, none }) 날짜마다 한 묶음 — 기간 앞에서 이어진 일정은 첫날에
-//     none = 일정이 없을 때 머리 아래 한 줄 · 눌림 이름(data-pg): day(data-day) 날짜 숫자 → 그 주 · ev(data-id) 일정 · bundle(data-id) 묶음 · more(data-day) 더보기
+//     none = 머리 아래 한 줄(목록의 빈 말 · 찾는 중의 안내 — 월간 · 주간은 빈 칸으로 알 수 있어 없음, 대표 261223) · 눌림 이름(data-pg): day(data-day) 날짜 숫자 → 그 주 · ev(data-id) 일정 · bundle(data-id) 묶음 · more(data-day) 더보기
 // 모양 원본: tools/parts/tpl/cal-month.html · cal-week.html(왼쪽 띠 3 + 연한 바탕 · 제목 굵게 · 날짜 동그라미 24 · 시각 칸 64 · 이어지는 막대 ‹ ›) · tools/menus/parts/cal-lib.js
 // 규칙: 겹침 = 주간 나란히(통합일정의 수업은 하나로 묶음 — 대표 261223) · 월간 넘침 = '+n개 더보기' · 타임라인 0~24시가 화면에 가득(서버 저장소 docs/결정/화면/캘린더-눈금-간격.md) · 띠 + 바탕, 점 없음
-import { css, esc } from "../core/dom.js?v=6e36f50a";
-import { icon } from "../icons/icon.js?v=6e36f50a";
-import { span, step } from "../core/span.mjs?v=6e36f50a";
-import { DAY, HOUR, bundle, clock, lanes, monthWeeks, onDay, split, weekOf } from "./logic.mjs?v=6e36f50a";
+import { css, esc } from "../core/dom.js?v=2a351aac";
+import { icon } from "../icons/icon.js?v=2a351aac";
+import { span, step } from "../core/span.mjs?v=2a351aac";
+import { DAY, HOUR, bundle, clock, lanes, monthWeeks, onDay, split, weekOf } from "./logic.mjs?v=2a351aac";
 
 export const calCss = css`
 .cx{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;overflow-y:auto}   /* 표와 같음: 제목 시작선에서 오른쪽 · 아래 끝까지 가득(대표 261223) */

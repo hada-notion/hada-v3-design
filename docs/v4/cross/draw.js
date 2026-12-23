@@ -2,7 +2,7 @@
 //   crossHtml({ name, corner 왼쪽 위 글, say 위의 한 줄, ys [{ k, t, s 작은 글 }], xs [{ k, t, s, hue 요일 색 }], cell(y, x) → 칸 글, wide 넓은 칸(두 줄 글), ends [{ t, at(y) → 글 }] 끝 열, foot [{ t, at(x) → 글 }] 끝 줄, more { x · y 더하기 단추 글 } 있으면 머리를 누를 수 있음(data-ax · data-k)과 끝에 더하기 단추(data-more) }) → 글
 //   mark(글, [바탕, 글자], 도움말) → 좁은 칸의 한 글자 · card(줄 열쇠, 제목, 작은 글) → 넓은 칸의 두 줄 · blank(열쇠, 글) → 채울 수 있는 빈 칸(data-put)
 // 규칙: 서버 저장소 docs/기준/화면/조립/레이아웃-확정-261215.md 3-1(합계 = 끝 열 · 끝 줄, 날짜 열은 좁게 · 옵션은 첫 글자 + 색) · docs/결정/화면/커리큘럼-지도-배치.md(칸 폭 고정 · 왼쪽 정렬)
-import { css, esc } from "../core/dom.js?v=6e36f50a";
+import { css, esc } from "../core/dom.js?v=2a351aac";
 export const crossCss = css`
 .cr{border-collapse:separate;border-spacing:0;font-size:var(--글자-13);color:var(--회색-9)}
 .cr th,.cr td{box-sizing:border-box;height:var(--크기-40);padding:0;border-bottom:var(--선-구분);border-right:var(--선-구분);background:var(--회색-1);text-align:center;font-weight:var(--굵기-400);white-space:nowrap}
