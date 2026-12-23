@@ -48,6 +48,7 @@ export const infoCss = css`
 .if.nar .if-l{width:var(--정보-이름-폭-좁은)}
 .if.nar .if-v{flex:1 1 0;margin-right:var(--간격-틀)}
 .if-why{padding:0 0 var(--간격-붙임) calc(var(--정보-이름-폭) + var(--간격-칸여백));font-size:var(--글자꼴-세부설명-크기);line-height:var(--글자꼴-세부설명-줄높이);color:var(--회색-6)}
+.if-v.ln .in-t:not(:placeholder-shown){text-decoration:underline;text-underline-offset:var(--간격-2)}
 .if-wait{height:var(--크기-40);display:flex;align-items:center;color:var(--회색-6)}
 .if.nar .if-why{padding-left:calc(var(--정보-이름-폭-좁은) + var(--간격-칸여백))}
 `;
@@ -60,7 +61,7 @@ export function infoRows(box, o) {
   const rows = o.groups.flatMap((g) => g.rows), subs = [];   /* subs = 놓은 딸린 목록 */
   let s = L.init({ rows: rows.map((r) => r.key) }), whyEl = null, dead = false;
   box.innerHTML = '<section class="if' + (o.nar ? " nar" : "") + (rows.some(actOf) ? " act" : "") + '" aria-label="정보">' + o.groups.map((g) => '<div class="if-g">' + (g.title ? '<div class="if-h">' + esc(g.title) + "</div>" : "") +
-    g.rows.map((r) => '<div class="if-r" data-if="' + rows.indexOf(r) + '"><span class="if-l" title="' + esc(r.label) + '">' + esc(r.label) + '</span><div class="if-v"></div></div>').join("") + g.subs.map((D) => (D.wait ? '<div class="if-wait">' + esc(D.wait) + ' · ' + SOON + '</div>' : '<div class="if-sub" data-sub="' + esc(D.key) + '"></div>')).join("") + "</div>").join("") + "</section>";
+    g.rows.map((r) => '<div class="if-r" data-if="' + rows.indexOf(r) + '"><span class="if-l" title="' + esc(r.label) + '">' + esc(r.label) + '</span><div class="if-v' + (r.link ? " ln" : "") + '"></div></div>').join("") + g.subs.map((D) => (D.wait ? '<div class="if-wait">' + esc(D.wait) + ' · ' + SOON + '</div>' : '<div class="if-sub" data-sub="' + esc(D.key) + '"></div>')).join("") + "</div>").join("") + "</section>";
   const sec = box.firstChild;
   const modeOf = (x) => x.inp.view().mode;
   const clears = (x) => !x.r.ro && !x.r.req && !x.r.lead && modeOf(x) !== "edit" && (!!badOf(x.r.key) || (x.v != null && String(x.v) !== "" && x.inp.view().clearOn !== false));

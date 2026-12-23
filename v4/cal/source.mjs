@@ -4,6 +4,8 @@
 //   통합캘린더 줄에는 분류가 없어 줄이 온 표로 나눈다(8분류의 뜻 = 서버 저장소 docs/결정/제품/일정-분류-8가지.md). 세부 · 시각은 메뉴 목록(TWIN)을 같이 읽어 맞춤
 //   색 = 옵션 한 곳(docs/결정/화면/일정-세부-색-한-곳.md). 옵션에 색이 없는 세부 = 그 분류에서 안 쓴 색을 옵션 차례 → REST 차례로(보이는 일정과 상관없이 늘 같음)
 import { cellText } from "../server/rows.mjs";
+import { spare, tint } from "../server/options.mjs";
+import { LESSON } from "../menus/states.mjs";
 import { dayOf } from "../core/span.mjs";
 import { minutes } from "./logic.mjs";
 
@@ -24,7 +26,7 @@ const LIST = {
 const TWIN = { "일정목록": { table: "events", title: "제목" }, "학사일정목록": { table: "school_events", title: "이름" }, "수업목록": { table: "lessons", title: "이름" }, "근무목록": { table: "work_logs", title: "직원" } };
 /* 옵션 목록에 없는 세부의 차례 — 색을 여기 차례대로 정해, 그 달에 무슨 일정이 있든 · 어느 캘린더든 같은 색 */
 const REST = { "학생": ["상담", "신규문의", "수강 시작", "종료", "휴원", "문의 종료", "다시 연락", "복귀", "생일", "입학 · 전학", "졸업 · 전학"], "수업": ["정규", "보강"], "재무": ["청구", "결제", "비용", "조정 시작"], "근무": ["근무", "휴가"], "발송": ["수강료 안내", "보고서", "가정통신문"] };
-const TAG = { "학원": "event_kind_academy", "업무": "event_kind_work", "학사": "school_event_kind", "학생": "student_event_kind" };   /* 분류 → 세부가 담긴 옵션 목록 */
+const TAG = { "학원": "event_kind_academy", "업무": "event_kind_work", "학사": "school_event_kind", "학생": "student_event_kind", "발송": "send_kind" };   /* 분류 → 세부가 담긴 옵션 목록 */
 export const byTop = (m) => !!m.chips && m.chips.length > 1 && m.chips.every((c) => TOPS[c]);   /* 칩이 분류인 캘린더 */
 export const whole = (m) => m.view === ALL && byTop(m);
 export const needs = (m) => [OPTS, m.view].concat(whole(m) ? Object.keys(TWIN) : m.view === "수업목록" ? [ALL] : []);   /* 수업목록에는 저장된 수업만 있어, 시간표로 계산한 예정 회차는 통합캘린더에서 */
@@ -61,14 +63,12 @@ export function subsOf(m, got, E) {
   const have = [...new Set(E.map((e) => e.sub))], O = options(got).filter((o) => E.some((e) => o.list === TAG[e.top])).map((o) => o.v), L = (byTop(m) ? [] : m.chips || []).concat(O, have);
   return [...new Set(L)].filter((x) => have.includes(x) || (!byTop(m) && (m.chips || []).includes(x)));
 }
-const SPARE = ["파랑", "초록", "주황", "보라", "분홍", "노랑", "빨강", "갈색", "회색"];
 export function tones(got, E) {
   const O = options(got), map = {};
   const plan = (top) => {
-    const L = O.filter((o) => o.list === TAG[top]), used = L.map((o) => o.c).filter(Boolean), out = {}, late = [...new Set(E.filter((e) => e.top === top).map((e) => e.sub))].sort();
-    const next = () => { const c = SPARE.find((x) => !used.includes(x)) || "회색"; used.push(c); return c; };
-    L.forEach((o) => { const c = o.c || next(); [o.v, ...o.v.split(" · ")].forEach((v) => { out[v] ||= c; }); });
-    (REST[top] || []).concat(late).forEach((v) => { out[v] ||= next(); }); return out;
+    const L = tint(TAG[top], O.filter((o) => o.list === TAG[top])), used = L.map((o) => o.c), out = {}, late = [...new Set(E.filter((e) => e.top === top).map((e) => e.sub))].sort();
+    L.forEach((o) => [o.v, ...o.v.split(" · ")].forEach((v) => { out[v] ||= o.c; }));
+    (REST[top] || []).concat(late).forEach((v) => { out[v] ||= LESSON[v] || spare(used); }); return out;
   };
   return (e, top) => (e.off ? "회색" : top ? TOPS[e.top] : (map[e.top] ||= plan(e.top))[e.sub]);
 }

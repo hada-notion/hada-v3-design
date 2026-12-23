@@ -8,6 +8,7 @@ import { KINDS as TEXTS } from "../inputs/text/logic.mjs";
 import { KINDS } from "../board/logic.mjs";
 import { listCodec } from "../server/rows.mjs";
 import { seen } from "../server/menu-spec.mjs";
+import { states } from "./states.mjs";
 
 const AUTO = /^자동으로/;   /* 읽기만 하는 까닭 글 — 저절로 정해지는 값은 자물쇠 대신 계산 표지 */
 const LATER = "아직 화면에서 바꿀 수 없습니다";   /* 입력기 · 저장 길이 준비 중인 칸 */
@@ -33,10 +34,12 @@ const PASS = ["c", "at", "max", "lock"];
 export function columns(m, o) {
   const out = {}, more = o.more || {}, lead = headKey(m);
   seen(m.fields).forEach((f) => {
-    const own = INPUT[f.input] && INPUT[f.input](f, o); if (!own) return;
+    let own = INPUT[f.input] && INPUT[f.input](f, o); if (!own) return;
+    const st = states(f.home || m.key, f.key); if (st) own = Object.assign({}, own, { input: "고르기", opts: st });
     const c = Object.assign({ label: f.name, input: f.input }, f.many ? { multi: true, as: "list" } : {}, own);
     PASS.forEach((k) => { if (f[k] != null) c[k] = f[k]; });
     if (f.ro || f.rel) { c.ro = f.ro || LATER; delete c.edit; if (f.ro && AUTO.test(f.ro)) c.roKind = "자동"; }
+    if (f.link && c.input === "글") c.link = true;   /* 다른 자료의 이름인데 여기서 못 고치는 칸 = 고르는 칸과 같은 밑줄 글 */
     if (f.off) c.hidden = true; if ((m.groupBy || []).some((g) => g.col === f.key)) c.groups = true;   /* 이름 열이어도 묶을 수 있음 */
     if (f.key === lead) { c.lead = true; c.pinned = true; }
     out[f.key] = Object.assign(c, more[f.key]);
@@ -92,6 +95,6 @@ export const calViews = (m) => (m.view && ["week", "month"].includes(m.nav) ? (m
 const BOOK = ["학생", "날짜", "수업", "결과"];
 function book(m, p, x) {
   const y = sheet(m, { key: p.key, name: p.name, view: p.view, views: p.views, cols: BOOK, inputs: { 날짜: ["날짜", "날짜"] } });
-  return Object.assign(y, { part: p.part, nav: "month", date: "날짜", fields: y.fields.map((f) => Object.assign({}, f, f.key === "결과" && x && x.fields.find((q) => q.key === f.key), { ro: f.ro, c: null, section: f.section, seq: f.seq })) });
+  return Object.assign(y, { part: p.part, nav: "month", date: "날짜", fields: y.fields.map((f) => Object.assign({}, f, f.key === "결과" && x && Object.assign({ home: x.key }, x.fields.find((q) => q.key === f.key)), { ro: f.ro, c: null, section: f.section, seq: f.seq })) });
 }
 export const sheets = (m, at) => (m.nav === "tab" && !m.view && seen(m.tabs).some((t) => t.view && t.cols) ? seen(m.tabs).map((t) => Object.assign({ key: t.key, label: t.name }, t.view && t.cols && rowViews(t).length ? { menu: sheet(m, t) } : t.view && t.part === "출석부" ? { menu: book(m, t, at && at("수업/출결")) } : { wait: true })) : null);

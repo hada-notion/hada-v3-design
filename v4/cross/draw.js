@@ -4,7 +4,6 @@
 // 규칙: 서버 저장소 docs/기준/화면/조립/레이아웃-확정-261215.md 3-1(합계 = 끝 열 · 끝 줄, 날짜 열은 좁게 · 옵션은 첫 글자 + 색) · docs/결정/화면/커리큘럼-지도-배치.md(칸 폭 고정 · 왼쪽 정렬)
 import { css, esc } from "../core/dom.js";
 export const crossCss = css`
-.pn{height:100%;box-sizing:border-box;display:flex;flex-direction:column;overflow:auto;outline:none}
 .cr{border-collapse:separate;border-spacing:0;font-size:var(--글자-13);color:var(--회색-9)}
 .cr th,.cr td{box-sizing:border-box;height:var(--크기-40);padding:0;border-bottom:var(--선-구분);border-right:var(--선-구분);background:var(--회색-1);text-align:center;font-weight:var(--굵기-400);white-space:nowrap}
 .cr thead th{position:sticky;top:0;z-index:var(--층-고정);background:var(--바탕-종이);border-top:var(--선-테두리);color:var(--회색-6);font-size:var(--글자-12)}

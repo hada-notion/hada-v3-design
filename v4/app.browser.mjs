@@ -194,4 +194,16 @@ await t('격자 · 교차표: 시간표 한 주(클래스 색 · 겹침 테두�
   await enter('?menus=all' + at('격자', '서류')); await page.waitForSelector('.cr'); eq((await txt('.cr tbody th')).slice(0, 2), ['예시 둘', '예시 하나']); eq((await txt('.cr thead .x')).map((x) => x[0]), ['2', '5']); eq(await txt('.cr tbody tr:nth-child(2) td'), ['결', '출', '1', '1']); await shot('book');
   await page.click(M + '[data-pg="span"][data-d="-1"]'); await wait(400); eq(await page.locator('.cr').count(), 0); assert.match(await page.innerText(M + '.st'), /출석부가 없습니다/);
 });
+await t('같은 속성은 어디서나 같은 얼굴: 학생 그림 = 상태 색 · 상태 = 점 + 글자 · 못 고치는 이어진 값도 밑줄 · 빈 색은 영역에서', async () => {
+  const f = (key, o) => Object.assign({ key, name: key, section: '기본', seq: 1, input: '글' }, o), S0 = { nav: 'tab', pages: [], tabs: [], views: ['표'], sections: [{ key: '기본', name: '기본' }], icon: 'M3 3h7v7H3z' }, 학생 = f('학생', { input: '고르기', at: '학생id', link: '학생/학생 목록', lock: true, ro: '여기서 못 바꿉니다' });
+  F.spec.push({ key: '클래스', name: '클래스', icon: 'M3 3h7v7H3z', menus: [{ ...S0, key: '클래스/수강학생', name: '수강학생', view: '수강목록', noun: '수강', title: '제목', fields: [학생, f('상태', { ro: '자동으로 정해집니다' }), f('클래스', { input: '고르기', at: '클래스id', link: '클래스/클래스 목록', ro: '여기서 못 바꿉니다' })], badge: '상태' },
+    { ...S0, key: '클래스/시간표', name: '시간표', view: '시간표목록', views: ['격자'], part: '주간시간표', noun: '시간표', title: '클래스', fields: [f('클래스', { input: '고르기', pick: '클래스목록', at: '클래스id', c: 'class_id' }), f('요일')] }] });
+  F.DB['수강목록'] = [['s1', '예시 하나', '수강'], ['s2', '예시 둘', '수강예정'], ['s3', '예시 셋', '종료']].map(([id, n, 상태], i) => ({ row: 'e' + i, 제목: n + ' 수강', 학생: n, 학생id: id, 상태, 클래스: '예시 수학 A', 클래스id: 'c1' }));
+  F.DB['클래스목록'].forEach((x) => { x.색 = ''; }); F.DB['영역목록'].forEach((x) => { x.색 = '보라'; }); F.DB['시간표목록'] = [{ row: 't1', 클래스: '예시 수학 A', 클래스id: 'c1', 요일: '월', 시작: '16:00:00', 끝: '17:00:00' }];
+  const dots = (s) => page.locator(M + s).evaluateAll((L) => Object.fromEntries(L.map((e) => [e.closest('.tb-row').textContent.match(/예시 (하나|둘|셋|넷)/)[0], e.style.getPropertyValue('--bg')])));
+  await enter('?menus=all' + at('학생', '학생 목록')); await ready(); await page.click(M + '.pl-c.cut'); await wait(); const home = await dots('.tb-row .ri'); assert.equal(new Set(Object.values(home)).size, 3);
+  await enter('?menus=all' + at('클래스', '수강학생')); await ready(); eq(await dots('.tb-row .ri'), Object.fromEntries(Object.entries(home).filter(([k]) => k !== '예시 넷'))); eq(Object.values(await dots('.tb-row .pk-dot')), ['var(--파랑-5)', 'var(--초록-5)', 'var(--빨강-5)']);
+  eq(await page.locator(M + '.tb-row .cl-ln').count(), 6); await shot('same'); await page.locator(M + '.tb-row .pk-st').first().click(); await wait(); assert.match(await page.locator('.if-v.ln .in-t').first().evaluate((e) => getComputedStyle(e).textDecorationLine), /underline/); eq(await page.locator('.as .pk-dot').first().evaluate((e) => e.style.getPropertyValue('--bg')).catch(() => 'var(--파랑-5)'), 'var(--파랑-5)');
+  await enter('?menus=all' + at('클래스', '시간표')); await page.waitForSelector('.cx-k'); eq(await page.locator('.cx-k').evaluate((e) => e.style.getPropertyValue('--bg')), 'var(--칩-보라-바탕)');
+});
 eq(errs, [], '쪽 오류'); console.log('\n통과 ' + good + ' · 실패 ' + bad); await browser.close(); srv.close(); process.exit(bad ? 1 : 0);

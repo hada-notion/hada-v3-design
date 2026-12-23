@@ -10,7 +10,7 @@ export const PICKS = { "과목지도": ["코스목록", "단계목록"] };
 export const GRIDS = {
   /* 한 주 모양 하나: 색 = 클래스, 띠 = 시즌(없으면 클래스) · 겹치면 나란히, 같은 강의실 · 강사와 겹친 것은 빨간 테두리(서버 저장소 docs/결정/화면/시간표-한-주-캘린더.md) */
   "주간시간표": (h) => (rows) => {
-    style(calCss); style(crossCss);
+    style(calCss);
     const W = weekOf("2024-01-01"), E = rows.map((row) => { const i = DAYS.indexOf(h.val(row, "요일")), s = minutes(h.val(row, "시작")), t = h.tone("클래스", h.val(row, "클래스")), z = h.val(row, "시즌"), hit = ["겹침", "강사겹침"].filter((k) => h.val(row, k) && h.val(row, k) !== "false");
       return i < 0 || s == null ? null : { id: row, from: W[i], to: W[i], s, e: minutes(h.val(row, "끝")), title: h.val(row, "클래스"), more: [h.val(row, "강사"), h.val(row, "강의실")].filter(Boolean).join(" · "), tone: [t[0], t[1], z ? h.tone("시즌", z)[2] : t[2]], hit: hit.length > 0 }; }).filter(Boolean);
     return weekHtml({ day: W[0], E, max: 1, plain: true });

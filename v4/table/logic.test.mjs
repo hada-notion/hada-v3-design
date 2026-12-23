@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { init, on, view, cellAt, rowWindow, colWindow, cellFit, rowScroll, arrange, headMenu, chips } from './logic.mjs';
+import { init, on, view, cellAt, rowWindow, colWindow, rowScroll, arrange, headMenu, chips } from './logic.mjs';
 
 const ROWS = ['r1', 'r2', 'r3', 'r4'];
 const COLS = [
@@ -403,11 +403,7 @@ test('보이는 열: 12개를 넘을 때만 · 좌우 2칸 여유', () => {
   assert.deepEqual(colWindow(W, { left: 850, w: 500 }), { on: true, a: 6, b: 16 });
 });
 
-test('굴리기 계산: 가려진 칸만큼 옆으로 밀기(cellFit) · 안 그린 줄로 굴리기(rowScroll)', () => {
-  assert.equal(cellFit({ left: 500, right: 600 }, { left: 0, right: 800 }), 0);
-  assert.equal(cellFit({ left: 760, right: 900 }, { left: 0, right: 800 }), 116);
-  assert.equal(cellFit({ left: 700, right: 760 }, { left: 0, right: 800 }, 240), 156);   /* 값 목록 폭까지 보이게 */
-  assert.equal(cellFit({ left: 150, right: 900 }, { left: 0, right: 800 }), 10);   /* 왼쪽 140은 남김 */
+test('굴리기 계산: 안 그린 줄로 굴리기(rowScroll)', () => {
   assert.equal(rowScroll(5, 45, { top: 0, h: 450, hh: 41 }), null);
   assert.equal(rowScroll(50, 45, { top: 0, h: 450, hh: 41 }), 41 + 50 * 45 + 45 - 450);
   assert.equal(rowScroll(2, 45, { top: 900, h: 450, hh: 41 }), 90);

@@ -15,6 +15,7 @@ import { N } from "../values/values.js";
 export const cellCss = css`
 .cl-lead{display:flex;align-items:center;gap:var(--간격-기본);min-width:0}
 .cl-t{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.cl-ln{text-decoration:underline;text-underline-offset:var(--간격-2)}
 .cl-dim{color:var(--회색-5)}
 .cl-bad{position:absolute;inset:var(--칸선);z-index:var(--층-겹침-위);box-shadow:inset 0 0 0 var(--선-1) var(--빨강-7);pointer-events:none}
 .ed .cl-bad{display:none}
@@ -46,6 +47,7 @@ export function cellOpen(c, req, x) {
 export function cellHtml(c, v, x) {
   const I = inputOf(c), est = x.est || "";
   let h = I.cell ? I.cell(c, v) : null;
+  if (c.link && h && !est && !x.bad) { style(cellCss); h = '<span class="cl-t cl-ln">' + h + "</span>"; }   /* 이어진 값 = 밑줄 */
   if (!x.icon && !est && !x.bad) return h;
   [rowIconCss, cellCss].forEach(style);
   if (x.bad) h = '<span class="cl-t">' + esc(x.bad.t) + "</span>";
