@@ -9,9 +9,9 @@
 //   edits 한 번은 20칸까지라 넘으면 나눠 보낸다. 거절된 묶음은 한 줄씩 다시 보내 맞는 줄은 들어가게 하고, 답이 끊기면 그 뒤는 보내지 않는다. 저장 못 한 칸의 화면 글은 S 로 되돌린다.
 //   휴지통 · 되살리기는 한 번에 200줄까지라 넘으면 나눠 보내고, 거절된 데서 멈춘다(done = 거기까지).
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 5-4(create · slice) · 5-8 · 5-18(trashPreview · trash · restore · need_confirm) · 판 129(edits · eq). 확인 창 글 · 연결 문구 = tools/srv-rows.js srvTrashAsk · srvSay
-import { EST } from "../paste/own.mjs?v=0ed956f4";
-import { cond, whereOf } from "../core/cond.mjs?v=0ed956f4";
-import { dayOf, pieces } from "../core/span.mjs?v=0ed956f4";
+import { EST } from "../paste/own.mjs?v=f52dfe26";
+import { cond, whereOf } from "../core/cond.mjs?v=f52dfe26";
+import { dayOf, pieces } from "../core/span.mjs?v=f52dfe26";
 
 const MANY = 200, WAIT = 30000;   /* 휴지통 한 번에 보낼 줄 = 한 번에 다시 읽을 줄 · 새 줄의 답을 기다리는 때(ms) */
 const LOST = "로그인 정보 없음", BLUR = "확인하지 못함";   /* server.js 의 글: 보내기 전에 로그인이 끊김 · 답을 읽지 못함 */
@@ -42,7 +42,7 @@ CODEC.month = { as: (t) => t.slice(0, 7).replace("-", "."), to: (t) => { const m
 const bits = (t) => (t.replace(/^\{|\}$/g, "").match(/"(?:\\.|[^"\\])*"|[^,]+/g) || []).map((x) => (x[0] === '"' ? x.slice(1, -1).replace(/\\(.)/g, "$1") : x));
 export const idsOf = (t) => (t[0] === "{" ? bits(t) : t.split(", ")).filter(Boolean);   /* 줄 id 가 하나든 여럿이든 → [id] */
 const wrap = (L) => "{" + L.map((x) => (/[{},"\\\s]/.test(x) ? '"' + x.replace(/(["\\])/g, "\\$1") + '"' : x)).join(",") + "}";
-export const listCodec = (nameOf, idOf) => ({ none: "{}", as: (t) => bits(t).map(nameOf || ((x) => x)).filter(Boolean).join(", "), to: (t) => { const L = t.split(", ").map(idOf || ((v) => ({ v }))), no = L.find((x) => x.why); return no || { v: wrap(L.map((x) => x.v)) }; } });
+export const listCodec = (nameOf, idOf) => ({ none: "{}", as: (t) => idsOf(t).map(nameOf || ((x) => x)).filter(Boolean).join(", "), to: (t) => { const L = t.split(", ").map(idOf || ((v) => ({ v }))), no = L.find((x) => x.why); return no || { v: wrap(L.map((x) => x.v)) }; } });
 /* 시각 'HH:MM' · 파일은 이름만(보기만) */
 CODEC.clock = { as: (t) => t.slice(0, 5), to: (t) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(t) ? { v: t } : { why: "09:00 꼴로 적어 주세요" }) }; CODEC.file = { as: (t) => t.split("/").pop() };
 CODEC.bool.none = "false"; CODEC.list = listCodec();   /* none = 비웠을 때 보낼 값(없으면 null) */
@@ -67,7 +67,8 @@ export function serverRows(call, o) {
   // ── 읽기 ──
   function keep(x) {
     const row = keyOf(x.row), C = x.cells, T = {}, d = D.get(row) || {}; raw.set(row, C); S.set(row, T); stale.delete(row);
-    Object.keys(o.cols).forEach((k) => { if (!C[k]) return; const t = cellText(C[k]), c = o.cols[k]; T[k] = c.as && t !== "" ? codec(c).as(t) : t; });
+    /* 줄 id 여럿을 이름으로 보이는 칸은 이은 이름 글이 아니라 id 칸(at)에서 읽음 */
+    Object.keys(o.cols).forEach((k) => { if (!C[k]) return; const c = o.cols[k], t = cellText((c.multi && typeof c.as === "object" && C[c.at]) || C[k]); T[k] = c.as && t !== "" ? codec(c).as(t) : t; });
     D.set(row, Object.assign({}, T, Object.fromEntries(Object.keys(d).filter((k) => pend.has(at(row, k))).map((k) => [k, d[k]]))));
     return row;
   }
