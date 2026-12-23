@@ -7,22 +7,20 @@ import { icon } from "../icons/icon.js";
 import { segCss } from "../page/seg.js";
 import { tabsCss } from "../page/tabs.js";
 import { stateCss } from "../page/state.js";
-import { menuCss } from "../core/menu.js";
 import { docCss } from "./doc.js";
 import { chartCss } from "./chart.js";
 export const fontCss = '@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap")';
-export const reportCss = segCss + tabsCss + stateCss + menuCss + docCss + chartCss + css`
+export const reportCss = segCss + tabsCss + stateCss + docCss + chartCss + css`
 body{margin:0;background:var(--회색-1);color:var(--회색-9);font-family:var(--글꼴-기본);font-size:var(--글자-16);-webkit-text-size-adjust:100%}
-.rp{min-height:100dvh;padding-bottom:calc(var(--간격-88) + env(safe-area-inset-bottom))}
+.rp{min-height:100dvh;padding-bottom:var(--간격-60)}
+.rp.in{padding-bottom:calc(var(--간격-88) + env(safe-area-inset-bottom))}
 .rp button{font-family:inherit;color:inherit}
 .rp :is(button,a):focus-visible{outline:var(--선-초점);outline-offset:calc(var(--선-굵게) * -1)}
 .rp-hd{position:sticky;top:0;z-index:var(--층-고정-위);height:var(--틀-상단);box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-붙임);padding:0 var(--간격-기본);border-bottom:var(--선-구분);background:var(--회색-1);font-size:var(--글자-16)}
 .rp-ib{flex:none;width:var(--크기-44);height:var(--크기-44);padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .rp-ib:disabled{color:var(--회색-3);cursor:default}
-.rp-hd>span{flex:none;padding:0 var(--간격-기본);color:var(--회색-6)}
-.rp-cl{min-width:0;height:var(--크기-44);padding:0 var(--간격-기본);border:0;background:transparent;display:flex;align-items:center;gap:var(--간격-붙임);font-size:var(--글자-16);font-weight:var(--굵기-700);cursor:pointer}
-.rp-cl>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rp-cl>svg{flex:none}
+.rp-hd>:is(span,b){flex:none;padding:0 var(--간격-기본);font-weight:var(--굵기-400);color:var(--회색-6)}
+.rp-hd>b{flex:0 1 auto;min-width:0;font-weight:var(--굵기-700);color:var(--회색-9);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rp-nav{position:fixed;left:0;right:0;bottom:0;z-index:var(--층-고정);display:flex;padding:var(--간격-붙임) var(--간격-붙임) calc(var(--간격-붙임) + env(safe-area-inset-bottom));border-top:var(--선-구분);background:var(--회색-1)}
 .rp-nav>*{flex:1;min-width:0;height:var(--크기-52);padding:0;border:0;border-radius:var(--모서리-4);background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--간격-붙임);font-size:var(--글자-12);font-weight:var(--굵기-500);color:var(--회색-6)!important;white-space:nowrap;text-decoration:none;cursor:pointer}
 .rp-nav>[aria-current="page"]{font-weight:var(--굵기-700);color:var(--강조)!important}
@@ -109,8 +107,8 @@ button.rp-c{cursor:pointer}
 .rp-pr{display:none}
 .rp>.st{max-width:var(--창폭-작은);margin:0 auto;padding:var(--간격-88) var(--간격-틀)}
 /* 넓은 꼴(폰보다 넓음): 왼쪽 세로 탭 · 가운데 본문 · 대문은 두 단 */
-[data-wide="1"] .rp{padding:0 0 var(--간격-60) var(--크기-200)}
-[data-wide="1"] .rp-hd{margin-left:calc(var(--크기-200) * -1);padding:0 var(--간격-묶음)}
+[data-wide="1"] .rp.in{padding:0 0 var(--간격-60) var(--크기-200)}
+[data-wide="1"] .in>.rp-hd{margin-left:calc(var(--크기-200) * -1)}
 [data-wide="1"] .rp-nav{right:auto;top:var(--틀-상단);width:var(--크기-200);box-sizing:border-box;flex-direction:column;padding:var(--간격-묶음) var(--간격-칸여백);border-top:0;border-right:var(--선-구분)}
 [data-wide="1"] .rp-nav>*{flex:none;height:var(--크기-48);flex-direction:row;justify-content:flex-start;gap:var(--간격-칸여백);padding:0 var(--간격-칸여백);font-size:var(--글자-15)}
 [data-wide="1"] .rp-nav>[aria-current="page"]{background:var(--강조-연함)}
@@ -120,7 +118,7 @@ button.rp-c{cursor:pointer}
 [data-wide="1"] .rp-c7:not(.h)>.rp-c{height:var(--크기-60)}
 @media print{
 .rp-hd,.rp-nav,.rp-bt,.rp-go,.rp .pt,.rp-pm,.rp .sg,.rp-at,.rp-m>h1,.rp-s1{display:none!important}
-.rp,[data-wide="1"] .rp{padding:0}
+.rp.rp,[data-wide="1"] .rp.in{padding:0}
 [data-wide="1"] .rp-m,.rp-m{max-width:none;padding:0}
 .rp-cut{max-height:none}
 .rp-pr{display:block;padding-bottom:var(--간격-묶음);border-bottom:var(--선-굵게) solid var(--회색-9);line-height:1.6}
