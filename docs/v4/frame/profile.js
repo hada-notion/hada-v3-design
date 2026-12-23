@@ -2,9 +2,9 @@
 //   profileBtn({ name, init, img, open }) · profileMenu({ name, init, img, mail, role, tone, where }) → 글
 //   눌림 이름(data-act): prof(단추) · profx(닫기 바탕 · 내 프로필 · 내 알림 설정 · 하다에 문의하기) · logout
 // 원본: project/Full.dc.html ▼틀:위 122줄(prof-btn) · 126~141줄(prof-menu)
-import { css, esc } from "../core/dom.js?v=a00723db";
-import { icon } from "../icons/icon.js?v=a00723db";
-import { shut, box, line } from "./popover.js?v=a00723db";
+import { css, esc } from "../core/dom.js?v=bdc6a08f";
+import { icon } from "../icons/icon.js?v=bdc6a08f";
+import { shut, box, line } from "./popover.js?v=bdc6a08f";
 export const profileCss = css`
 .pf-btn{height:var(--크기-44);display:flex;align-items:center;gap:var(--간격-기본);padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-4);background:transparent;cursor:pointer;font-family:inherit}
 .pf-btn[aria-expanded="true"]{background:var(--회색-2)}
@@ -28,6 +28,6 @@ const face = (o) => '<span class="pf-face"' + (o.img ? ' style="--img:url(&quot;
 export const profileBtn = (o) => '<button type="button" class="pf-btn" data-part="프로필 단추" data-act="prof" aria-haspopup="menu" aria-expanded="' + (o.open ? "true" : "false") + '" aria-label="내 프로필 메뉴">' + face(o) + '<span class="pf-name">' + esc(o.name) + "</span>" + icon("down", 16, 2) + "</button>";
 const item = (act, ic, label, note) => '<button type="button" role="menuitem" class="pf-item" data-act="' + act + '">' + icon(ic, 18) + label + (note ? "<i></i><small>" + note + "</small>" : "") + "</button>";
 export const profileMenu = (o) => shut("profx") + box("내 프로필", '<div class="pf-who">' + face(o) + '<span class="pf-id"><b>' + esc(o.name) + "</b><span>" + esc(o.mail) + '</span></span><span class="pf-role" style="--bg:var(--' + o.tone[0] + ");--ink:var(--" + o.tone[1] + ')">' + esc(o.role) + "</span></div>" +
-  '<div class="pf-where">하다학원 · ' + esc(o.where) + "<br>Google 계정으로 로그인됨</div>" +
+  '<div class="pf-where">' + esc((o.aca || "학원") + " · " + o.where) + "<br>Google 계정으로 로그인됨</div>" +
   item("profx", "user", "내 프로필") + item("profx", "bell", "내 알림 설정", "나에게 오는 알림") + item("profx", "chat", "하다에 문의하기") +
   line() + item("logout", "out", "로그아웃"), "pf-menu", "프로필 메뉴");

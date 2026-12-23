@@ -11,16 +11,16 @@
 // 닫힌 모습: 상태(선택지의 dot) = 점 + 글자 · 옵션 = 색 칩(고정 10색 · 색 이름은 선택지의 c · '없음' = 글만) · 이어진 값(kind 가 있는 값) = 밑줄 글. 자리가 무엇인지 모른다.
 // 모양 원본: tools/parts/tpl/pick-rows.html(줄 높이 32 · 묶음 머리 · 방향키 자리 바탕 · ✓) · tools/menus/parts/opt-lib.js optChipCss(칩 24 · 좌우 8 · 모서리 6 · 12/600) · tools/menus/parts/core/04-js.txt OPTPAL0(10색)
 //   · tools/menus/parts/title-row.html 칸 목록 상자(안쪽 4 · 모서리 큰 · 팝오버 그림자 · 폭 320까지) · 찾기 칸 · 손잡이 · ✓ · ⋯ = 시안 Inputs ③(대표 261223). ⋯ 판의 색 줄 = 색 입력기와 같은 것
-import { css, esc, put, style } from "../../core/dom.js?v=a00723db";
-import { place } from "../../core/pop.js?v=a00723db";
-import { icon } from "../../icons/icon.js?v=a00723db";
-import { linked } from "../../icons/rowicon.js?v=a00723db";
-import { people } from "../../icons/avatar.js?v=a00723db";
-import { colorInput } from "../color/draw.js?v=a00723db";
-import { soft } from "../color/logic.mjs?v=a00723db";
-import { ownOf } from "../color/own.mjs?v=a00723db";
-import { faceCss } from "../face.js?v=a00723db";
-import * as L from "./logic.mjs?v=a00723db";
+import { css, esc, put, style } from "../../core/dom.js?v=bdc6a08f";
+import { place } from "../../core/pop.js?v=bdc6a08f";
+import { icon } from "../../icons/icon.js?v=bdc6a08f";
+import { linked } from "../../icons/rowicon.js?v=bdc6a08f";
+import { people } from "../../icons/avatar.js?v=bdc6a08f";
+import { colorInput } from "../color/draw.js?v=bdc6a08f";
+import { soft } from "../color/logic.mjs?v=bdc6a08f";
+import { ownOf } from "../color/own.mjs?v=bdc6a08f";
+import { faceCss } from "../face.js?v=bdc6a08f";
+import * as L from "./logic.mjs?v=bdc6a08f";
 
 export const pickCss = css`
 .pk{border-radius:var(--모서리-4);box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-붙임);min-width:0;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);outline:none;cursor:pointer;font-size:var(--글자-14);color:var(--회색-9)}
@@ -47,6 +47,7 @@ export const pickCss = css`
 .pk-row.off{cursor:default}
 .pk-st{display:inline-flex;align-items:center;gap:var(--간격-6);min-width:0}
 .pk-dot{flex:none;width:var(--간격-기본);height:var(--간격-기본);border-radius:var(--모서리-둥근);background:var(--bg)}
+.pk-note{flex:none;white-space:nowrap;color:var(--회색-7);margin-right:var(--간격-6)}
 .pk-t{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .pk-meta{flex:none;font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-6)}
 .pk-ck{flex:none;margin-left:auto;display:inline-flex;color:var(--강조)}
@@ -79,21 +80,23 @@ const tone = (name) => (name === "없음" ? "transparent" : "var(--" + name + ")
 const IC = 16, IC_S = 14, CK_W = 2.6, DOT_W = 3, PULL = 12;   /* 아이콘 크기 · ✓ 굵기 · 손잡이 점 굵기 · 끄는 줄이 목록 밖일 때 한 번에 굴리는 양 */
 const list = (o) => (typeof o.opts === "function" ? o.opts() : o.opts) || [];
 const editOf = (o) => (typeof o.edit === "function" ? o.edit() : o.edit) || null;
-const state = (o, v) => { const E = editOf(o); return L.init(Object.assign({}, o, { v, opts: list(o), edit: !!E, named: !!(E && E.name), add: !!(E && E.add) })); };
+const plain = (Q) => Q.length > 0 && Q.every((x) => x && x.c === "없음");   /* 열 이름 · 조건처럼 옵션이 아닌 목록 */
+const state = (o, v) => { const E = editOf(o), Q = list(o); return L.init(Object.assign({}, o, { v, opts: Q, edit: !!E, sys: o.sys == null ? !E && !plain(Q) : o.sys, named: !!(E && E.name), add: !!(E && E.add) })); };   /* 고칠 길(edit)이 없는 옵션 = 시스템이 정한 목록: 검색 · 손잡이 · ⋯ 는 똑같이 보이고, 쓰면 까닭을 알림(대표 261223 "다 동일하게") */
 const join = (v) => (Array.isArray(v) ? v.join(", ") : v);
 
 export const PERSON = "사람";   /* 선택지의 mark 가 이것이면 아이콘 대신 사람 동그라미 */
+export const LOGO = "로고:";   /* mark 가 이 글로 시작하면(뒤 = 아이콘 이름) 그 관이 올린 로고, 없으면 아이콘 */
 /* 값 하나: 이어진 값 = 표지(mark 아이콘 이름 · c 주인 색) + 밑줄 글 · 상태(선택지의 dot) = 점 + 글자(대표 261223) · 옵션 = 색 칩(색 '없음' = 칩 없이 글 — 열 이름 · 조건처럼 옵션이 아닌 목록) */
 function one(p, ln) {
   if (p.mark === PERSON) return people(p.t);
-  if (p.kind) { const name = '<span class="pk-link"' + (ln == null ? "" : ' data-ln="' + ln + '"') + ">" + esc(p.t) + "</span>"; return p.mark ? linked({ icon: p.mark, tone: toneOf(p.c) }, name) : name; }
+  if (p.kind) { const name = '<span class="pk-link"' + (ln == null ? "" : ' data-ln="' + ln + '"') + ">" + esc(p.t) + "</span>"; return p.mark ? linked(p.mark.startsWith(LOGO) ? { icon: p.mark.slice(LOGO.length), tone: toneOf(p.c), logo: p.t } : { icon: p.mark, tone: toneOf(p.c) }, name) : name; }
   if (p.c === "없음") return '<span class="pk-t">' + esc(p.t) + "</span>";
   const c = toneOf(p.c);
   if (p.dot) return '<span class="pk-st"><span class="pk-dot" style="--bg:' + tone(c[2]) + '"></span><span class="pk-t">' + esc(p.t) + "</span></span>";
   return '<span class="pk-chip" style="--bg:' + tone(c[0]) + ";--ink:" + tone(c[1]) + '">' + esc(p.t) + "</span>";
 }
-const many = (picked, link) => picked.map((p, i) => one(p, link ? i : null)).join("");   /* link = 누르면 갈 자료가 있는 열(밑줄 · 몇째 이름인지) */
-export function pickCell(o, v) { style(faceCss); style(pickCss); return many(L.view(state(o || {}, v)).picked, o && o.link); }
+const many = (picked, link, notes) => picked.map((p, i) => one(p, link ? i : null) + (notes && notes[p.t] ? '<span class="pk-note">' + esc(notes[p.t]) + "</span>" : "")).join("");   /* link = 누르면 갈 자료가 있는 열(밑줄 · 몇째 이름인지) */
+export function pickCell(o, v) { style(faceCss); style(pickCss); return many(L.view(state(o || {}, v)).picked, o && o.link, o && o.notes); }
 
 export const pickSay = (o, v) => L.view(state(o, v)).text;
 
@@ -208,6 +211,7 @@ export function pickInput(host, o, cb) {
       else if (f.t === "reorder") send1((E) => E.order(f.order));
       else if (f.t === "remove") send1((E) => E.remove(f.v));
       else if (f.t === "edit") send1((E) => (f.name ? E.name(f.v, f.name) : E.color(f.v, f.c)), f.name && f.v, f.name);
+      else if (f.t === "make" && o.make && o.make.run) o.make.run(f.text);   /* 없는 이름 = 그 자리에서 더하고 고름(자리가 함) */
       else if (f.t === "notice") note(f.text);
       else say(f);
     }
@@ -231,7 +235,7 @@ export function pickInput(host, o, cb) {
     val = join(s.val); paint(); run(r.fx, ev);
   }
   function clear() {   /* 고른 채 지우기 = 값 비우기 */
-    if (s.ro) { step({ type: "open" }); return; }
+    if (s.ro) { note(typeof s.ro === "string" ? s.ro : L.view(s).iconTitle); return; }
     if (val === "") return;
     val = ""; s = state(o, val); paint(); say({ t: "save", v: "" });
   }

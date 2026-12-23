@@ -1,15 +1,15 @@
 // 딸린 목록 — 정보 줄 사이에 끼우는 두 줄 리스트(그 줄에 딸린 것: 학적 · 보호자 · 형제 …)와 그 줄을 더하고 고치는 작은 창(view/sub-win.js). 폭은 놓인 자리를 따라간다. 어느 메뉴인지 모른다.
 //   subList(host, D, { row 주인 줄, first 묶음의 첫 것인가, run(일) 일을 메뉴 표의 되돌리기 한 줄로 보냄(view/page.js runJob), notice, go(줄 열쇠) 다른 줄로(개별 페이지에서는 그 개별 페이지 · 보조창에서는 한 단계 들어감), goText 그 단추 글(없으면 선언의 label) }) → { editing(), destroy() }
 //     D(딸린 목록 선언) = { key 이름표, title 작은 제목(없어도 됨), noun 줄 이름, cols [작은 창의 열 선언], live(주인 줄) → { m, off() } }
-//     m(살아 있는 값) = { state(), load(), watch(fn) — server/side-rows.mjs · rows() [줄], line(줄) → { t 첫 줄, s 둘째 줄(빈 글이면 없음), c 오른쪽 꼬리표, on 강조색 꼬리표 },
+//     m(살아 있는 값) = { state(), load(), watch(fn) — server/side-rows.mjs · rows() [줄], line(줄) → { t 첫 줄, s 둘째 줄(빈 글이면 없음), c 오른쪽 꼬리표, on 강조색 꼬리표, mark 글 앞 표지 HTML(rowicon.js linkMark) },
 //                       cols(줄) 그 줄에만 쓰는 열 선언(없으면 cols 대로), go(줄) → { label, row } 작은 창 맨 아래 단추와 그것이 여는 개별 페이지의 줄 열쇠 · 다른 메뉴의 자료면 { label, to 갈 자리 } · 없으면 null(없으면 함수도 없음), now(줄) 저장되어 바뀐 지금 열쇠, value(줄, 칸), opts(줄, 칸) → 그 칸의 선택지(없으면 열 선언대로),
 //                       add() → 아직 목록에 없는 새 줄, change(줄, 칸, 값, run) → 창을 닫을 일이면 true, leave(줄) 창을 닫음 → 저장 안 하고 버렸으면 그 까닭, drop(줄, run) 없으면 삭제 단추 없음, start(누른 단추, run) 있으면 [추가]가 새 줄 창 대신 이것을 부름(add 도 없으면 추가 단추 없음), tap(줄) 있으면 줄을 누를 때 작은 창 대신 부름(파일 열기), none 줄이 없을 때의 글, out { tip, run(줄, run) } 줄 끝 ×(묻지 않고 바로 빼기 — 없으면 단추 없음) }
 //   줄을 빨리 넘기는 동안에는 읽지 않게 잠깐 머문 뒤에 읽음
 //   D 에 draw(놓을 자리, o) 가 있으면 그것이 그림(o.row 주인 줄 · o.me 내 이름 · o.notice) → { editing(), destroy() }
 // 모양 원본: 서버 저장소 test/screen/aside-window.html(대표 261223 — 결정 정보-탭-학적-가족은-목록과-작은창)
-import { css, esc, put, style } from "../core/dom.js?v=a00723db";
-import { icon } from "../icons/icon.js?v=a00723db";
-import { LATE, subWin } from "./sub-win.js?v=a00723db";
+import { css, esc, put, style } from "../core/dom.js?v=bdc6a08f";
+import { icon } from "../icons/icon.js?v=bdc6a08f";
+import { LATE, subWin } from "./sub-win.js?v=bdc6a08f";
 
 export const listCss = css`
 .sl-h{padding:var(--간격-칸여백) 0 var(--간격-기본);color:var(--회색-6)}
@@ -33,7 +33,7 @@ export const listCss = css`
 .sl-add:hover,.sl-add:focus-visible,.sl-add.on{color:var(--회색-9);outline:none}
 `;
 const STAY = 200;   /* 이만큼 머문 줄만 읽음(ms) */
-export const rowHtml = (k, x, on, out) => '<div class="sl-r' + (on ? " on" : "") + '" data-k="' + esc(k) + '"><button type="button" class="sl-b"><span class="sl-m"><span class="sl-1">' + esc(x.t) + "</span>" + (x.s ? '<span class="sl-2">' + esc(x.s) + "</span>" : "") + "</span>" + (x.c ? '<span class="sl-c' + (x.on ? " on" : "") + '">' + esc(x.c) + "</span>" : "") + "</button>" + (out ? '<button type="button" class="sl-x" aria-label="' + esc(x.t + " " + out.tip) + '" title="' + esc(out.tip) + '">' + icon("x", 14, 2) + "</button>" : "") + "</div>";
+export const rowHtml = (k, x, on, out) => '<div class="sl-r' + (on ? " on" : "") + '" data-k="' + esc(k) + '"><button type="button" class="sl-b">' + (x.mark || "") + '<span class="sl-m"><span class="sl-1">' + esc(x.t) + "</span>" + (x.s ? '<span class="sl-2">' + esc(x.s) + "</span>" : "") + "</span>" + (x.c ? '<span class="sl-c' + (x.on ? " on" : "") + '">' + esc(x.c) + "</span>" : "") + "</button>" + (out ? '<button type="button" class="sl-x" aria-label="' + esc(x.t + " " + out.tip) + '" title="' + esc(out.tip) + '">' + icon("x", 14, 2) + "</button>" : "") + "</div>";
 
 export function subList(host, D, o) {
   if (D.draw) return D.draw(host, o);   /* 목록이 아닌 부품(댓글)은 스스로 그림 */

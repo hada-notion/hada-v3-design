@@ -16,9 +16,11 @@ const T = {
   noHit: (q) => "'" + q + "' 찾는 결과가 없습니다",
   add: (q) => "'" + q + "' 추가",
   make: (kind) => (kind ? kind + ' ' : '') + '새로 만들기',
+  makeNow: (t, kind) => "'" + t + "' " + (kind ? kind + ' ' : '') + '추가',   // 만들러 가지 않고 그 자리에서 더함(make.run)
   fixed: '이 목록의 순서는 여기서 바꿀 수 없습니다',
   sysColor: '색은 시스템이 정한 대로 따릅니다',
   sysOrder: '순서는 시스템이 정한 대로 따릅니다',
+  sysLink: '이름 · 색 · 순서는 그 자료의 메뉴에서 정합니다',
   dup: '같은 이름이 이미 있습니다',
   long: '이름은 30자까지 쓸 수 있습니다',
   count: (n) => n + '개 고름',
@@ -61,15 +63,15 @@ export function init(o) {
     opts: leadFirst((o.opts || []).map((x) => optOf(x, kind)), lead), lead, kind,
     find: o.find === true || o.find === false ? o.find : 'auto',
     recentOn: Array.isArray(o.recent), recent: (o.recent || []).map(str).slice(0, RECENT_MAX),
-    add: !!o.add, make: o.make ? { kind: str((o.make && o.make.kind) || kind) } : null,
+    add: !!o.add && !o.ro, make: o.make && !o.ro ? Object.assign({ kind: str((o.make && o.make.kind) || kind) }, o.make.run ? { now: true } : {}) : null,
     all: o.all ? { t: str((o.all && o.all.t) || T.all) } : null,
     edit: !!o.edit, sys: !!o.sys, named: !!o.named, menu: null, label: str(o.label), empty: str(o.empty),
-    ro: o.ro || false, roKind: o.roKind === '자동' ? '자동' : '고정',
+    ro: o.ro || false, peek: !!o.peek, roKind: o.roKind === '자동' ? '자동' : '고정',
     open: false, q: '', act: null,
   };
 }
 
-const findOn = (s) => s.find === true || (s.find !== false && (s.edit || !!s.kind || s.opts.length > FIND_OVER));   /* 이어진 값(kind)은 자꾸 늘어나는 목록이라 늘 찾기 칸(대표 261223) */
+const findOn = (s) => s.find === true || (s.find !== false && (s.edit || s.sys || !!s.kind || s.opts.length > FIND_OVER));   /* 이어진 값(kind)은 자꾸 늘어나는 목록이라 늘 찾기 칸(대표 261223) */
 const has = (s, v) => (s.multi ? s.val.includes(v) : s.val === v);
 const hit = (x, lo) => (x.t + ' ' + x.meta + ' ' + x.sub).toLowerCase().indexOf(lo) >= 0;
 
@@ -86,7 +88,7 @@ function rowsOf(s) {
     s.opts.filter((x) => hit(x, lo)).forEach((x) => R.push({ key: 'o:' + x.v, type: 'opt', x, head: '' }));
     if (!s.opts.some((x) => x.t === qt)) {
       if (s.add) R.push({ key: 'add', type: 'add', v: qt, t: T.add(qt), head: '' });
-      if (s.make) R.push({ key: 'make', type: 'make', v: qt, t: T.make(s.make.kind), head: '' });
+      if (s.make) R.push({ key: 'make', type: 'make', v: qt, t: s.make.now ? T.makeNow(qt, s.make.kind) : T.make(s.make.kind), head: '' });
     }
   }
   return R;
@@ -112,12 +114,12 @@ function startsAt(s, ch, fromStart) {
 }
 
 const shut = (s) => Object.assign({}, s, { open: false, q: '', act: null, menu: null });
-/* 못 고치는 칸: 고르기는 되고, 열려고 하면 열지 않고 이유 한 줄 */
+/* 못 고치는 칸: 고르기는 되고, 열려고 하면 열지 않고 이유 한 줄. peek(상태) = 열어서 어떤 값이 있는지 보여 주고, 다른 값을 고르면 이유 한 줄(대표 261223) */
 const why = (s) => [{ t: 'notice', text: typeof s.ro === 'string' ? s.ro : T.ro }];
 const FX_BACK = [{ t: 'close' }, { t: 'focus', to: 'trigger' }];   // 닫히면 초점은 칸으로 돌아간다
 
 function openUp(s, text) {
-  if (s.ro) return { s, fx: why(s) };
+  if (s.ro && !s.peek) return { s, fx: why(s) };
   const q = findOn(s) ? str(text) : '';
   let n = Object.assign({}, s, { open: true, q, act: null });
   if (text) { const k = startsAt(n, str(text), true); if (k) n = Object.assign(n, { act: k }); }   // 글자로 열면 그 글자로 시작하는 값으로
@@ -126,6 +128,7 @@ function openUp(s, text) {
 
 function pickRow(s, r) {
   if (!r) return { s, fx: [] };
+  if (s.ro) return r.x && has(s, r.x.v) ? { s: shut(s), fx: FX_BACK.slice() } : { s, fx: why(s) };   // 보기만 하는 칸(peek): 지금 값 = 닫기, 다른 값 = 까닭만 알리고 열린 채
   if (r.type === 'all') {   // 필터 '전체' = 고른 값을 모두 비움
     const v = s.multi ? [] : '', n = Object.assign({}, s, { val: v });
     return s.multi ? { s: n, fx: [{ t: 'save', v, all: true }] } : { s: shut(n), fx: [{ t: 'save', v, all: true }].concat(FX_BACK) };
@@ -148,9 +151,10 @@ function pickRow(s, r) {
   return { s: shut(Object.assign({}, n, { val: x.v })), fx: fx.concat(FX_BACK) };
 }
 
+const linkedOf = (s, v) => { const x = s.opts.find((y) => y.v === str(v)); return !!x && !!(x.kind || x.mark); };   /* 다른 자료를 가리키는 줄 */
 /* 끌어 순서 바꾸기: v 줄을 to 줄 자리로. 고정 첫 값 · 목록에 없는 값은 못 옮긴다 */
 function moveRow(s, v, to) {
-  if (s.sys) return { s, fx: [{ t: 'notice', text: T.sysOrder }] };
+  if (s.sys) return { s, fx: [{ t: 'notice', text: s.kind || linkedOf(s, v) ? T.sysLink : T.sysOrder }] };
   v = str(v); to = str(to);
   const i = s.opts.findIndex((x) => x.v === v), j = s.opts.findIndex((x) => x.v === to);
   if (!s.edit || i < 0 || j < 0 || s.lead.includes(v) || s.lead.includes(to)) return { s, fx: [{ t: 'notice', text: T.fixed }] };
@@ -163,7 +167,7 @@ function moveRow(s, v, to) {
 
 /* ⋯ 판(그 옵션의 이름 · 색): v = 열 줄(같은 줄이면 닫음 · 없으면 닫기만), text = 적어 둔 이름 — 달라졌으면 이름을 고치는 효과부터. 못 쓰는 이름이면 알리고 그대로 둠 */
 function menuTo(s, ev) {
-  if (s.sys) return { s, fx: ev.v == null ? [] : [{ t: 'notice', text: T.sysColor }] };
+  if (s.sys) return { s, fx: ev.v == null ? [] : [{ t: 'notice', text: s.kind || linkedOf(s, ev.v) ? T.sysLink : T.sysColor }] };
   const x = s.opts.find((y) => y.v === s.menu), t = str(ev.text).trim(), fx = [];
   if (x && s.named && t && t !== x.t) {
     if (s.opts.some((y) => y.t === t)) return { s, fx: [{ t: 'notice', text: T.dup }] };
@@ -185,7 +189,7 @@ function reopt(s, ev) {
 function tabOut(s, R, go) {
   const r = s.act == null ? null : R.find((x) => x.key === s.act);
   if (r && r.x && r.x.off) return pickRow(s, r);   // 흐린 줄 = 못 고름 + 이유 알림, 닫지 않음
-  if (!r || (s.multi && r.type !== 'add' && r.type !== 'make')) return { s: shut(s), fx: [{ t: 'close' }, { t: go }] };
+  if (!r || s.ro || (s.multi && r.type !== 'add' && r.type !== 'make')) return { s: shut(s), fx: [{ t: 'close' }, { t: go }] };
   const p = pickRow(s, r);
   return { s: shut(p.s), fx: p.fx.filter((f) => f.t !== 'close' && f.t !== 'focus').concat([{ t: 'close' }, { t: go }]) };
 }
@@ -225,7 +229,7 @@ export function on(s, ev) {
     case 'toggle': return s.open ? { s: shut(s), fx: FX_BACK.slice() } : openUp(s, '');
     case 'input': {
       const text = str(ev.text);
-      if (s.ro) return { s, fx: why(s) };
+      if (s.ro && !s.peek) return { s, fx: why(s) };
       if (!s.open) return openUp(s, text);   // 닫힌 칸에서 조합 글자가 오면 그 글로 엶
       return { s: Object.assign({}, s, { q: text, act: null }), fx: [] };
     }

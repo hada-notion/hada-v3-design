@@ -1,16 +1,16 @@
 // 캘린더 계산 — 달의 주, 주마다 막대가 놓일 줄, 겹치는 시간 나누기. 무슨 일정인지는 모른다.
 //   일정 하나 = { from, to 'YYYY-MM-DD', s, e 분(시각이 없으면 null), pri 우선순위(작을수록 위), title … }
-//   monthWeeks(날짜, 주 수(5 = 그 달이 걸친 주 모두), 요일 수) → [[날짜]](월요일 시작) · weekOf(날짜, 요일 수(1 = 그날만)) → [날짜]
+//   monthWeeks(날짜, 주 수(5 = 그 달이 걸친 주 모두), 요일 수) → [[날짜]] · weekOf(날짜, 요일 수(1 = 그날만 · 5 = 평일)) → [날짜]
 //   lanes(일정들, 날짜들, 줄 수) → { bars [{ e, c 시작 칸, n 칸 수, r 줄, prev · next 앞뒤 주로 이어짐 }], more [날마다 못 보인 수] } — 우선순위 → 여러 날 → 시각 → 이름 차례. 넘치는 날은 마지막 줄을 비움
 //   split(그날 시각 있는 일정들, 차례대로인가) → [{ e, i 몇째 칸, n 칸 수 }] 겹치면 나란히 — 보통은 먼저 시작한 것이 왼쪽, 차례대로면 우선순위가 앞선 것이 왼쪽 · bundle(일정들, (일정) → 묶을 값, 섞임) → 같은 날 · 같은 값이고 시각이 겹치는 것끼리 하나({ list 묶인 것 }, 제목 = 값 n개). 값이 없으면 그대로. 바탕 · 띠마다 색이 여럿 섞이면(휴강은 빼고 봄) 섞임 색(대표 261223)
-import { span, step } from "../core/span.mjs?v=a00723db";
+import { span, step, weekday } from "../core/span.mjs?v=bdc6a08f";
 
 export const HOUR = 60, DAY = 24 * HOUR;
-export const weekOf = (day, n = 7) => { const from = n === 1 ? day : span("week", day).from; return Array.from({ length: n }, (_, i) => step("day", from, i)); };
+export const weekOf = (day, n = 7) => { if (n === 1) return [day]; const { from } = span("week", day), W = Array.from({ length: 7 }, (_, i) => step("day", from, i)); return n === 7 ? W : W.filter((d) => weekday(d) % 6); };
 export function monthWeeks(day, n = 5, d = 7) {
   if (n < 5) return Array.from({ length: n }, (_, i) => weekOf(step("week", day, i), d));
   const m = span("month", day), out = [];
-  for (let w = weekOf(m.from); w[0] <= m.to; w = weekOf(step("week", w[0], 1))) if (w[d - 1] >= m.from) out.push(w.slice(0, d));   /* 평일만 보이면 주말뿐인 첫 주는 뺌 */
+  for (let at = span("week", m.from).from; at <= m.to; at = step("week", at, 1)) { const w = weekOf(at, d); if (w[d - 1] >= m.from && w[0] <= m.to) out.push(w); }   /* 평일만 보이면 주말뿐인 첫 주는 뺌 */
   return out;
 }
 const long = (e) => (e.to > e.from ? 0 : 1);

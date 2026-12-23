@@ -2,9 +2,9 @@
 // 원본: 부품 tools/app/gate-parts.js(GP.*) · 모양 tools/build-app.cjs 입구 모양(.g-*, 원본 368~527줄).
 // 걷은 것: 관 외관 사진(ph · phbtn · phdlg · cam — 예시 사진과 기기 저장에 기대던 것) · 배포 매뉴얼 읽기 칸(read · ext · wait) · 꼬리표(tag).
 // 눌림 이름 = data-act, 입력 이름 = data-in. 입구의 글 칸(GP.input) · 로그인 유지 체크(GP.keep)는 여기서만 그린다.
-import { css, esc } from "../core/dom.js?v=a00723db";
-import { icon } from "../icons/icon.js?v=a00723db";
-import { LOGO } from "../icons/logo.js?v=a00723db";
+import { css, esc } from "../core/dom.js?v=bdc6a08f";
+import { icon } from "../icons/icon.js?v=bdc6a08f";
+import { LOGO } from "../icons/logo.js?v=bdc6a08f";
 export const gateCss = css`
 #gate{position:fixed;inset:0;z-index:var(--층-팝오버);display:flex;align-items:center;justify-content:center;background:var(--회색-1-2);color:var(--회색-9);font-family:var(--글꼴-기본);overflow:auto}
 #gate[hidden]{display:none}
@@ -81,7 +81,7 @@ html[data-vw="phone"] .g-rlogo,html[data-vw="tablet"] .g-rlogo,html[data-vw="pho
 .g-note.g-c{font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-6);text-align:center;white-space:nowrap}
 .g-fbar{align-self:stretch;display:flex;align-items:center;justify-content:space-between}
 .g-si{flex:none}
-.g-load{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--간격-묶음);background:var(--회색-1-7)}
+.g-load{min-height:calc(100vh / var(--hz,1));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--간격-묶음);background:var(--회색-1-7)}
 .g-load-t{font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-6)}
 .g-blogo{color:var(--회색-9)}
 .g-bcol{width:var(--크기-440);display:flex;flex-direction:column;gap:var(--간격-묶음)}

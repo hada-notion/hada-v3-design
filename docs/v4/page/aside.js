@@ -4,10 +4,12 @@
 // 자리 기준: 서버 저장소 docs/결정/화면/머리접기-보조창-단추.md(보조창 머리 = ⤢ · ⋯ · X 를 제목 줄 끝)
 // 폭: 왼쪽 끝을 끌어 기본(380) ~ 본문의 절반(대표 261223). ← → = 한 칸씩 · 두 번 누르면 기본. 이 브라우저에 기억하고 모든 메뉴가 같은 폭을 씀. asideGrip(자리) = 손잡이를 받는 일(자리마다 한 번)
 // 지금 없는 것: 정보 말고 다른 탭(그 메뉴를 만들 때)
-import { css, esc } from "../core/dom.js?v=a00723db";
-import { slideIn, slideOut, still } from "../core/move.js?v=a00723db";
-import { icon } from "../icons/icon.js?v=a00723db";
-import { tabs } from "./tabs.js?v=a00723db";
+import { css, esc } from "../core/dom.js?v=bdc6a08f";
+import { slideIn, slideOut, still } from "../core/move.js?v=bdc6a08f";
+import { avatar } from "../icons/avatar.js?v=bdc6a08f";
+import { icon } from "../icons/icon.js?v=bdc6a08f";
+import { picOf } from "../icons/rowicon.js?v=bdc6a08f";
+import { tabs } from "./tabs.js?v=bdc6a08f";
 export const asideCss = css`
 .as{position:relative;width:clamp(var(--보조창-폭-최소),var(--as-w,var(--보조창-폭-기본)),max(var(--보조창-폭-최소),50%));flex:none;box-sizing:border-box;display:flex;flex-direction:column;min-height:0;background:var(--회색-1);border-left:var(--선-구분)}
 .as-rs{position:absolute;z-index:var(--층-겹침);top:0;bottom:0;left:calc(var(--간격-9) / -2);width:var(--간격-9);cursor:col-resize;touch-action:none;outline:none}
@@ -32,13 +34,16 @@ export const asideCss = css`
 .as-b{width:var(--크기-28);height:var(--크기-28);flex:none;padding:0;border:0;border-radius:var(--모서리-4);background:transparent;color:var(--회색-6);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .as-back{width:auto;gap:var(--간격-붙임);margin-left:calc(var(--간격-붙임) * -1);padding:0 var(--간격-기본) 0 0;font-family:inherit;font-size:var(--글자-13);color:var(--회색-7)}
 .as-b:hover{background:var(--회색-2);color:var(--회색-9)}
+.as-body:has(>.as-in){padding:0;overflow:hidden}
+.as-in{position:relative;height:100%}
+.as-in .pg-head{display:none}
 .as-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;padding:var(--간격-틀)}
 `;
 const btn = (act, ic, label) => '<button type="button" class="as-b" data-pg="' + act + '" aria-label="' + label + '" title="' + label + '">' + icon(ic, 16, 2) + "</button>";
 export const asideFrame = () => '<aside class="as" data-part="보조창" aria-label="보조창"><span class="as-rs" role="separator" aria-orientation="vertical" tabindex="0" aria-label="보조창 폭" title="끌어서 폭 바꾸기 · 두 번 누르면 기본"></span><div class="as-slot" data-pslot="ahead"></div><div class="as-body"></div></aside>';
 export const asideHead = (o) => '<div class="as-head"><div class="as-bar">' + (o.back ? '<button type="button" class="as-b as-back" data-pg="asideback">' + icon("left", 16, 2) + "돌아가기</button>" : "") +
   '<div class="as-btns">' + (o.expand ? btn("expand", "expand", "확대 — 개별 페이지로 열기") : "") + (o.more ? btn("asidemore", "more", "더 보기") : "") + btn("asidex", "x", "보조창 닫기 (Esc)") + "</div></div>" +
-  '<div class="as-id"><span class="as-ic" style="--bg:var(--' + o.tone[0] + ");--ink:var(--" + o.tone[1] + ')">' + icon(o.icon, 22) + "</span>" +
+  '<div class="as-id">' + (o.face ? avatar(o.face, false, "big") : o.pic ? '<span class="as-ic" style="--bg:transparent">' + picOf(o.pic) + "</span>" : '<span class="as-ic" style="--bg:var(--' + o.tone[0] + ");--ink:var(--" + o.tone[1] + ')">' + icon(o.icon, 22) + "</span>") +
   '<div class="as-tt"><div class="as-t">' + esc(o.title) + "</div>" + (o.sub.length ? '<div class="as-sub">' + o.sub.map((x, i) => (x.go ? '<button type="button" class="as-go" data-pg="owner" data-i="' + i + '">' + esc(x.label) + "</button>" : esc(x.label))).join(" · ") + "</div>" : "") + "</div>" + (o.state ? '<span class="as-st">' + o.state + "</span>" : "") + "</div>" +
   (o.tab ? tabs({ tabs: [{ label: o.tab }], cur: 0 }) : "") + "</div>";
 /* 움직임(대표 261223): asideMove(보조창 자리, 'in' 열 때 | 'out' 지우기 직전 | 'deep' 한 단계 들어감 | 'back' 돌아옴) */

@@ -15,17 +15,17 @@
 //     키: 고른 줄에서 Tab = 단추로 · 단추에서 Tab = 다음 줄 · Shift+Tab · Esc = 값으로(입력 중 Tab 은 그대로 다음 줄)
 //   mark = 밖에서 그 줄을 고른 꼴로(표 칸을 누르면 그 칸의 줄) · refresh = 밖에서 값이 바뀜(표 · 다른 자리에서 고침)
 // 모양 원본: tools/parts/tpl/info-rows.html(.ifr 줄 높이 36 · 이름 칸 108 / 좁은 꼴 88 · 값 칸 292 · 줄 고른 바탕 · 구역 제목) · tools/menus/parts/info-lib.js(빈 값 '비어 있음')
-import { SOON } from "../page/state.js?v=a00723db";
-import { EST } from "../paste/own.mjs?v=a00723db";
-import { css, esc, style } from "../core/dom.js?v=a00723db";
-import { linkAt } from "../core/links.js?v=a00723db";
-import { popMenu } from "../core/menu.js?v=a00723db";
-import { icon } from "../icons/icon.js?v=a00723db";
-import { avatar } from "../icons/avatar.js?v=a00723db";
-import { linkMark } from "../icons/rowicon.js?v=a00723db";
-import { mateOf } from "../inputs/date-board/logic.mjs?v=a00723db";
-import { OPENS, openOf } from "./open.mjs?v=a00723db";
-import * as L from "./logic.mjs?v=a00723db";
+import { SOON } from "../page/state.js?v=bdc6a08f";
+import { EST } from "../paste/own.mjs?v=bdc6a08f";
+import { css, esc, style } from "../core/dom.js?v=bdc6a08f";
+import { linkAt } from "../core/links.js?v=bdc6a08f";
+import { popMenu } from "../core/menu.js?v=bdc6a08f";
+import { icon } from "../icons/icon.js?v=bdc6a08f";
+import { avatar } from "../icons/avatar.js?v=bdc6a08f";
+import { linkMark } from "../icons/rowicon.js?v=bdc6a08f";
+import { mateOf } from "../inputs/date-board/logic.mjs?v=bdc6a08f";
+import { OPENS, openOf } from "./open.mjs?v=bdc6a08f";
+import * as L from "./logic.mjs?v=bdc6a08f";
 
 export const infoCss = css`
 .if{display:flex;flex-direction:column;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}
@@ -48,6 +48,7 @@ export const infoCss = css`
 .if.act .if-v{margin-right:var(--간격-틀)}
 .if-a{position:absolute;right:var(--간격-기본);top:var(--간격-붙임);width:var(--크기-28);height:var(--크기-28);padding:0;border:0;border-radius:var(--모서리-4);background:transparent;color:var(--회색-5);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .if-a:hover:enabled,.if-a:focus-visible{background:var(--회색-2);color:var(--회색-9)}
+.if-a.word{width:auto;padding:0 var(--간격-칸여백);box-shadow:var(--고리-안쪽);color:var(--회색-9);font-family:inherit;font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기)}
 .if-a[hidden]{display:none}
 .if-a:disabled{color:var(--회색-3);cursor:default}
 .if.nar .if-r,.if.nar .if-sub{max-width:none}
@@ -75,7 +76,7 @@ export function infoRows(box, o) {
   box.innerHTML = '<section class="if' + (o.nar ? " nar" : "") + (rows.some(actOf) ? " act" : "") + '" aria-label="정보">' + o.groups.map((g) => '<div class="if-g">' + (g.title ? '<div class="if-h">' + esc(g.title) + "</div>" : "") +
     g.rows.map((r) => '<div class="if-r" data-if="' + rows.indexOf(r) + '"><span class="if-l" title="' + esc(r.label) + '">' + esc(r.label) + '</span><div class="if-v"></div></div>').join("") + g.subs.map((D) => (D.wait ? '<div class="if-wait">' + esc(D.wait) + ' · ' + SOON + '</div>' : '<div class="if-sub" data-sub="' + esc(D.key) + '"></div>')).join("") + "</div>").join("") + "</section>";
   const sec = box.firstChild, G = [...sec.querySelectorAll(".if-g")];
-  const markAt = (r, host) => { const v = r.ro && r.input === "글" ? String(o.value(r.key) ?? "") : "", m = v && (r.who ? (v.includes(", ") ? "" : '<span class="lk-m">' + avatar(v) + "</span>") : r.link && o.mark && o.mark(r.key)); if (m) { host.classList.add(r.who ? "mw" : "mk"); host.insertAdjacentHTML("beforeend", r.who ? m : linkMark(m)); } };   /* 여기서 못 고치는 이어진 값의 표지 · 직원은 사람 동그라미 */
+  const markAt = (r, host) => { const v = r.ro && r.input === "글" ? String(o.value(r.key) ?? "") : "", m = v && (r.who ? (v.includes(", ") ? "" : '<span class="lk-m">' + avatar(v) + "</span>") : r.link && o.mark && o.mark(r.key)); if (m) { host.classList.add(r.who || m.logo ? "mw" : "mk"); host.insertAdjacentHTML("beforeend", r.who ? m : linkMark(m)); } };   /* 여기서 못 고치는 이어진 값의 표지 · 직원은 사람 동그라미 */
   const modeOf = (x) => x.inp.view().mode;
   const clears = (x) => !x.r.ro && !x.r.req && !x.r.lead && modeOf(x) !== "edit" && (!!badOf(x.r.key) || (x.v != null && String(x.v) !== "" && x.inp.view().clearOn !== false));
 
@@ -92,7 +93,7 @@ export function infoRows(box, o) {
     R.forEach((x) => { if (x.r.link && !x.r.who) x.host.classList.toggle("ln", linksOf(x.r).length > 0); });
     R.forEach((x, key) => x.el.classList.toggle("on", (modeOf(x) === "sel" && !(s.why && s.why.row === key)) || (!!x.act && x.act === document.activeElement)));   /* 못 고치는 줄에 까닭을 알리는 동안은 고른 바탕 없음(대표 261223) */
     R.forEach((x, key) => { const b = modeOf(x) === "edit" ? null : badOf(key), t = b || modeOf(x) ? "" : estOf(key); x.dim.hidden = !b && !t; x.dim.classList.toggle("bad", !!b); x.dim.textContent = b ? b.t : t ? t + EST : ""; });   /* 추정 값: 흐린 글 '…(추정)'이 값 자리를 덮음 · 고르거나 입력하는 동안은 입력기가 제 값을 보임 */
-    R.forEach((x) => { x.clr.hidden = !clears(x); if (x.act) { x.act.disabled = modeOf(x) !== "edit" && idle(x); if (!own(x.r)) x.act.hidden = idle(x); } });
+    R.forEach((x) => { x.clr.hidden = !clears(x); const W = x.act && own(x.r) && own(x.r).list; if (W) { const j = o.actNow(x.r.key); x.act.hidden = !j; if (j && x.act.textContent !== j.label) x.act.textContent = j.label; } else if (x.act) { x.act.disabled = modeOf(x) !== "edit" && idle(x); if (!own(x.r)) x.act.hidden = idle(x); } });
     const b = s.cur != null && modeOf(R.get(s.cur)) !== "edit" ? badOf(s.cur) : null, w = b ? { key: s.cur, why: b.err } : v.rows.find((q) => q.why);
     if (w) { if (!whyEl) { whyEl = document.createElement("div"); whyEl.className = "if-why"; whyEl.setAttribute("role", "status"); } whyEl.classList.toggle("bad", !!b); whyEl.textContent = w.why; R.get(w.key).el.after(whyEl); }
     else if (whyEl) { whyEl.remove(); whyEl = null; }
@@ -123,11 +124,13 @@ export function infoRows(box, o) {
     if (g.copy) return navigator.clipboard.writeText(g.copy).then(() => o.notice("번호를 복사했습니다"), () => o.notice("번호를 복사하지 못했습니다"));
     const a = document.createElement("a"); a.href = g.href; if (g.tab) { a.target = "_blank"; a.rel = "noopener"; } a.click();
   }
+  /* 딸린 목록에서 고치는 값(입사일 = 소속의 시작일): 누르면 같은 자리의 그 목록 첫 줄로 */
+  const toSub = (key) => { const b = sec.querySelector('[data-sub="' + key + '"] button'); if (!b) return false; b.scrollIntoView({ block: "nearest", inline: "nearest" }); b.focus({ preventScroll: true }); return true; };
   function actBtn(x, a) {
-    x.el.insertAdjacentHTML("beforeend", '<button type="button" class="if-a" tabindex="-1" aria-label="' + esc(a.tip) + '" title="' + esc(a.tip) + '">' + icon(a.icon, 16, 2) + "</button>");
+    x.el.insertAdjacentHTML("beforeend", a.list ? '<button type="button" class="if-a word" tabindex="-1"></button>' : '<button type="button" class="if-a" tabindex="-1" aria-label="' + esc(a.tip) + '" title="' + esc(a.tip) + '">' + icon(a.icon, 16, 2) + "</button>");
     const b = x.el.lastElementChild, row = x.r.key;
     /* 초점을 가져와 입력 중이던 줄을 먼저 저장시킴(날짜 칸은 한 박자 뒤에 저장) */
-    b.addEventListener("click", (e) => { e.stopPropagation(); b.focus({ preventScroll: true }); setTimeout(() => { if (!dead && !idle(x) && ![...R.values()].some((q) => modeOf(q) === "edit")) { if (own(x.r)) o.act(row); else openGo(x); } }, 0); });
+    b.addEventListener("click", (e) => { e.stopPropagation(); b.focus({ preventScroll: true }); setTimeout(() => { if (!dead && !idle(x) && ![...R.values()].some((q) => modeOf(q) === "edit")) { if (own(x.r)) o.act(row, b); else openGo(x); } }, 0); });
     b.addEventListener("keydown", (e) => {
       const to = e.key === "Escape" || (e.key === "Tab" && e.shiftKey) ? "" : e.key === "Tab" ? "ArrowDown" : /^Arrow(Up|Down)$/.test(e.key) ? e.key : null; if (to == null) return;
       e.preventDefault(); e.stopPropagation(); if (to) send({ type: "key", row, key: to }); else apply([{ t: "focus", row }]);
@@ -142,7 +145,7 @@ export function infoRows(box, o) {
     x.inp = o.input(host, Object.assign({}, r, mateOf(r, o.value, (k) => R.has(k) && !R.get(k).r.ro), { v: v0, label: r.label, ph: "비어 있음", size: "기본" }), (f) => send({ type: "fx", row: r.key, f, to: r.pair && r.pair.key }));
     /* 누름: 한 번 = 고름 · 고른 줄을 한 번 더 = 입력. 입력 중이 아니면 브라우저가 먼저 포커스를 주지 않게(포커스 = 고름이라 첫 누름이 바로 입력이 됨) */
     el.addEventListener("mousedown", (e) => { if (e.button === 0 && modeOf(x) !== "edit") e.preventDefault(); });
-    el.addEventListener("click", (e) => { if (modeOf(x) === "edit") return; if (r.ro && host.contains(e.target) && linksOf(r).length) return linkGo(x, x.act, linkAt(e.target)); x.inp.send({ type: "press" }); if (modeOf(x)) send({ type: "in", row: r.key }); });
+    el.addEventListener("click", (e) => { if (modeOf(x) === "edit") return; if (r.ro && host.contains(e.target) && linksOf(r).length) return linkGo(x, x.act, linkAt(e.target)); if (r.ro && r.sub && toSub(r.sub)) return; x.inp.send({ type: "press" }); if (modeOf(x)) send({ type: "in", row: r.key }); });
     host.addEventListener("keydown", (e) => { if (modeOf(x) === "sel" && !e.defaultPrevented && !e.isComposing) send({ type: "key", row: r.key, key: e.key }, e); else paint(); });
     host.addEventListener("keydown", (e) => { if (modeOf(x) !== "sel" || !/^(Delete|Backspace|Escape)$/.test(e.key) || !badOf(r.key)) return; e.preventDefault(); e.stopPropagation(); o.fix(r.key, e.key !== "Escape"); }, true);
     host.addEventListener("keydown", (e) => { if (modeOf(x) !== "sel" || e.key !== "Tab" || e.shiftKey || !x.act || x.act.disabled) return; e.preventDefault(); e.stopPropagation(); x.act.focus({ preventScroll: true }); }, true);

@@ -4,7 +4,7 @@
 // 규칙 원본: 서버 저장소 docs/기준/화면/단축키.md 1 · 2장 · docs/결정/화면/칸-한번-보조창-두번-입력.md · 결정표 B6 · B7 · B10 · B14
 // 작동 원리 원본: tools/menus/parts/grid-lib.js(cs* · col*) · core/05-js.txt(cellPick) · core/06-js.txt(ghKey · vWin · cWin) · tools/parts/win-rows-lib.js(range)
 
-import { clean, live, sayRule } from './filter.mjs?v=a00723db';
+import { clean, live, sayRule } from './filter.mjs?v=bdc6a08f';
 
 const MAX_W = 420;      // 열 너비 상한(약 30자)
 const MIN_W = 80;       // 열 너비 하한의 바닥(열 이름 폭은 자리가 minW 로 넘김)
@@ -22,7 +22,7 @@ const EAT = { t: 'eat' };   // 표가 이 키를 썼음(자리가 브라우저 �
 const none = (s) => ({ s, fx: [] });
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
-/* o = { rows [줄 열쇠…], cols [{ key, kind 칸 종류 이름, ro 못 고침 이유 글, pinned 고정, w 너비, minW 최소 너비(열 이름 폭), maxW,
+/* o = { rows [줄 열쇠…], cols [{ key, kind 칸 종류 이름, ro 못 고침 이유 글, peek 못 고쳐도 열어서 고를 값을 봄, pinned 고정, w 너비, minW 최소 너비(열 이름 폭), maxW,
                                 link 이어진 값 칸, bulk false = 범위 한꺼번에 넣기에서 뺌,
                                 lead 이름 열(늘 보임 — 못 숨김), lock 못 숨기는 열, hidden 처음에 숨긴 열, group 묶을 수 있는 열(자리가 정함), filter 거를 때의 열 성격(filter.mjs kindOf — 없으면 거를 수 없음) }],
          sel { row, col } 처음 고른 칸, multiCol true = 범위가 여러 열에 걸침(기본 = 같은 열 안에서만), linkGo true = 이어진 값 칸의 한 번 더 누름 = 그 자료로(기본 끔 · Enter · F2 · 글자는 늘 입력창),
@@ -32,7 +32,7 @@ export function init(o) {
   const cols = {}, order = [];
   (o.cols || []).forEach((c) => {
     const maxW = c.maxW || MAX_W, minW = Math.min(maxW, Math.max(MIN_W, c.minW || 0));
-    cols[c.key] = { key: c.key, kind: c.kind || '글', ro: typeof c.ro === 'string' ? c.ro : (c.ro ? '여기서는 고칠 수 없는 값이에요' : ''), pinned: !!c.pinned,
+    cols[c.key] = { key: c.key, kind: c.kind || '글', ro: typeof c.ro === 'string' ? c.ro : (c.ro ? '여기서는 고칠 수 없는 값이에요' : ''), peek: !!c.peek, sub: c.ro ? c.sub || '' : '', pinned: !!c.pinned,
       w: clamp(Math.round(c.w || minW), minW, maxW), minW, maxW, link: !!c.link, bulk: c.bulk !== false, lead: !!c.lead, lock: !!c.lock, group: !!c.group, filter: c.filter || '', hidden: !!c.hidden };
     order.push(c.key);
   });
@@ -115,10 +115,11 @@ function moveFrom(s, dx, dy, wrap) {
 
 /* 입력창을 열라는 신호. 못 고치는 칸이면 이유 알림(고르기는 그대로 — 표 안에는 따로 그리지 않고 자리의 알림 띠 하나로, 대표 261222) */
 function open(s, how, text) {
-  const c = s.sel, col = c && s.cols[c.col], A = at(s, c); if (!col || !ok(A)) return none(s);
-  if (col.ro) return { s, fx: [EAT, { t: 'notice', text: col.ro, row: c.row, col: c.col }] };
+  const c = s.sel, col = c && s.cols[c.col], A = at(s, c); if (!col || !ok(A)) return none(s); const R = baseRect(s);
+  if (col.sub && (!R || R.single)) return { s, fx: [EAT, { t: 'sub', row: c.row, col: c.col, key: col.sub }] };   /* 딸린 목록에서 고치는 칸(소속 관 · 직책) = 보조창의 그 목록으로 */
+  if (col.ro && !(col.peek && (!R || R.single))) return { s, fx: [EAT, { t: 'notice', text: col.ro, row: c.row, col: c.col }] };
   const f = { t: 'open', row: c.row, col: c.col, how }; if (text !== undefined) f.text = text;
-  const R = baseRect(s); if (R && !R.single && R.c0 === R.c1 && col.bulk) f.rows = rowsOf(s, R.r0, R.r1);   /* 같은 열 범위 = 범위 안 그 열 칸에 한꺼번에 넣기 */
+  if (R && !R.single && R.c0 === R.c1 && col.bulk) f.rows = rowsOf(s, R.r0, R.r1);   /* 같은 열 범위 = 범위 안 그 열 칸에 한꺼번에 넣기 */
   return { s: up(s, { hold: { rows: s.rows, ri: A.ri, ci: A.ci } }), fx: [EAT, f] };
 }
 

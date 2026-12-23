@@ -5,6 +5,7 @@
 const CLASS = "클래스목록", ENROLL = "수강목록", STAFF = "직원목록", BOOK = "라이브러리목록";
 /* 이어진 값의 표지 그림 = 그 자료가 사는 메뉴의 아이콘(대표 261220) */
 export const HOME = { "학생목록": "학생/학생 목록", "학교목록": "학교/학교 목록", [CLASS]: "클래스/클래스 목록", [BOOK]: "라이브러리/교재", "시즌목록": "클래스/시즌", "전체관": "전체 관/관" };
+/* 위에 없는 자료 = 그 보기를 여는 메뉴(server/menu-spec.mjs homeOf) */
 export const homeView = (key) => Object.keys(HOME).find((v) => HOME[v] === key) || "";
 const NEED = { [CLASS]: ["영역목록"], [BOOK]: ["과목목록"], [ENROLL]: [CLASS, "영역목록"] };
 export const needsOf = (views) => [...new Set(views.flatMap((v) => [v].concat(NEED[v] || [])))];

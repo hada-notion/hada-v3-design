@@ -7,15 +7,15 @@
 //   묶음 머리 = 값 · n건 + 뒷 칸 1 이 단추 · 체크면 모두 바꾸는 단추(목록 = 오른쪽 끝, 카드 = 글 바로 옆 · 갤러리는 없음)
 // 규칙 · 모양 원본: 서버 저장소 docs/기준/화면/조립-넘김-목록-카드-261219.md · 보기-어긋남-261219.md 15 · 16 · 19장 · 시안/보기-시안-41판.html
 //   피드의 틀(한 판 안에 선으로 이어짐)은 이전 보드 · 갤러리의 표지 아래 줄(이름 + 값)도 이전 보드(대표 261223)
-import { css, esc, put, style } from "../core/dom.js?v=a00723db";
-import { linkAt, linkWords } from "../core/links.js?v=a00723db";
-import { icon } from "../icons/icon.js?v=a00723db";
-import { people } from "../icons/avatar.js?v=a00723db";
-import { rowIcon, rowIconCss } from "../icons/rowicon.js?v=a00723db";
-import { toneOf } from "../inputs/pick-board/draw.js?v=a00723db";
-import { checkCell } from "../inputs/check/draw.js?v=a00723db";
-import * as T from "../table/logic.mjs?v=a00723db";
-import { ICON, KINDS, bar, ratioOf, shape, slotsOf, thin, when } from "./logic.mjs?v=a00723db";
+import { css, esc, put, style } from "../core/dom.js?v=bdc6a08f";
+import { linkAt, linkWords } from "../core/links.js?v=bdc6a08f";
+import { icon } from "../icons/icon.js?v=bdc6a08f";
+import { people } from "../icons/avatar.js?v=bdc6a08f";
+import { rowIcon, rowIconCss } from "../icons/rowicon.js?v=bdc6a08f";
+import { toneOf } from "../inputs/pick-board/draw.js?v=bdc6a08f";
+import { checkCell } from "../inputs/check/draw.js?v=bdc6a08f";
+import * as T from "../table/logic.mjs?v=bdc6a08f";
+import { ICON, KINDS, bar, ratioOf, shape, slotsOf, thin, when } from "./logic.mjs?v=bdc6a08f";
 
 export const boardCss = css`
 .bd{height:100%;overflow-y:auto;outline:none;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9);--칸-왼:0}
@@ -229,7 +229,7 @@ export function board(box, o) {
       const g = e.target.closest("[data-lk]"), to = g && !(b && b.dataset.bk === "edit") && row !== undefined ? o.links(row, g.dataset.lk)[Math.max(0, linkAt(e.target))] : null; if (to) return o.go(to);
       if (b) { focus(); return ACT[b.dataset.bk](b, row); } if (row !== undefined) { focus(); return aside(row); } if (!e.target.closest(".bd-g")) send({ type: "away" });
     },
-    contextmenu(e) { const row = e.target === box && s.sel ? s.sel.row : rowAt(e.target); if (row === undefined || edit || e.target.closest(".tk")) return; e.preventDefault(); pick(row); const q = els.get(row).el.getBoundingClientRect(), key = e.target === box; o.fx({ t: "rowMenu", row, col: lead, x: key ? q.left : e.clientX, y: key ? q.bottom : e.clientY }); },
+    contextmenu(e) { const row = e.target === box && s.sel ? s.sel.row : rowAt(e.target); if (!els.has(row) || edit || e.target.closest(".tk")) return; e.preventDefault(); pick(row); const q = els.get(row).el.getBoundingClientRect(), key = e.target === box; o.fx({ t: "rowMenu", row, col: lead, x: key ? q.left : e.clientX, y: key ? q.bottom : e.clientY }); },
     keydown(e) {
       if (e.target !== box || edit || e.isComposing) return; const mod = e.ctrlKey || e.metaKey;
       if (mod && /^[zZyY]$/.test(e.key)) return send({ type: "key", key: e.key, ctrl: true, shift: e.shiftKey }, e); if (mod || e.altKey) return;
