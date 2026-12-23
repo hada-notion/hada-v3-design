@@ -1,5 +1,5 @@
 // 끼우는 달력 — 줄 목록을 달력으로 보는 보기 하나. 메뉴의 목록 · 개별 페이지의 탭 · 대시보드 카드가 같이 쓴다. 표(table/draw.js)와 같은 이음새(view/plain.js)이고, 그림은 캘린더 메뉴와 같은 것(cal/draw.js).
-//   calPart(box, o) → plain.js 와 같은 것 · o = plain.js 의 것 + { kind 월간 · 주간 · 연간 · 일정목록, week(보기 상태) → 주간을 「표」로 볼 때 weekTable 의 { corner, of, names, face }(타임라인이면 null), day() 보는 기간의 날짜(없으면 달력이 제 머리에서 넘김), event(줄, 보기 상태) → cal/logic.mjs 의 일정({ id 줄 열쇠, tone … }) 또는 null(날짜가 없는 줄), value(줄, 열) → 그룹화로 견줄 값 }
+//   calPart(box, o) → plain.js 와 같은 것 · o = plain.js 의 것 + { kind 월간 · 주간 · 연간 · 일정목록, week(보기 상태) → 주간을 「표」로 볼 때 weekTable 의 { corner, of, names, face }(타임라인이면 null), day() 보는 기간의 날짜(없으면 달력이 제 머리에서 넘김), event(줄, 보기 상태, 보이는 기간) → cal/logic.mjs 의 일정({ id 줄 열쇠, tone … }) · 여럿이면 배열(요일마다 되풀이) · null(날짜가 없는 줄), value(줄, 열) → 그룹화로 견줄 값 }
 //   그룹화(주간 · 월간) = 같은 날 · 같은 값 · 시작과 끝이 똑같은 일정을 한 블록으로, 누르면 목록 판 · '+n개 더보기' = 그날 전체 판 · 일정을 누름 = 그 줄을 고르고 보조창(plain.js) · 마우스를 올림 = 캘린더 메뉴와 같은 미리보기(일정에 속성 info 가 있을 때)
 // 규칙: 서버 저장소 docs/결정/화면/메인-캘린더.md(개별 페이지 일정 탭 = 메인 캘린더를 그 항목으로 거른 것) · 격자-카드-최소-크기.md(작은 전용 그림은 만들지 않음)
 import { css, style } from "../core/dom.js";
@@ -36,16 +36,16 @@ export function calPart(box, o) {
     return Math.max(1, Math.floor((h - N[low ? "크기-24" : "크기-32"] + one - N["크기-20"] + gap) / (one + gap)));
   }
   function html(rows, S) {
-    const s = frame(L, day()), t = new Date(), w = box.querySelector(".cx.week,.cw-b"); at = w ? w.scrollTop : 0; TIP.off(); E = rows.map((row) => o.event(row, S)).filter(Boolean).map((e) => Object.assign(e, { card: !!e.info }));
+    const s = frame(L, day()), W = o.kind === MONTH ? monthWeeks(day()).flat() : [], w0 = W.length ? { from: W[0], to: W[W.length - 1] } : s, t = new Date(), w = box.querySelector(".cx.week,.cw-b"); at = w ? w.scrollTop : 0; TIP.off(); E = rows.flatMap((row) => o.event(row, S, w0)).filter(Boolean).map((e) => Object.assign(e, { card: !!e.info }));
     const x = { day: day(), L, still: true, today: today(), now: t.getHours() * HOUR + t.getMinutes(), E, none: o.kind !== AGENDA || E.some((e) => e.to >= s.from && e.from <= s.to) ? "" : s.label + " " + o.noun + " 없음", from: s.from, to: s.to };
-    const g = S.group[0], join = (Q) => (g ? bundle(Q, (e) => o.value(e.id, g), toneOf("기본"), E.every((e) => e.s == null)) : Q), T = o.kind === WEEK && o.week && o.week(S); if (T) return nav() + weekTable(Object.assign({ name: "주간 표", days: weekOf(day(), L.wd), E, dates: true, today: x.today, more: true, join }, T));
+    const g = S.group[0], join = (Q) => (g ? bundle(Q, (e) => o.value(e.id, g), toneOf("기본"), E.every((e) => e.s == null)) : Q), T = o.kind === WEEK && o.week && o.week(S); if (T) return nav() + weekTable(Object.assign({ name: "주간 표", days: weekOf(day(), L.wd), E, today: x.today, more: true, join }, T));
     if (GROUP) x.E = join(E);
     return nav() + (o.kind === WEEK ? weekHtml(Object.assign(x, { max: 99 })) : o.kind === AGENDA ? agendaHtml(x) : o.kind === YEAR ? yearHtml(Object.assign(x, { max: YEAR_MAX })) : monthHtml(Object.assign(x, { max: fit() })));
   }
   const top = () => { const w = box.querySelector(".cx.week"), S = E.filter((e) => e.s != null).map((e) => e.s); if (w && S.length) w.scrollTop = hourPos(w.lastChild, Math.min(...S)) * w.lastChild.offsetHeight - N["크기-20"]; };   /* 주간은 첫 일정이 보이게 */
   const after = () => { const w = box.querySelector(".cx.week,.cw-b"); if (w && w.matches(".cx")) band(w); if (w && at) w.scrollTop = at; };   /* 다시 그려도 보던 시각 그대로 */
   const TIP = tipOn(box, (id) => { const e = E.find((x) => x.id === id); return e && e.card ? card(e, []) : null; });
-  const PG = { bundle: (b) => { const L = b.dataset.id.split(",").map((id) => E.find((e) => e.id === id)); POP.open(b, dayName(L[0].from), L); }, more: (b) => POP.open(b, dayName(b.dataset.day), onDay(E, b.dataset.day)), span: (b) => { const n = +b.dataset.d; own = n ? step(frame(L, own).unit, own, n) : today(); POP.off(); V.redraw(); } };
+  const PG = { bundle: (b) => { const L = b.dataset.id.split(",").map((id) => E.find((e) => e.id === id && e.from === b.dataset.day)); POP.open(b, dayName(L[0].from), L); }, more: (b) => POP.open(b, dayName(b.dataset.day), onDay(E, b.dataset.day)), span: (b) => { const n = +b.dataset.d; own = n ? step(frame(L, own).unit, own, n) : today(); POP.off(); V.redraw(); } };
   /* 달력만의 단추는 먼저 받고, 그 밖(일정)은 plain 이 받음 */
   const first = (e) => { const b = e.target.closest("[data-pg]"), f = b && PG[b.dataset.pg]; if (f) { e.stopPropagation(); f(b); } };
   const POP = morePop(box, (row) => { V.send({ type: "pick", row, col: o.lead }); o.fx({ t: "aside", row, col: o.lead }); });

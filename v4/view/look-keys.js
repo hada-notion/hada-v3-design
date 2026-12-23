@@ -1,4 +1,4 @@
-// 캘린더 보기 설정의 단축키 — Alt+휠(눈금 · 보이는 주)과 숫자(보이는 요일). 캘린더(cal.js)와 시간표(page.js 격자)가 같이 쓴다.
+// 캘린더 보기 설정의 단축키 — Alt+휠(눈금 · 보이는 주)과 숫자(보이는 요일).
 //   lookWheel(box, look(), set(바뀐 설정)) → 떼는 함수 · lookDigit(e, look()) → 바뀐 설정, 숫자가 아니면 undefined · 이 보기에 없는 숫자면 null
 // 기준: 서버 저장소 docs/기준/화면/단축키.md
 import { digit, zoom } from "../cal/look.mjs";

@@ -15,7 +15,7 @@ import { CREW, STAFF, rosterOf } from "../cal/roster.mjs";
 import { AGENDA, MONTH, ROW_MAX, VIEWS, WEEK, YEAR, YEAR_MAX, clean, frame, isTable, parts, rowName, turn, walk } from "../cal/look.mjs";
 import { card, columns, ranked, sift, toolChips, valueOf } from "../cal/props.mjs";
 import { tipOn } from "../cal/tip.js";
-import { ONCE, TAG, TOP, WHOLE, editor, events, homes, needs, seats, subsOf, tones, tops } from "../cal/source.mjs";
+import { ONCE, TAG, TOP, WHOLE, editor, events, homes, needs, seats, subList, subsOf, tones, tops, withClasses } from "../cal/source.mjs";
 import { weekTable } from "../cal/week-table.js";
 import { agendaHtml, band, tall, calCss, dayName, hourPos, listHtml, monthHtml, weekHtml, yearHtml } from "../cal/draw.js";
 import { findInput } from "../inputs/find/draw.js";
@@ -55,7 +55,7 @@ const dot = (d) => d.replace(/-/g, ".");
 
 export function calView(host, spec, env) {
   [pageCss, tabsCss, toolsCss, spanCss, asideCss, viewPopCss, viewPageCss, viewSetCss, calCss, calViewCss].forEach(style);
-  const { m, at, now } = spec.cal, form = (key, day) => { const F = spec.cal.form(key); if (F && F.span && day) F.span.go(day); return F; }, HAS = calViews(m), V = VIEWS.filter((v) => HAS.includes(v[0])), tone = m.tone || ["강조-연함", "강조-진함"], prefAt = m.key + "/캘린더", HOME = homes(m), ITEMS = optionLists((q) => SRV.call(q)), AS = m.key === WHOLE ? "분류" : "";   /* 통합일정은 처음부터 분류로 묶음(대표 261223) */
+  const { m, at, now } = spec.cal, form = (key, day) => { const F = spec.cal.form(key); if (F && F.span && day) F.span.go(day); return F; }, HAS = calViews(m), V = VIEWS.filter((v) => HAS.includes(v[0])), tone = m.tone || ["강조-연함", "강조-진함"], prefAt = m.key + "/캘린더", HOME = homes(m), ITEMS = withClasses(optionLists((q) => SRV.call(q)), (q) => SRV.call(q)), AS = m.key === WHOLE ? "분류" : "";   /* 통합일정은 처음부터 분류로 묶음(대표 261223) */
   host.innerHTML = '<div class="vs"><div class="vs-pg" data-part="캘린더 페이지">' + pageFrame() + '</div><div class="vs-pg" hidden></div></div>';
   const calEl = host.firstChild.firstChild, listEl = host.firstChild.lastChild, headEl = calEl.querySelector('[data-pslot="head"]'), body = calEl.querySelector(".pg-body"), asideEl = calEl.querySelector('[data-pslot="aside"]');
   const flEl = document.createElement("div"), box = document.createElement("div"); flEl.className = "pv-fl"; headEl.after(flEl); box.className = "pv-tab list"; body.appendChild(box); asideGrip(asideEl);
@@ -77,7 +77,7 @@ export function calView(host, spec, env) {
   function load() {
     const n = ++seq; read = Date.now(); had = need();
     return fetchAll(range()).then((L) => {
-      if (dead || n !== seq) return; got = L; ITEMS.take(got["옵션항목"].ok ? got["옵션항목"].rows : []); const main = got["통합캘린더"]; why = main.ok ? "" : say(main.why);
+      if (dead || n !== seq) return; got = L; ITEMS.take(got["옵션항목"].ok ? got["옵션항목"].rows : []); ITEMS.learn(got); const main = got["통합캘린더"]; why = main.ok ? "" : say(main.why);
       E = main.ok ? events(m, got, ITEMS, at) : []; if (cur) cur = E.find((e) => e.id === cur.id) || null; draw(); if (asideOn()) aside();
     });
   }
@@ -87,7 +87,7 @@ export function calView(host, spec, env) {
   /* 짝 메뉴에서 들고 온 필터(five = 짝의 것 그대로 — 여기 없는 것도 돌아갈 때를 위해 지님) */
   const TWIN = spec.cal.twin, FIVE = TWIN ? carried(TWIN.weekly, { field: (k) => TWIN.fields.find((f) => f.key === k), val: (e, k) => e.cell(k), opts: (_, k) => [...new Set(E.flatMap((e) => e.cell(k).split(" · ")))].filter(Boolean).sort().map((v) => ({ v, t: v })) }, m.fields) : { chips: [], test: () => null };
   const brought = (L) => { const f = FIVE.test(now.five); return f ? L.filter(f) : L; }, keep = () => (TWIN ? { day: now.day, five: now.five } : null);
-  const inTop = (e) => !now.top.length || now.top.includes(e.top), inSub = (e) => !now.sub.length || now.sub.includes(e.sub);
+  const inTop = (e) => !now.top.length || now.top.includes(e.top), inSub = (e) => !now.sub.length || subList(e).some((v) => now.sub.includes(v));
   const cellsOf = (e) => [{ t: e.title, name: true }, { t: dot(e.from), date: true }].concat([e.sub, e.top, e.more, e.sum].filter(Boolean).map((t) => ({ t }))), finds = (L) => { const f = findIn(q, typing, L, cellsOf); return f ? L.filter(f) : L; };
   const fits = (L) => sift(now.filter, dayNum(new Date()))(brought(L.filter(inTop).filter(inSub))), opts = () => { const T = tops(ITEMS), V = (L) => L.map((x) => x.v); return { 분류: V(T), 세부: V(subsOf(ITEMS, E, V(T))) }; };
   const join = (L) => (look().group && groups() ? bundle(L, (e) => (e.src.t === "staff_hours" ? "" : valueOf(e, look().group)), toneOf("기본")) : L);   /* 그룹화를 고른 때만. 표는 칸마다 묶음 · 정해 둔 근무 시각은 적힌 일정이 아니라 묶지 않음 */
@@ -127,7 +127,7 @@ export function calView(host, spec, env) {
   const table1 = (o) => {
     const k = look().row, days = weekOf(now.day, look().wd), of = (e) => valueOf(e, k).split(", "), color = tones(ITEMS, E), R = crew() ? rosterOf(Object.assign({ days, E }, Object.fromEntries(["staff", "hours", "leaves"].map((n, i) => [n, (got[STAFF[i]] || {}).rows || []])))) : null, all = o.E.concat(R ? finds(fits(R.plans)).map((e) => Object.assign(e, { tone: toneOf(color(e)) })) : []);
     const whole = R && !q.trim() && !now.sub.length && !now.filter.rules.some(live), names = [...new Set(all.flatMap(of).concat(whole ? R.names : []))].filter(Boolean).sort((a, b) => a.localeCompare(b, "ko", { numeric: true }));
-    return weekTable({ name: "주간 표", corner: rowName(k, WHO), days, E: all, of, names, face: k === "담당" ? (v) => pickCell({ opts: [{ v, t: v, kind: "직원", mark: PERSON }] }, v) : null, say: R ? (v) => R.say[v] || "" : null, dates: true, today: o.today, more: true, join }) || stateBox({ icon: "info", title: term().label + " 일정이 없습니다" });
+    return weekTable({ name: "주간 표", corner: rowName(k, WHO), days, E: all, of, names, face: k === "담당" ? (v) => pickCell({ opts: [{ v, t: v, kind: "직원", mark: PERSON }] }, v) : null, say: R ? (v) => R.say[v] || "" : null, today: o.today, more: true, join }) || stateBox({ icon: "info", title: term().label + " 일정이 없습니다" });
   };
   /* 한 칸에 들어가는 줄 수 = 실제로 놓인 한 주의 높이로 */
   function fit() {

@@ -1,7 +1,7 @@
 // 캘린더 그리기 — 월간 · 주간 한 장씩. 값을 받아 글만 돌려준다(어느 메뉴인지 모른다). 계산 = logic.mjs
-//   monthHtml({ day 보는 날짜, today, at 키로 옮긴 날짜(테), E 일정들, max 한 칸에 보일 줄 수, L 보기 설정(look.mjs — 보이는 요일 · 주 · 시간 표기 · 기간 날짜) }) · weekHtml({ day, today, at, now 지금 분, E, max 시각 없는 줄 수, L, days 보일 날들(없으면 L 대로), plain 날짜 없는 한 주(시간표 — 날짜 숫자 · 시각 없는 줄 · 지금 선 없음), dates 그래도 날짜 숫자는 보임, join 겹치면 묶을 일정인가 · name 묶음 이름 · mix 색이 섞인 묶음의 tone }) → 글
+//   monthHtml({ day 보는 날짜, today, at 키로 옮긴 날짜(테), E 일정들, max 한 칸에 보일 줄 수, L 보기 설정(look.mjs — 보이는 요일 · 주 · 시간 표기 · 기간 날짜) }) · weekHtml({ day, today, at, now 지금 분, E, max 시각 없는 줄 수, L, join 겹치면 묶을 일정인가 · name 묶음 이름 · mix 색이 섞인 묶음의 tone }) → 글
 //     일정 = logic.mjs 의 것 + { id, title, more 흐린 글, tone [바탕, 글자, 띠] 값 이름, off 휴강 } · listHtml(제목, 일정들) → '+n개 더보기' 판
-//   stackHtml({ days, E, dates · today, add(날) → 빈 곳을 누를 때의 열쇠(없으면 "") }) 날마다 위아래로 쌓기(시간순, 줄을 맞추지 않음) · pile(일정들, 흐린 글도 적는가) 쌓은 카드들
+//   stackHtml({ days, E, today }) 날마다 위아래로 쌓기(시간순, 줄을 맞추지 않음) · pile(일정들, 흐린 글도 적는가) 쌓은 카드들
 //   yearHtml({ day, today, at, E, max 한 달에 보일 줄 수 }) 달마다 한 줄 · 가는 막대 · agendaHtml({ from, to 보는 기간, today, at, E, none }) 날짜마다 한 묶음 — 기간 앞에서 이어진 일정은 첫날에
 //     none = 머리 아래 한 줄(목록의 빈 말 · 찾는 중의 안내 — 월간 · 주간은 빈 칸으로 알 수 있어 없음, 대표 261223) · 눌림 이름(data-pg): day(data-day) 날짜 숫자 → 그 주 · ev(data-id) 일정 · bundle(data-id) 묶음 · more(data-day) 더보기
 // 모양 원본: tools/parts/tpl/cal-month.html · cal-week.html(왼쪽 띠 3 + 연한 바탕 · 제목 굵게 · 날짜 동그라미 24 · 시각 칸 64 · 이어지는 막대 ‹ ›) · tools/menus/parts/cal-lib.js
@@ -85,8 +85,6 @@ button.cx-n:hover{background:var(--회색-2)}
 .cx-q{display:block;width:100%;padding:var(--간격-붙임) var(--간격-6) var(--간격-붙임) var(--간격-칸여백);line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}   /* 글이 다 보이게 카드가 늘어남 */
 .cx-q+.cx-q{margin-top:var(--간격-붙임)}
 .cx-q :is(b,i){display:block}
-[data-add]{cursor:pointer}
-[data-add]:hover:not(:has(.cx-ev:hover)){background:var(--바탕-종이)}
 [data-vw="phone"] .cs{grid-template-columns:minmax(0,1fr)}   /* 좁으면 요일로 묶은 목록 */
 [data-vw="phone"] .cs-d+.cs-d{border-left:0}
 [data-vw="phone"] .cs-l{padding:var(--간격-붙임) var(--간격-묶음) var(--간격-묶음) 0}
@@ -134,7 +132,7 @@ const face = (e, time) => "<span><b>" + esc(e.title) + "</b>" + [e.more, time].f
 /* 끌어 늘리는 끝: 시간 칸의 블록 = 위 · 아래, 막대 = 첫 날 · 마지막 날(이어진 쪽은 없음) */
 const end = (k, on) => (on ? '<i class="cx-z" data-z="' + k + '"></i>' : "");
 const ends = (e, kind) => (kind === "cx-k" ? end("s", e.grab.time) + end("e", e.grab.stop) : e.grab.days ? end("s", !/ prev/.test(kind)) + end("e", !/ next/.test(kind)) : "");
-const block = (e, kind, at, inner) => '<button type="button" class="cx-ev ' + kind + (e.off ? " off" : "") + (e.grab ? " grab" : "") + '" data-pg="' + (e.list ? "bundle" : "ev") + '" data-id="' + esc(e.id) + (e.card ? "" : '" title="' + esc([e.title, e.more, clock(e.s)].filter(Boolean).join(" · "))) + '" style="--bg:var(--' + e.tone[0] + ");--ink:var(--" + e.tone[2] + ");" + at + '">' + inner + (e.grab && !e.list ? ends(e, kind) : "") + "</button>";
+const block = (e, kind, at, inner) => '<button type="button" class="cx-ev ' + kind + (e.off ? " off" : "") + (e.grab ? " grab" : "") + '" data-pg="' + (e.list ? 'bundle" data-day="' + e.from : "ev") + '" data-id="' + esc(e.id) + (e.card ? "" : '" title="' + esc([e.title, e.more, clock(e.s)].filter(Boolean).join(" · "))) + '" style="--bg:var(--' + e.tone[0] + ");--ink:var(--" + e.tone[2] + ");" + at + '">' + inner + (e.grab && !e.list ? ends(e, kind) : "") + "</button>";
 /* 한 주의 막대 + 넘친 수. top = 막대가 시작하는 격자 줄 */
 function bars(E, days, max, top, V, year) {
   const L = lanes(E, days, max);
@@ -146,8 +144,8 @@ const grid = (n) => ' style="--n:' + n + '"';
 export const monthHtml = (o) => '<div class="cx" data-part="월간"' + grid(o.L.md) + '><div class="cx-s cx-h">' + weekOf(o.day, o.L.md).map(dow).map((n) => '<div class="cx-d' + hue(n) + '">' + DOW[n] + "</div>").join("") + "</div>" + none(o) +
   monthWeeks(o.day, o.L.wk, o.L.md).map((days) => '<div class="cx-w">' + cells(days, (d) => (o.L.wk < 5 || d.slice(0, 7) === o.day.slice(0, 7) ? "" : " out"), (d) => num(d, o, !o.still)) + bars(o.E, days, o.max, 2, o.L) + "</div>").join("") + "</div>";
 export function weekHtml(o) {
-  const days = o.days || weekOf(o.day, o.L.wd), timed = (e) => e.s != null && e.from === e.to, [h0, h1] = hourSpan(o.E.filter((e) => timed(e) && days.includes(e.from))), at = (m) => ((m - h0) / (h1 - h0)).toFixed(4), loose = o.plain ? [] : o.E.filter((e) => !timed(e) && days.some((d) => e.from <= d && e.to >= d));   /* 시각이 없는 일정 — 없으면 줄도 없음(대표 261224) */
-  return '<div class="cx week" data-part="주간"' + grid(days.length) + '><div class="cx-s"><div class="cx-h">' + days.map((d) => '<div class="cx-d' + hue(dow(d)) + '">' + DOW[dow(d)] + (o.plain && !o.dates ? "" : num(d, o)) + "</div>").join("") + "</div>" +
+  const days = weekOf(o.day, o.L.wd), timed = (e) => e.s != null && e.from === e.to, [h0, h1] = hourSpan(o.E.filter((e) => timed(e) && days.includes(e.from))), at = (m) => ((m - h0) / (h1 - h0)).toFixed(4), loose = o.E.filter((e) => !timed(e) && days.some((d) => e.from <= d && e.to >= d));   /* 시각이 없는 일정 — 없으면 줄도 없음(대표 261224) */
+  return '<div class="cx week" data-part="주간"' + grid(days.length) + '><div class="cx-s"><div class="cx-h">' + days.map((d) => '<div class="cx-d' + hue(dow(d)) + '">' + DOW[dow(d)] + num(d, o) + "</div>").join("") + "</div>" +
     (!loose.length ? "" : '<div class="cx-a"><div class="cx-w">' + cells(days, () => "", () => "") + bars(loose, days, o.max, 1, o.L) + "</div></div>") + none(o) + "</div>" +
     '<div class="cx-t" data-from="' + h0 + '" data-to="' + h1 + '" style="--hours:' + (h1 - h0) / HOUR + '">' + Array.from({ length: (h1 - h0) / o.L.gap }, (_, i) => h0 + i * o.L.gap).map((t) => '<div class="cx-o' + (t % HOUR ? ' sub" style="--s:' + at(t) + '">' : '" style="--s:' + at(t) + '"><span>' + t / HOUR + ":00</span>") + "</div>").join("") +
     days.map((d) => '<div class="cx-x"' + ' data-day="' + d + '"' + ">" + split(onDay(o.E.filter(timed), d), o.L.sort.length > 0).map((x) => block(x.e, "cx-k", "--s:" + at(x.top) + ";--e:" + at(x.bottom) + ";--i:" + x.i + ";--n:" + x.n + ";", face(x.e, hours(x.e, o.L.time)))).join("") + (d === o.today && o.now >= h0 && o.now <= h1 ? '<div class="cx-l" style="--s:' + at(o.now) + '"></div>' : "") + "</div>").join("") + "</div></div>";
@@ -157,7 +155,7 @@ export function band(week) { const w = week.querySelector(".cx-w"), t = week.las
 /* 눈금 사이 높이는 그대로 두고 단계만 바뀜 = 60분일 때의 높이(24시간이 화면에 가득)를 단계만큼 늘림 */
 export function tall(week, gap) { const t = week.lastChild; t.style.minHeight = ""; if (gap < HOUR) t.style.minHeight = (t.offsetHeight * HOUR) / gap + "px"; }
 export const pile = (E, more) => E.slice().sort((a, b) => a.s - b.s || a.e - b.e || a.title.localeCompare(b.title, "ko")).map((e) => block(e, "cx-q", "", "<span><i>" + esc(hours(e, 2)) + "</i><b>" + esc(e.title) + "</b>" + (more && e.more ? "<i>" + esc(e.more) + "</i>" : "") + "</span>")).join("");
-export const stackHtml = (o) => '<div class="cs" data-part="요일별"' + grid(o.days.length) + ">" + o.days.map((d) => { const L = onDay(o.E, d), k = o.add(d); return '<div class="cs-d"><div class="cx-d' + hue(dow(d)) + '">' + DOW[dow(d)] + (o.dates ? num(d, o) : "") + "<small>" + L.length + (o.unit || "건") + '</small></div><div class="cs-l"' + (k ? ' data-add="' + esc(k) + '"' : "") + ">" + pile(L, true) + "</div></div>"; }).join("") + "</div>";
+export const stackHtml = (o) => '<div class="cs" data-part="요일별"' + grid(o.days.length) + ">" + o.days.map((d) => { const L = onDay(o.E, d); return '<div class="cs-d"><div class="cx-d' + hue(dow(d)) + '">' + DOW[dow(d)] + num(d, o) + "<small>" + L.length + '건</small></div><div class="cs-l">' + pile(L, true) + "</div></div>"; }).join("") + "</div>";
 /* 주간에서 그 시각의 높이(0 ~ 1) · 높이의 시각: t = 시간 판(.cx-t) */
 export const hourPos = (t, m) => (m - t.dataset.from) / (t.dataset.to - t.dataset.from);
 export const hourIn = (t, y) => Number(t.dataset.from) + y * (t.dataset.to - t.dataset.from);
