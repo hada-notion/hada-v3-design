@@ -353,6 +353,7 @@ test('고른 칸이 없으면 키는 아무 일 없음 · 없는 줄 · 열 누�
 test('열 너비: 끌어 바꿈(최소 너비 · 내용 맞춤 폭 밑으로는 안 줄고 상한 420에서 끊음)', () => {
   const s = mk();
   assert.deepEqual(on(s, { type: 'colResize', col: 'grade', w: 180.4 }).fx, [{ t: 'colWidth', col: 'grade', w: 180 }]);
+  assert.equal(on(s, { type: 'colResize', col: 'grade', w: 180, drag: 7 }).fx[0].drag, 7, '한 번 끈 것의 이름');
   assert.equal(on(s, { type: 'colResize', col: 'name', w: 30 }).fx[0].w, 100);   /* 최소 열 너비 */
   assert.equal(on(s, { type: 'colResize', col: 'grade', w: 30 }).fx[0].w, 80);
   assert.equal(on(s, { type: 'colResize', col: 'grade', w: 90, fit: 133.2 }).fx[0].w, 134);   /* 줄일 때 하한 = 내용 맞춤 폭 */

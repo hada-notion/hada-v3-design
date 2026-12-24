@@ -312,7 +312,7 @@ export function table(box, o) {
     if (last && last.key === col.key && now - last.t < AGAIN_RS) { lastRs = null; send({ type: "colAutoFit", col: col.key, fit: fitW(ci) }); return; }   /* 두 번 누르기 = 내용에 맞춤 */
     const x0 = e.clientX, w0 = col.w, fit = fitW(ci), grip = () => head.querySelector('[data-rs="' + ci + '"]');
     if (grip()) grip().classList.add("on");
-    track((ev) => { send({ type: "colResize", col: col.key, w: w0 + ev.clientX - x0, fit }); if (grip()) grip().classList.add("on"); }, () => { if (grip()) grip().classList.remove("on"); });
+    track((ev) => { send({ type: "colResize", col: col.key, w: w0 + ev.clientX - x0, fit, drag: now }); if (grip()) grip().classList.add("on"); }, () => { if (grip()) grip().classList.remove("on"); });
   }
   function colPaint() {   /* 끄는 동안 미리 보기: 끄는 열은 손을 따라가고, 사이의 열은 한 칸씩 비켜 섬 */
     const d = cd;
