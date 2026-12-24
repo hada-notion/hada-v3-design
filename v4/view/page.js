@@ -702,7 +702,7 @@ export function page(box, o, hk) {
     change(i, [{ row, col, v: name }]); hk.notice("'" + name + "' 추가했습니다"); asideSync();
   }
   function openCell(i, req) {
-    const t = T[i], c = t.colOf[req.col]; if (c.when && !fits(i, req.row, c.when)) return hk.notice("이 줄에는 해당하지 않는 칸입니다"); if (c.once && !t.U.isNew(req.row)) return hk.notice(c.once);
+    const t = T[i], c = t.colOf[req.col], no = c.when && !fits(i, req.row, c.when) ? "이 줄에는 해당하지 않는 칸입니다" : c.once && !t.U.isNew(req.row) ? c.once : ""; if (no) { if (req.close) req.close("esc"); return hk.notice(no); }   /* 못 여는 칸 = 입력을 닫고 알림(안 닫으면 그 칸에 갇힘) */
     t.edit = true;
     cellOpen(Object.assign({}, c, listOf(i).narrow && listOf(i).narrow(req.row, req.col), listOf(i).photo && { up: (file) => listOf(i).photo.up(req.row, req.col, file) }, c.make && { make: Object.assign({}, c.make, { run: (name) => newOne(i, req.row, req.col, name) }) }), req, { value: seen(i, req.row, c), of: (k) => seen(i, req.row, t.colOf[k]), can: (k) => !!t.colOf[k] && !t.colOf[k].ro && t.tbl.state().order.includes(k), go: (k) => { t.tbl.send({ type: "pick", row: req.row, col: k }); t.tbl.send({ type: "key", key: "F2" }); }, notice: hk.notice, over: () => { t.edit = false; }, esc: () => { if (isWrong(t.U.get(req.row, req.col))) unbad(i, req.row, req.col); }, put: (v) => change(i, (req.rows || [req.row]).map((row) => ({ row, col: req.col, v }))) });
   }
