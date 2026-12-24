@@ -40,3 +40,6 @@ test('오래 걸리는 보기는 따로: 빠른 물음과 한 묶음에 들지 �
   assert.deepEqual(F.sent.map(of), [['a', 'b'], slow.slice(0, 2), slow.slice(2)]); F.hold.shift()(); await wait(); const c = F.r.read(S('c')), d = F.r.read(S('수강료')); await wait(); assert.deepEqual(of(F.sent[3]), ['c']); assert.equal(F.sent.length, 4); await F.flow(); await Promise.all([P, c, d]); assert.equal(F.top, 3);
 });
 test('저장 · me 는 모으지 않음', () => { const F = mk(); assert.deepEqual([S('a'), { op: 'edits' }, { op: 'me' }, null].map(F.r.is), [true, false, false, false]); });
+test('읽기만 하는 물음(그림 주소 · 댓글 · 찾기)은 저장이 아님', () => {
+  const R = reads(async () => ({ ok: true })); assert.deepEqual(['imageUrl', 'thread', 'search'].map((op) => R.quiet({ op })), [true, true, true]); assert.deepEqual(['edits', 'create', 'imageSave', 'threadPost', 'trash'].map((op) => R.quiet({ op })), [false, false, false, false, false]);
+});

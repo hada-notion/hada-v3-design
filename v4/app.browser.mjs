@@ -865,7 +865,7 @@ await t('레이아웃 판: 표 ↔ 목록 ↔ 카드 · 보기는 기억됨 · �
   await page.locator(RW).nth(1).click(); await page.waitForSelector(M + '.as-t'); eq(await txt(M + '.as-t'), ['예시 영어 B']); await page.keyboard.press('ArrowUp'); await page.keyboard.press('Enter'); await wait(); eq(await txt(M + '.as-t'), ['예시 수학 A']);
   await page.click(M + '[data-k="hide"]'); await page.click('[data-vp="slot"][data-k="b2"]'); await page.click('[data-vp="slotpick"][data-k="정원"]'); await wait(); assert.match((await page.locator(RW).first().innerText()), /8명/); await page.keyboard.press('Escape');
   await page.click(M + '[data-k="group"]'); await page.click('[data-vp="group"][data-k="영역"]'); await wait(); eq(await txt(M + '.bd-g'), ['수학· 1개', '영역 없음· 1개']); await page.keyboard.press('Escape');
-  await lay('카드'); eq(await page.locator(M + '.bd.card .bd-r').count(), 2); eq(await page.locator(M + '.bd-g').count(), 2, '묶음은 카드에서도 그대로(대표 261224)'); await lay('목록'); eq(await page.locator(M + '.bd-g').count(), 2); await lay('표'); eq((await names()).length, 2); await shot('board');
+  await lay('카드'); eq(await page.locator(M + '.bd.card .bd-r').count(), 2); eq(await page.locator(M + '.bd-g').count(), 2, '묶음은 카드에서도 그대로(대표 261224)'); await page.keyboard.press('Control+f'); await page.keyboard.type('없는이름'); await wait(300); eq([await page.locator(M + '.bd-r').count(), await page.locator(M + '.bd-g').count()], [0, 0], '묶은 채 찾는 것이 없어도 빈 문구'); await page.keyboard.press('Escape'); await wait(300); await lay('목록'); eq(await page.locator(M + '.bd-g').count(), 2); await lay('표'); eq((await names()).length, 2); await shot('board');
 });
 await t('줄에서 바로 고치기: 체크 · 되돌리기 · 갤러리 표지와 비율 · 줄 보기의 추가 = 보조창 이름 칸', async () => {
   const m = menu('학교/학교 목록'); m.ready = true; m.views = ['목록', '갤러리', '표']; m.image = 'URL'; m.badge = '사용'; delete m.look; F.DB['학교목록'][0].URL = 'https://example.com/a.png'; await enter(at('학교', '학교 목록')); await page.waitForSelector(RW); await wait(); await page.click(M + '.pl-c.cut'); await wait(300); eq(await page.locator(RW).count(), 2);
@@ -1372,6 +1372,12 @@ await t('날짜 전환: 월간은 달 · 주간은 한 주 통째 · 하루 보�
   await page.locator(CA + '.cx-h .cx-n').nth(2).click(); await wait(400); b = await spanBoard(CA); eq([b.고름.length, b.달], [1, 0]); await shot('span-day'); await pick(CA, 10).click(); await wait(400); eq(await page.locator(CA + '.cx.week .cx-h .cx-d').count(), 1);
   F.ENV = { week_start: 'sun' }; cal(); await enter('?menus=all' + at('홈', '통합일정')); await page.waitForSelector(CA + '.cx-ev'); await wait(300); await segTo('주간'); b = await spanBoard(CA); eq([b.머리, b.글], ['일월화수목금토', await label(CA)]); F.ENV = {}; more();
   await enter('?menus=all' + at('수업', '출결')); await ready(); await wait(); b = await spanBoard(M); eq([b.gap, b.칸, b.고름.length], [true, 'hidden', 1]); await page.keyboard.press('Escape'); await page.setViewportSize({ width: 390, height: 780 }); await wait(400); b = await spanBoard(M); eq([b.밖, b.gap], [true, true]); await shot('span-phone');
+});
+await t('다른 창에서 관을 바꿔도 이 창은 그대로 · 연결이 잠깐 끊긴 캘린더는 보던 일정 그대로 · 시작할 때 못 읽으면 로그인은 남고 까닭', async () => {
+  F.BR = [{ id: 'b1', name: '예시 1관' }, { id: 'b2', name: '예시 2관' }]; cal(); await enter('?menus=all' + at('홈', '수업일정')); await page.waitForSelector(CA + '.cx-ev'); const nameNow = () => page.innerText('[data-act="aca"]').then((x) => x.split('\n').pop()), was = await nameNow();
+  await page.evaluate(() => { localStorage.setItem('hada-v3-branch', '1'); window.dispatchEvent(new StorageEvent('storage', { key: 'hada-v3-branch', newValue: '1' })); }); await wait(); eq(await nameNow(), was);
+  await wait(300); const n = await page.locator(CA + '.cx-ev').count(), sent = F.sent.length; F.no.slice = '서버 오류'; await page.evaluate(() => window.dispatchEvent(new Event('hada-fresh'))); await page.waitForSelector('.toast.on'); assert.ok(F.sent.length > sent); eq(await page.locator(CA + '.cx-ev').count(), n); F.no = {};
+  F.no.me = '확인하지 못함'; await page.reload(); await page.waitForFunction(() => /다시 시도해 주세요/.test(document.body.innerText)); F.no = {}; await page.reload(); await page.waitForSelector(CA + '.cx-ev'); F.BR = [{ id: 'b1', name: '예시 1관' }];
 });
 eq(errs, [], '쪽 오류'); console.log('\n통과 ' + good + ' · 실패 ' + bad);
 await browser.close(); srv.close(); process.exit(bad ? 1 : 0);

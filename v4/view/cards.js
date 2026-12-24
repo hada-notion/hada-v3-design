@@ -4,6 +4,7 @@
 //       lines [카드] 달마다 견주는 선 여럿(menu 대신 — 모두 on 이 있는 카드), months 몇 달(없으면 여섯) · 목록 카드: sort [열, "asc" | "desc"] · show [오른쪽에 보일 열] } }
 //     화면은 세기만 하고 숫자를 지어내지 않음. 그림 = 메뉴마다의 대시보드와 같은 것(dash/face.js · num.js)
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 160 · docs/기준/화면/명세-약속표.md 5장
+import { inputOf } from "./inputs.js";
 import { condOf } from "../core/cond.mjs";
 import { css, esc, on, put, style } from "../core/dom.js";
 import { span, step, ymd } from "../core/span.mjs";
@@ -46,21 +47,24 @@ export function cardsView(host, spec, env) {
     const c = IS[k]; if (!c || (r && !c.on && !c.of)) return null; if (c.of) return (c.less || []).reduce((a, q) => { const b = count(q, got, r); return a == null || b == null ? null : a - b; }, count(c.of, got, r));
     const s = source(k, got); if (!s) return null; const month = condOf(c.on ? { col: c.on, from: (r || dates(c)).from, to: (r || dates(c)).to } : null); return calc(s.rows.filter((row) => month((q) => s.value(row, q))), s.c, s.value) || 0;
   }
+  /* 그림 · 목록 머리에 넣을 줄: on 이 있으면 보는 달만(날짜로 나눈 그림은 달끼리 견주므로 모두) */
+  const drawn = (c, s) => { const by = s.D.find((q) => q.key === c.by); if (!c.on || (by && by.time)) return s.rows; const hit = condOf({ col: c.on, ...dates(c) }); return s.rows.filter((row) => hit((q) => s.value(row, q))); };
   /* 달마다 견주는 선 여럿 */
   function trend(c, got) {
     const M = Array.from({ length: back(c) + 1 }, (_, i) => span("month", step("month", term().from, i - back(c)))), L = c.lines.map((name) => ({ name, n: M.map((r) => count(name, got, r)), say: (n) => n.toLocaleString("ko-KR") + ((IS[name] || {}).unit || "") }));
     return L.some((x) => x.n.includes(null)) ? null : lines(M.map((r) => r.from.slice(0, 7).replace("-", ".")), L);
   }
+  const sayIn = (L, col, row) => { const say = inputOf(col).say; return say ? say(col, L.value(row, col.key)) : L.text(row, col.key); };   /* 표의 글과 같게(금액의 쉼표 · 원) */
   /* 목록 카드 — 카드 높이에 드는 만큼 */
   function listing(k, c, s) {
     const hit = condOf(whenOf(IS[k]), ymd(new Date())), { L, r } = last[c.menu], [by, way] = c.sort || [], R = r.rows.filter((row) => hit((q) => L.value(row, q))); if (by) R.sort((a, b) => String(L.value(a, by) || "").localeCompare(String(L.value(b, by) || ""), "ko", { numeric: true }) * (way === "desc" ? -1 : 1));
-    return R.length ? R.slice(0, ROWS[c.h]).map((row) => '<div class="ds-l" tabindex="0" role="button" data-open="' + esc(row) + '"><span>' + esc(L.rowTitle(row)) + "</span><small>" + esc((c.show || []).map((q) => L.text(row, q)).filter(Boolean).join(" · ")) + "</small></div>").join("") : s.F.none;
+    return R.length ? R.slice(0, ROWS[c.h]).map((row) => '<div class="ds-l" tabindex="0" role="button" data-open="' + esc(row) + '"><span>' + esc(L.rowTitle(row)) + "</span><small>" + esc((c.show || []).map((q) => sayIn(L, r.cols.find((x) => x.key === q), row)).filter(Boolean).join(" · ")) + "</small></div>").join("") : s.F.none;
   }
   function face(k, i, got, cols) {
     const c = cardOf(k), s = source(k, got), n = c.t === "숫자" ? count(k, got) : null, all = c.per && count(c.per, got), many = c.lines && trend(c, got), chart = isChart(c.t) || c.t === "목록", ok = c.lines ? !!many : chart ? !!s : n != null && all !== null, num = c.t === "숫자", tag = num && ok && s ? "button" : "div", key = ' data-pg="card" data-k="' + esc(k) + '"';
-    const inner = !ok ? "<span>" + SOON + "</span>" : many || (c.t === "목록" ? listing(k, c, s) : chart ? s.F.chart(c, s.rows) : c.per ? numBody(all ? percent(n / all) : "–", { t: c.per + " " + all.toLocaleString("ko-KR") + (c.unit || "") + " 중 " + n.toLocaleString("ko-KR") + (c.unit || "") }, !i) : s && c.on && s.whole ? s.F.number(c, s.rows, i) : numBody(n.toLocaleString("ko-KR") + (c.unit || ""), s && c.sum ? { t: s.F.under(Object.assign({}, c, { t: "선" }), s.rows) } : null, !i));
+    const inner = !ok ? "<span>" + SOON + "</span>" : many || (c.t === "목록" ? listing(k, c, s) : chart ? s.F.chart(c, drawn(c, s)) : c.per ? numBody(all ? percent(n / all) : "–", { t: c.per + " " + all.toLocaleString("ko-KR") + (c.unit || "") + " 중 " + n.toLocaleString("ko-KR") + (c.unit || "") }, !i) : s && c.on && s.whole ? s.F.number(c, s.rows, i) : numBody(n.toLocaleString("ko-KR") + (c.unit || ""), s && c.sum ? { t: s.F.under(Object.assign({}, c, { t: "선" }), s.rows) } : null, !i));
     return "<" + tag + (tag === "button" ? ' type="button"' + key : "") + ' class="ds-c h' + HEIGHTS.indexOf(c.h) + (num ? " num" : "") + '" data-card="' + esc(k) + '" style="--w:' + Math.min(cols, c.w) + '"><div class="ds-h"><span class="ds-t' + (num ? " nu-t" : "") + '">' + esc(k) + "</span>" + (chart ? '<span class="ds-k">' + c.t + "</span>" : "") + "</div>" +
-      (chart && ok ? '<div class="ds-u">' + esc(many ? "최근 " + (back(c) + 1) + "달" : s.F.under(Object.assign({}, c, { sort: null }), s.rows)) + "</div>" : "") + '<div class="ds-b">' + inner + "</div>" + (chart && ok && !many ? '<button type="button" class="ds-m all"' + key + ">모두 보기 ›</button>" : "") + "</" + tag + ">";
+      (chart && ok ? '<div class="ds-u">' + esc(many ? "최근 " + (back(c) + 1) + "달" : s.F.under(Object.assign({}, c, { sort: null }), chart ? drawn(c, s) : s.rows)) + "</div>" : "") + '<div class="ds-b">' + inner + "</div>" + (chart && ok && !many ? '<button type="button" class="ds-m all"' + key + ">모두 보기 ›</button>" : "") + "</" + tag + ">";
   }
   /* 그 메뉴를 어느 달부터 읽을까: 선 여럿 = 그 몇 달 · 올해 = 1월 · 그 밖 = 보는 달. 카드가 가리키는 카드(of · less · per · lines)까지 따라감 */
   const reach = (k) => { const c = IS[k] || {}; return [k].concat(...[c.of, c.per].concat(c.less || [], c.lines || []).filter((q) => q && q !== k).map(reach)); };
@@ -69,7 +73,7 @@ export function cardsView(host, spec, env) {
   async function load() {
     const n = ++seq, keys = [...new Set(Object.values(IS).map((c) => c.menu))].filter(Boolean), got = {}; if (!body.firstChild) body.innerHTML = loadingBox();
     await Promise.all(keys.map(async (key) => { const L = listOf(key); if (!L || !L.load) return; if (L.span) { L.span.go(now.day); const from = first(key); if (from < term().from) L.span.wide(from, term().to); }
-      const r = await L.load().catch(() => ({ ok: false })); if (L.span) L.span.go(now.day); got[key] = { L, r }; })); if (dead || n !== seq) return;
+      const r = await L.load().catch(() => ({ ok: false })); if (L.span && n === seq) L.span.go(now.day); got[key] = { L, r }; })); if (dead || n !== seq) return;
     const bad = Object.values(got).find((x) => !x.r.ok); if (bad) { last = null; body.innerHTML = '<div role="status">' + stateBox({ icon: "info", title: "숫자를 읽지 못했습니다", sub: bad.r.why, act: { do: "again", label: "다시 읽기" } }) + "</div>"; return; }
     last = got; draw();
   }

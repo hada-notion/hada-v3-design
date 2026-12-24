@@ -92,8 +92,8 @@ function srvBoot() {
   SRV.session().then(({ s, err }) => {
     if (err) { S.busy = false; S.boot = false; S.err = MEERR[err] || err; paint(); return; }
     if (!s) { S.busy = false; S.boot = false; paint(); return; }
-    return SRV.call({ op: 'me' }).then((m) => { S.busy = false; S.boot = false;
-      if (!m || !m.ok) { const w = m && m.why; if (w !== '로그인 정보 없음') S.err = MEERR[w] || '로그인을 확인하지 못했습니다. 다시 시도해 주세요.'; SRV.logout(); paint(); return; }
+    return SRV.call({ op: 'me' }).catch(() => ({ ok: false, why: 'net' })).then((m) => { S.busy = false; S.boot = false;
+      if (!m || !m.ok) { const w = m && m.why; if (w !== '로그인 정보 없음') S.err = MEERR[w] || '로그인을 확인하지 못했습니다. 다시 시도해 주세요.'; if (w !== 'net' && w !== '확인하지 못함') SRV.logout(); paint(); return; }   /* 잠깐 끊긴 것이면 로그인은 그대로 — 새로 고치면 들어감 */
       const names = m.branch_names || [];
       bring(names); if (G.br != null && !names[G.br] && !(G.br === -1 && names.length > 1)) G.br = null;
       const md = s.user.user_metadata || {};

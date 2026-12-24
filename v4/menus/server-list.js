@@ -10,7 +10,6 @@ import { LOGO, PERSON, SLOGO, toneOf } from "../inputs/pick-board/draw.js";
 import { HOME, homeView, hues, needsOf, ownerOf } from "./hues.mjs";
 import { dayList } from "./day-list.js";
 import { openLink } from "./open-link.js";
-import { pickCell } from "../inputs/pick-board/draw.js";
 import { daysOn, linked, weekly } from "./weekly.mjs";
 import { GRIDS, LINK, PICKS } from "./grids.js";
 import { BRANCH } from "../server/branch.js";
@@ -63,9 +62,9 @@ export function boxes(m, SPEC, goTo = () => null) {
   function inside(row, to = goTo(row)) {
     const x = to && (to.branch || !m.inside) && !to.only && SPEC.at(to.key), id = x && (x.self ? "srv:" + to.branch : to.row); if (!id || !x.view || !x.fields.length) return null;
     const own = x.key === m.key && !m.inside && !m.shut, lock = own ? "" : (m.inside ? "그 관의 " : "") + x.name + "에서 수정합니다";
-    const k = [x.key, to.branch || "", lock].join("|"); let b = BOX.get(k); if (!b) BOX.set(k, b = { s: serverList(x, (SPEC.own || {})[x.key], Object.assign({}, SPEC, { lock }, to.branch ? { branch: () => to.branch } : {})), at: 0 });
+    const k = [x.key, to.branch || BRANCH.cur(), lock].join("|"); let b = BOX.get(k); if (!b) BOX.set(k, b = { s: serverList(x, (SPEC.own || {})[x.key], Object.assign({}, SPEC, { lock }, to.branch ? { branch: () => to.branch } : {})), at: 0 });
     const s = b.s; if (s.span && to.day) { const now = s.span.now(); if (to.day < now.from || to.day > now.to) { s.span.go(to.day); b.at = 0; } }
-    const load = () => { if (Date.now() - b.at > 20000) { b.at = Date.now(); b.got = s.load().then((r) => { if (!r.ok) b.at = 0; return r; }); } return b.got.then((r) => (r.ok ? Object.assign({}, r, { rows: r.rows.filter((y) => y === id) }) : r)); };
+    const load = async () => { const old = Date.now() - b.at <= 20000; if (!old) { b.at = Date.now(); b.got = s.load().then((r) => { if (!r.ok) b.at = 0; return r; }); } const r = await b.got; if (!r.ok) return r; const rows = r.rows.filter((y) => y === id); if (!rows.length && old) { b.at = 0; return load(); }   /* 읽어 둔 뒤에 생긴 줄 */ return Object.assign({}, r, { rows }); };
     return { row: id, to, fix: lock && (m.inside ? "이 관에서 수정" : x.name + "에서 수정"), spec: Object.assign({}, s, { load, self: true, nar: true, cuts: [], span: null, group: "", panels: s.item.tabs, item: Object.assign({ tabs: [Object.assign({ key: "info", label: "정보" }, INFO)] }, s.aside) }), stale() { b.at = 0; } };
   }
   return { inside, can, stale: () => BOX.forEach((b) => { b.at = 0; }) };   /* stale = 다음에 열 때 다시 읽음 */

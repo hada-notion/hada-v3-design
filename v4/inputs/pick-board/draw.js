@@ -12,7 +12,7 @@
 // 닫힌 모습: 상태(선택지의 dot) = 점 + 글자 · 옵션 = 색 칩(고정 10색 · 색 이름은 선택지의 c · '없음' = 글만) · 이어진 값(kind 나 표지 mark 가 있는 값 — 부르는 쪽이 하나만 줘도) = 표지 + 밑줄 글. 자리가 무엇인지 모른다.
 // 모양 원본: tools/parts/tpl/pick-rows.html(줄 높이 32 · 묶음 머리 · 방향키 자리 바탕 · ✓) · tools/menus/parts/opt-lib.js optChipCss(칩 24 · 좌우 8 · 모서리 6 · 12/600) · tools/menus/parts/core/04-js.txt OPTPAL0(10색)
 //   · tools/menus/parts/title-row.html 칸 목록 상자(안쪽 4 · 모서리 큰 · 팝오버 그림자 · 폭 320까지) · 찾기 칸 · 손잡이 · ✓ · ⋯ = 시안 Inputs ③(대표 261223). ⋯ 판의 색 줄 = 색 입력기와 같은 것
-import { css, esc, put, style } from "../../core/dom.js";
+import { css, esc, style } from "../../core/dom.js";
 import { ask } from "../../core/ask.js";
 import { place } from "../../core/pop.js";
 import { icon } from "../../icons/icon.js";
@@ -248,7 +248,7 @@ export function pickInput(host, o, cb) {
   function step(ev) {
     if (dead) return;
     if (!s.open) s = state(o, val);   /* 열 때마다 선택지를 다시 읽음 */
-    const r = L.on(s, ev); s = r.s;
+    const r = L.on(s, ev); s = r.s; if (findEl && !composing && s.q === "" && ev.type !== "input") findEl.value = "";   /* 고르면 찾던 글도 비움 */
     if (o.flat && o.keep) { val = join(s.val); if (!s.open) s = L.on(state(o, val), { type: "open" }).s; paint(); return run(r.fx.filter((f) => !["close", "enter"].includes(f.t) && !(ev.type === "open" && f.t === "focus")), ev); }
     if (o.flat) { if (!s.open) s = L.on(state(o, ""), { type: "open" }).s; s = Object.assign({}, s, { val: state(o, "").val }); paint(); return run(r.fx.filter((f) => !["save", "close", "enter"].includes(f.t) && !(ev.type === "open" && f.t === "focus")), ev); }
     val = join(s.val); paint(); run(r.fx, ev);

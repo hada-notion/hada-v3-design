@@ -19,5 +19,5 @@ export const skin = {
   base, ten, now: () => cur, was: () => (made && made.was ? made : null),
   start: () => wear(localStorage.getItem(KEEP)),
   read: (call) => call({ op: "academyInfo" }).then((r) => { if (r.ok) wear(r.accent_color); }),
-  put(call, v) { const old = cur; wear(v); return call({ op: "setAcademyAccent", accent_color: cur || null }).then((r) => { if (!r.ok) wear(old); return r; }); },
+  put(call, v) { const old = cur; wear(v); return call({ op: "setAcademyAccent", accent_color: cur || null }).catch(() => ({ ok: false, why: "net" })).then((r) => { if (!r.ok) wear(old); return r; }); },
 };

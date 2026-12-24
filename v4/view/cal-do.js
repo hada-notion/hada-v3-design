@@ -13,6 +13,7 @@ export function calDo(o) {
   const { m, form, env } = o, C = seats(m), undo = [], redo = []; let tail = Promise.resolve();
   const own = (e) => !!m.table && e.src.t === m.table && !e.plan && !!form(m.key), hist = () => env.hist({ undo: undo.length > 0, redo: redo.length > 0 });
   const line = (job) => { const p = tail.then(job); tail = p.catch(() => {}); return p; };   /* 앞 일이 끝난 다음에 */
+  /* 걸음의 day = 지금 그 줄이 있는 날(되돌릴 때 읽음) · from = 옮기기 전의 날(다시 할 때 읽음) */
   /* 그 줄이 든 기간을 읽은 명세(못 읽으면 알리고 없음) */
   async function ready(day) { const F = form(m.key, day), r = await F.load(); if (r.ok) return F; env.notice(r.why); return null; }
   const kept = (step) => { undo.push(step); redo.length = 0; hist(); }, again = (text) => env.notice(text, () => back("was"));
@@ -20,12 +21,12 @@ export function calDo(o) {
   function looked(step) { const x = undo[undo.length - 1]; if (step.on && x && x.on === step.on && !redo.length) x.now = step.now; else { undo.push(step); redo.length = 0; } hist(); }
   const back = (k) => line(async () => {
     const [from, to] = k === "was" ? [undo, redo] : [redo, undo], z = from[from.length - 1]; if (z && z.look) { from.pop(); to.push(z); z.look(z[k]); hist(); return env.notice((k === "was" ? "되돌림 · " : "다시 함 · ") + z.name); }
-    const x = z, F = x && (await ready(x.day)); if (!F) return;
+    const x = z, F = x && (await ready(k === "was" ? x.day : x.from || x.day)); if (!F) return;
     const r = await x.go(F, k === "was"); if (!r.net) from.pop(); if (r.ok) to.push(x); hist(); env.notice(r.ok ? (k === "was" ? "되돌림 · " : "다시 함 · ") + x.name : r.why); return o.load();
   });
   const move = (e, z) => { o.set(e, z); return line(async () => {
     const F = await ready(e.from), row = "srv:" + e.src.id, L = F ? changes(C, (k) => F.value(row, k), z).map((x) => Object.assign({ row }, x)) : [], r = F ? await F.save(L) : {};
-    if (F && !r.ok) env.notice(r.why); if (r.ok && L.length) { kept({ name: e.title, day: z.from, go: (G, un) => G.save(L.map((x) => ({ row, col: x.col, v: un ? x.was : x.v })), un) }); again("'" + e.title + "' · " + [dayName(z.from) + (z.to > z.from ? " ~ " + dayName(z.to) : ""), clock(z.s) + (z.e != null ? "–" + clock(z.e) : "")].filter(Boolean).join(" ")); }
+    if (F && !r.ok) env.notice(r.why); if (r.ok && L.length) { kept({ name: e.title, day: z.from, from: e.from, go: (G, un) => G.save(L.map((x) => ({ row, col: x.col, v: un ? x.was : x.v })), un) }); again("'" + e.title + "' · " + [dayName(z.from) + (z.to > z.from ? " ~ " + dayName(z.to) : ""), clock(z.s) + (z.e != null ? "–" + clock(z.e) : "")].filter(Boolean).join(" ")); }
     return o.load();
   }); };
   const run = (e, row, F, job) => line(async () => {

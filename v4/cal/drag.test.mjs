@@ -22,3 +22,8 @@ test('바뀐 칸만: 끝 날은 적혀 있거나 여러 날일 때만 · 칸이 
   const C = { from: '날짜', to: '끝날짜', s: '시작', e: '' }, V = { 날짜: '2026.12.10', 끝날짜: '', 시작: '10:00' };
   assert.deepEqual(changes(C, (k) => V[k], { from: '2026-12-11', to: '2026-12-11', s: 600, e: 700 }), [{ col: '날짜', was: '2026.12.10', v: '2026.12.11' }]); assert.deepEqual(changes(C, (k) => V[k], { from: '2026-12-10', to: '2026-12-12', s: null }).map((x) => x.col + x.v), ['끝날짜2026.12.12', '시작']);
 });
+test('자정을 넘기는 일정: 끌면 길이 그대로 · 시작을 늘려도 끝은 그대로', () => {
+  const at = { from: '2026-12-10', to: '2026-12-10' }, N = { ...at, s: 1320, e: 60 }, Z = { ...at, s: 1320, e: 0 };
+  assert.deepEqual(moved(Z, { day: at.from, min: 1330 }, { day: at.from, min: 1270 }, '', 30), { ...at, s: 1260, e: 1380 }); assert.deepEqual(moved(N, { day: at.from, min: 1320 }, { day: at.from, min: 600 }, '', 30), { ...at, s: 600, e: 780 });
+  assert.deepEqual(moved(N, {}, { day: at.from, min: 1260 }, 's', 30), { ...at, s: 1260, e: 60 });
+});

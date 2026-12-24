@@ -1,9 +1,10 @@
 // 읽기 모아 보내기 — 같은 때 부른 읽기를 몇 묶음으로 보내고, 똑같은 물음은 한 번만 물음. 저장은 여기를 거치지 않고 바로 감.
-//   reads(send) → { read(op) → 답(Promise), is(op) 모을 수 있는 읽기인지, stir(op) 저장을 보낼 때 · 끝날 때 부름(그 앞에 보낸 읽기의 답을 뒤의 물음과 나누지 않게) }
+//   reads(send) → { read(op) → 답(Promise), is(op) 모을 수 있는 읽기인지 · quiet(op) 읽기만 하는 다른 물음인지, stir(op) 저장을 보낼 때 · 끝날 때 부름(그 앞에 보낸 읽기의 답을 뒤의 물음과 나누지 않게) }
 //   목록 한 벌(조건 · 기간이 없는 slice)은 답을 기억함: 다시 물으면 기억한 답을 바로 주고 뒤에서 다시 읽어, 줄이 달라졌으면 changed() 를 부름. 저장하면 모두 잊음(옵션 목록은 그 표를 고친 저장일 때만)
 //   서버가 묶음(op reads)을 모르면 하나씩 LANES 개까지만 나란히 보냄
 // 기준: 서버 저장소 docs/결정/화면/읽기는-모아서-한-번에.md
 const LANES = 3, PACK = 8, READ = ["slice", "menuSpec", "academyInfo", "env", "viewPrefs", "tables"];   /* 나란히 보내는 묶음 수 · 한 묶음의 물음 수(서버는 12까지) */
+const QUIET = ["imageUrl", "thread", "search", "searchSchools", "searchBooks", "progressCells", "lessonRoutines", "trashPreview", "trashList", "findSame", "schoolExams", "examTakers", "integrations", "reportView", "letterView"];   /* 모으지는 않지만 바꾸는 것도 없는 물음 — 기억한 목록을 잊지 않음 */
 const ALONE = (x) => x.op.op === "menuSpec";   /* 메뉴 구성은 혼자 감 — 화면은 기기에 둔 구성으로 먼저 그리는데, 같은 묶음의 표가 이것을 기다리지 않게 */
 /* 기억: SURE 안에 읽은 것은 다시 묻지 않음(옵션 목록은 어느 화면이나 쓰고 드물게 바뀌어 STEADY) · OLD 가 지난 것은 보이지 않고 새로 읽음 */
 /* 읽는 데 오래 걸리는 보기 — 서버는 묶음을 차례로 읽고 한꺼번에 답하므로, 빠른 물음이 이것을 기다리지 않게 따로 보냄(빠른 물음의 자리 하나는 늘 남김) */
@@ -42,6 +43,7 @@ export function reads(send, changed, now = Date.now) {
   function run() { for (let A; busy < LANES && (A = next()).length;) { Q = Q.filter((x) => !A.includes(x)); A.forEach((x) => { x.sent = turn; }); go(A); } }
   return {
     is: (op) => !!op && READ.includes(op.op),
+    quiet: (op) => QUIET.includes(op.op),
     stir: (op) => { turn++; const own = !op || !["edits", "create"].includes(op.op) || JSON.stringify(op).includes("option_items"); MEM.forEach((m, k) => { if (own || m.name !== OPTION) MEM.delete(k); }); },
     read: (op) => new Promise((res, rej) => {
       const key = JSON.stringify(op), had = MEM.get(key), age = had ? now() - had.at : OLD, back = age < OLD; if (back) { res(copy(had.v)); if (age < (op.name === OPTION ? STEADY : SURE)) return; res = rej = () => {}; }

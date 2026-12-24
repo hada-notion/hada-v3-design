@@ -85,7 +85,7 @@ export function calView(host, spec, env) {
   function load() {
     const n = ++seq; read = Date.now(); had = need();
     return fetchAll(range()).then((L) => {
-      if (dead || n !== seq) return; have = had; got = L; ITEMS.take(got["옵션항목"].ok ? got["옵션항목"].rows : []); ITEMS.learn(got); const main = got["통합캘린더"]; why = main.ok ? "" : say(main.why);
+      if (dead || n !== seq) return; const last = got["통합캘린더"], fail = !L["통합캘린더"].ok && have === had && last && last.ok; if (fail) return env.notice("일정을 다시 읽지 못했습니다 · " + say(L["통합캘린더"].why));   /* 보던 일정은 그대로 */ have = had; got = L; ITEMS.take(got["옵션항목"].ok ? got["옵션항목"].rows : []); ITEMS.learn(got); const main = got["통합캘린더"]; why = main.ok ? "" : say(main.why);
       E = main.ok ? events(m, got, ITEMS, at) : []; if (cur) cur = E.find((e) => e.id === cur.id) || E.find((e) => !e.plan && !cur.plan && e.src.t === cur.src.t && e.src.id === cur.src.id) || null; /* 날짜를 옮겨도 그 일정 */ draw(); if (asideOn()) aside();
     });
   }
@@ -122,7 +122,7 @@ export function calView(host, spec, env) {
     if (FC) { const b = headEl.querySelector('[data-pg="fchip"][data-i="' + FC.i + '"]'); if (b) over(FC.el, b); }
   }
   function draw() {
-    if (DRAG && DRAG.busy()) { late = true; return; } late = false; const was = box.querySelector(".cx"), side = was && was.at === sideKey() ? was.scrollLeft : null; TIP.off(); pickOut();   /* 끄는 동안은 판을 그대로 — 놓으면 다시 그림 */
+    if (DRAG && DRAG.busy()) { late = true; return; } late = false; const was = box.querySelector(".cx"), still = was && was.at === sideKey(), side = still ? was.scrollLeft : null, down = still && look().cal !== WEEK ? was.scrollTop : 0; TIP.off(); pickOut();   /* 끄는 동안은 판을 그대로 — 놓으면 다시 그림 */
     noted(); head(); popOff(); waitEl.hidden = !waits(); if (read && need() !== had) load();
     if (why) { box.innerHTML = '<div role="status">' + stateBox({ icon: "info", title: "일정을 읽지 못했습니다", sub: why, act: { do: "again", label: "다시 읽기" } }) + "</div>"; return; }
     const cal = look().cal, r = cal === AGENDA ? term() : range(), has = (L) => L.some((e) => e.to >= r.from && e.from <= r.to), t = new Date(), o = { day: now.day, L: look(), at: aim ? now.day : "", today: today(), now: t.getHours() * HOUR + t.getMinutes(), E: drawn, none: waits() || has(shown) ? "" : q.trim() ? "찾는 일정이 이 기간에 없습니다 · Enter를 누르면 앞뒤 석 달에서 찾습니다" : cal !== AGENDA ? "" : has(E) ? "조건에 맞는 일정이 없습니다 · 필터를 바꿔 보세요" : term().label + " 일정이 없습니다" };
@@ -130,7 +130,7 @@ export function calView(host, spec, env) {
     else if (cal === WEEK) { const was = box.querySelector(".cx.week"), y = was && seenY ? (was.scrollTop + was.clientHeight / 2) / was.scrollHeight : null, first = Math.min(...shown.filter((e) => e.s != null).map((e) => e.s)); put(box, weekHtml(Object.assign(o, { max: ROW_MAX, cap: capOf(box, look().wd) })));
       const w = box.firstChild; seenY = E.length > 0; band(w); tall(w, look().gap); w.scrollTop = y != null ? Math.round(y * w.scrollHeight - w.clientHeight / 2) : (first < Infinity ? hourPos(w.lastChild, first) * w.lastChild.offsetHeight - N["크기-20"] : 0); }   /* 처음에는 첫 일정이 보이게 */
     else put(box, cal === YEAR ? yearHtml(Object.assign(o, { max: YEAR_MAX })) : cal === AGENDA ? agendaHtml(Object.assign(o, r)) : monthHtml(Object.assign(o, { max: fit() })));
-    mark(); sideTo(side); if (DRAG) DRAG.again();
+    if (down) box.querySelector(".cx").scrollTop = down; mark(); sideTo(side); if (DRAG) DRAG.again();
   }
   /* 옆으로 밀어 보는 폭(휴대폰): 처음에는 보는 날이 보이게, 다시 그려도 보던 자리 */
   const sideKey = () => look().cal + term().from;

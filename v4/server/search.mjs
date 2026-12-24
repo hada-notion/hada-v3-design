@@ -4,7 +4,9 @@
 //   menusFor(글, 큰 메뉴들) → 이름에 그 글이 든 메뉴 묶음(글이 비면 모두) · hallsOf(표, id) → 전체 관에서 그 자료의 관을 물을 창구 말 { op, 칸 } 또는 없음
 //   marks(글, 찾는 글) → [[조각, 맞았나]] — 빈칸 · 대소문자는 서버처럼 무시
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 99
-const bare = (s) => String(s || "").replace(/\s+/g, "").toLowerCase(), names = (L) => (L || []).map((x) => x.name).filter(Boolean).join(", "), day = (at) => String(at || "").slice(0, 10).split("-").join(".");
+import { dayOf } from "../core/span.mjs";
+
+const bare = (s) => String(s || "").replace(/\s+/g, "").toLowerCase(), names = (L) => (L || []).map((x) => x.name).filter(Boolean).join(", "), day = (at) => dayOf(at).split("-").join(".");
 const FEW = 3;   /* 딸린 것까지 펼칠 사람 수 — 성만 쳐서 여럿이 나올 때는 사람만 */
 const WHY = { guardian: "보호자 이름", phone: "연락처 끝자리" };   /* 보이는 글에 없는 것으로 맞았을 때만 적음 */
 const LINE = {
@@ -17,7 +19,7 @@ const LINE = {
 /* 기록 = 그 학생 페이지의 그 탭에서 그 줄을 폄. 학생이 없으면 갈 곳이 없음 */
 function recordTo(x, o) {
   const m = o.menuOf("students"), s = x.pages.students[0], tab = m && (m.pages || []).find((p) => p.key === "page:" + x.kind); if (!m || !s) return null;
-  return Object.assign({ key: m.key, row: "srv:" + s.id, tab: tab ? tab.key : "", table: "students", id: s.id }, tab ? { open: "srv:" + x.id, day: String(x.at).slice(0, 10) } : {});
+  return Object.assign({ key: m.key, row: "srv:" + s.id, tab: tab ? tab.key : "", table: "students", id: s.id }, tab ? { open: "srv:" + x.id, day: dayOf(x.at) } : {});
 }
 const PATH = " › ", ENROLL = "클래스/수강학생", BOOKS = "라이브러리/진도", FEES = "재무/수강료";
 function below(kind, x, o) {

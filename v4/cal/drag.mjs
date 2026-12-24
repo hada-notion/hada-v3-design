@@ -7,16 +7,16 @@ import { DAY, HOUR, clock } from "./logic.mjs";
 const LAST = DAY - 5, MS = 24 * 3600 * 1000;   /* 끝 시각은 그날 안(23:55까지) */
 const snap = (m, gap) => Math.round(m / gap) * gap, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), far = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / MS), dot = (d) => d.replace(/-/g, ".");
 export function moved(e, g, h, kind, gap) {
-  const at = { from: e.from, to: e.to, s: e.s, e: e.e }, end = e.e != null ? e.e : (e.s || 0) + gap;
+  const at = { from: e.from, to: e.to, s: e.s, e: e.e }, over = e.s != null && e.e != null && e.e <= e.s ? DAY : 0, end = e.e != null ? e.e + over : (e.s || 0) + gap;   /* over = 자정을 넘기는 일정(22:00–01:00) */
   if (kind) {
-    if (e.s != null && h.min != null) return Object.assign(at, kind === "s" ? { s: clamp(snap(h.min, gap), 0, end - gap), e: end } : { e: clamp(snap(h.min, gap), e.s + gap, LAST) });
+    if (e.s != null && h.min != null) return Object.assign(at, kind === "s" ? { s: clamp(snap(h.min, gap), 0, Math.min(end, DAY) - gap), e: over ? e.e : end } : { e: clamp(snap(h.min, gap), e.s + gap, LAST) });
     return Object.assign(at, kind === "s" ? { from: h.day > e.to ? e.to : h.day } : { to: h.day < e.from ? e.from : h.day });
   }
   const n = far(g.day, h.day); Object.assign(at, { from: step("day", e.from, n), to: step("day", e.to, n) }); if (e.from !== e.to) return at;
   if (h.band) return Object.assign(at, { s: null, e: null });
   if (h.min == null) return at;
-  const long = e.s != null && e.e != null ? e.e - e.s : null, s = clamp(e.s != null && g.min != null ? e.s + snap(h.min - g.min, gap) : snap(h.min, gap), 0, long != null ? LAST - long : DAY - gap);
-  return Object.assign(at, { s, e: long != null ? s + long : null });
+  const long = e.s != null && e.e != null ? end - e.s : null, s = clamp(e.s != null && g.min != null ? e.s + snap(h.min - g.min, gap) : snap(h.min, gap), 0, long != null && !over ? LAST - long : DAY - gap);
+  return Object.assign(at, { s, e: long != null ? (s + long) % DAY : null });
 }
 export function room(day, a, b, gap) {
   const s = Math.floor(Math.min(a, b) / gap) * gap; return { day, s: Math.min(s, DAY - gap), e: a === b ? Math.min(s + HOUR, LAST) : clamp(Math.ceil(Math.max(a, b) / gap) * gap, s + gap, LAST) };

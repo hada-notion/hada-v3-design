@@ -7,10 +7,9 @@
 // 규칙: 서버 저장소 docs/결정/화면/레이아웃-이름.md · 격자-카드-최소-크기.md · 설정-단추-순서.md
 import { css, style } from "../core/dom.js";
 import { icon } from "../icons/icon.js";
-import { ymd } from "../core/span.mjs";
 import { N } from "../values/values.js";
 import { boardCss } from "../board/draw.js";
-import { place as slotPut } from "../board/logic.mjs";
+import { place as slotPut, slotsOf } from "../board/logic.mjs";
 import { slotLine, viewPopCss, vpPick } from "../page/viewpop.js";
 import { filterPop } from "../view/filter-pop.js";
 import * as T from "../table/logic.mjs";
@@ -39,7 +38,7 @@ export function dash(box, o) {
   const cards = () => clean(s.slots && s.slots.cards, D);
   const save = (L) => send({ type: "slots", value: { cards: L } }), patch = (i, x) => save(cards().map((c, n) => (n === i ? fits(Object.assign({}, c, x)) : c)));
   const rowsOf = (c) => (c.filter || (c.sort && c.sort.length) ? o.sift(s.rows, c.filter, c.sort) : s.rows);
-  const { nameOf, under, number, chart, none } = faces(o, D);
+  const { nameOf, under, number, chart, none } = faces(o, D, () => s.rows);
 
   // ── 그리기: 카드마다 바뀐 것만 ──
   function shell(c) {
@@ -112,7 +111,7 @@ export function dash(box, o) {
   };
   const VP = {   /* 판 안의 줄: 고를 것 열기 · 고름 */
     set: (b) => set(PICK[pop.at]()[2](b.dataset.k)), slot: (b) => { pop.slot = b.dataset.k; panel(); },
-    slotpick: (b) => { const c = cards()[pop.i], now = els[pop.i].inst.slots(true); patch(pop.i, { slots: Object.assign({}, c.slots, slotPut(now, pop.slot, b.dataset.k)) }); pop.slot = null; panel(); },
+    slotpick: (b) => { const c = cards()[pop.i], now = slotsOf(c.t, o.cols, o.hint, c.slots); patch(pop.i, { slots: Object.assign({}, c.slots, slotPut(now, pop.slot, b.dataset.k)) }); pop.slot = null; panel(); },
   };
   /* 원 조각 · 막대 · 점을 누름 = 그 값의 줄만(카드의 필터까지 걸러) */
   const piece = (el) => { const c = cards()[+el.closest("[data-i]").dataset.i], v = el.dataset.v; o.pick(pieceOf(C[c.by], v), c.filter); };
