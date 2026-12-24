@@ -1,11 +1,11 @@
 // 정보 줄 묶음 — 그리기 층. "이름 | 값" 줄을 그리고, 줄마다 입력기 하나를 값 자리에 놓는다(대표 261223). 작동 층(logic.mjs)의 효과를 처리한다.
-//   infoRows(box, o) → { mark(줄 열쇠), cur() 고른 줄, refresh(), editing(), destroy() }
+//   infoRows(box, o) → { mark(줄 열쇠), cur() 고른 줄, refresh(), peers() 다른 직원 표시를 다시, editing(), destroy() }
 //     box = 줄들이 들어갈 상자(굴림 · 여백은 자리 몫). o = { nar 좁은 꼴(보조창),
 //       groups [{ title 묶음 제목(빈 글이면 없음), rows [{ key, label, … 입력기에 그대로 넘길 값(kind · ro · roKind …) }], subs [딸린 목록 선언] }](logic.mjs groupsOf), sub(놓을 자리, 딸린 목록 선언, 묶음의 첫 것인가) → { editing(), destroy() } 딸린 목록을 놓는 함수,
 //       value(줄 열쇠) → 저장된 값, input(값 자리, 넘길 값, 효과 받는 함수) → { send, view, el, destroy } 입력기 여는 함수, save(줄 열쇠, 값), est(줄 열쇠) → 추정 값 글(흐린 글 '…(추정)' — 빈 글이면 추정 아님),
 //       links(줄 열쇠) → 그 값이 가리키는 자료로 가는 자리들(이름 차례), go(자리) 그리로 감,
 //       bad(줄 열쇠) → 저장 못 한 틀린 값 { t 적힌 글, err 까닭 } 또는 null(적힌 글 그대로 + 빨간 테두리 · 고르면 아래에 까닭), fix(줄 열쇠, 비움) = 그 칸을 고른 채 Delete(비움) · Esc(원래 값으로),
-//       acts { 줄 열쇠: { icon, tip 풍선말 = 이름 } } 그 줄의 단추, act(줄 열쇠) = 눌림, notice(글) 알림, shows(줄) → 지금 보일 줄인가(항목의 when — 값이 바뀔 때마다 다시 물음. 없으면 늘 보임) }
+//       acts { 줄 열쇠: { icon, tip 풍선말 = 이름 } } 그 줄의 단추, act(줄 열쇠) = 눌림, notice(글) 알림, peer(줄 열쇠) → 그 줄에 있는 다른 직원 표시(HTML), shows(줄) → 지금 보일 줄인가(항목의 when — 값이 바뀔 때마다 다시 물음. 없으면 늘 보임) }
 //   값 칸 테두리는 입력 중 파랑 · 오류 빨강 둘뿐이고 입력기가 그린다(대표 261222). 줄의 연한 바탕은 고른 동안만 — 입력창이 열리면 빠짐(대표 261223, 표 칸과 같음)
 //   정보 줄은 어떤 입력기인지 모른다 — input 으로 받은 것에 이벤트(press · focus · blur · set)를 넣고 효과만 받는다.
 //   값 지우기 × = 값 칸 바로 밖, 마우스를 올린 줄 · 고른 줄에만(대표 261223). 고른 채 Delete 와 같은 일(틀린 값도 비움). 빈 값 · 못 고치는 줄 · 꼭 넣는 줄 · 제목 줄(lead — 이름은 비우지 않음) · 추정 값 · 입력 중 · 비울 것이 없는 입력기(view().clearOn === false)에는 없음
@@ -15,17 +15,17 @@
 //     키: 고른 줄에서 Tab = 단추로 · 단추에서 Tab = 다음 줄 · Shift+Tab · Esc = 값으로(입력 중 Tab 은 그대로 다음 줄)
 //   mark = 밖에서 그 줄을 고른 꼴로(표 칸을 누르면 그 칸의 줄) · refresh = 밖에서 값이 바뀜(표 · 다른 자리에서 고침)
 // 모양 원본: tools/parts/tpl/info-rows.html(.ifr 줄 높이 36 · 이름 칸 108 / 좁은 꼴 88 · 값 칸 292 · 줄 고른 바탕 · 구역 제목) · tools/menus/parts/info-lib.js(빈 값 '비어 있음')
-import { SOON } from "../page/state.js?v=b3c64e17";
-import { EST } from "../paste/own.mjs?v=b3c64e17";
-import { css, esc, style } from "../core/dom.js?v=b3c64e17";
-import { linkAt } from "../core/links.js?v=b3c64e17";
-import { popMenu } from "../core/menu.js?v=b3c64e17";
-import { icon } from "../icons/icon.js?v=b3c64e17";
-import { avatar } from "../icons/avatar.js?v=b3c64e17";
-import { linkMark } from "../icons/rowicon.js?v=b3c64e17";
-import { mateOf } from "../inputs/date-board/logic.mjs?v=b3c64e17";
-import { OPENS, openOf } from "./open.mjs?v=b3c64e17";
-import * as L from "./logic.mjs?v=b3c64e17";
+import { SOON } from "../page/state.js?v=74c39b65";
+import { EST } from "../paste/own.mjs?v=74c39b65";
+import { css, esc, style } from "../core/dom.js?v=74c39b65";
+import { linkAt } from "../core/links.js?v=74c39b65";
+import { popMenu } from "../core/menu.js?v=74c39b65";
+import { icon } from "../icons/icon.js?v=74c39b65";
+import { avatar } from "../icons/avatar.js?v=74c39b65";
+import { linkMark } from "../icons/rowicon.js?v=74c39b65";
+import { mateOf } from "../inputs/date-board/logic.mjs?v=74c39b65";
+import { OPENS, openOf } from "./open.mjs?v=74c39b65";
+import * as L from "./logic.mjs?v=74c39b65";
 
 export const infoCss = css`
 .if{display:flex;flex-direction:column;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}
@@ -33,6 +33,7 @@ export const infoCss = css`
 .if-sub{max-width:calc(var(--정보-이름-폭) + var(--간격-칸여백) + var(--정보-값-폭) + var(--간격-틀))}
 .if-g:not([hidden])~.if-g{margin-top:var(--간격-틀);padding-top:var(--간격-묶음);border-top:var(--선-구분)}
 .if-r{display:flex;align-items:flex-start;column-gap:var(--간격-붙임);box-sizing:content-box;min-height:var(--크기-36);max-width:calc(var(--정보-이름-폭) + var(--간격-칸여백) + var(--정보-값-폭) + var(--간격-틀));padding:0 var(--간격-기본);margin:0 calc(var(--간격-기본) * -1);border-radius:var(--모서리-4);cursor:pointer}
+.if-r:has(>.pr){position:relative}
 .if-r[hidden],.if-g[hidden],.if-est[hidden]{display:none}
 .if-est.bad{color:var(--회색-9);box-shadow:inset 0 0 0 var(--선-1) var(--빨강-7)}
 .if-why.bad{color:var(--빨강-7)}
@@ -160,13 +161,14 @@ export function infoRows(box, o) {
     markAt(r, host);
     if (actOf(r)) x.act = actBtn(x, actOf(r));
   });
-  paint();
+  const peers = () => { if (o.peer) R.forEach((x, key) => { const h = o.peer(key); if (h === x.peer) return; x.peer = h; const was = x.el.querySelector(":scope>.pr"); if (was) was.remove(); x.el.insertAdjacentHTML("beforeend", h); }); };
+  paint(); peers();
   o.groups.forEach((g) => g.subs.filter((D) => !D.wait).forEach((D, i) => subs.push(o.sub(sec.querySelector('[data-sub="' + D.key + '"]'), D, i === 0 && !g.rows.length))));
 
   return {
     mark(key) { if (key == null || s.rows.includes(key)) send({ type: "mark", row: key }); },
     refresh() { R.forEach((x, key) => { const v = o.value(key); if ((v !== x.v || typeof x.r.opts === "function") && modeOf(x) !== "edit") { x.v = v; /* 고르는 칸은 값이 같아도 다시(색 · 아이콘이 바뀌었을 수 있음) */ x.inp.send({ type: "set", v }); markAt(x.r, x.host); } }); paint(); },
-    cur: () => s.cur,
+    cur: () => s.cur, peers,
     editing: () => [...R.values()].some((x) => modeOf(x) === "edit") || subs.some((x) => x.editing()),
     destroy() { dead = true; subs.forEach((x) => x.destroy()); R.forEach((x) => x.inp.destroy()); box.innerHTML = ""; },
   };

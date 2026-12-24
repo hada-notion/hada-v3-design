@@ -2,7 +2,7 @@
 //   table(box, o) → { send(ev), redraw(), focus(), show(줄, 열) 그 칸이 보이게 굴림, state(), chips() 켜진 것 칩(정렬 · 필터 · 그룹화 · 숨김) }
 //     box = 표가 들어갈 상자(크기는 자리 몫). o = { rows [줄 열쇠], cols [작동 층 cols + label 열 이름 · align '오른쪽' · lead 이름 열(조금 굵게)], sel, multiCol, linkGo,
 //       text(줄 열쇠, 열 열쇠) → 칸에 보일 글, html(줄 열쇠, 열 열쇠) → 칸에 그릴 글(HTML — 입력기의 닫힌 모습) 또는 null(= text 그대로), keys = 키를 받을 요소(입력기가 만든 쉬는 입력 요소 — 표는 고른 칸에 놓고 키만 듣는다),
-//       none() = 줄이 하나도 없을 때 머리 아래 한 덩이(HTML — 그릴 때마다 물음), sum(열 열쇠, [줄]) → 머리 아래에 붙는 합계 줄의 글(없으면 합계 줄 없음), add = 표 끝에 '+ 추가' 한 줄을 둘지(누름 = 효과 addRow),
+//       peer(줄 열쇠, 열 열쇠) → 그 칸에 있는 다른 직원 표시(HTML — icons/peer.js. 없으면 표시 없음), none() = 줄이 하나도 없을 때 머리 아래 한 덩이(HTML — 그릴 때마다 물음), sum(열 열쇠, [줄]) → 머리 아래에 붙는 합계 줄의 글(없으면 합계 줄 없음), add = 표 끝에 '+ 추가' 한 줄을 둘지(누름 = 효과 addRow),
 //       open(req) = 입력기 여는 함수, onSel(고른 칸) = 고른 칸이 바뀔 때, keep(누른 요소) → 표 밖이어도 고름을 풀지 않을 자리인가(보조창 · 떠 있는 판), fx(효과, 브라우저 이벤트) = 자리가 받을 효과(복사 · 붙여넣기는 그 이벤트의 clipboardData 를 씀 · aside · copy · paste · clear · fill · undo · redo · notice · addRow · rowMenu · filterCol · colWidth · colOrder …) }
 //     req = { row, col, how, text?, rows?, host 그 칸 상자, el 키 받는 요소, close(how: enter | tab | shift-tab | esc | blur) }
 //   표는 입력기를 모른다. 값도 모른다(글은 text 로 물어 그리기만 하고, 바꾸는 일은 효과로 알린다).
@@ -12,11 +12,11 @@
 //   표 끝 '+ 추가' 한 줄 = table-grid.html 의 rowAddOn 줄(아이콘 16 · 옆으로 굴려도 왼쪽에 남음) — 높이 40 은 서버 저장소 docs/기준/화면/표-기준-261220.md
 //   묶음 = tools/menus/parts/grid-lib.js 줄 세우기(묶은 열 맨 앞 · 묶음 첫 줄에만 값 · 묶음 사이 진한 선 · 보조창에 연 줄의 묶음만 줄마다 펼침) · core/01-markup.txt(data-gh 올리면 보임 · data-gx)
 // DOM 일 원본: tools/menus/parts/grid-lib.js csPtr(끌기 4 문턱 · 끈 직후 누름 무시 · 채우기 손잡이) · colResize(두 번 누르기 450ms · 내용 맞춤 폭) · colDown(열 끌어 옮기기 미리 보기 · 가장자리 굴림) · csFocus(키 받는 입력)
-import { css, esc, style } from "../core/dom.js?v=b3c64e17";
-import { menuCss, menuHtml } from "../core/menu.js?v=b3c64e17";
-import { icon } from "../icons/icon.js?v=b3c64e17";
-import { N } from "../values/values.js?v=b3c64e17";
-import * as L from "./logic.mjs?v=b3c64e17";
+import { css, esc, style } from "../core/dom.js?v=74c39b65";
+import { menuCss, menuHtml } from "../core/menu.js?v=74c39b65";
+import { icon } from "../icons/icon.js?v=74c39b65";
+import { N } from "../values/values.js?v=74c39b65";
+import * as L from "./logic.mjs?v=74c39b65";
 
 export const tableCss = css`
 .tbx{position:relative;overflow:auto;box-sizing:border-box;font-family:var(--글꼴-기본);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-9);background:var(--회색-1)}
@@ -82,6 +82,7 @@ export const tableCss = css`
 .tb-c.mv{background:var(--강조-연한바탕);z-index:var(--층-겹침-위)}
 .tb-tr{transition:transform var(--시간-빠름) var(--시간-곡선)}
 .tb-ring{position:absolute;left:0;top:0;box-sizing:border-box;pointer-events:none}
+.tbx:not(.down) .tb-hr:not(:has(.mn))~.tb-body:has([data-ri="0"] .pr){z-index:var(--층-겹침-위)}   /* 첫 줄에 있는 직원의 얼굴이 머리 줄에 가리지 않게 — 굴리면 다시 머리 줄 아래로 */
 .tb-ring.many::before{content:"";position:absolute;inset:var(--칸선);box-shadow:inset 0 0 0 var(--선-1) var(--강조)}
 .tb-fh{position:absolute;right:calc(var(--간격-6) * -1);bottom:calc(var(--간격-6) * -1);width:var(--간격-12);height:var(--간격-12);box-sizing:border-box;background:var(--강조);border:var(--선-굵게) solid var(--회색-1);border-radius:var(--모서리-둥근);cursor:crosshair;pointer-events:auto}
 `;
@@ -139,7 +140,7 @@ export function table(box, o) {
       /* 범위 테두리 · 채우기 손잡이는 범위 첫 칸에 얹은 상자 하나(그 칸과 같이 굴러가고, 고정 열이면 같이 붙음) */
       const ring = first && (many || v.handle) ? '<span class="tb-ring' + (many ? " many" : "") + '" data-ring="' + (R.r1 - R.r0) + "x" + (R.c1 - R.c0) + '">' + (v.handle ? '<span class="tb-fh" data-fh="1"></span>' : "") + "</span>" : "";
       const own = o.html ? o.html(key, c.key) : null;   /* 입력기가 그린 닫힌 모습(칩 등) — 없으면 글 */
-      h += '<div class="' + cls + '" role="gridcell" data-ci="' + ci + '"><span class="tb-t">' + (own != null ? own : esc(o.text ? o.text(key, c.key) : "")) + "</span>" + ring + "</div>";
+      h += '<div class="' + cls + '" role="gridcell" data-ci="' + ci + '"><span class="tb-t">' + (own != null ? own : esc(o.text ? o.text(key, c.key) : "")) + "</span>" + ring + (o.peer ? o.peer(key, c.key) : "") + "</div>";
     }
     return h;
   }
@@ -349,7 +350,7 @@ export function table(box, o) {
   }
   ["copy", "paste"].forEach((type) => box.addEventListener(type, (e) => { if (!edit) send({ type }, e); }));   /* 입력 중이면 그 입력창 몫 */
   const onView = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; s = L.on(s, viewport()).s; draw(); }); };
-  box.addEventListener("scroll", onView, { passive: true });
+  box.addEventListener("scroll", () => { box.classList.toggle("down", box.scrollTop > 0); onView(); }, { passive: true });
   const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(onView) : null; if (ro) ro.observe(box);
 
   draw(); s = L.on(s, viewport()).s; draw();
