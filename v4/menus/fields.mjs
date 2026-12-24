@@ -106,8 +106,8 @@ function owned(x, by, drop = []) {   /* drop = 주인을 보면 아는 다른 �
 /* 일정 탭에서 추가할 수 있는 메뉴들(탭의 add) — 이 주인을 가리키는 칸을 주인으로 삼음 */
 const whoAdds = (m, p, at) => (Array.isArray(p.add) ? p.add : []).map((k) => { const x = at(k), f = x && x.table && x.fields.find((q) => q.link === m.key && (q.c || q.rel)), by = f && (f.at || f.key); return by && { menu: owned(x, by), by }; }).filter(Boolean);
 /* m 의 탭 → [{ key, label, info 정보 탭 | menu 표로 열 메뉴 구성 + by 주인 id 열 | wait 아직 못 그림 }]. at(메뉴 key, off) → 볼 수 있는 메뉴 구성(없으면 그 탭을 뺌). 탭에 ready 가 있으면 메뉴가 꺼져 있어도 그 탭은 엶 */
-/* say { 글 } = 고치는 곳이 다른 메뉴인 탭: 새 줄은 적고, 저장된 줄은 보기만(누르면 글) · 삭제 없음 */
-const kept = (y, say) => Object.assign(y, { keep: true, fields: y.fields.map((f) => (f.c && !f.ro && !f.once ? Object.assign({}, f, { once: say }) : f)) });
+/* say { 글 } = 고치는 곳이 다른 메뉴인 탭: 새 줄은 적고, 저장된 줄은 보기만(누르면 글) · 삭제 · 줄 단추 없음, 딸린 목록도 보기만 */
+const kept = (y, say) => Object.assign(y, { keep: true, acts: [], subs: Object.fromEntries(Object.entries(y.subs || {}).map(([k, { add, edit, drop, ...P }]) => [k, Object.assign(P, { why: say })])), fields: y.fields.map((f) => (f.c && !f.ro && !f.once ? Object.assign({}, f, { once: say }) : f)) });
 export const pages = (m, at) => seen(m.pages).map((p) => {
   const T = { key: p.key, label: p.name }, x = p.open ? at(p.open, !!p.ready) : p.view && (p.cols || []).length ? sheet(m, p) : null; if (p.key === "page:정보") return Object.assign(T, { info: true }); if (p.open && !x) return null;
   const y = x && Object.assign({}, x, { views: p.views || x.views }, seem(p, x), p.add === false && { add: false }, p.eq && { eqBy: p.by }, p.open && p.title ? { title: p.title } : {}, p.open && p.sub ? { sub: p.sub } : {}, p.open && p.need ? { need: p.need, make: p.make } : {}, p.open ? { nav: ["day", "week", "month"].includes(x.nav) ? (m.nav === "tab" ? "month" : "tab") : "tab" } : {});   /* 끼운 날짜 메뉴 = 한 달씩 · 주인이 날짜 하나짜리(수업 회차)면 넘길 것이 없음 */
