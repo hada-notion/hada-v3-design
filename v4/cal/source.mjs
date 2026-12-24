@@ -1,5 +1,5 @@
 // 서버 줄 → 캘린더 일정. 보기마다 어느 칸이 무엇인지 여기 표 하나로 정하고, 그 밖은 메뉴 구성(server/menu-spec.mjs)이 준 것만 쓴다.
-//   needs() → 읽을 보기 이름들 · homes(메뉴 구성) → 처음 켜 둘 분류들 · events(메뉴 구성, { 보기: 답 }, 옵션, at(메뉴 key) → 구성) → [{ id, top 분류, sub 세부(수업 = 클래스, 여럿이면 subs 에 하나씩), made 수업의 정규 · 보강 · 휴강, title, more 이름 뒤 흐린 글, from, to, s, e, off 휴강, plan 아직 줄이 없는 회차(고치는 길만 다름), sum 요약, info { 속성 이름: 값 }(props.mjs), src { t, id }, cell(칸), who [매인 학생 id], pri 옵션 순서(분류 → 세부) }]
+//   needs(고른 분류들 — 없으면 모두) → 읽을 보기 이름들 · homes(메뉴 구성) → 처음 켜 둘 분류들 · events(메뉴 구성, { 보기: 답 }, 옵션, at(메뉴 key) → 구성) → [{ id, top 분류, sub 세부(수업 = 클래스, 여럿이면 subs 에 하나씩), made 수업의 정규 · 보강 · 휴강, title, more 이름 뒤 흐린 글, from, to, s, e, off 휴강, plan 아직 줄이 없는 회차(고치는 길만 다름), sum 요약, info { 속성 이름: 값 }(props.mjs), src { t, id }, cell(칸), who [매인 학생 id], pri 옵션 순서(분류 → 세부) }]
 //   옵션 = server/options.mjs optionLists 가 준 것 · tones(옵션, 일정들) → (일정, 분류의 색인가) → 색 이름
 //   tops(옵션) · subsOf(옵션, 일정들, 고른 분류들) → 필터 칩의 선택지 [{ v, t, c, group }] 옵션 순서대로
 //   editor(옵션, 목록들, 바뀜) → 고르기 판의 edit(색 · 순서) 또는 null — 목록이 여럿이면 바뀐 값이 든 목록만 고침. TOP = 분류의 목록, TAG = 분류마다 세부의 목록
@@ -47,7 +47,8 @@ export const WHOLE = "홈/통합일정";   /* 다른 분류의 원본 메뉴를 
 export const seats = (m) => { const L = LIST[m.view] || {}, F = m.fields || [], can = (k) => { const f = F.find((x) => x.key === k); return f && f.c && !f.ro ? k : ""; }; return { from: can(m.date), to: can("끝날짜"), s: can(L.s), e: can(L.e) }; };
 /* 이 캘린더의 분류 = 처음 켜 둘 것(대표 261223: 어느 캘린더든 분류를 풀면 전체 일정) */
 export const homes = (m) => (m.key === WHOLE ? FIRST : byTop(m) ? m.chips : [(LIST[m.view] || {}).top || Object.keys(TOPS).find((t) => m.chips.every((c) => REST[t] && REST[t].includes(c)))].filter(Boolean));
-export const needs = () => [OPTS, ALL].concat(ONCE, Object.keys(TWIN));
+const LESSON = [SLOTS, "수업목록"];   /* 수업 일정만 쓰는 보기 — 무거워서 수업이 보일 때만 읽음 */
+export const lessonIn = (tops) => !tops || !tops.length || tops.includes("수업"), needs = (tops) => [OPTS, ALL].concat(ONCE, Object.keys(TWIN)).filter((v) => lessonIn(tops) || !LESSON.includes(v));
 const rowsOf = (r) => (r && r.ok ? r.rows : []), get = (x) => (k) => plainText(x.cells[k]);
 export const tops = (O) => { const L = O.of(TOP).filter((o) => TOPS[o.v]), c = Object.fromEntries(L.map((o) => [o.v, o.c])); return [...new Set(L.map((o) => o.v).concat(Object.keys(TOPS)))].map((v) => ({ v, t: v, c: c[v] || TOPS[v] })); };
 /* 분류 하나의 세부들 — 옵션 순서 → REST 차례 → 그 밖(이름 차례): Map(이름 → { v, t, c, on 늘 고를 수 있는가 — 쓰는 옵션, 목록이 없는 분류면 REST 모두 }) */

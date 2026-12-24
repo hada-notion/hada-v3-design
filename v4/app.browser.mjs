@@ -427,6 +427,11 @@ await t('수업을 영역 · 수업종류 · 수업구분으로 묶기: 수업�
   await pick('수업종류'); eq(await bundles(), ['예시 집중 3개']); await page.locator(CA + '[data-pg="bundle"]').hover(); await wait(500); assert.match(await page.innerText('.cx-tp'), /예시 수업 1 · 예시 영어반/); await shot('cal-group-kind'); await page.mouse.move(5, 5); await pick('구분'); eq(await bundles(), ['정규 2개']); assert.match((await txt(CA + '.ps-ct')).join(), /그룹화 · 수업구분/); await view('save').click(); await wait(400); await page.reload(); await page.waitForSelector(CA + '.cx-ev'); await wait(400); eq(await bundles(), ['정규 2개']);
   await enter('?menus=all' + at('홈', '통합일정')); await page.waitForSelector(CA + '.cx'); await wait(300); await pickTop('수업'); await segTo('주간'); eq((await pick('영역')).map((x) => x.replace('1단계', '')), ['그룹화 없음', '분류', '세부', '담당', '수업구분', '수업종류', '영역']); eq(await bundles(), ['수학 2개']); await shot('cal-group-whole'); F.DB['시간표목록'] = S9; F.DB['수업목록'] = z; slots.off();
 });
+await t('달력은 불러오는 동안 표시 · 수업이 안 보이면 시간표는 읽지 않다가 수업을 켜면 읽음', async () => {
+  cal(); const names = () => F.posts.splice(0).flatMap((q) => q.asks || [q]).map((x) => x.name); await enter(at('홈', '통합일정')); await page.waitForSelector(CA + '.cx-ev'); await wait(300); const first = names(); assert.ok(first.includes('통합캘린더') && !first.includes('시간표목록') && !first.includes('수업목록'), String(first)); eq(await page.locator('.cv-l:visible').count(), 0);
+  F.wait.slice = wait(900); await page.click(CA + '[data-pg="span"][data-d="1"]'); await wait(450); await shot('cal-wait'); eq(await txt('.cv-l:visible'), ['불러오는 중']); await wait(900); eq(await page.locator('.cv-l:visible').count(), 0); names();
+  await pickTop('수업'); await wait(700); assert.ok(names().includes('시간표목록')); eq(await page.locator('.cv-l:visible').count(), 0);
+});
 await t('캘린더 도구: 필터 · 정렬 · 그룹화 · 숨기기 — 묶은 것만 한 블록 · 미리보기에 고른 정보만 · 초기화', async () => {
   const day = new Date().toLocaleDateString('sv-SE'), pop = CA + '.vp ', view = (k) => page.locator(CA + '[data-pg="view"][data-k="' + k + '"]'), ks = () => txt(CA + '.cx-k'), row = (v) => page.locator(pop + '[data-k="' + v + '"]').first().click();
   cal(); const l = (n, 담당, 강의실, 시작) => ({ row: 'm' + n, 이름: '예시 보강 ' + n, 클래스: null, 클래스id: null, 날짜: day, 시작: 시작 + ':00:00', 끝: 시작 + 2 + ':00:00', 담당, 강의실, 휴강: 'false' }); F.DB['수업목록'] = [l(1, '예시 나', '예시 1실', 10), l(2, '예시 가', '예시 2실', 10), l(3, '예시 가', null, 10)];

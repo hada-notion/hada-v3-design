@@ -206,6 +206,6 @@ export function serverRows(call, o) {
     /* 서버가 그 칸의 값 이름을 바꿈(옵션 이름): 그 값을 쓰는 줄의 글자를 같이 바꾸고 다시 그리게 함. 색 · 순서만 바뀌었으면 다시 그리기만 */
     swap(col, from, to) { const R = [...D.keys()].filter((row) => from != null && S.get(row)[col] === from); if (from !== to) R.forEach((row) => { const C = (raw.get(row) || {})[col]; if (D.get(row)[col] === from) D.get(row)[col] = to; S.get(row)[col] = to; if (C) { C.v = to; delete C.text; } }); eyes.forEach((f) => f(R)); },
     src: (row, col) => (seat(row, col) || {}).src,
-    watch: (f) => { eyes.add(f); return () => eyes.delete(f); },
+    watch: (f) => { eyes.add(f); return () => eyes.delete(f); }, redraw: () => eyes.forEach((f) => f([])),   /* redraw = 값은 그대로, 다시 그리기만 */
   };
 }
