@@ -4,7 +4,7 @@
 import { on, put, style } from "../core/dom.js";
 import { TINT_SLOTS, groupPop, hidePop, slotPop, sortPop, tintRows, viewPopCss } from "../page/viewpop.js";
 import { SORT_MAX } from "../table/logic.mjs";
-import { CARDS, GROUPS, SORTS, propName } from "../cal/props.mjs";
+import { CARDS, SORTS, groupKeys, propName } from "../cal/props.mjs";
 import { filterPop } from "./filter-pop.js";
 import { propFind } from "./prop-find.js";
 
@@ -15,7 +15,7 @@ export function calTools(o) {
     if (F) F.sync(); if (!at) return; const L = o.look(), S = L.sort, pick = at === "sort" && (!S.length || P.n != null);
     if (P) {
       put(P.body, at === "sort" ? sortPop({ pick, rows: S.map(([k, dir]) => ({ label: propName(k), dir })), cols: SORTS.filter((k) => !S.some((x, i) => x[0] === k && i !== P.n)).map(one), max: SORT_MAX })
-        : at === "group" ? groupPop({ none: "주간 · 월간에서만 묶습니다", cur: [L.group].filter(Boolean), max: +o.group(), cols: GROUPS.map(one) })
+        : at === "group" ? groupPop({ none: "주간 · 월간에서만 묶습니다", cur: [L.group].filter(Boolean), max: +o.group(), cols: groupKeys(o.tints.lesson).map((k) => ({ key: k, label: o.tints.name(k) })) })
         : at === "hide" && P.n != null ? slotPop({ slots: TINT_SLOTS, now: L, name: o.tints.name, group: [], at: P.n, cols: o.tints.keys.map((k) => ({ key: k, label: o.tints.name(k) })) })
         : at === "hide" ? (o.tints.keys.length ? tintRows(L, o.tints.name) : "") + hidePop({ rows: [{ key: "제목", label: propName("제목"), on: true, fixed: true }].concat(CARDS.map((k) => Object.assign(one(k), { on: !L.hide.includes(k) }))) }) : o.layout());
       P.find.show(at === "sort" ? pick : at === "hide");

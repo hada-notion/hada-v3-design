@@ -11,6 +11,7 @@ import { hues } from "../menus/hues.mjs";
 import { dayOf } from "../core/span.mjs";
 import { rowLooks } from "../server/row-looks.mjs";
 import { minutes } from "./logic.mjs";
+import { propName } from "./props.mjs";
 
 const ALL = "통합캘린더", OPTS = "옵션항목", SLOTS = "시간표목록", SLOT_HOME = "클래스/시간표", CLASS = "클래스목록", LINKS = "블록학생", NONE = "클래스 없음", MIXED = "회색", MADE = "lesson_event_kind", SEASON = "시즌목록"; export const ONCE = [SLOTS, CLASS, "영역목록", SEASON], STUDENTS = [LINKS];   /* 기간으로 나누지 않고 통째로 읽는 보기 */
 const TOPS = { "학원": "파랑", "업무": "갈색", "근무": "빨강", "학생": "초록", "학사": "보라", "수업": "주황", "재무": "노랑", "발송": "분홍" };
@@ -22,7 +23,7 @@ const NAME = { "students:문의": "신규문의", "enrollments:수강 종료": "
 const LIST = {
   "일정목록": { sub: (at) => at("구분"), s: "시작시각", e: "끝시각", sum: ["장소", "기록"], info: { 장소: "장소", 메모: "기록" } },
   "학사일정목록": { top: "학사", sub: (at) => at("구분"), more: "학교", sum: ["학교", "메모"], info: { 학교: "학교", 메모: "메모" } },
-  "수업목록": { top: "수업", made: (at) => (at("휴강") === "true" ? "휴강" : at("클래스id") ? "정규" : "보강"), s: "시작", e: "끝", sum: ["담당", "강의실"], info: { 담당: "담당", 클래스: "클래스", 강의실: "강의실" } },   /* 보강 = 시간표 없는 수업 */
+  "수업목록": { top: "수업", made: (at) => (at("휴강") === "true" ? "휴강" : at("클래스id") && at("보강시간") !== "true" ? "정규" : "보강"), s: "시작", e: "끝", sum: ["담당", "강의실"], info: { 담당: "담당", 클래스: "클래스", 영역: "영역", 수업종류: "시간표구분", 강의실: "강의실" } },   /* 보강 = 시간표 없는 수업 · 보강 체크한 시간표의 수업 */
   "근무목록": { top: "근무", sub: () => "근무", s: "출근", e: "퇴근", sum: ["메모"], info: { 담당: "직원", 메모: "메모" } },
 };
 /* 같이 읽어 맞추는 메뉴 목록 → 그 메뉴 표와 같은 구분 · 시각 · 요약(못 읽으면 통합캘린더 줄 그대로) */
@@ -72,7 +73,7 @@ function fromList(view, m, x, work, look, names, many) {
     s: D.s ? minutes(at(D.s)) : null, e: D.e ? minutes(at(D.e)) : null, off: at("휴강") === "true", sum: D.sum.map(at).filter(Boolean).join(" · "), info: Object.fromEntries(Object.entries(D.info).map(([k, c]) => [k, at(c)])), cell: at, ...C };
 }
 /* 아직 줄이 없는 수업(시간표에서 나온 회차)도 저장된 수업과 똑같이 보임(대표 261224) — 정규 · 보강 · 담당 · 강의실은 그 시간표 줄의 것 */
-function fromSlot(x, names, many) { if (!x) return {}; const at = get(x), who = { 담당: at("강사"), 클래스: at("클래스"), 강의실: at("강의실") }; return { ...classed(at, names, at("보강시간") === "true" ? "보강" : "정규", [who.담당, who.강의실], many), info: who, cell: (k) => (k in who ? who[k] : at(k)) }; }
+function fromSlot(x, names, many) { if (!x) return {}; const at = get(x), who = { 담당: at("강사"), 클래스: at("클래스"), 영역: at("영역"), 수업종류: at("구분"), 강의실: at("강의실") }; return { ...classed(at, names, at("보강시간") === "true" ? "보강" : "정규", [who.담당, who.강의실], many), info: who, cell: (k) => (k in who ? who[k] : at(k)) }; }
 function fromAll(x, twin, slots, names, linked, many) {
   const t = x.src.t, stamp = /\d:\d\d/.test(x.date), day = dayOf(x.date), y = twin[x.src.id], who = [].concat(x.student || []); if (y) return Object.assign({}, y, { who });
   const d = stamp ? new Date(x.date.replace(" ", "T").replace(/([+-]\d{2})$/, "$1:00")) : null, extra = x.extra || {}, top = FROM[t]; if (!top) return null;
@@ -103,7 +104,7 @@ export const artOf = (O, e) => (!O.art || subList(e).length > 1 ? "" : O.art(e.t
 export const TINT = { band: "분류", fill: "세부" };
 export function tints(m) {
   const L = homes(m), keys = m.key === WHOLE ? [] : Object.values(TINT).concat(L.includes("수업") ? ["시즌", "구분"] : []), first = (m.look || {})["캘린더"] || {};
-  return { keys, name: (k) => (k === TINT.fill && L.join() === "수업" ? "클래스" : k), ...Object.fromEntries(Object.entries(TINT).map(([k, v]) => [k, keys.includes(first[k]) ? first[k] : v])) };
+  return { keys, name: (k) => (k === TINT.fill && L.join() === "수업" ? "클래스" : propName(k)), lesson: m.key === WHOLE || L.includes("수업"), ...Object.fromEntries(Object.entries(TINT).map(([k, v]) => [k, keys.includes(first[k]) ? first[k] : v])) };
 }
 export function painter(O, E) {
   const color = tones(O, E), made = (v) => (O.of(MADE).concat(O.off(MADE)).find((o) => o.v === v) || {}).c, by = (e, k) => (k === "" ? MIXED : { 분류: color(e, true), 세부: color(e), 시즌: e.season, 구분: e.made && made(e.made) }[k]);
