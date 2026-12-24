@@ -1287,7 +1287,7 @@ for (const w of [1360, 390]) await t('뒤로 = 한 단계씩 보던 자리 그�
   kin(); const m = menu('학교/학교 목록'); m.ready = true; m.tabs = []; m.views = ['표'];
   await enter('?menus=all' + at('수업', '출결')); await ready(); await page.setViewportSize({ width: w, height: 760 }); await wait(400); const back = async (name, top) => { await page.locator(w < 500 && !top ? '[data-pg="asideback"]:visible' : '[data-act="back"]').click(); await peeked(name); await wait(300); }, inPage = async (u) => page.waitForFunction((x) => decodeURIComponent(location.hash).split('?')[0] === x, u);
   await (await cellOf('예시 하나', '짝')).click(); await wait(400); const ln = (n) => page.locator('.as .if-r:visible', { has: page.locator('.if-l', { hasText: new RegExp('^' + n + '$') }) }).locator('.if-v');
-  await peeked('예시 하나'); await ln('짝').click(); await peeked('예시 넷'); await wait(300); eq(await page.locator('.as-fix:visible').count(), 0, '같은 페이지는 어디서 열어도 고침'); await ln('학교').click(); await peeked('하다중학교'); await wait(300); await shot('back-in-' + w); eq(await page.evaluate(() => document.documentElement.scrollWidth), w);
+  await peeked('예시 하나'); await ln('짝').click(); await peeked('예시 넷'); await wait(300); eq(await page.locator('.as-fix:visible').count(), 0, '같은 페이지는 어디서 열어도 고침'); await page.click('.as [aria-label="학교 열기"]:visible'); await peeked('하다중학교'); await wait(300); await shot('back-in-' + w); eq(await page.evaluate(() => document.documentElement.scrollWidth), w);
   await page.click('.as [data-pg="expand"]:visible'); await inPage('#/학교/학교 목록/srv:sc1'); await wait(400); await back('하다중학교', true); eq(hash(), '#/수업/출결'); await back('예시 넷'); await back('예시 하나');
 });
 await t('굴린 높이와 되돌리기: 학교 목록에서 고치고 내려 본 뒤 다른 메뉴에 다녀와도 그 높이 · Ctrl+Z 로 되돌아감', async () => {
