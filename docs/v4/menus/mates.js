@@ -4,8 +4,8 @@
 //           own { field 추가 칸, view 그 칸이 고르는 보기, same 열, mine [열], where } = 그 칸을 골랐으면 같은 것을 가진 줄만 · 저장할 때 저마다 제 것으로, done { view, by 줄 열, id 열 } = 이미 적은 것은 뺌 }
 //   처음에는 혼자 적음. 묶으면 후보가 모두 골라져 나오고 뺄 것만 뺌. 후보가 없으면 체크도 없음
 // 정한 것: 서버 저장소 docs/결정/화면/수업-세션-학습기록.md · 출결에서-학습기록-적기.md
-import { condOf } from "../core/cond.mjs?v=1789d17d";
-import { cellText, idsOf } from "../server/rows.mjs?v=1789d17d";
+import { condOf } from "../core/cond.mjs?v=af3b4a32";
+import { cellText, idsOf } from "../server/rows.mjs?v=af3b4a32";
 
 const at = (x, k) => cellText(x.cells[k]), TOGETHER = "together", MATES = "mates";
 export async function matesOf(M, o) {

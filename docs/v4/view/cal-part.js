@@ -5,22 +5,22 @@
 //   o.drag(있으면 주간 타임라인 · 월간에서 끌기를 받음) = { makes() 빈 곳에 더할 수 있는가, move(일정, 새 자리), make(자리) } — 옮길 수 있는 일정은 event 가 grab { time, stop } 을 줌
 //   그룹화(주간 · 월간) = 같은 날 · 같은 값 · 시작과 끝이 똑같은 일정을 한 블록으로, 누르면 목록 판 · '+n개 더보기' = 그날 전체 판 · 일정을 누름 = 그 줄을 고르고 보조창(plain.js) · 마우스를 올림 = 캘린더 메뉴와 같은 미리보기(일정에 속성 info 가 있을 때)
 // 규칙: 서버 저장소 docs/결정/화면/메인-캘린더.md(개별 페이지 일정 탭 = 메인 캘린더를 그 항목으로 거른 것) · 격자-카드-최소-크기.md(작은 전용 그림은 만들지 않음)
-import { css, style } from "../core/dom.js?v=1789d17d";
-import { ymd } from "../core/span.mjs?v=1789d17d";
-import { HOUR, bundle, monthWeeks, onDay, weekOf } from "../cal/logic.mjs?v=1789d17d";
-import { AGENDA, MONTH, WEEK, YEAR, YEAR_MAX, frame, lookOf, turn } from "../cal/look.mjs?v=1789d17d";
-import { card } from "../cal/props.mjs?v=1789d17d";
-import { dragOn } from "../cal/drag.js?v=1789d17d";
-import { tipOn } from "../cal/tip.js?v=1789d17d";
-import { DOW, agendaHtml, band, calCss, dayName, dow, hourPos, monthHtml, tall, weekHtml, yearHtml } from "../cal/draw.js?v=1789d17d";
-import { weekTable } from "../cal/week-table.js?v=1789d17d";
-import { spanCss, spanNav } from "../page/span.js?v=1789d17d";
-import { N } from "../values/values.js?v=1789d17d";
-import { blockTone } from "../inputs/pick-board/draw.js?v=1789d17d";
-import { dayClick } from "./day-click.js?v=1789d17d";
-import { isToday, lookDigit, lookWheel } from "./look-keys.js?v=1789d17d";
-import { morePop } from "./more-pop.js?v=1789d17d";
-import { plain } from "./plain.js?v=1789d17d";
+import { css, style } from "../core/dom.js?v=af3b4a32";
+import { ymd } from "../core/span.mjs?v=af3b4a32";
+import { HOUR, bundle, monthWeeks, onDay, weekOf } from "../cal/logic.mjs?v=af3b4a32";
+import { AGENDA, MONTH, WEEK, YEAR, YEAR_MAX, frame, lookOf, turn } from "../cal/look.mjs?v=af3b4a32";
+import { card } from "../cal/props.mjs?v=af3b4a32";
+import { dragOn } from "../cal/drag.js?v=af3b4a32";
+import { tipOn } from "../cal/tip.js?v=af3b4a32";
+import { DOW, agendaHtml, band, calCss, capOf, dayName, dow, hourPos, monthHtml, tall, weekHtml, yearHtml } from "../cal/draw.js?v=af3b4a32";
+import { weekTable } from "../cal/week-table.js?v=af3b4a32";
+import { spanCss, spanNav } from "../page/span.js?v=af3b4a32";
+import { N } from "../values/values.js?v=af3b4a32";
+import { blockTone } from "../inputs/pick-board/draw.js?v=af3b4a32";
+import { dayClick } from "./day-click.js?v=af3b4a32";
+import { isToday, lookDigit, lookWheel } from "./look-keys.js?v=af3b4a32";
+import { morePop } from "./more-pop.js?v=af3b4a32";
+import { plain } from "./plain.js?v=af3b4a32";
 
 const partCss = css`
 .pn.cp{overflow:hidden}
@@ -51,7 +51,7 @@ export function calPart(box, o) {
     const x = { day: day(), L, still: !o.toDay, bare: !!o.free, today: o.free ? "" : today(), now: t.getHours() * HOUR + t.getMinutes(), E, none: o.kind !== AGENDA || E.some((e) => e.to >= s.from && e.from <= s.to) ? "" : s.label + " " + o.noun + " 없음", from: s.from, to: s.to };
     const g = S.group[0], join = (Q) => (g ? bundle(Q, (e) => o.value(e.id, g), blockTone("기본"), E.every((e) => e.s == null)) : Q), T = o.kind === WEEK && o.week && o.week(S); flat = !!T; if (T) return nav() + weekTable(Object.assign({ name: "주간 표", days: weekOf(day(), L.wd), E, bare: x.bare, today: x.today, more: true, join }, T));
     if (GROUP) x.E = join(E);
-    return nav() + (o.kind === WEEK ? weekHtml(Object.assign(x, { max: 99 })) : o.kind === AGENDA ? agendaHtml(x) : o.kind === YEAR ? yearHtml(Object.assign(x, { max: YEAR_MAX })) : monthHtml(Object.assign(x, { max: fit() })));
+    return nav() + (o.kind === WEEK ? weekHtml(Object.assign(x, { max: 99, cap: capOf(box, L.wd) })) : o.kind === AGENDA ? agendaHtml(x) : o.kind === YEAR ? yearHtml(Object.assign(x, { max: YEAR_MAX })) : monthHtml(Object.assign(x, { max: fit() })));
   }
   const top = () => { const w = box.querySelector(".cx.week"), S = E.filter((e) => e.s != null).map((e) => e.s); if (w && S.length) w.scrollTop = hourPos(w.lastChild, Math.min(...S)) * w.lastChild.offsetHeight - N["크기-20"]; };   /* 주간은 첫 일정이 보이게 */
   /* 옆으로 넘치면 오늘이 보이는 자리부터 · 날짜 없는 시간표는 첫 수업부터. 같은 기간을 다시 그리면 밀어 둔 자리 그대로 */

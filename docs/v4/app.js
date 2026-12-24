@@ -1,46 +1,46 @@
 // 앱 — 입구(로그인 → 관 고르기)를 띄우고, 들어오면 공용 틀을 그린다. 틀의 상태는 여기 한 곳, 부품은 값을 받아 그리기만 한다.
 // 작동 원본: project/Full.dc.html ▼틀:코드(frSide · frFit · 메뉴 누름 · 프로필 · 학원 칸 · 채팅 여닫기) · tools/build-app.cjs(주소 ↔ 메뉴 · Alt 키 · 관 바꾸기)
-import { FACES } from "./icons/faces.js?v=1789d17d";
-import { css, style, put, on } from "./core/dom.js?v=1789d17d";
-import { iconBtnCss } from "./core/iconbtn.js?v=1789d17d";
-import { N } from "./values/values.js?v=1789d17d";
-import { BRANCH } from "./server/branch.js?v=1789d17d";
-import { SRV } from "./server/server.js?v=1789d17d";
-import { idsOf, plainText, say } from "./server/rows.mjs?v=1789d17d";
-import { viewPrefs } from "./server/view-prefs.mjs?v=1789d17d";
-import { menuSpec } from "./server/menu-spec.mjs?v=1789d17d";
-import { found, hallsOf, menusFor } from "./server/search.mjs?v=1789d17d";
-import { online } from "./server/online.mjs?v=1789d17d";
-import { spots } from "./server/spots.mjs?v=1789d17d";
-import { peerHtml } from "./icons/peer.js?v=1789d17d";
-import { ROLE } from "./server/role.js?v=1789d17d";
-import { LOGOS } from "./icons/logos.js?v=1789d17d";
-import { startGate, logout, reBranch, switchBr, inApp, G, ACA } from "./entry/gate.js?v=1789d17d";
-import { routes } from "./route.js?v=1789d17d";
-import { layout, place, layoutCss, fit } from "./frame/layout.js?v=1789d17d";
-import { academy, academyMenu, academyCss } from "./frame/academy.js?v=1789d17d";
-import { topbar, topbarCss } from "./frame/topbar.js?v=1789d17d";
-import { findBtnCss, finder } from "./frame/find.js?v=1789d17d";
-import { onlineCss, onlineMenu } from "./frame/online.js?v=1789d17d";
-import { profileMenu, profileCss } from "./frame/profile.js?v=1789d17d";
-import { popoverCss } from "./frame/popover.js?v=1789d17d";
-import { sidebar, sidebarCss } from "./frame/sidebar.js?v=1789d17d";
-import { chat, chatCss } from "./frame/chat.js?v=1789d17d";
-import { bottombar, bottombarCss, BASE_KEYS } from "./frame/bottombar.js?v=1789d17d";
-import { toast } from "./frame/toast.js?v=1789d17d";
-import { josa } from "./core/josa.mjs?v=1789d17d";
-import { env } from "./frame/env.js?v=1789d17d";
-import { skin } from "./frame/skin.js?v=1789d17d";
-import { ask } from "./core/ask.js?v=1789d17d";
-import { SOON, loadingBox, stateBox, stateCss } from "./page/state.js?v=1789d17d";
-import { viewSet } from "./view/set.js?v=1789d17d";
-import { calView } from "./view/cal.js?v=1789d17d";
-import { cardsView } from "./view/cards.js?v=1789d17d";
-import { docView } from "./view/doc.js?v=1789d17d";
-import { skinView } from "./view/skin.js?v=1789d17d";
-import { soonView } from "./view/soon.js?v=1789d17d";
-import { screenOf } from "./menus/index.js?v=1789d17d";
-import { badges } from "./menus/badges.mjs?v=1789d17d";
+import { FACES } from "./icons/faces.js?v=af3b4a32";
+import { css, style, put, on } from "./core/dom.js?v=af3b4a32";
+import { iconBtnCss } from "./core/iconbtn.js?v=af3b4a32";
+import { N } from "./values/values.js?v=af3b4a32";
+import { BRANCH } from "./server/branch.js?v=af3b4a32";
+import { SRV } from "./server/server.js?v=af3b4a32";
+import { idsOf, plainText, say } from "./server/rows.mjs?v=af3b4a32";
+import { viewPrefs } from "./server/view-prefs.mjs?v=af3b4a32";
+import { menuSpec } from "./server/menu-spec.mjs?v=af3b4a32";
+import { found, hallsOf, menusFor } from "./server/search.mjs?v=af3b4a32";
+import { online } from "./server/online.mjs?v=af3b4a32";
+import { spots } from "./server/spots.mjs?v=af3b4a32";
+import { peerHtml } from "./icons/peer.js?v=af3b4a32";
+import { ROLE } from "./server/role.js?v=af3b4a32";
+import { LOGOS } from "./icons/logos.js?v=af3b4a32";
+import { startGate, logout, reBranch, switchBr, inApp, G, ACA } from "./entry/gate.js?v=af3b4a32";
+import { routes } from "./route.js?v=af3b4a32";
+import { layout, place, layoutCss, fit } from "./frame/layout.js?v=af3b4a32";
+import { academy, academyMenu, academyCss } from "./frame/academy.js?v=af3b4a32";
+import { topbar, topbarCss } from "./frame/topbar.js?v=af3b4a32";
+import { findBtnCss, finder } from "./frame/find.js?v=af3b4a32";
+import { onlineCss, onlineMenu } from "./frame/online.js?v=af3b4a32";
+import { profileMenu, profileCss } from "./frame/profile.js?v=af3b4a32";
+import { popoverCss } from "./frame/popover.js?v=af3b4a32";
+import { sidebar, sidebarCss } from "./frame/sidebar.js?v=af3b4a32";
+import { chat, chatCss } from "./frame/chat.js?v=af3b4a32";
+import { bottombar, bottombarCss, BASE_KEYS } from "./frame/bottombar.js?v=af3b4a32";
+import { toast } from "./frame/toast.js?v=af3b4a32";
+import { josa } from "./core/josa.mjs?v=af3b4a32";
+import { env } from "./frame/env.js?v=af3b4a32";
+import { skin } from "./frame/skin.js?v=af3b4a32";
+import { ask } from "./core/ask.js?v=af3b4a32";
+import { SOON, loadingBox, stateBox, stateCss } from "./page/state.js?v=af3b4a32";
+import { viewSet } from "./view/set.js?v=af3b4a32";
+import { calView } from "./view/cal.js?v=af3b4a32";
+import { cardsView } from "./view/cards.js?v=af3b4a32";
+import { docView } from "./view/doc.js?v=af3b4a32";
+import { skinView } from "./view/skin.js?v=af3b4a32";
+import { soonView } from "./view/soon.js?v=af3b4a32";
+import { screenOf } from "./menus/index.js?v=af3b4a32";
+import { badges } from "./menus/badges.mjs?v=af3b4a32";
 
 // 만드는 동안은 주소 하나로 모든 메뉴가 보임(대표 261224). ?menus=ready = 켠 메뉴만 — 납품 때는 이것이 기본
 // 메뉴 구성 = 서버가 주는 것 하나(이름 · 차례 · 탭 · 항목). 기기에 둔 마지막 구성으로 먼저 그리고, 새로 받은 것이 다르면 바꾼다(syncMenus)
@@ -57,19 +57,19 @@ let later = 0; ["hada-srv-wrote", "hada-fresh"].forEach((n) => addEventListener(
 /* 지금 접속한 사람 */
 const peers = () => { if (view && view.peers) view.peers(); }, SPOTS = spots(SRV.room, peers, (by) => ONLINE.list().some((p) => p.key === by && !p.me));   /* 같은 표를 보는 직원이 있는 칸 */
 const ONLINE = online(SRV.room, () => { peers(); if (S.on && ONLINE.list().length < 2) S.on = false; paint(); });
-/* 전체 검색에서 연 것(가장 최근 다섯 — 이 탭에서만 기억하고 로그아웃하면 지움) */
+/* 전체 검색은 지금 관의 것만(대표 261225) — 거르기는 서버(branch), 전체 관은 모두. 연 것(가장 최근 다섯 · 어느 관에서 = at — 이 탭에서만 기억하고 로그아웃하면 지움) */
 const RECENT = { KEY: "hada-v4-found", list() { try { return JSON.parse(sessionStorage.getItem(this.KEY)) || []; } catch (e) { return []; } }, add(x) { const k = JSON.stringify(x.to); sessionStorage.setItem(this.KEY, JSON.stringify([x].concat(this.list().filter((y) => JSON.stringify(y.to) !== k)).slice(0, 5))); }, clear() { sessionStorage.removeItem(this.KEY); } };
 const FIND = finder({
-  start: () => { const L = RECENT.list().filter((x) => (BRANCH.isAll() ? x.to.branch || R.see(x.to.key) : R.see(x.to.key))); return (L.length ? [{ label: "최근 찾은 것", rows: L }] : []).concat(menusFor("", seenGroups()).map((g) => ({ label: g.label, rows: g.rows }))); },
+  start: () => { const L = RECENT.list().filter((x) => (BRANCH.isAll() ? x.to.branch || R.see(x.to.key) : R.see(x.to.key) && (!x.to.row || x.at === idNow()))); return (L.length ? [{ label: "최근 찾은 것", rows: L }] : []).concat(menusFor("", seenGroups()).map((g) => ({ label: g.label, rows: g.rows }))); },
   async ask(q, kind, limit) {
-    const r = await SRV.call(Object.assign({ op: "search", q, limit }, kind ? { kinds: [kind] } : {})).catch(() => null), M0 = kind ? [] : menusFor(q, seenGroups()).map((g) => ({ label: g.label, rows: g.rows })); if (!r || !r.ok) return { why: say(r ? r.why : "net"), groups: M0 };
-    return { groups: found(r, { menuOf: (t) => SPEC.menus().flatMap((g) => g.menus).find((m) => m.table === t && (m.pages || []).length && !ROLE.hides(...m.key.split("/"))), hall: (id) => (id && id !== idNow() ? (brOf().find((b) => b.id === id) || {}).name || "" : "") }).concat(M0) };
+    const r = await SRV.call(Object.assign({ op: "search", q, limit }, BRANCH.isAll() ? {} : { branch: idNow() }, kind ? { kinds: [kind] } : {})).catch(() => null), M0 = kind ? [] : menusFor(q, seenGroups()).map((g) => ({ label: g.label, rows: g.rows })); if (!r || !r.ok) return { why: say(r ? r.why : "net"), groups: M0 };
+    return { groups: found(r, { menuOf: (t) => SPEC.menus().flatMap((g) => g.menus).find((m) => m.table === t && (m.pages || []).length && !ROLE.hides(...m.key.split("/"))), menu: (key) => (ROLE.hides(...key.split("/")) ? null : SPEC.menus().flatMap((g) => g.menus).find((m) => m.key === key)), hall: (id) => (id && id !== idNow() ? (brOf().find((b) => b.id === id) || {}).name || "" : "") }).concat(M0) };
   },
   async go(x) {
     const to = Object.assign({}, x.to), h = BRANCH.isAll() && !to.branch && to.row && hallsOf(to.table, to.id);
     if (h) { const r = await SRV.call(h.op).catch(() => null); to.branch = (r && r.ok && r.rows[0] ? idsOf(plainText(r.rows[0].cells[h.col])) : []).find((id) => numOf(id) >= 0); }   /* 전체 관에는 개별 페이지가 없어 그 자료의 관으로 */
     if (BRANCH.isAll() && to.row && !to.branch) to.branch = brOf()[0].id;
-    RECENT.add(Object.assign({}, x, { to })); S.drawer = false; jump(to);
+    RECENT.add(Object.assign({}, x, { to, at: to.branch || idNow() })); S.drawer = false; jump(to);
   },
 });
 const seenGroups = () => M().map((g) => ({ name: g.name, menus: R.subs(g) }));

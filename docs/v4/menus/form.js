@@ -3,12 +3,12 @@
 //     H = { rows(보기, 기간) → Promise([줄] | null), list(목록) → 선택지, face(보기, 줄) → 표지, me 내 직원 id }
 //   startOf(처음 값, 열 선언, { me(열) , day }) → 화면 값. 말: today · yesterday(어제) · now · me · tab · at(누른 날짜, 없으면 보는 날) · { is 값 } — { of 다른 항목 }은 부르는 쪽이 따라가게 함
 // 꼴의 원본: 서버 저장소 docs/화면-창구-연결.md 판 160(ask · make) · 161(start · list · opts · 금액)
-import { condOf } from "../core/cond.mjs?v=1789d17d";
-import { josa } from "../core/josa.mjs?v=1789d17d";
-import { dayOf, step, ymd } from "../core/span.mjs?v=1789d17d";
-import { CODEC, cellText } from "../server/rows.mjs?v=1789d17d";
-import { subWin } from "../view/sub-win.js?v=1789d17d";
-import { columns } from "./fields.mjs?v=1789d17d";
+import { condOf } from "../core/cond.mjs?v=af3b4a32";
+import { josa } from "../core/josa.mjs?v=af3b4a32";
+import { dayOf, step, ymd } from "../core/span.mjs?v=af3b4a32";
+import { CODEC, cellText } from "../server/rows.mjs?v=af3b4a32";
+import { subWin } from "../view/sub-win.js?v=af3b4a32";
+import { columns } from "./fields.mjs?v=af3b4a32";
 
 const at = (x, k) => cellText(x.cells[k]), nameOf = (x) => at(x, "제목") || at(x, "이름"), z2 = (n) => String(n).padStart(2, "0"), WON = /금액|숫자/;
 const dated = (f, x) => { const n = (f.label && at(x, f.label)) || nameOf(x), d = f.dates && dayOf(at(x, f.dates.col)).replace(/-/g, "."); return !d || n.includes(d) ? n : d + " " + n; };   /* 날짜로 고르는 줄은 언제인지 보이게 */
@@ -28,7 +28,7 @@ async function choices(H, f, of) {
 export async function askForm(H, o) {
   const F = o.fields, picked = {}, got = await Promise.all(F.map((f) => (f.rows ? [] : f.pick ? choices(H, f, o.of) : []))); if (got.includes(null)) { o.notice("고를 목록을 읽지 못했습니다"); return null; } if (!o.at.isConnected) return null;
   F.forEach((f, i) => { if (f.pick) picked[f.key] = got[i]; });
-  const COLS = columns({ key: "", fields: F }, { opts: (list) => ({ opts: () => H.list(list), edit: H.edit && (() => H.edit(list)) }), pick: (view, key) => ({ opts: () => picked[key].map((x) => Object.assign({ v: x.row, t: dated(F.find((f) => f.key === key), x) }, H.face((F.find((f) => f.key === key) || {}).face || view, x))), edit: H.pickEdit && (() => H.pickEdit(view)) }) });
+  const COLS = columns({ key: "", fields: F }, { opts: (list) => ({ opts: () => H.list(list), edit: H.edit && (() => H.edit(list)) }), pick: (view, key) => ({ opts: () => picked[key].map((x) => Object.assign({ v: x.row, t: [dated(F.find((f) => f.key === key), x), H.twin && H.twin(view, picked[key])(x)].filter(Boolean).join(" · ") }, H.face((F.find((f) => f.key === key) || {}).face || view, x))), edit: H.pickEdit && (() => H.pickEdit(view)) }) });
   const V = {}, cols = F.filter((f) => COLS[f.key]).map((f) => { const { lead, pinned, when, max, ...c } = COLS[f.key]; if (typeof max === "number") c.max = max; if (!(f.pick && when && when.col)) c.when = when; if (f.need === true) c.req = true; return Object.assign(c, { key: f.key }); });
   cols.forEach((c) => { const x = F.find((f) => f.key === c.key).start; V[c.key] = startOf(x, c, { me: (q) => (H.me && picked[q.key] && picked[q.key].some((r) => r.row === H.me) ? H.me : ""), day: o.day }); }); F.forEach((f) => { if (f.start && f.start.of) V[f.key] = V[f.start.of]; });
   Object.entries(o.at0 || {}).forEach(([k, v]) => { const x = picked[k] ? picked[k].find((q) => nameOf(q) === v) : { row: v }; if (k in V && x) V[k] = x.row; });

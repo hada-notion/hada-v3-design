@@ -7,15 +7,15 @@
 //   묶음 머리 = 값 · n건 + 뒷 칸 1 이 단추 · 체크면 모두 바꾸는 단추(목록 = 오른쪽 끝, 카드 = 글 바로 옆 · 갤러리는 없음)
 // 규칙 · 모양 원본: 서버 저장소 docs/기준/화면/조립-넘김-목록-카드-261219.md · 보기-어긋남-261219.md 15 · 16 · 19장 · 시안/보기-시안-41판.html
 //   피드의 틀(한 판 안에 선으로 이어짐)은 이전 보드 · 갤러리의 표지 아래 줄(이름 + 값)도 이전 보드(대표 261223)
-import { css, esc, put, style } from "../core/dom.js?v=1789d17d";
-import { linkAt, linkWords } from "../core/links.js?v=1789d17d";
-import { icon } from "../icons/icon.js?v=1789d17d";
-import { people } from "../icons/avatar.js?v=1789d17d";
-import { rowIcon, rowIconCss } from "../icons/rowicon.js?v=1789d17d";
-import { toneOf } from "../inputs/pick-board/draw.js?v=1789d17d";
-import { checkCell } from "../inputs/check/draw.js?v=1789d17d";
-import * as T from "../table/logic.mjs?v=1789d17d";
-import { ICON, KINDS, bar, ratioOf, shape, slotsOf, thin, when } from "./logic.mjs?v=1789d17d";
+import { css, esc, put, style } from "../core/dom.js?v=af3b4a32";
+import { linkAt, linkWords } from "../core/links.js?v=af3b4a32";
+import { icon } from "../icons/icon.js?v=af3b4a32";
+import { people } from "../icons/avatar.js?v=af3b4a32";
+import { rowIcon, rowIconCss } from "../icons/rowicon.js?v=af3b4a32";
+import { toneOf } from "../inputs/pick-board/draw.js?v=af3b4a32";
+import { checkCell } from "../inputs/check/draw.js?v=af3b4a32";
+import * as T from "../table/logic.mjs?v=af3b4a32";
+import { ICON, KINDS, bar, ratioOf, shape, slotsOf, thin, when } from "./logic.mjs?v=af3b4a32";
 
 export const boardCss = css`
 .bd{height:100%;overflow-y:auto;outline:none;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9);--칸-왼:0}
@@ -69,7 +69,8 @@ export const boardCss = css`
 .bd.list .bd-r:hover{background:var(--회색-2)}
 .bd-r.on{box-shadow:inset 0 0 0 var(--선-굵게) var(--강조)}
 .bd.list .bd-fr{flex:none;width:var(--크기-112)}
-.bd.list .bd-g{padding-right:var(--크기-40);border-bottom:var(--선-1) solid var(--틀-고리)}
+.bd.list .bd-g{box-sizing:border-box;min-height:var(--크기-44);padding:var(--간격-붙임) var(--크기-40) var(--간격-붙임) var(--간격-기본);background:var(--바탕-종이);border-bottom:var(--선-1) solid var(--틀-고리)}
+.bd.list .bd-g>.bd-sg{background:var(--회색-1)}
 .bd.list .bd-g>.bd-sg,.bd.list .bd-g>.bd-ck{margin-left:auto}
 .bd.t2 .bd-bk{flex-direction:column;align-items:flex-end;gap:0}
 .bd.t2 .bd-br,.bd.card .bd-br{width:var(--크기-36)}
