@@ -13,6 +13,7 @@ const sideCss = css`
 .sc>.sc-i{flex:1;min-height:0;overflow-y:auto;padding:var(--간격-틀)}
 .sc.pages :is(.pg,.pg-main){position:static}
 .sc.pages :is(.pv,.pg){height:100%}
+.sc.pages .pg-body{isolation:isolate}   /* 본문의 붙박이 줄(달력 요일 · 목록 머리)이 그 위에 덮는 안쪽 보조창 위로 비치지 않게 */
 .as:has(>.as-body>.sc.pages){clip-path:inset(0 0 0 calc(var(--간격-9) * -1))}   /* 안쪽 보조창이 드나들 때 이 보조창 밖으로 나가지 않게(왼쪽 폭 조절 자리는 남김) */
 .sc.pages :is(.pg-path,.pg-title,.pt,.as-rs){display:none}
 .sc.pages .pg-head{padding:var(--간격-기본) var(--간격-칸여백);gap:0}
