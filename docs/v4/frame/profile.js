@@ -2,9 +2,9 @@
 //   profileBtn({ name, init, img, open }) · profileMenu({ name, init, img, mail, role, tone, where }) → 글
 //   눌림 이름(data-act): prof(단추) · profx(닫기 바탕 · 내 프로필 · 내 알림 설정 · 하다에 문의하기) · logout
 // 원본: project/Full.dc.html ▼틀:위 122줄(prof-btn) · 126~141줄(prof-menu)
-import { css, esc } from "../core/dom.js?v=2abe0a76";
-import { icon } from "../icons/icon.js?v=2abe0a76";
-import { shut, box, line } from "./popover.js?v=2abe0a76";
+import { css, esc } from "../core/dom.js?v=3c264d58";
+import { icon } from "../icons/icon.js?v=3c264d58";
+import { shut, box, line } from "./popover.js?v=3c264d58";
 export const profileCss = css`
 .pf-btn{height:var(--크기-44);display:flex;align-items:center;gap:var(--간격-기본);padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-4);background:transparent;cursor:pointer;font-family:inherit}
 .pf-btn[aria-expanded="true"]{background:var(--회색-2)}

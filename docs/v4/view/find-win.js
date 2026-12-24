@@ -1,9 +1,9 @@
 // 찾아서 고르는 작은 창 — 치면 바깥에서 찾아 온 줄이 아래에 나오고, 하나를 누르면 그것으로 이어진다. 무엇을 찾는지는 모른다.
 //   findWin(home, { title, ph, min 찾기 시작할 글자 수, find(글) → Promise{ why, rows [{ t, s 작은 글, no 고를 수 없는 까닭 }] }, pick(줄), own() 직접 적기, notice }) → subWin 과 같음
 //   Enter = 바로 찾기, ↑ ↓ 로 줄을 옮기고 Enter 로 고름
-import { css, esc, put, style } from "../core/dom.js?v=2abe0a76";
-import { findInput } from "../inputs/find/draw.js?v=2abe0a76";
-import { subWin } from "./sub-win.js?v=2abe0a76";
+import { css, esc, put, style } from "../core/dom.js?v=3c264d58";
+import { findInput } from "../inputs/find/draw.js?v=3c264d58";
+import { subWin } from "./sub-win.js?v=3c264d58";
 
 const findWinCss = css`
 .fw-i{display:flex;align-items:center;height:var(--크기-36);border:var(--선-테두리);border-radius:var(--모서리-4)}
