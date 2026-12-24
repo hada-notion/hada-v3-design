@@ -4,6 +4,7 @@
 //       opts 는 목록 또는 목록을 돌려주는 함수(열 때마다 다시 읽음) · edit = 옵션을 여기서 고치는 자리(값 또는 돌려주는 함수, 없으면 고르기만): { add(글) 새 값 · order([값]) · color(값, 색 이름) · name(값, 새 이름) · off(값) 사용 중지(없어도 됨) · remove(값) 아주 삭제 · check(값) 지울 수 있는지 → Promise{ ok, why }(있으면 지우기 전에 한 번 물음) — add · name · remove 는 셋이 같이 있거나 없음(서버가 정한 목록 = 색 · 순서만) }
 //         모두 부르는 즉시 opts 가 바뀌고 Promise{ ok, why } 를 준다. 거절이면 opts 를 되돌려 둔 채 why
 //       flat = 칸 없이 목록을 펼친 채로 놓음(옵션 화면의 값 판): 고르지 않고 · 줄을 누르면 ⋯ 판 · 닫히지 않음
+//       keep = flat 인데 고르기도 함(필터 판의 속성 목록): 줄을 누르면 고르고 빼며 판은 그대로 · dots: false = ⋯ 를 두지 않음(이름 · 색이 없는 목록)
 //     cb(효과) = 자리가 받을 것: save{v 글 — 여럿이면 ', ' 로 이은 글} · enter(고르고 닫힘) · cancel(Esc · 칸 누름으로 판만 닫힘) · next · prev · drop(고름 풀림) · notice · make · recent
 //     send(ev) = 자리가 넣는 것: press(한 번 = 고름 · 한 번 더 = 엶) · focus · blur · open{text?} · compose · set{v}
 //   pickCell(o, 값) → 닫힌 모습 글(HTML) — 표 칸이 입력기를 열지 않고 그릴 때
@@ -122,7 +123,7 @@ export function pickInput(host, o, cb) {
       + (mk ? icon("plus", IC_S) + '<span class="pk-t">' + esc(r.t) + "</span>" : r.type === "all" || (r.off && !r.dot) ? '<span class="pk-t">' + esc(r.t) + "</span>" : one(r))
       + (r.meta ? '<span class="pk-meta">' + esc(r.meta) + "</span>" : "") + (r.rt ? '<span class="pk-meta">' + esc(r.rt) + "</span>" : "")
       + (r.on ? '<span class="pk-ck">' + icon("check", IC_S, CK_W) + "</span>" : "")
-      + (r.more ? '<button type="button" class="pk-more" tabindex="-1" data-mo="' + esc(r.v) + '" aria-haspopup="dialog" aria-expanded="' + (s.menu === r.v) + '" aria-label="' + esc(r.t) + ' 이름 · 색 바꾸기">' + icon("more", IC) + "</button>" : "") + "</div>";
+      + (r.more && o.dots !== false ? '<button type="button" class="pk-more" tabindex="-1" data-mo="' + esc(r.v) + '" aria-haspopup="dialog" aria-expanded="' + (s.menu === r.v) + '" aria-label="' + esc(r.t) + ' 이름 · 색 바꾸기">' + icon("more", IC) + "</button>" : "") + "</div>";
   }
   function paint() {
     if (dead) return;
@@ -139,7 +140,7 @@ export function pickInput(host, o, cb) {
       if (s.multi) listEl.setAttribute("aria-multiselectable", "true");
       pop.addEventListener("mousedown", (e) => { if (e.target.tagName !== "INPUT") e.preventDefault(); });   /* 줄을 눌러도 초점이 칸 · 찾기 칸에 남게 */
       pop.addEventListener("click", (e) => { e.stopPropagation(); if (menu && menu.contains(e.target)) { const b = e.target.closest(".pk-del"); if (b) { step({ type: b.dataset.do }); back(); } return; }
-        const m = e.target.closest("[data-mo]"), r = e.target.closest("[data-pk]"); if (m || menu) menuGo(m ? m.dataset.mo : null); else if (r && o.flat && r.querySelector(".pk-more")) menuGo(r.querySelector(".pk-more").dataset.mo); else if (r && (!o.flat || /^add|^make/.test(r.dataset.pk))) step({ type: "pick", key: r.dataset.pk }); });   /* 자리의 누름(고름 · 다시 엶)으로 번지지 않게 */
+        const m = e.target.closest("[data-mo]"), r = e.target.closest("[data-pk]"); if (m || menu) menuGo(m ? m.dataset.mo : null); else if (r && o.flat && r.querySelector(".pk-more")) menuGo(r.querySelector(".pk-more").dataset.mo); else if (r && (!o.flat || o.keep || /^add|^make/.test(r.dataset.pk))) step({ type: "pick", key: r.dataset.pk }); });   /* 자리의 누름(고름 · 다시 엶)으로 번지지 않게 */
       findEl.addEventListener("input", (e) => { if (!composing && !e.isComposing) step({ type: "input", text: findEl.value }); });
       findEl.addEventListener("compositionend", () => step({ type: "input", text: findEl.value }));
       findEl.addEventListener("keydown", key); findEl.addEventListener("focusout", out);
@@ -235,6 +236,7 @@ export function pickInput(host, o, cb) {
     if (dead) return;
     if (!s.open) s = state(o, val);   /* 열 때마다 선택지를 다시 읽음 */
     const r = L.on(s, ev); s = r.s;
+    if (o.flat && o.keep) { val = join(s.val); if (!s.open) s = L.on(state(o, val), { type: "open" }).s; paint(); return run(r.fx.filter((f) => !["close", "enter"].includes(f.t) && !(ev.type === "open" && f.t === "focus")), ev); }
     if (o.flat) { if (!s.open) s = L.on(state(o, ""), { type: "open" }).s; s = Object.assign({}, s, { val: state(o, "").val }); paint(); return run(r.fx.filter((f) => !["save", "close", "enter"].includes(f.t) && !(ev.type === "open" && f.t === "focus")), ev); }
     val = join(s.val); paint(); run(r.fx, ev);
   }

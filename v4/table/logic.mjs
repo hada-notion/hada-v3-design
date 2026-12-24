@@ -33,7 +33,7 @@ export function init(o) {
   (o.cols || []).forEach((c) => {
     const maxW = c.maxW || MAX_W, minW = Math.min(maxW, Math.max(MIN_W, c.minW || 0));
     cols[c.key] = { key: c.key, kind: c.kind || '글', ro: typeof c.ro === 'string' ? c.ro : (c.ro ? '여기서는 고칠 수 없는 값이에요' : ''), peek: !!c.peek, sub: c.ro ? c.sub || '' : '', pinned: !!c.pinned,
-      w: clamp(Math.round(c.w || minW), minW, maxW), minW, maxW, link: !!c.link, bulk: c.bulk !== false, lead: !!c.lead, lock: !!c.lock, group: !!c.group, filter: c.filter || '', hidden: !!c.hidden };
+      w: clamp(Math.round(c.w || minW), minW, maxW), minW, maxW, link: !!c.link, bulk: c.bulk !== false, lead: !!c.lead, lock: !!c.lock, group: !!c.group, filter: c.filter || '', hidden: !!c.hidden, extra: !!c.extra };
     order.push(c.key);
   });
   /* 고정 열은 늘 왼쪽에 모임(고정 = 왼쪽부터 어느 열까지) */
@@ -431,7 +431,7 @@ export function headMenu(s, col) {
 }
 /* 켜진 것 칩(원본 core/05-js.txt onChips): 정렬 → 필터(조건마다 하나 — i = 몇째 조건) → 그룹화 → 숨김 차례. name(열) = 열 이름. 숨긴 열에 건 정렬 · 필터는 '(숨김)' */
 export function chips(s, name) {
-  const out = [], hid = s.all.filter((k) => s.cols[k].hidden);
+  const out = [], hid = s.all.filter((k) => s.cols[k].hidden && !s.cols[k].extra);   /* extra = 처음부터 거르기에만 쓰는 열(시간표의 수강학생) */
   if (s.sort.length) out.push({ k: 'sort', t: '정렬 · ' + s.sort.map((x) => name(x[0]) + ' ' + (x[1] === 'asc' ? '↑' : '↓') + (s.cols[x[0]].hidden ? ' (숨김)' : '')).join(' › ') });
   s.filter.rules.forEach((r, i) => { if (live(r)) out.push({ k: 'filter', i, t: '필터 · ' + sayRule(r, s.cols[r[0]].filter, name(r[0])) + (s.cols[r[0]].hidden ? ' (숨김)' : '') }); });
   s.group.forEach((g) => out.push({ k: 'group', col: g, t: '그룹화 · ' + name(g) }));   /* 기준마다 칩 하나 */

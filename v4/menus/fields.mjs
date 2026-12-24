@@ -21,7 +21,7 @@ const INPUT = {
   "날짜": (f) => DATE(f),
   "시각": () => ({ input: "날짜", kind: "시각", as: "clock" }), "파일": (f) => (f.c ? { input: "사진", square: !!f.square } : { input: "글", as: "file", ro: LATER }),   /* 표에 칸이 있는 파일 = 그림 칸(server/photos.js) · 그 밖은 이름만 보임 */
   /* 못 고치는 고르기 = 서버가 준 이름 글 그대로 */
-  "고르기": (f, o) => (f.list ? o.opts(f.list, f.key) : f.lists ? o.lists(f.lists, f.key) : f.opts ? free(f, o, fixed(f.opts, !!f.many, f.tone, f.dot)) : f.rel ? tied(f, o) : f.pick && (f.many || !f.ro) ? o.pick(f.pick, f.key, !!f.many) : f.ro ? { input: "글" } : null),
+  "고르기": (f, o) => (f.list ? o.opts(f.list, f.key) : f.lists ? o.lists(f.lists, f.key) : f.opts ? free(f, o, fixed(f.opts, !!f.many, f.tone, f.dot)) : f.rel ? tied(f, o) : f.pick && (f.many || !f.ro) ? o.pick(f.pick, f.key, !!f.many) : f.ro ? Object.assign({ input: "글" }, o.had && { sift: () => o.had(f) }) : null),   /* 거를 때는 지금 줄에 있는 값에서 고름(sift) */
 };
 const DATE = (f) => (!f.kind || f.kind === "날짜" ? { input: "날짜", kind: "날짜", as: "day" } : f.kind === "달" ? { input: "날짜", kind: f.kind, as: "month" } : f.kind === "날짜시각" ? { input: "날짜", kind: f.kind, as: "stamp", w: STAMP_W } : null);
 function tied(f, o) { const t = tieOf(f); if (!t || !f.pick) return { input: "글", multi: undefined, as: undefined }; const p = o.pick(f.pick, f.key, true); return { opts: p.opts, edit: p.edit, as: undefined, tie: Object.assign({}, t, p.by) }; }
