@@ -8,6 +8,7 @@ import { dayName } from "../cal/draw.js";
 import { clock } from "../cal/logic.mjs";
 import { seats } from "../cal/source.mjs";
 import { editWin } from "./cal-form.js";
+import { NONE } from "./page.js";
 
 export function calDo(o) {
   const { m, form, env } = o, C = seats(m), undo = [], redo = []; let tail = Promise.resolve();
@@ -25,7 +26,7 @@ export function calDo(o) {
   /* 보기 설정의 걸음 { name, look(되돌리기인가), on 이어 친 것 } — 저장이 없어 기간을 읽지 않음. 이어 친 글 · 확대는 앞 걸음에 합침 */
   function looked(step) { const x = undo[undo.length - 1]; if (step.on && x && x.on === step.on && !redo.length) x.now = step.now; else { undo.push(step); redo.length = 0; } hist(); }
   const back = (k) => line(async () => {
-    const [from, to] = k === "was" ? [undo, redo] : [redo, undo], z = from[from.length - 1]; if (z && z.look) { from.pop(); to.push(z); z.look(z[k]); hist(); return env.notice((k === "was" ? "되돌림 · " : "다시 함 · ") + z.name); }
+    const [from, to] = k === "was" ? [undo, redo] : [redo, undo], z = from[from.length - 1]; if (!z) return env.notice(NONE[k]); if (z.look) { from.pop(); to.push(z); z.look(z[k]); hist(); return env.notice((k === "was" ? "되돌림 · " : "다시 함 · ") + z.name); }
     if (z && z.ride) { if (k === "was") z.ride.shut = false; z.ride.back(k); return hist(); }
     const x = z, F = x && (await ready(k === "was" ? x.day : x.from || x.day, x.key)); if (!F) return;
     const r = await x.go(F, k === "was"); if (!r.net) from.pop(); if (r.ok) to.push(x); hist(); env.notice(r.ok ? (k === "was" ? "되돌림 · " : "다시 함 · ") + x.name : r.why); return o.load();

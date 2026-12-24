@@ -132,7 +132,7 @@ const CHIP = -2, CHNAME = "구분", ALL = { v: "전체", t: "전체" };
 const SHAPE = ["ratio", "size", "cards", "axis", "unit", "blank", "sum", "way", "row", "wd", "gap", "time", "md", "wk", "term"];   /* 저장값 slots 가운데 자리가 아니라 모양인 것 */
 const OWN = { filter: (v) => v.filter, sort: (v) => v.sort.concat((v.slots || {}).order || []), group: (v) => v.group.concat((v.slots || {}).by || []), hide: (v) => { const at = Object.fromEntries(Object.entries(v.slots || {}).filter(([k]) => !SHAPE.concat("order", "by").includes(k))); return Object.keys(at).length ? at : v.hidden.slice().sort(); }, layout: (v) => Object.fromEntries(Object.entries(v.slots || {}).filter(([k]) => SHAPE.includes(k))) };
 const TABLE = "표", CROSS = "교차", DAYS4 = ["일정목록", "주간", "월간", "연간"], ALLVIEWS = [TABLE, CROSS, "목록", "카드", "갤러리"].concat(DAYS4, "피드"), KEEP = "보기";   /* KEEP = [저장]한 보기 방식을 두는 자리 */
-const NONE = { was: "되돌릴 것이 없습니다", now: "다시 할 것이 없습니다" };
+export const NONE = { was: "되돌릴 것이 없습니다", now: "다시 할 것이 없습니다" };
 const TURN_MS = 60, SEEN = 200;   /* SEEN = 열 너비를 정할 때 글 길이를 보는 줄 수 */
 const FRESH = "hada-fresh", RENEW_MS = 10000;   /* 창을 오갈 때마다 읽지 않게 */
 
@@ -477,10 +477,11 @@ export function page(box, o, hk) {
   /* 밖에서 값이 바뀜(저장 거절 · 서버가 바꾼 칸): 줄 자리와 보이는 값을 다시 맞춤 */
   function fresh(i, rows) { if (dead) return; if (placed(i)) reorder(i, rows); hk.changed(); }
   /* 되돌리기 · 다시 하기. one = 알림 띠의 [되돌리기]가 가리키는 그 묶음(없으면 맨 뒤). 묶음 = 칸 값들(col 있음) + 줄의 있고 없음(col 없음 · was · now = 있음 · at = 자리) */
+  function backAt(k, i = P.tab) { const z = sideHist(i); if (k === "was" ? z.undo : z.redo) return A.side.undo(k); const t = T[i], n = (A && A.inner && i === P.tab && A.inner.hist()) || {}; if (k === "was" ? n.undo : n.redo) return A.inner.back(k); if (!listOf(i)) return; if (k === "was") back(i, t.undo, t.redo, k); else back(i, t.redo, t.undo, k); }
   async function back(i, from, to, k, one) {
     const t = T[i], U = t.U; if (t.busy) return t.queue.then(() => back(i, from, to, k, one));   /* 넣고 빼는 답이 온 다음에(방금 지운 줄 · 붙이는 중인 줄도 그때 목록에 있음) */
     const b = one || from[from.length - 1];
-    if (!from.includes(b)) { if (!one && o.under && o.under.back) return o.under.back(k); if (!one) hk.notice(NONE[k]); return; }
+    if (!from.includes(b)) { const up = !one && ((o.under && o.under.back) || hk.back); if (up) return up(k); if (!one) hk.notice(NONE[k]); return; }   /* 이 창에 없으면 연 자리의 차례로(닫은 보조창에서 고친 것까지) */
     if (b[0].look) return lookBack(i, from, to, k, b);
     if (b[0].ride) { const r = b[0].ride; if (k === "was") { r.again = true; r.sat = false; } r.v.back(k); rideTidy(i); return hk.hist(); }
     if (b[0].job) return jobBack(i, from, to, k, b);
@@ -972,7 +973,7 @@ export function page(box, o, hk) {
   }
   function innerOpen(i, row, k, body) {
     const t = T[i], el = document.createElement("div"), to = peekOf(t); el.className = "as-in"; body.appendChild(el);
-    const L = listOf(i), v = (L && L.inside ? L.inside : peeker(i))(el, row, to, { hist: () => { if (T[i].rides) rideTidy(i); hk.hist(); }, go: (g) => linkTo(i, row, g), saved: () => innerSaved(i), ready: (ok) => { if (dead || !A || A.k !== k) return; if (!ok && to && !(L && L.inside)) { hk.notice("여기서 열 수 없는 자료입니다"); return asideBack(); } if (!ok) { A.off = k; A.k = null; } asideSync(); } });
+    const L = listOf(i), v = (L && L.inside ? L.inside : peeker(i))(el, row, to, { hist: () => { if (T[i].rides) rideTidy(i); hk.hist(); }, back: (k) => backAt(k), go: (g) => linkTo(i, row, g), saved: () => innerSaved(i), ready: (ok) => { if (dead || !A || A.k !== k) return; if (!ok && to && !(L && L.inside)) { hk.notice("여기서 열 수 없는 자료입니다"); return asideBack(); } if (!ok) { A.off = k; A.k = null; } asideSync(); } });
     if (!v) { el.remove(); if (to) { t.peek.list.pop(); A.k = null; hk.go(to); } } else { v.el = el; A.at = i; } return v;
   }
   function asideSync(mark) {
@@ -1066,7 +1067,7 @@ export function page(box, o, hk) {
   return {
     /* 되돌리기 목록(i 번 탭 — 표 탭만): 있는지 · 한 번 되돌리기(k = "was") · 다시 하기("now") */
     hist: (i = P.tab) => { const z = sideHist(i); if (z.undo || z.redo) return { undo: !!z.undo || (!!listOf(i) && T[i].undo.length > 0), redo: !!z.redo || (!!listOf(i) && T[i].redo.length > 0) }; const n = (A && A.inner && i === P.tab && A.inner.hist()) || {}; return listOf(i) ? { undo: T[i].undo.length > 0 || !!n.undo, redo: T[i].redo.length > 0 || !!n.redo } : n.undo || n.redo ? n : null; },
-    back: (k, i = P.tab) => { const z = sideHist(i); if (k === "was" ? z.undo : z.redo) return A.side.undo(k); const t = T[i], n = (A && A.inner && i === P.tab && A.inner.hist()) || {}; if (k === "was" ? n.undo : n.redo) return A.inner.back(k); if (!listOf(i)) return; if (k === "was") back(i, t.undo, t.redo, k); else back(i, t.redo, t.undo, k); },
+    back: backAt,
     pull: () => { if (listOf(P.tab)) pull(P.tab); },
     adds: () => T[P.tab].undo.map((b) => b[0]).filter((x) => x.job && x.job.add),
     value: (i, row, col) => (T[i].colOf[col] ? seen(i, row, T[i].colOf[col]) : listOf(i).value(row, col)) /* 화면에 없는 칸(조건에만 쓰는 휴가의 단위 …)은 서버가 준 값 */, bad: (i, row, col) => T[i].U.bad(row, col), fix: unbad,
