@@ -1,13 +1,13 @@
 // 캘린더에서 자기 일정에 바로 하는 일 — 옮기기 · 줄 메뉴(그 메뉴의 일 · 고치기 · 지우기) · 되돌리기. 저장 길은 그 메뉴의 명세(server-list.js)를 그대로 쓴다.
 //   자기 일정 = 이 캘린더 메뉴의 표에서 온 줄(예정 회차는 뺌). 다른 분류의 일정은 보기만 — 고치는 것은 원본 화면(서버 저장소 docs/결정/화면/캘린더-한-모델과-단면.md)
 //   calDo({ m 메뉴 구성, form(메뉴 key, 날짜) 그 날짜가 든 기간의 명세, env, home 창이 딸릴 자리, pin(점) → 창을 놓을 자리, set(일정, 자리) 화면에 먼저 그림, load() 다시 읽음, open(일정) 보조창, fixes(일정) 여기서 고치는 자료인가 }) → { own(일정), grab(일정) → { time 시각, stop 끝 시각, days 끝 날 — 바꿀 수 있는 것 } 또는 null, move(일정, 자리), menu(일정, 점), back("was" | "now"), hist() }
-import { ask } from "../core/ask.js?v=03e2d61c";
-import { popMenu } from "../core/menu.js?v=03e2d61c";
-import { changes } from "../cal/drag.mjs?v=03e2d61c";
-import { dayName } from "../cal/draw.js?v=03e2d61c";
-import { clock } from "../cal/logic.mjs?v=03e2d61c";
-import { seats } from "../cal/source.mjs?v=03e2d61c";
-import { editWin } from "./cal-form.js?v=03e2d61c";
+import { ask } from "../core/ask.js?v=11c67308";
+import { popMenu } from "../core/menu.js?v=11c67308";
+import { changes } from "../cal/drag.mjs?v=11c67308";
+import { dayName } from "../cal/draw.js?v=11c67308";
+import { clock } from "../cal/logic.mjs?v=11c67308";
+import { seats } from "../cal/source.mjs?v=11c67308";
+import { editWin } from "./cal-form.js?v=11c67308";
 
 export function calDo(o) {
   const { m, form, env } = o, C = seats(m), undo = [], redo = []; let tail = Promise.resolve();
@@ -16,8 +16,11 @@ export function calDo(o) {
   /* 그 줄이 든 기간을 읽은 명세(못 읽으면 알리고 없음) */
   async function ready(day) { const F = form(m.key, day), r = await F.load(); if (r.ok) return F; env.notice(r.why); return null; }
   const kept = (step) => { undo.push(step); redo.length = 0; hist(); }, again = (text) => env.notice(text, () => back("was"));
+  /* 보기 설정의 걸음 { name, look(되돌리기인가), on 이어 친 것 } — 저장이 없어 기간을 읽지 않음. 이어 친 글 · 확대는 앞 걸음에 합침 */
+  function looked(step) { const x = undo[undo.length - 1]; if (step.on && x && x.on === step.on && !redo.length) x.now = step.now; else { undo.push(step); redo.length = 0; } hist(); }
   const back = (k) => line(async () => {
-    const [from, to] = k === "was" ? [undo, redo] : [redo, undo], x = from[from.length - 1], F = x && (await ready(x.day)); if (!F) return;
+    const [from, to] = k === "was" ? [undo, redo] : [redo, undo], z = from[from.length - 1]; if (z && z.look) { from.pop(); to.push(z); z.look(z[k]); hist(); return env.notice((k === "was" ? "되돌림 · " : "다시 함 · ") + z.name); }
+    const x = z, F = x && (await ready(x.day)); if (!F) return;
     const r = await x.go(F, k === "was"); if (!r.net) from.pop(); if (r.ok) to.push(x); hist(); env.notice(r.ok ? (k === "was" ? "되돌림 · " : "다시 함 · ") + x.name : r.why); return o.load();
   });
   const move = (e, z) => { o.set(e, z); return line(async () => {
@@ -36,5 +39,5 @@ export function calDo(o) {
     pick.open = () => o.open(e); pick.fix = () => editWin(o.home, o.pin(at), { form: F, row, notice: env.notice, done: o.load, gone: o.load }); pick.drop = () => run(e, row, F, { done: F.drop.done, run: (rows, sure) => F.trash(rows, sure), back: (items, rows, un) => (un ? F.restore(rows) : F.trash(rows, true)) });
     popMenu(Object.assign({ label: e.title + " 일정 메뉴", pick: (k) => pick[k](), items: [{ k: "open", icon: "openout", label: "열기", sub: "보조창" }].concat(o.fixes(e) ? { k: "fix", icon: "edit", label: "고치기" } : [], jobs.map((j, n) => ({ k: "job" + n, icon: j.icon, label: j.label, red: j.danger, line: n === 0 })), F.drop ? [{ k: "drop", icon: "trash", label: F.drop.label, sub: F.drop.sub, line: true }] : []) }, at));
   }
-  return { own, grab: (e) => (C.from && own(e) ? { time: !!C.s, stop: !!C.e, days: !!C.to } : null), move, menu, back, hist };
+  return { looked, own, grab: (e) => (C.from && own(e) ? { time: !!C.s, stop: !!C.e, days: !!C.to } : null), move, menu, back, hist };
 }

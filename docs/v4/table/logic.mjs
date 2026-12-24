@@ -4,7 +4,7 @@
 // 규칙 원본: 서버 저장소 docs/기준/화면/단축키.md 1 · 2장 · docs/결정/화면/칸-한번-보조창-두번-입력.md · 결정표 B6 · B7 · B10 · B14
 // 작동 원리 원본: tools/menus/parts/grid-lib.js(cs* · col*) · core/05-js.txt(cellPick) · core/06-js.txt(ghKey · vWin · cWin) · tools/parts/win-rows-lib.js(range)
 
-import { clean, live, sayRule } from './filter.mjs?v=03e2d61c';
+import { clean, live, sayRule } from './filter.mjs?v=11c67308';
 
 const MAX_W = 420;      // 열 너비 상한(약 30자)
 const MIN_W = 80;       // 열 너비 하한의 바닥(열 이름 폭은 자리가 minW 로 넘김)
@@ -179,9 +179,9 @@ function press(s, ev) {
 
 /* 열 너비: 하한 = 최소 너비(열 이름)와 내용 맞춤 폭(fit — 자리가 재서 넘김) 중 큰 쪽, 상한 = maxW */
 function widthOf(c, w, fit) { const lo = Math.min(c.maxW, Math.max(c.minW, Math.ceil(fit || 0))); return Math.max(lo, Math.min(c.maxW, Math.round(w))); }
-function setW(s, key, w) {
+function setW(s, key, w, drag) {
   const c = s.cols[key]; if (w === c.w) return none(s);
-  return { s: up(s, { cols: Object.assign({}, s.cols, { [key]: Object.assign({}, c, { w }) }) }), fx: [{ t: 'colWidth', col: key, w }] };
+  return { s: up(s, { cols: Object.assign({}, s.cols, { [key]: Object.assign({}, c, { w }) }) }), fx: [Object.assign({ t: 'colWidth', col: key, w }, drag && { drag })] };   /* drag = 몇 번째 끌기인가(되돌리기는 한 번 끈 것이 한 걸음) */
 }
 /* 고정 = 왼쪽부터 어느 열까지 — 묶은 열은 맨 앞이라 고정 열이 있으면 같이 붙음 */
 const pinOn = (s, k) => s.cols[k].pinned || (s.group.includes(k) && s.order.some((x) => !s.group.includes(x) && s.cols[x].pinned));
@@ -278,7 +278,7 @@ export function on(s, ev) {
       }
       return none(s2);
     }
-    case 'colResize': { const c = s.cols[ev.col]; return c ? setW(s, ev.col, widthOf(c, ev.w, ev.fit)) : none(s); }
+    case 'colResize': { const c = s.cols[ev.col]; return c ? setW(s, ev.col, widthOf(c, ev.w, ev.fit), ev.drag) : none(s); }
     case 'colAutoFit': { const c = s.cols[ev.col]; return c ? setW(s, ev.col, widthOf(c, 0, ev.fit)) : none(s); }   /* 구분선 두 번 누르기 = 내용에 맞춤(최소 너비보다 좁지 않게 · 상한에서 끊음) */
     case 'colMove': {   /* 고정 열은 끌어 옮기지 않음 · 다른 열도 고정 구역 안으로 못 들어감 */
       const a = s.order.indexOf(ev.col); if (a < 0 || pinOn(s, ev.col) || s.group.includes(ev.col)) return none(s);   /* 묶은 열은 맨 앞 그대로 */

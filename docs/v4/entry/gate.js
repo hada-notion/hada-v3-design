@@ -2,16 +2,16 @@
 // 원본: tools/build-app.cjs 입구 글(원본 530~860줄: G · S · paint · srvBoot · logout · 눌림 · 입력 · 키) + tools/app/gate-branch.js(관 선택 그리기).
 // 걷은 것: 예시 길 흉내(서버 없이 들어가던 로그인 · 처음 설정 시제품 코드 · 예시 관 목록 · 화면이 세어 적던 관별 숫자) · 실시간 알림 · 접속자 표시 · 관 외관 사진(보기 · 올리기 · 바꾸기 창) · 배포 매뉴얼 읽기 · 옛 화면(iframe) 넘기기.
 //   입구는 서버(v4/server/server.js)만 본다.
-import { style, on, esc } from "../core/dom.js?v=03e2d61c";
-import { SRV } from "../server/server.js?v=03e2d61c";
-import { BRANCH } from "../server/branch.js?v=03e2d61c";
-import { ROLE } from "../server/role.js?v=03e2d61c";
-import { GP, gateCss } from "./gate-parts.js?v=03e2d61c";
-import { profileBtn, profileMenu, profileCss } from "../frame/profile.js?v=03e2d61c";
-import { toast } from "../frame/toast.js?v=03e2d61c";
-import { academyInfo } from "../frame/academy-info.js?v=03e2d61c";
-import { LOGOS } from "../icons/logos.js?v=03e2d61c";
-import { popoverCss } from "../frame/popover.js?v=03e2d61c";
+import { style, on, esc } from "../core/dom.js?v=11c67308";
+import { SRV } from "../server/server.js?v=11c67308";
+import { BRANCH } from "../server/branch.js?v=11c67308";
+import { ROLE } from "../server/role.js?v=11c67308";
+import { GP, gateCss } from "./gate-parts.js?v=11c67308";
+import { profileBtn, profileMenu, profileCss } from "../frame/profile.js?v=11c67308";
+import { toast } from "../frame/toast.js?v=11c67308";
+import { academyInfo } from "../frame/academy-info.js?v=11c67308";
+import { LOGOS } from "../icons/logos.js?v=11c67308";
+import { popoverCss } from "../frame/popover.js?v=11c67308";
 
 const KEY = 'hada-v3-app', INK = 'hada-v3-in';
 export let G = {}; try { G = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { G = {}; }

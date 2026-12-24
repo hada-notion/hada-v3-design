@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>편집기 — 자리마다</title>
-<style>@import url("../../values/values.css?v=03e2d61c");
+<style>@import url("../../values/values.css?v=11c67308");
 body{margin:0;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9);background:var(--회색-1)}.kd{display:flex;flex-direction:column;gap:var(--간격-24);max-width:var(--창폭-기본);padding:var(--간격-24) var(--간격-24) var(--크기-300)}.t{padding:var(--간격-붙임) 0 var(--간격-기본);font-weight:var(--굵기-600);color:var(--강조)}</style>
-<script type="module" src="hada-doc.js?v=03e2d61c"></script></head><body>
+<script type="module" src="hada-doc.js?v=11c67308"></script></head><body>
 <!-- 유형 보기(값은 지어낸 예시). 편집기는 정보 줄의 칸이 아니라 본문이라 구역 제목 바로 아래에 놓는다. 키 하나하나 시험은 keys/demo.html -->
 <div class="kd">
 <div><div class="t">메모 — 글만</div><hada-doc id="memo" bare grip></hada-doc></div>
@@ -10,7 +10,7 @@ body{margin:0;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:
 <div><div class="t">비어 있을 때</div><hada-doc id="empty" bare grip placeholder="무슨 일이 있었나요?"></hada-doc></div>
 </div>
 <script type="module">
-import { chipHtml } from './logic.mjs?v=03e2d61c';
+import { chipHtml } from './logic.mjs?v=11c67308';
 const el = (id) => document.getElementById(id);
 el('memo').value = [{ t: 'h2', h: '오늘 수업' }, { t: 'p', h: '<b>일차방정식 활용</b>을 배웠습니다.' }, { t: 'ul', h: '거리 · 속력 · 시간 문제 4개 풀이' }, { t: 'todo', h: '오답 노트 정리', c: true }, { t: 'todo', h: '워크북 42~45쪽', c: false }];
 el('letter').setAttribute('fields', JSON.stringify(['학생이름', '클래스', '안내월'])); el('letter').setAttribute('preview', JSON.stringify([{ 학생이름: '하다솜', 클래스: '중2 수학 A반', 안내월: '1월' }]));

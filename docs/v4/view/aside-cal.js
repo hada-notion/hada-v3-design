@@ -3,15 +3,15 @@
 //     X = 명세(load · text · value · hint.cal · span · rowIcon · goTo · about) · o = { day 처음 볼 날(없으면 오늘), changed() 머리를 다시 그려 달라, pick(단추, 날, 끝(날)) 날짜 고르기, notice }
 //   일정을 누름 = 보조창 안에서 한 단계(그 일정의 정보, 보기만 — 돌아가기로 달력). 원본으로 가는 것은 머리의 ⤢
 // 규칙: 서버 저장소 docs/결정/화면/학생-페이지-일정-탭.md · 캘린더-한-모델과-단면.md(일정을 누르면 정보 먼저)
-import { css, on, put, style } from "../core/dom.js?v=03e2d61c";
-import { dayOf } from "../core/span.mjs?v=03e2d61c";
-import { minutes } from "../cal/logic.mjs?v=03e2d61c";
-import { infoRows } from "../info/rows.js?v=03e2d61c";
-import { spanCss, spanNav } from "../page/span.js?v=03e2d61c";
-import { loadingBox, stateBox } from "../page/state.js?v=03e2d61c";
-import { calPart } from "./cal-part.js?v=03e2d61c";
-import { inputOf } from "./inputs.js?v=03e2d61c";
-import { subList } from "./sub-list.js?v=03e2d61c";
+import { css, on, put, style } from "../core/dom.js?v=11c67308";
+import { dayOf } from "../core/span.mjs?v=11c67308";
+import { minutes } from "../cal/logic.mjs?v=11c67308";
+import { infoRows } from "../info/rows.js?v=11c67308";
+import { spanCss, spanNav } from "../page/span.js?v=11c67308";
+import { loadingBox, stateBox } from "../page/state.js?v=11c67308";
+import { calPart } from "./cal-part.js?v=11c67308";
+import { inputOf } from "./inputs.js?v=11c67308";
+import { subList } from "./sub-list.js?v=11c67308";
 
 const sideCss = css`
 .as-body.side{padding:0;overflow:hidden}
@@ -45,6 +45,6 @@ export function asideCal(body, X, o) {
   }
   const go = (n) => { X.span.go(n); load(); };
   const off = (e) => { if (e.target.closest("[data-pg]")) e.stopPropagation(); };   /* 바깥 페이지의 같은 이름 단추로 새지 않게 */
-  on(el, "click", "data-pg", { span: (b) => go(+b.dataset.d), spanpick: (b) => o.pick(b, X.span.day(), go), again: load }); el.addEventListener("click", off); load();
+  on(el, "click", "data-pg", { span: (b) => go(+b.dataset.d), spanpick: (b) => o.pick(b, X.span.unit, X.span.day(), go), again: load }); el.addEventListener("click", off); load();
   return { el, day: X.span.day, back() { shut(); o.changed("back"); }, at: () => (row == null ? null : Object.assign({ title: at(row, "title"), sub: at(row, "day"), go: X.goTo(row) }, X.rowIcon(row))), destroy() { dead = true; shut(); calOff(); el.remove(); } };
 }
