@@ -6,11 +6,11 @@
 //     none = 머리 아래 한 줄(목록의 빈 말 · 찾는 중의 안내 — 월간 · 주간은 빈 칸으로 알 수 있어 없음, 대표 261223) · 눌림 이름(data-pg): day(data-day) 날짜 숫자 → 그 날 하루(still = 단추 아님) · ev(data-id) 일정 · bundle(data-id) 묶음 · more(data-day) 더보기
 // 모양 원본: tools/parts/tpl/cal-month.html · cal-week.html(왼쪽 띠 3 + 연한 바탕 · 제목 굵게 · 날짜 동그라미 24 · 시각 칸 64 · 이어지는 막대 ‹ ›) · tools/menus/parts/cal-lib.js
 // 규칙: 겹침 = 주간 나란히(통합일정의 수업은 하나로 묶음 — 대표 261223) · 월간 넘침 = '+n개 더보기' · 타임라인 0~24시가 화면에 가득(서버 저장소 docs/결정/화면/캘린더-눈금-간격.md) · 띠 + 바탕, 점 없음
-import { css, esc } from "../core/dom.js?v=0d49a130";
-import { N } from "../values/values.js?v=0d49a130";
-import { icon } from "../icons/icon.js?v=0d49a130";
-import { span, step, weekday } from "../core/span.mjs?v=0d49a130";
-import { HOUR, clock, hourSpan, lanes, monthWeeks, onDay, split, weekOf } from "./logic.mjs?v=0d49a130";
+import { css, esc } from "../core/dom.js?v=d50dcda6";
+import { N } from "../values/values.js?v=d50dcda6";
+import { icon } from "../icons/icon.js?v=d50dcda6";
+import { span, step, weekday } from "../core/span.mjs?v=d50dcda6";
+import { HOUR, clock, hourSpan, lanes, monthWeeks, onDay, split, weekOf } from "./logic.mjs?v=d50dcda6";
 
 export const calCss = css`
 .cx{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;overflow-y:auto}   /* 아래 끝까지 가득 */

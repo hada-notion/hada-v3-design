@@ -2,14 +2,15 @@
 //   partList(부품 이름, P 구성, { call 창구, H 물을 창의 재료(form.js), branch(), sync(주인 줄) 주인 줄을 다시 읽음, face(보기, id) 그 자료의 표지 }) → 선언
 //     줄은 첫 열이 윗줄, 나머지가 아랫줄. 열의 꼴(날짜 · 금액 · 크기)은 추가 칸의 kind, 없으면 서버 칸 이름(…_on 날짜 · …_month 달 · …_at 시각)이나 값의 꼴(칸 주소가 없는 것)로 앎 — 고칠 수 있는 것은 이 표의 제 칸뿐(이어진 이름은 보기만)
 //     cell(주인 줄, 열) 주인 줄의 값 — 추가 칸의 mine [열] = 고를 줄 가운데 주인의 것만
+//     why = 고치는 곳이 다른 메뉴인 목록에서 칸을 누르면 알릴 글
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 160 · 161(subs) · 208(mine)
-import { sizeText } from "../inputs/file/logic.mjs?v=0d49a130";
-import { openFile, pickFile, putFile } from "../server/files.js?v=0d49a130";
-import { CODEC, cellText, onTouch, say } from "../server/rows.mjs?v=0d49a130";
-import { shared, sideRows } from "../server/side-rows.mjs?v=0d49a130";
-import { columns } from "./fields.mjs?v=0d49a130";
-import { askForm } from "./form.js?v=0d49a130";
-import { matesOf } from "./mates.js?v=0d49a130";
+import { sizeText } from "../inputs/file/logic.mjs?v=d50dcda6";
+import { openFile, pickFile, putFile } from "../server/files.js?v=d50dcda6";
+import { CODEC, cellText, onTouch, say } from "../server/rows.mjs?v=d50dcda6";
+import { shared, sideRows } from "../server/side-rows.mjs?v=d50dcda6";
+import { columns } from "./fields.mjs?v=d50dcda6";
+import { askForm } from "./form.js?v=d50dcda6";
+import { matesOf } from "./mates.js?v=d50dcda6";
 
 const RO = "여기서는 보기만 합니다", KIND = [[/_on$|_(start|end)$/, "날짜"], [/_month$/, "달"], [/_at$/, "날짜시각"]];
 export function partList(key, P, X) {
@@ -54,7 +55,7 @@ export function partList(key, P, X) {
     return Object.assign(side, off ? { stop: off } : {}, {
       none: P.empty, rows: () => D.map((r) => r.id), now: (k) => k, value: val, opts: () => null, leave: () => "",
       line(k) { const B = P.badge, st = B ? val(k, B.col) : "", T = P.cols.filter((c) => !B || c !== B.col).map((c) => [c, show(c, val(k, c) == null ? "" : val(k, c)) || (P.blank || {})[c] || ""]).filter(([, t]) => t !== ""), [head, ...rest] = T; return { mark: P.logo && X.logo ? X.logo(val(k, P.logo)) : P.face && X.face ? X.face(P.face.view, cellText((rowOf(k) || { c: {} }).c[P.face.id])) : "", state: st && { t: st, c: (B.tone || {})[st] }, t: head ? head[1] : P.noun, s: rest.map(([c, t]) => (names[c] ? names[c] + " " : "") + t).join(" · ") }; },
-      cols: (k) => P.cols.map((c) => Object.assign(decl(c), own(rowOf(k), c) ? {} : { input: "글", as: null, ro: RO }, own(rowOf(k), c) ? {} : { kind: decl(c).kind === "금액" ? "금액" : "" })),
+      cols: (k) => P.cols.map((c) => Object.assign(decl(c), own(rowOf(k), c) ? {} : { input: "글", as: null, ro: P.why || RO }, own(rowOf(k), c) ? {} : { kind: decl(c).kind === "금액" ? "금액" : "" })),
       change(k, c, v, run) {
         const x = rowOf(k).c[c], d = decl(c), z = v === "" || v == null ? { v: null } : d.as ? CODEC[d.as].to(v) : { v: String(v) }, was = x.v == null ? null : String(x.v); D.find((r) => r.id === k).v[c] = v;
         side.commit(run, { done: label(c) + " 바꿈", quiet: true, turn: true, run: async () => { if (z.why) return { ok: false, why: z.why }; const items = [{ src: x.src, value: z.v, expect: was }], r = await put("edits", items); return r.ok ? { ok: true, items, n: 1 } : r; },

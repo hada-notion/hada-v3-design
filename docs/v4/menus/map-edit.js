@@ -2,12 +2,12 @@
 //   mapEdit(H) → (box, { cut 고른 과목 이름, home, notice, pull() 다시 읽기 }) → { destroy() } · H = { call 창구, lists(보기) → 줄들, at(줄, 열) → 글, branch() → 관 id, all() 전체 관인가, form(menus/form.js 의 H) }
 //   하나하나 바로 저장하고 알림의 [되돌리기]로 되돌림. 교재가 든 코스 · 단계를 뺄 때만 고른 클래스 수를 보이고 한 번 물음
 // 정한 것: 서버 저장소 docs/결정/제품/커리큘럼-축-고치기.md · docs/결정/화면/커리큘럼-지도-배치.md(대표 261221) · 창구 = docs/화면-창구-연결.md 판 118
-import { ask } from "../core/ask.js?v=0d49a130";
-import { css, style } from "../core/dom.js?v=0d49a130";
-import { josa } from "../core/josa.mjs?v=0d49a130";
-import { popMenu } from "../core/menu.js?v=0d49a130";
-import { say } from "../server/rows.mjs?v=0d49a130";
-import { askForm } from "./form.js?v=0d49a130";
+import { ask } from "../core/ask.js?v=d50dcda6";
+import { css, style } from "../core/dom.js?v=d50dcda6";
+import { josa } from "../core/josa.mjs?v=d50dcda6";
+import { popMenu } from "../core/menu.js?v=d50dcda6";
+import { say } from "../server/rows.mjs?v=d50dcda6";
+import { askForm } from "./form.js?v=d50dcda6";
 
 const mapCss = css`
 .cr [data-ax]{cursor:pointer;touch-action:none;user-select:none}
