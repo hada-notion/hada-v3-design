@@ -38,7 +38,7 @@ export const infoCss = css`
 .if-est.bad{color:var(--회색-9);box-shadow:inset 0 0 0 var(--선-1) var(--빨강-7)}
 .if-why.bad{color:var(--빨강-7)}
 .if-r.on{background:var(--강조-연한바탕)}
-.if-l{width:var(--정보-이름-폭);flex:none;min-height:var(--크기-36);display:flex;align-items:center;color:var(--회색-6);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.if-l{width:var(--정보-이름-폭);flex:none;min-height:var(--크기-36);display:flex;align-items:center;color:var(--회색-6);word-break:keep-all}   /* 긴 이름은 자르지 않고 띄어쓰기에서 다음 줄로 */
 .if-v{position:relative;flex:0 1 calc(var(--정보-값-폭) + var(--간격-기본));min-width:0}
 .if-est{border-radius:var(--모서리-4);position:absolute;inset:0;box-sizing:border-box;pointer-events:none;display:flex;align-items:center;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);background:var(--회색-1);color:var(--회색-5);white-space:nowrap;overflow:hidden}
 .if-x{position:absolute;left:100%;top:var(--간격-기본);margin-left:var(--간격-붙임);width:var(--크기-20);height:var(--크기-20);padding:0;border:0;border-radius:var(--모서리-원);background:transparent;color:var(--회색-7);display:none;align-items:center;justify-content:center;cursor:pointer}

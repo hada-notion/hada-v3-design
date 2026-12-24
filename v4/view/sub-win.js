@@ -11,6 +11,9 @@ import { inputOf } from "./inputs.js";
 
 const winCss = css`
 .sw{box-sizing:border-box;width:calc(var(--보조창-폭-기본) - 2 * var(--간격-틀));padding:var(--간격-칸여백) var(--간격-묶음);background:var(--회색-1);border-radius:var(--모서리-4);box-shadow:var(--그림자-팝오버);overflow:visible;font-family:var(--글꼴-기본);font-size:var(--글자-14)}
+.sw:not(.flat){display:flex;flex-direction:column;max-height:calc(100dvh - 2 * var(--간격-묶음))}   /* 칸이 많으면 가운데만 밀림 — 제목과 단추는 늘 보임 */
+.sw:not(.flat)>*{flex:none}
+.sw:not(.flat)>.sw-in{flex:0 1 auto;min-height:0;overflow-y:auto;margin-inline:calc(-1 * var(--간격-묶음));padding-inline:var(--간격-묶음)}
 .sw.flat{width:auto;padding:0;background:transparent;box-shadow:none}
 .sw.flat .sw-h{display:none}
 .sw-h{display:flex;align-items:center;gap:var(--간격-붙임);padding-bottom:var(--간격-기본)}
@@ -27,7 +30,7 @@ export function subWin(home, o) {
   style(winCss);
   const el = document.createElement("div"); el.className = "sw" + (o.flat ? " flat" : ""); el.setAttribute("role", "dialog"); el.setAttribute("aria-label", o.title); el.dataset.part = "작은 창";
   el.innerHTML = '<div class="sw-h"><span class="sw-t">' + esc(o.title) + "</span>" + (o.drop ? '<button type="button" class="sw-b" data-sw="drop" title="휴지통으로">' + icon("trash", 16, 2) + "삭제</button>" : "") +
-    '<button type="button" class="sw-b" data-sw="x" aria-label="닫기" title="닫기 (Esc)">' + icon("x", 16, 2) + "</button></div>" + (o.note ? '<div class="sw-n">' + esc(o.note) + "</div>" : "") + "<div></div>" + (o.link ? '<button type="button" class="sw-go" data-sw="go">' + esc(o.link.label) + icon("right", 16, 2) + "</button>" : o.done ? '<button type="button" class="sw-go" data-sw="done">' + esc(o.done.label) + "</button>" : "");
+    '<button type="button" class="sw-b" data-sw="x" aria-label="닫기" title="닫기 (Esc)">' + icon("x", 16, 2) + "</button></div>" + (o.note ? '<div class="sw-n">' + esc(o.note) + "</div>" : "") + '<div class="sw-in"></div>' + (o.link ? '<button type="button" class="sw-go" data-sw="go">' + esc(o.link.label) + icon("right", 16, 2) + "</button>" : o.done ? '<button type="button" class="sw-go" data-sw="done">' + esc(o.done.label) + "</button>" : "");
   home.append(el);
   let shut = false;
   const info = o.body ? o.body(el.children[o.note ? 2 : 1]) : infoRows(el.children[o.note ? 2 : 1], { nar: true, shows: o.shows, groups: [{ title: "", rows: o.rows, subs: o.subs || [] }], sub: (host, D, first) => D.draw(host, { row: "", first, notice: o.notice }), value: o.value, save: o.save, notice: o.notice, input: (h, io, cb) => inputOf(io).open(h, io, cb) });
