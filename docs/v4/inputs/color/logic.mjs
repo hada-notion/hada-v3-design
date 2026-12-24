@@ -3,6 +3,7 @@
 //   정해진 색은 이름(값 이름)으로만 다룬다. 색코드는 학원이 더한 색 · 추천 색처럼 자리가 넘긴 자료에만 있다.
 //   꼴: init(o) → s / on(s, ev) → { s, fx } / view(s) → 그릴 값.
 
+import { RO_ICON, roKindOf } from '../ro.mjs?v=1bb946b6';
 const str = (x) => String(x == null ? '' : x);
 export const FIXED = ['기본', '회색', '갈색', '주황', '노랑', '초록', '파랑', '보라', '분홍', '빨강'];   // 정해진 색 판(이름 잠금)
 const NAME_MAX = 20;
@@ -61,7 +62,7 @@ function typed(s, F, k, t) {
 /* 꼴 둘: 이름으로 고름(기본) · kind '직접' = 색코드를 직접 고름(값 = '#RRGGBB', 이름이 있는 색이면 이름으로 보임)
    o = { v 지금 색 이름, fixed [정해진 색 이름…](없으면 고정 10색), no [고를 수 없게 뺄 정해진 색…](지금 값이면 보임), fixedHex [정해진 색의 색코드…](겹침 판정용 — 값 원본에서 자리가 넘김),
          more [{ n 이름, hex 색코드, off 사용 중지 }] | 그것을 돌려주는 함수(학원이 더한 색), presets [{ n, hex }](추천 색), addable + 보임(기본 켬), hex0 색 추가의 처음 색코드,
-         ro true | 이유 글(못 고침), roKind '자동'(계산된 값) | '고정'(기본) } */
+         ro true | 이유 글(못 고침), roKind '자동'(계산된 값) | '권한' | '고정'(기본) } */
 export function init(o) {
   o = o || {};
   return {
@@ -70,7 +71,7 @@ export function init(o) {
     more: ((typeof o.more === 'function' ? o.more() : o.more) || []).map((x) => ({ n: str(x.n), hex: hex(x.hex), off: !!x.off })).filter((x) => x.n),
     presets: (o.presets || []).map((x) => ({ n: str(x.n), hex: hex(x.hex) })).filter((x) => x.n && x.hex),
     addable: o.addable !== false, hex0: hex(o.hex0),
-    ro: o.ro || false, roKind: o.roKind === '자동' ? '자동' : '고정',
+    ro: o.ro || false, roKind: roKindOf(o),
     act: null, form: null,   // form = 색 추가가 열렸을 때 { n, hex, err }
   };
 }
@@ -152,7 +153,7 @@ export function view(s) {
     text: cur ? cur.v : ((s.direct && nameOf(s, s.val)) || s.val || T.none), empty: !s.val, hex: s.direct ? hex(s.val) : '',
     swatches: L.map((x) => ({ v: x.v, t: x.v, fixed: x.fixed, tone: x.fixed ? x.v : '', hex: x.hex, on: x.v === s.val, act: x.v === at, line: x.v === s.val ? '회색-9' : '회색-2.2' })),
     addOn: s.addable && !F && !s.ro,
-    readOnly: !!s.ro, icon: s.ro ? (s.roKind === '자동' ? '계산' : '자물쇠') : '', iconTitle: s.ro ? (typeof s.ro === 'string' ? s.ro : T.ro) : '',
+    readOnly: !!s.ro, icon: s.ro ? RO_ICON[s.roKind] : '', iconTitle: s.ro ? (typeof s.ro === 'string' ? s.ro : T.ro) : '',
     form: F ? {
       on: true, direct: s.direct, soft: hex(F.hex) ? soft(hex(F.hex)) : null, n: F.n, hex: F.hex, hexOk: !!hex(F.hex), err: F.err, errInk: '빨강-7',
       presets: s.presets.filter((p) => !s.more.some((x) => x.n === p.n)).map((p) => ({ n: p.n, hex: p.hex })),

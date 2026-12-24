@@ -27,6 +27,7 @@ function first(kind, cols, h) {
   return out;
 }
 export const ratioOf = (slots) => (slots && slots.ratio) || "세로";   /* 표지 비율 — 표지가 있는 자료는 책이라 처음은 세로 */
+export const SIZES = ["작게", "보통", "크게"], sizeOf = (slots) => (slots && slots.size) || "보통";   /* 갤러리 카드의 크기 */
 export function slotsOf(kind, cols, hint, saved, group) {
   const K = KINDS[kind].slots, base = first(kind, cols, hint || {}), out = {}, seen = new Set(), ok = (k) => cols.some((c) => c.key === k && canPlace(c));
   K.forEach(({ k, what }) => { let v = saved && typeof saved[k] === "string" ? saved[k] : base[k]; if (v === ICON ? what !== "front" : v && !ok(v)) v = ""; if (v && v !== ICON) { if (seen.has(v)) v = ""; else seen.add(v); } out[k] = (group || []).includes(v) ? "" : v; });

@@ -3,12 +3,12 @@
 // 원본: tools/parts/tpl/aside-head.html(보조창 머리 — 단추 28 아이콘 16 · 제목 16 굵게), 배치는 대표가 고른 시안 261223 · tools/menus/parts/aside-lib.js(폭 380 · 왼쪽 선 · 본문 여백 24)
 // 자리 기준: 서버 저장소 docs/결정/화면/머리접기-보조창-단추.md(보조창 머리 = ⤢ · ⋯ · X 를 제목 줄 끝)
 // 폭: 왼쪽 끝을 끌어 기본(380) ~ 본문의 절반(대표 261223). ← → = 한 칸씩 · 두 번 누르면 기본. 이 브라우저에 기억하고 모든 메뉴가 같은 폭을 씀. asideGrip(자리) = 손잡이를 받는 일(자리마다 한 번)
-import { css, esc } from "../core/dom.js?v=21685222";
-import { slideIn, slideOut, still } from "../core/move.js?v=21685222";
-import { avatar } from "../icons/avatar.js?v=21685222";
-import { icon } from "../icons/icon.js?v=21685222";
-import { picOf } from "../icons/rowicon.js?v=21685222";
-import { tabs } from "./tabs.js?v=21685222";
+import { css, esc } from "../core/dom.js?v=1bb946b6";
+import { slideIn, slideOut, still } from "../core/move.js?v=1bb946b6";
+import { avatar } from "../icons/avatar.js?v=1bb946b6";
+import { icon } from "../icons/icon.js?v=1bb946b6";
+import { picOf } from "../icons/rowicon.js?v=1bb946b6";
+import { tabs } from "./tabs.js?v=1bb946b6";
 export const asideCss = css`
 .as{position:relative;width:clamp(var(--보조창-폭-최소),var(--as-w,var(--보조창-폭-기본)),max(var(--보조창-폭-최소),50%));flex:none;box-sizing:border-box;display:flex;flex-direction:column;min-height:0;background:var(--회색-1);border-left:var(--선-구분)}
 .as-rs{position:absolute;z-index:var(--층-겹침);top:0;bottom:0;left:calc(var(--간격-9) / -2);width:var(--간격-9);cursor:col-resize;touch-action:none;outline:none}
@@ -35,6 +35,7 @@ button.as-ic{padding:0;border:0;cursor:pointer}
 .as-go:hover{color:var(--강조)}
 .as-b{width:var(--크기-28);height:var(--크기-28);flex:none;padding:0;border:0;border-radius:var(--모서리-4);background:transparent;color:var(--회색-6);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .as-back{width:auto;gap:var(--간격-붙임);margin-left:calc(var(--간격-붙임) * -1);padding:0 var(--간격-기본) 0 0;font-family:inherit;font-size:var(--글자-13);color:var(--회색-7)}
+.as-fix{width:auto;padding:0 var(--간격-기본);font-family:inherit;font-size:var(--글자-13);font-weight:var(--굵기-500);color:var(--강조)}   /* 보기만 하는 보조창에서 고치는 곳으로 */
 .as-b:hover{background:var(--회색-2);color:var(--회색-9)}
 .as-body:has(>.as-in){padding:0;overflow:hidden}
 .as-in{position:relative;height:100%}
@@ -44,7 +45,7 @@ button.as-ic{padding:0;border:0;cursor:pointer}
 const btn = (act, ic, label) => '<button type="button" class="as-b" data-pg="' + act + '" aria-label="' + label + '" title="' + label + '">' + icon(ic, 16, 2) + "</button>";
 export const asideFrame = () => '<aside class="as" data-part="보조창" aria-label="보조창"><span class="as-rs" role="separator" aria-orientation="vertical" tabindex="0" aria-label="보조창 폭" title="끌어서 폭 바꾸기 · 두 번 누르면 기본"></span><div class="as-slot" data-pslot="ahead"></div><div class="as-body"></div></aside>';
 export const asideHead = (o) => '<div class="as-head"><div class="as-bar">' + (o.back ? '<button type="button" class="as-b as-back" data-pg="asideback">' + icon("left", 16, 2) + "돌아가기</button>" : "") +
-  '<div class="as-btns">' + (o.expand ? btn("expand", "expand", "확대 — 개별 페이지로 열기") : "") + (o.more ? btn("asidemore", "more", "더 보기") : "") + btn("asidex", "x", "보조창 닫기 (Esc)") + "</div></div>" +
+  '<div class="as-btns">' + (o.fix ? '<button type="button" class="as-b as-fix" data-pg="expand">' + esc(o.fix) + "</button>" : "") + (o.expand ? btn("expand", "expand", "확대 — 개별 페이지로 열기") : "") + (o.more ? btn("asidemore", "more", "더 보기") : "") + btn("asidex", "x", "보조창 닫기 (Esc)") + "</div></div>" +
   '<div class="as-id">' + (o.face ? avatar(o.face, false, "big") : (o.edit ? '<button type="button" class="as-ic" data-pg="face" title="' + esc(o.edit) + '" aria-label="' + esc(o.edit) + '"' : '<span class="as-ic"') + (o.pic ? ' style="--bg:transparent">' + picOf(o.pic) : ' style="--bg:var(--' + o.tone[0] + ");--ink:var(--" + o.tone[1] + ')">' + icon(o.art || o.icon, 22)) + (o.edit ? "</button>" : "</span>")) +
   '<div class="as-tt"><div class="as-t">' + esc(o.title) + "</div>" + (o.sub.length ? '<div class="as-sub">' + o.sub.map((x, i) => (x.go ? '<button type="button" class="as-go" data-pg="owner" data-i="' + i + '">' + esc(x.label) + "</button>" : esc(x.label))).join(" · ") + "</div>" : "") + "</div>" + (o.state ? '<span class="as-st">' + o.state + "</span>" : "") + "</div>" +
   (o.tab ? tabs({ tabs: [].concat(o.tab).map((label) => ({ label })), cur: o.cur || 0 }) : "") + "</div>";

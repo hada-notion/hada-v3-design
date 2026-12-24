@@ -5,9 +5,9 @@
 // 원본: project/Full.dc.html ▼틀:위 104줄(격자) · ▼틀:본문 204~209줄(본문 · 하단바 자리) · ▼틀:css 21~22 · 34 · 69~80줄 · ▼틀:코드 frNar(845줄) · frFit(1050~1055줄)
 // 좁은 꼴 서랍: class="drawer" 를 단 칸(학원 칸 · 사이드 칸)이 왼쪽에서 밀려 나온다 — 서랍 규칙은 여기 한 곳
 // 본문 자리(.fr-body)에는 부르는 쪽(app.js)이 메뉴 화면을 놓는다. 본문 자리는 여백 없이 가득(머리 · 표의 여백은 화면 부품 몫 — 원본 화면 머리 · 표가 틀 가장자리까지 닿음)
-import { css, put } from "../core/dom.js?v=21685222";
-import { slideIn, slideOut } from "../core/move.js?v=21685222";
-import { N } from "../values/values.js?v=21685222";
+import { css, put } from "../core/dom.js?v=1bb946b6";
+import { slideIn, slideOut } from "../core/move.js?v=1bb946b6";
+import { N } from "../values/values.js?v=1bb946b6";
 export const layoutCss = css`
 html,body{margin:0;height:100%}
 body{overflow-x:hidden;background:var(--회색-1)}
@@ -24,6 +24,7 @@ button{font-family:inherit}
 .fr-wrap{grid-column:2;grid-row:2;min-width:0;min-height:0;display:flex}
 .fr-main{position:relative;flex:1;min-width:0;display:flex;flex-direction:column}
 .fr-body{position:relative;flex:1;min-height:0}
+.fr-view{position:absolute;inset:0}
 .fr-slot{display:contents}
 [data-root][data-nar="1"] .drawer{position:fixed;left:0;width:min(calc(88vw / var(--hz,1)),var(--크기-320));z-index:var(--층-서랍);transform:translateX(-100%);visibility:hidden;transition:transform var(--시간-서랍) var(--시간-곡선),visibility 0s linear var(--시간-서랍)}
 [data-root][data-nar="1"][data-drawer="1"] .drawer{transform:none;visibility:visible;transition:transform var(--시간-서랍) var(--시간-곡선),visibility 0s}

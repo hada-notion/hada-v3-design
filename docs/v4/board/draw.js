@@ -7,15 +7,15 @@
 //   묶음 머리 = 값 · n건 + 뒷 칸 1 이 단추 · 체크면 모두 바꾸는 단추(목록 = 오른쪽 끝, 카드 = 글 바로 옆 · 갤러리는 없음)
 // 규칙 · 모양 원본: 서버 저장소 docs/기준/화면/조립-넘김-목록-카드-261219.md · 보기-어긋남-261219.md 15 · 16 · 19장 · 시안/보기-시안-41판.html
 //   피드의 틀(한 판 안에 선으로 이어짐)은 이전 보드 · 갤러리의 표지 아래 줄(이름 + 값)도 이전 보드(대표 261223)
-import { css, esc, put, style } from "../core/dom.js?v=21685222";
-import { linkAt, linkWords } from "../core/links.js?v=21685222";
-import { icon } from "../icons/icon.js?v=21685222";
-import { people } from "../icons/avatar.js?v=21685222";
-import { rowIcon, rowIconCss } from "../icons/rowicon.js?v=21685222";
-import { toneOf } from "../inputs/pick-board/draw.js?v=21685222";
-import { checkCell } from "../inputs/check/draw.js?v=21685222";
-import * as T from "../table/logic.mjs?v=21685222";
-import { ICON, KINDS, bar, ratioOf, shape, slotsOf, thin, when } from "./logic.mjs?v=21685222";
+import { css, esc, put, style } from "../core/dom.js?v=1bb946b6";
+import { linkAt, linkWords } from "../core/links.js?v=1bb946b6";
+import { icon } from "../icons/icon.js?v=1bb946b6";
+import { people } from "../icons/avatar.js?v=1bb946b6";
+import { rowIcon, rowIconCss } from "../icons/rowicon.js?v=1bb946b6";
+import { toneOf } from "../inputs/pick-board/draw.js?v=1bb946b6";
+import { checkCell } from "../inputs/check/draw.js?v=1bb946b6";
+import * as T from "../table/logic.mjs?v=1bb946b6";
+import { ICON, KINDS, bar, ratioOf, sizeOf, shape, slotsOf, thin, when } from "./logic.mjs?v=1bb946b6";
 
 export const boardCss = css`
 .bd{height:100%;overflow-y:auto;outline:none;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9);--칸-왼:0}
@@ -67,7 +67,7 @@ export const boardCss = css`
 .bd.list .bd-new{width:100%;height:var(--크기-64);padding:0 var(--간격-기본);gap:var(--간격-칸여백);font-weight:var(--굵기-500);color:var(--회색-6)}
 .bd.list .bd-r{align-items:center;gap:var(--간격-칸여백);min-height:var(--크기-64);padding:var(--간격-칸여백) var(--크기-40) var(--간격-칸여백) var(--간격-기본);border-bottom:var(--선-구분)}
 .bd.list .bd-r:hover{background:var(--회색-2)}
-.bd-r.on{box-shadow:inset 0 0 0 var(--선-굵게) var(--강조)}
+.bd-r.on{box-shadow:inset 0 0 0 var(--선-1) var(--강조)}   /* 고른 것의 선 = 표의 고른 칸과 같음 */
 .bd.list .bd-fr{flex:none;width:var(--크기-112)}
 .bd.list .bd-g{box-sizing:border-box;min-height:var(--크기-44);padding:var(--간격-붙임) var(--크기-40) var(--간격-붙임) var(--간격-기본);background:var(--바탕-종이);border-bottom:var(--선-1) solid var(--틀-고리)}
 .bd.list .bd-g>.bd-sg{background:var(--회색-1)}
@@ -86,7 +86,9 @@ export const boardCss = css`
 .bd.card .bd-bk>.bd-v{max-width:50%}
 .bd.card .bd-g .bd-sg{height:var(--크기-24)}
 .bd.card .bd-g .bd-sg>button{font-size:var(--글자-12);padding:0 var(--간격-기본)}
-.bd.gal .bd-gr{grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--크기-200)),1fr))}
+.bd.gal .bd-gr{grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--크기-160)),1fr))}
+.bd.gal.s .bd-gr{grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--크기-120)),1fr))}
+.bd.gal.l .bd-gr{grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--크기-240)),1fr))}
 .bd.gal .bd-r{flex-direction:column;gap:var(--간격-칸여백);min-width:0;padding:var(--간격-기본);border-radius:var(--모서리-4)}
 .bd.gal .bd-r:hover{background:var(--갤러리-올림)}
 .bd-cv{position:relative;box-sizing:border-box;aspect-ratio:16/9;display:flex;flex-direction:column;justify-content:flex-end;gap:var(--간격-붙임);padding:var(--간격-칸여백);border-radius:var(--모서리-4);background:var(--회색-2);box-shadow:var(--그림자-작게);overflow:hidden}
@@ -187,7 +189,7 @@ export function board(box, o) {
     if (dead) return; const P = slots(), G = s.group.length && s.heads ? s.heads[0] : null, live = new Set();
     if (edit && !s.rows.includes(edit.row)) return close("blur");
     top = {}; [P.b1, P.b2].forEach((k) => { if (k && form(k) === "막대") top[k] = Math.max(0, ...s.rows.map((r) => Number(o.value(r, k)) || 0)); });
-    [1, 2, 3, 4, 5].forEach((n) => box.classList.toggle("t" + n, size >= n)); if (o.kind === "갤러리") box.classList.toggle("tall", ratioOf(s.slots) === "세로");
+    [1, 2, 3, 4, 5].forEach((n) => box.classList.toggle("t" + n, size >= n)); if (o.kind === "갤러리") { const z = sizeOf(s.slots); box.classList.toggle("tall", ratioOf(s.slots) === "세로"); box.classList.toggle("s", z === "작게"); box.classList.toggle("l", z === "크게"); }
     const parts = !G ? [s.rows] : G.map((first, i) => { const a = s.rows.indexOf(first), b = i + 1 < G.length ? s.rows.indexOf(G[i + 1]) : s.rows.length; return s.rows.slice(a, b); });
     const shapeSig = parts.length + "|" + !!G; if (shapeSig !== sig) { sig = shapeSig; els.forEach((r) => r.el.remove()); body.innerHTML = parts.map(() => (G ? '<div class="bd-g"></div>' : "") + '<div class="' + (GRID ? "bd-gr" : "bd-ls") + '" role="group"></div>').join(""); }
     parts.forEach((rows, i) => {

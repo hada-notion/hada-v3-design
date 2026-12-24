@@ -7,8 +7,8 @@
 //     색 = 받는 열에도 있는 색만 · 파일 · 사진은 옮기지 않음(빈 칸만)
 //     추정 날짜 = '2012(추정)' 그대로 값이 되어 추정인 채로 저장됨(열 선언에 추정 표시 칸 also 가 있을 때만)
 // 규칙: 서버 저장소 docs/결정/화면/붙여넣기-받는-칸.md
-import { names } from "../inputs/color/logic.mjs?v=21685222";
-import { own } from "../inputs/color/own.mjs?v=21685222";
+import { names } from "../inputs/color/logic.mjs?v=1bb946b6";
+import { own } from "../inputs/color/own.mjs?v=1bb946b6";
 export const TYPE = "application/x-hada-cells", CHECK = "체크", GUESS = "추정", EST = "(추정)";
 export const kindOf = (c) => (c.input === "고르기" ? "고르기:" + c.key : [CHECK, "색", "파일", "사진"].includes(c.input) ? c.input : "");
 const idOf = (c, v) => (c.id ? c.id(v) : String(v));

@@ -3,11 +3,11 @@
 //     D = { title, live(주인 줄) → { m, off() } }(server/side-rows.mjs shared) · m = { state(), load(), watch(fn), ways [표기 — 첫째가 한 번 눌러 켜는 것], cells() [{ k, t 번호 글, name 이름, state, tip, lock 고칠 수 없는 까닭 }], say() 위의 한 줄, none 칸이 없을 때의 글, set([{ k, was, v }], run), adds 더 찾아 넣는 칸(없어도 됨) { ph 흐린 글, empty() 고를 것이 없을 때의 까닭(없어도 됨), opts() 선택지, pick(값, run) } } · 칸의 g(묶음 이름) = 이름 위에 묶음 머리(누르면 보이는 그 묶음을 모두 켜고 끔) · all = 묶음의 온 수(보이지 않는 것까지, 없으면 보이는 수)
 //   누름 = 켜고 끔 · 끌면 지나간 칸 모두(첫 칸을 따라감) · 우클릭 = 표기 고르기 · 화살표로 옮기고 Space · Enter 로 켜고 끔. 이름이 있는 칸이 하나라도 있으면 한 줄에 하나씩
 // 표기는 칸을 칠하지 않고 표시로(서버 저장소 docs/결정/제품/진도-칸-체크.md): 첫째 = ✓, 다른 표기 = 가로줄
-import { css, esc, put, style } from "../core/dom.js?v=21685222";
-import { popMenu } from "../core/menu.js?v=21685222";
-import { pickCell, pickInput } from "../inputs/pick-board/draw.js?v=21685222";
-import { icon } from "../icons/icon.js?v=21685222";
-import { next, plan } from "./logic.mjs?v=21685222";
+import { css, esc, put, style } from "../core/dom.js?v=1bb946b6";
+import { popMenu } from "../core/menu.js?v=1bb946b6";
+import { pickCell, pickInput } from "../inputs/pick-board/draw.js?v=1bb946b6";
+import { icon } from "../icons/icon.js?v=1bb946b6";
+import { next, plan } from "./logic.mjs?v=1bb946b6";
 
 const boardCss = css`
 .ce-t,.ce-s{color:var(--회색-6)}
@@ -31,7 +31,7 @@ const boardCss = css`
 `;
 export function cellBoard(host, D, o) {
   style(boardCss);
-  const live = D.live(o.row), m = live.m, C = () => m.cells(); let drag = null, cur = 0, dead = false;   /* drag = { from, to 칸 차례, v 바꿀 표기 } */
+  const live = D.live(o.row), m = D.lock ? Object.assign({}, live.m, { adds: null }) : live.m, C = () => m.cells(); let drag = null, cur = 0, dead = false;   /* drag = { from, to 칸 차례, v 바꿀 표기 } */
   host.innerHTML = (D.title ? '<div class="ce-t' + (o.first ? " top" : "") + '">' + esc(D.title) + "</div>" : "") + '<div class="ce-s" role="status"></div>' + (m.adds ? '<div class="ce-a"></div>' : "") + '<div data-part="칸 격자"></div>';
   const say = host.querySelector(".ce-s"), box = host.lastElementChild, part = (d) => [Math.min(d.from, d.to), Math.max(d.from, d.to)], at = (e) => { const b = e.target.closest && e.target.closest(".ce-b"); return b && box.contains(b) ? +b.dataset.i : -1; };
   function draw() {
@@ -43,7 +43,7 @@ export function cellBoard(host, D, o) {
     if (had && B()[cur]) B()[cur].focus({ preventScroll: true });
   }
   const B = () => box.querySelectorAll(".ce-b"), sign = (c) => (c.state === m.ways[0] ? icon("check", 14, 2) : c.state ? "―" : "");
-  function set(L, v) { const p = plan(L, v); if (p.locked) o.notice(p.locked); if (p.edits.length) m.set(p.edits, o.run); }
+  function set(L, v) { if (D.lock) return o.notice(D.lock); const p = plan(L, v); if (p.locked) o.notice(p.locked); if (p.edits.length) m.set(p.edits, o.run); }
   const flip = (i) => { const c = C()[i]; if (c) set([c], next(c, m.ways[0])); };
   function menu(i, x, y) {
     const c = C()[i], [a, z] = drag ? part(drag) : [i, i], L = i >= a && i <= z ? C().slice(a, z + 1) : [c]; if (!c) return;
