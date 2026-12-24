@@ -46,7 +46,7 @@ export function viewSet(host, spec, env) {
      open(줄, 처음 볼 날) → (놓을 자리, hk) → { pg 그 탭 하나만 그린 좁은 페이지, off() 그만 지켜봄, day() 보던 날 } */
   const asTab = (t, x) => (row, day0, name) => (host, hk) => {
     const X = t.spec ? t.spec(row) : null; if (day0 && X && X.span) X.span.go(day0); let busy = false; const saved = () => { if (busy) return; busy = true; setTimeout(() => { busy = false; hk.saved(); }, 0); };
-    const pg = page(host, { nar: true, under: { who: name || x.rowTitle(row), saved: () => hk.saved(), shut: () => hk.shut() }, path: [], close: false, icon: x.icon, tone: x.tone, title: "", place: x.key || place, prefs: env.prefs, tabs: [t.list ? { key: t.key, label: t.label, icon: t.icon, keys: ["add"], list: t.list(row) } : tabOf(t, X, ["add"])] },
+    const pg = page(host, { nar: true, under: { who: name || x.rowTitle(row), saved: () => hk.saved(), shut: () => hk.shut(), back: hk.back }, path: [], close: false, icon: x.icon, tone: x.tone, title: "", place: x.key || place, prefs: env.prefs, tabs: [t.list ? { key: t.key, label: t.label, icon: t.icon, keys: ["add"], list: t.list(row) } : tabOf(t, X, ["add"])] },
       { close() {}, crumb() {}, front() {}, tab() {}, hist: hk.hist, sign: env.sign, peer: null, notice: env.notice, changed() {}, go: hk.go, expand: (r, col) => { const to = X && (X.goTo ? X.goTo(r) : null); if (to) hk.go(to); } });
     return { pg, off: X && X.watch ? X.watch(saved) || (() => {}) : () => {}, day: () => (X && X.span ? X.span.day() : "") };
   };

@@ -49,6 +49,9 @@ CODEC.bool.none = "false"; CODEC.list = listCodec();   /* none = 비웠을 때 �
 export const plainText = (c) => { const t = cellText(c); return t[0] === "{" ? CODEC.list.as(t) : t; };   /* 여럿을 담는 칸도 읽는 글로 */
 const codec = (c) => (typeof c.as === "string" ? CODEC[c.as] : c.as);
 
+/* 어느 표의 줄이 늘거나 줄거나 바뀜 — 같은 표를 보이는 딸린 목록(menus/part-list.js)이 다시 읽음(휴원 탭에서 추가 → 정보 탭의 휴원) */
+const TOUCH = new Set(); export const onTouch = (f) => { TOUCH.add(f); return () => TOUCH.delete(f); }, touched = (t) => { if (t) TOUCH.forEach((f) => f(t)); };
+
 export function serverRows(call, o) {
   const raw = new Map(), S = new Map(), D = new Map(), pend = new Map(), stale = new Set(), was = new Set(), gone = new Set(), eyes = new Set();
   const keyOf = (id) => "srv:" + id, idOf = (row) => row.slice(4), at = (row, col) => row + "|" + col;
@@ -150,7 +153,7 @@ export function serverRows(call, o) {
         else for (const row of R) { const P = part.filter((q) => list[q].row === row); if (!cut(r)) r = await send(P); if (!r.ok) no(P, r); }
         if (cut(r)) no(todo.splice(0), r);
       }
-      list.forEach((x, n) => { const k = at(x.row, x.col), m = pend.get(k) - 1; if (m) pend.set(k, m); else pend.delete(k); if (lost.has(n) && !m && D.has(x.row)) D.get(x.row)[x.col] = S.get(x.row)[x.col]; });
+      if (lost.size < list.length) touched(o.table); list.forEach((x, n) => { const k = at(x.row, x.col), m = pend.get(k) - 1; if (m) pend.set(k, m); else pend.delete(k); if (lost.has(n) && !m && D.has(x.row)) D.get(x.row)[x.col] = S.get(x.row)[x.col]; });
       return Object.assign(res, { lost: [...lost].sort((a, b) => a - b) });
     });
   }
@@ -169,7 +172,7 @@ export function serverRows(call, o) {
     if (items.length > BATCH) return { ok: false, why: "한 번에 이을 수 있는 것은 " + (BATCH - 1) + "개까지입니다" };   /* 여러 줄이면 부른 쪽이 한 줄씩 다시 보냄(view/unsaved.mjs) */
     const r = await Promise.race([Promise.resolve().then(() => call(Object.assign({ op: "create" }, o.branch && { branch: o.branch() }, { items }))).catch(() => null), new Promise((ok) => { tm = setTimeout(ok, o.wait || WAIT, null); })]); clearTimeout(tm);
     const ids = ((r && r.ok && r.made) || []).filter((m) => !m.t || m.t === o.table).map((m) => m.id);
-    if (ids.length === list.length) return { ok: true, rows: ids.map((id, n) => { const row = keyOf(id); put(row, list[n]); born.add(row); return { row, left: Z[n].left }; }) };
+    if (ids.length === list.length) touched(o.table); if (ids.length === list.length) return { ok: true, rows: ids.map((id, n) => { const row = keyOf(id); put(row, list[n]); born.add(row); return { row, left: Z[n].left }; }) };
     if (!r || r.ok || r.why === BLUR) return { ok: false, unsure: true, net: true, why: NET };
     return { ok: false, why: say(r.why), net: cut(r) };
   }
@@ -184,7 +187,7 @@ export function serverRows(call, o) {
       if (!r.ok) return Object.assign(r.need_confirm ? { ok: false, ask: { title: "같이 휴지통으로 가는 학습 줄이 있습니다", sub: "이 일이 일으키는 것", lines: r.rows.map(kin).concat(r.why || []), ok: "휴지통으로" } } : bad(r), { done });
       part.forEach(after); done.push(...part);
     }
-    return { ok: true, done };
+    touched(o.table); return { ok: true, done };
   }
   const kin = (x) => x.label + " " + x.n + "개";
   const preview = (rows) => (rows.length > MANY ? Promise.resolve({ ok: false, why: "한 번에 " + MANY + "줄까지 지울 수 있습니다 · 지금 고른 줄 " + rows.length }) : line(async () => {

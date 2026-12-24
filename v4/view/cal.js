@@ -155,7 +155,7 @@ export function calView(host, spec, env) {
   const backTo = (k) => { const h = (SD && SD.v.hist()) || {}; if (k === "was" ? h.undo : h.redo) SD.v.undo(k); else DO.back(k); };   /* 보던 탭에서 고친 것 먼저 */
   function sideDraw(PN, row) {
     const n = PN.findIndex((p) => p.key === side), el = asideEl.querySelector(".as-body"), k = row + "|" + side; if (SD && (n < 0 || SD.k !== k)) sideEnd(); el.classList.toggle("side", n >= 0);
-    if (n >= 0 && !SD) SD = { k, v: asidePage(el, PN[n].open(row, cur.from, cur.title), { hist() {}, go: env.go, saved: () => load(), shut: asideOff }) }; return n + 1;
+    if (n >= 0 && !SD) SD = { k, v: asidePage(el, PN[n].open(row, cur.from, cur.title), { hist() {}, go: env.go, saved: () => load(), shut: asideOff, back: (k) => DO.back(k) }) }; return n + 1;
   }
   function aside() {
     if (!cur) return asideOff(); const e = cur, first = !asideOn(), src = source(e), PN = kit(src); if (first) asideEl.innerHTML = asideFrame();

@@ -224,13 +224,13 @@ export function board(box, o) {
   function digitSet(e) {
     const n = (/^(?:Digit|Numpad)([0-9])$/.exec(e.code) || [])[1], k = slots(true).b1; if (n == null || e.shiftKey || !k || k === ICON || C[k].ro || form(k) !== "단추") return false;
     const x = n === "0" ? { v: "" } : optsOf(k)[n - 1], row = s.sel.row, next = s.rows[s.rows.indexOf(row) + 1]; e.preventDefault(); if (!x) return true;
-    if (String(o.value(row, k) || "") !== x.v) o.set([row], k, x.v); if (next !== undefined) { pick(next); show(next); } return true;
+    if (String(o.value(row, k) || "") !== x.v) o.set([row], k, x.v); if (next !== undefined) { pick(next); show(next); o.fx({ t: "follow", row: next, col: lead }); } return true;   /* 열린 보조창도 다음 줄로 */
   }
   const rowAt = (el) => { const r = el.closest && el.closest("[data-row]"); return r && s.rows.find((k) => k === r.dataset.row); };
   const groupAt = (el) => { const i = +el.closest("[data-g]").dataset.g, G = s.heads[0], a = s.rows.indexOf(G[i]); return s.rows.slice(a, i + 1 < G.length ? s.rows.indexOf(G[i + 1]) : s.rows.length); };
   const ACT = {
     add: () => o.fx({ t: "addRow" }), pick: (b, row) => { pick(row); o.set([row], b.dataset.c, b.dataset.v); }, tick: (b, row) => { pick(row); o.set([row], b.dataset.c, b.getAttribute("aria-pressed") !== "true"); },
-    all: (b) => o.set(groupAt(b), b.dataset.c, b.dataset.v), alltick: (b) => o.set(groupAt(b), b.dataset.c, b.getAttribute("aria-pressed") !== "true"), edit: (b, row) => openAt(row, b.dataset.ed, b),
+    all: (b) => o.set(groupAt(b), b.dataset.c, b.dataset.v, true), alltick: (b) => o.set(groupAt(b), b.dataset.c, b.getAttribute("aria-pressed") !== "true"), edit: (b, row) => openAt(row, b.dataset.ed, b),
   };
   const H = {
     click(e) {

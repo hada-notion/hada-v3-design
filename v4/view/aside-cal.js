@@ -1,4 +1,4 @@
-// 보조창의 정보 옆 탭 — 본문 자리에 얹는 것 둘. 둘 다 { back() 안에서 한 단계 물러났으면 true, day() 보던 날, hist(), undo(k), save(), editing(), left(), destroy() } 를 돌려줌. 어느 메뉴인지 모른다.
+// 보조창의 정보 옆 탭 — 본문 자리에 얹는 것 둘. 둘 다 { back() 안에서 한 단계 물러났으면 true, adds() 여기서 추가해 되돌릴 수 있는 것들, pull() 다시 읽음, day() 보던 날, hist(), undo(k), save(), editing(), left(), destroy() } 를 돌려줌. 어느 메뉴인지 모른다.
 //   asidePart(body, D, o) = 딸린 목록 · 칸 격자 하나(view/sub-list.js 의 선언 D · o 그대로)
 //   asidePage(body, open, hk) = 개별 페이지의 그 탭 그대로 — open(놓을 자리, hk) → 좁은 페이지(view/page.js). 보기 · 저장한 설정이 개별 페이지와 같고, 설정 단추는 없음(기간 넘기기 · 추가만)
 //     그 안에서 줄을 열면 그 줄의 보조창이 이 보조창을 통째로 덮음(돌아가기 = 탭으로)
@@ -34,5 +34,5 @@ export function asidePart(body, D, o) {
 export function asidePage(body, open, hk) {
   style(sideCss); const el = document.createElement("div"); el.className = "sc pages"; body.appendChild(el); el.addEventListener("click", (e) => e.stopPropagation());   /* 이 안의 단추(추가 · 돌아가기 · 닫기)는 이 안의 페이지만 받음 — 바깥 페이지도 같은 이름표를 들음 */
   const { pg, off, day } = open(el, hk);
-  return { back: () => pg.asideOpen() && (pg.asideBack(), true), day, hist: () => pg.hist(), undo: pg.back, save: pg.saveView, left: pg.left, editing: pg.editing, here: pg.here, peers: pg.peers, destroy() { off(); pg.destroy(); el.remove(); } };
+  return { back: () => pg.asideOpen() && (pg.asideBack(), true), day, hist: () => pg.hist(), adds: pg.adds, pull: pg.pull, undo: pg.back, save: pg.saveView, left: pg.left, editing: pg.editing, here: pg.here, peers: pg.peers, destroy() { off(); pg.destroy(); el.remove(); } };
 }
