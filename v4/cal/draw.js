@@ -1,6 +1,6 @@
 // 캘린더 그리기 — 월간 · 주간 한 장씩. 값을 받아 글만 돌려준다(어느 메뉴인지 모른다). 계산 = logic.mjs
 //   monthHtml({ day 보는 날짜, today, at 키로 옮긴 날짜(테), E 일정들, max 한 칸에 보일 줄 수, L 보기 설정(look.mjs — 보이는 요일 · 주 · 시간 표기 · 기간 날짜) }) · weekHtml({ day, today, at, now 지금 분, E, max 시각 없는 줄 수, L, join 겹치면 묶을 일정인가 · name 묶음 이름 · mix 색이 섞인 묶음의 tone }) → 글
-//     일정 = logic.mjs 의 것 + { id, title, more 흐린 글, tone [바탕, 글자, 띠, 아이콘] 값 이름(inputs/pick-board/draw.js blockTone), off 휴강 } · listHtml(제목, 일정들) → '+n개 더보기' 판
+//     일정 = logic.mjs 의 것 + { id, title, more 흐린 글, tone [바탕, 글자, 띠] 값 이름(inputs/pick-board/draw.js blockTone), off 휴강 } · listHtml(제목, 일정들) → '+n개 더보기' 판
 //   stackHtml({ days, E, today }) 날마다 위아래로 쌓기(시간순, 줄을 맞추지 않음) · pile(일정들, 흐린 글도 적는가) 쌓은 카드들
 //   yearHtml({ day, today, at, E, max 한 달에 보일 줄 수 }) 달마다 한 줄 · 가는 막대 · agendaHtml({ from, to 보는 기간, today, at, E, none }) 날짜마다 한 묶음 — 기간 앞에서 이어진 일정은 첫날에
 //     none = 머리 아래 한 줄(목록의 빈 말 · 찾는 중의 안내 — 월간 · 주간은 빈 칸으로 알 수 있어 없음, 대표 261223) · 눌림 이름(data-pg): day(data-day) 날짜 숫자 → 그 날 하루(still = 단추 아님) · ev(data-id) 일정 · bundle(data-id) 묶음 · more(data-day) 더보기
@@ -40,7 +40,7 @@ button.cx-n:hover{background:var(--회색-2)}
 .cx-ev:hover{filter:brightness(.97)}
 .cx-ev:focus-visible{outline:none}
 .cx-ev:is(.on,:focus-visible)::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 var(--선-굵게) var(--강조)}
-.cx-ev span>svg{margin-right:var(--간격-붙임);vertical-align:-.1em;color:var(--pen)}
+.cx-ev span>svg{margin-right:var(--간격-붙임);vertical-align:-.1em}
 .cx-ev b{font-weight:var(--굵기-600)}
 .cx-ev i{font-style:normal;font-weight:var(--굵기-500);color:var(--회색-8)}
 .cx-ev.off b{text-decoration:line-through;color:var(--회색-6)}
@@ -135,7 +135,7 @@ const face = (e, time) => "<span>" + pic(e) + "<b>" + esc(e.title) + "</b>" + [e
 /* 끌어 늘리는 끝: 시간 칸의 블록 = 위 · 아래, 막대 = 첫 날 · 마지막 날(이어진 쪽은 없음) */
 const end = (k, on) => (on ? '<i class="cx-z" data-z="' + k + '"></i>' : "");
 const ends = (e, kind) => (kind === "cx-k" ? end("s", e.grab.time) + end("e", e.grab.stop) : e.grab.days ? end("s", !/ prev/.test(kind)) + end("e", !/ next/.test(kind)) : "");
-const block = (e, kind, at, inner) => '<button type="button" class="cx-ev ' + kind + (e.off ? " off" : "") + (e.grab ? " grab" : "") + '" data-pg="' + (e.list ? 'bundle" data-day="' + e.from : "ev") + '" data-id="' + esc(e.id) + (e.card ? "" : '" title="' + esc([e.title, e.more, clock(e.s)].filter(Boolean).join(" · "))) + '" style="--bg:var(--' + e.tone[0] + ");--ink:var(--" + e.tone[2] + ");--pen:var(--" + (e.tone[3] || e.tone[2]) + ");" + at + '">' + inner + (e.grab && !e.list ? ends(e, kind) : "") + "</button>";
+const block = (e, kind, at, inner) => '<button type="button" class="cx-ev ' + kind + (e.off ? " off" : "") + (e.grab ? " grab" : "") + '" data-pg="' + (e.list ? 'bundle" data-day="' + e.from : "ev") + '" data-id="' + esc(e.id) + (e.card ? "" : '" title="' + esc([e.title, e.more, clock(e.s)].filter(Boolean).join(" · "))) + '" style="--bg:var(--' + e.tone[0] + ");--ink:var(--" + e.tone[2] + ");" + at + '">' + inner + (e.grab && !e.list ? ends(e, kind) : "") + "</button>";
 /* 한 주의 막대 + 넘친 수. top = 막대가 시작하는 격자 줄 */
 function bars(E, days, max, top, V, year) {
   const L = lanes(E, days, max);

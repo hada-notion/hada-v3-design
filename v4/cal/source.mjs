@@ -62,7 +62,8 @@ export const subList = (e) => e.subs || [e.sub];
 function classed(at, names, made, sum, many) {
   const L = idsOf(at("클래스ids") || at("클래스id")).map((id) => names[id]).filter(Boolean), subs = L.length ? L : at("클래스") ? [at("클래스")] : [NONE];
   const lab = at("시간표구분") || at("구분") || (L.length > 1 && many);   /* 시간표와 같은 이름: 그 시간표의 구분(클리닉 · 자기주도) → 클래스가 여럿이면 「세션」(시간표 구성의 named.many), 클래스명은 뒤에 */
-  return { ...(lab && !at("이름") && { title: lab }), sub: subs.join(", "), subs, made, sum: [made === "보강" ? made : "", lab && L.join(" · "), ...sum].filter(Boolean).join(" · ") };
+  const own = lab || (L.length === 1 && L[0]);   /* 저장된 수업의 서버 제목은 날짜 · 시각이라 블록에서는 클래스명 */
+  return { ...(own && !at("이름") && { title: own }), sub: subs.join(", "), subs, made, sum: [made === "보강" ? made : "", lab && L.join(" · "), ...sum].filter(Boolean).join(" · ") };
 }
 /* 막대의 글 = 그 자료가 사는 메뉴(home) 구성의 처음 자리(look.캘린더 — title · more · sum)가 있으면 그것 */
 function fromList(view, m, x, work, look, names, many) {
