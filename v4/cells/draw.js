@@ -1,6 +1,6 @@
 // 칸 격자 — 눌러서 켜고 끄는 칸들을 그리는 마스터 하나. 무엇의 칸인지 모른다(진도 칸 · 루틴 체크가 같이 씀).
 //   cellBoard(host, D, { row 주인 줄, first 묶음의 첫 것인가, run 일을 메뉴 표의 되돌리기로 보냄(view/page.js runJob), notice }) → { editing(), destroy() }
-//     D = { title, live(주인 줄) → { m, off() } }(server/side-rows.mjs shared) · m = { state(), load(), watch(fn), ways [표기 — 첫째가 한 번 눌러 켜는 것], cells() [{ k, t 번호 글, name 이름, state, tip, lock 고칠 수 없는 까닭 }], say() 위의 한 줄, none 칸이 없을 때의 글, set([{ k, was, v }], run), adds 더 찾아 넣는 칸(없어도 됨) { ph 흐린 글, empty() 고를 것이 없을 때의 까닭(없어도 됨), opts() 선택지, pick(값, run) } } · 칸의 g(묶음 이름) = 이름 위에 묶음 머리(누르면 그 묶음을 모두 켜고 끔)
+//     D = { title, live(주인 줄) → { m, off() } }(server/side-rows.mjs shared) · m = { state(), load(), watch(fn), ways [표기 — 첫째가 한 번 눌러 켜는 것], cells() [{ k, t 번호 글, name 이름, state, tip, lock 고칠 수 없는 까닭 }], say() 위의 한 줄, none 칸이 없을 때의 글, set([{ k, was, v }], run), adds 더 찾아 넣는 칸(없어도 됨) { ph 흐린 글, empty() 고를 것이 없을 때의 까닭(없어도 됨), opts() 선택지, pick(값, run) } } · 칸의 g(묶음 이름) = 이름 위에 묶음 머리(누르면 보이는 그 묶음을 모두 켜고 끔) · all = 묶음의 온 수(보이지 않는 것까지, 없으면 보이는 수)
 //   누름 = 켜고 끔 · 끌면 지나간 칸 모두(첫 칸을 따라감) · 우클릭 = 표기 고르기 · 화살표로 옮기고 Space · Enter 로 켜고 끔. 이름이 있는 칸이 하나라도 있으면 한 줄에 하나씩
 // 표기는 칸을 칠하지 않고 표시로(서버 저장소 docs/결정/제품/진도-칸-체크.md): 첫째 = ✓, 다른 표기 = 가로줄
 import { css, esc, put, style } from "../core/dom.js";
@@ -37,7 +37,7 @@ export function cellBoard(host, D, o) {
   function draw() {
     if (dead) return; const L = m.state() === "ok" ? C() : [], list = L.some((c) => c.name), [a, z] = drag ? part(drag) : [-1, -1], had = box.contains(document.activeElement); cur = Math.min(cur, Math.max(0, L.length - 1));
     say.textContent = m.state() === "no" ? "읽지 못했습니다" : m.state() !== "ok" ? "" : L.length ? m.say() : m.none(); box.className = L.length ? "ce" + (list ? " list" : "") : "";
-    const head = (c, i) => { if (!c.g || (i && L[i - 1].g === c.g)) return ""; const G = L.filter((x) => x.g === c.g), n = G.filter((x) => x.state === m.ways[0]).length; return '<button type="button" class="ce-g" data-g="' + esc(c.g) + '" title="' + (n === G.length ? "모두 풀기" : "모두 고르기") + '">' + pickCell({ opts: [c.head] }, c.g) + "<span>" + n + "/" + G.length + "</span></button>"; };
+    const head = (c, i) => { if (!c.g || (i && L[i - 1].g === c.g)) return ""; const G = L.filter((x) => x.g === c.g), n = G.filter((x) => x.state === m.ways[0]).length; return '<button type="button" class="ce-g" data-g="' + esc(c.g) + '" title="' + (n === G.length ? "모두 풀기" : "모두 고르기") + '">' + pickCell({ opts: [c.head] }, c.g) + "<span>" + n + "/" + (c.all || G.length) + "</span></button>"; };
     put(box, L.map((c, i) => head(c, i) + '<button type="button" class="ce-b' + (i >= a && i <= z ? " pick" : "") + '" data-i="' + i + '" tabindex="' + (i === cur ? 0 : -1) + '" title="' + esc(c.tip) + '" aria-pressed="' + (c.state === m.ways[0]) + '" aria-label="' + esc([c.t, c.name, c.state || "빈 칸"].filter(Boolean).join(" ")) + '">' +
       (list ? '<span class="ce-m' + (c.state && c.state !== m.ways[0] ? " half" : "") + '">' + sign(c) + "</span>" : "") + (c.t ? "<span>" + esc(c.t) + "</span>" : "") + (list ? '<span class="ce-n">' + esc(c.name || "") + "</span>" : c.state ? '<span class="ce-m' + (c.state !== m.ways[0] ? " half" : "") + '">' + sign(c) + "</span>" : "") + "</button>").join(""));
     if (had && B()[cur]) B()[cur].focus({ preventScroll: true });
