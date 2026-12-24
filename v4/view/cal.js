@@ -15,7 +15,7 @@ import { CREW, STAFF, rosterOf } from "../cal/roster.mjs";
 import { AGENDA, MONTH, ROW_MAX, VIEWS, WEEK, YEAR, YEAR_MAX, clean, frame, isTable, parts, rowName, turn, walk } from "../cal/look.mjs";
 import { card, columns, kind, ranked, sift, toolChips, valueOf } from "../cal/props.mjs";
 import { tipOn } from "../cal/tip.js";
-import { ONCE, STUDENTS, TAG, TOP, WHOLE, artOf, editor, events, homes, needs, seats, studentsOf, subList, subsOf, tints, painter, tops, withClasses } from "../cal/source.mjs";
+import { ONCE, STUDENTS, TAG, TOP, WHOLE, artOf, editor, events, homes, needs, seats, studentsOf, subList, subsOf, tints, tones, painter, tops, withClasses } from "../cal/source.mjs";
 import { weekTable } from "../cal/week-table.js";
 import { agendaHtml, band, tall, calCss, dayName, hourPos, listHtml, monthHtml, weekHtml, yearHtml } from "../cal/draw.js";
 import { findInput } from "../inputs/find/draw.js";

@@ -35,7 +35,7 @@ export function withClasses(O, call, icon = "") {   /* icon = 클래스 메뉴�
   let on = [], off = [], last = {};
   function learn(got) { last = got; const at = (x, k) => plainText(x.cells[k]), H = hues({ all: (v) => rowsOf(got[v]), at }), L = rowsOf(got[CLASS]).map((x) => ({ v: at(x, "이름"), t: at(x, "이름"), c: H.by(CLASS, x.row) || MIXED, mark: H.artBy(CLASS, x.row) || icon, icon: at(x, "아이콘"), art: H.artBy(CLASS, x.row), id: x.row, end: at(x, "종강") === "true" })); on = L.filter((x) => !x.end); off = L.filter((x) => x.end); }
   return Object.assign({}, O, {
-    learn, mark: (top, v) => (top === "수업" && v !== NONE ? (on.concat(off).find((x) => x.v === v) || { mark: icon }).mark : ""), art: (top, v) => ((top === "수업" ? on.concat(off) : O.of(TAG[top]).concat(O.off(TAG[top]))).find((x) => x.v === v) || {}).art || "",
+    learn, mark: (top, v) => (top === "수업" && v !== NONE ? (on.concat(off).find((x) => x.v === v) || { mark: icon }).mark : ""), art: (top, v) => (top === "수업" && (on.concat(off).find((x) => x.v === v) || {}).art) || "",
     of: (k) => (k === CLASS ? on : O.of(k)), off: (k) => (k === CLASS ? off : O.off(k)), edit: (k, closed, done) => (k === CLASS ? rowLooks(call, rowsOf(last[CLASS]), () => { learn(last); done(); }) : O.edit(k, closed, done)),
   });
 }
@@ -51,7 +51,7 @@ const rowsOf = (r) => (r && r.ok ? r.rows : []), get = (x) => (k) => plainText(x
 export const tops = (O) => { const L = O.of(TOP).filter((o) => TOPS[o.v]), c = Object.fromEntries(L.map((o) => [o.v, o.c])); return [...new Set(L.map((o) => o.v).concat(Object.keys(TOPS)))].map((v) => ({ v, t: v, c: c[v] || TOPS[v] })); };
 /* 분류 하나의 세부들 — 옵션 순서 → REST 차례 → 그 밖(이름 차례): Map(이름 → { v, t, c, on 늘 고를 수 있는가 — 쓰는 옵션, 목록이 없는 분류면 REST 모두 }) */
 const kinds = (O, E) => { const memo = {}; return (top) => memo[top] ||= (() => {
-  const on = O.of(TAG[top]), used = on.map((o) => o.c).filter(Boolean), M = new Map(), add = (v, c, live) => { const mark = O.mark && O.mark(top, v), art = !mark && O.art && O.art(top, v), pic = art && O.of(TAG[top]).find((o) => o.v === v); M.has(v) || M.set(v, Object.assign({ v, t: v, c: c || (top === "수업" ? MIXED : spare(used)), on: !!live }, mark && { mark }, art && { art }, pic && { icon: pic.icon })); };
+  const on = O.of(TAG[top]), used = on.map((o) => o.c).filter(Boolean), M = new Map(), add = (v, c, live) => { const mark = O.mark && O.mark(top, v); M.has(v) || M.set(v, Object.assign({ v, t: v, c: c || (top === "수업" ? MIXED : spare(used)), on: !!live }, mark && { mark })); };
   on.forEach((o) => add(o.v, o.c, true)); O.off(TAG[top]).forEach((o) => o.c && add(o.v, o.c));
   (REST[top] || []).forEach((v) => add(v, "", !on.length)); [...new Set(E.filter((e) => e.top === top).flatMap(subList))].sort().forEach((v) => add(v)); return M;
 })(); };
@@ -97,7 +97,7 @@ export function subsOf(O, E, picked) {
   const of = kinds(O, E), have = new Set(E.flatMap((e) => subList(e).map((v) => e.top + v))), T = tops(O).map((o) => o.v).filter((t) => picked.includes(t));
   return T.flatMap((t) => [...of(t).values()].filter((x) => x.on || have.has(t + x.v)).map((x) => Object.assign({}, x, { group: T.length > 1 ? t : "" })));
 }
-/* 보조창 머리의 그림(블록에는 없음 — 대표 261224): 세부의 아이콘 · 수업은 그 클래스의 것(여럿이면 없음) */
+/* 보조창 머리의 그림(블록에는 없음 — 대표 261224): 수업은 그 클래스의 것(여럿이면 없음), 나머지는 메뉴 아이콘 */
 export const artOf = (O, e) => (!O.art || subList(e).length > 1 ? "" : O.art(e.top, e.sub));
 /* 블록의 띠색 · 바탕색(대표 261224): 캘린더마다 고른 속성의 색 — 처음 값은 메뉴 구성(look.캘린더 band · fill), 통합일정은 늘 분류 · 세부. 그 속성이 없는 일정은 띠 = 분류, 바탕 = 세부, 고르지 않으면 회색 */
 export const TINT = { band: "분류", fill: "세부" };
