@@ -27,7 +27,7 @@ export function boardPart({ sync }, key, title, K) {
   const D = { key, title, noun: title, cols: [], live: shared(make) }; return Object.assign(D, { draw(host, o) { return cellBoard(host, this, o); } });
 }
 export function cellParts({ call, id, sync }) {
-  const send = sender(call), part = (key, title, K) => boardPart({ sync }, key, title, K);
+  const send = sender(call), of = (row) => { const L = id(row, "수업id"); return L ? { lesson: L } : { attendance: row.slice(4) }; }, part = (key, title, K) => boardPart({ sync }, key, title, K);
   return {
     "진도칸": part("진도칸", "진도 칸", {
       ways: [ON, "진행 중"], read: (row) => send({ op: "progressCells", progress: row.slice(4) }).then((r) => (r.ok ? r : null)),
@@ -37,10 +37,10 @@ export function cellParts({ call, id, sync }) {
       async put(E, row) { for (const x of runs(E)) { const r = await send({ op: "markProgressCells", progress: row.slice(4), from: x.from, to: x.to, state: x.v }); if (!r.ok) return r; } return { ok: true }; },
     }),
     "루틴체크": part("루틴체크", "루틴", {
-      ways: [ON], read: (row) => send({ op: "lessonRoutines", lesson: id(row, "수업id") }).then((r) => (r.ok ? r.rows.find((x) => x.attendance === row.slice(4)) || { routines: [] } : null)),
+      ways: [ON], read: (row) => send(Object.assign({ op: "lessonRoutines" }, of(row))).then((r) => (r.ok ? r.rows.find((x) => x.attendance === row.slice(4)) || { routines: [] } : null)),
       cells: (R) => R.routines.map((x) => ({ k: x.id, t: "", name: x.name, state: x.done ? ON : "", tip: x.name, lock: "" })),
       say: (R, D) => D.filter((c) => c.state).length + "/" + D.length, none: () => "이 클래스에 루틴이 없습니다",
-      put(E, row, R) { const V = new Map(E.map((x) => [x.k, x.v])), done = R.routines.filter((x) => (V.has(x.id) ? V.get(x.id) : x.done)).map((x) => x.id); return send({ op: "saveRoutineChecks", lesson: id(row, "수업id"), marks: { [row.slice(4)]: done } }); },
+      put(E, row, R) { const V = new Map(E.map((x) => [x.k, x.v])), done = R.routines.filter((x) => (V.has(x.id) ? V.get(x.id) : x.done)).map((x) => x.id); const L = id(row, "수업id"); return send(Object.assign({ op: "saveRoutineChecks", marks: { [row.slice(4)]: done } }, L ? { lesson: L } : {})); },
     }),
   };
 }
