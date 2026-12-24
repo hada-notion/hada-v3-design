@@ -9,9 +9,9 @@
 //   edits 한 번은 20칸까지라 넘으면 나눠 보낸다. 거절된 묶음은 한 줄씩 다시 보내 맞는 줄은 들어가게 하고, 답이 끊기면 그 뒤는 보내지 않는다. 저장 못 한 칸의 화면 글은 S 로 되돌린다.
 //   휴지통 · 되살리기는 한 번에 200줄까지라 넘으면 나눠 보내고, 거절된 데서 멈춘다(done = 거기까지).
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 5-4(create · slice) · 5-8 · 5-18(trashPreview · trash · restore · need_confirm) · 판 129(edits · eq). 확인 창 글 · 연결 문구 = tools/srv-rows.js srvTrashAsk · srvSay
-import { EST } from "../paste/own.mjs?v=1bb946b6";
-import { cond, whereOf } from "../core/cond.mjs?v=1bb946b6";
-import { dayOf, pieces } from "../core/span.mjs?v=1bb946b6";
+import { EST } from "../paste/own.mjs?v=9a43e167";
+import { cond, whereOf } from "../core/cond.mjs?v=9a43e167";
+import { dayOf, pieces } from "../core/span.mjs?v=9a43e167";
 
 const MANY = 200, WAIT = 30000;   /* 휴지통 한 번에 보낼 줄 = 한 번에 다시 읽을 줄 · 새 줄의 답을 기다리는 때(ms) */
 const LOST = "로그인 정보 없음", BLUR = "확인하지 못함";   /* server.js 의 글: 보내기 전에 로그인이 끊김 · 답을 읽지 못함 */
@@ -206,6 +206,6 @@ export function serverRows(call, o) {
     /* 서버가 그 칸의 값 이름을 바꿈(옵션 이름): 그 값을 쓰는 줄의 글자를 같이 바꾸고 다시 그리게 함. 색 · 순서만 바뀌었으면 다시 그리기만 */
     swap(col, from, to) { const R = [...D.keys()].filter((row) => from != null && S.get(row)[col] === from); if (from !== to) R.forEach((row) => { const C = (raw.get(row) || {})[col]; if (D.get(row)[col] === from) D.get(row)[col] = to; S.get(row)[col] = to; if (C) { C.v = to; delete C.text; } }); eyes.forEach((f) => f(R)); },
     src: (row, col) => (seat(row, col) || {}).src,
-    watch: (f) => { eyes.add(f); return () => eyes.delete(f); },
+    watch: (f) => { eyes.add(f); return () => eyes.delete(f); }, redraw: () => eyes.forEach((f) => f([])),   /* redraw = 값은 그대로, 다시 그리기만 */
   };
 }

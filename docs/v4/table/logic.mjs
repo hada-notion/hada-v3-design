@@ -4,13 +4,13 @@
 // 규칙 원본: 서버 저장소 docs/기준/화면/단축키.md 1 · 2장 · docs/결정/화면/칸-한번-보조창-두번-입력.md · 결정표 B6 · B7 · B10 · B14
 // 작동 원리 원본: tools/menus/parts/grid-lib.js(cs* · col*) · core/05-js.txt(cellPick) · core/06-js.txt(ghKey · vWin · cWin) · tools/parts/win-rows-lib.js(range)
 
-import { clean, live, sayRule } from './filter.mjs?v=1bb946b6';
+import { clean, live, sayRule } from './filter.mjs?v=9a43e167';
 
 const MAX_W = 420;      // 열 너비 상한(약 30자)
 const MIN_W = 80;       // 열 너비 하한의 바닥(열 이름 폭은 자리가 minW 로 넘김)
 const NARROW = 600;     // 표 상자가 이보다 좁으면 고정 열을 잠시 풂(설정은 그대로)
 const AGAIN_MS = 600;   // 이 안의 둘째 누름(더블클릭)은 첫 누름의 칸으로 봄 — 첫 누름에 보조창이 열려 표가 밀려도 같은 칸
-const WIN_ROWS = 100;   // 줄이 이 수 이상이면 보이는 줄만 그림
+const WIN_ROWS = 40;    // 줄이 이 수 이상이면 보이는 줄만 그림
 const WIN_BUF = 12;     // 보이는 줄 위아래 여유 줄
 const WIN_COLS = 12;    // 열이 이 수를 넘으면 보이는 열만 그림(좌우 2칸 여유)
 export const GROUP_MAX = 2;  // 표 그룹화는 고른 순서대로 2단계까지

@@ -1,8 +1,8 @@
 // 메뉴의 본문 부품(part) → 격자 · 교차표 한 장. 모양은 마스터(cross/draw.js 교차표)가, 여기는 어느 열이 어느 자리인지만.
 //   GRIDS[part](h) → (줄들, 탭이 거는 값) → 글 또는 ""(그릴 것이 없음). h = { val(줄, 열) 보이는 글, id(줄, 열) 서버가 준 값, names(줄, 열) → [이름] 여럿이 든 칸, tone(열, 값, 색 이름(있으면 이 색)) → [바탕, 글자, 띠], opts(열) → [값], lists(보기 이름) → 읽어 둔 줄 [{ row, cells }], at(줄, 칸), face(열, 값) → 표지 + 이름, makes() 더할 수 있는가, day() 보고 있는 주의 첫날(없으면 날짜 없는 한 주), today() }
 //   PICKS[part] = 같이 읽어 둘 보기 · LINK[part] = 고른 칸을 한 번 더 누르면 그 자료로 가는 열
-import { style } from "../core/dom.js?v=1bb946b6";
-import { blank, card, crossCss, crossHtml, mark } from "../cross/draw.js?v=1bb946b6";
+import { style } from "../core/dom.js?v=9a43e167";
+import { blank, card, crossCss, crossHtml, mark } from "../cross/draw.js?v=9a43e167";
 const DAYS = ["월", "화", "수", "목", "금", "토", "일"], uniq = (L) => [...new Set(L)];
 export const PICKS = { "주간시간표": ["직원목록"], "과목지도": ["코스목록", "단계목록", "과목목록"] }, LINK = { "과목지도": "라이브러리" };
 export const GRIDS = {

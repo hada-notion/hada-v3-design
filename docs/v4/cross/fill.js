@@ -1,9 +1,9 @@
 // 채우는 교차표 — 줄 × 열 칸을 눌러 바로 적는 표. 무엇의 표인지 모른다(시험 성적이 씀).
 //   fillBoard(host, { name, corner, ys [{ k, t }], xs [{ k, t }], text(y, x) 칸의 글, lock(y, x) 적을 수 없는 까닭(없으면 빈 글), input 글 입력기에 넘길 값(kind · check), put(y, x, 글) 저장, notice }) → { draw(), editing(), destroy() }
 //   누름 · Enter = 적기, 적고 Enter = 아래 칸 · Tab = 옆 칸(이어서 적음), Esc = 버림. 화살표로 칸을 옮기고 글자를 치면 바로 적힘
-import { css, esc, put, style } from "../core/dom.js?v=1bb946b6";
-import { textInput } from "../inputs/text/draw.js?v=1bb946b6";
-import { crossCss, crossHtml } from "./draw.js?v=1bb946b6";
+import { css, esc, put, style } from "../core/dom.js?v=9a43e167";
+import { textInput } from "../inputs/text/draw.js?v=9a43e167";
+import { crossCss, crossHtml } from "./draw.js?v=9a43e167";
 
 const fillCss = css`
 .cf{overflow:auto}

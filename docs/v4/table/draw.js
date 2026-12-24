@@ -12,11 +12,12 @@
 //   표 끝 '+ 추가' 한 줄 = table-grid.html 의 rowAddOn 줄(아이콘 16 · 옆으로 굴려도 왼쪽에 남음) — 높이 40 은 서버 저장소 docs/기준/화면/표-기준-261220.md
 //   묶음 = tools/menus/parts/grid-lib.js 줄 세우기(묶은 열 맨 앞 · 묶음 첫 줄에만 값 · 묶음 사이 진한 선 · 보조창에 연 줄의 묶음만 줄마다 펼침) · core/01-markup.txt(data-gh 올리면 보임 · data-gx)
 // DOM 일 원본: tools/menus/parts/grid-lib.js csPtr(끌기 4 문턱 · 끈 직후 누름 무시 · 채우기 손잡이) · colResize(두 번 누르기 450ms · 내용 맞춤 폭) · colDown(열 끌어 옮기기 미리 보기 · 가장자리 굴림) · csFocus(키 받는 입력)
-import { css, esc, style } from "../core/dom.js?v=1bb946b6";
-import { menuCss, menuHtml } from "../core/menu.js?v=1bb946b6";
-import { icon } from "../icons/icon.js?v=1bb946b6";
-import { N } from "../values/values.js?v=1bb946b6";
-import * as L from "./logic.mjs?v=1bb946b6";
+import { css, esc, style } from "../core/dom.js?v=9a43e167";
+import { together } from "../core/once.mjs?v=9a43e167";
+import { menuCss, menuHtml } from "../core/menu.js?v=9a43e167";
+import { icon } from "../icons/icon.js?v=9a43e167";
+import { N } from "../values/values.js?v=9a43e167";
+import * as L from "./logic.mjs?v=9a43e167";
 
 export const tableCss = css`
 .tbx{position:relative;overflow:auto;box-sizing:border-box;font-family:var(--글꼴-기본);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-9);background:var(--회색-1)}
@@ -149,7 +150,10 @@ export function table(box, o) {
     const g = r.el.querySelector("[data-ring]"), R = v.range;
     if (g && R) { let w = 0; for (let ci = R.c0; ci <= R.c1; ci++) w += v.cols[ci].w; g.style.width = px(w); g.style.height = px((R.r1 - R.r0 + 1) * ROW_H - 1); }
   }
-  function draw() {
+  /* scroll = 굴림 · 크기만 바뀜: 이미 그린 줄은 그대로 두고 새로 보이는 줄만 만듦 */
+  function draw(scroll) { together(() => paint(scroll === true)); }
+  let shown = "";   /* 마지막에 그린 열들의 자리 — 이것이 바뀌면 굴림이어도 다시 그림 */
+  function paint(scroll) {
     if (edit && riOf(edit.row) < 0) {   /* 입력 중인 줄이 사라짐: 칸을 먼저 닫고(친 글은 칸 밖을 누른 것처럼 저장 신호로 나감) 그림 — 줄을 걷는 도중에 닫히면 같은 자리를 두 번 옮기게 됨 */
       const at = document.activeElement, on = !!at && edit.host.contains(at);
       if (on) at.blur(); if (edit) close("blur"); else draw(); if (on) focus(); return;
@@ -159,10 +163,11 @@ export function table(box, o) {
     const v = V = L.view(s), n = s.rows.length, G = v.group;
     inn.style.setProperty("--w", v.cols.map((c) => px(c.w)).join(" "));
     body.style.height = px(n * ROW_H); if (noneEl) { const h = n ? "" : o.none(); noneEl.hidden = !h; if (h !== noneSig) { noneSig = h; noneEl.firstChild.innerHTML = h; } }   /* 같은 글이면 그대로 — 누르는 동안 단추가 갈리지 않게 */
-    const hs = headHtml(v);
+    const span = [v.win.cols.a, v.win.cols.b].concat(v.cols.map((c) => c.left)).join(), still = scroll && span === shown; shown = span;
+    const hs = still ? headSig : headHtml(v);
     if (hs !== headSig) { headSig = hs; head.innerHTML = hs; }
     head.querySelectorAll(".pin").forEach((c) => { c.style.left = px(v.cols[+c.dataset.ci].left || 0); });
-    if (sumEl) {
+    if (sumEl && !still) {
       const h = v.cols.map((c) => '<div class="tb-sc' + (c.pinned ? " pin" : "") + (c.lastPinned ? " pinl" : "") + (meta[c.key].align === "오른쪽" ? " right" : "") + '" role="gridcell">' + esc(o.sum(c.key, s.rows)) + "</div>").join("");
       sumEl.hidden = !n; if (h !== sumSig) { sumSig = h; sumEl.innerHTML = h; }
       v.cols.forEach((c, i) => { if (c.pinned) sumEl.children[i].style.left = px(c.left || 0); });
@@ -176,13 +181,14 @@ export function table(box, o) {
       const key = s.rows[ri]; live.add(key);
       let r = rowEls.get(key);
       if (!r) { r = { el: document.createElement("div"), sig: "" }; r.el.className = "tb-row"; r.el.setAttribute("role", "row"); rowEls.set(key, r); body.appendChild(r.el); }
+      if (still && r.sig && r.ri === ri) return;
       if (edit && edit.row === key && r.sig) { r.el.style.top = px(ri * ROW_H); r.el.dataset.ri = ri; return; }   /* 입력 중인 줄은 다시 그리지 않음(입력칸 · 조합이 끊기지 않게) — 닫힌 뒤에 그림 */
       const gl = !!G && ri < n - 1 && G.start[G.start.length - 1][ri + 1] === ri + 1;   /* 묶음 끝 줄(어느 단계든) = 아래 선을 진하게 — 바뀌지 않는 바깥 단계의 칸은 그 선을 가림 */
       const go = gl && G.start.length > 1 && G.start[0][ri + 1] === ri + 1;   /* 2단계: 바깥 묶음이 바뀌는 선은 안쪽 묶음 선보다 진하게(대표 261222) */
       const html = rowHtml(v, ri, key), ls = !!v.lines && v.lines.has(key), dm = !!v.dim && v.dim.has(key), sig = ri + "|" + gl + "|" + go + "|" + ls + "|" + dm + "|" + html;
       if (sig === r.sig) return;
       if (keys && r.el.contains(keys)) inn.appendChild(keys);
-      r.sig = sig; r.el.innerHTML = html; r.el.classList.toggle("gl", gl); r.el.classList.toggle("go", go); r.el.classList.toggle("ls", ls); r.el.classList.toggle("dm", dm); r.el.setAttribute("aria-selected", String(ls)); r.el.style.top = px(ri * ROW_H); r.el.dataset.ri = ri; fitRow(v, r);
+      r.sig = sig; r.ri = ri; r.el.innerHTML = html; r.el.classList.toggle("gl", gl); r.el.classList.toggle("go", go); r.el.classList.toggle("ls", ls); r.el.classList.toggle("dm", dm); r.el.setAttribute("aria-selected", String(ls)); r.el.style.top = px(ri * ROW_H); r.el.dataset.ri = ri; fitRow(v, r);
     });
     rowEls.forEach((r, key) => { if (live.has(key)) return; if (keys && r.el.contains(keys)) inn.appendChild(keys); r.el.remove(); rowEls.delete(key); });
     if (cd && cd.kind === "col") colPaint();
@@ -349,11 +355,11 @@ export function table(box, o) {
     keys.addEventListener("input", () => { if (edit) return; const t = keys.value; keys.value = ""; if (t) send({ type: "key", key: t.slice(-1) }); });   /* 키 없이 들어온 글자(화면 자판) */
   }
   ["copy", "paste"].forEach((type) => box.addEventListener(type, (e) => { if (!edit) send({ type }, e); }));   /* 입력 중이면 그 입력창 몫 */
-  const onView = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; s = L.on(s, viewport()).s; draw(); }); };
+  const onView = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; s = L.on(s, viewport()).s; draw(true); }); };
   box.addEventListener("scroll", () => { box.classList.toggle("down", box.scrollTop > 0); onView(); }, { passive: true });
   const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(onView) : null; if (ro) ro.observe(box);
 
-  draw(); s = L.on(s, viewport()).s; draw();
+  s = L.on(s, viewport()).s; draw(); s = L.on(s, viewport()).s; draw(true);   /* 크기부터 재고 그림 — 모든 줄을 한 번 그렸다 걷지 않게 */
   return { el: box, send, redraw: draw, focus, show: scrollToCell, state: () => s, chips: () => L.chips(s, (k) => meta[k].label),
     destroy() { window.removeEventListener("pointerdown", offPress, true); if (ro) ro.disconnect(); box.removeEventListener("scroll", onView); menuOff(); } };
 }

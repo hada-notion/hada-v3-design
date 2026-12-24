@@ -8,9 +8,10 @@
 //   spare(쓴 색들) → 안 쓴 색(쓴 색에 더함)
 //   고치면 여기 목록이 바로 바뀌고, 보내기는 한 줄로 세운다. 거절이면 되돌리고 { ok: false, why }
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 67 · 81 · 116 · 124
-import { cellText, say } from "./rows.mjs?v=1bb946b6";
-import { glyph } from "../icons/glyphs.mjs?v=1bb946b6";
-import { byName, own, takeOwn } from "../inputs/color/own.mjs?v=1bb946b6";
+import { once } from "../core/once.mjs?v=9a43e167";
+import { cellText, say } from "./rows.mjs?v=9a43e167";
+import { glyph } from "../icons/glyphs.mjs?v=9a43e167";
+import { byName, own, takeOwn } from "../inputs/color/own.mjs?v=9a43e167";
 
 const TABLE = "option_items", COLOR = "color", MAX = 20;   /* edits 한 번에 보낼 칸 */
 const COL = { 값: "name", 순서: "ord", 사용: "in_use", 색: "color", 아이콘: "icon" };
@@ -62,5 +63,5 @@ export function optionLists(call) {
     return closed ? E : Object.assign(E, { add: (t, hex) => add(key, t, hex), off: (v) => put([[X(v), "사용", "false"]], () => done(v, v)), remove: (v) => drop(any(v), done), check: (v) => check(any(v)), name: (v, t) => put([[X(v), "값", t]], () => done(v, t)) });
   }
   const face = (x) => ({ v: x.값, t: x.값, c: x.key === COLOR ? x.id : byName.as(x.색), id: x.id, ...(x.아이콘 && { icon: x.아이콘, art: glyph(x.아이콘) }) });
-  return { take, edit, of: (key) => tint(key, live(key).map(face)), off: (key) => all(key).filter((x) => x.사용 === "false").map(face) };
+  return { take, edit, of: (key) => once(face, key, () => tint(key, live(key).map(face))), off: (key) => all(key).filter((x) => x.사용 === "false").map(face) };
 }

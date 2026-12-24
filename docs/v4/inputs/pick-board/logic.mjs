@@ -3,7 +3,7 @@
 //   자리(표 칸 · 정보 줄 · 창 · 필터)는 o만 넘기고, 저장 · 닫기 · 다음 칸 이동은 효과(fx)를 받아 스스로 한다.
 //   꼴: init(o) → s / on(s, ev) → { s, fx } / view(s) → 그릴 값.
 
-import { RO_ICON, roKindOf } from '../ro.mjs?v=1bb946b6';
+import { RO_ICON, roKindOf } from '../ro.mjs?v=9a43e167';
 const str = (x) => String(x == null ? '' : x);
 const FIND_OVER = 8;          // 후보가 이 수를 넘으면 찾기 칸을 켠다
 const NAME_MAX = 30;          // 옵션 이름 길이(서버 규칙과 같음)
@@ -259,10 +259,16 @@ export function on(s, ev) {
   }
 }
 
+/* 고른 값들의 겉모습(칩 · 이름) — opts 안에 있으면 그 선택지의 것, 없으면 글 그대로 */
+const faceOf = (x, v, kind) => (x ? { v, t: x.t, kind: x.kind, c: x.c, dot: x.dot, mark: x.mark, ...(x.art && { art: x.art }) } : { v, t: v, kind, c: '', dot: false, mark: '' });
+export function faces(o, opts, v) {
+  const kind = str(o.kind), key = (x) => str(x && typeof x === 'object' ? (x.v == null ? x.t : x.v) : x), V = o.multi ? valsOf(v) : str(v) === '' ? [] : [str(v)];
+  return V.map((w) => { const x = opts.find((y) => key(y) === w); return faceOf(x == null ? null : optOf(x, kind), w, kind); });
+}
 /* 그릴 값 한 벌. 색은 값 이름으로만 낸다(선택지에 실린 c · dot · mark · kind는 받은 그대로 넘김) */
 export function view(s) {
   const R = s.open ? rowsOf(s) : [], at = s.open ? actOf(s, R) : null, lo = s.q.trim(), hand = s.edit || s.sys;   /* hand = 손잡이 · ⋯ 가 보이는 목록 */
-  const chip = (v) => { const x = s.opts.find((y) => y.v === v); return x ? { v, t: x.t, kind: x.kind, c: x.c, dot: x.dot, mark: x.mark, ...(x.art && { art: x.art }) } : { v, t: v, kind: s.kind, c: '', dot: false, mark: '' }; };
+  const chip = (v) => faceOf(s.opts.find((y) => y.v === v), v, s.kind);
   const picked = s.multi ? s.val.map(chip) : (s.val === '' ? [] : [chip(s.val)]);
   const m = s.opts.find((y) => y.v === s.menu);
   const rows = R.map((r) => {

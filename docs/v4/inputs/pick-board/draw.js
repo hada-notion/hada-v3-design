@@ -12,19 +12,19 @@
 // 닫힌 모습: 상태(선택지의 dot) = 점 + 글자 · 옵션 = 색 칩(고정 10색 · 색 이름은 선택지의 c · '없음' = 글만) · 이어진 값(kind 나 표지 mark 가 있는 값 — 부르는 쪽이 하나만 줘도) = 표지 + 밑줄 글. 자리가 무엇인지 모른다.
 // 모양 원본: tools/parts/tpl/pick-rows.html(줄 높이 32 · 묶음 머리 · 방향키 자리 바탕 · ✓) · tools/menus/parts/opt-lib.js optChipCss(칩 24 · 좌우 8 · 모서리 6 · 12/600) · tools/menus/parts/core/04-js.txt OPTPAL0(10색)
 //   · tools/menus/parts/title-row.html 칸 목록 상자(안쪽 4 · 모서리 큰 · 팝오버 그림자 · 폭 320까지) · 찾기 칸 · 손잡이 · ✓ · ⋯ = 시안 Inputs ③(대표 261223). ⋯ 판의 색 줄 = 색 입력기와 같은 것
-import { css, esc, put, style } from "../../core/dom.js?v=1bb946b6";
-import { ask } from "../../core/ask.js?v=1bb946b6";
-import { place } from "../../core/pop.js?v=1bb946b6";
-import { icon } from "../../icons/icon.js?v=1bb946b6";
-import { linked } from "../../icons/rowicon.js?v=1bb946b6";
-import { SCHOOL } from "../../icons/logos.js?v=1bb946b6";
-import { people } from "../../icons/avatar.js?v=1bb946b6";
-import { iconBoard } from "../icon-board/draw.js?v=1bb946b6";
-import { colorInput } from "../color/draw.js?v=1bb946b6";
-import { soft } from "../color/logic.mjs?v=1bb946b6";
-import { ownOf } from "../color/own.mjs?v=1bb946b6";
-import { faceCss } from "../face.js?v=1bb946b6";
-import * as L from "./logic.mjs?v=1bb946b6";
+import { css, esc, put, style } from "../../core/dom.js?v=9a43e167";
+import { ask } from "../../core/ask.js?v=9a43e167";
+import { place } from "../../core/pop.js?v=9a43e167";
+import { icon } from "../../icons/icon.js?v=9a43e167";
+import { linked } from "../../icons/rowicon.js?v=9a43e167";
+import { SCHOOL } from "../../icons/logos.js?v=9a43e167";
+import { people } from "../../icons/avatar.js?v=9a43e167";
+import { iconBoard } from "../icon-board/draw.js?v=9a43e167";
+import { colorInput } from "../color/draw.js?v=9a43e167";
+import { soft } from "../color/logic.mjs?v=9a43e167";
+import { ownOf } from "../color/own.mjs?v=9a43e167";
+import { faceCss } from "../face.js?v=9a43e167";
+import * as L from "./logic.mjs?v=9a43e167";
 
 export const pickCss = css`
 .pk{border-radius:var(--모서리-4);box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-붙임);min-width:0;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);outline:none;cursor:pointer;font-size:var(--글자-14);color:var(--회색-9)}
@@ -106,7 +106,8 @@ function one(p, ln) {
   return '<span class="pk-chip" style="--bg:' + tone(c[0]) + ";--ink:" + tone(c[3]) + '">' + (p.art ? icon(p.art, IC_S, 2) : "") + esc(p.t) + "</span>";
 }
 const many = (picked, link, notes) => picked.map((p, i) => one(p, link ? i : null) + (notes && notes[p.t] ? '<span class="pk-note">' + esc(notes[p.t]) + "</span>" : "")).join("");   /* link = 누르면 갈 자료가 있는 열(밑줄 · 몇째 이름인지) */
-export function pickCell(o, v) { style(faceCss); style(pickCss); return many(L.view(state(o || {}, v)).picked, o && o.link, o && o.notes); }
+/* 닫힌 모습은 고른 값만 있으면 됨 — 목록 전체를 다듬거나 고치는 길(edit)을 만들지 않음 */
+export function pickCell(o, v) { style(faceCss); style(pickCss); return many(L.faces(o || {}, list(o || {}), v), o && o.link, o && o.notes); }
 
 export const pickSay = (o, v) => L.view(state(o, v)).text;
 
