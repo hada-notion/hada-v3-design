@@ -3,9 +3,9 @@
 //   ROWS = 주간 「표」의 줄 기준(빈 값 = 요일별) · SORTS · GROUPS · CARDS = 정렬 · 그룹화 · 미리보기에 고를 수 있는 속성 이름 · columns(일정들) → 필터 판의 열 선언(고르기의 선택지 = 지금 읽은 일정에 있는 값)
 //   sift(필터 값, 오늘) → (일정들 → 맞는 일정들) · ranked(일정들, 정렬, { 분류, 세부 옵션 순서 }) → 정렬 차례가 pri 에 든 일정들(정렬이 없으면 옵션 순서 그대로 · 같은 값끼리는 옵션 순서)
 //   card(일정, 숨긴 속성들) → { title, rows [[이름, 값]] } · toolChips(보기 설정, 필터 값) → 설정 줄의 켜진 것 칩
-import { arrange } from "../table/logic.mjs?v=3c264d58";
-import { filterTest, live, sayRule } from "../table/filter.mjs?v=3c264d58";
-import { clock, order } from "./logic.mjs?v=3c264d58";
+import { arrange } from "../table/logic.mjs?v=0d49a130";
+import { filterTest, live, sayRule } from "../table/filter.mjs?v=0d49a130";
+import { clock, order } from "./logic.mjs?v=0d49a130";
 
 export const STUDENT = "수강학생";   /* 값 = 학생 id(이름이 같아도 섞이지 않게) — 보이는 이름은 부르는 쪽이 앎 */
 const OF_LESSON = ["구분", "수업종류", "영역"];   /* 수업에만 있는 속성 — 수업이 없는 캘린더의 그룹화에는 안 나옴 */

@@ -7,15 +7,15 @@
 //   묶음 머리 = 값 · n건 + 뒷 칸 1 이 단추 · 체크면 모두 바꾸는 단추(목록 = 오른쪽 끝, 카드 = 글 바로 옆 · 갤러리는 없음)
 // 규칙 · 모양 원본: 서버 저장소 docs/기준/화면/조립-넘김-목록-카드-261219.md · 보기-어긋남-261219.md 15 · 16 · 19장 · 시안/보기-시안-41판.html
 //   피드의 틀(한 판 안에 선으로 이어짐)은 이전 보드 · 갤러리의 표지 아래 줄(이름 + 값)도 이전 보드(대표 261223)
-import { css, esc, put, style } from "../core/dom.js?v=3c264d58";
-import { linkAt, linkWords } from "../core/links.js?v=3c264d58";
-import { icon } from "../icons/icon.js?v=3c264d58";
-import { people } from "../icons/avatar.js?v=3c264d58";
-import { rowIcon, rowIconCss } from "../icons/rowicon.js?v=3c264d58";
-import { toneOf } from "../inputs/pick-board/draw.js?v=3c264d58";
-import { checkCell } from "../inputs/check/draw.js?v=3c264d58";
-import * as T from "../table/logic.mjs?v=3c264d58";
-import { ICON, KINDS, bar, ratioOf, shape, slotsOf, thin, when } from "./logic.mjs?v=3c264d58";
+import { css, esc, put, style } from "../core/dom.js?v=0d49a130";
+import { linkAt, linkWords } from "../core/links.js?v=0d49a130";
+import { icon } from "../icons/icon.js?v=0d49a130";
+import { people } from "../icons/avatar.js?v=0d49a130";
+import { rowIcon, rowIconCss } from "../icons/rowicon.js?v=0d49a130";
+import { toneOf } from "../inputs/pick-board/draw.js?v=0d49a130";
+import { checkCell } from "../inputs/check/draw.js?v=0d49a130";
+import * as T from "../table/logic.mjs?v=0d49a130";
+import { ICON, KINDS, bar, ratioOf, shape, slotsOf, thin, when } from "./logic.mjs?v=0d49a130";
 
 export const boardCss = css`
 .bd{height:100%;overflow-y:auto;outline:none;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9);--칸-왼:0}
@@ -226,7 +226,7 @@ export function board(box, o) {
     const x = n === "0" ? { v: "" } : optsOf(k)[n - 1], row = s.sel.row, next = s.rows[s.rows.indexOf(row) + 1]; e.preventDefault(); if (!x) return true;
     if (String(o.value(row, k) || "") !== x.v) o.set([row], k, x.v); if (next !== undefined) { pick(next); show(next); o.fx({ t: "follow", row: next, col: lead }); } return true;   /* 열린 보조창도 다음 줄로 */
   }
-  const rowAt = (el) => { const r = el.closest && el.closest("[data-row]"); return r && s.rows.find((k) => k === r.dataset.row); };
+  const rowAt = (el) => { const r = el.closest && el.closest("[data-row]"); return r ? s.rows.find((k) => k === r.dataset.row) : undefined; };   /* 카드 밖(빈 자리) = 줄 없음 */
   const groupAt = (el) => { const i = +el.closest("[data-g]").dataset.g, G = s.heads[0], a = s.rows.indexOf(G[i]); return s.rows.slice(a, i + 1 < G.length ? s.rows.indexOf(G[i + 1]) : s.rows.length); };
   const ACT = {
     add: () => o.fx({ t: "addRow" }), pick: (b, row) => { pick(row); o.set([row], b.dataset.c, b.dataset.v); }, tick: (b, row) => { pick(row); o.set([row], b.dataset.c, b.getAttribute("aria-pressed") !== "true"); },

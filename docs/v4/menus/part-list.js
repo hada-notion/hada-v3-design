@@ -3,13 +3,13 @@
 //     줄은 첫 열이 윗줄, 나머지가 아랫줄. 열의 꼴(날짜 · 금액 · 크기)은 추가 칸의 kind, 없으면 서버 칸 이름(…_on 날짜 · …_month 달 · …_at 시각)이나 값의 꼴(칸 주소가 없는 것)로 앎 — 고칠 수 있는 것은 이 표의 제 칸뿐(이어진 이름은 보기만)
 //     cell(주인 줄, 열) 주인 줄의 값 — 추가 칸의 mine [열] = 고를 줄 가운데 주인의 것만
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 160 · 161(subs) · 208(mine)
-import { sizeText } from "../inputs/file/logic.mjs?v=3c264d58";
-import { openFile, pickFile, putFile } from "../server/files.js?v=3c264d58";
-import { CODEC, cellText, onTouch, say } from "../server/rows.mjs?v=3c264d58";
-import { shared, sideRows } from "../server/side-rows.mjs?v=3c264d58";
-import { columns } from "./fields.mjs?v=3c264d58";
-import { askForm } from "./form.js?v=3c264d58";
-import { matesOf } from "./mates.js?v=3c264d58";
+import { sizeText } from "../inputs/file/logic.mjs?v=0d49a130";
+import { openFile, pickFile, putFile } from "../server/files.js?v=0d49a130";
+import { CODEC, cellText, onTouch, say } from "../server/rows.mjs?v=0d49a130";
+import { shared, sideRows } from "../server/side-rows.mjs?v=0d49a130";
+import { columns } from "./fields.mjs?v=0d49a130";
+import { askForm } from "./form.js?v=0d49a130";
+import { matesOf } from "./mates.js?v=0d49a130";
 
 const RO = "여기서는 보기만 합니다", KIND = [[/_on$|_(start|end)$/, "날짜"], [/_month$/, "달"], [/_at$/, "날짜시각"]];
 export function partList(key, P, X) {

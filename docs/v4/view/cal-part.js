@@ -5,22 +5,22 @@
 //   o.drag(있으면 주간 타임라인 · 월간에서 끌기를 받음) = { makes() 빈 곳에 더할 수 있는가, move(일정, 새 자리), make(자리) } — 옮길 수 있는 일정은 event 가 grab { time, stop } 을 줌
 //   그룹화(주간 · 월간) = 같은 날 · 같은 값 · 시작과 끝이 똑같은 일정을 한 블록으로, 누르면 목록 판 · '+n개 더보기' = 그날 전체 판 · 일정을 누름 = 그 줄을 고르고 보조창(plain.js) · 마우스를 올림 = 캘린더 메뉴와 같은 미리보기(일정에 속성 info 가 있을 때)
 // 규칙: 서버 저장소 docs/결정/화면/메인-캘린더.md(개별 페이지 일정 탭 = 메인 캘린더를 그 항목으로 거른 것) · 격자-카드-최소-크기.md(작은 전용 그림은 만들지 않음)
-import { css, style } from "../core/dom.js?v=3c264d58";
-import { ymd } from "../core/span.mjs?v=3c264d58";
-import { HOUR, bundle, monthWeeks, onDay, weekOf } from "../cal/logic.mjs?v=3c264d58";
-import { AGENDA, MONTH, WEEK, YEAR, YEAR_MAX, frame, lookOf, turn } from "../cal/look.mjs?v=3c264d58";
-import { card } from "../cal/props.mjs?v=3c264d58";
-import { dragOn } from "../cal/drag.js?v=3c264d58";
-import { tipOn } from "../cal/tip.js?v=3c264d58";
-import { DOW, agendaHtml, band, calCss, dayName, dow, hourPos, monthHtml, tall, weekHtml, yearHtml } from "../cal/draw.js?v=3c264d58";
-import { weekTable } from "../cal/week-table.js?v=3c264d58";
-import { spanCss, spanNav } from "../page/span.js?v=3c264d58";
-import { N } from "../values/values.js?v=3c264d58";
-import { blockTone } from "../inputs/pick-board/draw.js?v=3c264d58";
-import { dayClick } from "./day-click.js?v=3c264d58";
-import { isToday, lookDigit, lookWheel } from "./look-keys.js?v=3c264d58";
-import { morePop } from "./more-pop.js?v=3c264d58";
-import { plain } from "./plain.js?v=3c264d58";
+import { css, style } from "../core/dom.js?v=0d49a130";
+import { ymd } from "../core/span.mjs?v=0d49a130";
+import { HOUR, bundle, monthWeeks, onDay, weekOf } from "../cal/logic.mjs?v=0d49a130";
+import { AGENDA, MONTH, WEEK, YEAR, YEAR_MAX, frame, lookOf, turn } from "../cal/look.mjs?v=0d49a130";
+import { card } from "../cal/props.mjs?v=0d49a130";
+import { dragOn } from "../cal/drag.js?v=0d49a130";
+import { tipOn } from "../cal/tip.js?v=0d49a130";
+import { DOW, agendaHtml, band, calCss, dayName, dow, hourPos, monthHtml, tall, weekHtml, yearHtml } from "../cal/draw.js?v=0d49a130";
+import { weekTable } from "../cal/week-table.js?v=0d49a130";
+import { spanCss, spanNav } from "../page/span.js?v=0d49a130";
+import { N } from "../values/values.js?v=0d49a130";
+import { blockTone } from "../inputs/pick-board/draw.js?v=0d49a130";
+import { dayClick } from "./day-click.js?v=0d49a130";
+import { isToday, lookDigit, lookWheel } from "./look-keys.js?v=0d49a130";
+import { morePop } from "./more-pop.js?v=0d49a130";
+import { plain } from "./plain.js?v=0d49a130";
 
 const partCss = css`
 .pn.cp{overflow:hidden}
@@ -31,6 +31,10 @@ const partCss = css`
 .cp.low .cx-c{padding-top:var(--간격-2)}
 .cp{container-type:inline-size}
 @container (width < 38em){.cp .cx-m i{display:none}}
+/* 좁은 자리의 주간: 이름이 읽히는 칸 폭을 지키고 옆으로 밀어 봄(시각은 남음) */
+.slim .cx.week{overflow-x:auto}
+.slim .cx.week>*{min-width:calc(var(--크기-60)*var(--n) + var(--w));box-sizing:border-box}
+.slim .cx-k{padding-top:var(--간격-2)}   /* 한 시간 칸에 이름 두 줄이 다 들어가게 */
 `;
 export function calPart(box, o) {
   [spanCss, calCss, partCss].forEach(style); box.classList.add("cp");
@@ -42,7 +46,7 @@ export function calPart(box, o) {
     return Math.max(1, Math.floor((h - N[low ? "크기-24" : "크기-32"] + one - N["크기-20"] + gap) / (one + gap)));
   }
   function html(rows, S) {
-    const w = box.querySelector(".cx.week,.cw-b"); was = w ? { top: w.scrollTop, mid: (w.scrollTop + w.clientHeight / 2) / w.scrollHeight, gap: L.gap } : null; L = lookOf(o.kind, S.slots); if (o.free && L.wd === 1) L.wd = 7;
+    const c0 = box.querySelector(".cx"); side = c0 && c0.at ? { key: c0.at, x: c0.scrollLeft } : null; const w = box.querySelector(".cx.week,.cw-b"); was = w ? { top: w.scrollTop, mid: (w.scrollTop + w.clientHeight / 2) / w.scrollHeight, gap: L.gap } : null; L = lookOf(o.kind, S.slots); if (o.free && L.wd === 1) L.wd = 7; box.classList.toggle("slim", o.kind === WEEK && box.clientWidth < L.wd * N["크기-60"] + N["크기-64"]);
     const s = frame(L, day()), W = o.kind === MONTH ? monthWeeks(day(), L.wk, L.md).flat() : [], w0 = W.length ? { from: W[0], to: W[W.length - 1] } : s, t = new Date(); TIP.off(); E = rows.flatMap((row) => o.event(row, S, w0)).filter(Boolean).map((e) => Object.assign(e, { card: !!e.info }));
     const x = { day: day(), L, still: !o.toDay, bare: !!o.free, today: o.free ? "" : today(), now: t.getHours() * HOUR + t.getMinutes(), E, none: o.kind !== AGENDA || E.some((e) => e.to >= s.from && e.from <= s.to) ? "" : s.label + " " + o.noun + " 없음", from: s.from, to: s.to };
     const g = S.group[0], join = (Q) => (g ? bundle(Q, (e) => o.value(e.id, g), blockTone("기본"), E.every((e) => e.s == null)) : Q), T = o.kind === WEEK && o.week && o.week(S); flat = !!T; if (T) return nav() + weekTable(Object.assign({ name: "주간 표", days: weekOf(day(), L.wd), E, bare: x.bare, today: x.today, more: true, join }, T));
@@ -50,7 +54,10 @@ export function calPart(box, o) {
     return nav() + (o.kind === WEEK ? weekHtml(Object.assign(x, { max: 99 })) : o.kind === AGENDA ? agendaHtml(x) : o.kind === YEAR ? yearHtml(Object.assign(x, { max: YEAR_MAX })) : monthHtml(Object.assign(x, { max: fit() })));
   }
   const top = () => { const w = box.querySelector(".cx.week"), S = E.filter((e) => e.s != null).map((e) => e.s); if (w && S.length) w.scrollTop = hourPos(w.lastChild, Math.min(...S)) * w.lastChild.offsetHeight - N["크기-20"]; };   /* 주간은 첫 일정이 보이게 */
-  const after = () => { const w = box.querySelector(".cx.week,.cw-b"); if (!w) return; const wide = w.matches(".cx"); if (wide) { band(w); tall(w, L.gap); } if (was) w.scrollTop = wide && was.gap !== L.gap ? Math.round(was.mid * w.scrollHeight - w.clientHeight / 2) : was.top; };   /* 다시 그려도, 눈금을 바꿔도 보던 시각 그대로 */
+  /* 옆으로 넘치면 오늘이 보이는 자리부터 · 날짜 없는 시간표는 첫 수업부터. 같은 기간을 다시 그리면 밀어 둔 자리 그대로 */
+  let side = null; const sideKey = () => (E.length ? "" : "-") + frame(L, day()).from;
+  const sideTo = () => { const c = box.querySelector(".cx"); if (!c) return; c.at = sideKey(); if (side && side.key === c.at) { c.scrollLeft = side.x; return; } if (c.scrollWidth <= c.clientWidth) return; const first = o.free && E.filter((e) => e.from).sort((a, b) => (a.from < b.from ? -1 : 1))[0], d = first ? c.querySelector('.cx-x[data-day="' + first.from + '"]') : c.querySelector(".cx-n.now"); if (d) c.scrollLeft = d.getBoundingClientRect().right - c.getBoundingClientRect().right + c.clientWidth / 2; };
+  const after = () => { sideTo(); const w = box.querySelector(".cx.week,.cw-b"); if (!w) return; const wide = w.matches(".cx"); if (wide) { band(w); tall(w, L.gap); } if (was) w.scrollTop = wide && was.gap !== L.gap ? Math.round(was.mid * w.scrollHeight - w.clientHeight / 2) : was.top; };   /* 다시 그려도, 눈금을 바꿔도 보던 시각 그대로 */
   const TIP = tipOn(box, (id) => { const e = E.find((x) => x.id === id); return e && e.card ? card(e, []) : null; });
   const nameOf = (d) => (o.free ? DOW[dow(d)] + "요일" : dayName(d));
   const toDay = (d) => { own = d; o.toDay(d); }, undayed = o.toDay && dayClick(box, { quiet: () => POP.on() || (o.busy && o.busy()), twice: () => !!DRAG && o.drag.makes(), go: toDay });   /* 더보기 판(POP)보다 먼저 들어야 판을 닫는 누름인지 앎 */
