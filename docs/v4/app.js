@@ -1,44 +1,44 @@
 // 앱 — 입구(로그인 → 관 고르기)를 띄우고, 들어오면 공용 틀을 그린다. 틀의 상태는 여기 한 곳, 부품은 값을 받아 그리기만 한다.
 // 작동 원본: project/Full.dc.html ▼틀:코드(frSide · frFit · 메뉴 누름 · 프로필 · 학원 칸 · 채팅 여닫기) · tools/build-app.cjs(주소 ↔ 메뉴 · Alt 키 · 관 바꾸기)
-import { FACES } from "./icons/faces.js?v=89ed68c6";
-import { css, style, put, on } from "./core/dom.js?v=89ed68c6";
-import { iconBtnCss } from "./core/iconbtn.js?v=89ed68c6";
-import { N } from "./values/values.js?v=89ed68c6";
-import { BRANCH } from "./server/branch.js?v=89ed68c6";
-import { SRV } from "./server/server.js?v=89ed68c6";
-import { idsOf, plainText, say } from "./server/rows.mjs?v=89ed68c6";
-import { viewPrefs } from "./server/view-prefs.mjs?v=89ed68c6";
-import { menuSpec } from "./server/menu-spec.mjs?v=89ed68c6";
-import { found, hallsOf, menusFor } from "./server/search.mjs?v=89ed68c6";
-import { online } from "./server/online.mjs?v=89ed68c6";
-import { ROLE } from "./server/role.js?v=89ed68c6";
-import { LOGOS } from "./icons/logos.js?v=89ed68c6";
-import { startGate, logout, reBranch, switchBr, inApp, G, ACA } from "./entry/gate.js?v=89ed68c6";
-import { routes } from "./route.js?v=89ed68c6";
-import { layout, place, layoutCss, fit } from "./frame/layout.js?v=89ed68c6";
-import { academy, academyMenu, academyCss } from "./frame/academy.js?v=89ed68c6";
-import { topbar, topbarCss } from "./frame/topbar.js?v=89ed68c6";
-import { findBtnCss, finder } from "./frame/find.js?v=89ed68c6";
-import { onlineCss, onlineMenu } from "./frame/online.js?v=89ed68c6";
-import { profileMenu, profileCss } from "./frame/profile.js?v=89ed68c6";
-import { popoverCss } from "./frame/popover.js?v=89ed68c6";
-import { sidebar, sidebarCss } from "./frame/sidebar.js?v=89ed68c6";
-import { chat, chatCss } from "./frame/chat.js?v=89ed68c6";
-import { bottombar, bottombarCss, BASE_KEYS } from "./frame/bottombar.js?v=89ed68c6";
-import { toast } from "./frame/toast.js?v=89ed68c6";
-import { josa } from "./core/josa.mjs?v=89ed68c6";
-import { env } from "./frame/env.js?v=89ed68c6";
-import { skin } from "./frame/skin.js?v=89ed68c6";
-import { ask } from "./core/ask.js?v=89ed68c6";
-import { SOON, loadingBox, stateBox, stateCss } from "./page/state.js?v=89ed68c6";
-import { viewSet } from "./view/set.js?v=89ed68c6";
-import { calView } from "./view/cal.js?v=89ed68c6";
-import { cardsView } from "./view/cards.js?v=89ed68c6";
-import { docView } from "./view/doc.js?v=89ed68c6";
-import { skinView } from "./view/skin.js?v=89ed68c6";
-import { soonView } from "./view/soon.js?v=89ed68c6";
-import { screenOf } from "./menus/index.js?v=89ed68c6";
-import { badges } from "./menus/badges.mjs?v=89ed68c6";
+import { FACES } from "./icons/faces.js?v=3832d2b6";
+import { css, style, put, on } from "./core/dom.js?v=3832d2b6";
+import { iconBtnCss } from "./core/iconbtn.js?v=3832d2b6";
+import { N } from "./values/values.js?v=3832d2b6";
+import { BRANCH } from "./server/branch.js?v=3832d2b6";
+import { SRV } from "./server/server.js?v=3832d2b6";
+import { idsOf, plainText, say } from "./server/rows.mjs?v=3832d2b6";
+import { viewPrefs } from "./server/view-prefs.mjs?v=3832d2b6";
+import { menuSpec } from "./server/menu-spec.mjs?v=3832d2b6";
+import { found, hallsOf, menusFor } from "./server/search.mjs?v=3832d2b6";
+import { online } from "./server/online.mjs?v=3832d2b6";
+import { ROLE } from "./server/role.js?v=3832d2b6";
+import { LOGOS } from "./icons/logos.js?v=3832d2b6";
+import { startGate, logout, reBranch, switchBr, inApp, G, ACA } from "./entry/gate.js?v=3832d2b6";
+import { routes } from "./route.js?v=3832d2b6";
+import { layout, place, layoutCss, fit } from "./frame/layout.js?v=3832d2b6";
+import { academy, academyMenu, academyCss } from "./frame/academy.js?v=3832d2b6";
+import { topbar, topbarCss } from "./frame/topbar.js?v=3832d2b6";
+import { findBtnCss, finder } from "./frame/find.js?v=3832d2b6";
+import { onlineCss, onlineMenu } from "./frame/online.js?v=3832d2b6";
+import { profileMenu, profileCss } from "./frame/profile.js?v=3832d2b6";
+import { popoverCss } from "./frame/popover.js?v=3832d2b6";
+import { sidebar, sidebarCss } from "./frame/sidebar.js?v=3832d2b6";
+import { chat, chatCss } from "./frame/chat.js?v=3832d2b6";
+import { bottombar, bottombarCss, BASE_KEYS } from "./frame/bottombar.js?v=3832d2b6";
+import { toast } from "./frame/toast.js?v=3832d2b6";
+import { josa } from "./core/josa.mjs?v=3832d2b6";
+import { env } from "./frame/env.js?v=3832d2b6";
+import { skin } from "./frame/skin.js?v=3832d2b6";
+import { ask } from "./core/ask.js?v=3832d2b6";
+import { SOON, loadingBox, stateBox, stateCss } from "./page/state.js?v=3832d2b6";
+import { viewSet } from "./view/set.js?v=3832d2b6";
+import { calView } from "./view/cal.js?v=3832d2b6";
+import { cardsView } from "./view/cards.js?v=3832d2b6";
+import { docView } from "./view/doc.js?v=3832d2b6";
+import { skinView } from "./view/skin.js?v=3832d2b6";
+import { soonView } from "./view/soon.js?v=3832d2b6";
+import { screenOf } from "./menus/index.js?v=3832d2b6";
+import { badges } from "./menus/badges.mjs?v=3832d2b6";
 
 // 주소에 ?menus=all 이면 아직 켜지 않은 메뉴도 보임(대표 검토용 — 서버 저장소 넘김 뒤 47)
 // 메뉴 구성 = 서버가 주는 것 하나(이름 · 차례 · 탭 · 항목). 기기에 둔 마지막 구성으로 먼저 그리고, 새로 받은 것이 다르면 바꾼다(syncMenus)
@@ -97,7 +97,7 @@ const hist = (h) => { if (!h.undo !== !S.hist.undo || !h.redo !== !S.hist.redo) 
 const leave = () => { const n = view ? view.left() : 0; return n ? ask({ title: "저장 안 된 것이 " + n + "개 있습니다", sub: "이 화면을 떠나면 사라집니다", ok: "떠나기" }) : Promise.resolve(true); };
 /* 주소를 옮김(화면 안의 링크 · 전체 검색). 자리(loc)의 꼴 = view/set.js env.go */
 function jump(loc, swap) {
-  const u = R.url(loc.key || S.m, loc.row, loc.tab), day = loc.day || (swap && loc.row ? (history.state || {}).day : null), to = { open: loc.open, day, only: loc.only, five: loc.five }, br = loc.branch ? numOf(loc.branch) : BRANCH.cur();
+  const u = R.url(loc.key || S.m, loc.row, loc.tab), day = loc.day || (swap && loc.row ? (history.state || {}).day : null), to = { open: loc.open, day, only: loc.only, five: loc.five, spot: loc.spot }, br = loc.branch ? numOf(loc.branch) : BRANCH.cur();
   if (swap) { history.replaceState(to, "", u); return fromHash(); } if (location.hash === u && br === BRANCH.cur()) return;
   history.replaceState(Object.assign({}, history.state, { spot: view && view.spot ? view.spot() : null }, view && view.keep && view.keep()), ""); history.pushState(Object.assign(to, { br: loc.branch || idNow() }), "", u); moved();   /* 뒤로 돌아오면 보던 줄 그대로 */
 }

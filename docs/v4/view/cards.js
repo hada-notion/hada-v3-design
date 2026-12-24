@@ -4,16 +4,16 @@
 //       lines [카드] 달마다 견주는 선 여럿(menu 대신 — 모두 on 이 있는 카드), months 몇 달(없으면 여섯) · 목록 카드: sort [열, "asc" | "desc"] · show [오른쪽에 보일 열] } }
 //     화면은 세기만 하고 숫자를 지어내지 않음. 그림 = 메뉴마다의 대시보드와 같은 것(dash/face.js · num.js)
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 160 · docs/기준/화면/명세-약속표.md 5장
-import { condOf } from "../core/cond.mjs?v=89ed68c6";
-import { css, esc, on, put, style } from "../core/dom.js?v=89ed68c6";
-import { span, step, ymd } from "../core/span.mjs?v=89ed68c6";
-import { faceCss, faces, lines, percent, pieceOf } from "../dash/face.js?v=89ed68c6";
-import { calc, COLS, fits, HALF, HEIGHTS, isChart, TYPES, YEAR } from "../dash/logic.mjs?v=89ed68c6";
-import { numBody, numCss } from "../dash/num.js?v=89ed68c6";
-import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=89ed68c6";
-import { spanCss, spanNav } from "../page/span.js?v=89ed68c6";
-import { SOON, loadingBox, stateBox, stateCss } from "../page/state.js?v=89ed68c6";
-import { N } from "../values/values.js?v=89ed68c6";
+import { condOf } from "../core/cond.mjs?v=3832d2b6";
+import { css, esc, on, put, style } from "../core/dom.js?v=3832d2b6";
+import { span, step, ymd } from "../core/span.mjs?v=3832d2b6";
+import { faceCss, faces, lines, percent, pieceOf } from "../dash/face.js?v=3832d2b6";
+import { calc, COLS, fits, HALF, HEIGHTS, isChart, TYPES, YEAR } from "../dash/logic.mjs?v=3832d2b6";
+import { numBody, numCss } from "../dash/num.js?v=3832d2b6";
+import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=3832d2b6";
+import { spanCss, spanNav } from "../page/span.js?v=3832d2b6";
+import { SOON, loadingBox, stateBox, stateCss } from "../page/state.js?v=3832d2b6";
+import { N } from "../values/values.js?v=3832d2b6";
 
 const cardsCss = css`
 .ds.sum .ds-in{padding:var(--간격-묶음) var(--간격-틀)}
@@ -77,7 +77,7 @@ export function cardsView(host, spec, env) {
   const open = (c, label, when) => { const t = ymd(new Date()); env.go({ key: c.menu, row: null, tab: "", day: term().from <= t && t <= term().to ? t : now.day, only: when ? { label, when } : null }); };
   /* 원 조각 · 막대 하나를 누름 = 그 값의 줄만(날짜로 나눈 것이면 그 달) */
   const piece = (el) => { const k = el.closest("[data-card]").dataset.card, c = IS[k], p = pieceOf(source(k, last).D.find((q) => q.key === c.by), el.dataset.v); open(c, p.label, c.when ? { and: [].concat(c.when, p.when) } : p.when); };
-  const row = (el) => env.go({ key: IS[el.closest("[data-card]").dataset.card].menu, row: el.dataset.open, tab: "", day: now.day });   /* 이어진 값을 누른 것과 같음 — 개별 페이지, 없는 메뉴면 보조창 */
+  const row = (el) => env.go({ key: IS[el.closest("[data-card]").dataset.card].menu, row: null, tab: "", day: now.day, spot: { row: el.dataset.open, aside: true } });   /* 이어진 값을 누른 것과 같음 — 그 메뉴에서 그 줄의 보조창 */
   on(host.firstChild, "click", "data-pg", { fold: () => { fold = !fold; head(); }, help: (el) => helpPop(el, m.help), again: load, span: (el) => move(+el.dataset.d ? step("month", now.day, +el.dataset.d) : ymd(new Date())), card: (el) => { const k = el.dataset.k; open(IS[k], k, whenOf(IS[k])); } });
   body.addEventListener("click", (e) => { const el = e.target.closest("[data-v],[data-open]"); if (el) (el.dataset.open ? row : piece)(el); });
   body.addEventListener("keydown", (e) => { const el = e.key === "Enter" && e.target.closest("[data-open]"); if (el) row(el); });

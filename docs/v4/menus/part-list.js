@@ -2,12 +2,12 @@
 //   partList(부품 이름, P 구성, { call 창구, H 물을 창의 재료(form.js), branch(), sync(주인 줄) 주인 줄을 다시 읽음, face(보기, id) 그 자료의 표지 }) → 선언
 //     줄은 첫 열이 윗줄, 나머지가 아랫줄. 열의 꼴(날짜 · 금액 · 크기)은 추가 칸의 kind, 없으면 서버 칸 이름(…_on 날짜 · …_month 달 · …_at 시각)이나 값의 꼴(칸 주소가 없는 것)로 앎 — 고칠 수 있는 것은 이 표의 제 칸뿐(이어진 이름은 보기만)
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 160 · 161(subs)
-import { sizeText } from "../inputs/file/logic.mjs?v=89ed68c6";
-import { openFile, pickFile, putFile } from "../server/files.js?v=89ed68c6";
-import { CODEC, cellText, say } from "../server/rows.mjs?v=89ed68c6";
-import { shared, sideRows } from "../server/side-rows.mjs?v=89ed68c6";
-import { columns } from "./fields.mjs?v=89ed68c6";
-import { askForm } from "./form.js?v=89ed68c6";
+import { sizeText } from "../inputs/file/logic.mjs?v=3832d2b6";
+import { openFile, pickFile, putFile } from "../server/files.js?v=3832d2b6";
+import { CODEC, cellText, say } from "../server/rows.mjs?v=3832d2b6";
+import { shared, sideRows } from "../server/side-rows.mjs?v=3832d2b6";
+import { columns } from "./fields.mjs?v=3832d2b6";
+import { askForm } from "./form.js?v=3832d2b6";
 
 const RO = "여기서는 보기만 합니다", KIND = [[/_on$|_(start|end)$/, "날짜"], [/_month$/, "달"], [/_at$/, "날짜시각"]];
 export function partList(key, P, X) {
@@ -35,7 +35,7 @@ export function partList(key, P, X) {
     const drop = P.drop && P.drop.op ? dropOp : (k, run) => { D = D.filter((r) => r.id !== k); side.commit(run, { done: P.noun + " 삭제", turn: true, run: async () => { const items = [{ t: P.table, id: k }], r = await put("trash", items); return r.ok ? { ok: true, items, n: 1 } : r; }, back: (items, rows, undo) => put(undo ? "restore" : "trash", items).then((r) => { side.again(); return r; }) }); };
     async function add(v) {
       if (A.op) return send(Object.assign({ op: A.op, [A.by]: id }, v)).then(async (r) => { if (r.ok) await after(); return r; });
-      const r = await send({ op: "create", branch: X.branch(), items: [{ t: P.table, values: Object.assign({ [A.by]: id }, v) }] }); if (r.ok) await after(); return r;
+      const r = await send({ op: "create", branch: X.branch(), items: [{ t: P.table, values: Object.assign({ [A.by]: id }, v) }] }); if (r.ok) { await side.read(); X.sync(row); } return r;   /* 주인 줄은 창을 닫은 뒤에 맞춤 — 연달아 넣을 때 기다리지 않게 */
     }
     async function addFile(v, notice) {
       const f = await pickFile(); if (!f) return { ok: false }; notice("올리는 중 · " + f.name); const r = await putFile(X.call, Object.assign({ op: A.op, [A.by]: id }, v), f);
@@ -55,7 +55,7 @@ export function partList(key, P, X) {
       },
       start: A && ((at, run, notice) => (fields.length ? askForm(X.H, { fields: fields.map((f) => (f.skip ? Object.assign({}, f, { out: S.filter((r) => !f.until || !cellText(r.c[f.until])).map((r) => cellText(r.c[f.skip])) }) : f)), title: P.noun + " 추가", label: A.file ? "파일 고르기" : "추가", home: at.parentElement, at, of: () => "", numbers: !!A.op, notice, run: async ({ v }) => { const r = await (A.file ? addFile(v, notice) : add(v)); if (r.ok) side.again(); return A.file ? Object.assign({}, r, { why: "" }) : r; } }) : addFile({}, notice))),
       tap: P.open && ((k, notice) => openFile(X.call, { op: P.open.op, [P.open.by]: k }).then((r) => { if (!r.ok) notice(r.why); })),
-    }, P.go ? { go: (k) => { const c = (rowOf(k) || {}).c; return c ? { label: P.go.label, to: { key: P.go.menu, row: "srv:" + cellText(c[P.go.id]), tab: "", branch: cellText(c[P.go.branch]), out: true } } : null; } } : {}, P.drop ? (file ? { out: { tip: "삭제", run: drop } } : { drop }) : {});
+    }, P.go ? { go: (k) => { const c = (rowOf(k) || {}).c; const to = c && "srv:" + cellText(c[P.go.id]); return c ? { label: P.go.label, to: { key: P.go.menu, row: to, tab: "", branch: cellText(c[P.go.branch]), out: to === row } } : null; /* out = 같은 줄을 다른 관에서 보는 것(소속) — 보조창이 아니라 그 관으로 */ } } : {}, P.drop ? (file ? { out: { tip: "삭제", run: drop } } : { drop }) : {});
   }
   const live = shared(make); return { key, title: P.name, noun: P.noun, cols: [], live };
 }

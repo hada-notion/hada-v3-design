@@ -5,12 +5,12 @@
 //   editor(옵션, 목록들, 바뀜) → 고르기 판의 edit(색 · 순서) 또는 null — 목록이 여럿이면 바뀐 값이 든 목록만 고침. TOP = 분류의 목록, TAG = 분류마다 세부의 목록
 //   통합캘린더 줄에는 분류가 없어 줄이 온 표로 나눈다(8분류의 뜻 = 서버 저장소 docs/결정/제품/일정-분류-8가지.md). 세부 · 시각은 메뉴 목록(TWIN)을 같이 읽어 맞춤
 //   색 = 옵션 한 곳(docs/결정/화면/일정-세부-색-한-곳.md). 옵션에 색이 없는 세부 = 그 분류에서 안 쓴 색을 옵션 차례 → REST 차례로(보이는 일정과 상관없이 늘 같음)
-import { idsOf, plainText } from "../server/rows.mjs?v=89ed68c6";
-import { spare } from "../server/options.mjs?v=89ed68c6";
-import { hues } from "../menus/hues.mjs?v=89ed68c6";
-import { dayOf } from "../core/span.mjs?v=89ed68c6";
-import { rowLooks } from "../server/row-looks.mjs?v=89ed68c6";
-import { minutes } from "./logic.mjs?v=89ed68c6";
+import { idsOf, plainText } from "../server/rows.mjs?v=3832d2b6";
+import { spare } from "../server/options.mjs?v=3832d2b6";
+import { hues } from "../menus/hues.mjs?v=3832d2b6";
+import { dayOf } from "../core/span.mjs?v=3832d2b6";
+import { rowLooks } from "../server/row-looks.mjs?v=3832d2b6";
+import { minutes } from "./logic.mjs?v=3832d2b6";
 
 const ALL = "통합캘린더", OPTS = "옵션항목", SLOTS = "시간표목록", SLOT_HOME = "클래스/시간표", CLASS = "클래스목록", LINKS = "블록학생", NONE = "클래스 없음", MIXED = "회색", MADE = "lesson_event_kind"; export const ONCE = [SLOTS, CLASS, "영역목록"], STUDENTS = [LINKS];   /* 기간으로 나누지 않고 통째로 읽는 보기 */
 const TOPS = { "학원": "파랑", "업무": "갈색", "근무": "빨강", "학생": "초록", "학사": "보라", "수업": "주황", "재무": "노랑", "발송": "분홍" };
@@ -28,7 +28,7 @@ const LIST = {
 /* 같이 읽어 맞추는 메뉴 목록 → 그 메뉴 표와 같은 구분 · 시각 · 요약(못 읽으면 통합캘린더 줄 그대로) */
 const TWIN = { "일정목록": { table: "events", title: "제목", home: "운영/운영일정" }, "학사일정목록": { table: "school_events", title: "이름", home: "학교/학사일정" }, "수업목록": { table: "lessons", title: "이름", home: "수업/수업일정" }, "근무목록": { table: "work_logs", title: "직원", home: "직원/근무일정" } };
 /* 옵션 목록에 없는 세부의 차례 — 색을 여기 차례대로 정해, 그 달에 무슨 일정이 있든 · 어느 캘린더든 같은 색 */
-const REST = { "학생": ["상담", "신규문의", "수강 시작", "종료", "휴원", "문의 종료", "복귀", "생일", "입학 · 전학", "졸업 · 전학"], "수업": [NONE], "재무": ["청구", "결제", "비용", "조정 시작"], "근무": ["근무", "휴가", "휴직"], "발송": ["수강료 안내", "보고서", "가정통신문"] };
+const REST = { "학생": ["상담", "신규문의", "수강 시작", "종료", "휴원", "복귀", "생일", "입학 · 전학", "졸업 · 전학"], "수업": [NONE], "재무": ["청구", "결제", "비용", "조정 시작"], "근무": ["근무", "휴가", "휴직"], "발송": ["수강료 안내", "보고서", "가정통신문"] };
 export const TAG = { "학원": "event_kind_academy", "업무": "event_kind_work", "학사": "school_event_kind", "학생": "student_event_kind", "발송": "send_kind", "수업": CLASS, "재무": "bill_event_kind", "근무": "staff_event_kind" };   /* 분류 → 세부가 담긴 옵션 목록. 서버에 아직 없는 목록(event_top · 뒤 셋)은 비어 있어 여기 차례 · 색을 씀 */
 /* 수업의 세부 = 클래스(대표 261224) — 색은 클래스의 것(비면 회색). 여기서 색을 바꾸면 그 클래스의 색이 바뀜 */
 export function withClasses(O, call, icon = "") {   /* icon = 클래스 메뉴의 아이콘 — 세부의 클래스도 다른 자리의 이어진 값과 같은 꼴 */
