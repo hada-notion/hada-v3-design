@@ -103,3 +103,10 @@ test("예정 회차의 학생: 블록학생을 읽었으면 그날 이어진 학
   assert.deepEqual(who(got), [["t1", []], ["l1", ["s9"]]]);
   const link = (row, 학생id, 연결시작, 연결끝) => ({ row, 시간표id: "t1", 학생id, 학생: "예시 " + 학생id, 연결시작, 연결끝 }); assert.deepEqual(who({ ...got, "블록학생": rows([link("b1", "s1", "2026-12-01", null), link("b2", "s2", "2026-12-01", "2026-12-10")]) }), [["t1", ["s1"]], ["l1", ["s9"]]]);
 });
+test("수업의 이름 = 시간표와 같은 말: 구분 → 클래스 하나 → 여럿이면 시간표 구성의 named.many(적은 이름이 있으면 그것), 클래스명은 요약에", () => {
+  const cls = rows([{ row: "c1", 이름: "예시 가반" }, { row: "c2", 이름: "예시 나반" }]), L = (row, o) => ({ row, 날짜: "2026-12-22", 시작: "16:00:00", 끝: "17:00:00", 휴강: "false", 제목: "예시 가반 · 예시 나반", 클래스ids: "{c1,c2}", ...o }), day = "2026-12-22";
+  const got = { "옵션항목": OPT, "클래스목록": cls, "수업목록": rows([L("l1"), L("l2", { 클래스ids: "{c1}", 제목: "예시 가반" }), L("l3", { 시간표구분: "예시 집중" }), L("l4", { 이름: "예시 보충", 제목: "예시 보충" })]), "시간표목록": rows([{ row: "t1", 클래스ids: "{c1,c2}", 클래스: "예시 가반 · 예시 나반" }]), "통합캘린더": { ok: true, rows: [all("수업", "timetables", "t1", { date: day, planned: true, title: "예시 가반 · 예시 나반" })] } };
+  const name = (at) => Object.fromEntries(events({ view: "수업목록", table: "lessons", chips: ["정규"] }, got, O, at).map((e) => [e.src.id, [e.title, /예시 가반 · 예시 나반/.test(e.sum)]])), menu = { "클래스/시간표": { named: { many: "세션" } }, "수업/수업일정": { look: { 캘린더: { title: "제목", sum: ["담당"] } } } };
+  assert.deepEqual(name((k) => menu[k]), { t1: ["세션", true], l1: ["세션", true], l2: ["예시 가반", false], l3: ["예시 집중", true], l4: ["예시 보충", true] });
+  assert.equal(name((k) => (k === "클래스/시간표" ? null : menu[k])).l1[0], "예시 가반 · 예시 나반");
+});
