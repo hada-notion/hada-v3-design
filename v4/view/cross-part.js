@@ -8,7 +8,7 @@ import { css, esc, style } from "../core/dom.js";
 import { step, weekday, ymd } from "../core/span.mjs";
 import { icon } from "../icons/icon.js";
 import { DOW, calCss } from "../cal/draw.js";
-import { crossCss, crossHtml } from "../cross/draw.js";
+import { crossCss, crossHtml, keys } from "../cross/draw.js";
 import { ends, foot, isDay, ranked, short, solo, tally, term } from "../cross/logic.mjs";
 import { pickCell, toneOf } from "../inputs/pick-board/draw.js";
 import { spanCss, spanNav } from "../page/span.js";
@@ -19,7 +19,6 @@ const partCss = css`
 .pv-tab .xp{padding-right:var(--간격-틀)}
 .xp>.pd{padding:0 0 var(--간격-기본);margin:0}
 .xp-b{align-self:flex-start;box-sizing:border-box;max-width:100%;min-height:0;overflow:auto;border:var(--선-구분)}   /* 둘레선은 굴리는 틀에 — 표가 좁으면 표만큼만 */
-.xp-l{height:var(--크기-24);padding:0;border:0;background:none;font:inherit;color:var(--강조);text-decoration:underline;cursor:pointer}
 .xp-in{position:fixed;z-index:var(--층-겹침-위);min-width:var(--크기-120);height:var(--크기-36);background:var(--회색-1)}
 `;
 const md = (d) => +d.slice(5, 7) + "." + +d.slice(8), today = () => ymd(new Date()), MOVE = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }, NONE = "비어 있음";
@@ -52,7 +51,7 @@ export function crossPart(box, o) {
     return crossHtml({ name: Y.label + " × " + X.label, live: true, low: G.low, corner: Y.label + " \\ " + X.label, ys: L, xs: G.xs, cell, mine: (y, x) => (at && at.y === y.k && at.x === x.k && !y.group ? " at" : "") + (G.T.at(y.k, x.k).some((r) => dim.has(r)) ? " off" : ""), total: (y, x) => (F ? F(inCol(G.groups.get(y.k), x.k), get) : ""),
       ends: shownEnds.map((e) => ({ k: e.k, t: e.t + (P.sum === "pct" && e.v ? " %" : ""), face: e.v ? chip(P.v, e.v, markOf(e.v, G.opts, K)) : "", at: (y) => e.of(y.group ? many(G.groups.get(y.k)) : all.get(y.k), get), all: e.of(R, get) })), foot: F ? [{ t: "합계", at: (x) => F(inCol(G.ys, x.k), get) }] : [] });
   }
-  const legend = (act) => (!G.letter ? "" : '<div class="cr-k">' + G.opts.map((v) => "<span>" + chip(G.P.v, v, markOf(v, G.opts, G.K)) + esc(v) + "</span>").join("") + (act ? '<button type="button" class="xp-l" data-xp="icons">아이콘 바꾸기</button>' : "") + "</div>");
+  const legend = (act) => (!G.letter ? "" : keys(G.opts.map((v) => [chip(G.P.v, v, markOf(v, G.opts, G.K)), v]), act && "아이콘 바꾸기"));
   function html(rows, S) {
     const w = box.querySelector(".xp-b"); if (w) was = [w.scrollLeft, w.scrollTop]; G = gather(rows, S); if (!G || (!rows.length)) return "";
     return (G.N ? spanNav({ unit: G.N.unit, label: G.N.label }) : "") + '<div class="xp-b">' + tableHtml(S) + "</div>" + legend(true);

@@ -2,6 +2,7 @@
 //   printOut({ title, sub 흐린 글, sign { place 관 이름, name 인쇄한 사람 },
 //              table { cols [{ label, right 오른쪽 맞춤, fix 줄을 바꾸지 않을 칸, tel 연락처 칸, on 처음에 켤 것인가 }], rows [[글]], sum [글] 합계 줄(없어도 됨) }
 //              또는 sheet 그린 글(캘린더 한 장 — A4 가로)
+//              또는 sheets [{ title, name 고르는 이름, sub, html }] 부마다 새 장(A4 가로 — 인쇄할 부를 고를 수 있음)
 //              또는 card [{ title, rows [[이름, 글]] }] }) — 표 = A4 가로(열을 고를 수 있음), card = 한 줄의 정보(A4 세로)
 //   인쇄 · PDF 는 브라우저의 인쇄 창이 함(그 창의 '대상'에서 PDF 저장). 인쇄할 때는 종이만 남기고 화면의 나머지를 숨김 · 표 머리는 쪽마다 되풀이
 // 모양 · 규칙 원본: tools/parts/tpl/print-dialog.html · tools/menus/parts/core/06-js.txt prVals(표에 표시할 열 · 머리글 · 쪽 번호 · 연락처 알림). 대상 = 지금 보이는 전체 — 서버 저장소 docs/결정/화면/표-체크-없음.md
@@ -20,6 +21,10 @@ const printCss = css`
 .pr-p{box-sizing:border-box;width:297mm;min-height:210mm;margin:0 auto;padding:12mm;background:var(--회색-1)}
 .pr-p>.cx{display:block;overflow:visible}
 .pr-p .cx-t{height:calc(var(--크기-20) * 24)}
+.pr-b+.pr-b{margin-top:var(--간격-틀);padding-top:var(--간격-틀);border-top:var(--선-점선);break-before:page}
+.pr-b thead,.pr-p .cr thead{display:table-header-group}
+.pr-p .cr :is(th,td){position:static;height:auto;padding:var(--간격-붙임);text-align:center;vertical-align:middle}
+.pr-p .cr tr>th:first-child{text-align:left}
 .pr-p.card{width:210mm;min-height:297mm}
 .pr-g{display:flex;justify-content:space-between;padding-bottom:var(--간격-기본);border-bottom:var(--선-테두리);font-size:var(--글자-11);color:var(--회색-6)}
 .pr-t{padding:var(--간격-칸여백) 0;font-size:var(--글자-20);font-weight:var(--굵기-700)}
@@ -42,6 +47,7 @@ const printCss = css`
 .pr-n[hidden]{display:none}
 .pr-f{flex:none;padding:var(--간격-칸여백) var(--간격-틀);display:flex;justify-content:flex-end;gap:var(--간격-기본);border-top:var(--선-구분)}
 @media print{
+.pr-b+.pr-b{margin-top:0;padding-top:0;border-top:0}
 html,body{height:auto;overflow:visible}
 body>:not(.pr){display:none}
 .pr,.pr-w,.pr-m,.pr-v,.pr-p,.pr-p.card{display:block;position:static;width:auto;max-width:none;height:auto;min-height:0;padding:0;overflow:visible;background:transparent;box-shadow:none;border-radius:0}
@@ -55,7 +61,7 @@ const day = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul
 
 export function printOut(o) {
   style(askCss); style(printCss);
-  const el = document.createElement("div"), was = document.activeElement, C = o.table ? o.table.cols : [], on = C.map((c) => c.on), opt = { head: true, page: true }; el.className = "ak pr";
+  const el = document.createElement("div"), was = document.activeElement, C = o.sheets ? o.sheets.map((x) => ({ label: x.name, on: true })) : o.table ? o.table.cols : [], on = C.map((c) => c.on), opt = { head: true, page: true }; el.className = "ak pr";
   const boxes = (L) => L.map(([k, label, v]) => '<div class="pr-c" role="checkbox" tabindex="0" data-k="' + k + '" aria-checked="' + v + '">' + checkCell({}, v) + esc(label) + "</div>").join("");
   const tr = (tag, L, cls) => "<tr" + (cls ? ' class="' + cls + '"' : "") + ">" + L.map((t, i) => (on[i] ? "<" + tag + ' class="' + (C[i].right ? "r " : "") + (C[i].fix ? "f" : "") + '">' + esc(t) + "</" + tag + ">" : "")).join("") + "</tr>";
   const body = () => (o.table ? "<table><thead>" + tr("th", C.map((c) => c.label)) + "</thead><tbody>" + (o.table.sum ? tr("td", o.table.sum, "s") : "") + o.table.rows.map((r) => tr("td", r)).join("") + "</tbody></table>"
@@ -65,13 +71,14 @@ export function printOut(o) {
   function draw() {
     const n = on.filter(Boolean).length, at = document.activeElement && el.contains(document.activeElement) ? document.activeElement.dataset.k : null;
     q("style").textContent = "@page{size:A4 " + (o.card ? "portrait" : "landscape") + ";margin:12mm" + (opt.page ? ';@bottom-center{content:counter(page) " / " counter(pages);font:9pt sans-serif}' : "") + "}";
-    paper.className = "pr-p" + (o.card ? " card" : n > MANY ? " many" : "");
-    paper.innerHTML = (opt.head ? '<div class="pr-g"><span>' + esc(o.sign.place) + "</span><span>" + esc(day() + (o.sign.name ? " · " + o.sign.name : "")) + "</span></div>" : "") + '<div class="pr-t">' + esc(o.title) + (o.sub ? "<span>" + esc(o.sub) + "</span>" : "") + "</div>" + body();
-    side.innerHTML = (o.table ? '<div class="pr-l">표에 넣을 열</div>' + boxes(C.map((c, i) => [i, c.label, on[i]])) + '<div class="pr-n" role="status"' + (C.some((c, i) => c.tel && on[i]) ? "" : " hidden") + ">연락처가 들어 있습니다. 인쇄물을 두는 곳에 주의하세요</div>" : "") + '<div class="pr-l">페이지</div>' + boxes([["head", "머리글(관 · 날짜 · 인쇄한 사람)", opt.head], ["page", "쪽 번호", opt.page]]);
-    paper.style.zoom = 1; const tb = paper.querySelector("table"), room = paper.querySelector(".pr-t").offsetWidth; if (tb && tb.offsetWidth > room) tb.style.zoom = (room / tb.offsetWidth) * 0.98;   /* 열이 많아 넘치면 표만 줄임(글자 폭 어림의 차이만큼 조금 더) */
+    paper.className = "pr-p" + (o.card ? " card" : !o.sheets && n > MANY ? " many" : "");
+    const top = (x) => (opt.head ? '<div class="pr-g"><span>' + esc(o.sign.place) + "</span><span>" + esc(day() + (o.sign.name ? " · " + o.sign.name : "")) + "</span></div>" : "") + '<div class="pr-t">' + esc(x.title) + (x.sub ? "<span>" + esc(x.sub) + "</span>" : "") + "</div>";
+    paper.innerHTML = o.sheets ? o.sheets.filter((x, i) => on[i]).map((x) => '<section class="pr-b">' + top(x) + x.html + "</section>").join("") : top(o) + body();
+    side.innerHTML = (C.length ? '<div class="pr-l">' + (o.sheets ? "인쇄할 부 · 한 부에 한 장씩" : "표에 넣을 열") + "</div>" + boxes(C.map((c, i) => [i, c.label, on[i]])) + '<div class="pr-n" role="status"' + (C.some((c, i) => c.tel && on[i]) ? "" : " hidden") + ">연락처가 들어 있습니다. 인쇄물을 두는 곳에 주의하세요</div>" : "") + '<div class="pr-l">페이지</div>' + boxes([["head", "머리글(관 · 날짜 · 인쇄한 사람)", opt.head], ["page", "쪽 번호", opt.page]]);
+    paper.style.zoom = 1; const room = (paper.querySelector(".pr-t") || paper).offsetWidth; paper.querySelectorAll(o.sheets ? "table" : "table:first-of-type").forEach((tb) => { if (tb.offsetWidth > room) tb.style.zoom = (room / tb.offsetWidth) * 0.98; });   /* 열이 많아 넘치면 표만 줄임(글자 폭 어림의 차이만큼 조금 더) */
     paper.style.zoom = Math.min(1, (paper.parentElement.clientWidth - N["간격-틀"] * 2) / paper.offsetWidth);   /* 종이 폭이 다 보이게 */
     if (at) { const b = side.querySelector('[data-k="' + at + '"]'); if (b) b.focus(); }
-    ok.disabled = !!o.table && !n;
+    ok.disabled = !!C.length && !n;
   }
   const end = () => { el.remove(); if (was && was.isConnected) was.focus({ preventScroll: true }); };
   const flip = (b) => { if (!b) return; const k = b.dataset.k; if (k in opt) opt[k] = !opt[k]; else on[k] = !on[k]; draw(); };

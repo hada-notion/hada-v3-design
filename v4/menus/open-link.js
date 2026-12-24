@@ -1,4 +1,4 @@
-// 누르면 서버에 주소를 물어 새 창으로 여는 칸(구성의 open) — 수강학생의 「보고서」. openLink(call, 창구 말, notice)
+// 누르면 서버에 주소를 물어 새 창으로 여는 칸(구성의 open) — 학생의 「보고서」(대문) · 수강학생의 「보고서」(그 클래스). openLink(call, 창구 말, notice)
 //   누른 그 순간에 빈 창을 먼저 엶(답을 기다린 뒤에 열면 브라우저가 막음) · 주소를 못 받으면 닫고 까닭을 알림
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md guardianLink { ok, url }
 import { say } from "../server/rows.mjs";

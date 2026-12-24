@@ -27,8 +27,8 @@ export const writeCss = css`
 .bw-c.t .in-t{height:var(--크기-34);font-size:var(--글자-22);font-weight:var(--굵기-700)}
 .bw-c.t .in-t::placeholder{color:var(--쓰기-자리글)}
 .bw-b{display:flex;align-items:center;justify-content:flex-end;gap:var(--간격-기본);height:var(--크기-56);padding:0 var(--간격-틀);border-top:var(--선-구분);font-size:var(--글자-13);color:var(--회색-6)}
-.bw-b>span{margin-right:auto}
-.bw-b>button{height:var(--크기-36);padding:0 var(--간격-묶음);border:0;border-radius:var(--모서리-4);background:transparent;font-family:inherit;font-size:var(--글자-14);color:var(--회색-7);cursor:pointer}
+.bw-b>span{margin-right:auto;word-break:keep-all}
+.bw-b>button{flex:none;height:var(--크기-36);padding:0 var(--간격-묶음);border:0;border-radius:var(--모서리-4);background:transparent;font-family:inherit;font-size:var(--글자-14);color:var(--회색-7);white-space:nowrap;cursor:pointer}
 .bw-b>.go{background:var(--강조);font-weight:var(--굵기-600);color:var(--회색-1)}
 .bw-b>.go:disabled{background:var(--회색-2);color:var(--회색-6);cursor:default}
 `;
