@@ -4,16 +4,16 @@
 //     edit(줄, 열, 자리, 끝남) 입력기를 엶, fill(칸 { y, x }) → 새 줄에 넣을 값 또는 null, blank(값들, 열, 자리, 끝남) 빈 칸의 입력기, set(줄, 열, 값), make(값들, 열, 값) 새 줄, head(열, 값, 누른 자리) 이 값만 보기 · 빼기, icons() 아이콘 고르는 판을 엶 }
 //   한 번 누름 = 고름(하나면 보조창 · 여럿이면 목록 판) · 한 번 더 · Enter = 값 고치기(빈 칸은 새 기록) · 숫자 키 = n째 옵션 · 방향키 = 옆 칸 · Esc = 풂 · 머리 = 그 값만 보기 · 묶음 머리 = 접기
 // 규칙: 서버 저장소 docs/기준/화면/보기-어긋남-261219.md 14장 · 14-1(시안 22판 = 시안/보기-시안-41판.html) · 휴대폰도 같은 표(대표 261224 PC 와 1:1)
-import { css, esc, style } from "../core/dom.js?v=a646e6a9";
-import { step, weekday, ymd } from "../core/span.mjs?v=a646e6a9";
-import { icon } from "../icons/icon.js?v=a646e6a9";
-import { DOW, calCss } from "../cal/draw.js?v=a646e6a9";
-import { crossCss, crossHtml } from "../cross/draw.js?v=a646e6a9";
-import { ends, foot, isDay, ranked, short, solo, tally, term } from "../cross/logic.mjs?v=a646e6a9";
-import { pickCell, toneOf } from "../inputs/pick-board/draw.js?v=a646e6a9";
-import { spanCss, spanNav } from "../page/span.js?v=a646e6a9";
-import { morePop } from "./more-pop.js?v=a646e6a9";
-import { plain } from "./plain.js?v=a646e6a9";
+import { css, esc, style } from "../core/dom.js?v=a630436b";
+import { step, weekday, ymd } from "../core/span.mjs?v=a630436b";
+import { icon } from "../icons/icon.js?v=a630436b";
+import { DOW, calCss } from "../cal/draw.js?v=a630436b";
+import { crossCss, crossHtml } from "../cross/draw.js?v=a630436b";
+import { ends, foot, isDay, ranked, short, solo, tally, term } from "../cross/logic.mjs?v=a630436b";
+import { pickCell, toneOf } from "../inputs/pick-board/draw.js?v=a630436b";
+import { spanCss, spanNav } from "../page/span.js?v=a630436b";
+import { morePop } from "./more-pop.js?v=a630436b";
+import { plain } from "./plain.js?v=a630436b";
 const partCss = css`
 .pn.xp{overflow:hidden;padding-top:var(--간격-칸여백)}
 .pv-tab .xp{padding-right:var(--간격-틀)}
@@ -27,7 +27,7 @@ export const markOf = (v, opts, K) => (K.icon && K.icons[v] ? icon(K.icons[v], 1
 export function crossPart(box, o) {
   [spanCss, calCss, crossCss, partCss].forEach(style); box.classList.add("xp"); const fold = new Set();
   let own = "", G = null, at = null, host = null, seen = "", was = null;
-  const toneIn = (k, v) => toneOf((o.opts(k).find((x) => x.v === v) || {}).c || "없음"), chip = (k, v, t, wide, tip) => { const Z = toneIn(k, v); return '<span class="cr-m' + (wide ? " w" : "") + '" title="' + esc(tip || v) + '" style="--bg:var(--' + Z[0] + ");--ink:var(--" + Z[1] + ')">' + t + "</span>"; };
+  const toneIn = (k, v) => toneOf((o.opts(k).find((x) => x.v === v) || {}).c || "없음"), chip = (k, v, t, wide, tip) => { const Z = toneIn(k, v); return '<span class="cr-m' + (wide ? " w" : "") + '" title="' + esc(tip || v) + '" style="--bg:var(--' + Z[0] + ");--ink:var(--" + Z[wide ? 3 : 1] + ')">' + t + "</span>"; };
   /* 모은 것 한 벌: 줄 · 열 · 칸의 줄들 · 합계 */
   function gather(rows, S) {
     const P = o.axes(S); if (!P) return null; const K = o.look(S), Y = o.col(P.y), X = o.col(P.x), V = P.v ? o.col(P.v) : null, D = isDay(Y) ? P.y : isDay(X) ? P.x : "", low = isDay(X) && P.unit === "일", opts = V ? o.opts(P.v).map((x) => x.v) : [];

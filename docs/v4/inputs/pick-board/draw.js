@@ -12,19 +12,19 @@
 // 닫힌 모습: 상태(선택지의 dot) = 점 + 글자 · 옵션 = 색 칩(고정 10색 · 색 이름은 선택지의 c · '없음' = 글만) · 이어진 값(kind 나 표지 mark 가 있는 값 — 부르는 쪽이 하나만 줘도) = 표지 + 밑줄 글. 자리가 무엇인지 모른다.
 // 모양 원본: tools/parts/tpl/pick-rows.html(줄 높이 32 · 묶음 머리 · 방향키 자리 바탕 · ✓) · tools/menus/parts/opt-lib.js optChipCss(칩 24 · 좌우 8 · 모서리 6 · 12/600) · tools/menus/parts/core/04-js.txt OPTPAL0(10색)
 //   · tools/menus/parts/title-row.html 칸 목록 상자(안쪽 4 · 모서리 큰 · 팝오버 그림자 · 폭 320까지) · 찾기 칸 · 손잡이 · ✓ · ⋯ = 시안 Inputs ③(대표 261223). ⋯ 판의 색 줄 = 색 입력기와 같은 것
-import { css, esc, put, style } from "../../core/dom.js?v=a646e6a9";
-import { ask } from "../../core/ask.js?v=a646e6a9";
-import { place } from "../../core/pop.js?v=a646e6a9";
-import { icon } from "../../icons/icon.js?v=a646e6a9";
-import { linked } from "../../icons/rowicon.js?v=a646e6a9";
-import { SCHOOL } from "../../icons/logos.js?v=a646e6a9";
-import { people } from "../../icons/avatar.js?v=a646e6a9";
-import { iconBoard } from "../icon-board/draw.js?v=a646e6a9";
-import { colorInput } from "../color/draw.js?v=a646e6a9";
-import { soft } from "../color/logic.mjs?v=a646e6a9";
-import { ownOf } from "../color/own.mjs?v=a646e6a9";
-import { faceCss } from "../face.js?v=a646e6a9";
-import * as L from "./logic.mjs?v=a646e6a9";
+import { css, esc, put, style } from "../../core/dom.js?v=a630436b";
+import { ask } from "../../core/ask.js?v=a630436b";
+import { place } from "../../core/pop.js?v=a630436b";
+import { icon } from "../../icons/icon.js?v=a630436b";
+import { linked } from "../../icons/rowicon.js?v=a630436b";
+import { SCHOOL } from "../../icons/logos.js?v=a630436b";
+import { people } from "../../icons/avatar.js?v=a630436b";
+import { iconBoard } from "../icon-board/draw.js?v=a630436b";
+import { colorInput } from "../color/draw.js?v=a630436b";
+import { soft } from "../color/logic.mjs?v=a630436b";
+import { ownOf } from "../color/own.mjs?v=a630436b";
+import { faceCss } from "../face.js?v=a630436b";
+import * as L from "./logic.mjs?v=a630436b";
 
 export const pickCss = css`
 .pk{border-radius:var(--모서리-4);box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-붙임);min-width:0;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);outline:none;cursor:pointer;font-size:var(--글자-14);color:var(--회색-9)}
@@ -33,7 +33,7 @@ export const pickCss = css`
 .pk-vals{flex:1;min-width:0;display:flex;align-items:center;gap:var(--간격-붙임);overflow:hidden}
 .pk-ph{color:var(--회색-5);white-space:nowrap}
 .pk-ic{flex:none;display:inline-flex;color:var(--회색-6)}
-.pk-chip{display:inline-flex;align-items:center;box-sizing:border-box;flex:0 1 auto;min-width:0;height:var(--크기-24);padding:0 var(--간격-기본);border-radius:var(--모서리-4);font-size:var(--글자-12);font-weight:var(--굵기-600);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--bg);color:var(--ink)}
+.pk-chip{display:inline-flex;align-items:center;box-sizing:border-box;flex:0 1 auto;min-width:0;height:var(--크기-24);padding:0 var(--간격-기본);border-radius:var(--모서리-4);font-size:var(--글자-12);font-weight:var(--굵기-400);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--bg);color:var(--ink)}
 .pk-chip>svg{flex:none;margin-right:var(--간격-붙임)}
 .pk-link{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pk-link[data-ln]{text-decoration:underline;text-underline-offset:var(--간격-2)}
@@ -75,13 +75,13 @@ export const pickCss = css`
 .pk-none,.pk-cnt{flex:none;padding:var(--간격-기본);font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-6)}
 `;
 /* 고정 10색 = [칩 바탕, 칩 글자, 점] 값 이름. 목록에 없는 색 이름 · 색 없는 값은 기본 */
-const TONE = { "기본": ["회색-2", "회색-7", "회색-5"], "회색": ["칩-회색-바탕", "칩-회색-글자", "회색-5"], "갈색": ["칩-갈색-바탕", "고르기-갈색-글자", "고르기-갈색-점"], "주황": ["칩-주황-바탕", "주황-7", "주황-5"], "노랑": ["고르기-노랑-바탕", "고르기-노랑-글자", "노랑-5"],
-  "초록": ["초록-2", "초록-6", "초록-5"], "파랑": ["파랑-1", "파랑-7-2", "파랑-5"], "보라": ["칩-보라-바탕", "편집기-칩-글", "고르기-보라-점"], "분홍": ["칩-분홍-바탕", "고르기-분홍-글자", "고르기-분홍-점"], "빨강": ["칩-빨강-바탕", "빨강-6", "빨강-5"] };
-/* 학원이 더한 색 = 색코드에서 낸 [바탕, 글자, 점]을 그 색의 이름표로 걸어 둠 — 쓰는 쪽은 정해진 색과 똑같이 씀 */
+const TONE = { "기본": ["회색-2", "회색-7", "회색-5", "회색-7"], "회색": ["칩-회색-바탕", "칩-회색-글자", "회색-5", "칩글-회색"], "갈색": ["칩-갈색-바탕", "고르기-갈색-글자", "고르기-갈색-점", "칩글-갈색"], "주황": ["칩-주황-바탕", "주황-7", "주황-5", "칩글-주황"], "노랑": ["고르기-노랑-바탕", "고르기-노랑-글자", "노랑-5", "칩글-노랑"],
+  "초록": ["초록-2", "초록-6", "초록-5", "칩글-초록"], "파랑": ["파랑-1", "파랑-7-2", "파랑-5", "칩글-파랑"], "보라": ["칩-보라-바탕", "편집기-칩-글", "고르기-보라-점", "칩글-보라"], "분홍": ["칩-분홍-바탕", "고르기-분홍-글자", "고르기-분홍-점", "칩글-분홍"], "빨강": ["칩-빨강-바탕", "빨강-6", "빨강-5", "칩글-빨강"] };
+/* 학원이 더한 색 = 색코드에서 낸 [바탕, 글자, 점, 칩 글자]를 그 색의 이름표로 걸어 둠 — 쓰는 쪽은 정해진 색과 똑같이 씀 */
 function mine(x) {
-  const S = soft(x.hex), R = document.documentElement.style; return [S.bg, S.ink, x.hex].map((v, i) => { const name = ["own", x.id, i].join("-"); R.setProperty("--" + name, v); return name; });
+  const S = soft(x.hex), R = document.documentElement.style; return [S.bg, S.ink, x.hex, S.calm].map((v, i) => { const name = ["own", x.id, i].join("-"); R.setProperty("--" + name, v); return name; });
 }
-export const toneOf = (c) => { const x = !TONE[c] && ownOf(c); return x ? mine(x) : TONE[c] || TONE["기본"]; };   /* 색 이름 → [바탕, 글자, 점] 값 이름(줄 아이콘처럼 같은 뜻 색을 쓰는 자리가 가져다 씀) */
+export const toneOf = (c) => { const x = !TONE[c] && ownOf(c); return x ? mine(x) : TONE[c] || TONE["기본"]; };   /* 색 이름 → [바탕, 글자, 점, 칩 글자(가라앉은 색 — 대표 261224)] 값 이름(줄 아이콘처럼 같은 뜻 색을 쓰는 자리가 가져다 씀) */
 const tone = (name) => (name === "없음" ? "transparent" : "var(--" + name + ")");
 const IC = 16, IC_S = 14, CK_W = 2.6, DOT_W = 3, PULL = 12;   /* 아이콘 크기 · ✓ 굵기 · 손잡이 점 굵기 · 끄는 줄이 목록 밖일 때 한 번에 굴리는 양 */
 const list = (o) => (typeof o.opts === "function" ? o.opts() : o.opts) || [];
@@ -99,7 +99,7 @@ function one(p, ln) {
   if (p.c === "없음") return '<span class="pk-t">' + esc(p.t) + "</span>";
   const c = toneOf(p.c);
   if (p.dot) return '<span class="pk-st"><span class="pk-dot" style="--bg:' + tone(c[2]) + '"></span><span class="pk-t">' + esc(p.t) + "</span></span>";
-  return '<span class="pk-chip" style="--bg:' + tone(c[0]) + ";--ink:" + tone(c[1]) + '">' + (p.art ? icon(p.art, IC_S, 2) : "") + esc(p.t) + "</span>";
+  return '<span class="pk-chip" style="--bg:' + tone(c[0]) + ";--ink:" + tone(c[3]) + '">' + (p.art ? icon(p.art, IC_S, 2) : "") + esc(p.t) + "</span>";
 }
 const many = (picked, link, notes) => picked.map((p, i) => one(p, link ? i : null) + (notes && notes[p.t] ? '<span class="pk-note">' + esc(notes[p.t]) + "</span>" : "")).join("");   /* link = 누르면 갈 자료가 있는 열(밑줄 · 몇째 이름인지) */
 export function pickCell(o, v) { style(faceCss); style(pickCss); return many(L.view(state(o || {}, v)).picked, o && o.link, o && o.notes); }

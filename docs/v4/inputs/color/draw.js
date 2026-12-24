@@ -9,14 +9,14 @@
 //   못 고치는 칸은 판이 열리지 않는다 — 한 번 누름은 고르기만, 두 번 누름 · Enter · Space 는 이유 한 줄(notice), 자물쇠 · 계산 아이콘은 칸을 골랐을 때만 보인다.
 // 정해진 10색은 값 이름(TONE)으로만 그린다. 색코드는 학원이 더한 색 · 추천 색처럼 자리가 넘긴 자료에만 있다.
 // 모양 원본: tools/parts/color-pick-lib.js(색 점 · 고른 색 테두리 · #코드 칸 · RGB 고르기 · 안내 한 줄) · 서버 저장소 시안 Inputs.dc.html ⑥(닫힌 칸) · 색 줄 목록과 + 새 색 = 대표가 고른 모양(261223)
-import { css, style, esc, put, on } from "../../core/dom.js?v=a646e6a9";
-import { place } from "../../core/pop.js?v=a646e6a9";
-import { icon } from "../../icons/icon.js?v=a646e6a9";
-import { faceCss } from "../face.js?v=a646e6a9";
-import { toneOf } from "../pick-board/draw.js?v=a646e6a9";
-import { colorArea } from "./area.js?v=a646e6a9";
-import * as L from "./logic.mjs?v=a646e6a9";
-import { adder, own } from "./own.mjs?v=a646e6a9";
+import { css, style, esc, put, on } from "../../core/dom.js?v=a630436b";
+import { place } from "../../core/pop.js?v=a630436b";
+import { icon } from "../../icons/icon.js?v=a630436b";
+import { faceCss } from "../face.js?v=a630436b";
+import { toneOf } from "../pick-board/draw.js?v=a630436b";
+import { colorArea } from "./area.js?v=a630436b";
+import * as L from "./logic.mjs?v=a630436b";
+import { adder, own } from "./own.mjs?v=a630436b";
 
 export const colorCss = css`
 .in-c{border-radius:var(--모서리-4);box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-6);width:100%;min-height:var(--크기-36);margin:0;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);border:0;background:transparent;font:inherit;color:var(--회색-9);text-align:left;cursor:pointer;outline:none}
@@ -41,7 +41,7 @@ export const colorCss = css`
 .in-c-form{display:flex;flex-direction:column;gap:var(--간격-10);white-space:normal}
 .in-c-h{font-weight:var(--굵기-600)}
 .in-c-see{display:flex;align-items:center;gap:var(--간격-8);font-size:var(--글자-12);color:var(--회색-6)}
-.in-c-chip{max-width:100%;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:var(--간격-붙임) var(--간격-기본);border-radius:var(--모서리-4);background:var(--bg);color:var(--ink);font-weight:var(--굵기-600)}
+.in-c-chip{max-width:100%;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:var(--간격-붙임) var(--간격-기본);border-radius:var(--모서리-4);background:var(--bg);color:var(--ink);font-weight:var(--굵기-400)}
 .in-c-grid[hidden],.in-c-see[hidden]{display:none}
 .in-c-pre{display:flex;flex-wrap:wrap;gap:var(--간격-4)}
 .in-c-pre:empty{display:none}
@@ -128,7 +128,7 @@ export function colorInput(host, o, cb) {
     if (n.value !== F.n) n.value = F.n;
     if (!F.direct) {
       put(q(".in-c-pre"), F.presets.map((p) => '<button type="button"' + (p.hex === L.hex(F.hex) ? ' class="on"' : "") + ' data-act="preset" data-v="' + esc(p.n) + '" title="' + esc(p.n) + '" aria-label="' + esc(p.n) + '" style="--bg:' + esc(p.hex) + '"></button>').join(""));
-      const see = q(".in-c-see"), chip = q(".in-c-chip"); see.hidden = !F.soft; chip.textContent = F.n || T.name; if (F.soft) { chip.style.setProperty("--bg", F.soft.bg); chip.style.setProperty("--ink", F.soft.ink); }
+      const see = q(".in-c-see"), chip = q(".in-c-chip"); see.hidden = !F.soft; chip.textContent = F.n || T.name; if (F.soft) { chip.style.setProperty("--bg", F.soft.bg); chip.style.setProperty("--ink", F.soft.calm); }
     }
     if (h.value !== F.hex) h.value = F.hex;
     if (F.hexOk) area.set(L.hex(F.hex));

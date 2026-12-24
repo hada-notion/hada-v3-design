@@ -4,21 +4,21 @@
 //   o.drag(있으면 주간 타임라인 · 월간에서 끌기를 받음) = { makes() 빈 곳에 더할 수 있는가, move(일정, 새 자리), make(자리) } — 옮길 수 있는 일정은 event 가 grab { time, stop } 을 줌
 //   그룹화(주간 · 월간) = 같은 날 · 같은 값 · 시작과 끝이 똑같은 일정을 한 블록으로, 누르면 목록 판 · '+n개 더보기' = 그날 전체 판 · 일정을 누름 = 그 줄을 고르고 보조창(plain.js) · 마우스를 올림 = 캘린더 메뉴와 같은 미리보기(일정에 속성 info 가 있을 때)
 // 규칙: 서버 저장소 docs/결정/화면/메인-캘린더.md(개별 페이지 일정 탭 = 메인 캘린더를 그 항목으로 거른 것) · 격자-카드-최소-크기.md(작은 전용 그림은 만들지 않음)
-import { css, style } from "../core/dom.js?v=a646e6a9";
-import { ymd } from "../core/span.mjs?v=a646e6a9";
-import { HOUR, bundle, monthWeeks, onDay, weekOf } from "../cal/logic.mjs?v=a646e6a9";
-import { AGENDA, MONTH, WEEK, YEAR, YEAR_MAX, frame, lookOf, turn } from "../cal/look.mjs?v=a646e6a9";
-import { card } from "../cal/props.mjs?v=a646e6a9";
-import { dragOn } from "../cal/drag.js?v=a646e6a9";
-import { tipOn } from "../cal/tip.js?v=a646e6a9";
-import { agendaHtml, band, calCss, dayName, hourPos, monthHtml, tall, weekHtml, yearHtml } from "../cal/draw.js?v=a646e6a9";
-import { weekTable } from "../cal/week-table.js?v=a646e6a9";
-import { spanCss, spanNav } from "../page/span.js?v=a646e6a9";
-import { N } from "../values/values.js?v=a646e6a9";
-import { toneOf } from "../inputs/pick-board/draw.js?v=a646e6a9";
-import { lookDigit, lookWheel } from "./look-keys.js?v=a646e6a9";
-import { morePop } from "./more-pop.js?v=a646e6a9";
-import { plain } from "./plain.js?v=a646e6a9";
+import { css, style } from "../core/dom.js?v=a630436b";
+import { ymd } from "../core/span.mjs?v=a630436b";
+import { HOUR, bundle, monthWeeks, onDay, weekOf } from "../cal/logic.mjs?v=a630436b";
+import { AGENDA, MONTH, WEEK, YEAR, YEAR_MAX, frame, lookOf, turn } from "../cal/look.mjs?v=a630436b";
+import { card } from "../cal/props.mjs?v=a630436b";
+import { dragOn } from "../cal/drag.js?v=a630436b";
+import { tipOn } from "../cal/tip.js?v=a630436b";
+import { agendaHtml, band, calCss, dayName, hourPos, monthHtml, tall, weekHtml, yearHtml } from "../cal/draw.js?v=a630436b";
+import { weekTable } from "../cal/week-table.js?v=a630436b";
+import { spanCss, spanNav } from "../page/span.js?v=a630436b";
+import { N } from "../values/values.js?v=a630436b";
+import { toneOf } from "../inputs/pick-board/draw.js?v=a630436b";
+import { lookDigit, lookWheel } from "./look-keys.js?v=a630436b";
+import { morePop } from "./more-pop.js?v=a630436b";
+import { plain } from "./plain.js?v=a630436b";
 
 const partCss = css`
 .pn.cp{overflow:hidden}
