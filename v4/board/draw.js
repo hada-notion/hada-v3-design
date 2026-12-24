@@ -162,7 +162,7 @@ export function board(box, o) {
     const h = face(row, k), can = !c.ro && c.input === "고르기"; if (!h && !can) return "";
     return '<span class="bd-v" title="' + esc(c.label) + '"' + (can ? ' data-bk="edit" data-ed="' + esc(k) + '"' : "") + '><span class="bd-vv">' + (h || "<small>" + esc(c.label) + "</small>") + "</span></span>";
   }
-  const info = (row, L) => { const bad = o.note(row); return '<span class="bd-i">' + (bad ? '<span class="bad">' + esc(bad) + "</span>" : L.map((k) => (k ? (C[k].input === "체크" ? (o.value(row, k) === true ? esc(C[k].label) : "") : name(row, k)) : "")).filter(Boolean).map((h) => "<span>" + h + "</span>").join("")) + "</span>"; };
+  const info = (row, L) => { const bad = o.note(row); return '<span class="bd-i">' + (bad ? '<span class="bad">' + esc(bad) + "</span>" : L.map((k) => (k && o.say(row, k) !== o.title(row) /* 타이틀과 같은 말은 한 번만 */ ? (C[k].input === "체크" ? (o.value(row, k) === true ? esc(C[k].label) : "") : name(row, k)) : "")).filter(Boolean).map((h) => "<span>" + h + "</span>").join("")) + "</span>"; };
   const title = (row) => { const t = '<span class="bd-t">' + esc(o.title(row)) + "</span>", b = o.badge && (o.kind === "카드" || !small()) ? o.badge(row) : "";   /* 좁은 목록은 오른쪽에 상태 글이 있어 한 번만 */ return b ? '<span class="bd-tl">' + t + b + "</span>" : t; }, at = (row, k) => when(o.say(row, k));
   /* 이름 + 값 줄들 — 갤러리의 표지 아래 · 카드의 숫자 줄(힌트 lines) */
   const pairs = (row, L, say) => (L.length ? '<span class="bd-pl">' + L.map((k) => "<span><small>" + esc(C[k].label) + "</small>" + say(row, k) + "</span>").join("") + "</span>" : ""), lines = (o.hint.lines || []).filter((k) => C[k]);

@@ -513,7 +513,7 @@ export function page(box, o, hk) {
   /* 새 줄이 서버에 만들어짐: 같은 줄의 열쇠만 바뀜(고른 칸 · 입력 중인 칸 · 보조창 그대로). 그 줄의 되돌리기는 묶음 b 의 '줄이 생김' 하나로 · later = 보내는 동안 더 적은 칸 */
   function made(i, from, to, later, b) {
     if (dead) return; const t = T[i], n = t.rows.indexOf(from); if (n >= 0) t.rows[n] = to; t.low.add(to);
-    ["arow", "held"].forEach((k) => { if (t[k] === from) t[k] = to; }); if (A && A.k === i + "|" + from) A.k = i + "|" + to;
+    ["arow", "held"].forEach((k) => { if (t[k] === from) t[k] = to; }); if (A && A.k === i + "|" + from) { A.k = i + "|" + to; A.born = t.cols.some((c) => c.once); }
     const one = { row: to, was: false, now: true, at: n }; b.push(one); if (!t.undo.includes(b)) t.undo.push(b);
     const old = new Set(t.undo.slice(0, t.undo.indexOf(b) + 1)); forget(t, (x) => x !== one && t.U.now(x.row) === to && [...old].some((q) => q.includes(x)));
     const S = t.tbl.state(), now = (row) => (row === from ? to : row); t.tbl.send({ type: "rowsChanged", rows: S.rows.map(now), heads: S.heads && S.heads.map((h) => h.map(now)), dim: S.dim, was: { [from]: to } });
@@ -971,9 +971,10 @@ export function page(box, o, hk) {
     if (!P.aside || !L) { if (A) { if (A.info) A.info.destroy(); innerEnd(); asideEl.innerHTML = ""; A = null; } return; }
     if (!A) { asideEl.innerHTML = asideFrame(); A = { k: null, info: null }; }
     const row = t.st === "ok" && (listOf(i) ? t.rows.includes(t.arow) : t.arow != null) ? t.arow : null, PK = row == null ? null : peekOf(t), k = i + "|" + (row == null ? "" : row) + (PK ? "|" + [PK.key, PK.row, PK.branch, t.peek.list.length].join("|") : "");
-    const fresh = A.k !== k;
+    const born = A.k === k && A.born && A.info && !A.info.editing(), kept = born ? A.info.cur() : null, held = born && asideEl.contains(document.activeElement);   /* 막 저장된 새 줄: 추가할 때만 고르는 칸을 그때부터 잠금(보던 칸 그대로) */
+    const fresh = A.k !== k || born;
     if (fresh) {
-      A.k = k; if (A.info) A.info.destroy(); A.info = null; innerEnd();
+      A.born = false; A.k = k; if (A.off !== k) A.off = null; /* 한 번 못 연 자료도 다른 줄에 다녀오면 다시 엶 */ if (A.info) A.info.destroy(); A.info = null; innerEnd();
       const body = asideEl.querySelector(".as-body"); body.innerHTML = "";
       if (row != null && (L.inside || PK) && A.off !== k && !(t.U && t.U.isNew(row))) { A.inner = innerOpen(i, row, k, body); if (!A.inner && PK) return; }
       if (row != null && !A.inner) A.info = infoRows(body, { nar: true, peer: hk.peer && ((c) => hk.peer(row, c)), groups: groupsOf(t.U.isNew(row) ? t.cols : t.cols.map((c) => { const no = shutAt(i, row, c); return no ? Object.assign({}, c, { ro: no, edit: null }) : c; }), L.groups, L.hide, "정보").map((g) => (t.U.isNew(row) ? Object.assign(g, { subs: [] }) : g)).filter((g) => g.rows.length || g.subs.length),
@@ -989,7 +990,7 @@ export function page(box, o, hk) {
     const IN = A.inner && A.inner.head(), ic = IN || (row != null && !PK && L.icon && L.icon(row)) || o;
     if (A.inner) return void put(asideEl.querySelector('[data-pslot="ahead"]'), asideHead({ title: IN ? IN.title : PK ? "" : L.title(row), state: IN ? stateHtml(IN.state) : "", sub: IN ? IN.sub : [], face: ic.face, pic: ic.pic, icon: ic.icon, tone: ic.tone, back: !!PK || !!o.under, ...TABS, expand: !A.inner.fix || A.inner.paged, fix: A.inner.fix, more: !!IN }));
     put(asideEl.querySelector('[data-pslot="ahead"]'), asideHead({ title: row != null ? L.title(row) : L.todo ? "할 일 도우미" : "", state: row == null || t.U.isNew(row) ? "" : stateHtml(L.state && L.state(row)), sub: row == null ? [] : L.subs ? L.subs(row) : [{ label: L.sub(row) }].filter((x) => x.label), face: ic.face, pic: ic.pic, edit: row != null && ic.edit, icon: ic.icon, tone: ic.tone, back: deep(t) || !!o.under, ...TABS, tab: row == null ? "" : TABS.tab, expand: !!L.expand && row != null && !t.U.isNew(row) && L.expand(row), fix: row != null && !t.U.isNew(row) && L.fix, more: row != null }));
-    if (A.info && t.acol && (fresh || mark)) A.info.mark(t.acol);   /* 줄이 바뀌었거나 표에서 칸을 누른 때만 — 값만 다시 그릴 때는 고른 줄을 건드리지 않음 */
+    if (born && kept) { A.info.mark(kept); if (held) { const h = asideEl.querySelector('.as-body [tabindex="0"], .as-body input:not([disabled])'); if (h && !asideEl.contains(document.activeElement)) h.focus({ preventScroll: true }); } } else if (A.info && t.acol && (fresh || mark)) A.info.mark(t.acol);   /* 줄이 바뀌었거나 표에서 칸을 누른 때만 — 값만 다시 그릴 때는 고른 줄을 건드리지 않음 */
   }
   /* 한 단계 들어감(보조창 안에서 다른 줄을 엶): deep = { row 들어온 줄, up 돌아갈 자리 }. 표에서 다른 줄을 열면 저절로 끝남 */
   const deep = (t) => !!t.deep && t.deep.row === t.arow;

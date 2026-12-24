@@ -115,7 +115,8 @@ button.cx-n:hover{background:var(--회색-2)}
 [data-vw="phone"] .week .cx-b.one>span{-webkit-line-clamp:1;word-break:break-all}   /* 종일 일정이 많아도 시간표가 아래로 밀리지 않게 한 줄씩 */
 [data-vw="phone"] button.cx-n{position:relative}
 [data-vw="phone"] button.cx-n::after{content:"";position:absolute;inset:calc(var(--간격-기본) * -1)}   /* 누르는 자리만 넓게 */
-.slim .cx-o span,[data-vw="phone"] .cx-o span{display:block;position:sticky;top:auto;z-index:var(--층-겹침);background:var(--회색-1)}   /* 시각은 옆으로 밀어도 남음 — 선은 카드 밑 */
+.slim .cx-o,[data-vw="phone"] .cx-o{height:calc(100% / var(--hours))}
+.slim .cx-o span,[data-vw="phone"] .cx-o span{display:block;position:sticky;top:auto;box-sizing:border-box;width:var(--w);height:100%;padding-right:var(--간격-기본);z-index:var(--층-겹침);background:var(--회색-1)}   /* 시각은 옆으로 밀어도 남음 — 한 시간 높이만큼 바탕을 두어 밀려온 블록이 글자 사이로 안 비침 · 선은 카드 밑 */
 [data-vw="phone"] .cx-r{gap:var(--간격-칸여백);padding:var(--간격-칸여백) 0}
 [data-vw="phone"] .cx-rd{width:var(--크기-80)}
 .cx-p{width:var(--크기-280);box-sizing:border-box;max-height:var(--크기-340);display:flex;flex-direction:column;background:var(--회색-1);border-radius:var(--모서리-4);box-shadow:var(--그림자-팝오버)}

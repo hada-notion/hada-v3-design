@@ -10,7 +10,7 @@ import { dayOf, once, pieces, span, step, ymd } from "../core/span.mjs";
 import { blockTone, toneOf } from "../inputs/pick-board/draw.js";
 import { optionLists } from "../server/options.mjs";
 import { plainText, say } from "../server/rows.mjs";
-import { homeOf, originOf, rowDays } from "./fields.mjs";
+import { drawable, homeOf, originOf, pages, rowDays } from "./fields.mjs";
 import { HOME } from "./hues.mjs";
 import { addWin } from "../view/cal-form.js";
 import { boxes } from "./server-list.js";
@@ -35,8 +35,8 @@ export function dayList(m, SPEC, whose, { call, branch }) {
       return { ok: true, rows: E.map((e) => e.id), cols: COLS.map(([key, label, x]) => Object.assign({ key, label, input: "글", ro: "일정은 원본에서 바꿉니다" }, x, x && x.input === "고르기" && { opts: picks(key) })) };
     });
   }
-  /* 보조창 = 그 일정이 처음 생긴 메뉴의 것(보기만 · 「○○에서 수정」). 예정 회차는 줄이 없어 일정의 글만 */
-  const goTo = (row) => { if (!M.has(row)) return null; const e = M.get(row), o = originOf(m, SPEC.at, e, WHOLE); return homeOf(m, SPEC.at, e, WHOLE) || (o ? Object.assign({ tab: "" }, o.to, e.plan && { spot: { ev: e.id } }) : null); }, { inside } = boxes(m, SPEC, goTo), paged = (row) => { const o = M.has(row) && originOf(m, SPEC.at, M.get(row), WHOLE); return !!o && (!!o.to.row || M.get(row).plan); };
+  /* 보조창 = 그 일정이 처음 생긴 메뉴의 것(보기만 · 「○○에서 수정」). 저장 전 수업도 그 수업 */
+  const goTo = (row) => { if (!M.has(row)) return null; const e = M.get(row), o = originOf(m, SPEC.at, e, WHOLE); return homeOf(m, SPEC.at, e) || (o ? Object.assign({ tab: "" }, o.to) : null); }, { inside } = boxes(m, SPEC, goTo), paged = (row) => { const to = goTo(row), x = to && to.row && SPEC.at(to.key); return !!x && drawable(x) && pages(x, SPEC.at).length > 0; };
   /* 추가 = 어느 일정인지 고르고 그 메뉴의 추가 창으로(주인은 저절로) — 고를 것이 하나면 바로 */
   const L = whose.adds || [], adder = L.length ? { name: "일정 추가", why: () => "", menus: L, open: (o) => { const x = o.pick || L[0]; return addWin(o.home, o.at, Object.assign({}, o, { form: x.form() })); } } : null;
   return {

@@ -155,31 +155,30 @@ export function calView(host, spec, env) {
   /* 저장된 일정 = 그 자료의 보조창 그대로(다른 자리와 같은 정보 줄 · 탭 — 대표 261225): 자기 메뉴면 여기서 고치고, 모아 보는 메뉴면 보기만 + 「○○에서 수정」.
      BX = 끼운 것 { k, el, v } · LK = 그 안에서 누른 이어진 자료들(← 로 한 단계씩) */
   const OPEN = boxOf({ key: m.key, title: m.name, group: spec.group, peek: spec.cal.box.inside }, Object.assign({}, env, { sign: env.sign })); let BX = null, LK = [];
-  const home = (e) => homeOf(m, at, e, WHOLE), here = () => LK[LK.length - 1] || (cur && home(cur)), boxEnd = () => { sideEnd(); if (!BX) return; const b = BX; BX = null; if (b.v) b.v.destroy(); b.el.remove(); };
-  let side = "", SD = null, sideIn = null; const sideEnd = () => { if (SD) SD.v.destroy(); SD = null; };
+  const home = (e) => homeOf(m, at, e), here = () => LK[LK.length - 1] || (cur && home(cur)), boxEnd = () => { sideEnd(); if (!BX) return; const b = BX; BX = null; b.el.remove(); if (!dead && b.v && (b.v.hist() || {}).undo) { b.kept = true; DO.ride({ hist: () => b.v.hist(), back: (k) => b.v.back(k), destroy: () => b.v.destroy() }); } else if (b.v) b.v.destroy(); };
+  let side = "", SD = null, sideIn = null; const sideEnd = () => { const b = SD; SD = null; if (!dead && b && (b.v.hist() || {}).undo) { b.kept = true; b.v.hide(); DO.ride({ hist: () => b.v.hist(), back: (k) => b.v.undo(k), destroy: () => b.v.destroy() }); } else if (b) b.v.destroy(); }, anew = () => { spec.cal.box.stale(); boxEnd(); return load(); };
   const hists = () => [SD && SD.v.hist(), BX && BX.v && BX.v.hist()].map((h) => h || {}), backTo = (k) => { const [a, b] = hists(), on = (h) => (k === "was" ? h.undo : h.redo); if (on(a)) SD.v.undo(k); else if (on(b)) BX.v.back(k); else DO.back(k); };   /* 보던 보조창에서 고친 것 먼저 */
   function linkIn(to) { if (to.run) return to.run(env.notice); if (!spec.cal.box.can(to)) return env.go(to); LK.push(Object.assign({}, to, { from: side })); side = ""; aside(); asideMove(asideEl, "deep"); }
   function asideBack() { if ((SD && SD.v.back()) || !LK.length) return; side = LK.pop().from || ""; aside(); asideMove(asideEl, "back"); }
   function boxDraw(to) {
-    const body = asideEl.querySelector(".as-body"), k = [to.key, to.row, to.branch, LK.length].join("|");
+    const body = asideEl.querySelector(".as-body"), k = [to.key, to.row, to.branch, LK.length, to.why].join("|");
     if (!BX || BX.k !== k) {
       boxEnd(); if (info) info.destroy(); info = null; body.innerHTML = ""; const b = BX = { k, el: document.createElement("div"), v: null }; b.el.className = "as-in"; body.appendChild(b.el);
-      b.v = OPEN(b.el, to.row, to, { hist: () => tell(), go: linkIn, saved: () => load(), ready: (ok) => { if (dead || BX !== b) return; if (!ok && LK.length) { env.notice("여기서 열 수 없는 자료입니다"); return asideBack(); } if (!ok) b.no = true; aside(); } });
+      b.v = OPEN(b.el, to.row, to, { hist: () => DO.hist(), back: (k) => backTo(k), go: linkIn, saved: () => (b.kept ? anew() : load()), ready: (ok) => { if (dead || BX !== b) return; if (!ok && LK.length) { env.notice("여기서 열 수 없는 자료입니다"); return asideBack(); } if (!ok) b.no = true; aside(); } });
     }
     if (BX.no || !BX.v) return false; const v = BX.v, H = v.head(), PN = v.panel, ON = PN.findIndex((p) => p.key === side), sk = k + "|" + side;
     if (SD && (ON < 0 || SD.k !== sk)) sideEnd(); body.classList.toggle("side", ON >= 0);
-    if (ON >= 0 && !SD) { const p = PN[ON], run = (job) => v.menu.runJob(0, job, [to.row]); SD = { k: sk, v: p.part ? asidePart(body, p.part, { row: to.row, first: true, me: env.sign().name, notice: env.notice, run, go: (g) => linkIn(g.key ? g : { key: to.key, row: g, tab: "", branch: to.branch }) }) : asidePage(body, p.open(to.row, to.day || cur.from), { hist: () => tell(), go: env.go, saved: () => load(), shut: asideOff, back: (z) => DO.back(z) }) }; if (sideIn) { const q = sideIn; sideIn = null; SD.v.seat(q); } }
+    if (ON >= 0 && !SD) { const p = PN[ON], run = (job) => v.menu.runJob(0, job, [to.row]), now1 = { k: sk, v: null, kept: false }; SD = now1; now1.v = p.part ? asidePart(body, p.part, { row: to.row, first: true, me: env.sign().name, notice: env.notice, run, go: (g) => linkIn(g.key ? g : { key: to.key, row: g, tab: "", branch: to.branch }) }) : asidePage(body, p.open(to.row, to.day || cur.from), { hist: () => DO.hist(), go: env.go, saved: () => (now1.kept ? anew() : load()), shut: asideOff, back: (z) => DO.back(z) }); if (sideIn) { const q = sideIn; sideIn = null; SD.v.seat(q); } }
     put(asideEl.querySelector('[data-pslot="ahead"]'), asideHead(Object.assign({ title: cur.title, sub: [], icon: m.icon, tone }, H, { state: H && H.state ? pickCell({ opts: [{ v: H.state.t, t: H.state.t, c: H.state.c, dot: true }] }, H.state.t) : "", back: LK.length > 0, expand: v.paged, fix: v.fix, more: !!H, tab: ["정보"].concat(PN.map((p) => p.label)), cur: ON + 1 }))); return true;
   }
-  /* 예정 회차(아직 줄이 없음) = 일정의 글만. 고치려면 그 회차를 저장된 수업으로 만든 다음 — 열기만 해서는 저장되지 않음 */
-  const planned = (e) => e.plan && e.src.t === "timetables", keepOne = () => { const e = cur; SRV.call({ op: "lessonMake", timetable: e.src.id, date: e.from }).then((r) => r || { why: "net" }, () => ({ why: "net" })).then((r) => { if (dead) return; if (!r.ok) return env.notice(say(r.why)); if (cur && cur.id === e.id) cur = Object.assign({}, e, { id: "", plan: false, src: { t: "lessons", id: r.id } }); /* 다시 읽으면 그 수업으로 이어짐(load) */ load(); }); };
   function aside() {
     if (!cur) return asideOff(); const e = cur, first = !asideOn(), to = here(); if (first) asideEl.innerHTML = asideFrame();
     if (!to || !boxDraw(to)) textDraw(e); if (first) { asideMove(asideEl, "in"); head(); }
   }
+  /* 열 자료가 아직 없거나(비용) 볼 수 없는 메뉴의 일정 = 일정의 글만 */
   function textDraw(e) {
     boxEnd(); const src = source(e), time = clock(e.s) + (e.e != null ? " ~ " + clock(e.e) : ""), val = { top: e.top, sub: e.sub, title: e.title, when: [dot(e.from) + (e.open ? " ~" : e.to > e.from ? " ~ " + dot(e.to) : ""), time].filter(Boolean).join(" "), sum: e.sum }, el = asideEl.querySelector(".as-body"); el.classList.remove("side"); side = "";
-    const act = planned(e) && m.table === "lessons" ? "이 회차 수정" : src ? src.name + (planned(e) ? "에서 수정" : " 열기") : "";
+    const act = src ? src.name + " 열기" : "";
     put(asideEl.querySelector('[data-pslot="ahead"]'), asideHead({ title: e.title, sub: [e.sub, dayName(e.from)].filter(Boolean).map((label) => ({ label })), icon: (src && src.icon) || m.icon, tone: toneOf(tones(ITEMS, E)(e)), art: artOf(ITEMS, e), expand: false, tab: ["정보"], cur: 0 }));
     if (info) info.destroy(); el.innerHTML = '<div class="cv-in"><div></div>' + (act ? '<button type="button" class="st-b cv-go" data-pg="origin"></button>' : "") + "</div>"; const hd = el.firstChild; if (act) hd.lastChild.textContent = act;
     info = infoRows(hd.firstChild, { nar: true, groups: [{ title: "", rows: ROWS.map((r) => (CHIP.includes(r.key) && e[r.key] ? Object.assign({}, r, { input: "고르기", opts: [{ v: e[r.key], t: e[r.key], c: tones(ITEMS, E)(e, r.key === "top"), ...(r.key === "sub" && { mark: ITEMS.mark(e.top, e.sub), art: artOf(ITEMS, e) }) }] }) : r)), subs: [] }], value: (k) => val[k], est: () => "", bad: () => null, fix() {}, save() {}, notice: env.notice, input: (h, io, cb) => inputOf(io).open(h, io, cb) });
@@ -253,27 +252,27 @@ export function calView(host, spec, env) {
   function addNow(from, spot, free) { slot = spot || null; const L = adds(); if (L.length === 1) return addAt(L[0], from, free); popOn(from, "어디에 추가할까요?", []); ghost = free || null; if (pop) pop.lastChild.innerHTML = L.map((k) => '<button type="button" class="vp-pb" data-pg="addto" data-k="' + k + '">' + at(k).name + "</button>").join(""); }
   function addAt(key, from, free = () => {}) {
     const z = slot, C = seats(at(key)); popOff(); asideOff(); const s = term(), t = today(), day = z ? z.day : aim ? now.day : t >= s.from && t <= s.to ? t : s.from;
-    addWin(calEl, from, { form: form(key, day), day: Object.assign({ [at(key).date]: dot(day) }, z && z.s != null ? { [C.s]: clock(z.s), [C.e]: clock(z.e) } : {}), notice: env.notice, over: free, done: (row) => load().then(() => { const e = E.find((x) => "srv:" + x.src.id === row); if (e && !dead) { cur = e; aside(); mark(); } }) }).then((w) => { win = w; if (!w) free(); });
+    addWin(calEl, from, { form: form(key, day), day: Object.assign({ [at(key).date]: dot(day) }, z && z.s != null ? { [C.s]: clock(z.s), [C.e]: clock(z.e) } : {}), notice: env.notice, over: free, done: (row) => { DO.added(row, key, day); return load().then(() => { const e = E.find((x) => "srv:" + x.src.id === row); if (e && !dead) { cur = e; aside(); mark(); } }); } }).then((w) => { win = w; if (!w) free(); });
   }
   const fixes = (e) => !!(m.go || {}).panel && DO.own(e);   /* 오른쪽 단추 메뉴의 고치기 */
 
   /* 자기 일정에 바로 하는 일 · 끌기 */
   function pin(at) { let p = flEl.querySelector(".pv-pin"); if (!p) { p = document.createElement("i"); p.className = "pv-pin"; flEl.appendChild(p); } p.style.setProperty("--pop-x", at.x + "px"); p.style.setProperty("--pop-y", at.y + "px"); return p; }
   let did = {}; const tell = () => { const H = hists().concat(did); env.hist({ undo: H.some((h) => h.undo), redo: H.some((h) => h.redo) }); };   /* 되돌리기 단추 = 캘린더에서 한 것 + 보조창의 보던 탭에서 한 것 */
-  const DO = calDo({ m, form, env: Object.assign({}, env, { hist: (h) => { did = h; tell(); } }), home: calEl, pin, fixes, load: () => { spec.cal.box.stale(); boxEnd(); return load(); }, open: (e) => open(e.id), set: (e, z) => { E = E.map((x) => (x.id === e.id ? Object.assign({}, x, z) : x)); draw(); } });
+  const DO = calDo({ m, form, env: Object.assign({}, env, { hist: (h) => { did = h; tell(); } }), home: calEl, pin, fixes, park: () => boxEnd(), load: anew, open: (e) => open(e.id), set: (e, z) => { E = E.map((x) => (x.id === e.id ? Object.assign({}, x, z) : x)); draw(); } });
   const DRAG = dragOn(box, { find: (id) => { const e = shown.find((x) => x.id === id); return e && e.grab ? e : null; }, gap: () => look().gap, makes: () => [MONTH, WEEK].includes(look().cal) && !isTable(look()) && adds().length > 0, move: DO.move, make: (z, at, free) => addNow(pin(at), z, free), over() { if (late) draw(); } });
   box.addEventListener("contextmenu", (ev) => { const b = ev.target.closest(".cx-ev"), e = b && shown.find((x) => x.id === b.dataset.id); if (!e || !DO.own(e)) return; ev.preventDefault(); DO.menu(e, { x: ev.clientX, y: ev.clientY }); });
 
   /* 달력과 개별 페이지 가운데 하나만 보임 */
   /* 그 일정을 펼침(뒤로 돌아옴 · 다른 메뉴의 「○○에서 수정」). ev = 일정 id 또는 줄 열쇠. 필터에 가려져 있으면 처음 필터로 */
   function want(ev, tab, links, deepIn) {
-    if (dead) return; const is = (e) => e.id === ev || (!e.plan && "srv:" + e.src.id === ev && (!m.table || e.src.t === m.table)), e = E.find(is); if (!e) return; if (!shown.some(is)) { Object.assign(now, FIRST); snap = null; draw(); }
+    if (dead) return; const is = (e) => e.id === ev || "srv:" + e.id === ev || (!e.plan && "srv:" + e.src.id === ev && (!m.table || e.src.t === m.table)), e = E.find(is); if (!e) return; if (!shown.some(is)) { Object.assign(now, FIRST); snap = null; draw(); }
     open(e.id); if (!cur) return; LK = (links || []).slice(); side = tab || ""; sideIn = deepIn || null; aside();
   }
   function face(loc) {
     const list = loc.row != null, was = !listEl.hidden; calEl.classList.toggle("off", list);
     if (!list) { if (was) { table.show({ row: null }); listEl.hidden = true; DO.hist(); load(); } return; }
-    listEl.hidden = false; if (!table) { spec.span.go(now.day); table = viewSet(listEl, spec, env); } table.show(loc);
+    listEl.hidden = false; if (!table) { spec.span.go(now.day); if (spec.hold) spec.hold(loc.row); table = viewSet(listEl, spec, env); } table.show(loc);
   }
   function move(n) { now.day = typeof n === "string" ? n : n ? turn(look(), now.day, n) : today(); aim = false; asideOff(); box.querySelectorAll(".cx-ev,.cx-m,.cx-r").forEach((e) => e.remove()); E = []; draw(); return load(); }
 
@@ -285,8 +284,8 @@ export function calView(host, spec, env) {
     tab: (el) => { if (!el.closest(".as-head")) return; const p = ((BX && BX.v && BX.v.panel) || [])[+el.dataset.i - 1]; side = p ? p.key : ""; aside(); }, asidex: asideOff, asideback: asideBack, asidemore: (el) => BX.v.more(el), owner: (el) => linkIn(Object.assign({ branch: here().branch }, BX.v.head().sub[+el.dataset.i].go)), addto: (el) => { const f = ghost || undefined; ghost = null; addAt(el.dataset.k, slot ? flEl.querySelector(".pv-pin") : headEl.querySelector('[data-k="add"]'), f); },
     tool: (el) => ({ search: () => findSet(!finding || !!q), settings: () => { tools = !tools; if (TOOLS.at()) TOOLS.open(null); else head(); }, print: printNow, add: () => addNow(el), aside: asideToggle })[el.dataset.k](),
     view: (el) => { const k = el.dataset.k, own = { save, reset }[k]; if (own) own(); else TOOLS.open(TOOLS.at() === k ? null : k); }, chipx: (el) => TOOLS.clear(el.dataset.k, +el.dataset.i),
-    expand: () => { const { from, ...to } = here(); env.go(Object.assign(to, { tab: side })); },   /* 개별 페이지 · 고치는 곳 */
-    origin: () => { const e = cur, s = source(e); if (planned(e) && m.table === "lessons") return keepOne(); if (s) env.go(Object.assign({}, s.to, { row: null, tab: "" }, e.plan ? { spot: { ev: e.id } } : {})); },
+    expand: () => { const { from, why, ...to } = here(); env.go(Object.assign(to, { tab: side })); },   /* 개별 페이지 · 고치는 곳 */
+    origin: () => { const s = source(cur); if (s) env.go(Object.assign({}, s.to, { row: null, tab: "" })); },
   });
   const undayed = dayClick(box, { quiet: () => !!pop || !!FC || !!TOOLS.at(), twice: () => adds().length > 0, go: dayGo });
   const away = (e) => { if (pop && !pop.contains(e.target) && !pop.from.contains(e.target)) popOff(); };
@@ -325,6 +324,6 @@ export function calView(host, spec, env) {
       let on = ready; if (loc.row == null && to && to !== now.day) { now.day = to; on = ready.then(() => move(now.day)); } if (ev) on.then(() => want(ev, tab, links, deepIn)); face(loc);
     },
     left: () => (table ? table.left() : 0), editing: () => !!FC || !!(BX && BX.v && BX.v.editing()) || !!(win && win.editing()) || (!listEl.hidden && table.editing()), back: (k) => { if (!listEl.hidden) table.back(k); else backTo(k); },
-    destroy() { dead = true; undayed(); DRAG.destroy(); popOff(); chipOff(); TOOLS.destroy(); TIP.off(); if (finding) findSet(false); if (win) win.close(); size.disconnect(); window.removeEventListener("pointerdown", away, true); window.removeEventListener("keydown", key); window.removeEventListener("focus", renew); window.removeEventListener(FRESH, renew); if (info) info.destroy(); boxEnd(); if (table) table.destroy(); host.innerHTML = ""; },
+    destroy() { dead = true; DO.destroy(); undayed(); DRAG.destroy(); popOff(); chipOff(); TOOLS.destroy(); TIP.off(); if (finding) findSet(false); if (win) win.close(); size.disconnect(); window.removeEventListener("pointerdown", away, true); window.removeEventListener("keydown", key); window.removeEventListener("focus", renew); window.removeEventListener(FRESH, renew); if (info) info.destroy(); boxEnd(); if (table) table.destroy(); host.innerHTML = ""; },
   };
 }

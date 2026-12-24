@@ -1,6 +1,6 @@
 // 서버 줄 묶음 — 보기(slice) 하나의 줄을 들고, 칸 고치기 · 줄 더하기 · 휴지통 · 되살리기를 창구 말로 바꿔 보낸다. 메뉴는 '어느 보기의 어느 칸인가'만 건네고 화면(page.js)은 약속만 받는다.
 //   serverRows(call, o) → { read(), rows() 지금 있는 줄, val(줄, 칸), cell(줄, 서버 칸 이름), busy(줄, 칸), save(묶음, 되돌림), add([값]), sync(줄들), preview(줄들), trash(줄들, 확인함), restore(줄들), run(말, 줄들), rowOf(서버 id) → 줄 열쇠, swap(칸, 앞 값, 새 값), src(줄, 칸) 고칠 서버 자리, watch(fn) }
-//     call = 창구 부르기(op 묶음 → Promise 답) · o = { view 보기 이름, self 지금 관의 한 줄만 읽음(관 id 가 든 열 이름), only { 열: id } 읽을 때마다 서버에서 거를 주인 · eq 줄 id 목록으로 거르는 열 이름(없으면 다시 읽을 때 보기를 통째로), where { 열: 값, not: { 열: 값 } } 늘 거는 조건, date 기간으로 거르는 열 · span { from, to } 지금 보는 기간(바꾸고 read) · range 거르지는 않고 서버에만 알릴 기간 · branch() 지금 관 id(줄을 읽을 때 늘 같이 보냄 — 거르기는 서버 몫 · 새 줄을 만들 때 — 관을 꼭 적는 표는 서버가 이 관으로 채움, 창구 판 158), table 서버 표, base() → 새 줄에 늘 붙는 값, cols { 칸: { as 글 ↔ 서버 값(CODEC 이름 또는 listCodec 이 낸 것, 없으면 글 그대로), to(글) → { v, why } as 대신, at 이어진 줄의 id 칸(그 칸의 src 는 이어진 표를 가리키므로 이 줄의 c 칸으로 고침), c 새 줄을 만들 때의 서버 칸 이름, also 같이 끄는 표시 칸(추정 — 값이 '2012(추정)' 이면 그 해 1월 1일로 넣고 켬) · alsoC 새 줄을 만들 때 그 표시 칸의 서버 이름 } } }
+//     call = 창구 부르기(op 묶음 → Promise 답) · o = { view 보기 이름, self 지금 관의 한 줄만 읽음(관 id 가 든 열 이름), only { 열: id } 읽을 때마다 서버에서 거를 주인 · eq 줄 id 목록으로 거르는 열 이름(없으면 다시 읽을 때 보기를 통째로), where { 열: 값, not: { 열: 값 } } 늘 거는 조건, plans 저장 전 줄도 받음("one" = id로 물을 때만) · hold() 목록 밖에서도 같이 읽을 줄, date 기간으로 거르는 열 · span { from, to } 지금 보는 기간(바꾸고 read) · range 거르지는 않고 서버에만 알릴 기간 · branch() 지금 관 id(줄을 읽을 때 늘 같이 보냄 — 거르기는 서버 몫 · 새 줄을 만들 때 — 관을 꼭 적는 표는 서버가 이 관으로 채움, 창구 판 158), table 서버 표, base() → 새 줄에 늘 붙는 값, cols { 칸: { as 글 ↔ 서버 값(CODEC 이름 또는 listCodec 이 낸 것, 없으면 글 그대로), to(글) → { v, why } as 대신, at 이어진 줄의 id 칸(그 칸의 src 는 이어진 표를 가리키므로 이 줄의 c 칸으로 고침), c 새 줄을 만들 때의 서버 칸 이름, also 같이 끄는 표시 칸(추정 — 값이 '2012(추정)' 이면 그 해 1월 1일로 넣고 켬) · alsoC 새 줄을 만들 때 그 표시 칸의 서버 이름 } } }
 //     read() → { ok, why, rows [줄 열쇠], names [서버가 준 칸 이름], sum 서버가 센 합(보기가 줄 때만), locked [어느 줄에서도 고칠 자리(src)가 없는 칸 — 권한으로 막힘] } · save([{ row, col, v }]) → { ok, why, net, lost [저장 못 한 칸의 번호] } · preview → { ok, why, lines [같이 휴지통으로 가는 것 — 글] }(아무것도 옮기지 않음 · 막힌 줄이 있거나 한 번에 옮길 수 있는 수를 넘으면 ok 아님) · trash → { ok, why, net, ask 확인 창에 넣을 것, done 실제로 옮긴 줄들 } · restore → { ok, why, net, done }
 //     add([값] 10줄까지) → { ok, why, rows [{ row, left 새 줄을 만들 때 못 넣는 칸 — 만든 뒤 save 로 }] 준 차례대로, net 연결 문제라 이어 보내지 않을 것, unsure 답을 못 받아 들어갔는지 알 수 없음 } — 한 묶음이라 모두 들어가거나 하나도 안 들어감. 차례를 기다리지 않고, 다시 읽지 않음(적은 값으로 보임) · sync(줄들) = 만든 줄들을 끝난 뒤 한 번 읽음
 //     run(말(서버 id 들) → 창구 말, 줄들) = 여러 칸을 함께 바꾸는 그 밖의 창구 말. 앞서 고친 칸의 답이 온 뒤에 보냄 → 서버 답 그대로(거절이면 { ok, why, net }) · 되물음(need_over)이 아니면 그 줄들을 다시 읽음
@@ -81,10 +81,12 @@ export function serverRows(call, o) {
   const inSpan = (get) => { const p = o.span; if (!p || !o.date) return true; const d = dayOf(get(o.date)); return d >= p.from && d <= p.to; };
   /* 교차표로 온 답({ rows, cols, cells: { '줄|열': [칸들] } })은 칸 하나를 줄 하나로 */
   const flat = (r) => (r.ok && r.cols ? Object.assign({}, r, { rows: Object.entries(r.cells).flatMap(([k, L]) => { const n = k.lastIndexOf("|"); return L.map((x, i) => ({ row: k + "|" + i, cells: Object.assign({ 학생: { v: k.slice(0, n) }, 날짜: { v: k.slice(n + 1) } }, x) })); }) }) : r);
-  const part = (eq, range) => ask(Object.assign({ op: "slice", name: o.view }, o.branch && { branch: o.branch() }, range ? { range, month: range.from.slice(0, 7) } : {}, eq || o.only ? { eq: Object.assign({}, o.only, eq) } : {})).then(flat);
+  const part = (eq, range) => ask(Object.assign({ op: "slice", name: o.view }, o.branch && { branch: o.branch() }, range ? { range, month: range.from.slice(0, 7) } : {}, eq || o.only ? { eq: Object.assign({}, o.only, eq) } : {}, o.plans && (o.plans !== "one" || eq || o.only) ? { plans: true } : {})).then(flat);
   const whole = (eq) => { const term = o.span || o.range; return term ? Promise.all(pieces(term).map((range) => part(eq, range))).then((A) => A.find((r) => !r.ok) || (A.length > 1 ? Object.assign({}, A[0], { rows: [...new Map(A.flatMap((r) => r.rows).map((x) => [x.row, x])).values()] }) : A[0])) : part(eq); };
   const warm = () => { if (!o.span && !o.self) part(); };   /* 줄보다 먼저 알아야 할 것을 기다리는 동안 줄도 같이 읽어 둠(답은 reads.mjs가 기억) */
-  const slice = (eq) => whole(eq).then((r) => (r.ok && (o.where || o.span) ? Object.assign({}, r, { rows: r.rows.filter((x) => { const get = (k) => plainText(x.cells[k]); return fits(get) && inSpan(get); }) }) : r));
+  /* hold = 목록에 없어도 같이 읽을 줄 하나({ 열: id }) — 기간 · 조건으로 거르지 않음 */
+  const extra = (r) => { const h = r.ok && o.hold && o.hold(), id = h && Object.values(h)[0]; return !h || r.rows.some((x) => x.row === id) ? r : part(h).then((q) => (q.ok ? Object.assign({}, r, { rows: r.rows.concat(q.rows) }) : r)); };
+  const slice = (eq) => whole(eq).then((r) => (r.ok && (o.where || o.span) ? Object.assign({}, r, { rows: r.rows.filter((x) => { const get = (k) => plainText(x.cells[k]); return fits(get) && inSpan(get); }) }) : r)).then(extra);
   function again(rows) {
     rows.forEach((r) => stale.delete(r));
     const parts = o.eq ? [] : [slice()]; if (o.eq) for (let n = 0; n < rows.length; n += MANY) parts.push(slice({ [o.eq]: rows.slice(n, n + MANY).map(idOf) }));   /* 한 줄씩 나란히 부르면 서버가 크게 느려짐(판 134) */
@@ -127,7 +129,9 @@ export function serverRows(call, o) {
     }
     return { L };
   }
-  function save(list, back) {
+  const even = (col, v) => (o.cols[col] && o.cols[col].snap ? o.cols[col].snap(v) : v);
+  function save(list0, back) {
+    const list = list0.map((x) => Object.assign({}, x, { v: even(x.col, x.v) }));
     list.forEach((x) => { const k = at(x.row, x.col); pend.set(k, (pend.get(k) || 0) + 1); if (D.has(x.row)) D.get(x.row)[x.col] = x.v; });
     return line(async () => {
       const rows = [...new Set(list.map((x) => x.row))], old = rows.filter((r) => stale.has(r) || !Object.keys(raw.get(r) || {}).length); if (old.length) await again(old);
@@ -162,7 +166,7 @@ export function serverRows(call, o) {
   /* 적은 값 → 서버 값(빈 칸은 뺌 · 새 줄에 넣을 서버 칸이 없는 칸은 left 로) */
   function values(v) {
     const out = {}, left = [], ties = o.tie ? [[o.tie, o.tie.id]] : [];
-    for (const k of Object.keys(v)) { const c = o.cols[k]; if (!c || v[k] === "" || v[k] == null || v[k] === false) continue; if (c.tie) { const z = retie(c.tie, [], v[k]); if (z.why) return z; z.add.forEach((id) => ties.push([c.tie, id])); continue; } if (!c.c) { left.push(k); continue; } const z = toSrv(k, v[k]); if (z.why) return { why: z.why }; if (z.v != null) out[c.c] = z.v; if (z.est) out[c.alsoC] = "true"; }
+    for (const k of Object.keys(v)) { const c = o.cols[k]; if (!c || v[k] === "" || v[k] == null || v[k] === false) continue; if (c.tie) { const z = retie(c.tie, [], v[k]); if (z.why) return z; z.add.forEach((id) => ties.push([c.tie, id])); continue; } if (!c.c) { left.push(k); continue; } const z = toSrv(k, even(k, v[k])); if (z.why) return { why: z.why }; if (z.v != null) out[c.c] = z.v; if (z.est) out[c.alsoC] = "true"; }
     return { out, left, ties };
   }
   /* 보냈는데 답을 못 받음 = 들어갔는지 모름(unsure). 보내기 전에 막힌 것(연결 없음 · 로그인 끊김) · 서버의 거절 = 들어가지 않음 */

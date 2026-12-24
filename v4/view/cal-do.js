@@ -11,19 +11,27 @@ import { editWin } from "./cal-form.js";
 
 export function calDo(o) {
   const { m, form, env } = o, C = seats(m), undo = [], redo = []; let tail = Promise.resolve();
-  const own = (e) => !!m.table && e.src.t === m.table && !e.plan && !!form(m.key), hist = () => env.hist({ undo: undo.length > 0, redo: redo.length > 0 });
+  const own = (e) => !!m.table && e.src.t === m.table && !e.plan && !!form(m.key), hist = () => { tidy(); env.hist({ undo: undo.length > 0, redo: redo.length > 0 }); };
+  /* 닫은 보조창에서 고친 것 = 그 창을 화면에서만 떼고 살려 두었다가(ride { hist, back, destroy }) 되돌릴 차례가 오면 그 창이 되돌림. 되돌릴 것 · 다시 할 것이 없어지면 차례에서 빠짐 */
+  const rides = new Set(), can = (r, k) => !(k === "redo" && r.shut) && !!(r.hist() || {})[k];
+  function tidy() { [[undo, "undo"], [redo, "redo"]].forEach(([L, k]) => { for (let n = L.length - 1; n >= 0; n--) if (L[n].ride && !can(L[n].ride, k)) L.splice(n, 1); rides.forEach((r) => { if (can(r, k) && !L.some((x) => x.ride === r)) L.push({ ride: r }); }); }); }
+  const gone = (r) => { rides.delete(r); [undo, redo].forEach((L) => { for (let n = L.length - 1; n >= 0; n--) if (L[n].ride === r) L.splice(n, 1); }); r.destroy(); };
+  function ride(r) { redo.length = 0; rides.forEach((x) => { x.shut = true; }); rides.add(r); if (rides.size > 6) gone(rides.values().next().value); hist(); }
   const line = (job) => { const p = tail.then(job); tail = p.catch(() => {}); return p; };   /* 앞 일이 끝난 다음에 */
   /* 걸음의 day = 지금 그 줄이 있는 날(되돌릴 때 읽음) · from = 옮기기 전의 날(다시 할 때 읽음) */
   /* 그 줄이 든 기간을 읽은 명세(못 읽으면 알리고 없음) */
-  async function ready(day) { const F = form(m.key, day), r = await F.load(); if (r.ok) return F; env.notice(r.why); return null; }
-  const kept = (step) => { undo.push(step); redo.length = 0; hist(); }, again = (text) => env.notice(text, () => back("was"));
+  async function ready(day, key = m.key) { const F = form(key, day), r = await F.load(); if (r.ok) return F; env.notice(r.why); return null; }
+  const kept = (step) => { o.park(); undo.push(step); redo.length = 0; rides.forEach((r) => { r.shut = true; }); hist(); }, again = (text) => env.notice(text, () => back("was"));
   /* 보기 설정의 걸음 { name, look(되돌리기인가), on 이어 친 것 } — 저장이 없어 기간을 읽지 않음. 이어 친 글 · 확대는 앞 걸음에 합침 */
   function looked(step) { const x = undo[undo.length - 1]; if (step.on && x && x.on === step.on && !redo.length) x.now = step.now; else { undo.push(step); redo.length = 0; } hist(); }
   const back = (k) => line(async () => {
     const [from, to] = k === "was" ? [undo, redo] : [redo, undo], z = from[from.length - 1]; if (z && z.look) { from.pop(); to.push(z); z.look(z[k]); hist(); return env.notice((k === "was" ? "되돌림 · " : "다시 함 · ") + z.name); }
-    const x = z, F = x && (await ready(k === "was" ? x.day : x.from || x.day)); if (!F) return;
+    if (z && z.ride) { if (k === "was") z.ride.shut = false; z.ride.back(k); return hist(); }
+    const x = z, F = x && (await ready(k === "was" ? x.day : x.from || x.day, x.key)); if (!F) return;
     const r = await x.go(F, k === "was"); if (!r.net) from.pop(); if (r.ok) to.push(x); hist(); env.notice(r.ok ? (k === "was" ? "되돌림 · " : "다시 함 · ") + x.name : r.why); return o.load();
   });
+  /* 추가한 줄 — 되돌리면 휴지통, 다시 하면 되살림. 삭제할 수 없는 자료(비용)는 뺌 */
+  function added(row, key, day) { const F = form(key, day); if (F && F.drop) kept({ name: F.noun + " 추가", key, day, go: (G, un) => (un ? G.trash([row], true) : G.restore([row])) }); }
   const move = (e, z) => { o.set(e, z); return line(async () => {
     const F = await ready(e.from), row = "srv:" + e.src.id, L = F ? changes(C, (k) => F.value(row, k), z).map((x) => Object.assign({ row }, x)) : [], r = F ? await F.save(L) : {};
     if (F && !r.ok) env.notice(r.why); if (r.ok && L.length) { kept({ name: e.title, day: z.from, from: e.from, go: (G, un) => G.save(L.map((x) => ({ row, col: x.col, v: un ? x.was : x.v })), un) }); again("'" + e.title + "' · " + [dayName(z.from) + (z.to > z.from ? " ~ " + dayName(z.to) : ""), clock(z.s) + (z.e != null ? "–" + clock(z.e) : "")].filter(Boolean).join(" ")); }
@@ -40,5 +48,5 @@ export function calDo(o) {
     pick.open = () => o.open(e); pick.fix = () => editWin(o.home, o.pin(at), { form: F, row, notice: env.notice, done: o.load, gone: o.load }); pick.drop = () => run(e, row, F, { done: F.drop.done, run: (rows, sure) => F.trash(rows, sure), back: (items, rows, un) => (un ? F.restore(rows) : F.trash(rows, true)) });
     popMenu(Object.assign({ label: e.title + " 일정 메뉴", pick: (k) => pick[k](), items: [{ k: "open", icon: "openout", label: "열기", sub: "보조창" }].concat(o.fixes(e) ? { k: "fix", icon: "edit", label: "고치기" } : [], jobs.map((j, n) => ({ k: "job" + n, icon: j.icon, label: j.label, red: j.danger, line: n === 0 })), F.drop ? [{ k: "drop", icon: "trash", label: F.drop.label, sub: F.drop.sub, line: true }] : []) }, at));
   }
-  return { looked, own, grab: (e) => (C.from && own(e) ? { time: !!C.s, stop: !!C.e, days: !!C.to } : null), move, menu, back, hist };
+  return { looked, added, ride, destroy() { [...rides].forEach(gone); }, own, grab: (e) => (C.from && own(e) ? { time: !!C.s, stop: !!C.e, days: !!C.to } : null), move, menu, back, hist };
 }

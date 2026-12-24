@@ -5,6 +5,7 @@ import { clean, digit, frame, turn, walk, zoom } from "./look.mjs";
 import { card, columns, groupKeys, propName, ranked, sift, toolChips, valueOf } from "./props.mjs";
 import { WHOLE, painter, tints, editor, events, homes, needs, subsOf, tones, tops, withClasses } from "./source.mjs";
 import { optionLists } from "../server/options.mjs";
+import { homeOf } from "../menus/fields.mjs";
 
 const D = weekOf("2026-12-23"), e = (title, from, o) => Object.assign({ id: title, title, from, to: from, s: null, e: null, pri: 0, tone: [] }, o), H = (h) => h * 60;
 test("한 주 = 월요일부터 · 달 = 그 달이 걸친 주만", () => {
@@ -136,4 +137,10 @@ test('겹친 수업: 읽히는 칸만 나란히, 넘치면 시작이 같은 것�
   const F = fold(L, 2); assert.deepEqual(F.map((x) => [x.e.title, x.i, x.n, x.top, x.bottom]), [['a', 0, 2, 900, 1000], ['+2개', 1, 2, 900, 960], ['d', 1, 2, 960, 1060], ['f', 0, 1, 1200, 1260]]);
   const M = fold(split([[960, 1050], [960, 1050], [960, 1020], [990, 1080], [1020, 1110]].map(([s, e], i) => ({ id: 'm' + i, title: 'm' + i, s, e })), false), 2).filter((x) => x.i === 1).sort((a, b) => a.top - b.top); M.forEach((x, i) => assert.ok(!M[i + 1] || x.bottom <= M[i + 1].top));   /* 마지막 칸끼리 서로 덮지 않음 */
   assert.equal(F[1].e.id, 'b,c'); assert.equal(F[1].e.list.length, 2);
+});
+test("일정을 누르면 열 자료는 서버가 정한 것(대표 261225 일정 바로 열기): 저장 전 수업도 저장될 때의 그 수업 · 날짜가 그 자료의 속성이면 까닭과 날짜 · 볼 수 없는 메뉴면 없음", () => {
+  const M = Object.fromEntries(["수업/수업일정", "학생/학생 목록", "직원/직원 목록"].map((key) => [key, { key, view: "보기", fields: [{ key: "이름" }] }])), at = (k) => M[k] || null, m = { key: WHOLE, view: "통합캘린더", chips: ["학원", "수업"] };
+  const door = (menu, id, why) => ({ door: Object.assign({ menu, id }, why && { why: true }) }), run = (at2) => events(m, { "옵션항목": OPT, "수업목록": rows([{ row: "l1", 이름: null, 날짜: "2026-12-22" }]), "통합캘린더": { ok: true, rows: [all("수업", "timetables", "t1", { planned: true, row: "l9" }), all("수업", "lessons", "l1", door("수업/수업일정", "l1")), all("생일", "students", "s1", door("학생/학생 목록", "s1", true)), all("휴직", "staff_leaves", "v1", { open: true, ...door("직원/직원 목록", "p1", true) }), all("휴원", "enrollment_pauses", "z1", { end: "2026-12-24", ...door("클래스/수강학생", "n1", true) }), all("결제", "cash_entries", "c1")] } }, O).map((e) => { const h = homeOf(m, at2, e); return [e.id === "l9" || e.id === "l1" ? e.id : "", h && [h.key, h.row, h.day, h.why || ""].join(" | ")]; });
+  assert.deepEqual(run(at), [["l9", "수업/수업일정 | srv:l9 | 2026-12-22 | "], ["l1", "수업/수업일정 | srv:l1 | 2026-12-22 | "], ["", "학생/학생 목록 | srv:s1 | 2026-12-22 | 생일 · 12월 22일(화)"], ["", "직원/직원 목록 | srv:p1 | 2026-12-22 | 휴직 · 12월 22일(화) ~"], ["", null], ["", null]]);
+  assert.equal(homeOf({ key: "운영/운영일정", table: "events", view: "일정목록", fields: [{ key: "제목" }] }, at, { src: { t: "events", id: "e2" }, from: "2026-12-22", to: "2026-12-22" }).row, "srv:e2");   /* 자기 목록에만 있는 줄 */
 });

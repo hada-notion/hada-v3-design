@@ -143,3 +143,8 @@ test('우선연락처: 고른 보호자의 우선 칸만 켬 · 이미 우선이
   sent.length = 0; assert.equal((await S.save(put('s1', '우선연락', '기타 0003'))).ok, true); assert.deepEqual(sent.filter((q) => q.op === 'edits').map((q) => q.items), [[{ src: { t: 'guardian_contacts', id: 'g2', c: 'is_primary' }, value: 'true', expect: 'false' }]]);
   await idle(); sent.length = 0; assert.equal((await S.save(put('s1', '우선연락', '어머니'))).ok, true); assert.equal(sent.filter((q) => q.op === 'edits').length, 0); assert.equal((await S.save(put('s1', '우선연락', ''))).ok, false);
 });
+test('저장 전 줄(plans)은 id로 물을 때만 · 목록 밖의 줄(hold)은 한 번 더 물어 같이 · 있으면 묻지 않음', async () => {
+  const sent = []; let held = 'l9'; const R = (id) => ({ row: id, cells: { 날짜: { v: '2027-01-05' } } });
+  const S = serverRows(async (q) => { sent.push([q.eq ? q.eq.수업id : '목록', !!q.plans]); return { ok: true, rows: q.eq ? [R(q.eq.수업id)] : [Object.assign(R('l1'), { cells: { 날짜: { v: '2026-12-22' } } })] }; }, { view: '수업목록', plans: 'one', hold: () => (held ? { 수업id: held } : null), date: '날짜', span: { from: '2026-12-21', to: '2026-12-27' }, cols: { 날짜: {} } });
+  assert.deepEqual((await S.read()).rows, ['srv:l1', 'srv:l9']); held = 'l1'; assert.deepEqual((await S.read()).rows, ['srv:l1']); assert.deepEqual(sent, [['목록', false], ['l9', true], ['목록', false]]);
+});

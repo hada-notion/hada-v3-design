@@ -38,5 +38,5 @@ export function asidePart(body, D, o) {
 export function asidePage(body, open, hk) {
   style(sideCss); const el = document.createElement("div"); el.className = "sc pages"; body.appendChild(el); el.addEventListener("click", (e) => e.stopPropagation());   /* 이 안의 단추(추가 · 돌아가기 · 닫기)는 이 안의 페이지만 받음 — 바깥 페이지도 같은 이름표를 들음 */
   const { pg, off, day } = open(el, hk);
-  return { back: () => pg.asideOpen() && (pg.asideBack(), true), spot: () => (pg.asideOpen() ? pg.spot() : null), seat: (p) => pg.ready(pg.tab()).then(() => pg.seat(p)), day, hist: () => pg.hist(), adds: pg.adds, pull: pg.pull, undo: pg.back, save: pg.saveView, left: pg.left, editing: pg.editing, here: pg.here, peers: pg.peers, destroy() { off(); pg.destroy(); el.remove(); } };
+  return { back: () => pg.asideOpen() && (pg.asideBack(), true), spot: () => (pg.asideOpen() ? pg.spot() : null), seat: (p) => pg.ready(pg.tab()).then(() => pg.seat(p)), day, hist: () => pg.hist(), adds: pg.adds, pull: pg.pull, undo: pg.back, save: pg.saveView, left: pg.left, editing: pg.editing, here: pg.here, hide() { el.remove(); }, peers: pg.peers, destroy() { off(); pg.destroy(); el.remove(); } };
 }

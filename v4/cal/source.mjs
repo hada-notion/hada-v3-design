@@ -1,5 +1,5 @@
 // 서버 줄 → 캘린더 일정. 보기마다 어느 칸이 무엇인지 여기 표 하나로 정하고, 그 밖은 메뉴 구성(server/menu-spec.mjs)이 준 것만 쓴다.
-//   needs(고른 분류들 — 없으면 모두) → 읽을 보기 이름들 · homes(메뉴 구성) → 처음 켜 둘 분류들 · events(메뉴 구성, { 보기: 답 }, 옵션, at(메뉴 key) → 구성) → [{ id, top 분류, sub 세부(수업 = 클래스, 여럿이면 subs 에 하나씩), made 수업의 정규 · 보강 · 휴강, title, more 이름 뒤 흐린 글, from, to, s, e, off 휴강, plan 아직 줄이 없는 회차(고치는 길만 다름), sum 요약, info { 속성 이름: 값 }(props.mjs), src { t, id }, cell(칸), who [매인 학생 id], pri 옵션 순서(분류 → 세부) }]
+//   needs(고른 분류들 — 없으면 모두) → 읽을 보기 이름들 · homes(메뉴 구성) → 처음 켜 둘 분류들 · events(메뉴 구성, { 보기: 답 }, 옵션, at(메뉴 key) → 구성) → [{ id, top 분류, sub 세부(수업 = 클래스, 여럿이면 subs 에 하나씩), made 수업의 정규 · 보강 · 휴강, title, more 이름 뒤 흐린 글, from, to, s, e, off 휴강, plan 아직 줄이 없는 회차(고치는 길만 다름), sum 요약, info { 속성 이름: 값 }(props.mjs), src { t, id }, door { menu, id, why } 누르면 열 자료(서버가 정함), cell(칸), who [매인 학생 id], pri 옵션 순서(분류 → 세부) }]
 //   옵션 = server/options.mjs optionLists 가 준 것 · tones(옵션, 일정들) → (일정, 분류의 색인가) → 색 이름
 //   tops(옵션) · subsOf(옵션, 일정들, 고른 분류들) → 필터 칩의 선택지 [{ v, t, c, group }] 옵션 순서대로
 //   editor(옵션, 목록들, 바뀜) → 고르기 판의 edit(색 · 순서) 또는 null — 목록이 여럿이면 바뀐 값이 든 목록만 고침. TOP = 분류의 목록, TAG = 분류마다 세부의 목록
@@ -76,9 +76,9 @@ function fromList(view, m, x, work, look, names, many) {
 /* 아직 줄이 없는 수업(시간표에서 나온 회차)도 저장된 수업과 똑같이 보임(대표 261224) — 정규 · 보강 · 담당 · 강의실은 그 시간표 줄의 것 */
 function fromSlot(x, names, many) { if (!x) return {}; const at = get(x), who = { 담당: at("강사"), 클래스: at("클래스"), 영역: at("영역"), 수업종류: at("구분"), 강의실: at("강의실") }; return { ...classed(at, names, at("보강시간") === "true" ? "보강" : "정규", [who.담당, who.강의실], many), info: who, cell: (k) => (k in who ? who[k] : at(k)) }; }
 function fromAll(x, twin, slots, names, linked, many) {
-  const t = x.src.t, stamp = /\d:\d\d/.test(x.date), day = dayOf(x.date), y = twin[x.src.id], who = [].concat(x.student || []); if (y) return Object.assign({}, y, { who });
+  const t = x.src.t, stamp = /\d:\d\d/.test(x.date), day = dayOf(x.date), y = twin[x.src.id], who = [].concat(x.student || []), door = x.planned && x.row ? { menu: TWIN["수업목록"].home, id: x.row } : x.door; if (y) return Object.assign({}, y, { who, door });   /* 저장 전 수업의 row = 저장되면 가질 id */
   const d = stamp ? new Date(x.date.replace(" ", "T").replace(/([+-]\d{2})$/, "$1:00")) : null, extra = x.extra || {}, top = FROM[t]; if (!top) return null;
-  return { who, id: [t, x.src.id, x.src.c || "", day].join(":"), src: { t, id: x.src.id }, top, sub: NAME[t + ":" + x.kind] || (top === "수업" ? NONE : x.kind), title: (t === "leave_requests" ? String(x.title || "").replace(/ \d{4}-\d\d-\d\d$/, "") : x.title) || x.kind, more: ["학생", "재무", "근무"].includes(top) ? NAME[t + ":" + x.kind] || x.kind : "",   /* 제목이 사람 이름이라 무슨 일정인지 같이 */
+  return { who, door, id: x.planned && x.row ? x.row : [t, x.src.id, x.src.c || "", day].join(":"), src: { t, id: x.src.id }, top, sub: NAME[t + ":" + x.kind] || (top === "수업" ? NONE : x.kind), title: (t === "leave_requests" ? String(x.title || "").replace(/ \d{4}-\d\d-\d\d$/, "") : x.title) || x.kind, more: ["학생", "재무", "근무"].includes(top) ? NAME[t + ":" + x.kind] || x.kind : "",   /* 제목이 사람 이름이라 무슨 일정인지 같이 */
     from: day, to: x.open ? "9999-12-31" : dayOf(x.end) || day, open: !!x.open,   /* open = 끝나는 날이 없는 일정(휴직) */
     s: d ? d.getHours() * 60 + d.getMinutes() : minutes(extra.start_time), e: minutes(extra.end_time), off: extra.cancelled === "true", plan: !!x.planned, sum: "", info: top === "근무" ? { 담당: x.title || "" } : {}, cell: () => "", ...(t === "timetables" ? Object.assign(fromSlot(slots.get(x.src.id), names, many), { who: linked(x.src.id, day) }) : {}) };
 }
