@@ -2,9 +2,9 @@
 //   env.start() 이 기기에 둔 값으로 먼저 입힘(첫 화면부터) · read(창구) → Promise 창구 값을 입힘 { ok, why, moved 달력의 한 주나 시각이 바뀜 } · ready() 창구 값을 읽었나
 //   env.of(항목) → 지금 값(글자) · put(창구, 항목, 값) → Promise{ ok, why } 바로 입히고 저장, 거절이면 되돌림
 // 규칙: 서버 저장소 docs/결정/화면/환경-설정-항목.md · 값은 모두 글자
-import { hoursAt } from "../cal/logic.mjs?v=d50dcda6";
-import { weekFrom } from "../core/span.mjs?v=d50dcda6";
-import { zoomTo } from "./zoom.js?v=d50dcda6";
+import { hoursAt } from "../cal/logic.mjs?v=1789d17d";
+import { weekFrom } from "../core/span.mjs?v=1789d17d";
+import { zoomTo } from "./zoom.js?v=1789d17d";
 const KEEP = "hada-v4-env", ZOOM = { small: 0.9, normal: 1, large: 1.15, huge: 1.3 }, HERE = "기기", CAL = ["week_start", "hour_from", "hour_to"];   /* CAL = 달력이 쓰는 학원 값 */
 const kept = () => { try { return JSON.parse(localStorage.getItem(KEEP)) || {}; } catch (e) { return {}; } };
 let here = kept(), got = null;   /* here = 기기 값 + 지난번에 본 달력 값 · got = 창구가 준 값 */

@@ -1,8 +1,8 @@
 // 읽는 보기 — 격자 · 교차표처럼 글로 다 그려 넣는 보기를 표(table/draw.js)와 같은 이음새로 감싼다. 어느 메뉴 · 어떤 모양인지 모른다.
 //   plain(box, o) → { send, redraw, focus, show, state, slots, chips, destroy } · o = { rows, cols, noun, name 보기 이름, lead 줄을 고를 때의 열, draw(줄들, 보기 상태) → 글(줄 하나 = data-id), groupMax 묶을 수 있는 단계(없으면 0), top(box) 처음 한 번 굴릴 자리, after() 그릴 때마다, link 다른 자료를 가리키는 열, tool(box) → { destroy } 그 보기만의 고치기 있으면, onSel, fx }
 //   누름 = 고르고 보조창 · 한 번 더 = 그 자료로(link) · 방향키 = 앞 · 뒤 줄 · Enter · Space = 보조창 · Esc = 풂 · Ctrl+Z · Ctrl+Y · 우클릭 = 줄 메뉴
-import * as T from "../table/logic.mjs?v=d50dcda6";
-import { css, put, style } from "../core/dom.js?v=d50dcda6";
+import * as T from "../table/logic.mjs?v=1789d17d";
+import { css, put, style } from "../core/dom.js?v=1789d17d";
 const plainCss = css`
 .pn{height:100%;box-sizing:border-box;display:flex;flex-direction:column;overflow:auto;outline:none}
 `;
