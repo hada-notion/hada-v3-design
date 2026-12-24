@@ -16,7 +16,7 @@ import { twins } from "./twins.mjs";
 
 const RO = "여기서는 보기만 합니다", KIND = [[/_on$|_date$|_(start|end)$/, "날짜"], [/_month$/, "달"], [/_at$/, "날짜시각"]];
 export function partList(key, P, X) {
-  const A = P.add, names = P.names || {}, label = (k) => names[k] || k, fields = (A && A.fields) || [], file = !!(P.open || (A && A.file)), fieldOf = (k) => fields.find((f) => f.name === label(k) || f.key === k);
+  const A = P.add, names = P.names || {}, label = (k) => names[k] || k, fields = (A && A.fields) || P.forms || [], file = !!(P.open || (A && A.file)), fieldOf = (k) => fields.find((f) => f.name === label(k) || f.key === k);
   const send = (op) => Promise.resolve(X.call(op)).then((r) => (r && r.ok ? r : { ok: false, why: say(r ? r.why : "net"), net: !r || r.why === "net" }), () => ({ ok: false, why: say("net"), net: true }));
   /* 고르는 줄 = 이 줄의 주인의 것만(구성의 mine [열] — 앞의 열이 비면 다음 열) */
   const ownOnly = (L, row) => { const col = L.find((k) => X.cell(row, k)) || L[0]; return { col, is: [X.cell(row, col)] }; };
