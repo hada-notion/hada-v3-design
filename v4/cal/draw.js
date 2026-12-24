@@ -3,7 +3,7 @@
 //     일정 = logic.mjs 의 것 + { id, title, more 흐린 글, tone [바탕, 글자, 띠] 값 이름, off 휴강 } · listHtml(제목, 일정들) → '+n개 더보기' 판
 //   stackHtml({ days, E, today }) 날마다 위아래로 쌓기(시간순, 줄을 맞추지 않음) · pile(일정들, 흐린 글도 적는가) 쌓은 카드들
 //   yearHtml({ day, today, at, E, max 한 달에 보일 줄 수 }) 달마다 한 줄 · 가는 막대 · agendaHtml({ from, to 보는 기간, today, at, E, none }) 날짜마다 한 묶음 — 기간 앞에서 이어진 일정은 첫날에
-//     none = 머리 아래 한 줄(목록의 빈 말 · 찾는 중의 안내 — 월간 · 주간은 빈 칸으로 알 수 있어 없음, 대표 261223) · 눌림 이름(data-pg): day(data-day) 날짜 숫자 → 그 주 · ev(data-id) 일정 · bundle(data-id) 묶음 · more(data-day) 더보기
+//     none = 머리 아래 한 줄(목록의 빈 말 · 찾는 중의 안내 — 월간 · 주간은 빈 칸으로 알 수 있어 없음, 대표 261223) · 눌림 이름(data-pg): day(data-day) 날짜 숫자 → 그 날 하루(still = 단추 아님) · ev(data-id) 일정 · bundle(data-id) 묶음 · more(data-day) 더보기
 // 모양 원본: tools/parts/tpl/cal-month.html · cal-week.html(왼쪽 띠 3 + 연한 바탕 · 제목 굵게 · 날짜 동그라미 24 · 시각 칸 64 · 이어지는 막대 ‹ ›) · tools/menus/parts/cal-lib.js
 // 규칙: 겹침 = 주간 나란히(통합일정의 수업은 하나로 묶음 — 대표 261223) · 월간 넘침 = '+n개 더보기' · 타임라인 0~24시가 화면에 가득(서버 저장소 docs/결정/화면/캘린더-눈금-간격.md) · 띠 + 바탕, 점 없음
 import { css, esc } from "../core/dom.js";
@@ -123,7 +123,7 @@ button.cx-n:hover{background:var(--회색-2)}
 .cx-pl i{margin-left:var(--간격-기본)}
 `;
 export const DOW = ["일", "월", "화", "수", "목", "금", "토"], dow = weekday;
-const hue = (n) => (n === 0 ? " sun" : n === 6 ? " sat" : ""), num = (d, o, go) => (go ? '<button type="button" data-pg="day" data-day="' + d + '" title="이 주 보기" aria-label="' + dayName(d) + ' 주간 보기"' : "<span") + ' class="cx-n' + (d === o.today ? " now" : hue(dow(d))) + (d === o.at ? " at" : "") + '">' + Number(d.slice(8)) + (go ? "</button>" : "</span>");
+const hue = (n) => (n === 0 ? " sun" : n === 6 ? " sat" : ""), num = (d, o, go) => (go ? '<button type="button" data-pg="day" data-day="' + d + '" title="하루 보기" aria-label="' + dayName(d) + ' 하루 보기"' : "<span") + ' class="cx-n' + (d === o.today ? " now" : hue(dow(d))) + (d === o.at ? " at" : "") + '">' + Number(d.slice(8)) + (go ? "</button>" : "</span>");
 const none = (o) => (o.none ? '<div class="cx-e" role="status">' + esc(o.none) + "</div>" : "");   /* 판은 지우지 않고 머리 아래 한 줄 */
 /* 주를 넘는 막대(대표 261223): 띠는 시작하는 주에만, 이어지는 쪽에 띠 색 화살표와 기간 — 시작 줄은 '~끝', 이어진 줄은 '시작 – 끝' */
 const md = (d) => d.slice(5).replace("-", "."), term = (b, how) => (!how ? "" : b.e.open ? md(b.e.from) + " –" : how === 2 && !b.prev && !b.next && b.e.to > b.e.from ? md(b.e.from) + " – " + md(b.e.to) : b.prev ? md(b.e.from) + " – " + md(b.e.to) : b.next ? "~" + md(b.e.to) : "");
@@ -148,7 +148,7 @@ export const monthHtml = (o) => '<div class="cx" data-part="월간"' + grid(o.L.
   monthWeeks(o.day, o.L.wk, o.L.md).map((days) => '<div class="cx-w">' + cells(days, (d) => (o.L.wk < 5 || d.slice(0, 7) === o.day.slice(0, 7) ? "" : " out"), (d) => num(d, o, !o.still)) + bars(o.E, days, o.max, 2, o.L) + "</div>").join("") + "</div>";
 export function weekHtml(o) {
   const days = weekOf(o.day, o.L.wd), timed = (e) => e.s != null && e.from === e.to, [h0, h1] = hourSpan(o.E.filter((e) => timed(e) && days.includes(e.from))), at = (m) => ((m - h0) / (h1 - h0)).toFixed(4), loose = o.E.filter((e) => !timed(e) && days.some((d) => e.from <= d && e.to >= d));   /* 시각이 없는 일정 — 없으면 줄도 없음(대표 261224) */
-  return '<div class="cx week" data-part="주간"' + grid(days.length) + '><div class="cx-s"><div class="cx-h">' + days.map((d) => '<div class="cx-d' + hue(dow(d)) + '">' + DOW[dow(d)] + num(d, o) + "</div>").join("") + "</div>" +
+  return '<div class="cx week" data-part="주간"' + grid(days.length) + '><div class="cx-s"><div class="cx-h">' + days.map((d) => '<div class="cx-d' + hue(dow(d)) + '">' + DOW[dow(d)] + num(d, o, !o.still && days.length > 1) + "</div>").join("") + "</div>" +
     (!loose.length ? "" : '<div class="cx-a"><div class="cx-w">' + cells(days, () => "", () => "") + bars(loose, days, o.max, 1, o.L) + "</div></div>") + none(o) + "</div>" +
     '<div class="cx-t" data-from="' + h0 + '" data-to="' + h1 + '" style="--hours:' + (h1 - h0) / HOUR + '">' + Array.from({ length: (h1 - h0) / o.L.gap }, (_, i) => h0 + i * o.L.gap).map((t) => '<div class="cx-o' + (t % HOUR ? ' sub" style="--s:' + at(t) + '">' : '" style="--s:' + at(t) + '"><span>' + t / HOUR + ":00</span>") + "</div>").join("") +
     days.map((d) => '<div class="cx-x"' + ' data-day="' + d + '"' + ">" + split(onDay(o.E.filter(timed), d), o.L.sort.length > 0).map((x) => block(x.e, "cx-k", "--s:" + at(x.top) + ";--e:" + at(x.bottom) + ";--i:" + x.i + ";--n:" + x.n + ";", face(x.e, hours(x.e, o.L.time)))).join("") + (d === o.today && o.now >= h0 && o.now <= h1 ? '<div class="cx-l" style="--s:' + at(o.now) + '"></div>' : "") + "</div>").join("") + "</div></div>";
@@ -164,7 +164,7 @@ export const hourPos = (t, m) => (m - t.dataset.from) / (t.dataset.to - t.datase
 export const hourIn = (t, y) => Number(t.dataset.from) + y * (t.dataset.to - t.dataset.from);
 export const yearHtml = (o) => '<div class="cx" data-part="연간">' + Array.from({ length: 12 }, (_, i) => o.day.slice(0, 4) + "-" + String(i + 1).padStart(2, "0") + "-01").map((first, i) => {
   const { to } = span("month", first), days = Array.from({ length: +to.slice(8) }, (_, n) => step("day", first, n));
-  return '<div class="cx-y"><b>' + (i + 1) + '월</b><div class="cx-w"' + grid(31) + ">" + cells(days, (d) => (dow(d) % 6 ? "" : " we"), (d) => num(d, o, true)) + bars(o.E, days, o.max, 2, {}, true) + "</div></div>";
+  return '<div class="cx-y"><b>' + (i + 1) + '월</b><div class="cx-w"' + grid(31) + ">" + cells(days, (d) => (dow(d) % 6 ? "" : " we"), (d) => num(d, o, !o.still)) + bars(o.E, days, o.max, 2, {}, true) + "</div></div>";
 }).join("") + "</div>";
 export function agendaHtml(o) {
   const M = new Map(); o.E.filter((e) => e.to >= o.from && e.from <= o.to).forEach((e) => { const d = e.from < o.from ? o.from : e.from; M.set(d, (M.get(d) || []).concat(e)); });
