@@ -92,17 +92,19 @@ export function filterPop(box, o) {
     PF = pick0 ? propFind(box.firstChild, back) : null; if (PF) PF.focus(); if (inputs[at]) inputs[at].inp.el.focus({ preventScroll: true });
   }
   function sync() { const f = o.get(); if (quiet || f === F) return; F = f; adding = false; draw(); }
-  on(box, "click", "data-fp", {
+  /* 같은 자리(box)에 다시 열리므로, 닫은 창은 더 듣지 않음 — 옛 내용으로 덮어쓰지 않게 */
+  let gone = false; const mine = (m) => Object.fromEntries(Object.entries(m).map(([k, f]) => [k, (el) => gone || f(el)]));
+  on(box, "click", "data-fp", mine({
     del: (el) => { const i = +el.closest(".fp-r").dataset.i; put({ any: F.any, rules: F.rules.filter((_, n) => n !== i) }); },
     add: () => { adding = true; draw(); }, adv: () => { adv = true; draw(); }, basic: () => { adv = false; draw(); },
     clear: () => put({ any: false, rules: [] }),
-  });
-  on(box, "click", "data-vp", { filterpick: (el) => add(el.dataset.k) });
+  }));
+  on(box, "click", "data-vp", mine({ filterpick: (el) => add(el.dataset.k) }));
   sync();
   /* 안쪽 겹부터: 열 고르기 → 조건 줄 → 필터 칩 고르기 → 닫음(false) */
   function stepBack() { if (adding && F.rules.length) adding = false; else if (adv && chips().length) { adv = false; adding = false; } else return false; draw(); return true; }
   function back() { if (!stepBack()) o.close(); }
   /* 열 머리 메뉴에서 옴: 그 열의 조건이 없으면 하나 더하고, 있으면 그대로 보여 줌 */
   const want = (k) => { adv = true; if (F.rules.some((r) => r[0] === k)) draw(); if (!F.rules.some((r) => r[0] === k) && F.rules.length < FILTER_MAX) add(k); };
-  return { sync, want, typed: () => !!PF && PF.typed(), back: () => stepBack(), inner: () => (!!list && !!box.querySelector(".pk-find").value) || inputs.some((x) => x.inp.view().mode === "edit"), leave: (to) => inputs.forEach((x) => { if (!x.host.contains(to) && x.inp.view().mode === "edit") x.inp.send({ type: "blur" }); }), destroy() { if (list) list.destroy(); inputs.forEach((x) => x.inp.destroy()); box.innerHTML = ""; } };
+  return { sync, want, typed: () => !!PF && PF.typed(), back: () => stepBack(), inner: () => (!!list && !!box.querySelector(".pk-find").value) || inputs.some((x) => x.inp.view().mode === "edit"), leave: (to) => inputs.forEach((x) => { if (!x.host.contains(to) && x.inp.view().mode === "edit") x.inp.send({ type: "blur" }); }), destroy() { gone = true; if (list) list.destroy(); inputs.forEach((x) => x.inp.destroy()); box.innerHTML = ""; } };
 }
