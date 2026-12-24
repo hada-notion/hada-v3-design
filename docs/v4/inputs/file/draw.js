@@ -7,10 +7,10 @@
 //   꼴이나 크기가 안 맞아 뺀 파일 · 올리지 못한 파일의 이유는 칸 아래 한 줄(role=alert)로 그린다(자리에 넘기지 않음).
 //   못 고치는 칸은 놓는 자리 · 단추 · × 가 없다 — 한 번 누름은 고르기만, 두 번 누름 · Enter · Space · 끌어 놓기는 이유 한 줄(notice), 자물쇠 · 계산 아이콘은 칸을 골랐을 때만 보인다.
 // 모양 원본: tools/parts/tpl/file-cell.html(아이콘 + 이름 + 크기 · 올리는 중 막대) · tools/parts/form-tpl.html 사진 줄(미리보기 · 사진 업로드/사진 바꾸기 단추) · tools/menus/parts/field-lib.js filePick(고르기 창) · 서버 저장소 시안 Inputs.dc.html ⑦(놓는 자리 · 파일 줄 · ×)
-import { css, style, esc, put, on } from "../../core/dom.js?v=3832d2b6";
-import { place } from "../../core/pop.js?v=3832d2b6";
-import { icon } from "../../icons/icon.js?v=3832d2b6";
-import * as L from "./logic.mjs?v=3832d2b6";
+import { css, style, esc, put, on } from "../../core/dom.js?v=640b81e8";
+import { place } from "../../core/pop.js?v=640b81e8";
+import { icon } from "../../icons/icon.js?v=640b81e8";
+import * as L from "./logic.mjs?v=640b81e8";
 
 export const fileCss = css`
 .in-f{position:relative;box-sizing:border-box;width:100%;min-width:0;padding:var(--간격-붙임) 0;display:flex;flex-direction:column;gap:var(--간격-8);border-radius:var(--모서리-4);outline:none;color:var(--회색-9)}

@@ -7,11 +7,11 @@
 //   눌림 이름(data-pg): fold · close · crumb(data-i) · icon · help · 큰 메뉴 마디(up)는 data-up — 그 묶음의 첫 메뉴로(app.js 한 곳에서 받음, 대표 261224)
 // 모양 원본: tools/menus/parts/title-row.html(화면 머리 — 이동경로 줄 높이 32 · 경로 접기 · 페이지 닫기 · 표지 40 · 제목 두 줄 · 이 화면 안내 · 탭 줄 높이)
 // 자리 기준: 서버 저장소 docs/기준/화면/시안/개별페이지-단추-시안-2판.html(경로 줄 오른쪽 끝 ^ · X, 접어도 같은 자리) · docs/결정/화면/머리접기-보조창-단추.md
-import { css, esc } from "../core/dom.js?v=3832d2b6";
-import { place } from "../core/pop.js?v=3832d2b6";
-import { avatar } from "../icons/avatar.js?v=3832d2b6";
-import { icon } from "../icons/icon.js?v=3832d2b6";
-import { picOf } from "../icons/rowicon.js?v=3832d2b6";
+import { css, esc } from "../core/dom.js?v=640b81e8";
+import { place } from "../core/pop.js?v=640b81e8";
+import { avatar } from "../icons/avatar.js?v=640b81e8";
+import { icon } from "../icons/icon.js?v=640b81e8";
+import { picOf } from "../icons/rowicon.js?v=640b81e8";
 export const pageCss = css`
 .pg{position:absolute;inset:0;display:flex;flex-direction:column;min-height:0;background:var(--회색-1);color:var(--회색-9);font-family:var(--글꼴-기본)}
 .pg-slot{display:contents}

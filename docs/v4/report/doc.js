@@ -1,7 +1,7 @@
 // 선생님이 쓴 글(공용 편집기 값)을 학부모에게 읽기로 보여 줌 — 블록 배열 [{ t, h, c }] 또는 마크다운 글.
 //   docHtml(값) → HTML. 허용한 서식(굵게 · 기울임 · 밑줄 · 취소선 · https 링크)만 남기고 나머지는 모두 글자로(로그인 없는 화면이라 서버 글도 믿지 않음)
-import { css, esc } from "../core/dom.js?v=3832d2b6";
-import { icon } from "../icons/icon.js?v=3832d2b6";
+import { css, esc } from "../core/dom.js?v=640b81e8";
+import { icon } from "../icons/icon.js?v=640b81e8";
 export const docCss = css`
 .rd{font-size:var(--글자-16);line-height:1.7;overflow-wrap:anywhere;word-break:keep-all}
 .rd>*{margin:0 0 var(--간격-기본)}
