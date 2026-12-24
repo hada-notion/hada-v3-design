@@ -76,7 +76,7 @@ export const SRV = (function () {
       return fetch(fn('academy-window'), { method: 'POST', headers: { authorization: 'Bearer ' + s.access_token, apikey: KEY, 'content-type': 'application/json' }, body: JSON.stringify(op) }).then(j).then(function (x) { if (x && x.ok && x.seq != null) wrote(); return x; });
     }, function () { return { ok: false, why: 'net' }; });
   }
-  var READS = reads(post);
+  var READS = reads(post, function () { window.dispatchEvent(new Event('hada-fresh')); });   /* 뒤에서 다시 읽은 목록이 달라짐 → 보고 있는 화면이 다시 그림 */
 
   var API = {
     room: room,
@@ -89,11 +89,11 @@ export const SRV = (function () {
       var err = takeUrlError(['error', 'error_code', 'error_description']);
       return load().then(function () { return sb.auth.getSession(); }).then(function (r) { takeUrlError(['code']); return { s: r.data.session, err: err }; }, function () { return { s: null, err: err || 'net' }; });
     },
-    call: function (op) { if (READS.is(op)) return READS.read(op); READS.stir(); return post(op).finally(READS.stir); },   /* 읽기는 모아서(reads.mjs) · 저장은 바로 */
+    call: function (op) { if (READS.is(op)) return READS.read(op); READS.stir(op); return post(op).finally(function () { READS.stir(op); }); },   /* 읽기는 모아서(reads.mjs) · 저장은 바로 */
     // 탭으로 돌아올 때 세션 확인(만료면 supabase-js가 갱신, 못 하면 끊김)
     check: function () { return load().then(function () { return sb.auth.getSession(); }).then(function (r) { if (!r.data.session) lost(); }, function () {}); },
     keep: function (on) { if (on === undefined) return keepOn(); try { localStorage.setItem(KEEP, on ? '1' : '0'); } catch (e) {} return !!on; },
-    logout: function () { return load().then(function () { return sb.auth.signOut(); }).catch(function () {}); },
+    logout: function () { READS.stir(); return load().then(function () { return sb.auth.signOut(); }).catch(function () {}); },
   };
   return API;
 })();

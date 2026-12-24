@@ -15,9 +15,16 @@ test('같은 때 부른 읽기는 세 묶음까지 · 답은 저마다 자기 �
 test('똑같은 물음은 한 번만 · 답은 서로 다른 것(한쪽이 고쳐도 다른 쪽은 그대로)', async () => {
   const F = mk(), P = Promise.all([F.r.read(S('a')), F.r.read(S('a'))]); await F.flow(); const [a, b] = await P; assert.equal(F.sent.length, 1); assert.deepEqual(a, b); assert.notEqual(a, b);
 });
-test('저장이 끼면 앞에 보낸 읽기의 답을 나누지 않음 · 답이 온 뒤에는 새로 물음', async () => {
-  const F = mk(), a = F.r.read(S('a')); await wait(); const b = F.r.read(S('a')); F.r.stir(); const c = F.r.read(S('a')); await F.flow(); await Promise.all([a, b, c]); assert.equal(F.sent.length, 2); const d = F.r.read(S('a')); await F.flow(); await d; assert.equal(F.sent.length, 3);
+test('저장이 끼면 앞에 보낸 읽기의 답을 나누지 않음 · 또 저장하면 새로 물음', async () => {
+  const F = mk(), a = F.r.read(S('a')); await wait(); const b = F.r.read(S('a')); F.r.stir(); const c = F.r.read(S('a')); await F.flow(); await Promise.all([a, b, c]); assert.equal(F.sent.length, 2); F.r.stir(); const d = F.r.read(S('a')); await F.flow(); await d; assert.equal(F.sent.length, 3);
 });
+test('목록은 기억한 답을 바로 · 뒤에서 다시 읽어 달라졌을 때만 알림 · 저장하면 잊음(옵션 목록은 그 표를 고칠 때만)', async () => {
+  let t = 0, n = 0, told = 0; const sent = [], R = reads(async (q) => { sent.push(q); return { ok: true, rows: [n] }; }, () => told++, () => t), ask = async (op) => { const v = await R.read(op); await new Promise((r) => setTimeout(r, 50)); return v.rows[0]; }, A = S('a'), O = S('옵션항목');
+  assert.equal(await ask(A), 0); n = 1; t = 1000; assert.deepEqual([await ask(A), sent.length, told], [0, 1, 0]); t = 6000; assert.deepEqual([await ask(A), sent.length, told], [0, 2, 1]); assert.deepEqual([await ask(A), sent.length], [1, 2]); t = 20000; assert.deepEqual([await ask(A), sent.length, told], [1, 3, 1]);
+  await ask(O); n = 2; R.stir({ op: 'edits', items: [{ src: { t: 'students' } }] }); assert.deepEqual([await ask(A), await ask(O)], [2, 1]); R.stir({ op: 'edits', items: [{ src: { t: 'option_items' } }] }); assert.equal(await ask(O), 2); t += 700000; n = 3; assert.equal(await ask(A), 3);
+  const k = sent.length; await ask({ op: 'slice', name: 'a', eq: { id: '1' } }); await ask({ op: 'slice', name: 'a', eq: { id: '1' } }); assert.equal(sent.length, k + 2);
+});
+test('저장이 끼면 그 앞에 보낸 읽기의 답은 기억하지 않음', async () => { const F = mk(), a = F.r.read(S('a')); await wait(); F.r.stir(); await F.flow(); await a; const b = F.r.read(S('a')); await F.flow(); await b; assert.equal(F.sent.length, 2); });
 test('묶음을 모르는 서버: 하나씩, 셋까지만 나란히', async () => {
   const F = mk(true), P = Promise.all(names(10).map(F.r.read)); await F.flow(); assert.deepEqual((await P).map((x) => x.of), names(10).map((x) => x.name)); assert.equal(F.top, 3);
 });

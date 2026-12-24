@@ -113,7 +113,7 @@ export function serverList(m, own, SPEC, whose) {
   function load() {
     if (m.self && wide()) return Promise.resolve({ ok: true, rows: [], cols: [] });
     const got = Promise.all(views.map((v) => slice(v).then((r) => { picks[v] = r && r.ok ? r.rows : []; if (v === "직원목록") FACES.take(call, picks[v]); if (v === "관목록" && r && r.ok) LOGOS.take(call, r.rows); if (v === SCH && r && r.ok) SCHOOLS.take(call, r.rows); })));
-    return Promise.all([late ? got.then(STU.read) : STU.read(), slice("옵션항목"), rules(), got]).then(([r, o, ru]) => {
+    return Promise.all([late ? (STU.warm(), got.then(STU.read)) : STU.read(), slice("옵션항목"), rules(), got]).then(([r, o, ru]) => {
       if (!r.ok) return r;
       if (m.view === SCH) SCHOOLS.take(call, r.rows.map((row) => ({ row, cells: { 이름: STU.cell(row, "이름"), 로고: STU.cell(row, "로고") } })));
       RULE = ru.tone; LISTS = ru.lists; ITEMS.take(o && o.ok ? o.rows : []); if (X.took) X.took();
