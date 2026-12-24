@@ -1,5 +1,5 @@
 // 달력 판에서 끌기: 일정을 옮기고 · 끝을 끌어 늘리고 · 빈 곳을 끌거나 두 번 눌러 자리를 고른다. 무엇의 일정인지 · 어떻게 저장하는지는 모른다.
-//   dragOn(box, { find(id) → 옮길 수 있는 일정 { from, to, s, e, tone, title } 또는 null, gap() 눈금 분, makes() 빈 곳에 더할 수 있는가, move(일정, 새 자리), make({ day, s, e }, 점 { x, y }), over() 끌기가 끝남(미뤄 둔 다시 그리기) }) → { busy(), destroy() }
+//   dragOn(box, { find(id, 잡은 날) → 옮길 수 있는 일정 { from, to, s, e, tone, title } 또는 null, gap() 눈금 분, makes() 빈 곳에 더할 수 있는가, move(일정, 새 자리), make({ day, s, e }, 점 { x, y }), over() 끌기가 끝남(미뤄 둔 다시 그리기) }) → { busy(), destroy() }
 //   따라다니는 복제는 없고 놓을 자리 하나만 보인다(대표 261210): 시간 칸 = 그 자리의 블록 · 날짜 칸 = 바탕. Esc · 창을 벗어남 = 옮기지 않음 · 5px 안에서 떼면 그냥 누름
 import { esc, css, style } from "../core/dom.js";
 import { N } from "../values/values.js";
@@ -53,7 +53,7 @@ export function dragOn(box, o) {
   }
   const blank = (e) => !e.target.closest("button") && e.target.closest(".cx-x[data-day],.cx-c[data-day]") && o.makes();
   const down = (e) => {
-    if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.pointerType === "touch" || D) return; const b = e.target.closest(".cx-ev"), g = hit(e.clientX, e.clientY), x = b && box.contains(b) && o.find(b.dataset.id); if (!g || (!x && (b || !blank(e) || g.min == null))) return;
+    if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.pointerType === "touch" || D) return; const b = e.target.closest(".cx-ev"), g = hit(e.clientX, e.clientY), x = b && box.contains(b) && o.find(b.dataset.id, g ? g.day : ""); if (!g || (!x && (b || !blank(e) || g.min == null))) return;
     if (!x) e.preventDefault(); D = { e: x || null, g, kind: x ? e.target.dataset.z || "" : "", x: e.clientX, y: e.clientY, px: e.clientX, py: e.clientY, on: false, z: null }; ears(true); roll = setInterval(edge, 40);
   };
   const twice = (e) => { const g = blank(e) && hit(e.clientX, e.clientY); if (g) o.make(g.min == null ? { day: g.day, s: null, e: null } : room(g.day, g.min, g.min, o.gap()), { x: e.clientX, y: e.clientY }); };

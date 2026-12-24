@@ -43,13 +43,13 @@ test("통합일정: 분류는 줄이 온 표로 · 학원 · 업무와 세부 ·
   const c = tones(O, E); assert.deepEqual(E.map((x) => c(x)), ["노랑", "파랑", "주황", "주황", "회색"]); assert.equal(c(E[0], true), "갈색"); assert.deepEqual(subs(O, E, ["수업", "업무"]), ["청소", "직원 회의", "클래스 없음"]);
   assert.deepEqual(order(E).map((x) => x.top), ["업무", "학생", "학사", "수업", "재무"]);
 });
-test("수업의 세부 = 클래스(대표 261224): 바탕은 클래스 색(비면 영역 색) · 클래스가 없거나 섞이면 회색 · 휴강도 회색 · 끝난 클래스는 그 수업이 있을 때만 · 여기서 색을 바꾸면 그 클래스의 색", async () => {
+test("수업의 세부 = 클래스(대표 261224): 바탕은 클래스 색(비면 회색) · 클래스가 없거나 섞이면 회색 · 휴강도 회색 · 끝난 클래스는 그 수업이 있을 때만 · 여기서 색을 바꾸면 그 클래스의 색", async () => {
   const sent = [], P = withClasses(opt(OPT), async (q) => { sent.push(q); return { ok: true }; }), x = (row, o) => ({ row, 날짜: "2026-12-22", 휴강: "false", ...o }), got = { "옵션항목": OPT, "통합캘린더": { ok: true, rows: [] }, "영역목록": rows([{ row: "a1", 색: "보라" }]),
     "클래스목록": rows([{ row: "c1", 이름: "예시 A", 색: "분홍" }, { row: "c2", 이름: "예시 B", 색: null, 영역id: "a1" }, { row: "c3", 이름: "예시 C", 색: "갈색", 종강: "true" }, { row: "c4", 이름: "예시 D", 색: "갈색", 종강: "true" }]),
     "수업목록": rows([x("l1", { 클래스id: "c1", 클래스ids: "{c1}" }), x("l2", { 클래스id: "c2", 클래스ids: "{c2}" }), x("l3", { 클래스id: "c1", 클래스ids: "{c1,c2}" }), x("l4", { 이름: "보충", 담당: "예시 강사" }), x("l5", { 클래스id: "c1", 클래스ids: "{c1}", 휴강: "true" }), x("l6", { 클래스id: "c3", 클래스ids: "{c3}" })]) };
   P.learn(got); const E = events({ view: "수업목록", table: "lessons", chips: ["정규", "보강", "휴강"] }, got, P), c = tones(P, E);
-  assert.deepEqual(E.map((y) => [y.sub, y.made, c(y), c(y, true)]), [["예시 A", "정규", "분홍", "주황"], ["예시 B", "정규", "보라", "주황"], ["예시 A, 예시 B", "정규", "회색", "주황"], ["클래스 없음", "보강", "회색", "주황"], ["예시 A", "휴강", "회색", "주황"], ["예시 C", "정규", "갈색", "주황"]]);
-  assert.equal(E[3].sum, "보강 · 예시 강사"); assert.deepEqual(subsOf(P, E, ["수업"]).map((y) => [y.v, y.c]), [["예시 A", "분홍"], ["예시 B", "보라"], ["예시 C", "갈색"], ["클래스 없음", "회색"]]); assert.equal(editor(P, ["클래스목록"], () => {}), null);
+  assert.deepEqual(E.map((y) => [y.sub, y.made, c(y), c(y, true)]), [["예시 A", "정규", "분홍", "주황"], ["예시 B", "정규", "회색", "주황"], ["예시 A, 예시 B", "정규", "회색", "주황"], ["클래스 없음", "보강", "회색", "주황"], ["예시 A", "휴강", "회색", "주황"], ["예시 C", "정규", "갈색", "주황"]]);
+  assert.equal(E[3].sum, "보강 · 예시 강사"); assert.deepEqual(subsOf(P, E, ["수업"]).map((y) => [y.v, y.c]), [["예시 A", "분홍"], ["예시 B", "회색"], ["예시 C", "갈색"], ["클래스 없음", "회색"]]); assert.equal(editor(P, ["클래스목록"], () => {}), null);
   got["클래스목록"].rows[0].cells["색"].src = { t: "classes", id: "c1", c: "color" }; const D = editor(P, ["클래스목록"], () => {}); assert.deepEqual(await D.color("예시 A", "초록"), { ok: true }); assert.deepEqual(sent.map((q) => [q.op, q.items[0].src.id, q.items[0].expect]), [["edits", "c1", "분홍"]]); assert.equal(tones(P, E)(E[0]), "초록"); assert.equal((await D.order(["예시 B", "예시 A"])).ok, false);
 });
 test("메뉴 캘린더: 전체 일정에서 처음 켜 둘 분류만 다름(대표 261223) · 늘 거는 조건은 자기 목록에만 · 자기 목록에만 있는 줄도", () => {
@@ -97,4 +97,9 @@ test("분류 · 세부의 순서 = 보이는 차례: 옵션 순서를 바꾸면 
 test("주간에 보이는 시각: 처음은 하루 전부 · 정한 시각만 · 밖의 일정이 있으면 그 시각까지 넓힘 · 끝 없는 일정은 한 시간 · 자정을 넘으면 24시까지", () => {
   assert.deepEqual(hourSpan([]), [0, 1440]); assert.equal(hoursAt(9, 21), true); assert.equal(hoursAt(9, 21), false);
   try { assert.deepEqual(hourSpan([]), [540, 1260]); assert.deepEqual(hourSpan([{ s: 600, e: 700 }]), [540, 1260]); assert.deepEqual(hourSpan([{ s: 450, e: 500 }, { s: 1250, e: null }]), [420, 1320]); assert.deepEqual(hourSpan([{ s: 1380, e: 60 }]), [540, 1440]); } finally { hoursAt(0, 24); }
+});
+test("예정 회차의 학생: 블록학생을 읽었으면 그날 이어진 학생, 안 읽었어도 회차는 그대로 있음", () => {
+  const O = optionLists(OPT, async () => ({ ok: true })), day = "2026-12-22", m = { view: "통합캘린더", chips: ["학생", "수업"] }, got = { "옵션항목": OPT, "통합캘린더": { ok: true, rows: [all("수업", "timetables", "t1", { date: day, planned: true }), all("수업", "lessons", "l1", { date: day, student: ["s9"] })] } }, who = (x) => events(m, x, O).map((e) => [e.src.id, e.who]);
+  assert.deepEqual(who(got), [["t1", []], ["l1", ["s9"]]]);
+  const link = (row, 학생id, 연결시작, 연결끝) => ({ row, 시간표id: "t1", 학생id, 학생: "예시 " + 학생id, 연결시작, 연결끝 }); assert.deepEqual(who({ ...got, "블록학생": rows([link("b1", "s1", "2026-12-01", null), link("b2", "s2", "2026-12-01", "2026-12-10")]) }), [["t1", ["s1"]], ["l1", ["s9"]]]);
 });

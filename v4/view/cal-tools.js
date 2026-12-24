@@ -23,14 +23,14 @@ export function calTools(o) {
   }
   const step = (n) => { P.n = n; draw(); if (n != null) P.find.focus(); }, sort = (f) => { const L = o.look().sort.map((x) => x.slice()); P.n = null; o.set({ sort: f(L) || L }); };
   /* 안쪽 겹(열 고르기 · 치던 글)부터 닫음 */
-  const back = () => { if (F ? F.back() : P.n != null) { if (P) step(null); } else open(null); };
+  const back = () => { if (F ? F.back() : P.n != null) { if (P) step(null); } else open(null); }, shut = () => open(null);
   const key = (e) => { if (e.key !== "Escape" || (F && F.inner()) || (e.target.closest(".vp-f") && (e.isComposing || (F || P.find).typed()))) return; e.preventDefault(); e.stopPropagation(); back(); };
   const away = (e) => { if (F) F.leave(e.target); if (!e.target.closest || !e.target.closest(".vp,.ps")) open(null); };
   function open(k) {
     if (!at !== !k) { const f = k ? "addEventListener" : "removeEventListener"; window[f]("keydown", key, true); window[f]("pointerdown", away, true); }
     if (F) { F.destroy(); F = null; box.remove(); } if (P) { P.el.remove(); P = null; } at = k;
     if (NAME[k]) { const el = document.createElement("div"), body = document.createElement("div"); el.className = "vp " + k; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", NAME[k]); body.className = "vp-b"; el.append(body); o.layer.append(el); P = { el, body, n: null, find: propFind(el, back) }; }
-    if (k === "filter") { o.layer.append(box); F = filterPop(box, { cols: o.cols, note: () => "", get: o.filter, set: o.sift, close: back }); }
+    if (k === "filter") { o.layer.append(box); F = filterPop(box, { cols: o.cols, note: () => "", get: o.filter, set: o.sift, close: shut }); }
     o.head(); if (P) P.find.focus();
   }
   const hide = (k) => { const H = o.look().hide; o.set({ hide: CARDS.filter((x) => H.includes(x) !== (x === k)) }); };

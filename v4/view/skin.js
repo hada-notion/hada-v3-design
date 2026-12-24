@@ -27,7 +27,7 @@ const skinCss = css`
 const SEE = [["on", "저장"], ["down", "누른 모양"], ["line", "추가"], ["tab", "고른 탭"], ["row", "고른 줄"]].map(([k, t]) => '<span class="' + k + '">' + t + "</span>").join("");
 export function skinView(host, spec, env) {
   [pageCss, skinCss].forEach(style); const { m, call } = spec.skin; let fold = false, dead = false, info = null;
-  host.innerHTML = '<div class="vs">' + pageFrame() + "</div>"; const body = host.querySelector(".pg-body"), head = () => put(host.querySelector('[data-pslot="head"]'), pageHead({ path: [{ label: spec.group }, { label: m.name }], fold, icon: m.icon, tone: m.tone || ["강조-연함", "강조-진함"], title: m.name, help: m.help, row: "" }));
+  host.innerHTML = '<div class="vs">' + pageFrame() + "</div>"; const body = host.querySelector(".pg-body"), head = () => put(host.querySelector('[data-pslot="head"]'), pageHead({ path: [{ label: spec.group, up: true }, { label: m.name }], fold, icon: m.icon, tone: m.tone || ["강조-연함", "강조-진함"], title: m.name, help: m.help, row: "" }));
   body.innerHTML = '<div class="sk"></div>'; const box = body.firstChild, OPT = optionLists(call);
   const items = (m.items || []).filter((x) => !x.wait), at = (k) => items.find((x) => x.key === k), BASE = "하다 기본", SKIN = "accent_color";
   /* 고를 색 = 이름 · 색코드. 이름이 없는 저장 값은 코드 그대로 한 줄 */

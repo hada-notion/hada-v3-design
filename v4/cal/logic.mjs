@@ -46,7 +46,7 @@ export const split = (E, ranked) => groups(E).flatMap((g) => {
 const blend = (g, mix) => { const L = g.filter((e) => !e.off), t = (L[0] || g[0]).tone; return t.map((c, i) => (L.some((e) => e.tone[i] !== c) ? mix[i] : c)); };
 export function bundle(E, by, mix, dayOnly) {
   const M = new Map(), rest = []; E.forEach((e) => { const v = (e.s == null && !dayOnly) || e.from !== e.to ? "" : by(e), k = [e.from, e.s, e.e, v].join("|"); if (!v) rest.push(e); else M.set(k, (M.get(k) || []).concat(e)); });
-  return rest.concat([...M.values()].map((g) => (g.length === 1 ? g[0] : Object.assign({}, g[0], { id: g.map((e) => e.id).join(","), title: by(g[0]) + " " + g.length + "개", more: "", pri: Math.min(...g.map((e) => e.pri)), list: g, tone: blend(g, mix), off: g.every((e) => e.off) }))));
+  return rest.concat([...M.values()].map((g) => (g.length === 1 ? g[0] : Object.assign({}, g[0], { id: g.map((e) => e.id).join(","), title: by(g[0]) + " " + g.length + "개", ...(g[0].art && { art: g.every((e) => e.art === g[0].art) ? g[0].art : "" }), more: "", ...(g[0].grab && { grab: null }) /* 묶인 블록은 안 끌림 */, pri: Math.min(...g.map((e) => e.pri)), list: g, tone: blend(g, mix), off: g.every((e) => e.off) }))));
 }
 const p2 = (n) => String(n).padStart(2, "0");
 export const clock = (m) => (m == null ? "" : p2(Math.floor(m / HOUR)) + ":" + p2(m % HOUR));

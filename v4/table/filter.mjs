@@ -10,7 +10,7 @@
 // 규칙: 서버 저장소 docs/기준/화면/모듈기획/3-01-검색 · 3-02-필터 · 보기-어긋남-261219.md 8장
 // 작동 원리 원본: tools/menus/parts/core/06-js.txt(defRule · 조건 맞추기 — 이후 · 이전은 그날도 듦) · 05-js.txt(칩 글)
 import { span } from "../core/span.mjs";
-export const FILTER_MAX = 8;
+export const FILTER_MAX = 50;   /* 칩 개수는 막지 않음(대표 261224) — 망가진 저장값만 자름 */
 const NUM = ['숫자', '금액', '단위'], EMPTY = [['empty', '비어 있음'], ['some', '비어 있지 않음']];
 export const OPS = {
   text: [['has', '포함'], ['is', '이다'], ['not', '아님']].concat(EMPTY),
@@ -23,10 +23,12 @@ const BARE = ['empty', 'some', 'today', 'week', 'month', 'on', 'off'];   /* 값 
 export const shape = (kind, op) => (BARE.includes(op) ? '' : op === 'mid' ? 'two' : kind === 'sel' ? 'many' : 'one');
 export function kindOf(c) {
   const I = c.input || '글';
-  if (I === '고르기' || (I === '글' && c.opts)) return 'sel';
+  if (I === '고르기' || (I === '글' && (c.opts || c.sift))) return 'sel';
   if (I === '긴글') return 'text';
   return I === '글' ? (NUM.includes(c.kind) ? 'num' : 'text') : I === '체크' ? 'check' : I === '날짜' && c.kind !== '시각' ? 'date' : '';
 }
+/* 거를 때의 선택지 = 고르기의 선택지, 못 고치는 칸(담당강사 …)이면 지금 줄에 있는 값(sift) */
+export const siftOpts = (c) => c.opts || c.sift;
 const str = (v) => (v == null ? '' : Array.isArray(v) ? v.join(', ') : String(v));
 const blank = (kind, op) => ({ '': '', one: '', two: ['', ''], many: [] })[shape(kind, op)];
 export const first = (col, kind) => [col, OPS[kind][0][0], blank(kind, OPS[kind][0][0])];
@@ -45,7 +47,8 @@ export function clean(v, kind) {
 export const live = (r) => BARE.includes(r[1]) || (Array.isArray(r[2]) ? r[2].some(Boolean) : r[2] !== '');
 
 /* 견줄 때의 꼴: 같은 조건이면 고른 차례 · 조건 차례가 달라도 같은 값. 조건이 없으면 null */
-export const alike = (f, kind) => (f && f.rules.length ? { any: f.rules.length > 1 && !!f.any, rules: f.rules.map((r) => (shape(kind(r[0]), r[1]) === 'many' ? [r[0], r[1], r[2].slice().sort()] : r)).map((r) => JSON.stringify(r)).sort() } : null);
+/* 조건의 차례는 뜻이 없지만 칩의 차례는 뜻이 있음(머리에 놓이는 차례) — line */
+export const alike = (f, kind) => (f && f.rules.length ? { line: f.rules.filter((r) => isChip(r, kind)).map((r) => r[0]), any: f.rules.length > 1 && !!f.any, rules: f.rules.map((r) => (shape(kind(r[0]), r[1]) === 'many' ? [r[0], r[1], r[2].slice().sort()] : r)).map((r) => JSON.stringify(r)).sort() } : null);
 const eachRule = (f, fn) => Object.assign({}, f, { rules: (f && Array.isArray(f.rules) ? f.rules : []).map(fn) }), idOf = (o) => (o && o.id) || '';
 export const pinIds = (f, opts) => eachRule(f, (r) => { const L = Array.isArray(r[2]) ? opts(r[0]) || [] : [], ids = L.length ? r[2].map((v) => idOf(L.find((o) => o.v === v))) : []; return ids.some(Boolean) ? r.slice(0, 3).concat([ids]) : r; });
 export const byIds = (f, opts) => eachRule(f, (r) => { if (!Array.isArray(r) || !Array.isArray(r[3]) || !Array.isArray(r[2])) return r; const L = opts(r[0]) || []; return [r[0], r[1], r[2].map((v, i) => { const o = r[3][i] && L.find((x) => x.id === r[3][i]); return o ? o.v : v; })]; });
@@ -70,7 +73,7 @@ function pass(kind, op, want, v, now) {
   const t = str(v);
   if (op === 'empty') return t === ''; if (op === 'some') return t !== '';
   if (kind === 'check') return (v === true || t === 'true') === (op === 'on');
-  if (kind === 'sel') { const L = Array.isArray(v) ? v.map(String) : t.split(', '), hit = L.some((x) => want.includes(x)); return op === 'is' ? hit : !hit; }
+  if (kind === 'sel') { const hit = want.some((x) => [', ', ' · '].some((s) => (s + t + s).includes(s + x + s))); return op === 'is' ? hit : !hit; }
   if (kind === 'text') return op === 'has' ? has(t, want) : same(t, want) === (op === 'is');
   const of = kind === 'num' ? num : day, x = of(t); if (x === '' || Number.isNaN(x)) return false;
   if (op === 'today') return x === now; if (op === 'month') return x.slice(0, 6) === now.slice(0, 6);
@@ -85,6 +88,21 @@ export function filterTest(f, kind, value, now) {
 export function sayRule(r, kind, name) {
   const label = OPS[kind].find((x) => x[0] === r[1])[1], v = kind === 'num' ? [].concat(r[2]).map((x) => (x === '' ? '' : num(x).toLocaleString('ko'))) : r[2];
   return name + ' ' + (shape(kind, r[1]) === '' ? label : r[1] === 'mid' ? v.join(' ~ ') : kind === 'sel' && r[1] === 'is' ? v.join(' · ') : (Array.isArray(v) ? v.join(' · ') : v) + ' ' + label);
+}
+
+// ── 필터 칩 = '고르기 · 이다' 조건 ──
+//   isChip(조건, 성격(열)) · chipOn(필터 값, 열) → 그 열의 칩을 더함 · chipOff → 뺌 · bare(필터 값, 성격) → 칩은 두고 고른 값과 나머지 조건만 비움
+//   chipVals(필터 값, 성격) → { 열: [값] } · withVals(필터 값, 성격, { 열: [값] }) → 칩의 값을 바꾼 필터 값(칩이 없으면 값이 있을 때만 더함)
+export const isChip = (r, kind) => r[1] === 'is' && kind(r[0]) === 'sel';
+export const chipOn = (f, k) => ({ any: f.any, rules: f.rules.concat([[k, 'is', []]]) });
+export const chipOff = (f, k) => { const rules = f.rules.filter((r) => !(r[0] === k && r[1] === 'is')); return { any: rules.length > 1 && f.any, rules }; };
+/* 칩의 차례를 keys 차례로 — 칩이 아닌 조건은 제자리 */
+export function chipSort(rules, kind, keys) { const at = (r) => { const i = keys.indexOf(r[0]); return i < 0 ? keys.length : i; }, L = rules.filter((r) => isChip(r, kind)).sort((a, b) => at(a) - at(b)); return rules.map((r) => (isChip(r, kind) ? L.shift() : r)); }
+export const bare = (f, kind) => ({ any: false, rules: f.rules.filter((r) => isChip(r, kind)).map((r) => [r[0], 'is', []]) });
+export const chipVals = (f, kind) => Object.fromEntries(f.rules.filter((r) => isChip(r, kind)).map((r) => [r[0], r[2].filter(Boolean)]));
+export function withVals(f, kind, V) {
+  const seen = new Set(), rules = f.rules.map((r) => { if (!isChip(r, kind) || !V[r[0]] || seen.has(r[0])) return r; seen.add(r[0]); return [r[0], 'is', V[r[0]]]; });
+  return { any: f.any, rules: rules.concat(Object.entries(V).filter(([k, L]) => L.length && !seen.has(k) && kind(k) === 'sel').map(([k, L]) => [k, 'is', L])) };
 }
 
 // ── 찾기 ──

@@ -13,11 +13,11 @@ export const rowIconCss = css`
 const picCss = css`.lg-pic{display:block;width:100%;height:100%;border-radius:inherit;object-fit:cover}`;
 const markCss = css`
 .lk-m{flex:none;display:inline-flex;color:var(--ink)}
-.lk-m[data-b]{box-sizing:border-box;width:var(--크기-20);height:var(--크기-20);align-items:center;justify-content:center;border-radius:var(--모서리-4)}
+.lk-m[data-b]:not([data-b^="학교/"]){box-sizing:border-box;width:var(--크기-20);height:var(--크기-20);align-items:center;justify-content:center;border-radius:var(--모서리-4)}
 .lk{display:inline-flex;min-width:0;align-items:center;gap:var(--간격-붙임)}
 .lk:has(+.lk){margin-right:var(--간격-칸여백)}   /* 표지와 이름 4 · 항목 사이 16(놓이는 자리의 칸 사이 4 + 12, 대표 261223) — 뒤에 두어 줄이 바뀌어도 들여지지 않음 */
 `;
-/* 이어진 값(학생 · 학교 · 클래스 · 교재)의 앞 표지 — 바탕 없이 주인 색 선만. 뒤에 올 이름 글을 받아 한 덩이로. logo = 관 이름이면 그 관이 올린 로고(logos.js 가 입힘 · 상자 20 = 직원 동그라미와 같음) */
+/* 이어진 값(학생 · 학교 · 클래스 · 교재)의 앞 표지 — 바탕 없이 주인 색 선만. 뒤에 올 이름 글을 받아 한 덩이로. logo = 관 이름(학교는 "학교/이름")이면 그곳이 올린 로고(logos.js 가 입힘 · 상자 20 = 직원 동그라미와 같음) */
 export const linkMark = (o) => { style(markCss); return '<span class="lk-m" aria-hidden="true" style="--ink:var(--' + o.tone[1] + ')"' + (o.logo ? ' data-b="' + esc(o.logo) + '"' : "") + ">" + icon(o.icon, 16, 2) + "</span>"; };
 export const linked = (o, name) => '<span class="lk">' + linkMark(o) + name + "</span>";
 /* face = 직원 이름: 둥근 사각 대신 사람 동그라미 */

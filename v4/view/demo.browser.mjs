@@ -375,11 +375,11 @@ await t('묶음: 개별 페이지 탭 바꾸기(표가 있는 탭 = 도구 단�
   await key('Escape'); eq(await page.locator(I + '.as').count(), 0); await key('PageDown'); await wait(); eq(await hash(), '#/학생/학생 목록/s3?tab=수강'); eq(await page.locator(I + '.pt-b[aria-selected="true"]').innerText(), '수강');
   await page.locator(I + '.pt-b').nth(0).click(); await wait(); eq(await hash(), '#/학생/학생 목록/s3'); eq(await page.locator(I + '.if-r').count(), 22);
 });
-await t('묶음: 뒤로 · 앞으로 · 경로(메뉴 이름은 글자만) · Esc · 주소로 바로 열기', async () => {
+await t('묶음: 뒤로 · 앞으로 · 경로(큰 메뉴 = 첫 메뉴로 가는 단추) · Esc · 주소로 바로 열기', async () => {
   await cell(2, 3).click(); await page.locator(M + '[data-pg="expand"]').click(); await wait(); eq(await hash(), '#/학생/학생 목록/s3');
   await page.goBack(); await wait(); eq(await hash(), '#/학생/학생 목록'); eq(await page.locator(I + '.pg').count(), 0); eq(await page.locator(M + '.as-t').innerText(), await val(2, 'name'));
   await page.goForward(); await wait(); eq(await h1(), await val(2, 'name'));
-  eq(await page.locator(I + '.pg-cr').count(), 2); eq(await page.locator(I + 'button.pg-cr').count(), 0); await page.click(I + '[data-pg="close"]'); await wait(); eq(await hash(), '#/학생/학생 목록');
+  eq(await page.locator(I + '.pg-cr').count(), 2); eq(await page.locator(I + 'button.pg-cr[data-up]').count(), 1); await page.click(I + '[data-pg="close"]'); await wait(); eq(await hash(), '#/학생/학생 목록');
   await page.goBack(); await wait(); eq(await h1(), await val(2, 'name')); await key('Escape'); await wait(); if (await page.locator(I + '.pg').count()) { await key('Escape'); await wait(); } eq(await hash(), '#/학생/학생 목록');
   await page.goto(URL0 + '#/' + encodeURIComponent('학생') + '/' + encodeURIComponent('학생 목록') + '/s7?tab=' + encodeURIComponent('수강')); await page.reload(); await page.waitForSelector(I + '.tb-row');
   eq(await h1(), await val(6, 'name')); eq(await page.locator(I + '.pt-b[aria-selected="true"]').innerText(), '수강');
@@ -477,7 +477,7 @@ await t('판의 속성 찾기: 네 판 모두 · 열면 바로 침 · 초성 · 
   await key('Backspace'); await key('Backspace'); await type('학년'); await key('Enter'); await wait(); eq((await vs()).hidden, ['grade']); eq(await seen(), ['학년'], '누른 뒤에도 찾은 그대로'); await key('Enter'); await wait(); eq((await vs()).hidden, []);
   await type('없는것'); await wait(); eq(await say(), ['찾는 속성이 없습니다.']); await key('Enter'); await key('Escape'); await wait(); eq((await seen()).length, 22); await key('Escape'); await wait(); eq(await vpOn(), 0); await key('ArrowDown'); eq(await sel(), [4, 2], '닫으면 표로');
   await vb('group').click(); await type('문의경로'); await wait(); eq(await seen(), ['문의 경로']); await key('Enter'); await wait(); eq((await vs()).group, ['route']); await key('Enter'); await wait(); eq((await vs()).group, []);
-  await vb('sort').click(); await type('상태'); await key('Enter'); await wait(); eq((await vs()).sort, [['state', 'asc']]); await vb('filter').click(); await type('성별'); await key('Enter'); await wait(); eq(await vp('.fp-r').count(), 1); await vp('[data-fp="add"]').click(); await type('학년'); await wait(); eq(await seen(), ['학년']); await key('Escape'); await key('Escape'); await wait(); eq(await vp('.fp-r').count(), 1); await key('Escape'); await wait(); eq(await vpOn(), 0);
+  await vb('sort').click(); await type('상태'); await key('Enter'); await wait(); eq((await vs()).sort, [['state', 'asc']]); await vb('filter').click(); await vp('[data-fp="adv"]').click(); await type('성별'); await key('Enter'); await wait(); eq(await vp('.fp-r').count(), 1); await vp('[data-fp="add"]').click(); await type('학년'); await wait(); eq(await seen(), ['학년']); await key('Escape'); await key('Escape'); await wait(); eq(await vp('.fp-r').count(), 1); await key('Escape'); await wait(); eq([await vp('.fp-r').count(), await vp('.pk-find').count()], [0, 1], '조건 줄 → 필터 칩 고르기'); await key('Escape'); await wait(); eq(await vpOn(), 0);
 });
 await t('그룹화: 이름 열 빼고 모두 · 다시 고르면 풂 · 묶은 열이 맨 앞 · 묶음 첫 줄에만 값 · 묶음 사이 진한 선 · 보조창에 연 줄의 묶음만 펼침', async () => {
   await tool('settings').click(); await vb('group').click(); await wait(); eq(await vp('.vp-h').innerText(), '그룹화 기준 (고른 순서대로 1~2단계)'); { const g = await vp('.vp-gb').allInnerTexts(); eq(g[0], '그룹화 없음'); yes(!g.includes('이름'), '이름 열은 못 묶음'); yes(['학년', '학교', '상태', '성별', '문의 경로'].every((x) => g.includes(x)), '같은 값끼리 모을 수 있는 열은 모두'); }

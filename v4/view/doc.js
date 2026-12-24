@@ -12,7 +12,7 @@ const docCss = css`
 `;
 export function docView(host, spec) {
   [pageCss, stateCss, docCss].forEach(style); const { m, call } = spec.doc; let fold = false, dead = false;
-  host.innerHTML = '<div class="vs">' + pageFrame() + "</div>"; const body = host.querySelector(".pg-body"), head = () => put(host.querySelector('[data-pslot="head"]'), pageHead({ path: [{ label: spec.group }, { label: m.name }], fold, icon: m.icon, tone: m.tone || ["강조-연함", "강조-진함"], title: m.name, help: m.help, row: "" }));
+  host.innerHTML = '<div class="vs">' + pageFrame() + "</div>"; const body = host.querySelector(".pg-body"), head = () => put(host.querySelector('[data-pslot="head"]'), pageHead({ path: [{ label: spec.group, up: true }, { label: m.name }], fold, icon: m.icon, tone: m.tone || ["강조-연함", "강조-진함"], title: m.name, help: m.help, row: "" }));
   async function load() {
     if (!body.firstChild) body.innerHTML = loadingBox(); const D = await docOf(call, m.doc); if (dead) return;
     if (!D || D.why) { body.innerHTML = '<div role="status">' + stateBox(D ? { icon: "info", title: "글을 읽지 못했습니다", sub: D.why, act: { do: "again", label: "다시 읽기" } } : { icon: m.icon, title: "아직 글이 없습니다" }) + "</div>"; return; }

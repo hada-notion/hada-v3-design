@@ -1,7 +1,7 @@
 // 필터 · 찾기 계산 시험
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { byIds, clean, filterTest, findIn, findTest, first, given, pinIds, renamed, FILTER_MAX, kindOf, live, sayRule, withOp } from './filter.mjs';
+import { chipSort, bare, chipOff, chipOn, chipVals, isChip, withVals, byIds, clean, filterTest, findIn, findTest, first, given, pinIds, renamed, FILTER_MAX, kindOf, live, sayRule, withOp } from './filter.mjs';
 
 const K = { name: 'text', tel: 'text', fee: 'num', day: 'date', cls: 'sel', hold: 'check' }, kind = (k) => (Object.prototype.hasOwnProperty.call(K, k) ? K[k] : '');
 const D = {
@@ -42,7 +42,14 @@ test('저장값 다듬기: 망가진 값 · 없는 열 · 모르는 조건은 �
   const none = { any: false, rules: [] };
   for (const v of [null, undefined, 3, 'x', [], {}, { rules: 'x' }, { any: true, rules: [null, 7, [], ['gone', 'is', 'x'], ['constructor', 'is', 'x'], ['name', 'ge', 1], [{}, 'is', 1]] }]) assert.deepEqual(clean(v, kind), none, JSON.stringify(v));
   assert.deepEqual(clean({ any: 1, rules: [['name', 'has', { x: 1 }], ['cls', 'is', '기초반'], ['fee', 'mid', [3]], ['hold', 'on', 'x']] }, kind), { any: true, rules: [['name', 'has', ''], ['cls', 'is', []], ['fee', 'mid', ['3', '']], ['hold', 'on', '']] });
-  assert.equal(clean({ rules: Array(20).fill(['name', 'has', 'a']) }, kind).rules.length, FILTER_MAX);
+  assert.equal(clean({ rules: Array(FILTER_MAX + 5).fill(['name', 'has', 'a']) }, kind).rules.length, FILTER_MAX);
+});
+test('필터 칩: 더하고 뺌 · 값만 비움 · 값을 들고 옴', () => {
+  const K = (k) => ({ cls: 'sel', who: 'sel', name: 'text' })[k] || '', f = { any: false, rules: [['cls', 'is', ['가']], ['name', 'has', '하'], ['cls', 'not', ['나']]] };
+  assert.deepEqual(f.rules.map((r) => isChip(r, K)), [true, false, false]); assert.deepEqual(chipOn(f, 'who').rules.at(-1), ['who', 'is', []]); assert.deepEqual(chipOff(f, 'cls').rules.map((r) => r[1]), ['has', 'not']);
+  assert.deepEqual(bare(f, K), { any: false, rules: [['cls', 'is', []]] }); assert.deepEqual(chipVals(f, K), { cls: ['가'] });
+  assert.deepEqual(withVals(f, K, { cls: [], who: ['예시'], gone: ['x'] }).rules, [['cls', 'is', []], ['name', 'has', '하'], ['cls', 'not', ['나']], ['who', 'is', ['예시']]]);
+  assert.equal(filterTest({ any: false, rules: [['cls', 'is', ['나']]] }, K, (r) => r, '20261224')('가 · 나'), true); assert.equal(filterTest({ any: false, rules: [['cls', 'is', ['나']]] }, K, (r) => r, '20261224')('나라'), false);
 });
 test('칩 글', () => {
   assert.deepEqual([[['cls', 'is', ['기초반', '정규반']], 'sel'], [['cls', 'not', ['기초반']], 'sel'], [['fee', 'mid', ['1', '200000']], 'num'], [['fee', 'ge', '5000'], 'num'], [['day', 'mid', ['', '2026.12.01']], 'date'], [['name', 'has', '하'], 'text'], [['day', 'week', ''], 'date']].map(([r, k]) => sayRule(r, k, '열')), ['열 기초반 · 정규반', '열 기초반 아님', '열 1 ~ 200,000', '열 5,000 이상', '열  ~ 2026.12.01', '열 하 포함', '열 이번 주']);
@@ -70,4 +77,9 @@ test('새 줄에 미리 넣을 값: 하나로 정해지는 조건만', () => {
   const g = (any, ...rules) => given({ any, rules }, kind);
   assert.deepEqual(g(false, ['cls', 'is', ['기초반']], ['hold', 'on', ''], ['fee', 'eq', '1000'], ['name', 'has', '김'], ['day', 'today', '']), { cls: '기초반', hold: true, fee: '1000' });
   assert.deepEqual(g(false, ['cls', 'is', ['기초반', '심화반']], ['hold', 'off', '']), {}); assert.deepEqual(g(true, ['cls', 'is', ['기초반']], ['hold', 'on', '']), {}, '하나라도 = 정할 수 없음');
+});
+
+test('필터 칩의 차례: 목록 차례대로 · 칩이 아닌 조건은 제자리(대표 261224)', () => {
+  const kind = (k) => (k === '날' ? 'date' : 'sel'), R = [['가', 'is', []], ['날', 'on', '2026-12-01'], ['나', 'is', ['1']], ['다', 'not', ['2']], ['라', 'is', []]];
+  assert.deepEqual(chipSort(R, kind, ['라', '나', '가']).map((r) => r[0]), ['라', '날', '나', '다', '가']);
 });
