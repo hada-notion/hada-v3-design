@@ -2,7 +2,7 @@
 //   page(host, o, hk) → { setTab, setCut · cut 나눔 탭, tabName, rows, cols, ready, change, refresh, focus, editing, asideOpen, asideToggle, asideClose, asideStep, infoCur, table, hist, back, value, bad, fix, paste, left 저장 안 된 줄 · 칸 수, runJob(탭, 일, [줄]), find() 찾기 칸을 펼침(표 탭이 아니면 false), has(탭, 줄) 걸러져 안 보여도 받은 줄인가, destroy }
 //     o = { path [{ label(글 또는 함수), icon, go }], close, icon, tone, badge() → 한 줄의 페이지면 그 줄 아이콘 { icon, tone }, title(글 또는 함수), sub, tab 처음 탭 번호, mark 처음 고를 정보 줄,
 //           tabs [{ label, icon, keys [도구 단추 이름], list 또는 info }],
-//           span 기간 전환 { unit, label(), go(-1 · 1 · 0 오늘) 기간을 옮김(그 뒤 다시 읽음) }(있으면 탭 자리에 놓임) · cuts 표 하나를 조건으로 나눠 보는 탭 [{ key, label, icon, 조건(core/cond.mjs — col, is [값] …), count 탭 숫자(menus/counts.mjs) }](탭 하나인 페이지에만 — 있으면 탭 줄에 tabs 대신 보임) · cut 처음 나눔 번호,
+//           span 기간 전환 { unit, label(), go(-1 · 1 · 0 오늘) 기간을 옮김(그 뒤 다시 읽음) }(있으면 탭 자리에 놓임) · cuts 표 하나를 조건으로 나눠 보는 탭 [{ key, label, icon, 조건(core/cond.mjs — col, is [값] …), count 탭에 줄 수를 붙이나(menus/counts.mjs) }](탭 하나인 페이지에만 — 있으면 탭 줄에 tabs 대신 보임) · cut 처음 나눔 번호,
 //           place 화면 자리 글자(뒤에 '/탭 key'를 붙여 저장 자리가 됨 · 나눔 탭에 저장한 것이 없으면 '/전체'에 저장한 것), prefs 보기 설정 저장 길 { get(자리) → Promise 값 또는 없음, set(자리, 값) → Promise{ ok, why } · 연결 끊김 = 거절된 Promise }(없으면 저장 안 함) }
 //       list = 표 탭: { noun 줄 이름, load() → Promise{ ok, why, rows [줄 열쇠], cols [열 선언] }, text(줄, 열) 칸 글, value(줄, 열) 저장된 값, save([{ row, col, v }], 되돌리는 중) → 화면 값을 바로 바꾸고 Promise{ ok, why, net, lost [저장 못 한 칸의 번호] — 못 한 칸은 명세가 옛 값으로 돌려 놓음 }, title(줄), sub(줄), expand 크게 보기 단추,
 //                        make 추가할 수 있는 표면 { need [꼭 넣는 열], unit 세는 말(없으면 줄), add([{ 열: 값 }] 열 줄까지) → Promise{ ok, why, rows [{ row 새 줄 열쇠, left }], net · unsure(unsaved.mjs) }, why() → 지금 추가할 수 없는 이유 글 또는 "", sync([만든 줄]) 서버 값으로 다시 읽기, find(값) 보내기 직전에 같은 줄 찾기(unsaved.mjs),
@@ -131,7 +131,7 @@ const SHAPE = ["ratio", "cards", "axis", "unit", "blank", "sum", "way", "row", "
 const OWN = { filter: (v) => v.filter, sort: (v) => v.sort.concat((v.slots || {}).order || []), group: (v) => v.group.concat((v.slots || {}).by || []), hide: (v) => { const at = Object.fromEntries(Object.entries(v.slots || {}).filter(([k]) => !SHAPE.concat("order", "by").includes(k))); return Object.keys(at).length ? at : v.hidden.slice().sort(); }, layout: (v) => Object.fromEntries(Object.entries(v.slots || {}).filter(([k]) => SHAPE.includes(k))) };
 const TABLE = "표", CROSS = "교차", DAYS4 = ["일정목록", "주간", "월간", "연간"], ALLVIEWS = [TABLE, CROSS, "목록", "카드", "갤러리"].concat(DAYS4, "피드"), KEEP = "보기";   /* KEEP = [저장]한 보기 방식을 두는 자리 */
 const TURN_MS = 60, SEEN = 200;   /* SEEN = 열 너비를 정할 때 글 길이를 보는 줄 수 */
-const RENEW_MS = 10000;   /* 창을 오갈 때마다 읽지 않게 */
+const FRESH = "hada-fresh", RENEW_MS = 10000;   /* 창을 오갈 때마다 읽지 않게 */
 
 export function page(box, o, hk) {
   [iconBtnCss, pageCss, tabsCss, toolsCss, viewPopCss, asideCss, stateCss, spanCss, viewPageCss].forEach(style);
@@ -164,7 +164,7 @@ export function page(box, o, hk) {
   const nav = (s) => spanNav({ unit: s.unit, label: s.label() }), spanOf = () => o.span || o.tabs[P.tab].span;
   const faced = (x, t) => (LAY[t.mode] ? Object.assign({}, x, { icon: LAY[t.mode] }) : x);   /* 탭 아이콘 = 지금 보기 */
   /* 탭 숫자: 필터 · 찾기와 상관없이 그 탭의 줄 전부에서, 아직 저장 안 된 새 줄은 빼고 */
-  const nums = () => { const t = T[0], L = listOf(0), day = isoDay(new Date()); return C.map((c) => { if (!c.count || t.st !== "ok") return null; const hit = c.count.hit(day); return { n: t.rows.filter((row) => { const get = (k) => L.value(row, k); return !t.U.isNew(row) && inCut(c, L, row) && hit(get); }).length, todo: c.count.todo, lead: c.count.lead }; }); };
+  const nums = () => { const t = T[0], L = listOf(0); return C.map((c) => (c.count && t.st === "ok" ? t.rows.filter((row) => !t.U.isNew(row) && inCut(c, L, row)).length : null)); };
   let toldAt = ""; const told = () => (C && C.some((c) => c.count) ? JSON.stringify(nums()) : "");
   function head() {
     toldAt = told();
@@ -817,9 +817,9 @@ export function page(box, o, hk) {
   }
   const editing = () => flEl.contains(document.activeElement) || T.some((t) => t.edit || (t.info && t.info.editing())) || !!(A && A.info && A.info.editing()) || sideBusy() || !!(A && A.inner && A.inner.editing());
   /* 이 창으로 돌아옴: 그 사이 다른 창에서 바뀐 목록을 맞춤(읽은 지 얼마 안 됐거나 · 적는 중 · 보내는 중이면 다음에) */
-  function renew() {
+  function renew(e) {
     T.forEach((t, i) => {
-      if (t.tbl && !t.busy && !t.asking && !editing() && Date.now() - t.read >= RENEW_MS) pull(i);
+      if (t.tbl && !t.busy && !t.asking && !editing() && (e.type === FRESH || Date.now() - t.read >= RENEW_MS)) pull(i); else if (e.type === FRESH) t.read = 0;   /* 고치는 중이면 창을 다시 볼 때 */
     });
   }
   /* 이 표의 목록을 다시 읽어 맞춤(줄이 늘거나 빠졌을 수 있는 일 뒤에도) */
@@ -940,7 +940,7 @@ export function page(box, o, hk) {
 
   on(host, "click", "data-pg", {
     fold: () => { P.fold = !P.fold; head(); }, close: () => hk.close(), crumb: (el) => hk.crumb(+el.dataset.i), face: (el) => (el.closest(".as") ? listOf(P.tab).faceEdit(T[P.tab].arow, el, hk.notice) : o.faceEdit(el)), owner: (el) => (A && A.inner ? goIn(P.tab, T[P.tab].arow, Object.assign({ branch: A.inner.to.branch }, A.inner.head().sub[+el.dataset.i].go)) : linkTo(P.tab, T[P.tab].arow, listOf(P.tab).subs(T[P.tab].arow)[+el.dataset.i].go)),
-    tab: (el) => { if (!el.closest(".as") && headEl.classList.contains("one")) return popMenu({ label: "보기 탭", from: el, left: true, items: TABL.tabs.map((x, n) => ({ k: String(n), icon: x.icon || "table", label: x.label, sub: x.num && x.num.n ? String(x.num.n) : "", on: n === TABL.cur })), pick: (n) => tabTo(+n) }); if (!el.closest(".as")) return tabTo(+el.dataset.i); P.side = +el.dataset.i ? A.panel[+el.dataset.i - 1].key : ""; asideSync(); },
+    tab: (el) => { if (!el.closest(".as") && headEl.classList.contains("one")) return popMenu({ label: "보기 탭", from: el, left: true, items: TABL.tabs.map((x, n) => ({ k: String(n), icon: x.icon || "table", label: x.label, sub: x.num == null ? "" : x.num.toLocaleString("ko-KR"), on: n === TABL.cur })), pick: (n) => tabTo(+n) }); if (!el.closest(".as")) return tabTo(+el.dataset.i); P.side = +el.dataset.i ? A.panel[+el.dataset.i - 1].key : ""; asideSync(); },
     tool: (el) => { const k = el.dataset.k; if (k === "search") { if (T[P.tab].tbl) { if (P.find && !P.q) findSet(false); else findSet(true); } } else if (k === "settings") { P.tools = !P.tools; if (P.pop) popSet(null); else head(); } else if (k === "aside") asideToggle(); else if (k === "print") printNow(); else if (k === "add") addRow(P.tab); },
     view: (el) => { const k = el.dataset.k; if (k === "save") viewSave(); else if (k === "reset") viewReset(); else if (T[P.tab].tbl && (k === "filter" || k === "sort" || k === "group" || k === "hide" || k === "layout")) popSet(P.pop === k ? null : k); },
     twin: () => hk.go(Object.assign({ key: WK.twin.key, row: null, tab: "" }, keep())),
@@ -970,7 +970,7 @@ export function page(box, o, hk) {
     if (t.kept) t.kept = kept(t.kept); t.looks.forEach((k) => { if (k.kept) { k.kept = kept(k.kept); k.now = kept(k.now); } }); if (C) C.flatMap((n) => [n].concat(n.and || [])).forEach((n) => { if (n.col === col && n.is) { n.is = n.is.map((v) => (v === from ? to : v)); if (n.label === from) n.label = to; } });
     if (JSON.stringify(next) !== JSON.stringify(now)) t.tbl.send({ type: "filter", value: next }); else head();
   })); });
-  window.addEventListener("focus", renew);
+  window.addEventListener("focus", renew); window.addEventListener(FRESH, renew);
   FI = findBox(); setTab(P.tab);
 
   return {
@@ -995,6 +995,6 @@ export function page(box, o, hk) {
     change, runJob, pressAct, newOne, infoCur: () => { const t = T[P.tab]; return t.info ? t.info.cur() : A && A.info ? A.info.cur() : T[P.tab].acol; },
     editing,
     refresh() { T.forEach((t) => { if (t.tbl) t.tbl.redraw(); if (t.info) t.info.refresh(); if (t.bar) t.bar.again(); }); if (A && A.info) A.info.refresh(); head(); if (A) asideSync(); },
-    destroy() { dead = true; if (FORM) formEnd(); window.removeEventListener("focus", renew); window.removeEventListener("click", findAway, true); T.forEach((t) => { if (t.U) t.U.stop(); if (t.bar) t.bar.close(); }); unwatch.forEach((f) => f()); headSize.disconnect(); if (P.pop) { window.removeEventListener("keydown", popKey, true); window.removeEventListener("pointerdown", popAway, true); } T.forEach((t) => { if (t.tbl) t.tbl.destroy(); if (t.info) t.info.destroy(); }); if (A && A.info) A.info.destroy(); innerEnd(); clearTimeout(savedAt); host.remove(); },
+    destroy() { dead = true; if (FORM) formEnd(); window.removeEventListener("focus", renew); window.removeEventListener(FRESH, renew); window.removeEventListener("click", findAway, true); T.forEach((t) => { if (t.U) t.U.stop(); if (t.bar) t.bar.close(); }); unwatch.forEach((f) => f()); headSize.disconnect(); if (P.pop) { window.removeEventListener("keydown", popKey, true); window.removeEventListener("pointerdown", popAway, true); } T.forEach((t) => { if (t.tbl) t.tbl.destroy(); if (t.info) t.info.destroy(); }); if (A && A.info) A.info.destroy(); innerEnd(); clearTimeout(savedAt); host.remove(); },
   };
 }

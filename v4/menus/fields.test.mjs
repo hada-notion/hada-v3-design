@@ -12,6 +12,10 @@ test('학생 목록의 열: 서버 차례 · 이름 열은 고정 · 읽기만�
   assert.deepEqual([C.문의일.as, C.문의일.w, C.생년월일.as, C.보류.as, C.보류.c], ['stamp', 180, 'day', 'bool', 'on_hold']); assert.deepEqual([C.학교.view, C.학교.at, C.학교.c, C.성별.list], ['학교목록', '학교id', 'school_id', 'gender']);
 });
 test('클래스 목록의 열: 단위 · 여럿 · 처음 숨김', () => { const C = make(at('클래스/클래스 목록')); assert.deepEqual([C.정원.kind, C.정원.unit, C.학년ids.multi, C.리포트숨김.as, C.교습과정.hidden, C.영역.hidden], ['단위', '명', true, 'list', true, undefined]); });
+test('여러 요일: 월~일 차례로 · 겹치면 한 번 · 비면 정해 둔 글(필터에서도 고름)', () => {
+  const m = { key: '가/나', fields: [{ key: '시간', name: '수업 요일', input: '고르기', opts: [...'일월화수목금토'], many: true, ro: '자동', blank: '시간 없음' }], sections: [] }, C = columns(m, { opts: () => ({}), pick: () => ({}) }).시간;
+  assert.equal(C.as.as('금, 화, 일, 목, 화'), '화, 목, 금, 일'); assert.equal(C.as.as('{5,1,0}'), '월, 금, 일'); assert.equal(C.blank, '시간 없음'); assert.deepEqual(C.opts.map((x) => x.v).join(), '월,화,수,목,금,토,일,시간 없음'); assert.deepEqual(C.as.to('월, 일'), { v: '{1,0}' });
+});
 test('모르는 입력기 · 종류 · 부품과 hide 는 그것만 빠짐', () => {
   const m = at('학생/학생 목록'), f = (k) => m.fields.find((x) => x.key === k); f('주소').input = '지도'; f('학생번호').kind = '무전'; f('문의일').kind = '분기'; f('성별').hide = true; m.sections[2].part.push('없는 것'); m.sections[3].hide = true; m.tabs[0].hide = true;
   const C = make(m); assert.deepEqual(['주소', '학생번호', '문의일', '성별'].map((k) => k in C), [false, false, false, false]); assert.equal(Object.keys(C).length, 15); assert.equal(cuts(m).length, 4);
@@ -27,6 +31,7 @@ test('개별 페이지의 탭: 다른 메뉴를 주인 하나의 것으로(주�
   const P = pages(m, (k) => (k === '재무/수강료' ? x() : null)); assert.deepEqual(P.map((p) => [p.label, !!p.info, !!p.menu, !!p.wait]), [['정보', true, false, false], ['재무', false, true, false], ['휴원', false, true, false], ['메모', false, true, false]]);
   const y = P[1].menu; assert.deepEqual([y.nav, y.title, y.sub, y.need, y.own, y.tabs, y.fields.map((f) => f.key)], ['month', '클래스', ['클래스'], ['클래스'], 'student_id', [], ['클래스']]); assert.deepEqual(P[2].menu.fields.map((f) => [f.key, f.name, !!f.ro]), [['시작', '시작', true], ['끝', '복귀', true]]);
   assert.equal(pages(Object.assign({}, m, { nav: 'week' }), () => x())[1].menu.nav, 'tab');
+  const add = pages(Object.assign({}, m, { pages: [{ key: 'page:재무', name: '재무', open: '재무/수강료', by: '학생id', need: ['학생', '클래스'], make: { ask: ['클래스'] } }] }), () => x({ need: undefined }))[0].menu; assert.deepEqual([add.need, add.make], [['클래스'], { ask: ['클래스'] }]);   /* 추가는 이 탭에서만 */
 });
 test('켜 둔 탭: 여는 메뉴가 아직 꺼져 있어도 ready 가 있는 탭은 나옴 · 없으면 빠짐', async () => {
   const day = { key: '학생/학생일정', name: '학생일정', nav: 'month', view: '통합캘린더', views: ['월간', '주간'], chips: ['상담'], fields: [], tabs: [], pages: [] }, tab = (o) => Object.assign({ key: 'page:일정', name: '일정', open: '학생/학생일정', by: 'student', views: ['월간', '일정목록'] }, o);

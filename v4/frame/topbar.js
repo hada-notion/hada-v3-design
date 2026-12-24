@@ -24,6 +24,6 @@ export const topbar = (o) => '<header class="tb" data-part="상단 바" aria-lab
   '<span class="tb-grp" data-part="페이지 이동">' + btn("mid flat", "back", "back", 18, "뒤로", "뒤로 (Alt+←)") + btn("mid flat", "fwd", "fwd", 18, "앞으로", "앞으로 (Alt+→)") + "</span>" +
   '<span class="tb-bar" aria-hidden="true"></span>' +
   '<span class="tb-grp" data-part="되돌리기">' + btn("mid flat", "undo", "undo", 18, "실행 취소", "실행 취소 (Ctrl+Z)", off(o.hist.undo)) + btn("mid flat", "redo", "redo", 18, "다시 실행", "다시 실행 (Ctrl+Y)", off(o.hist.redo)) + "</span>" +
-  '<span class="tb-gap"></span>' + findBtn() + '<span class="tb-gap"></span>' +
+  '<span class="tb-bar" aria-hidden="true"></span>' + findBtn() + '<span class="tb-gap"></span>' +
   btn("big nar-only", "chat", "chat", 20, "채팅 열기", "채팅 열기 (Alt+\\)", ' data-part="채팅 아이콘"') +
   onlineBtn(o.on.list, o.on.open) + '<span class="tb-bar tall"></span>' + profileBtn(o.prof) + "</header>";
