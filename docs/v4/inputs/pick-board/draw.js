@@ -12,19 +12,19 @@
 // 닫힌 모습: 상태(선택지의 dot) = 점 + 글자 · 옵션 = 색 칩(고정 10색 · 색 이름은 선택지의 c · '없음' = 글만) · 이어진 값(kind 나 표지 mark 가 있는 값 — 부르는 쪽이 하나만 줘도) = 표지 + 밑줄 글. 자리가 무엇인지 모른다.
 // 모양 원본: tools/parts/tpl/pick-rows.html(줄 높이 32 · 묶음 머리 · 방향키 자리 바탕 · ✓) · tools/menus/parts/opt-lib.js optChipCss(칩 24 · 좌우 8 · 모서리 6 · 12/600) · tools/menus/parts/core/04-js.txt OPTPAL0(10색)
 //   · tools/menus/parts/title-row.html 칸 목록 상자(안쪽 4 · 모서리 큰 · 팝오버 그림자 · 폭 320까지) · 찾기 칸 · 손잡이 · ✓ · ⋯ = 시안 Inputs ③(대표 261223). ⋯ 판의 색 줄 = 색 입력기와 같은 것
-import { css, esc, style } from "../../core/dom.js?v=db92ca2f";
-import { ask } from "../../core/ask.js?v=db92ca2f";
-import { place } from "../../core/pop.js?v=db92ca2f";
-import { icon } from "../../icons/icon.js?v=db92ca2f";
-import { linked } from "../../icons/rowicon.js?v=db92ca2f";
-import { SCHOOL } from "../../icons/logos.js?v=db92ca2f";
-import { people } from "../../icons/avatar.js?v=db92ca2f";
-import { iconBoard } from "../icon-board/draw.js?v=db92ca2f";
-import { colorInput } from "../color/draw.js?v=db92ca2f";
-import { soft } from "../color/logic.mjs?v=db92ca2f";
-import { ownOf } from "../color/own.mjs?v=db92ca2f";
-import { faceCss } from "../face.js?v=db92ca2f";
-import * as L from "./logic.mjs?v=db92ca2f";
+import { css, esc, style } from "../../core/dom.js?v=f8ca6404";
+import { ask } from "../../core/ask.js?v=f8ca6404";
+import { place } from "../../core/pop.js?v=f8ca6404";
+import { icon } from "../../icons/icon.js?v=f8ca6404";
+import { linked } from "../../icons/rowicon.js?v=f8ca6404";
+import { SCHOOL } from "../../icons/logos.js?v=f8ca6404";
+import { people } from "../../icons/avatar.js?v=f8ca6404";
+import { iconBoard } from "../icon-board/draw.js?v=f8ca6404";
+import { colorInput } from "../color/draw.js?v=f8ca6404";
+import { soft } from "../color/logic.mjs?v=f8ca6404";
+import { ownOf } from "../color/own.mjs?v=f8ca6404";
+import { faceCss } from "../face.js?v=f8ca6404";
+import * as L from "./logic.mjs?v=f8ca6404";
 
 export const pickCss = css`
 .pk{border-radius:var(--모서리-4);box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-붙임);min-width:0;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);outline:none;cursor:pointer;font-size:var(--글자-14);color:var(--회색-9)}

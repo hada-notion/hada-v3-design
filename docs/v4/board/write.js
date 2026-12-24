@@ -1,10 +1,10 @@
 // 피드 맨 위의 쓰기 상자 — 제목 · 꼭 적는 칸 · 본문을 적고 [게시]를 눌러야 서버로 간다(표의 새 줄과 달리 다 쓴 뒤 한 번에).
 //   writeBox(host, { noun, icon { icon, tone }, me 쓰는 사람 이름, title 제목 열, meta [열 — 꼭 적는 칸과 세부], body 본문 열(없을 수 있음), need [열쇠], fit() → 미리 넣을 값, why() → 지금 쓸 수 없는 까닭, input(놓을 자리, 열 선언, 효과 받는 함수) 입력기 여는 함수, narrow(열, 값 읽는 함수) 적은 값에 따라 갈리는 선택지, post(값들), notice(글) }) → { destroy }
 // 규칙 · 모양 원본: 서버 저장소 docs/기준/화면/보기-어긋남-261219.md 19장(쓰기 상자 — 제목 전까지 게시 흐림 · 빠진 것은 왼쪽 안내 한 줄)
-import { css, style } from "../core/dom.js?v=db92ca2f";
-import { josa } from "../core/josa.mjs?v=db92ca2f";
-import { people } from "../icons/avatar.js?v=db92ca2f";
-import { rowIcon } from "../icons/rowicon.js?v=db92ca2f";
+import { css, style } from "../core/dom.js?v=f8ca6404";
+import { josa } from "../core/josa.mjs?v=f8ca6404";
+import { people } from "../icons/avatar.js?v=f8ca6404";
+import { rowIcon } from "../icons/rowicon.js?v=f8ca6404";
 export const writeCss = css`
 .bw{display:flex;flex-direction:column}
 .bw-in{display:flex;gap:var(--간격-칸여백);padding:var(--간격-묶음) var(--간격-틀) var(--간격-기본)}
@@ -27,8 +27,8 @@ export const writeCss = css`
 .bw-c.t .in-t{height:var(--크기-34);font-size:var(--글자-22);font-weight:var(--굵기-700)}
 .bw-c.t .in-t::placeholder{color:var(--쓰기-자리글)}
 .bw-b{display:flex;align-items:center;justify-content:flex-end;gap:var(--간격-기본);height:var(--크기-56);padding:0 var(--간격-틀);border-top:var(--선-구분);font-size:var(--글자-13);color:var(--회색-6)}
-.bw-b>span{margin-right:auto}
-.bw-b>button{height:var(--크기-36);padding:0 var(--간격-묶음);border:0;border-radius:var(--모서리-4);background:transparent;font-family:inherit;font-size:var(--글자-14);color:var(--회색-7);cursor:pointer}
+.bw-b>span{margin-right:auto;word-break:keep-all}
+.bw-b>button{flex:none;height:var(--크기-36);padding:0 var(--간격-묶음);border:0;border-radius:var(--모서리-4);background:transparent;font-family:inherit;font-size:var(--글자-14);color:var(--회색-7);white-space:nowrap;cursor:pointer}
 .bw-b>.go{background:var(--강조);font-weight:var(--굵기-600);color:var(--회색-1)}
 .bw-b>.go:disabled{background:var(--회색-2);color:var(--회색-6);cursor:default}
 `;

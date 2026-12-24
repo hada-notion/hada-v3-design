@@ -2,8 +2,8 @@
 //   crossHtml({ name, corner 왼쪽 위 글, say 위의 한 줄, ys [{ k, t, s 작은 글, face 이름 대신 놓을 글(표지 + 이름) }], xs [{ k, t, s, hue 요일 색 }], cell(y, x) → 칸 글, wide 넓은 칸(두 줄 글), full 카드를 쌓는 칸(폭을 고르게 다 씀), live 칸을 고르고 고치는 표(칸마다 data-c="줄,열", 머리마다 data-ax · data-k, 오늘 열 띠, mine(y, x) 칸에 더 붙일 이름) · low 좁은 날짜 칸, ys 의 group = 묶음 머리 줄(접힘 = fold), ends [{ k, t, face 이름 위 표지, at(y) → 글, all 끝 줄의 글 }] 끝 열, foot [{ t, at(x) → 글 }] 끝 줄, more { x · y 더하기 단추 글 } 있으면 머리를 누를 수 있음(data-ax · data-k)과 끝에 더하기 단추(data-more) }) → 글
 //   mark(글, [바탕, 글자], 도움말) → 좁은 칸의 한 글자 · card(줄 열쇠, 제목, 작은 글) → 넓은 칸의 두 줄 · blank(열쇠, 글) → 채울 수 있는 빈 칸(data-put)
 // 규칙: 서버 저장소 docs/기준/화면/조립/레이아웃-확정-261215.md 3-1(합계 = 끝 열 · 끝 줄, 날짜 열은 좁게 · 옵션은 첫 글자 + 색) · docs/결정/화면/커리큘럼-지도-배치.md(칸 폭 고정 · 왼쪽 정렬)
-import { css, esc } from "../core/dom.js?v=db92ca2f";
-import { icon } from "../icons/icon.js?v=db92ca2f";
+import { css, esc } from "../core/dom.js?v=f8ca6404";
+import { icon } from "../icons/icon.js?v=f8ca6404";
 export const crossCss = css`
 .cr{border-collapse:separate;border-spacing:0;font-size:var(--글자-13);color:var(--회색-9)}
 .cr th,.cr td{box-sizing:border-box;height:var(--크기-40);padding:0;border-bottom:var(--선-구분);border-right:var(--선-구분);background:var(--회색-1);text-align:center;font-weight:var(--굵기-400);white-space:nowrap}
@@ -60,6 +60,11 @@ export const crossCss = css`
 .cr-m.w{max-width:100%;font-weight:var(--굵기-400);height:var(--크기-24);padding:0 var(--간격-기본);gap:var(--간격-붙임);overflow:hidden;text-overflow:ellipsis}
 .cr-u{position:absolute;top:var(--간격-1);right:var(--간격-1);padding:0 var(--간격-1);border-radius:var(--모서리-4);background:var(--회색-1);font-weight:var(--굵기-700);font-size:var(--글자-11);line-height:var(--크기-12);color:var(--회색-7)}
 .cr-k{position:sticky;left:0;display:flex;flex-wrap:wrap;align-items:center;gap:var(--간격-칸여백);padding:var(--간격-칸여백) 0;font-size:var(--글자-13);color:var(--회색-7)}
+.cr-b{width:fit-content;min-width:100%;padding-bottom:var(--간격-틀)}
+.cr-h{position:sticky;left:0;width:fit-content;margin:0;padding:var(--간격-기본) 0;font-size:var(--글자-16);font-weight:var(--굵기-600);color:var(--회색-9)}
+.cr-h small{display:inline;margin-left:var(--간격-기본);font-size:var(--글자-13);font-weight:var(--굵기-400);color:var(--회색-6)}
+.cr-b .cr{border-top:var(--선-구분)}
+.xp-l{height:var(--크기-24);padding:0;border:0;background:none;font:inherit;color:var(--강조);text-decoration:underline;cursor:pointer}
 .cr-k>span{display:inline-flex;align-items:center;gap:var(--간격-붙임)}
 .cr-c{width:100%;padding:var(--간격-6) var(--간격-기본);border:0;border-radius:var(--모서리-4);background:transparent;font-family:inherit;font-size:var(--글자-13);color:inherit;text-align:left;cursor:pointer}
 .cr-c b,.cr-c small{display:block;overflow:hidden;text-overflow:ellipsis}
@@ -72,7 +77,10 @@ export const crossCss = css`
 .cr-s{position:sticky;left:0;padding:var(--간격-칸여백) 0;font-size:var(--글자-13);color:var(--회색-6)}
 `;
 const small = (s) => (s ? "<small>" + esc(s) + "</small>" : "");
-export const mark = (t, tone, tip) => '<span class="cr-m" title="' + esc(tip) + '" style="--bg:var(--' + tone[0] + ");--ink:var(--" + tone[1] + ')">' + esc(t) + "</span>";
+export const mark = (t, tone, tip, pic) => '<span class="cr-m" title="' + esc(tip) + '" style="--bg:var(--' + tone[0] + ");--ink:var(--" + tone[1] + ')"' + (pic ? ' role="img" aria-label="' + esc(tip) + '">' + icon(pic, 14, 2) : ">" + esc(t)) + "</span>";
+/* 부마다 이름 한 줄 + 표(출석부 = 클래스마다 한 부) · 칸 표시의 뜻 한 줄 */
+export const book = (L) => L.map((x) => '<section class="cr-b" aria-label="' + esc(x.t) + '"><h3 class="cr-h">' + esc(x.t) + "<small>" + esc(x.s) + "</small></h3>" + x.html + "</section>").join("");
+export const keys = (L, act) => '<div class="cr-k">' + L.map(([m, t]) => "<span>" + m + esc(t) + "</span>").join("") + (act ? '<button type="button" class="xp-l" data-xp="icons">' + esc(act) + "</button>" : "") + "</div>";
 export const card = (id, t, s) => '<button type="button" tabindex="-1" class="cr-c" data-id="' + esc(id) + '" title="' + esc(t) + '"><b>' + esc(t) + "</b>" + small(s) + "</button>";
 export const blank = (id, t) => '<button type="button" class="cr-c cr-p" data-put="' + esc(id) + '">' + esc(t) + "</button>";
 export function crossHtml(o) {

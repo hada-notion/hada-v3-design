@@ -1,14 +1,14 @@
 // 학부모 보고서 한 장 — 링크를 받은 학부모가 로그인 없이 봄. 읽기만 한다.
 //   차례: 대문(가정통신문 · 클래스 · 수강료) → 클래스를 누르면 그 클래스의 보고서(비교과는 소식 → 보고서 한 장) · 캘린더 · 교재 · 학습계획(대표 261224)
-//   start({ box 자리, call(요청) → Promise({ status, body }), open 처음 열 것('report-<id>' · 'letter-YYYY-MM' · 없으면 대문), fee(달) → 수강료 화면 주소(없으면 줄 없음), day 오늘 })
+//   start({ box 자리, call(요청) → Promise({ status, body }), open 처음 열 것('report-<id>' · 'class-<이름>' · 'letter-YYYY-MM' · 없으면 대문), fee(달) → 수강료 화면 주소(없으면 줄 없음), day 오늘 })
 // 서버: academy-guardian 의 reportView · letterView(서버 저장소 docs/화면-창구-연결.md 5-22). 보낸 보고서는 값이 고정이라 한 번 읽으면 다시 부르지 않음 · 요청 한도 = 분당 60
-import { esc, on, put, style } from "../core/dom.js?v=db92ca2f";
-import { icon } from "../icons/icon.js?v=db92ca2f";
-import { loadingBox, stateBox } from "../page/state.js?v=db92ca2f";
-import { N } from "../values/values.js?v=db92ca2f";
-import { bookKinds, bookWord, newest, rows, today } from "./data.mjs?v=db92ca2f";
-import { fontCss, reportCss } from "./look.js?v=db92ca2f";
-import { PAGES } from "./pages.js?v=db92ca2f";
+import { esc, on, put, style } from "../core/dom.js?v=f8ca6404";
+import { icon } from "../icons/icon.js?v=f8ca6404";
+import { loadingBox, stateBox } from "../page/state.js?v=f8ca6404";
+import { N } from "../values/values.js?v=f8ca6404";
+import { bookKinds, bookWord, newest, rows, today } from "./data.mjs?v=f8ca6404";
+import { fontCss, reportCss } from "./look.js?v=f8ca6404";
+import { PAGES } from "./pages.js?v=f8ca6404";
 const OFF = "링크가 꺼졌습니다", AT_ONCE = 4, NAV = [["report", "보고서", "doc"], ["cal", "캘린더", "cal"], ["book", "교재", "book"], ["plan", "학습계획", "flag"]];
 export function start(o) {
   style(fontCss); style(reportCss); const S = { list: [], cls: "", student: "", pick: {}, on: {}, y: {} }, reports = new Map(), letters = new Map(), kinds = new Map(); let R = null, draw = null, seq = 0;
@@ -37,12 +37,14 @@ export function start(o) {
   /* 못 여는 까닭: 링크가 꺼짐 · 요청이 많음 · 인터넷. 서버 글은 서버가 준 대로 */
   function fail(e) { const off = e.status === 404; paint(stateBox({ icon: off ? "lock" : "info", title: off ? (e.why || OFF) : e.status === 429 ? "잠시 뒤 다시 열어 주세요" : "불러오지 못했어요", sub: off ? "받으신 링크를 다시 누르거나 학원에 문의해 주세요" : e.status === 429 ? "짧은 시간에 여러 번 열었어요" : "인터넷 연결을 확인해 주세요", act: off ? null : { do: "again", label: "다시 열기" } })); }
   function go(to, swap) { S.pick = Object.assign({}, S.pick, { 날: undefined, 장: undefined, 기록: undefined }); S.on = Object.fromEntries(Object.entries(S.on).filter(([k]) => k !== "단원")); history[swap ? "replaceState" : "pushState"](to, ""); return show(to); }
+  /* 클래스로 들어감: 최근 보고서(비교과는 소식) · 받은 것이 없으면 학습계획 */
+  async function enter(cls) {
+    S.cls = cls; S.y[cls] = 0; const n = newest(S.list, cls), my = ++seq; if (!n) return go({ v: "plan", cls });
+    paint(loadingBox()); await get(n.id).catch(() => null); if (my === seq) go(lead());   /* 교과인지 비교과인지는 보고서를 읽어야 앎 */
+  }
   on(o.box, "click", "data-a", {
     home: () => go({ v: "home" }), back: () => go({ v: "book", cls: S.cls }), print: () => window.print(),
-    open: (t) => go({ v: "report", id: t.dataset.v }, R.v === "report"), class: async (t) => {
-      S.cls = t.dataset.v; S.y[S.cls] = 0; const n = newest(S.list, S.cls), my = ++seq; if (!n) return go({ v: "plan", cls: S.cls });
-      paint(loadingBox()); await get(n.id).catch(() => null); if (my === seq) go(lead());   /* 교과인지 비교과인지는 보고서를 읽어야 앎 */
-    }, feed: () => go({ v: "feed", cls: S.cls }),
+    open: (t) => go({ v: "report", id: t.dataset.v }, R.v === "report"), class: (t) => enter(t.dataset.v), feed: () => go({ v: "feed", cls: S.cls }),
     cycle: (t) => go({ v: "report", id: rows(S.list, t.dataset.v, S.cls).at(-1).id }, true), month: (t) => go({ v: "cal", cls: S.cls, m: t.dataset.v }, true), letter: (t) => go({ v: "letter", m: t.dataset.v }, R.v === "letter"), book: (t) => go({ v: "record", cls: S.cls, title: t.dataset.v }),
     nav: (t) => { const v = t.dataset.v; if (v === "feed" && R.v === v) window.scrollTo(0, 0); else go(v === "report" ? lead() : { v, cls: S.cls }); }, fee: () => { location.href = o.fee(C.day.slice(0, 7)); },
     pick: (t) => { S.pick[t.dataset.g || t.dataset.k] = t.dataset.g ? t.dataset.k : t.dataset.v; show(R, true); }, tog: (t) => { S.on[t.dataset.v] = !S.on[t.dataset.v]; paint(frame(draw())); },
@@ -51,5 +53,8 @@ export function start(o) {
   o.box.addEventListener("error", (e) => { if (e.target.tagName === "IMG") e.target.parentNode.replaceChildren(); }, true);   /* 표지 주소가 끝났으면 빈 표지 */
   history.scrollRestoration = "manual"; window.addEventListener("popstate", (e) => { if (e.state && PAGES[e.state.v]) show(e.state); });
   const wide = () => { document.documentElement.dataset.wide = window.innerWidth > N["폭-폰-끝"] ? "1" : "0"; }; wide(); window.addEventListener("resize", wide);
-  const at = /^(report|letter)-(.+)$/.exec(o.open || ""); go(!at ? { v: "home" } : at[1] === "report" ? { v: "report", id: at[2] } : { v: "letter", m: at[2] }, true);
+  const at = /^(report|class|letter)-(.+)$/.exec(o.open || "");
+  /* 그 클래스로 바로: 대문을 밑에 깔고 들어감(뒤로 = 대문). 대문이 못 열리는 때(꺼진 링크)는 대문과 같은 안내, 받은 보고서가 없는 학생은 학습계획 */
+  if (at && at[1] === "class") { R = { v: "home" }; history.replaceState(R, ""); const my = ++seq; paint(loadingBox()); PAGES.home(C, R).then(() => { if (my === seq) enter(at[2]); }, (e) => { if (my === seq) fail(e); }); }
+  else go(!at ? { v: "home" } : at[1] === "report" ? { v: "report", id: at[2] } : { v: "letter", m: at[2] }, true);
 }

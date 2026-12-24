@@ -8,9 +8,9 @@
 //   눌림 이름(data-vp): sortcol(data-i 그 단계의 열을 다음 열로) · sortdir(data-i) · sortdel(data-i) · sortpick(data-k 열) · sortadd · sortclear · group(data-k 열 · 빈 값 = 그룹화 없음) · eye(data-k 열) · showall · hideall
 // 원본: tools/parts/tpl/tool-sort.html(폭 320 · 단계 줄 32 · 차례 단추 72 · 빈 정렬 = 바로 칸 고르기 · + 정렬 추가 · 초기화) · tool-group.html(폭 280 · 줄 36 · 동그라미 16 · 줄 끝 'n단계') · tool-eye.html(폭 300 · 줄 32 · 눈 단추 28 · 모두 보이기 · 모두 숨기기) · 값 = tools/menus/parts/core/06-js.txt(sRows · sPick · gOpts · eRows)
 //   원본과 다르게 한 곳: 숨기기 판의 끄는 손잡이(순서 바꾸기)와 판 안 속성 찾기 칸은 아직 없음 — 열 순서는 표의 열 머리를 끌어 바꾼다
-import { css, esc } from "../core/dom.js?v=db92ca2f";
-import { icon } from "../icons/icon.js?v=db92ca2f";
-import { seg, segCss } from "./seg.js?v=db92ca2f";
+import { css, esc } from "../core/dom.js?v=f8ca6404";
+import { icon } from "../icons/icon.js?v=f8ca6404";
+import { seg, segCss } from "./seg.js?v=f8ca6404";
 export const viewPopCss = segCss + css`
 .vp{position:absolute;z-index:var(--층-팝오버);right:var(--pop-x);top:100%;max-height:calc(100vh / var(--hz,1) - var(--pop-y) - var(--간격-12));overflow-y:auto;margin-top:var(--간격-1);overscroll-behavior:contain;box-sizing:border-box;background:var(--회색-1);border-radius:var(--모서리-4);box-shadow:var(--그림자-메뉴);padding:var(--간격-묶음);display:flex;flex-direction:column;gap:var(--간격-칸여백);color:var(--회색-9)}
 [data-vw="phone"] .vp{right:var(--간격-기본);max-width:calc(100% - 2 * var(--간격-기본))}   /* 화면 안에 다 보이게 */
@@ -92,7 +92,7 @@ export function slotPop(o) {
   return '<div class="vp-say">이 보기에만 적용</div>' + (o.title ? '<div class="vp-slot"><span>제목</span><span class="vp-fix">' + esc(o.title) + "</span></div>" : "") + o.slots.map((x) => slotLine(x.label, say(o.now[x.k]) + (o.group.includes(o.now[x.k]) ? " (묶는 동안 비움)" : ""), x.k)).join("") + (o.tail || "");
 }
 /* 교차표의 숨기기 판 아랫부분: 칸 모양(글자 · 아이콘)과 옵션마다의 아이콘, 합계 열의 눈. at = 아이콘을 고르는 옵션 */
-export const MARKS = ["check", "x", "info", "star", "flag", "ring", "bell", "smile", "user", "chat", "mail", "edit", "book", "cal", "tag", "pin", "lock", "undo", "sync", "drop"];
+export const MARKS = ["check", "x", "clock", "info", "star", "flag", "ring", "bell", "smile", "user", "chat", "mail", "edit", "book", "cal", "tag", "pin", "lock", "undo", "sync", "drop"];
 export const crossTail = (o) => { const twin = o.opts.filter((v) => o.icons[v] && o.opts.some((w) => w !== v && o.icons[w] === o.icons[v])); return (o.opts.length ? HR + '<div class="vp-h">칸 모양</div>' + subs("칸 모양", ["글자", "아이콘"].map((t) => small(act("way", t, "face"), t, (o.icon ? "아이콘" : "글자") === t))) + (!o.icon ? "" : o.opts.map((v) => '<div class="vp-er"><span class="vp-en">' + esc(v) + '</span><button type="button" class="vp-eye" data-vp="icon" data-k="' + esc(v) + '" aria-expanded="' + (o.at === v) + '" aria-label="' + esc(v) + ' 아이콘">' + (o.icons[v] ? icon(o.icons[v], 18, 2) : "없음") + "</button></div>" + (o.at === v ? '<div class="vp-ic">' + [""].concat(MARKS).map((k) => '<button type="button" class="vp-eye" data-vp="iconset" data-g="' + esc(v) + '" data-k="' + k + '" aria-pressed="' + ((o.icons[v] || "") === k) + '" aria-label="' + (k || "없음") + '">' + (k ? icon(k, 18, 2) : "–") + "</button>").join("") + "</div>" : "")).join("") + (twin.length ? '<div class="vp-note low">' + esc(twin.join(" · ")) + "의 아이콘이 같습니다</div>" : "")) : "") +
   (o.ends.length > 1 ? HR + '<div class="vp-h">합계 열</div>' + o.ends.map((e) => { const on = !o.off.includes(e.k), t = e.t + (on ? " 숨기기" : " 표시"); return '<div class="vp-er' + (on ? "" : " off") + '"><span class="vp-en">' + esc(e.t) + '</span><button type="button" class="vp-eye" data-vp="sumeye" data-k="' + esc(e.k) + '" aria-pressed="' + on + '" aria-label="' + esc(t) + '" title="' + esc(t) + '">' + icon(on ? "eye" : "eyeoff", 18, 2) + "</button></div>"; }).join("") : ""); };
 export const LAY = { "표": "table", "목록": "list", "카드": "grid", "갤러리": "image", "피드": "chat", "격자": "grid", "교차표": "table", "교차": "grid", "주간": "cal", "월간": "cal", "연간": "cal", "일정목록": "list", "근무표": "users", "대시보드": "grid" };   /* 보기의 아이콘 — 탭에도 같은 것 */

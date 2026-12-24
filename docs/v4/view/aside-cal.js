@@ -3,8 +3,8 @@
 //   asidePage(body, open, hk) = 개별 페이지의 그 탭 그대로 — open(놓을 자리, hk) → 좁은 페이지(view/page.js). 보기 · 저장한 설정이 개별 페이지와 같고, 설정 · 추가 단추는 없음(기간 넘기기와 보기 바꾸기만 — 추가는 그 보기의 빈자리에서)
 //     그 안에서 줄을 열면 그 줄의 보조창이 이 보조창을 통째로 덮음(돌아가기 = 탭으로)
 // 규칙: 서버 저장소 docs/결정/화면/개별페이지-탭-설정.md(보조창의 탭 = 개별 페이지의 탭)
-import { css, style } from "../core/dom.js?v=db92ca2f";
-import { subList } from "./sub-list.js?v=db92ca2f";
+import { css, style } from "../core/dom.js?v=f8ca6404";
+import { subList } from "./sub-list.js?v=f8ca6404";
 
 const sideCss = css`
 .as-body.side{padding:0;overflow:hidden}
