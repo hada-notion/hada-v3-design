@@ -34,12 +34,12 @@ test('못 고치는 칸: 눌러도 저장하지 않고 이유 한 줄 (B14)', ()
   }
 });
 
-test('못 고치는 칸의 표지: 자동 = 계산 · 고정(기본) = 자물쇠 (B14 · 대표 261222)', () => {
+test('못 고치는 칸의 표지: 자동 = 계산 · 권한 = 자물쇠 · 고정(기본) = 없음 (B14 · 대표 261222)', () => {
   for (const o of [{ v: true }, { v: false }]) {
     let v = view(init(Object.assign({ ro: '출결에서 계산한 값입니다', roKind: '자동' }, o)));
     assert.equal(v.icon, '계산'); assert.equal(v.roKind, '자동'); assert.equal(v.iconTitle, '출결에서 계산한 값입니다');
-    v = view(init(Object.assign({ ro: true }, o))); assert.equal(v.icon, '자물쇠'); assert.equal(v.roKind, '고정');
-    v = view(init(Object.assign({ ro: true, roKind: '모름' }, o))); assert.equal(v.icon, '자물쇠');
+    v = view(init(Object.assign({ ro: true }, o))); assert.equal(v.icon, ''); assert.equal(v.roKind, '고정');
+    v = view(init(Object.assign({ ro: true, roKind: '모름' }, o))); assert.equal(v.icon, '');
     v = view(init(Object.assign({ roKind: '자동' }, o))); assert.equal(v.icon, ''); assert.equal(v.roKind, ''); assert.equal(v.readOnly, false);
   }
 });

@@ -3,7 +3,7 @@
 //   screenOf(메뉴 구성, 큰 메뉴 이름, SPEC(server/menu-spec.mjs — 다른 메뉴를 끼우고 · ⤢ 로 옮겨 갈 때)) → 명세 또는 null(아직 그릴 수 없는 메뉴 — fields.mjs drawable). 같은 구성이면 같은 명세. cal 이 있으면 캘린더 메뉴(view/cal.js) · cards 가 있으면 요약 화면(view/cards.js) · across 가 있으면 관마다의 숫자(view/across.js) · doc 이 있으면 글 한 장(view/doc.js) · skin 이 있으면 환경 설정(view/skin.js)
 import { calViews, drawable, sheets, sums } from "./fields.mjs";
 import { HOME } from "./hues.mjs";
-import { serverList, sheetSet } from "./server-list.js";
+import { boxes, serverList, sheetSet } from "./server-list.js";
 import { acrossStudents } from "./first-contact.js";
 import { studentParts } from "./student-list.js";
 import { examList } from "./exam-list.js";
@@ -21,5 +21,5 @@ export function screenOf(m, group, SPEC) {
   if (PART[m.part]) { const spec = Object.assign(PART[m.part](m, { call: (op) => SRV.call(op) }), { group }); KEEP.set(m.key, { t, spec }); return spec; }
   if (sums(m)) { const spec = { group, key: m.key, cards: { m, listOf: (key) => { const x = SPEC.at(key); return x ? screenOf(x, "", SPEC) : null; }, now: {} } }; KEEP.set(m.key, { t, spec }); return spec; }
   const forms = new Map(), form = (key) => { const x = SPEC.at(key); if (!x || !x.view || !x.fields.length || !x.table) return null; if (!forms.has(x)) forms.set(x, serverList(x, OWN[key], env)); return forms.get(x); };
-  const spec = Object.assign(parts ? sheetSet(m, parts, env) : drawable(m) ? serverList(m, OWN[m.key], env) : {}, { group }, calViews(m).length ? { cal: { m, at: SPEC.at, classIcon: SPEC.icon(HOME["클래스목록"]), form, twin: SPEC.twinOf(m.key), now: {} } } : {}); KEEP.set(m.key, { t, spec }); return spec;
+  const spec = Object.assign(parts ? sheetSet(m, parts, env) : drawable(m) ? serverList(m, OWN[m.key], env) : {}, { group }, calViews(m).length ? { cal: { m, at: SPEC.at, box: boxes(m, env), classIcon: SPEC.icon(HOME["클래스목록"]), form, twin: SPEC.twinOf(m.key), now: {} } } : {}); KEEP.set(m.key, { t, spec }); return spec;
 }

@@ -31,7 +31,7 @@ const boardCss = css`
 `;
 export function cellBoard(host, D, o) {
   style(boardCss);
-  const live = D.live(o.row), m = live.m, C = () => m.cells(); let drag = null, cur = 0, dead = false;   /* drag = { from, to 칸 차례, v 바꿀 표기 } */
+  const live = D.live(o.row), m = D.lock ? Object.assign({}, live.m, { adds: null }) : live.m, C = () => m.cells(); let drag = null, cur = 0, dead = false;   /* drag = { from, to 칸 차례, v 바꿀 표기 } */
   host.innerHTML = (D.title ? '<div class="ce-t' + (o.first ? " top" : "") + '">' + esc(D.title) + "</div>" : "") + '<div class="ce-s" role="status"></div>' + (m.adds ? '<div class="ce-a"></div>' : "") + '<div data-part="칸 격자"></div>';
   const say = host.querySelector(".ce-s"), box = host.lastElementChild, part = (d) => [Math.min(d.from, d.to), Math.max(d.from, d.to)], at = (e) => { const b = e.target.closest && e.target.closest(".ce-b"); return b && box.contains(b) ? +b.dataset.i : -1; };
   function draw() {
@@ -43,7 +43,7 @@ export function cellBoard(host, D, o) {
     if (had && B()[cur]) B()[cur].focus({ preventScroll: true });
   }
   const B = () => box.querySelectorAll(".ce-b"), sign = (c) => (c.state === m.ways[0] ? icon("check", 14, 2) : c.state ? "―" : "");
-  function set(L, v) { const p = plan(L, v); if (p.locked) o.notice(p.locked); if (p.edits.length) m.set(p.edits, o.run); }
+  function set(L, v) { if (D.lock) return o.notice(D.lock); const p = plan(L, v); if (p.locked) o.notice(p.locked); if (p.edits.length) m.set(p.edits, o.run); }
   const flip = (i) => { const c = C()[i]; if (c) set([c], next(c, m.ways[0])); };
   function menu(i, x, y) {
     const c = C()[i], [a, z] = drag ? part(drag) : [i, i], L = i >= a && i <= z ? C().slice(a, z + 1) : [c]; if (!c) return;

@@ -3,6 +3,7 @@
 //   자리(표 칸 · 정보 줄 · 창 · 필터)는 o만 넘기고, 저장 · 닫기 · 다음 칸 이동은 효과(fx)를 받아 스스로 한다.
 //   꼴: init(o) → s / on(s, ev) → { s, fx } / view(s) → 그릴 값.
 
+import { RO_ICON, roKindOf } from '../ro.mjs';
 const str = (x) => String(x == null ? '' : x);
 const FIND_OVER = 8;          // 후보가 이 수를 넘으면 찾기 칸을 켠다
 const NAME_MAX = 30;          // 옵션 이름 길이(서버 규칙과 같음)
@@ -54,7 +55,7 @@ function valsOf(v) {
          find 'auto'(기본 — 후보 8개 넘거나 이어진 값이면 찾기 칸) | true | false, recent [최근 값…](자리가 기억해 둔 것 — 넘기면 최근 줄을 보임),
          add 목록 밖 글을 새 값으로 받음(옵션 칸), make 이어진 값 칸의 '○○ 새로 만들기' 줄(true 또는 { kind }), all 필터의 맨 위 '전체' 줄(true 또는 { t }),
          lead [고정 첫 값…], edit 옵션을 여기서 고침 — 손잡이(순서) · ⋯(색 · 이름) · 늘 찾기 칸, named 이름 고치기 · 삭제도 됨, sys 색 · 순서를 시스템이 정한 목록(상태) — 손잡이 · ⋯ 는 보이되 쓰면 까닭만 알림, label 목록 이름(알림 글), empty 후보 없음 글,
-         ro true | 이유 글(못 고침), roKind '자동'(계산된 값) | '고정'(기본) } */
+         ro true | 이유 글(못 고침), roKind '자동'(계산된 값) | '권한' | '고정'(기본) } */
 export function init(o) {
   o = o || {};
   const multi = !!o.multi, lead = (Array.isArray(o.lead) ? o.lead : []).map(str), kind = str(o.kind);
@@ -66,7 +67,7 @@ export function init(o) {
     add: !!o.add && !o.ro, make: o.make && !o.ro ? Object.assign({ kind: str((o.make && o.make.kind) || kind) }, o.make.run ? { now: true } : {}) : null,
     all: o.all ? { t: str((o.all && o.all.t) || T.all) } : null,
     edit: !!o.edit, sys: !!o.sys, named: !!o.named, menu: null, label: str(o.label), empty: typeof o.empty === 'function' ? o.empty : str(o.empty),
-    ro: o.ro || false, peek: !!o.peek, roKind: o.roKind === '자동' ? '자동' : '고정',
+    ro: o.ro || false, peek: !!o.peek, roKind: roKindOf(o),
     open: false, q: '', act: null,
   };
 }
@@ -280,6 +281,6 @@ export function view(s) {
     rows, act: at, edit: hand, menu: m ? { v: m.v, t: m.t, c: m.c || '기본', ...(m.icon && { icon: m.icon }), ...(m.art && { art: m.art }), named: s.named } : null,
     none: { on: s.open && !rows.length, text: (typeof s.empty === 'function' ? s.empty() : s.empty) || (lo ? T.noHit(lo) : T.none) },
     count: s.multi && s.val.length ? T.count(s.val.length) : '',
-    readOnly: !!s.ro, icon: s.ro ? (s.roKind === '자동' ? '계산' : '자물쇠') : '', iconTitle: s.ro ? (typeof s.ro === 'string' ? s.ro : T.ro) : '',
+    readOnly: !!s.ro, icon: s.ro ? RO_ICON[s.roKind] : '', iconTitle: s.ro ? (typeof s.ro === 'string' ? s.ro : T.ro) : '',
   };
 }

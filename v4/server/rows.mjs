@@ -71,7 +71,7 @@ export function serverRows(call, o) {
   function keep(x) {
     const row = keyOf(x.row), C = x.cells, T = {}, d = D.get(row) || {}; raw.set(row, C); S.set(row, T); stale.delete(row);
     /* 줄 id 여럿을 이름으로 보이는 칸은 이은 이름 글이 아니라 id 칸(at)에서 읽음 */
-    Object.keys(o.cols).forEach((k) => { if (!C[k]) return; const c = o.cols[k], ids = c.multi && typeof c.as === "object" && C[c.at], t = cellText(ids || C[k]); const v = c.as && t !== "" ? codec(c).as(t) : t; T[k] = v === "" && ids ? cellText(C[k]) : v === "" && c.blank && !C[k].hidden ? c.blank : v; });   /* 고를 목록에 없는 자료 = 서버가 준 이름 글 그대로 */
+    Object.keys(o.cols).forEach((k) => { if (!C[k]) return; const c = o.cols[k], ids = c.multi && typeof c.as === "object" && C[c.at], t = cellText(ids || C[k]); const v = c.as && t !== "" ? codec(c).as(t) : t; T[k] = v === "" && ids && cellText(C[k]) !== "{}" ? cellText(C[k]) : v === "" && c.blank && !C[k].hidden ? c.blank : v; });   /* 고를 목록에 없는 자료 = 서버가 준 이름 글 그대로 */
     D.set(row, Object.assign({}, T, Object.fromEntries(Object.keys(d).filter((k) => pend.has(at(row, k))).map((k) => [k, d[k]]))));
     return row;
   }

@@ -12,6 +12,7 @@ import { menuSpec } from "./server/menu-spec.mjs";
 import { found, hallsOf, menusFor } from "./server/search.mjs";
 import { online } from "./server/online.mjs";
 import { spots } from "./server/spots.mjs";
+import { rollTo, rolled } from "./core/roll.js";
 import { peerHtml } from "./icons/peer.js";
 import { ROLE } from "./server/role.js";
 import { LOGOS } from "./icons/logos.js";
@@ -99,19 +100,31 @@ const hist = (h) => { if (!h.undo !== !S.hist.undo || !h.redo !== !S.hist.redo) 
 /* 화면을 떠나기 전: 저장 안 된 줄 · 칸이 있을 때만 한 번 되물음 → Promise(떠나도 됨) */
 const leave = () => { const n = view ? view.left() : 0; return n ? ask({ title: "저장 안 된 것이 " + n + "개 있습니다", sub: "이 화면을 떠나면 사라집니다", ok: "떠나기" }) : Promise.resolve(true); };
 /* 주소를 옮김(화면 안의 링크 · 전체 검색). 자리(loc)의 꼴 = view/set.js env.go */
+/* 떠나기 전에 보던 자리를 지금 주소에 적음 — 뒤로 · 앞으로 돌아오면 고른 줄 · 보조창 · 굴린 높이까지 그대로(대표 261225) */
+const mark = () => { if (view && viewKey) history.replaceState(Object.assign({}, history.state, { spot: view.spot ? view.spot() : null, roll: rolled(appEl.querySelector(".fr-body")) }, view.keep && view.keep()), ""); };
+/* 한 단계 뒤로 = 보조창에서 들어가 있으면 그 안에서 먼저, 아니면 앞 주소 */
+const goBack = () => { if (view && view.step && !view.editing() && view.step()) return; mark(); history.back(); };
 function jump(loc, swap) {
   const u = R.url(loc.key || S.m, loc.row, loc.tab), day = loc.day || (swap && loc.row ? (history.state || {}).day : null), to = { open: loc.open, day, only: loc.only, five: loc.five, spot: loc.spot }, br = loc.branch ? numOf(loc.branch) : BRANCH.cur();
   if (swap) { history.replaceState(to, "", u); return fromHash(); } if (location.hash === u && br === BRANCH.cur()) return;
-  history.replaceState(Object.assign({}, history.state, { spot: view && view.spot ? view.spot() : null }, view && view.keep && view.keep()), ""); history.pushState(Object.assign(to, { br: loc.branch || idNow() }), "", u); moved();   /* 뒤로 돌아오면 보던 줄 그대로 */
+  mark(); history.pushState(Object.assign(to, { br: loc.branch || idNow() }), "", u); moved();   /* 뒤로 돌아오면 보던 줄 그대로 */
 }
+/* 고친 것이 있는 화면은 떠날 때 없애지 않고 떼어 둠(가장 최근 셋) — 다른 메뉴에 다녀와도 Ctrl+Z 로 되돌림(대표 261225). 관을 바꾸거나 구성이 달라지면 모두 비움 */
+const SHELF = new Map(), KEEP_MAX = 3; let VIEW = null, pressed = "";   /* pressed = 메뉴를 눌러 온 것(처음 모습부터) */
+function shelve(k) { VIEW.el.remove(); SHELF.set(k, VIEW); if (SHELF.size > KEEP_MAX) { const [old, x] = SHELF.entries().next().value; SHELF.delete(old); x.v.destroy(); } }
+function dropAll() { SHELF.forEach((x) => x.v.destroy()); SHELF.clear(); }
 function screen(fresh) {
   const key = S.m, body = appEl.querySelector(".fr-body");
-  if (!key) { if (view) view.destroy(); view = null; viewKey = ""; hist({}); body.innerHTML = '<div class="app-wait" role="status">' + (S.miss ? stateBox({ icon: "info", title: "메뉴를 읽지 못했습니다", sub: S.miss, act: { do: "menus", label: "다시 읽기" } }) : loadingBox()) + "</div>"; return; }
+  if (!key) { dropAll(); if (view) view.destroy(); view = null; viewKey = ""; hist({}); body.innerHTML = '<div class="app-wait" role="status">' + (S.miss ? stateBox({ icon: "info", title: "메뉴를 읽지 못했습니다", sub: S.miss, act: { do: "menus", label: "다시 읽기" } }) : loadingBox()) + "</div>"; return; }
   const spec = screenOf(SPEC.at(key), R.group(key).name, SPEC);
   if (picked === key && key !== viewKey && spec && spec.span && spec.span.unit === "day") spec.span.go(0); picked = "";
-  if (fresh || key !== viewKey) { if (view) view.destroy(); viewKey = key; hist({}); body.innerHTML = "";
-    view = !spec ? soonView(body, SPEC.at(key), R.group(key).name) : (spec.cal ? calView : spec.cards ? cardsView : spec.doc ? docView : spec.skin ? skinView : viewSet)(body, spec, { hist, sign: () => ({ place: who().where, name: who().name }), peer: (row, col) => peerHtml(SPOTS.of(row, col)), notice: toast, prefs: PREFS, go: jump }); }
-  const to = history.state || {}; if (view) view.show({ row: S.row, tab: S.tab, open: to.open, day: to.day, spot: to.spot, only: to.only, five: to.five }); if (to.open || to.spot) history.replaceState({ day: S.row || to.five ? to.day : null, only: to.only, five: to.five, br: to.br }, ""); paint();   /* 펼 줄 · 고를 줄은 한 번만. 날짜는 새로 고침해도 그 줄을 찾게 남김 */
+  const clicked = pressed; pressed = ""; if (fresh) dropAll();
+  if (fresh || key !== viewKey) {
+    if (view) { if (!fresh && VIEW && VIEW.v === view && (VIEW.h.undo || VIEW.h.redo)) shelve(viewKey); else view.destroy(); } viewKey = key; hist({}); body.innerHTML = ""; VIEW = SHELF.get(key) || null; SHELF.delete(key);
+    if (VIEW) { body.appendChild(VIEW.el); view = VIEW.v; hist(VIEW.h); if (clicked === key && view.rest) view.rest(); window.dispatchEvent(new Event("hada-fresh")); }
+    else { const s = VIEW = { el: document.createElement("div"), h: {}, v: null }; s.el.className = "fr-view"; body.appendChild(s.el);
+    view = s.v = !spec ? soonView(s.el, SPEC.at(key), R.group(key).name) : (spec.cal ? calView : spec.cards ? cardsView : spec.doc ? docView : spec.skin ? skinView : viewSet)(s.el, spec, { hist: (h) => { s.h = h; if (VIEW === s) hist(h); }, sign: () => ({ place: who().where, name: who().name }), peer: (row, col) => peerHtml(SPOTS.of(row, col)), notice: toast, prefs: PREFS, go: jump }); } }
+  const to = history.state || {}; if (view) view.show({ row: S.row, tab: S.tab, open: to.open, day: to.day, spot: to.spot, only: to.only, five: to.five }); rollTo(body, to.roll); if (to.open || to.spot || to.roll) history.replaceState({ day: S.row || to.five ? to.day : null, only: to.only, five: to.five, br: to.br }, ""); paint();   /* 펼 줄 · 고를 줄은 한 번만. 날짜는 새로 고침해도 그 줄을 찾게 남김 */
 }
 /* 주소마다 그때의 관(id · 전체 관 "all")을 적어 둠 — 뒤로 가서 다른 관의 자리에 닿으면 그 관으로 바꿈. 안 적힌 주소 = 지금 관(전체 관의 메뉴면 전체 관) */
 const brOf = () => window.hadaMe.branches, idNow = () => (BRANCH.isAll() ? "all" : (brOf()[BRANCH.cur()] || {}).id), numOf = (id) => (id === "all" ? -1 : brOf().findIndex((b) => b.id === id));
@@ -122,10 +135,10 @@ function brWant() {
 // 주소 → 지금 메뉴. 잘못된 주소 · 못 보는 칸이면 첫 화면(첫 메뉴의 첫 칸). 받은 구성이 아직 없으면 기다리는 자리
 function fromHash(fresh) { let to = R.of(location.hash); if (!to || !R.see(to.key)) { to = { key: R.home() }; if (to.key) history.replaceState(null, "", R.url(to.key)); } S.m = to.key; S.row = to.row || null; S.tab = to.tab || ""; ONLINE.look({ menu: S.m, where: (SPEC.at(S.m) || {}).name || "" }); SPOTS.enter(!BRANCH.isAll() && (SPEC.at(S.m) || {}).table && idNow() ? "presence:" + idNow() + ":" + SPEC.at(S.m).table : "", who().name); paint(); screen(fresh); NUM.read(); if (S.m) history.replaceState(Object.assign({}, history.state, { br: idNow() }), ""); }
 /* 새로 받은 구성으로 바꿈: 지금 화면의 메뉴가 달라졌으면 그 화면도 새로 놓음. 적는 중 · 저장 안 된 것이 있으면 다음에 메뉴를 옮길 때 */
-function swapMenus() { if (view && (view.left() || view.editing())) return; const D = SPEC.take(); if (D.length) fromHash(D.includes(S.m)); }
+function swapMenus() { if (view && (view.left() || view.editing())) return; const D = SPEC.take(); D.forEach((k) => { const x = SHELF.get(k); if (x) { SHELF.delete(k); x.v.destroy(); } }); if (D.length) fromHash(D.includes(S.m)); }
 function syncMenus() { S.miss = ""; SPEC.read().then((r) => { if (!inApp()) return; if (r.fresh) return swapMenus(); if (S.m) return; if (!r.ok) S.miss = say(r.why); else if (!R.home()) S.miss = "볼 수 있는 메뉴가 없습니다"; fromHash(true); }); }
 let picked = "";   /* 메뉴를 눌러 온 것 — 하루씩 보는 메뉴(출결)는 오늘부터. 뒤로 · 링크는 보던 날 그대로 */
-function go(key, stay) { picked = key; if (!stay) S.drawer = false; S.aca = S.prof = S.on = false; const u = R.url(key); if (location.hash === u) fromHash(); else location.hash = u; }
+function go(key, stay) { picked = key; if (!stay) S.drawer = false; S.aca = S.prof = S.on = false; const u = R.url(key); if (location.hash === u) fromHash(); else { pressed = key; mark(); location.hash = u; } }
 const sideTog = () => { const f = fit(S); if (f.nar) { S.drawer = !S.drawer; return paint(); } const wide = S.wide && !f.side; S.wide = !wide; S.suser = S.wide; paint(); };
 const chatTog = () => { const f = fit(S), onNow = f.nar ? S.chat : S.chat && !f.chat; S.chat = !onNow; S.cuser = S.chat; paint(); };
 
@@ -134,7 +147,7 @@ env.start(); vwTag(); skin.start(); put(appEl, layout());
 on(appEl, "click", "data-act", {
   side: sideTog, chat: chatTog, drawerx: () => { S.drawer = false; paint(); },
   undo: () => { if (S.hist.undo) view.back("was"); }, redo: () => { if (S.hist.redo) view.back("now"); },
-  back: () => history.back(), fwd: () => history.forward(),
+  back: goBack, fwd: () => { mark(); history.forward(); },
   rail: (t) => { const i = +t.dataset.i, f = fit(S); if (!S.wide || f.side) { S.wide = true; S.suser = true; } go(R.first(M()[i]), f.nar); },   /* 휴대폰 서랍은 열린 채 — PC처럼 하위 메뉴가 이어서 보임 */
   sub: (t) => go(R.subs(R.group(S.m))[+t.dataset.j].key),
   aca: () => { S.aca = !S.aca; if (S.aca) LOGOS.load(SRV.call); S.prof = S.on = false; paint(); }, acax: () => { S.aca = false; paint(); },
@@ -170,6 +183,7 @@ window.addEventListener("keydown", (e) => { if (!inApp()) return;
   if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && !e.isComposing && !e.defaultPrevented && e.code === "KeyK") { e.preventDefault(); if (FIND.on()) return FIND.close(); return appEl.querySelector('[data-act="find"]').click(); }   /* 글 편집기의 Ctrl+K(링크)는 편집기가 먼저 받음 */
   if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === "KeyS") { e.preventDefault(); if (!e.repeat && view && view.save) view.save(); return; }   /* 브라우저의 저장 창 대신 — 저장 안 한 보기 설정이 있으면 [저장](대표 261224) */
   if (!e.altKey || e.ctrlKey || e.metaKey || e.isComposing || e.defaultPrevented) return;
+  if (!e.shiftKey && e.key === "ArrowLeft") { e.preventDefault(); return goBack(); }   /* 브라우저의 뒤로 대신 — 상단 ← 와 같게 */
   const fn = e.code === "BracketLeft" ? sideTog : (e.code === "Backslash" || e.code === "IntlBackslash") ? chatTog : null;
   if (fn) { e.preventDefault(); fn(); } });
 startGate(gateEl, {

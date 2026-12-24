@@ -11,9 +11,9 @@ import { byName } from "../inputs/color/own.mjs";
 import { listCodec } from "../server/rows.mjs";
 import { seen } from "../server/menu-spec.mjs";
 
-const AUTO = /^자동으로/;   /* 읽기만 하는 까닭 글 — 저절로 정해지는 값은 자물쇠 대신 계산 표지 */
+const AUTO = /^자동으로/;   /* 읽기만 하는 까닭 글 — 저절로 정해지는 값은 계산 표지 */
 const THERE = "그 관으로 들어가서 고칩니다";   /* 여러 관을 한 번에 보는 자리(readonly) */
-const LATER = "아직 화면에서 바꿀 수 없습니다";   /* 입력기 · 저장 길이 준비 중인 칸 */
+const LATER = "아직 화면에서 바꿀 수 없습니다", ABOVE = "이어진 자료의 값이라 여기서는 보기만 합니다 · 이름을 누르면 그 자료가 열립니다";   /* 입력기 · 저장 길이 준비 중인 칸 */
 const STAMP_W = 180;   /* 날짜 + 시각이 다 보이는 폭 */
 /* 입력기 이름 → 그 입력기에 넘길 값(없음 = 모르는 종류) */
 const INPUT = {
@@ -53,7 +53,7 @@ const PASS = ["c", "at", "max", "lock", "when", "sub", "pair", "ex", "sets", "cl
 export function columns(m, o) {
   const out = {}, more = o.more || {}, lead = headKey(m);
   seen(m.fields).forEach((f0) => {
-    const f = m.readonly && !f0.ro && !f0.edit ? Object.assign({}, f0, { ro: THERE }) : f0;
+    const f = m.readonly && !f0.ro && !f0.edit ? Object.assign({}, f0, { ro: THERE }) : f0.save || f0.fold ? Object.assign({}, f0, { ro: LATER }) /* 서버에 따로 저장하는 칸(수강료 확정 · 조정) — 화면의 저장 길은 재무 차례에 */ : f0.link && AUTO.test(f0.ro) ? Object.assign({}, f0, { ro: ABOVE }) : f0;
     let own = INPUT[f.input] && INPUT[f.input](f, o); if (!own) return;
     const c = Object.assign({ label: f.name, input: f.input }, f.many ? { multi: true, as: "list" } : {}, own);
     PASS.forEach((k) => { if (f[k] != null) c[k] = f[k]; });
@@ -108,7 +108,9 @@ function owned(x, by, drop = []) {   /* drop = 주인을 보면 아는 다른 �
 const whoAdds = (m, p, at) => (Array.isArray(p.add) ? p.add : []).map((k) => { const x = at(k), f = x && x.table && x.fields.find((q) => q.link === m.key && (q.c || q.rel)), by = f && (f.at || f.key); return by && { menu: owned(x, by), by }; }).filter(Boolean);
 /* m 의 탭 → [{ key, label, info 정보 탭 | menu 표로 열 메뉴 구성 + by 주인 id 열 | wait 아직 못 그림 }]. at(메뉴 key, off) → 볼 수 있는 메뉴 구성(없으면 그 탭을 뺌). 탭에 ready 가 있으면 메뉴가 꺼져 있어도 그 탭은 엶 */
 /* say { 글 } = 고치는 곳이 다른 메뉴인 탭: 새 줄은 적고, 저장된 줄은 보기만(누르면 글) · 삭제 · 줄 단추 없음, 딸린 목록도 보기만 */
-const kept = (y, say) => Object.assign(y, { keep: true, acts: [], subs: Object.fromEntries(Object.entries(y.subs || {}).map(([k, { add, edit, drop, ...P }]) => [k, Object.assign(P, { why: say })])), fields: y.fields.map((f) => (f.c && !f.ro && !f.once ? Object.assign({}, f, { once: say }) : f)) });
+const kept = (y, say) => Object.assign(y, { keep: true, shut: say, acts: [], subs: Object.fromEntries(Object.entries(y.subs || {}).map(([k, { add, edit, drop, ...P }]) => [k, Object.assign(P, { why: say })])), fields: y.fields.map((f) => (f.c && !f.ro && !f.once ? Object.assign({}, f, { once: say }) : f)) });
+/* 통째로 보기만 하는 한 벌(값은 처음 생긴 단계에서만 — 대표 261225): 다른 메뉴에서 이름을 눌러 연 보조창. 추가 · 삭제 · 줄 단추 없음, 원본 구성은 그대로 둠 */
+export const frozen = (m, say) => kept(Object.assign({}, m, { add: false, fields: m.fields.map((f) => (f.once ? Object.assign({}, f, { once: say }) : f)) }), say);
 export const pages = (m, at) => seen(m.pages).map((p) => {
   const T = { key: p.key, label: p.name }, x = p.open ? at(p.open, !!p.ready) : p.view && (p.cols || []).length ? sheet(m, p) : null; if (p.key === "page:정보") return Object.assign(T, { info: true }); if (p.open && !x) return null;
   const y = x && Object.assign({}, x, { views: p.views || x.views }, seem(p, x), p.add === false && { add: false }, p.eq && { eqBy: p.by }, p.open && p.title ? { title: p.title } : {}, p.open && p.sub ? { sub: p.sub } : {}, p.open && p.need ? { need: p.need, make: p.make } : {}, p.open ? { nav: ["day", "week", "month"].includes(x.nav) ? (m.nav === "tab" ? "month" : "tab") : "tab" } : {});   /* 끼운 날짜 메뉴 = 한 달씩 · 주인이 날짜 하나짜리(수업 회차)면 넘길 것이 없음 */
@@ -126,7 +128,13 @@ export function way(m, at, row, cell) {
 export function originOf(m, at, e, whole) {
   const row = "srv:" + e.src.id, from = (m.go || {}).from || {};
   if (e.src.t === m.table) { const to = !e.plan && way(m, at, row, e.cell); return to ? { to: Object.assign(to, { day: e.from }), name: to.key === m.key ? m.noun + " 페이지" : at(to.key).name } : null; }
-  const T = at(from[e.top] || from[e.sub] || (((at(whole) || {}).go || {}).from || {})[e.top]); return T && T.key !== m.key ? { to: { key: T.key, row: T.table === e.src.t && !calViews(T).length && drawable(T) && pages(T, at).length ? row : null, day: e.from }, name: T.name, icon: T.icon } : null;
+  const T = at(from[e.top] || from[e.sub] || (((at(whole) || {}).go || {}).from || {})[e.top]); return T && T.key !== m.key ? { to: { key: T.key, row: T.table === e.src.t && !e.plan && drawable(T) && pages(T, at).length ? row : null, day: e.from }, name: T.name, icon: T.icon } : null;
+}
+/* 저장된 일정이 처음 생긴 곳(그 표를 가진 메뉴의 그 줄) → 보조창으로 펼 자리 또는 null. 모아 보는 메뉴는 두 번까지 따라감(통합일정 → 학생일정 → 상담). 예정 회차는 아직 줄이 없음 */
+export function homeOf(m, at, e, whole) {
+  const next = (x) => { const F = ((x || {}).go || {}).from || {}; return at(F[e.top] || F[e.sub] || ""); }; let x = m; if (e.plan) return null;
+  for (let n = 0; x && x.table !== e.src.t && n < 3; n++) x = next(x) || (n ? null : next(at(whole)));
+  return x && x.table === e.src.t && x.view && x.fields.length ? { key: x.key, row: "srv:" + e.src.id, tab: "", day: e.from } : null;
 }
 /* 줄을 날짜에 놓는 보기만 */
 export const rowDays = (m) => (m.views || []).filter((v) => CALS.includes(v));

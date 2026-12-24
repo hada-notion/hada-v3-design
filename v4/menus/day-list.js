@@ -10,9 +10,10 @@ import { dayOf, once, pieces, span, step, ymd } from "../core/span.mjs";
 import { blockTone, toneOf } from "../inputs/pick-board/draw.js";
 import { optionLists } from "../server/options.mjs";
 import { plainText, say } from "../server/rows.mjs";
-import { originOf, rowDays } from "./fields.mjs";
+import { homeOf, originOf, rowDays } from "./fields.mjs";
 import { HOME } from "./hues.mjs";
 import { addWin } from "../view/cal-form.js";
+import { boxes } from "./server-list.js";
 
 const dot = (d) => d.replace(/-/g, "."), COLS = [["title", "일정명", { lead: true, pinned: true }], ["day", "날짜", { input: "날짜", kind: "날짜" }], ["end", "끝나는 날", { input: "날짜", kind: "날짜", hidden: true }], ["from", "시작"], ["to", "끝"], ["top", "분류", { input: "고르기" }], ["sub", "세부", { input: "고르기" }], ["roll", "출결"], ["sum", "요약"]];
 export function dayList(m, SPEC, whose, { call, branch }) {
@@ -34,13 +35,14 @@ export function dayList(m, SPEC, whose, { call, branch }) {
       return { ok: true, rows: E.map((e) => e.id), cols: COLS.map(([key, label, x]) => Object.assign({ key, label, input: "글", ro: "일정은 원본에서 바꿉니다" }, x, x && x.input === "고르기" && { opts: picks(key) })) };
     });
   }
-  const goTo = (row) => { const o = M.has(row) && originOf(m, SPEC.at, M.get(row), WHOLE); return o && o.to.row ? Object.assign({ tab: "" }, o.to) : null; };   /* 개별 페이지가 있는 원본만(대표 261224) */
+  /* 보조창 = 그 일정이 처음 생긴 메뉴의 것(보기만 · 「○○에서 수정」). 예정 회차는 줄이 없어 일정의 글만 */
+  const goTo = (row) => { if (!M.has(row)) return null; const e = M.get(row), o = originOf(m, SPEC.at, e, WHOLE); return homeOf(m, SPEC.at, e, WHOLE) || (o ? Object.assign({ tab: "" }, o.to, e.plan && { spot: { ev: e.id } }) : null); }, { inside } = boxes(m, SPEC, goTo), paged = (row) => { const o = M.has(row) && originOf(m, SPEC.at, M.get(row), WHOLE); return !!o && (!!o.to.row || M.get(row).plan); };
   /* 추가 = 어느 일정인지 고르고 그 메뉴의 추가 창으로(주인은 저절로) — 고를 것이 하나면 바로 */
   const L = whose.adds || [], adder = L.length ? { name: "일정 추가", why: () => "", menus: L, open: (o) => { const x = o.pick || L[0]; return addWin(o.home, o.at, Object.assign({}, o, { form: x.form() })); } } : null;
   return {
     key: m.key, title: m.name, icon: m.icon, noun: "일정", load, text, value: text, save: () => Promise.resolve({ ok: true }), views: (m.views || []).filter((v) => ["표", "목록", "카드"].includes(v) || rowDays(m).includes(v)), every: true, adder, sort: [{ col: "day" }, { col: "from" }], hint: { sub: ["day", "sub"], date: "day", kind: "sub", state: "", body: "", off: "", lines: [], cal: { date: "day", to: "end", s: "from", e: "to", title: "title", more: "roll", band: "top", fill: "sub" } }, paint: (row, k) => (M.has(row) ? color(M.get(row), k === "top") : ""), loose: [],
     /* 기간 글과 넘기기는 보고 있는 달력을 따름(하루 · 한 주 · 한 달). 읽는 것은 그 달과 앞뒤 주(연간이면 한 해)라 연간을 오갈 때만 다시 읽음 */
     span: { get unit() { return calL ? frame(calL, day).unit : "month"; }, now: () => term, day: () => day, label: () => (calL ? frame(calL, day).label : term.label), fit(v, S) { calL = [WEEK, MONTH, YEAR, AGENDA].includes(v) ? lookOf(v, S) : null; const was = term.from + term.to; term = wide(day); return term.from + term.to !== was; }, go(n) { day = typeof n === "string" ? n : n ? (calL ? turn(calL, day, n) : step("month", day, n)) : ymd(new Date()); term = wide(day); } },
-    rowTitle: (row) => text(row, "title"), rowSub: (row) => text(row, "day"), rowIcon: (row) => ({ icon: (M.has(row) && artOf(ITEMS, M.get(row))) || m.icon /* 보조창 머리 = 그 세부의 아이콘(블록에는 없음 — 대표 261224) */, tone: toneOf((M.has(row) && color(M.get(row))) || "회색") }), expand: (row) => !!goTo(row), goTo, about: (row) => { const e = M.get(row); return e && { tone: blockTone(color(e), color(e, true)), top: e.top, sub: e.sub, open: e.open, info: e.info }; }, tabs: [], item: { tabs: [], groups: [{ title: "", cols: COLS.map((c) => c[0]), subs: [] }], hide: [], acts: {} },
+    rowTitle: (row) => text(row, "title"), rowSub: (row) => text(row, "day"), rowIcon: (row) => ({ icon: (M.has(row) && artOf(ITEMS, M.get(row))) || m.icon /* 보조창 머리 = 그 세부의 아이콘(블록에는 없음 — 대표 261224) */, tone: toneOf((M.has(row) && color(M.get(row))) || "회색") }), expand: paged, goTo, inside, about: (row) => { const e = M.get(row); return e && { tone: blockTone(color(e), color(e, true)), top: e.top, sub: e.sub, open: e.open, info: e.info }; }, tabs: [], item: { tabs: [], groups: [{ title: "", cols: COLS.map((c) => c[0]), subs: [] }], hide: [], acts: {} },
   };
 }

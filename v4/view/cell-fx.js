@@ -16,9 +16,11 @@ export function cellFx(o) {
   const unit = (o.make && o.make.unit) || "줄", check = (c, t) => (c.input === "날짜" ? { v: t, err: "" } : checkText(c.input === "긴글" ? Object.assign({}, c, { kind: "긴글" }) : c, t));   /* 날짜는 paste/values.mjs 가 이미 봄 */
   /* 끝 알림 · 물음에 덧붙이는 글 */
   const says = (p) => [p.dup && "이미 있는 " + o.noun + " " + p.dup + unit + " 뺌", p.pick && "고르는 칸이라 뺀 값 " + p.pick + "개", p.ro && "못 고치는 칸이라 뺀 값 " + p.ro + "개", p.skip.length && "넣지 않은 열: " + p.skip.slice(0, SKIP).join(", ") + (p.skip.length > SKIP ? " 외 " + (p.skip.length - SKIP) : "")].filter(Boolean);
+  /* 고칠 수 있는 칸이 하나도 없으면 몇 칸인지 대신 어디서 고치는지 */
+  const shut = (keys) => { const L = o.cols().filter((c) => keys.includes(c.key)), c = L.find((x) => x.ro || x.once); return c && L.every((x) => x.ro || x.once) ? String(c.ro || c.once) : ""; };
   async function paste(f, clip) {
     const g = unpack(clip.getData(TYPE)) || textRows(clip.getData("text/plain")), S = o.tbl().state(); if (!g.length) return o.notice("붙여 넣을 글이 없습니다");
-    const one = g.length === 1 && g[0].length === 1 && f.row !== undefined; if (one) g.splice(0, 1, ...f.rows.map(() => f.cols.map(() => g[0][0])));   /* 값 하나 = 고른 범위에 모두 */
+    const one = g.length === 1 && g[0].length === 1 && f.row !== undefined; if (one && shut(f.cols)) return o.notice(shut(f.cols)); if (one) g.splice(0, 1, ...f.rows.map(() => f.cols.map(() => g[0][0])));   /* 값 하나 = 고른 범위에 모두 */
     const make = (fresh) => plan(g, { cols: o.cols(), order: S.order, rows: S.rows, at: f.row === undefined ? null : { row: f.row, col: f.col }, fresh, one, need: o.make ? o.make.need : [], value: o.value, check, keys: o.make && o.make.keys, have: o.have() });
     let p = make(false); if (p.why) return o.notice(p.why);
     const no = !o.make ? "이 표에는 줄을 추가할 수 없습니다" : (o.make.why && o.make.why()) || "", can = (q) => { if (no && q.add.length) Object.assign(q, { add: [], lost: q.add.length }); return q; };
@@ -41,7 +43,7 @@ export function cellFx(o) {
   return (f, e) => {
     if (f.t === "copy") copy(f, e.clipboardData);
     else if (f.t === "paste") paste(f, e.clipboardData);
-    else if (f.t === "clear") o.notice("지움 · " + o.change(f.rows.flatMap((row) => f.cols.map((col) => ({ row, col, v: "" })))) + "칸");
+    else if (f.t === "clear") { const n = o.change(f.rows.flatMap((row) => f.cols.map((col) => ({ row, col, v: "" })))); o.notice((!n && shut(f.cols)) || "지움 · " + n + "칸"); }
     else if (f.t === "fill") { const src = f.from.rows, m = src.length, list = [];   /* 원본 범위의 값을 같은 차례로 되풀이 */
       f.to.rows.forEach((row, a) => f.to.cols.forEach((col) => { const k = f.dir === "down" ? a % m : (m - 1) - ((f.to.rows.length - 1 - a) % m); list.push({ row, col, v: o.value(src[k], col) }); }));
       o.notice("채움 · " + o.change(list) + "칸"); }

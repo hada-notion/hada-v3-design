@@ -44,8 +44,8 @@ test('고른 채 Delete · Backspace: 값 비우기 — ① 글과 같음(대표
   const e = on(on(sel({ v: MEMO }), { type: 'press' }).s, key('Backspace')); assert.deepEqual(e.fx, []);   /* 입력 중에는 글자 지우기 그대로 */
 });
 
-test('못 고치는 칸의 표지: 자동 = 계산 · 고정(기본) = 자물쇠 (B14)', () => {
-  assert.equal(view(sel({ v: MEMO, ro: true, roKind: '자동' })).icon, '계산'); assert.equal(view(sel({ v: MEMO, ro: true })).icon, '자물쇠');
+test('못 고치는 칸의 표지: 자동 = 계산 · 권한 = 자물쇠 · 고정(기본) = 없음 (B14)', () => {
+  assert.equal(view(sel({ v: MEMO, ro: true, roKind: '자동' })).icon, '계산'); assert.equal(view(sel({ v: MEMO, ro: true })).icon, '');
 });
 
 test('칸 밖: 저장하고 풀림', () => {

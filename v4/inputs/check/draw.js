@@ -4,7 +4,7 @@
 //     cb(효과) = 자리가 받을 것: save · undo · notice · enter · cancel(표 칸에서 열었을 때). eat 는 여기서 바로 처리한다
 //   checkCell(o, 값) → 표 칸의 닫힌 모습 글(HTML). 표 칸에서 열면({ type:'open' }) 누름과 같이 바뀌고 효과 enter 로 끝난다
 //     view() = 작동 층의 그릴 값 + mode(포커스가 안에 있으면 'sel' — 정보 줄이 고른 줄을 아는 값)
-//   누름 · Space · Enter(단추의 기본 동작) = 바뀜. 못 고치는 칸은 누르면 이유(notice)만 알리고 표지(자물쇠 = 고정 · 계산 = 자동)를 옆에 둔다.
+//   누름 · Space · Enter(단추의 기본 동작) = 바뀜. 못 고치는 칸은 누르면 이유(notice)만 알리고 표지(ro.mjs — 계산 = 자동 · 자물쇠 = 권한 · 고정은 없음)를 옆에 둔다.
 // 자리가 무엇인지 모른다. 자리마다 다른 것은 넘겨받는 값(size · 상자)뿐이다.
 // 모양 원본: tools/parts/tpl/print-dialog.html 체크 상자(20 · 모서리 5 · 테두리 1.5 · 체크 13 굵기 3.2)
 //   · tools/parts/tpl/aside-cols.html 못 고침 표지(13 · 아이콘-흐림)
@@ -28,7 +28,7 @@ const ICON = { "자물쇠": "lock", "계산": "calc" };
 /* 얼굴 글 한 곳 — 입력기도 표 칸의 닫힌 모습도 이것을 그린다 */
 function html(v) {
   const lab = v.label ? ' aria-label="' + esc(v.label) + '"' : "", dis = v.readOnly ? ' aria-disabled="true"' : "";
-  const ro = v.readOnly ? '<span class="in-k-ro" title="' + esc(v.iconTitle) + '">' + icon(ICON[v.icon], 13, 2.2) + "</span>" : "";
+  const ro = v.readOnly && v.icon ? '<span class="in-k-ro" title="' + esc(v.iconTitle) + '">' + icon(ICON[v.icon], 13, 2.2) + "</span>" : "";
   return '<button type="button" class="in-k-b' + (v.on ? " on" : "") + '" role="checkbox" aria-checked="' + v.on + '"' + lab + dis + ">" + (v.on ? icon("check", 13, 3.2) : "") + "</button>" + ro;
 }
 /* 표 칸의 닫힌 모습 = 이 입력기가 보이는 꼴 그대로. 누름 · 키는 표가 받는다(한 번 = 고름 · 한 번 더 · Enter = 바뀜) — 그래서 안의 단추는 눌리지 않게 둔다(inert). 못 고침 표지는 칸마다 두지 않는다 */

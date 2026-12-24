@@ -165,10 +165,10 @@ test('못 고치는 칸(B14): 열려고 하면 열지 않고 이유 한 줄, 값
   assert.deepEqual(run(s0, { type: 'pick', v: '업무' }).fx, []);
 });
 
-test('못 고치는 칸: view 아이콘 = 자동은 계산, 고정(기본)은 자물쇠', () => {
+test('못 고치는 칸: view 아이콘 = 자동은 계산, 권한은 자물쇠, 고정(기본)은 없음', () => {
   const a = view(init({ opts: FIVE, ro: '이유', roKind: '자동' })), b = view(init({ opts: FIVE, ro: true })), c = view(init({ opts: FIVE }));
   assert.deepEqual([a.readOnly, a.icon, a.iconTitle], [true, '계산', '이유']);
-  assert.deepEqual([b.readOnly, b.icon, b.iconTitle], [true, '자물쇠', '바꿀 수 없는 값입니다']);
+  assert.deepEqual([b.readOnly, b.icon, b.iconTitle], [true, '', '바꿀 수 없는 값입니다']);
   assert.deepEqual([c.readOnly, c.icon, c.iconTitle], [false, '', '']);
 });
 

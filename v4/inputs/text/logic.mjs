@@ -3,6 +3,7 @@
 // 꼴: init(o) → s / on(s, ev) → { s, fx } / view(s) → 그릴 값. 상태는 고치지 않고 늘 새로 만든다.
 // 자리(표 칸 · 정보 줄 · 창 …)가 무엇인지 모른다. 저장 · 다음 칸 · 풀기 · 되돌리기는 효과(fx)로 알리고 자리가 한다.
 
+import { RO_ICON, roKindOf } from '../ro.mjs';
 export const KINDS = ['글', '숫자', '금액', '단위', '전화', '이메일', '번호', 'URL'];
 /* 수로 다루는 유형(쉼표 · 오른쪽 정렬) — 번호는 수가 아니다(앞자리 0 · 글자가 그대로 남음) */
 const NUM = { '숫자': 1, '금액': 1, '단위': 1 };
@@ -69,13 +70,12 @@ export function init(o) {
   if (kind !== '긴글' && !KINDS.includes(kind)) throw new Error('모르는 종류: ' + kind);
   return { kind, v: String(o.v == null ? '' : o.v), mode: '', t: '', err: '', last: null, h: 0,
     ph: o.hint || (o.ro && o.ph) || PH[kind] || o.ph || '', label: o.label || '', unit: o.unit || (kind === '금액' ? '원' : ''), align: o.align || (NUM[kind] && o.size === '칸' ? '오른쪽' : '왼쪽'), int: !!o.int, neg: o.neg !== false,
-    size: SIZES[o.size] ? o.size : '기본', frame: !!o.frame, max: o.max ? Number(o.max) : 0, req: o.req || false, ro: o.ro || false, roKind: o.roKind === '자동' ? '자동' : '고정', check: typeof o.check === 'function' ? o.check : null };
+    size: SIZES[o.size] ? o.size : '기본', frame: !!o.frame, max: o.max ? Number(o.max) : 0, req: o.req || false, ro: o.ro || false, roKind: roKindOf(o), check: typeof o.check === 'function' ? o.check : null };
 }
 
 const long = (s) => s.kind === '긴글';
 const up = (s, p) => Object.assign({}, s, p);
-/* 못 고치는 칸의 표지(B14): 자동 = 계산 · 고정 = 자물쇠 */
-export const roIcon = (s) => (s.roKind === '자동' ? '계산' : '자물쇠');
+export const roIcon = (s) => RO_ICON[s.roKind];
 const why = (s) => [{ t: 'notice', text: typeof s.ro === 'string' ? s.ro : '바꿀 수 없는 값입니다' }];
 /* 입력 시작. first = 처음 친 글자(한 줄 = 덮어쓰기 · 긴 글 = 끝에 이어 씀) */
 function open(s, first) {

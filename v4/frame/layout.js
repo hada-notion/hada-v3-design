@@ -24,6 +24,7 @@ button{font-family:inherit}
 .fr-wrap{grid-column:2;grid-row:2;min-width:0;min-height:0;display:flex}
 .fr-main{position:relative;flex:1;min-width:0;display:flex;flex-direction:column}
 .fr-body{position:relative;flex:1;min-height:0}
+.fr-view{position:absolute;inset:0}
 .fr-slot{display:contents}
 [data-root][data-nar="1"] .drawer{position:fixed;left:0;width:min(calc(88vw / var(--hz,1)),var(--크기-320));z-index:var(--층-서랍);transform:translateX(-100%);visibility:hidden;transition:transform var(--시간-서랍) var(--시간-곡선),visibility 0s linear var(--시간-서랍)}
 [data-root][data-nar="1"][data-drawer="1"] .drawer{transform:none;visibility:visible;transition:transform var(--시간-서랍) var(--시간-곡선),visibility 0s}

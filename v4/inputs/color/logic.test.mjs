@@ -120,10 +120,10 @@ test('못 고치는 칸(B14): 색을 누르거나 더하려 하면 이유 한 �
   assert.deepEqual(run(init({ ro: true }), { type: 'pick', v: '파랑' }).fx, [{ t: 'notice', text: '바꿀 수 없는 값입니다' }]);
 });
 
-test('못 고치는 칸: view 아이콘 = 자동은 계산, 고정(기본)은 자물쇠, + 는 숨김', () => {
+test('못 고치는 칸: view 아이콘 = 자동은 계산, 권한은 자물쇠, 고정(기본)은 없음, + 는 숨김', () => {
   const a = view(init({ ro: '이유', roKind: '자동' })), b = view(init({ ro: true })), c = view(init({}));
   assert.deepEqual([a.readOnly, a.icon, a.iconTitle, a.addOn], [true, '계산', '이유', false]);
-  assert.deepEqual([b.readOnly, b.icon, b.iconTitle], [true, '자물쇠', '바꿀 수 없는 값입니다']);
+  assert.deepEqual([b.readOnly, b.icon, b.iconTitle], [true, '', '바꿀 수 없는 값입니다']);
   assert.deepEqual([c.readOnly, c.icon, c.iconTitle, c.addOn], [false, '', '', true]);
 });
 

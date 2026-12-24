@@ -152,18 +152,18 @@ test('숫자 · 번호 · 이메일 · 글 꼴 검사', () => {
 
 test('못 고치는 칸: 고르기는 됨, 한 번 더 누름 · Enter · 글자 = 이유 한 줄 (B14)', () => {
   const s = sel({ v: '자동 값', ro: '수강료에서 계산한 값입니다' });
-  assert.equal(s.mode, 'sel'); assert.equal(view(s).icon, '자물쇠');
+  assert.equal(s.mode, 'sel'); assert.equal(view(s).icon, '');
   for (const ev of [{ type: 'press' }, key('Enter'), key('a'), { type: 'compose' }]) {
     const r = on(s, ev); assert.equal(r.s.mode, 'sel');
     assert.deepEqual(r.fx.filter((x) => x.t === 'notice'), [{ t: 'notice', text: '수강료에서 계산한 값입니다' }]);
   }
 });
 
-test('못 고치는 칸의 표지: 자동 = 계산 · 고정(기본) = 자물쇠 (B14 · 대표 261222)', () => {
+test('못 고치는 칸의 표지: 자동 = 계산 · 권한 = 자물쇠 · 고정(기본) = 없음 (B14 · 대표 261222)', () => {
   let v = view(sel({ v: '360000', kind: '금액', ro: '수강료에서 계산한 값입니다', roKind: '자동' }));
   assert.equal(v.icon, '계산'); assert.equal(v.roKind, '자동'); assert.equal(v.iconTitle, '수강료에서 계산한 값입니다');
-  v = view(sel({ v: '가', ro: true })); assert.equal(v.icon, '자물쇠'); assert.equal(v.roKind, '고정');
-  assert.equal(view(sel({ v: '가', ro: true, roKind: '고정' })).icon, '자물쇠'); assert.equal(view(sel({ v: '가', ro: true, roKind: '모름' })).icon, '자물쇠');
+  v = view(sel({ v: '가', ro: true })); assert.equal(v.icon, ''); assert.equal(v.roKind, '고정');
+  assert.equal(view(sel({ v: '가', ro: true, roKind: '권한' })).icon, '자물쇠'); assert.equal(view(sel({ v: '가', ro: true, roKind: '모름' })).icon, '');
   v = view(sel({ v: '가', roKind: '자동' })); assert.equal(v.icon, '연필'); assert.equal(v.roKind, '');   /* 고칠 수 있는 칸에는 표지가 없다 */
   assert.equal(view(init({ v: '가', ro: true, roKind: '자동' })).icon, '');   /* 고르기 전에는 안 보임 */
 });
