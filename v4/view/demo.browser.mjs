@@ -629,7 +629,7 @@ await t('추가할 수 없는 표 = 두 입구 모두 없음 · 줄이 하나도
   await page.evaluate(() => { delete hadaTable.spec.make; hadaTable.open(1); }); await wait(300); eq([await tool('add').count(), await endAdd().count()], [0, 0]); await cell(0, 1).click(); await page.keyboard.press('Control+ArrowDown'); await page.keyboard.press('Shift+Enter'); await wait(); eq(await rowN(), 200);
   await page.goto('about:blank'); await page.goto(URL0); await page.waitForFunction(() => !!window.hadaTable);
   await page.evaluate(() => { hadaTable.spec.load = () => Promise.resolve({ ok: true, rows: [], cols: hadaTable.COLS }); hadaTable.open(1); }); await wait(300);
-  eq(await page.locator(M + '.tb-end[role="status"]').innerText(), '아직 학생이 없습니다\n아래 [추가]를 누르거나 다른 표에서 복사해 붙여 넣으세요'); await addShot('5-empty'); await endAdd().click(); await wait(); await page.keyboard.type('예시 첫줄'); await key('Enter'); await wait();
+  eq(await page.locator(M + '.tb-end[role="status"]').isVisible(), false, '추가할 수 있는 빈 표 = 안내 없이 단추만(대표 261225)'); await addShot('5-empty'); await endAdd().click(); await wait(); await page.keyboard.type('예시 첫줄'); await key('Enter'); await wait();
   eq(await rowN(), 1); eq(await page.locator(M + '.tb-end[role="status"]').isVisible(), false); await page.keyboard.press('Control+z'); await wait(); eq(await rowN(), 0); await page.keyboard.press('Control+y'); await wait(); eq(await rowN(), 1);
 });
 

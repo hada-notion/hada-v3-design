@@ -281,10 +281,10 @@ await t('인쇄: 학생 한 명 = 정보 줄과 학적 · 보호자까지 한 �
   await page.evaluate(() => { F.G.g9 = [{ id: 'c9', relation: '어머니', name: '예시 보호자', phone: '010-0000-0009', is_primary: true }]; F.DB.s1.guardian = 'g9'; F.HI.s1 = [{ id: 'h9', level: '중학교', school_id: 'sc1', starts_on: '2026-03-01', ends_on: null }]; return F.open().then(() => { location.hash = '#/' + encodeURIComponent('srv:s1'); }); }); await page.waitForSelector('[data-part="개별 페이지"] .if-r'); await page.click('[data-part="개별 페이지"] [data-k="print"]');
   await page.waitForSelector('.pr-p.card'); const x = await page.innerText('.pr-p'); for (const w of ['예시 하나', '010-0000-0009', '하다중학교', '예시 1관 ', '예시 사용자'].map((w) => w.trim())) yes(x.includes(w), w); await shot('print');
 });
-await t('자리 상태: 늦게 오면 불러오는 중 · 못 읽으면 까닭과 다시 읽기 · 비면 안내', async () => {
+await t('자리 상태: 늦게 오면 불러오는 중 · 못 읽으면 까닭과 다시 읽기 · 비면 추가 단추만', async () => {
   await how({ slice: '권한이 없습니다' }); await page.evaluate(() => { F.tabs = true; F.wait = 700; F.open(); }); await wait(50); eq(await page.locator('.st-l').getAttribute('aria-label'), '불러오는 중'); await wait(500); await shot('loading');
   await page.waitForSelector('.st'); eq(await page.locator(M + '.st').innerText(), '목록을 읽지 못했습니다\n권한이 없습니다\n다시 읽기'); await shot('error'); await how(null); await page.evaluate(() => { F.wait = 0; Object.keys(F.DB).forEach((id) => F.OUT.add(id)); });
-  await page.click(M + '.st-b'); await page.waitForSelector(M + '.tb-end .st'); yes((await page.innerText(M + '.st')).startsWith('신규문의 학생이 없습니다'), '빈 안내'); await shot('empty');
+  await page.click(M + '.st-b'); await page.waitForSelector(M + '[data-add]'); await wait(); eq(await page.locator(M + '.st:visible').count(), 0, '빈 목록 = 안내 없이 추가 단추만(대표 261225)'); await shot('empty');
 });
 await t('필터가 걸린 채 [추가] = 그 값이 미리 들어감 · 이름만 적으면 같이 저장 · 저장한 필터는 옵션 이름을 바꿔도 따라감', async () => {
   await page.evaluate(() => { F.keep = true; return F.open(); }); await wait(); const f = () => page.evaluate(() => F.tbl.state().filter.rules), set = (v) => page.evaluate((v) => F.tbl.send({ type: 'filter', value: v }), v);

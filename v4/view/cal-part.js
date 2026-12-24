@@ -34,6 +34,7 @@ const partCss = css`
 .cp-add:hover{background:var(--회색-2)}
 .cp{container-type:inline-size}
 @container (width < 38em){.cp .cx-m i{display:none}}
+@container (width < 38em){.cp .cx-r{flex-direction:column;align-items:stretch;gap:var(--간격-붙임);padding:var(--간격-칸여백) 0}.cp .cx-rd{width:auto;padding:0 var(--간격-칸여백);flex-direction:row;align-items:baseline;gap:var(--간격-기본)}.cp .cx-rl .cx-ev{gap:var(--간격-기본)}}   /* 좁은 목록 = 날짜를 일정 위에 놓아 일정 이름 자리를 남김 */
 /* 좁은 자리의 주간: 이름이 읽히는 칸 폭을 지키고 옆으로 밀어 봄(시각은 남음) */
 .slim .cx.week{overflow-x:auto}
 .slim .cx.week>*{min-width:calc(var(--크기-60)*var(--n) + var(--w));box-sizing:border-box}

@@ -47,7 +47,7 @@ export function viewSet(host, spec, env) {
   const asTab = (t, x) => (row, day0, name) => (host, hk) => {
     const X = t.spec ? t.spec(row) : null; if (day0 && X && X.span) X.span.go(day0); let busy = false; const saved = () => { if (busy) return; busy = true; setTimeout(() => { busy = false; hk.saved(); }, 0); };
     const pg = page(host, { nar: true, under: { who: name || x.rowTitle(row), saved: () => hk.saved(), shut: () => hk.shut(), back: hk.back }, path: [], close: false, icon: x.icon, tone: x.tone, title: "", place: x.key || place, prefs: env.prefs, tabs: [t.list ? { key: t.key, label: t.label, icon: t.icon, keys: [], list: t.list(row) } : tabOf(t, X, [])] },
-      { close() {}, crumb() {}, front() {}, tab() {}, hist: hk.hist, sign: env.sign, peer: null, notice: env.notice, changed: () => hk.hist(), go: hk.go, expand: (r, col) => { const to = X && (X.goTo ? X.goTo(r) : null); if (to) hk.go(to); } });
+      { close() {}, crumb() {}, front() {}, tab() {}, hist: hk.hist, sign: env.sign, peer: null, notice: env.notice, changed: () => { pg.refresh(); hk.hist(); }, go: hk.go, expand: (r, col) => { const to = X && (X.goTo ? X.goTo(r) : null); if (to) hk.go(to); } });
     return { pg, off: X && X.watch ? X.watch(saved) || (() => {}) : () => {}, day: () => (X && X.span ? X.span.day() : "") };
   };
   const panelOf = (x) => (x.panels || (x.item || {}).tabs || []).filter((t) => t.spec || t.wait || t.list).map((t) => ({ key: tabKey(t), label: t.label, open: asTab(t, x) })).concat((x.side || []).map((t) => ({ key: tabKey(t), label: t.label, part: t.panel })));
