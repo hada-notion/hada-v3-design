@@ -22,4 +22,6 @@ export const dayOf = (t) => { const s = String(t == null ? "" : t); if (/^\d{4}-
 export const daysAgo = (day, n) => plus(day, -n);
 /* 서버는 한 번에 92일까지라 긴 기간은 나눠 읽음 → [{ from, to }] */
 const READ_DAYS = 92;
+/* 나눠 읽은 일정을 이음 — 두 조각에 걸친 것은 한 번만 */
+export const once = (rows) => [...new Map(rows.map((x) => [JSON.stringify([x.row, x.src, x.date, x.kind]), x])).values()];
 export const pieces = (r) => { const L = []; for (let from = r.from; from <= r.to; from = step("day", from, READ_DAYS)) { const to = step("day", from, READ_DAYS - 1); L.push({ from, to: to < r.to ? to : r.to }); } return L; };

@@ -4,14 +4,14 @@
 //     cell(주인 줄, 열) 주인 줄의 값 — 추가 칸의 mine [열] = 고를 줄 가운데 주인의 것만
 //     why = 고치는 곳이 다른 메뉴인 목록에서 칸을 누르면 알릴 글
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 160 · 161(subs) · 208(mine)
-import { sizeText } from "../inputs/file/logic.mjs?v=af3b4a32";
-import { openFile, pickFile, putFile } from "../server/files.js?v=af3b4a32";
-import { CODEC, cellText, onTouch, say } from "../server/rows.mjs?v=af3b4a32";
-import { shared, sideRows } from "../server/side-rows.mjs?v=af3b4a32";
-import { columns } from "./fields.mjs?v=af3b4a32";
-import { askForm } from "./form.js?v=af3b4a32";
-import { matesOf } from "./mates.js?v=af3b4a32";
-import { twins } from "./twins.mjs?v=af3b4a32";
+import { sizeText } from "../inputs/file/logic.mjs?v=58abedc9";
+import { openFile, pickFile, putFile } from "../server/files.js?v=58abedc9";
+import { CODEC, cellText, onTouch, say } from "../server/rows.mjs?v=58abedc9";
+import { shared, sideRows } from "../server/side-rows.mjs?v=58abedc9";
+import { columns } from "./fields.mjs?v=58abedc9";
+import { askForm } from "./form.js?v=58abedc9";
+import { matesOf } from "./mates.js?v=58abedc9";
+import { twins } from "./twins.mjs?v=58abedc9";
 
 const RO = "여기서는 보기만 합니다", KIND = [[/_on$|_(start|end)$/, "날짜"], [/_month$/, "달"], [/_at$/, "날짜시각"]];
 export function partList(key, P, X) {

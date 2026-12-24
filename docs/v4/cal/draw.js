@@ -6,11 +6,11 @@
 //     none = 머리 아래 한 줄(목록의 빈 말 · 찾는 중의 안내 — 월간 · 주간은 빈 칸으로 알 수 있어 없음, 대표 261223) · 눌림 이름(data-pg): day(data-day) 날짜 숫자 → 그 날 하루(still = 단추 아님) · ev(data-id) 일정 · bundle(data-id) 묶음 · more(data-day) 더보기
 // 모양 원본: tools/parts/tpl/cal-month.html · cal-week.html(왼쪽 띠 3 + 연한 바탕 · 제목 굵게 · 날짜 동그라미 24 · 시각 칸 64 · 이어지는 막대 ‹ ›) · tools/menus/parts/cal-lib.js
 // 규칙: 겹침 = 주간 나란히(통합일정의 수업은 하나로 묶음 — 대표 261223) · 월간 넘침 = '+n개 더보기' · 타임라인 0~24시가 화면에 가득(서버 저장소 docs/결정/화면/캘린더-눈금-간격.md) · 띠 + 바탕, 점 없음
-import { css, esc } from "../core/dom.js?v=af3b4a32";
-import { N } from "../values/values.js?v=af3b4a32";
-import { icon } from "../icons/icon.js?v=af3b4a32";
-import { span, step, weekday } from "../core/span.mjs?v=af3b4a32";
-import { HOUR, clock, fold, hourSpan, lanes, monthWeeks, onDay, split, weekOf } from "./logic.mjs?v=af3b4a32";
+import { css, esc } from "../core/dom.js?v=58abedc9";
+import { N } from "../values/values.js?v=58abedc9";
+import { icon } from "../icons/icon.js?v=58abedc9";
+import { span, step, weekday } from "../core/span.mjs?v=58abedc9";
+import { HOUR, clock, fold, hourSpan, lanes, monthWeeks, onDay, split, weekOf } from "./logic.mjs?v=58abedc9";
 
 export const calCss = css`
 .cx{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;overflow-y:auto}   /* 아래 끝까지 가득 */
@@ -91,6 +91,9 @@ button.cx-n:hover{background:var(--회색-2)}
 [data-vw="phone"] .cs-l{padding:var(--간격-붙임) var(--간격-묶음) var(--간격-묶음) 0}
 .cx-y{flex:1 0 auto;min-height:var(--크기-44);display:grid;grid-template-columns:var(--크기-56) minmax(0,1fr);border-bottom:var(--선-구분)}   /* 연간: 한 달이 한 줄, 일정이 많은 달은 늘어남 */
 .cx-y>b{padding:var(--간격-기본) 0 0 var(--간격-칸여백);border-right:var(--선-구분);font-size:var(--글자-14);font-weight:var(--굵기-600);color:var(--회색-9)}
+.cx[data-part="연간"]{overflow-x:auto}
+.cx-y{min-width:calc(var(--크기-56) + var(--크기-20)*31);box-sizing:border-box}   /* 좁은 보조창 = 숫자가 겹치지 않는 폭을 지키고 옆으로 밀어 봄 */
+.cx-y>b{position:sticky;left:0;z-index:var(--층-겹침);background:var(--회색-1)}
 .cx-y .cx-w{border-bottom:0;min-height:0;grid-template-rows:var(--크기-24);row-gap:var(--간격-2);padding-bottom:var(--간격-붙임)}
 .cx-y .cx-c{padding:var(--간격-2) 0 0;text-align:center}
 .cx-y .cx-n{width:var(--크기-20);height:var(--크기-20);font-size:var(--글자-12)}
@@ -169,7 +172,7 @@ export const yearHtml = (o) => '<div class="cx" data-part="연간">' + Array.fro
 }).join("") + "</div>";
 export function agendaHtml(o) {
   const M = new Map(); o.E.filter((e) => e.to >= o.from && e.from <= o.to).forEach((e) => { const d = e.from < o.from ? o.from : e.from; M.set(d, (M.get(d) || []).concat(e)); });
-  return '<div class="cx" data-part="목록">' + none(o) + [...M].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([d, L]) => '<div class="cx-r"><div class="cx-rd' + (d === o.today ? " today" : hue(dow(d))) + '">' + Number(d.slice(5, 7)) + "월 " + Number(d.slice(8)) + "일<small>" + DOW[dow(d)] + "요일" + (d === o.today ? " · 오늘" : "") + '</small></div><div class="cx-rl">' + onDay(L, d).map((e) => block(e, "", "", "<i>" + esc(e.open ? md(e.from) + " –" : e.to > e.from ? md(e.from) + "–" + md(e.to) : hours(e, 2) || "시간 없음") + "</i>" + face(e, "") + (String(e.title).split(" · ").includes(e.sub) ? "" : "<em>" + esc(e.sub) + "</em>"))).join("") + "</div></div>").join("") + "</div>";
+  return '<div class="cx" data-part="목록">' + none(o) + [...M].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([d, L]) => '<div class="cx-r"><div class="cx-rd' + (d === o.today ? " today" : hue(dow(d))) + '">' + Number(d.slice(5, 7)) + "월 " + Number(d.slice(8)) + "일<small>" + DOW[dow(d)] + "요일" + (d === o.today ? " · 오늘" : "") + '</small></div><div class="cx-rl">' + onDay(L, d).map((e) => block(e, "", "", "<i>" + esc(e.open ? md(e.from) + " –" : e.to > e.from ? md(e.from) + "–" + md(e.to) : hours(e, 2) || "시간 없음") + "</i>" + face(e, "") + (String(e.title).split(" · ").includes(e.sub) ? "" : "<em>" + esc(e.sub) + "</em>"))).join("") + "</div></div>").join("") + (o.tail || "") + "</div>";
 }
 export const listHtml = (title, E) => '<div class="cx-pt">' + esc(title) + '<button type="button" class="pg-pb" data-pg="popx" aria-label="닫기" title="닫기">' + icon("x", 16, 2) + '</button></div><div class="cx-pl">' + E.map((e) => block(Object.assign({}, e, { card: false }), "", "", bar(e, "", 2))).join("") + "</div>";
 export const dayName = (d) => Number(d.slice(5, 7)) + "월 " + Number(d.slice(8)) + "일 (" + DOW[dow(d)] + ")";

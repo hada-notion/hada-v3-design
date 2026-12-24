@@ -3,10 +3,10 @@
 //   iconPop(누른 요소, 같은 o, 고름) → 그 옆에 띄움(고름 · 바깥 · Esc = 닫힘)
 //   키: Enter = 첫 결과 · Esc = 찾기 글 비움 → 닫힘
 // 그림 원본: icons/glyphs.mjs(이름만 저장). 어느 자료의 아이콘인지는 부르는 쪽이 안다
-import { css, esc, style } from "../../core/dom.js?v=af3b4a32";
-import { place } from "../../core/pop.js?v=af3b4a32";
-import { icon } from "../../icons/icon.js?v=af3b4a32";
-import { GLYPHS } from "../../icons/glyphs.mjs?v=af3b4a32";
+import { css, esc, style } from "../../core/dom.js?v=58abedc9";
+import { place } from "../../core/pop.js?v=58abedc9";
+import { icon } from "../../icons/icon.js?v=58abedc9";
+import { GLYPHS } from "../../icons/glyphs.mjs?v=58abedc9";
 const boardCss = css`
 .ib{box-sizing:border-box;width:var(--크기-320);display:flex;flex-direction:column;gap:var(--간격-기본);padding:var(--간격-기본);border-radius:var(--모서리-4);background:var(--회색-1);box-shadow:var(--그림자-팝오버);font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}
 .ib-q{box-sizing:border-box;width:100%;height:var(--크기-36);margin:0;padding:0 var(--간격-칸여백);border:0;border-radius:var(--모서리-4);outline:none;background:var(--회색-2);font:inherit;color:inherit}
