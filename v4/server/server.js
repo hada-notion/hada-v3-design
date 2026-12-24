@@ -3,6 +3,7 @@
 // 칸 · 문구 원본 = 서버 저장소 docs/화면-창구-연결.md. 키는 공개용(publishable) — 비밀값 아님.
 // 쓰는 법: import { SRV } from "./server.js" — SRV.login() · session() · call({op:…}) · logout() · keep() · check() · setupNeeded() · setup()
 import { SERVER } from "./address.mjs";
+import { reads } from "./reads.mjs";
 export const SRV = (function () {
   var BASE = SERVER.url, REGION = SERVER.region, KEY = SERVER.key;
   /* REGION = 그 DB가 있는 지역(BASE · KEY 와 함께 바뀜). 창구를 DB 옆에서 돌림 — 비우면 부른 사람과 가까운 곳에서 돎. 머리글(x-region)은 CORS 에서 막혀 주소에 붙임 */
@@ -68,6 +69,14 @@ export const SRV = (function () {
     join(0);
     return { say: function (o) { last = o; if (on) ch.track(o); }, stop: function () { off = true; on = false; if (ch) sb.removeChannel(ch); } };
   }
+  // 창구에 한 번 보내기
+  function post(op) {
+    return load().then(function () { return sb.auth.getSession(); }).then(function (r) {
+      var s = r.data.session; if (!s) { lost(); return { ok: false, why: '로그인 정보 없음' }; }
+      return fetch(fn('academy-window'), { method: 'POST', headers: { authorization: 'Bearer ' + s.access_token, apikey: KEY, 'content-type': 'application/json' }, body: JSON.stringify(op) }).then(j).then(function (x) { if (x && x.ok && x.seq != null) wrote(); return x; });
+    }, function () { return { ok: false, why: 'net' }; });
+  }
+  var READS = reads(post);
 
   var API = {
     room: room,
@@ -80,12 +89,7 @@ export const SRV = (function () {
       var err = takeUrlError(['error', 'error_code', 'error_description']);
       return load().then(function () { return sb.auth.getSession(); }).then(function (r) { takeUrlError(['code']); return { s: r.data.session, err: err }; }, function () { return { s: null, err: err || 'net' }; });
     },
-    call: function (op) {
-      return load().then(function () { return sb.auth.getSession(); }).then(function (r) {
-        var s = r.data.session; if (!s) { lost(); return { ok: false, why: '로그인 정보 없음' }; }
-        return fetch(fn('academy-window'), { method: 'POST', headers: { authorization: 'Bearer ' + s.access_token, apikey: KEY, 'content-type': 'application/json' }, body: JSON.stringify(op) }).then(j).then(function (x) { if (x && x.ok && x.seq != null) wrote(); return x; });
-      }, function () { return { ok: false, why: 'net' }; });
-    },
+    call: function (op) { if (READS.is(op)) return READS.read(op); READS.stir(); return post(op).finally(READS.stir); },   /* 읽기는 모아서(reads.mjs) · 저장은 바로 */
     // 탭으로 돌아올 때 세션 확인(만료면 supabase-js가 갱신, 못 하면 끊김)
     check: function () { return load().then(function () { return sb.auth.getSession(); }).then(function (r) { if (!r.data.session) lost(); }, function () {}); },
     keep: function (on) { if (on === undefined) return keepOn(); try { localStorage.setItem(KEEP, on ? '1' : '0'); } catch (e) {} return !!on; },

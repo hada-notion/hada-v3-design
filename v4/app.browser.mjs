@@ -15,7 +15,7 @@ const URL0 = 'http://127.0.0.1:' + srv.address().port + '/', SPEC = await readFi
 const F = { spec: null, wait: {}, no: {}, sent: [], DB: null };
 const OPT = [['student_status', '신규문의', '노랑'], ['student_status', '등록보류', '회색'], ['student_status', '등록예정', '초록'], ['student_status', '등록', '파랑'], ['student_status', '퇴원', '빨강'], ['school_level', '초등학교', '초록'], ['school_level', '중학교', '파랑'], ['school_level', '고등학교', '보라'], ['course', '보통교과', '파랑'], ['notice_kind', '교과', '파랑'], ['report_hide', '출결', null], ['report_hide', '평가', null], ['gender', '남학생', '파랑']];
 const VIEW = { '학생목록': 'students', '학교목록': 'schools', '클래스목록': 'classes' }, COLS = {};
-const reset = () => { F.spec = JSON.parse(SPEC); F.wait = {}; F.no = {}; F.RAW = null; F.across = null; F.BR = [{ id: 'b1', name: '예시 1관' }]; F.sent = []; F.spec.forEach((g) => g.menus.forEach((m) => { delete m.sort; m.tabs.forEach((t) => delete t.show); /* 줄은 넣은 차례 · 열은 모두(명세의 처음 정렬 · 탭의 열은 그 시험이 따로 적음) */ if (m.table) COLS[m.table] = Object.fromEntries(m.fields.filter((f) => f.c).map((f) => [f.at || f.key, f.c])); }));
+const reset = () => { F.spec = JSON.parse(SPEC); F.wait = {}; F.no = {}; F.RAW = null; F.across = null; F.BR = [{ id: 'b1', name: '예시 1관' }]; F.sent = []; F.posts = []; F.now = F.top = 0; F.spec.forEach((g) => g.menus.forEach((m) => { delete m.sort; m.tabs.forEach((t) => delete t.show); /* 줄은 넣은 차례 · 열은 모두(명세의 처음 정렬 · 탭의 열은 그 시험이 따로 적음) */ if (m.table) COLS[m.table] = Object.fromEntries(m.fields.filter((f) => f.c).map((f) => [f.at || f.key, f.c])); }));
   const stu = (row, 이름, 상태) => ({ row, 학생id: row, 이름, 상태, 생년월일: '2013-05-06', 생년추정: 'false', 문의일: '2026-12-01 01:30:00+00', 학생번호: '010-0000-0001', 보류: 'false', 보호자관계: null, 보호자이름: null, 보호자번호: null, 학교: '하다중학교', 학교id: 'sc1', 학년: '중1', 학년기준: '2019', 성별: null, 주소: null, 문의경로: null, 수강생번호: row, 형제: null, 메모: null, 특이사항: null, 보호자: null });
   F.DB = { '학생목록': [stu('s1', '예시 하나', '등록'), stu('s2', '예시 둘', '신규문의'), stu('s3', '예시 셋', '퇴원'), stu('s4', '예시 넷', '등록')],
     '학교목록': [{ row: 'sc1', 이름: '하다중학교', 학교구분: '중학교', URL: 'https://example.com', 사용: 'true' }, { row: 'sc2', 이름: '하다초등학교', 학교구분: '초등학교', URL: null, 사용: 'true' }],
@@ -76,7 +76,8 @@ async function enter(hash = '') { if (ctx) await ctx.close(); ctx = await browse
     if (u.includes('supabase-js')) return r.fulfill({ contentType: 'text/javascript', body: 'window.supabase={createClient:()=>({auth:{onAuthStateChange(){},getSession:async()=>({data:{session:{access_token:"x",user:{id:"me",email:"owner@example.test",user_metadata:{}}}}}),signOut:async()=>{}},' + RT + '})}' });
     if (!u.includes('academy-window')) return r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
     const h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }; if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 200, headers: h });
-    const q = JSON.parse(r.request().postData()); F.sent.push(q); if (F.wait[q.op]) await F.wait[q.op]; return r.fulfill({ contentType: 'application/json', headers: h, body: JSON.stringify(ans(q)) }).catch(() => {}); });
+    const q = JSON.parse(r.request().postData()), one = async (x) => { F.sent.push(x); if (F.wait[x.op]) await F.wait[x.op]; return ans(x); }; F.posts.push(q); F.top = Math.max(F.top, ++F.now);
+    const v = q.op !== 'reads' ? await one(q) : F.no.reads ? { ok: false, why: F.no.reads } : { ok: true, answers: await Promise.all(q.asks.map(one)) }; F.now--; return r.fulfill({ contentType: 'application/json', headers: h, body: JSON.stringify(v) }).catch(() => {}); });
   await ctx.addInitScript(() => { if (location.hostname !== '127.0.0.1') return; if (!localStorage.getItem('hada-v3-app')) localStorage.setItem('hada-v3-app', '{"br":0}'); sessionStorage.setItem('hada-v3-in', '1'); });
   await page.goto(URL0 + hash); }
 const at = (...k) => '#/' + k.map(encodeURIComponent).join('/'), wait = (ms = 200) => page.waitForTimeout(ms), eq = assert.deepEqual;
@@ -92,6 +93,12 @@ const linkRows = (q) => page.locator(q).evaluateAll((L) => L.map((e) => [((e.que
 await t('서버 구성으로 메뉴 · 탭 · 열이 섬: ready 인 메뉴만 · 탭은 상태 다섯 · 첫 탭의 조건은 칩', async () => {
   await enter(); await ready(); eq(await subs(), ['학생 목록']); eq(await tabs(), ['신규문의', '등록보류', '등록예정', '등록', '퇴원']); eq((await heads()).slice(0, 4), ['학생이름', '상태', '생년월일', '문의 일시']); eq((await heads()).length, 15);
   eq(await names(), ['예시 둘']); eq(await chip(), ['상태신규문의']); assert.equal(decodeURIComponent(new URL(page.url()).hash), '#/학생/학생 목록'); await shot('students');
+});
+await t('읽기는 모아서: 화면을 열 때 나란히 셋까지 · 같은 물음은 한 번 · 묶음을 모르는 서버면 하나씩 · 저장은 바로 · 저장 뒤에는 새로 읽음', async () => {
+  const slow = () => { F.wait.slice = new Promise((r) => setTimeout(r, 1200)); }, same = () => F.posts.flatMap((q) => (q.op === 'reads' ? q.asks : [q])).filter((q) => q.op === 'slice').map((q) => JSON.stringify(q)), open = async () => { F.posts = []; F.top = 0; slow(); await enter('?menus=all' + at('학생', '학생 목록', 'srv:s1')); await page.waitForSelector('[data-part="개별 페이지"] .if-r'); await wait(500); };
+  await open(); assert.ok(F.posts.some((q) => q.op === 'reads' && q.asks.length > 1)); assert.ok(F.posts.filter((q) => q.op === 'reads').every((q) => q.asks.length <= 8 && q.asks.every((x) => x.op !== 'edits'))); assert.ok(F.top <= 4, 'me 를 더해도 ' + F.top); eq(new Set(same()).size, same().length, '같은 물음 없음');
+  F.no.reads = '없는 요청(op)'; await open(); assert.ok(F.posts.filter((q) => q.op === 'reads').length <= 3); eq(await page.innerText('[data-part="개별 페이지"] .pg-h1'), '예시 하나'); assert.ok(F.top <= 4, '하나씩일 때도 ' + F.top); delete F.no.reads; F.wait = {};
+  await enter(); await ready(); await wait(300); F.posts = []; await page.click(M + '[data-pg="tool"][data-k="add"]'); await wait(); await page.keyboard.type('예시 새로'); await page.keyboard.press('Enter'); await wait(700); eq(F.posts.filter((q) => q.op === 'create').length, 1); eq(await names(), ['예시 둘', '예시 새로']);
 });
 await t('칩을 빼면 모두 · 다시 누르면 걸림 · 탭을 옮기면 다시 걸림 · 주소에 탭이 남아 새로 고쳐도 그 탭', async () => {
   await enter(); await ready(); await page.click(M + '.pl-c.cut'); await wait(); eq((await names()).length, 4); eq(await chip(), ['상태전체']); await shot('all');
