@@ -3,14 +3,14 @@
 //   일정으로 바꾸는 것 · 옵션 색 = cal/source.mjs, 원본으로 가는 길 = menus/fields.mjs originOf — 캘린더 메뉴와 같은 것
 //   제목이 그 학생 이름인 줄(문의 · 수강 · 결제)은 이름 대신 무슨 일정인지 보임 — 주인은 페이지 머리에 이미 있음
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 통합캘린더의 student(학생 id 하나 또는 목록)
-import { ONCE, WHOLE, events, needs, tones, withClasses } from "../cal/source.mjs?v=250b06ea";
-import { clock } from "../cal/logic.mjs?v=250b06ea";
-import { span, step, ymd } from "../core/span.mjs?v=250b06ea";
-import { blockTone, toneOf } from "../inputs/pick-board/draw.js?v=250b06ea";
-import { optionLists } from "../server/options.mjs?v=250b06ea";
-import { say } from "../server/rows.mjs?v=250b06ea";
-import { originOf, rowDays } from "./fields.mjs?v=250b06ea";
-import { HOME } from "./hues.mjs?v=250b06ea";
+import { ONCE, WHOLE, events, needs, tones, withClasses } from "../cal/source.mjs?v=ef49b7b5";
+import { clock } from "../cal/logic.mjs?v=ef49b7b5";
+import { span, step, ymd } from "../core/span.mjs?v=ef49b7b5";
+import { blockTone, toneOf } from "../inputs/pick-board/draw.js?v=ef49b7b5";
+import { optionLists } from "../server/options.mjs?v=ef49b7b5";
+import { say } from "../server/rows.mjs?v=ef49b7b5";
+import { originOf, rowDays } from "./fields.mjs?v=ef49b7b5";
+import { HOME } from "./hues.mjs?v=ef49b7b5";
 
 const dot = (d) => d.replace(/-/g, "."), COLS = [["title", "일정명", { lead: true, pinned: true }], ["day", "날짜", { input: "날짜", kind: "날짜" }], ["end", "끝나는 날", { input: "날짜", kind: "날짜", hidden: true }], ["from", "시작"], ["to", "끝"], ["top", "분류", { input: "고르기" }], ["sub", "세부", { input: "고르기" }], ["sum", "요약"]];
 export function dayList(m, SPEC, whose, { call, branch }) {

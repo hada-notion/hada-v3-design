@@ -3,8 +3,8 @@
 //   읽기 slice '연락처목록'(보호자id) · '학생목록'(보호자) · 저장 contactSave · siblingLink · siblingUnlink · 되돌리기 familyUndo. 약속 = 서버 저장소 docs/화면-창구-연결.md 판 135 · 규칙은 서버(docs/결정/db/보호자-형제-규칙.md)
 //   새 연락처는 번호를 적는 순간 저장. 번호가 같은 학생이 있으면 저절로 잇지 않고 묻기만. 우선 연락은 끄지 않고 다른 사람을 켜면 옮겨 감
 // 작동 원본: 서버 저장소 test/screen/v4-item.js · aside-window.html
-import { cellText, say } from "../server/rows.mjs?v=250b06ea";
-import { shared, sideRows } from "../server/side-rows.mjs?v=250b06ea";
+import { cellText, say } from "../server/rows.mjs?v=ef49b7b5";
+import { shared, sideRows } from "../server/side-rows.mjs?v=ef49b7b5";
 
 const num = (t) => String(t || "").replace(/\D/g, ""), PRI = "is_primary";
 const CON = [   /* 보호자 이름은 안 물음(대표 261224) · 맨 앞에 관계 — 선택지가 살아 있는 목록이라 familySubs 안에서 붙임 */

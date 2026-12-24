@@ -9,7 +9,7 @@
 //   ranked(줄 값들, 차례 [[열쇠("" = 줄 값), asc | desc]], 견줄 수(줄 값, 열쇠)) → 줄 값들(같으면 받은 차례, 비어 있음은 맨 끝)
 //   solo(줄들, 줄의 축 값들(줄), 글(줄)) → Map(줄 값 → 글) 또는 null(줄 하나에 값이 여럿 = 그 속성으로는 못 묶음)
 // 규칙: 서버 저장소 docs/기준/화면/조립/레이아웃-확정-261215.md 3-1 · 보기-어긋남-261219.md 14장
-import { span, step } from "../core/span.mjs?v=250b06ea";
+import { span, step } from "../core/span.mjs?v=ef49b7b5";
 const NUM = ["숫자", "금액", "단위"];
 export const isDay = (c) => (c.input === "날짜" || String(c.kind || "").startsWith("날짜")) && c.kind !== "시각", isNum = (c) => (c.input || "글") === "글" && NUM.includes(c.kind);
 export const canAxis = (c) => !c.loose && !c.extra && (c.lead === true ? !!c.owner : c.input === "고르기" || !!c.link || !!c.who || isDay(c)), canValue = (c) => c.lead !== true && ((c.input === "고르기" && !c.multi && !c.link && !c.who) || isNum(c) || c.input === "체크");
