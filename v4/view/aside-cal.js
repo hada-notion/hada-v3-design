@@ -45,6 +45,6 @@ export function asideCal(body, X, o) {
   }
   const go = (n) => { X.span.go(n); load(); };
   const off = (e) => { if (e.target.closest("[data-pg]")) e.stopPropagation(); };   /* 바깥 페이지의 같은 이름 단추로 새지 않게 */
-  on(el, "click", "data-pg", { span: (b) => go(+b.dataset.d), spanpick: (b) => o.pick(b, X.span.day(), go), again: load }); el.addEventListener("click", off); load();
+  on(el, "click", "data-pg", { span: (b) => go(+b.dataset.d), spanpick: (b) => o.pick(b, X.span.unit, X.span.day(), go), again: load }); el.addEventListener("click", off); load();
   return { el, day: X.span.day, back() { shut(); o.changed("back"); }, at: () => (row == null ? null : Object.assign({ title: at(row, "title"), sub: at(row, "day"), go: X.goTo(row) }, X.rowIcon(row))), destroy() { dead = true; shut(); calOff(); el.remove(); } };
 }

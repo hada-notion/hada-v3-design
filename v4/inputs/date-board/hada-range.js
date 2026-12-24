@@ -2,6 +2,7 @@
  * 쓰는 법: 속성과 value 를 넣어 값 자리(부모) 안에 붙이면 그 아래에 판이 뜬다. 떼어 내면 닫힘. start(글) = 첫 칸에 초점(글을 주면 그 글로 시작) · commit() = 치던 글을 값으로
  *   값 = { s, ts, e, te } (날짜 'YYYY-MM-DD' · 달 'YYYY-MM', 시각 'HH:mm', 없으면 '')
  *   속성: kind = date | datetime | month | time · end="1"(종료일을 더할 수 있음 — 처음은 한 줄, [종료일 추가]를 누르면 시작 · 종료 두 줄, × 로 빼면 다시 한 줄. 대표 261223) · step(시각 분 단위, 기본 5) · min · max(밖의 날은 못 고름)
+ *         week="1" = 한 주를 한 번에 고름(kind date): 누른 날이 든 한 주가 통째로 잡히고 값 s 는 그 주의 첫날, 방향키는 한 주씩
  *         mate · side = 짝이 되는 다른 칸의 값과 이 칸이 무엇인지(대표 261223). side s · e = 떨어져 있는 시작 칸 · 종료 칸: 판 맨 위에 시작 · 종료 두 줄(짝의 줄은 값만)과 달력의 사이, 앞뒤가 뒤바뀌는 날은 못 고름. go="1" 이면 Tab(종료에서는 Shift+Tab) · 짝 줄 누름 = 넣고 그 칸으로(range-done mate)
  *                       side d · t = 따로 정해지는 날짜 칸 · 시각 칸: 판 아래 줄에 둘을 합친 일시를 보임(아직 없는 쪽은 '날짜 미정' · '시각 미정')
  *   사건: range-change(값이 바뀔 때마다) · range-done(e.detail.kind = enter | pick 고름 · [확인] | next · prev Tab 으로 나감 | mate 짝 칸으로 | blur 밖으로 나감 | cancel [취소] · Esc)
@@ -10,6 +11,7 @@
  * 원본 동작 = tools/range/hada-range.js */
 import { css } from '../../core/dom.js';
 import { place } from '../../core/pop.js';
+import { fromTo, span as term, weekday } from '../../core/span.mjs';
 import { icon } from '../../icons/icon.js';
 import { fieldErr, monthTyping, timeNorm } from './logic.mjs';
 (function () {
@@ -45,10 +47,15 @@ import { fieldErr, monthTyping, timeNorm } from './logic.mjs';
 .pn{width:var(--크기-28);height:var(--크기-28);border:0;border-radius:var(--모서리-4);background:transparent;color:var(--회색-6);display:flex;align-items:center;justify-content:center}
 .pn:hover{background:var(--날짜판-올림)}
 .pw,.pd{display:grid;grid-template-columns:repeat(7,1fr)}
-.pw div{text-align:center;font-size:var(--글자-11);color:var(--회색-6);height:var(--크기-24);line-height:var(--크기-24)}
+.pw{color:var(--회색-6)}
+.pw div{text-align:center;font-size:var(--글자-11);height:var(--크기-24);line-height:var(--크기-24)}
 .pd button{height:var(--크기-34);border:0;background:transparent;font-size:var(--글자-13);position:relative;color:var(--회색-9);padding:0}
 .pd button span{position:relative;z-index:var(--층-겹침);display:inline-flex;align-items:center;justify-content:center;width:var(--크기-30);height:var(--크기-30);border-radius:var(--모서리-4)}
+.sun,.pd .sun{color:var(--빨강-7)}
+.sat,.pd .sat{color:var(--강조)}
 .pd button.o{color:var(--날짜판-흐린글)}
+.wr{grid-column:1/-1;display:grid;grid-template-columns:subgrid}   /* 한 주씩 고르는 판의 한 줄 */
+.wr:hover button:not(.ed) span{background:var(--날짜판-올림)}
 .pd button.t span{box-shadow:inset 0 0 0 var(--선-1) var(--강조)}
 .pd button.rg::before{content:"";position:absolute;left:0;right:0;top:var(--간격-2);bottom:var(--간격-2);background:var(--날짜판-기간띠)}
 .pd button.rs::before{left:50%}
@@ -79,7 +86,7 @@ import { fieldErr, monthTyping, timeNorm } from './logic.mjs';
 .pd button.dis{color:var(--회색-3);cursor:default}
 .pd button.dis:hover span{background:transparent}
 `;
-  const W = ['일', '월', '화', '수', '목', '금', '토'], p2 = (n) => String(n).padStart(2, '0');
+  const W = ['일', '월', '화', '수', '목', '금', '토'], HUE = { 0: ' sun', 6: ' sat' }, p2 = (n) => String(n).padStart(2, '0');
   const key = (o) => o.y * 10000 + o.m * 100 + o.d, dt = (o) => new Date(o.y, o.m - 1, o.d), fromDate = (x) => ({ y: x.getFullYear(), m: x.getMonth() + 1, d: x.getDate() }), same = (a, b) => key(a) === key(b);
   const tmin = (v) => +v.slice(0, 2) * 60 + +v.slice(3), tstr = (n) => p2(Math.floor(n / 60)) + ':' + p2(n % 60);
   class HadaRange extends HTMLElement {
@@ -89,24 +96,26 @@ import { fieldErr, monthTyping, timeNorm } from './logic.mjs';
     disconnectedCallback() { document.removeEventListener('mousedown', this._out); }
     _build() {
       const host = this, SR = this.attachShadow({ mode: 'open' }), $ = (id) => SR.getElementById(id), at = (a) => host.getAttribute(a) || '';
-      const CAN = at('end') === '1', MONTH = at('kind') === 'month', TONLY = at('kind') === 'time', TIME = TONLY || at('kind') === 'datetime', STEP = +at('step') || 5;
+      const CAN = at('end') === '1', MONTH = at('kind') === 'month', WEEK = at('week') === '1', TONLY = at('kind') === 'time', TIME = TONLY || at('kind') === 'datetime', STEP = +at('step') || 5;
       const DAY = TONLY ? [] : CAN ? ['i1', 'i2'] : ['i1'], CLOCK = !TIME ? [] : CAN ? ['t1', 't2'] : ['t1'], ALL = ['i1', 't1', 'i2', 't2'].filter((id) => DAY.includes(id) || CLOCK.includes(id)), IDS = () => ALL.filter((id) => st.two || id[1] === '1');   /* IDS = 지금 보이는 입력 칸(Tab 차례) */
+      const D0 = weekday(term('week', '2026-12-21').from), ORDER = W.map((_, i) => (D0 + i) % 7);   /* 한 주 시작 요일(환경 설정) */
       const fromIso = (t) => { const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(t || ''); return m && (m[3] || MONTH) ? { y: +m[1], m: +m[2], d: MONTH ? 1 : +m[3] } : null; };
       const LIM = (a) => { const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(at(a)); return m ? key({ y: +m[1], m: +m[2], d: MONTH ? 1 : m[3] ? +m[3] : a === 'max' ? 31 : 1 }) : 0; }, LO = LIM('min'), HI = LIM('max'), SIDE = at('side'), JOIN = SIDE === 'd' || SIDE === 't', MATE = JOIN ? null : fromIso(at('mate')), END = SIDE === 'e', PAIR = END || SIDE === 's', GO = at('go') === '1';
       const turned = (o) => !!MATE && (END ? key(o) < key(MATE) : key(o) > key(MATE)), inLim = (o) => !(LO && key(o) < LO) && !(HI && key(o) > HI) && !turned(o);
-      const box = (id, name, max, lb) => '<label class="ig ' + id[0] + '">' + (lb ? '<span class="lb">' + lb + '</span>' : '') + '<input id="' + id + '" class="fi" aria-label="' + name + '" placeholder="' + HINT[id] + '" maxlength="' + max + '" inputmode="numeric" autocomplete="off">' + (lb ? '<span class="wd" id="w' + id[1] + '"></span>' : '') + '</label>';
+      const box = (id, name, max, lb) => '<label class="ig ' + id[0] + '">' + (lb ? '<span class="lb">' + lb + '</span>' : '') + '<input id="' + id + '" class="fi" aria-label="' + name + '" placeholder="' + HINT[id] + '" maxlength="' + (WEEK ? 23 : max) + '" inputmode="numeric" autocomplete="off">' + (lb ? '<span class="wd" id="w' + id[1] + '"></span>' : '') + '</label>';
       const HINT = { i1: MONTH ? '달 입력 · 202701' : TIME ? '20270104' : '날짜 입력 · 20270104', i2: '20270104', t1: TONLY ? '시각 입력 · 1430' : '1430', t2: '1430' };
       const NAME = ['시작', '종료'], PEER = PAIR ? '<div class="row"><button type="button" class="ig' + (GO ? ' go' : '') + '" id="mt" tabindex="-1"><span class="lb">' + NAME[+!END] + '</span><span id="mv"></span><span class="wd" id="mw"></span></button></div>' : '';
       SR.innerHTML = '<style>' + CSS + '</style><div class="pop" id="pop" role="dialog" aria-label="날짜 고르기"><div class="rows" id="rows">' + (END ? PEER : '') + '<div class="row">' + (TONLY ? '' : MONTH ? box('i1', '달', 7, PAIR ? NAME[+END] : '') : box('i1', PAIR ? NAME[+END] + '일' : '시작일', 10, NAME[+END])) + (TIME ? box('t1', '시각', 5) : '') + '</div>'
         + (CAN ? '<div class="row" id="r2">' + box('i2', '종료일', 10, '종료') + (TIME ? box('t2', '종료 시각', 5) : '') + '<button type="button" class="clr" id="c2" tabindex="-1" aria-label="종료일 빼기" title="종료일 빼기 (Shift+Delete)">' + icon('x', 12, 2) + '</button></div>' : '')
         + (END ? '' : PEER) + '</div><div id="cp"><div class="ph2"><button type="button" class="pn" id="pp" tabindex="-1" aria-label="이전">' + icon('left', 16, 2) + '</button><b id="pt"></b><button type="button" class="pn" id="pn" tabindex="-1" aria-label="다음">' + icon('right', 16, 2) + '</button></div>'
-        + (MONTH ? '' : '<div class="pw">' + W.map((x) => '<div>' + x + '</div>').join('') + '</div>') + '<div class="pd' + (MONTH ? ' mg' : '') + '" id="pd"></div></div>'
+        + (MONTH ? '' : '<div class="pw">' + ORDER.map((n) => '<div class="' + (HUE[n] || '') + '">' + W[n] + '</div>').join('') + '</div>') + '<div class="pd' + (MONTH ? ' mg' : '') + '" id="pd"></div></div>'
         + '<div class="tp" id="tp"><div class="tc" id="th" role="listbox" aria-label="시"></div><div class="tc" id="tm" role="listbox" aria-label="분"></div></div>'
         + '<div class="pf">' + (CAN ? '<button type="button" class="tx" id="pe" tabindex="-1">종료일 추가</button>' : '') + '<span id="pi" role="status"></span><span class="sp"></span><button type="button" class="tx" id="pc">취소</button><button type="button" class="tx pri" id="po">확인</button></div></div>';
       const TODAY = fromDate(new Date()), FIRST = MONTH ? { y: TODAY.y, m: TODAY.m, d: 1 } : TODAY;
       const st = { s: null, e: null, ts: null, te: null, two: false, mode: TONLY ? 't' : 'd', tf: 't1', tpart: 'h', pick: 's', py: TODAY.y, pm: TODAY.m, err: '' };   /* py · pm = 판에 보이는 해 · 달 */
       let loading = false;
       const iso = (o) => (o ? o.y + '-' + p2(o.m) + (MONTH ? '' : '-' + p2(o.d)) : ''), ymd = (o) => iso(o).replace(/-/g, '.'), wd = (o) => (o && !MONTH ? '(' + W[dt(o).getDay()] + ')' : '');
+      const wk = (o) => (o && WEEK ? term('week', iso(o)) : null), text = (o) => (o && WEEK ? fromTo(wk(o).from, wk(o).to) : ymd(o));   /* 칸에 적는 글 */
       const fire = (name, detail) => { if (!loading) host.dispatchEvent(new CustomEvent(name, { detail })); }, done = (kind, part) => fire('range-done', { value: host._cur(), kind, part: part || '' });
       const look = (o) => { st.py = o.y; st.pm = o.m; };
       host._cur = () => (st.s || !st.e ? { s: iso(st.s), ts: st.ts || '', e: iso(st.e), te: st.te || '' } : { s: iso(st.e), ts: st.te || '', e: '', te: '' });   /* 시작 없이 종료만 있으면 그날 하루 */
@@ -114,7 +123,7 @@ import { fieldErr, monthTyping, timeNorm } from './logic.mjs';
       const parse = (t) => { let m; if (MONTH) { m = /^(\d{4})[.\-/]?(\d{1,2})$/.exec(t); return m && +m[2] >= 1 && +m[2] <= 12 ? { y: +m[1], m: +m[2], d: 1 } : null; }
         m = /^(\d{4})[.\-/](\d{1,2})[.\-/](\d{1,2})$/.exec(t) || /^(\d{4})(\d{2})(\d{2})$/.exec(t); if (!m) return null; const o = { y: +m[1], m: +m[2], d: +m[3] }; return same(fromDate(dt(o)), o) ? o : null; };
       /* 이어진 두 끝 [앞, 뒤]: 기간 = 시작 · 종료, 짝이 있는 칸 = 이 칸 · 짝 */
-      const ends = () => { const a = st.s, b = st.e || MATE; return a && b ? (key(a) <= key(b) ? [a, b] : [b, a]) : null; };
+      const ends = () => { if (WEEK && st.s) return [fromIso(wk(st.s).from), fromIso(wk(st.s).to)]; const a = st.s, b = st.e || MATE; return a && b ? (key(a) <= key(b) ? [a, b] : [b, a]) : null; };
       const span = (R) => (MONTH ? (R[1].y - R[0].y) * 12 + R[1].m - R[0].m + 1 + '개월' : Math.round((dt(R[1]) - dt(R[0])) / 864e5) + 1 + '일간');
 
       const joined = () => { const o = SIDE === 'd' ? st.s : fromIso(at('mate')), t = SIDE === 'd' ? at('mate') : st.ts; return (o ? ymd(o) + ' ' + wd(o) : '날짜 미정') + ' · ' + (t || '시각 미정'); };
@@ -122,21 +131,21 @@ import { fieldErr, monthTyping, timeNorm } from './logic.mjs';
       // ── 그리기 ──
       function fields() {
         const a = SR.activeElement, put = (id, v) => { const el = $(id); if (!el || (el === a && (el.dataset.d || el.classList.contains('er')))) return; el.value = v; el.classList.remove('er'); };   /* 치는 중 · 틀린 글로 붙잡힌 칸의 글은 덮어쓰지 않음 */
-        put('i1', ymd(st.s)); put('i2', ymd(st.e)); put('t1', st.ts || ''); put('t2', st.te || '');
+        put('i1', text(st.s)); put('i2', ymd(st.e)); put('t1', st.ts || ''); put('t2', st.te || '');
         $('rows').classList.toggle('two', st.two || PAIR); $('rows').classList.toggle('many', PAIR || IDS().length > 1);
         if (PAIR) { $('mv').textContent = MATE ? ymd(MATE) : '비어 있음'; $('mv').className = MATE ? '' : 'no'; $('mw').textContent = wd(MATE); } if ($('w1')) $('w1').textContent = wd(st.s); if (!CAN) return;
         $('w2').textContent = wd(st.e); $('i1').placeholder = st.two ? HINT.i2 : HINT.i1; $('pe').hidden = st.two;
       }
       function board() {
-        const R = ends(), a = R ? key(R[0]) : 0, b = R ? key(R[1]) : 0, mine = [st.s, st.e].filter(Boolean).map(key), mate = MATE ? key(MATE) : 0;
-        const cell = (o, text, out) => { const k = key(o), C = [], dis = !inLim(o); if (out) C.push('o'); if (k === key(FIRST)) C.push('t'); if (R && k >= a && k <= b) C.push('rg'); if (R && k === a) C.push('rs'); if (R && k === b) C.push('re');
+        const R = ends(), a = R ? key(R[0]) : 0, b = R ? key(R[1]) : 0, mine = (WEEK && R ? R : [st.s, st.e]).filter(Boolean).map(key), mate = MATE ? key(MATE) : 0;
+        const cell = (o, text, out) => { const k = key(o), C = [], dis = !inLim(o), n = MONTH ? -1 : dt(o).getDay(); if (HUE[n]) C.push(HUE[n].trim()); if (out) C.push('o'); if (k === key(FIRST)) C.push('t'); if (R && k >= a && k <= b) C.push('rg'); if (R && k === a) C.push('rs'); if (R && k === b) C.push('re');
           if (mine.includes(k)) C.push('ed'); else if (k === mate) C.push('mt'); if (dis) C.push('dis'); return '<button type="button" class="' + C.join(' ') + '"' + (dis ? ' disabled' : '') + ' data-k="' + o.y + '-' + o.m + '-' + o.d + '"><span>' + text + '</span></button>'; };
         $('pt').textContent = st.py + '년' + (MONTH ? '' : ' ' + st.pm + '월');
-        const from = new Date(st.py, st.pm - 1, 1).getDay();
-        $('pd').innerHTML = (MONTH ? Array.from({ length: 12 }, (_, i) => cell({ y: st.py, m: i + 1, d: 1 }, i + 1 + '월')) : Array.from({ length: 42 }, (_, i) => { const o = fromDate(new Date(st.py, st.pm - 1, 1 - from + i)); return cell(o, o.d, o.m !== st.pm); })).join('');
+        const from = (new Date(st.py, st.pm - 1, 1).getDay() - D0 + 7) % 7, days = () => Array.from({ length: 42 }, (_, i) => { const o = fromDate(new Date(st.py, st.pm - 1, 1 - from + i)); return cell(o, o.d, o.m !== st.pm); });
+        $('pd').innerHTML = (MONTH ? Array.from({ length: 12 }, (_, i) => cell({ y: st.py, m: i + 1, d: 1 }, i + 1 + '월')) : !WEEK ? days() : ((D) => W.map((_, i) => '<div class="wr">' + D.slice(i * 7, i * 7 + 7).join('') + '</div>').slice(0, 6))(days())).join('');
         const t = st.mode === 't'; $('cp').style.display = t ? 'none' : ''; $('tp').classList.toggle('on', t); if (t) clock();
         const e = bad(); $('pi').classList.toggle('er', !!e);
-        $('pi').textContent = e ? st.err : JOIN ? joined() : t ? '' : R && !same(...R) ? span(R) : '';
+        $('pi').textContent = e ? st.err : JOIN ? joined() : t ? '' : R && !WEEK && !same(...R) ? span(R) : '';
         place(host.parentElement, $('pop'));
       }
       /* 시각 칸에 들어가면 달력 자리가 시 · 분 목록으로 */
@@ -161,10 +170,10 @@ import { fieldErr, monthTyping, timeNorm } from './logic.mjs';
         el.addEventListener('change', () => { delete el.dataset.d; }); el.addEventListener('blur', () => { delete el.dataset.d; }); });
 
       // ── 날짜 칸 ──
-      function setDay(id, o) { if (id === 'i1') { st.s = o; if (st.e && key(st.e) < key(o)) st.e = null; } else if (st.s && key(o) < key(st.s)) { st.e = st.s; st.s = o; } else st.e = o; look(o); }
+      function setDay(id, o) { if (WEEK) o = fromIso(wk(o).from); if (id === 'i1') { st.s = o; if (st.e && key(st.e) < key(o)) st.e = null; } else if (st.s && key(o) < key(st.s)) { st.e = st.s; st.s = o; } else st.e = o; look(o); }
       function moveDay(id, n) {   /* 달 꼴: ←→ 한 달 · ↑↓ 석 달(판의 한 줄) */
         const cur = id === 'i1' ? st.s : st.e; if (!cur) return;
-        const o = fromDate(MONTH ? new Date(cur.y, cur.m - 1 + (Math.abs(n) === 7 ? n / 7 * 3 : n), 1) : new Date(cur.y, cur.m - 1, cur.d + n)); if (!inLim(o)) return;
+        const o = fromDate(MONTH ? new Date(cur.y, cur.m - 1 + (Math.abs(n) === 7 ? n / 7 * 3 : n), 1) : new Date(cur.y, cur.m - 1, cur.d + (WEEK ? Math.sign(n) * 7 : n))); if (!inLim(o)) return;
         if (id === 'i2' && st.s && key(o) < key(st.s)) { st.e = st.s; look(st.s); } else setDay(id, o);
         clean(id); all();
       }
@@ -179,7 +188,7 @@ import { fieldErr, monthTyping, timeNorm } from './logic.mjs';
       DAY.forEach((id) => { const el = $(id), has = () => (id === 'i1' ? st.s : st.e);
         el.addEventListener('focus', () => { st.mode = 'd'; st.pick = id === 'i2' ? 'e' : 's'; board(); });
         if (MONTH) el.addEventListener('input', () => { el.value = monthTyping(el.value); });
-        el.addEventListener('change', () => { const t = el.value.trim(), o = parse(t);
+        el.addEventListener('change', () => { const t = el.value.trim(), o = WEEK && t === text(st.s) ? st.s : parse(t);
           if (!t) { if (id === 'i1') st.s = null; else st.e = null; } else if (!o || !inLim(o)) { el.classList.add('er'); st.err = o && turned(o) ? '끝이 시작보다 앞입니다' : fieldErr(MONTH ? 'month' : 'date', 'd', t, !!o); return; } else setDay(id, o);
           el.classList.remove('er'); all(); });
         el.addEventListener('keydown', (e) => {

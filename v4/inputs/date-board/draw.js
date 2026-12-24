@@ -1,6 +1,6 @@
 // 입력기 ④ 날짜 판 — 그리기 층. 작동 층(logic.mjs)과 판 부품(<hada-range>)을 자리(표 칸 · 정보 줄)가 쓰는 입력기 꼴로 잇는다.
 //   dateInput(host, o, cb) → { send(ev), value(), view(), el, destroy() }
-//     host = 자리가 주는 상자(position:relative). o = { v 값 글, kind 날짜 | 날짜시각 | 달 | 시각, end(날짜 · 날짜시각에 종료일을 더할 수 있음) · min · max · step, ro(true | 이유 글), size('칸' = 표 칸에 꼭 맞춤), el(자리가 이미 가진 키 받는 요소 — 표 칸), ph, label,
+//     host = 자리가 주는 상자(position:relative). o = { v 값 글, kind 날짜 | 날짜시각 | 달 | 시각, end(날짜 · 날짜시각에 종료일을 더할 수 있음) · min · max · step, week(날짜에서 한 주를 한 번에 고름 — 값은 그 주의 첫날), ro(true | 이유 글), size('칸' = 표 칸에 꼭 맞춤), el(자리가 이미 가진 키 받는 요소 — 표 칸), ph, label,
 //       mate() → { side 이 칸이 '시작' | '종료' | '날짜' | '시각', v 다른 칸의 값 글, go 옮겨 갈 수 있음 } 짝이 되는 칸(열 때 읽음) }
 //     cb(효과) = 자리가 받을 것: save{v} · enter(넣고 닫힘) · cancel(버리고 닫힘) · next · prev · mate(넣고 닫힘 — 짝 칸을 열어 달라) · drop(고름 풀림) · hold(틀린 글 붙잡음) · notice
 //     send(ev) = 자리가 넣는 것: press(한 번 = 고름 · 한 번 더 = 판) · focus · blur · open{text? — 숫자면 그 글로 시작} · compose · set{v}
@@ -32,7 +32,7 @@ export function dateInput(host, o, cb) {
   const mode = () => (s.open ? "edit" : sel ? "sel" : "");
   function mount(a) {
     const me = rng = document.createElement("hada-range"); me.className = "dt-r";
-    Object.keys(a).forEach((k) => { if (k !== "value") me.setAttribute(k, a[k]); }); me.value = JSON.parse(a.value);
+    Object.keys(a).forEach((k) => { if (k !== "value") me.setAttribute(k, a[k]); }); if (o.week) me.setAttribute("week", "1"); me.value = JSON.parse(a.value);
     /* 걷어 낸 부품이 뒤늦게 내는 사건은 받지 않음 */
     const hear = (name, of) => me.addEventListener(name, (e) => { if (rng === me) step(of(e.detail)); });
     host.appendChild(me); me.addEventListener("click", (e) => e.stopPropagation());   /* 창 안의 누름이 정보 줄까지 가면 "고른 줄을 한 번 더 누름"이 되어 다시 열림 */

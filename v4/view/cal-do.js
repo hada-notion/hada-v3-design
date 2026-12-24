@@ -16,8 +16,11 @@ export function calDo(o) {
   /* 그 줄이 든 기간을 읽은 명세(못 읽으면 알리고 없음) */
   async function ready(day) { const F = form(m.key, day), r = await F.load(); if (r.ok) return F; env.notice(r.why); return null; }
   const kept = (step) => { undo.push(step); redo.length = 0; hist(); }, again = (text) => env.notice(text, () => back("was"));
+  /* 보기 설정의 걸음 { name, look(되돌리기인가), on 이어 친 것 } — 저장이 없어 기간을 읽지 않음. 이어 친 글 · 확대는 앞 걸음에 합침 */
+  function looked(step) { const x = undo[undo.length - 1]; if (step.on && x && x.on === step.on && !redo.length) x.now = step.now; else { undo.push(step); redo.length = 0; } hist(); }
   const back = (k) => line(async () => {
-    const [from, to] = k === "was" ? [undo, redo] : [redo, undo], x = from[from.length - 1], F = x && (await ready(x.day)); if (!F) return;
+    const [from, to] = k === "was" ? [undo, redo] : [redo, undo], z = from[from.length - 1]; if (z && z.look) { from.pop(); to.push(z); z.look(z[k]); hist(); return env.notice((k === "was" ? "되돌림 · " : "다시 함 · ") + z.name); }
+    const x = z, F = x && (await ready(x.day)); if (!F) return;
     const r = await x.go(F, k === "was"); if (!r.net) from.pop(); if (r.ok) to.push(x); hist(); env.notice(r.ok ? (k === "was" ? "되돌림 · " : "다시 함 · ") + x.name : r.why); return o.load();
   });
   const move = (e, z) => { o.set(e, z); return line(async () => {
@@ -36,5 +39,5 @@ export function calDo(o) {
     pick.open = () => o.open(e); pick.fix = () => editWin(o.home, o.pin(at), { form: F, row, notice: env.notice, done: o.load, gone: o.load }); pick.drop = () => run(e, row, F, { done: F.drop.done, run: (rows, sure) => F.trash(rows, sure), back: (items, rows, un) => (un ? F.restore(rows) : F.trash(rows, true)) });
     popMenu(Object.assign({ label: e.title + " 일정 메뉴", pick: (k) => pick[k](), items: [{ k: "open", icon: "openout", label: "열기", sub: "보조창" }].concat(o.fixes(e) ? { k: "fix", icon: "edit", label: "고치기" } : [], jobs.map((j, n) => ({ k: "job" + n, icon: j.icon, label: j.label, red: j.danger, line: n === 0 })), F.drop ? [{ k: "drop", icon: "trash", label: F.drop.label, sub: F.drop.sub, line: true }] : []) }, at));
   }
-  return { own, grab: (e) => (C.from && own(e) ? { time: !!C.s, stop: !!C.e, days: !!C.to } : null), move, menu, back, hist };
+  return { looked, own, grab: (e) => (C.from && own(e) ? { time: !!C.s, stop: !!C.e, days: !!C.to } : null), move, menu, back, hist };
 }
