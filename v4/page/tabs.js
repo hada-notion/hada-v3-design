@@ -9,6 +9,10 @@ export const tabsCss = css`
 .pt-b[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:calc(var(--선-1) - var(--선-굵게));height:var(--선-굵게);background:var(--강조)}
 .pt-n{font-size:var(--글자-12);font-weight:var(--굵기-500);color:var(--회색-6)}
 .pt-n.do{box-sizing:border-box;min-width:var(--크기-20);padding:0 var(--간격-붙임);border-radius:var(--모서리-4);background:var(--강조);font-weight:var(--굵기-700);line-height:var(--크기-20);text-align:center;color:var(--회색-1)}
+/* 도구 줄이 다음 줄로 넘어갈 만큼 좁으면 고른 탭 하나만 남기고 누르면 나머지가 펼쳐짐(대표 261224) — 접을지는 페이지가 재서 머리에 one 을 붙임 */
+.pt-dn{display:none}
+.one .pg-row>.pt>.pt-b:not([aria-selected="true"]){display:none}
+.one .pg-row>.pt .pt-dn{display:flex;color:var(--회색-6)}
 `;
 const num = (c) => (c && c.n ? '<span class="pt-n' + (c.todo ? ' do" title="처리할 것 ' + c.n + '건"' : '"') + ">" + esc((c.lead ? c.lead + " " : "") + c.n.toLocaleString("ko-KR")) + "</span>" : "");
-export const tabs = (o) => '<div class="pt" role="tablist" aria-label="보기 탭">' + o.tabs.map((t, i) => '<button type="button" class="pt-b" role="tab" data-pg="tab" data-i="' + i + '" aria-selected="' + (i === o.cur ? "true" : "false") + '">' + (t.icon ? icon(t.icon, 16, 2) : "") + esc(t.label) + num(t.num) + "</button>").join("") + "</div>";
+export const tabs = (o) => '<div class="pt" role="tablist" aria-label="보기 탭">' + o.tabs.map((t, i) => '<button type="button" class="pt-b" role="tab" data-pg="tab" data-i="' + i + '" aria-selected="' + (i === o.cur ? "true" : "false") + '">' + (t.icon ? icon(t.icon, 16, 2) : "") + esc(t.label) + num(t.num) + '<span class="pt-dn" aria-hidden="true">' + icon("down", 14, 2) + "</span></button>").join("") + "</div>";

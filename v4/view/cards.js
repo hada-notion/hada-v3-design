@@ -77,7 +77,7 @@ export function cardsView(host, spec, env) {
   const open = (c, label, when) => { const t = ymd(new Date()); env.go({ key: c.menu, row: null, tab: "", day: term().from <= t && t <= term().to ? t : now.day, only: when ? { label, when } : null }); };
   /* 원 조각 · 막대 하나를 누름 = 그 값의 줄만(날짜로 나눈 것이면 그 달) */
   const piece = (el) => { const k = el.closest("[data-card]").dataset.card, c = IS[k], p = pieceOf(source(k, last).D.find((q) => q.key === c.by), el.dataset.v); open(c, p.label, c.when ? { and: [].concat(c.when, p.when) } : p.when); };
-  const row = (el) => env.go({ key: IS[el.closest("[data-card]").dataset.card].menu, row: el.dataset.open, tab: "", day: now.day });   /* 이어진 값을 누른 것과 같음 — 개별 페이지, 없는 메뉴면 보조창 */
+  const row = (el) => env.go({ key: IS[el.closest("[data-card]").dataset.card].menu, row: null, tab: "", day: now.day, spot: { row: el.dataset.open, aside: true } });   /* 이어진 값을 누른 것과 같음 — 그 메뉴에서 그 줄의 보조창 */
   on(host.firstChild, "click", "data-pg", { fold: () => { fold = !fold; head(); }, help: (el) => helpPop(el, m.help), again: load, span: (el) => move(+el.dataset.d ? step("month", now.day, +el.dataset.d) : ymd(new Date())), card: (el) => { const k = el.dataset.k; open(IS[k], k, whenOf(IS[k])); } });
   body.addEventListener("click", (e) => { const el = e.target.closest("[data-v],[data-open]"); if (el) (el.dataset.open ? row : piece)(el); });
   body.addEventListener("keydown", (e) => { const el = e.key === "Enter" && e.target.closest("[data-open]"); if (el) row(el); });

@@ -97,7 +97,7 @@ const hist = (h) => { if (!h.undo !== !S.hist.undo || !h.redo !== !S.hist.redo) 
 const leave = () => { const n = view ? view.left() : 0; return n ? ask({ title: "저장 안 된 것이 " + n + "개 있습니다", sub: "이 화면을 떠나면 사라집니다", ok: "떠나기" }) : Promise.resolve(true); };
 /* 주소를 옮김(화면 안의 링크 · 전체 검색). 자리(loc)의 꼴 = view/set.js env.go */
 function jump(loc, swap) {
-  const u = R.url(loc.key || S.m, loc.row, loc.tab), day = loc.day || (swap && loc.row ? (history.state || {}).day : null), to = { open: loc.open, day, only: loc.only, five: loc.five }, br = loc.branch ? numOf(loc.branch) : BRANCH.cur();
+  const u = R.url(loc.key || S.m, loc.row, loc.tab), day = loc.day || (swap && loc.row ? (history.state || {}).day : null), to = { open: loc.open, day, only: loc.only, five: loc.five, spot: loc.spot }, br = loc.branch ? numOf(loc.branch) : BRANCH.cur();
   if (swap) { history.replaceState(to, "", u); return fromHash(); } if (location.hash === u && br === BRANCH.cur()) return;
   history.replaceState(Object.assign({}, history.state, { spot: view && view.spot ? view.spot() : null }, view && view.keep && view.keep()), ""); history.pushState(Object.assign(to, { br: loc.branch || idNow() }), "", u); moved();   /* 뒤로 돌아오면 보던 줄 그대로 */
 }
