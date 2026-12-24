@@ -72,7 +72,7 @@ button.cx-n:hover{background:var(--회색-2)}
 .cx-l::before{content:"";position:absolute;left:calc(var(--간격-붙임) * -1);top:calc(var(--간격-붙임) * -1);width:var(--크기-7);height:var(--크기-7);border-radius:var(--모서리-원);background:var(--캘린더-지금선)}
 .cx-k{position:absolute;top:calc(var(--s) * 100%);height:calc((var(--e) - var(--s)) * 100% - var(--선-1));left:calc(var(--i) / var(--n) * 100% + min(var(--간격-3), 10% / var(--n)));width:calc(100% / var(--n) - min(var(--간격-6), 20% / var(--n)));padding:var(--간격-붙임) min(var(--간격-붙임), 10% / var(--n)) 0 min(var(--간격-칸여백), 30% / var(--n));line-height:1.4;word-break:break-all;display:flex;align-items:flex-start}   /* 많이 겹치면 여백부터 줄여 옆 날로 넘어가지 않게 */
 .cx-k b{font-weight:var(--굵기-700)}
-.cx-k>span{min-width:0}   /* 둘째 줄이 길어도 이름은 카드 너비에서 줄바꿈 */
+.cx-k>span{min-width:0;overflow:hidden;max-height:max(1lh,round(down,100cqh,1lh))}   /* 둘째 줄이 길어도 이름은 카드 너비에서 줄바꿈 · 낮은 칸은 줄이 반만 보이지 않게 아랫줄부터 통째로 뺌: 이름 > 담당 > 시각(대표 261224) */
 .cx-k i{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .cx-k{container-type:size}
 @container (height < 1.3em){.cx-k span{margin-top:calc(var(--간격-3) * -1)}}   /* 한 줄도 안 되게 낮으면 위 여백을 줄여 이름이 잘리지 않게 */
