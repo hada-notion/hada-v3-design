@@ -8,18 +8,19 @@
 //   spare(쓴 색들) → 안 쓴 색(쓴 색에 더함)
 //   고치면 여기 목록이 바로 바뀌고, 보내기는 한 줄로 세운다. 거절이면 되돌리고 { ok: false, why }
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 67 · 81 · 116 · 124
-import { cellText, say } from "./rows.mjs?v=558ed5f5";
-import { byName, own, takeOwn } from "../inputs/color/own.mjs?v=558ed5f5";
+import { cellText, say } from "./rows.mjs?v=03e2d61c";
+import { glyph } from "../icons/glyphs.mjs?v=03e2d61c";
+import { byName, own, takeOwn } from "../inputs/color/own.mjs?v=03e2d61c";
 
 const TABLE = "option_items", COLOR = "color", MAX = 20;   /* edits 한 번에 보낼 칸 */
-const COL = { 값: "name", 순서: "ord", 사용: "in_use", 색: "color" };
+const COL = { 값: "name", 순서: "ord", 사용: "in_use", 색: "color", 아이콘: "icon" };
 /* 일정 세부 목록은 색을 비워 둔 값도 서로 다른 색 — 그 목록에서 안 쓴 색을 차례대로(캘린더 · 표 칸 · 필터가 모두 이 색) */
-const SPARE = ["파랑", "초록", "주황", "보라", "분홍", "노랑", "빨강", "갈색", "회색"], EVENTS = ["event_kind_academy", "event_kind_work", "school_event_kind", "student_event_kind", "send_kind"];   /* 일정 세부는 색만 — 아이콘은 화면에 안 냄(대표 261224), 서버의 값은 그대로 */
+const SPARE = ["파랑", "초록", "주황", "보라", "분홍", "노랑", "빨강", "갈색", "회색"], EVENTS = ["event_kind_academy", "event_kind_work", "school_event_kind", "student_event_kind", "send_kind"], ICONED = EVENTS.concat("bill_event_kind", "staff_event_kind");   /* ICONED = 아이콘도 정하는 목록(일정 세부 — 고르기 창과 보조창 머리에만 나옴, 캘린더 블록에는 없음, 대표 261224) */
 export const spare = (used) => { const c = SPARE.find((x) => !used.includes(x)) || "회색"; used.push(c); return c; };
 const tint = (key, L) => { if (!EVENTS.includes(key)) return L; const used = L.map((x) => x.c).filter(Boolean); return L.map((x) => (x.c ? x : Object.assign({}, x, { c: spare(used) }))); };
 export function optionLists(call) {
   let L = [], tail = Promise.resolve();
-  const keep = (x) => { const C = x.cells, at = (k) => (C[k] ? cellText(C[k]) : ""); return { id: x.row, key: at("목록"), 값: at("값"), 순서: at("순서"), 사용: at("사용"), 색: at("색"), hex: at("색값"), can: !!(C["색"] && C["색"].src) }; };
+  const keep = (x) => { const C = x.cells, at = (k) => (C[k] ? cellText(C[k]) : ""); return { id: x.row, key: at("목록"), 값: at("값"), 순서: at("순서"), 사용: at("사용"), 색: at("색"), 아이콘: at("아이콘"), hex: at("색값"), can: !!(C["색"] && C["색"].src) }; };
   /* 학원이 더한 색(목록 color)은 색을 쓰는 모든 자리가 읽는 곳에 둠 */
   const mix = (x) => ({ id: x.id, n: x.값, hex: x.hex, off: x.사용 === "false" }), tell = () => takeOwn(all(COLOR).map(mix), L.some((x) => x.can) ? (n, hex) => add(COLOR, n, hex) : null);
   const take = (rows) => { L = rows.map(keep); tell(); };
@@ -57,9 +58,9 @@ export function optionLists(call) {
   const check = (x) => line(async () => { const r = x ? await ask({ op: "dropOption", id: x.id, check: true }) : { ok: false, why: "이미 없는 값입니다" }; return r.ok ? { ok: true } : { ok: false, why: say(r.why) }; });
   function edit(key, closed, done, bare) {
     const X = (v) => live(key).find((x) => x.값 === v), any = (v) => all(key).find((x) => x.값 === v); if (!(bare && !all(key).length ? L : live(key)).some((x) => x.can)) return null;
-    const E = { order: (vs) => put(vs.map((v, n) => [X(v), "순서", String(n + 1)]), () => done()), color: (v, c) => put([[X(v), "색", byName.to(c).v]], () => done(v, v)) }; if (key === COLOR) delete E.color;
+    const E = { order: (vs) => put(vs.map((v, n) => [X(v), "순서", String(n + 1)]), () => done()), color: (v, c) => put([[X(v), "색", byName.to(c).v]], () => done(v, v)) }; if (key === COLOR) delete E.color; if (ICONED.includes(key)) E.icon = (v, name) => put([[X(v), "아이콘", name]], () => done(v, v));
     return closed ? E : Object.assign(E, { add: (t, hex) => add(key, t, hex), off: (v) => put([[X(v), "사용", "false"]], () => done(v, v)), remove: (v) => drop(any(v), done), check: (v) => check(any(v)), name: (v, t) => put([[X(v), "값", t]], () => done(v, t)) });
   }
-  const face = (x) => ({ v: x.값, t: x.값, c: x.key === COLOR ? x.id : byName.as(x.색), id: x.id });
+  const face = (x) => ({ v: x.값, t: x.값, c: x.key === COLOR ? x.id : byName.as(x.색), id: x.id, ...(x.아이콘 && { icon: x.아이콘, art: glyph(x.아이콘) }) });
   return { take, edit, of: (key) => tint(key, live(key).map(face)), off: (key) => all(key).filter((x) => x.사용 === "false").map(face) };
 }
