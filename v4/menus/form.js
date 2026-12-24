@@ -11,7 +11,7 @@ import { subWin } from "../view/sub-win.js";
 import { columns } from "./fields.mjs";
 
 const at = (x, k) => cellText(x.cells[k]), nameOf = (x) => at(x, "제목") || at(x, "이름"), z2 = (n) => String(n).padStart(2, "0"), WON = /금액|숫자/;
-const dated = (f, x) => { const n = nameOf(x), d = f.dates && dayOf(at(x, f.dates.col)).replace(/-/g, "."); return !d || n.includes(d) ? n : d + " " + n; };   /* 날짜로 고르는 줄은 언제인지 보이게 */
+const dated = (f, x) => { const n = (f.label && at(x, f.label)) || nameOf(x), d = f.dates && dayOf(at(x, f.dates.col)).replace(/-/g, "."); return !d || n.includes(d) ? n : d + " " + n; };   /* 날짜로 고르는 줄은 언제인지 보이게 */
 export function startOf(x, c, X) {
   if (x == null) return ""; if (typeof x === "object") return x.is == null ? "" : x.is;
   if (x === "me") return X.me(c); if (c.input !== "날짜" || x === "tab") return "";
