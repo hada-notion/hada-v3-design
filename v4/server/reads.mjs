@@ -1,0 +1,33 @@
+// 읽기 모아 보내기 — 같은 때 부른 읽기를 몇 묶음으로 보내고, 똑같은 물음은 한 번만 물음. 저장은 여기를 거치지 않고 바로 감.
+//   reads(send) → { read(op) → 답(Promise), is(op) 모을 수 있는 읽기인지, stir() 저장을 보낼 때 · 끝날 때 부름(그 앞에 보낸 읽기의 답을 뒤의 물음과 나누지 않게) }
+//   서버가 묶음(op reads)을 모르면 하나씩 LANES 개까지만 나란히 보냄
+// 기준: 서버 저장소 docs/결정/화면/읽기는-모아서-한-번에.md
+const LANES = 3, PACK = 8, READ = ["slice", "menuSpec", "academyInfo", "env", "viewPrefs", "tables"];   /* 나란히 보내는 묶음 수 · 한 묶음의 물음 수(서버는 12까지) */
+export function reads(send) {
+  let Q = [], busy = 0, soon = false, single = false, turn = 0;
+  const LIVE = new Map();   /* 물음 글 → 아직 답이 안 온 물음 */
+  const copy = (x) => (x && typeof x === "object" ? structuredClone(x) : x);
+  const done = (A, f) => A.forEach((x) => { if (LIVE.get(x.key) === x) LIVE.delete(x.key); f(x); });
+  const give = (x, v) => x.eyes.forEach(([res], i) => res(i ? copy(v) : v));
+  async function go(A) {
+    busy++;
+    try {
+      if (A.length === 1) { const v = await send(A[0].op); done(A, (x) => give(x, v)); return; }
+      const r = await send({ op: "reads", asks: A.map((x) => x.op) });
+      if (r && r.ok && Array.isArray(r.answers)) { let i = 0; done(A, (x) => give(x, r.answers[i++])); return; }
+      if (r && /없는 요청/.test(r.why || "")) { single = true; Q = A.concat(Q); return; }
+      done(A, (x) => give(x, copy(r)));
+    } catch (e) { done(A, (x) => x.eyes.forEach(([, rej]) => rej(e))); }
+    finally { busy--; run(); }
+  }
+  function run() { while (Q.length && busy < LANES) { const A = Q.splice(0, single ? 1 : Math.min(PACK, Math.ceil(Q.length / (LANES - busy)))); A.forEach((x) => { x.sent = turn; }); go(A); } }
+  return {
+    is: (op) => !!op && READ.includes(op.op),
+    stir: () => { turn++; },
+    read: (op) => new Promise((res, rej) => {
+      const key = JSON.stringify(op), was = LIVE.get(key); if (was && (was.sent === undefined || was.sent === turn)) { was.eyes.push([res, rej]); return; }
+      const x = { op: JSON.parse(key), key, eyes: [[res, rej]] }; LIVE.set(key, x); Q.push(x);
+      if (!soon) { soon = true; setTimeout(() => { soon = false; run(); }, 0); }
+    }),
+  };
+}
