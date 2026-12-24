@@ -36,6 +36,8 @@ export const pickCss = css`
 .pk-chip{display:inline-flex;align-items:center;box-sizing:border-box;flex:0 1 auto;min-width:0;height:var(--크기-24);padding:0 var(--간격-기본);border-radius:var(--모서리-4);font-size:var(--글자-12);font-weight:var(--굵기-400);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--bg);color:var(--ink)}
 .pk-chip>svg{flex:none;margin-right:var(--간격-붙임)}
 .pk-link{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk.many .pk-vals>*{cursor:pointer}
+@media (hover:hover){.pk.many .pk-vals>:not(.pk-ph):hover,.pk.many .pk-vals>:hover .pk-link{text-decoration:line-through}}   /* 누르면 빠짐 */
 .pk-link[data-ln]{text-decoration:underline;text-underline-offset:var(--간격-2)}
 .pk.flat{display:none}
 .pk-pop.flat{position:relative;width:auto;max-width:none;max-height:none;padding:0;background:transparent;box-shadow:none}
@@ -44,7 +46,7 @@ export const pickCss = css`
 .pk.sz-m{padding-block:var(--간격-6)}
 .sz-m .pk-vals{flex-wrap:wrap}
 .sz-m .pk-link,.pk-row .pk-link{white-space:normal;overflow-wrap:anywhere}
-.pk-pop{box-sizing:border-box;min-width:var(--pop-w);width:max-content;max-width:var(--크기-320);max-height:var(--크기-320);display:flex;flex-direction:column;gap:var(--간격-붙임);padding:var(--간격-붙임);background:var(--회색-1);border-radius:var(--모서리-4);box-shadow:var(--그림자-팝오버);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-9);cursor:default}
+.pk-pop{line-height:1.5;box-sizing:border-box;min-width:var(--pop-w);width:max-content;max-width:var(--크기-320);max-height:var(--크기-320);display:flex;flex-direction:column;gap:var(--간격-붙임);padding:var(--간격-붙임);background:var(--회색-1);border-radius:var(--모서리-4);box-shadow:var(--그림자-팝오버);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-9);cursor:default}
 .pk-find{flex:none;box-sizing:border-box;width:100%;height:var(--크기-32);margin:0;padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-4);outline:none;background:var(--바탕-종이);font:inherit;color:var(--회색-9);caret-color:var(--강조)}
 .pk-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:var(--간격-붙임)}
 .pk-hd{flex:none;padding:var(--간격-기본) var(--간격-칸여백) var(--간격-붙임);font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기);color:var(--회색-6)}
@@ -85,7 +87,7 @@ export const toneOf = (c) => { const x = !TONE[c] && ownOf(c); return x ? mine(x
 /* 달력 블록의 [바탕, 글자, 띠]: 띠만 다른 색을 줄 수 있음(대표 261224) */
 export const blockTone = (c, band) => { const t = toneOf(c); return [t[0], t[1], band ? toneOf(band)[2] : t[2]]; };
 const tone = (name) => (name === "없음" ? "transparent" : "var(--" + name + ")");
-const IC = 16, IC_S = 14, CK_W = 2.6, DOT_W = 3, PULL = 12;   /* 아이콘 크기 · ✓ 굵기 · 손잡이 점 굵기 · 끄는 줄이 목록 밖일 때 한 번에 굴리는 양 */
+const IC = 16, IC_S = 14, CK_W = 2.6, DOT_W = 3, PULL = 12, TWICE = 400;   /* 아이콘 크기 · ✓ 굵기 · 손잡이 점 굵기 · 끄는 줄이 목록 밖일 때 한 번에 굴리는 양 · 두 번 누름으로 보는 사이(ms) */
 const list = (o) => (typeof o.opts === "function" ? o.opts() : o.opts) || [];
 const editOf = (o) => (typeof o.edit === "function" ? o.edit() : o.edit) || null;
 const plain = (Q) => Q.length > 0 && Q.every((x) => x && x.c === "없음");   /* 열 이름 · 조건처럼 옵션이 아닌 목록 */
@@ -114,7 +116,7 @@ export function pickInput(host, o, cb) {
   style(faceCss); style(pickCss);
   o = o || {};
   const own = !o.el, box = document.createElement("div"), el = o.el || box, say = (f) => { if (cb) cb(f); };
-  let hues = null, val = o.v == null ? "" : o.v, s = state(o, val), sel = false, dead = false, composing = false, pop = null, findEl = null, listEl = null, tail = null, menu = null, nameEl = null;
+  let since = 0, hues = null, val = o.v == null ? "" : o.v, s = state(o, val), sel = false, dead = false, composing = false, pop = null, findEl = null, listEl = null, tail = null, menu = null, nameEl = null;
   box.setAttribute("role", "combobox"); box.setAttribute("aria-haspopup", "listbox");
   if (o.label) box.setAttribute("aria-label", o.label);
   if (own) box.tabIndex = 0;
@@ -134,13 +136,13 @@ export function pickInput(host, o, cb) {
   function paint() {
     if (dead) return;
     const v = L.view(s);
-    box.className = "pk " + (o.size === "칸" ? "sz-cell" : "sz-m") + (v.open ? " on" : "") + (o.flat ? " flat" : "");
+    box.className = "pk " + (o.size === "칸" ? "sz-cell" : "sz-m") + (v.open ? " on" : "") + (v.open && s.multi && !s.ro ? " many" : "") + (o.flat ? " flat" : "");
     box.setAttribute("aria-expanded", String(v.open));
     box.innerHTML = '<span class="pk-vals">' + (v.picked.length ? many(v.picked, o.link) : '<span class="pk-ph">' + esc(o.ph || "") + "</span>") + "</span>"
       + (v.open ? '<span class="pk-ic">' + icon("down", IC) + "</span>" : sel && v.icon ? '<span class="pk-ic" title="' + esc(v.iconTitle) + '">' + icon(v.icon === "계산" ? "calc" : "lock", IC) + "</span>" : "");
     if (!v.open) { if (pop) { pop.remove(); pop = findEl = listEl = tail = menu = nameEl = null; } return; }
     if (!pop) {
-      pop = document.createElement("div"); pop.className = "pk-pop" + (o.flat ? " flat" : "");
+      since = performance.now(); pop = document.createElement("div"); pop.className = "pk-pop" + (o.flat ? " flat" : "");
       pop.innerHTML = '<input class="pk-find" type="text" autocomplete="off" spellcheck="false" aria-label="찾기"><div class="pk-list" role="listbox"></div><div class="pk-cnt" role="status"></div>';
       findEl = pop.firstChild; listEl = findEl.nextSibling; tail = pop.lastChild;
       if (s.multi) listEl.setAttribute("aria-multiselectable", "true");
@@ -277,8 +279,13 @@ export function pickInput(host, o, cb) {
   const typed = () => { if (own) return; const t = el.value; el.value = ""; for (const c of t) step({ type: "key", key: c }); };
   const H = { keydown: key, focusout: out, input: (e) => { if (!composing && !e.isComposing) typed(); }, compositionstart: () => { composing = true; }, compositionend: () => { composing = false; typed(); } };
   Object.keys(H).forEach((k) => el.addEventListener(k, H[k]));
-  const onBox = (e) => { if (s.open) { e.stopPropagation(); if (menu) menuGo(null); step({ type: "toggle" }); } };   /* 열린 칸을 다시 누름 = 판만 닫음 */
-  box.addEventListener("click", onBox);
+  /* 열린 칸을 다시 누름: 고른 값 위(여럿일 때) = 그 값을 뺌 · 빈 곳 = 판만 닫음. 두 번 눌러 연 것이 값을 빼지 않게 연 직후의 누름은 넘김 */
+  const onBox = (e) => {
+    if (!s.open) return; e.stopPropagation(); if (menu) menuGo(null);
+    const vals = box.firstChild, i = s.multi && !s.ro && s.val.length ? [...vals.children].findIndex((x) => x.contains(e.target)) : -1;
+    if (i < 0) step({ type: "toggle" }); else if (e.timeStamp - since > TWICE) step({ type: "drop", i });
+  };
+  box.addEventListener("click", onBox); box.addEventListener("mousedown", (e) => { if (s.open) e.preventDefault(); });   /* 초점은 찾기 칸에 남음 */
 
   function send(ev) {
     if (dead || !ev) return;

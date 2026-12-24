@@ -368,3 +368,12 @@ test('시스템이 정한 목록(상태): 손잡이 · ⋯ 는 보이되 끌거�
   assert.deepEqual(V.rows.map((r) => [r.v, r.dot, r.drag, r.more]), [['신규', true, true, true], ['등록', true, true, true]]); assert.equal(V.find.on, true); assert.equal(V.picked[0].dot, true);
   for (const [ev, text] of [[{ type: 'move', v: '신규', to: '등록' }, '순서는 시스템이 정한 대로 따릅니다'], [{ type: 'menu', v: '신규' }, '색은 시스템이 정한 대로 따릅니다']]) { const r = on(S, ev); assert.deepEqual(r.fx, [{ t: 'notice', text }]); assert.equal(r.s, S); }
 });
+
+test('위쪽의 값 누름 = 그 값만 빠지고 판은 열린 채 · 하나 고르기 · 못 고치는 칸 · 닫힌 칸 · 흐린 값은 그대로(대표 261224)', () => {
+  const o = { v: ['학원', '없어진 값', '업무'], opts: FIVE, multi: true }, a = run(init(o), { type: 'open' }, { type: 'drop', i: 1 });
+  assert.deepEqual([a.s.val, a.s.open, a.fx.at(-1) && a.fx.find((f) => f.t === 'save').v], [['학원', '업무'], true, ['학원', '업무']]);
+  assert.deepEqual(on(init(o), { type: 'drop', i: 0 }).fx, []); assert.deepEqual(on(on(init(o), { type: 'open' }).s, { type: 'drop', i: 9 }).fx, []);
+  assert.deepEqual(on(on(init({ ...o, ro: true, peek: true }), { type: 'open' }).s, { type: 'drop', i: 0 }).s.val, o.v);
+  assert.equal(on(on(init({ v: '학원', opts: FIVE }), { type: 'open' }).s, { type: 'drop', i: 0 }).s.val, '학원');
+  const f = on(on(init({ v: ['가'], opts: [{ v: '가', off: true, tip: '까닭' }], multi: true }), { type: 'open' }).s, { type: 'drop', i: 0 }); assert.deepEqual([f.s.val, f.fx], [['가'], [{ t: 'notice', text: '까닭' }]]);
+});
