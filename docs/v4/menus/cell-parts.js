@@ -3,11 +3,11 @@
 //   newBlock({ call, branch, lists }, 클래스 id(없어도 됨) 처음부터 고른 것) → { part 아직 없는 시간의 학생 고르기(딸린 목록 선언), picked() → [수강 id] }
 //   진도칸 = 교재 전체 분량만큼의 칸(progressCells · markProgressCells) · 루틴체크 = 그 출결의 학생이 할 루틴(lessonRoutines · saveRoutineChecks) · 블록학생 = 그 시간에 오는 학생을 클래스별로(보기 블록학생 · saveBlockStudents — 오늘부터). 클래스를 고르면 그 학생 모두, 학생을 고르면 그 학생의 클래스가 붙음
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 122(진도 칸) · 루틴 체크 · docs/결정/제품/같은시간-여러클래스-블록.md · 진도-칸-체크.md(학습활동이 체크한 칸은 그 학습기록에서 고침)
-import { cellBoard } from "../cells/draw.js?v=ef49b7b5";
-import { runs } from "../cells/logic.mjs?v=ef49b7b5";
-import { dayOf, ymd } from "../core/span.mjs?v=ef49b7b5";
-import { cellText, idsOf, say } from "../server/rows.mjs?v=ef49b7b5";
-import { shared, sideRows } from "../server/side-rows.mjs?v=ef49b7b5";
+import { cellBoard } from "../cells/draw.js?v=46f36e14";
+import { runs } from "../cells/logic.mjs?v=46f36e14";
+import { dayOf, ymd } from "../core/span.mjs?v=46f36e14";
+import { cellText, idsOf, say } from "../server/rows.mjs?v=46f36e14";
+import { shared, sideRows } from "../server/side-rows.mjs?v=46f36e14";
 
 const ON = "체크", BY = { "옮김": "옮겨 온 표기", "직접": "직접 표기" };
 /* 숫자 + 단위: 3쪽 · P.3 · 3단원 */
@@ -19,15 +19,15 @@ const enrolls = (send, lists, face) => async (day, branch) => {
   const r = await send({ op: "slice", name: "수강목록" }); if (!r.ok) return null; const cls = new Map(lists("클래스목록").filter((x) => at(x, "관id") === branch).map((x) => [x.row, Object.assign({ v: x.row, t: at(x, "이름") }, face("클래스목록", x))]));
   return { cls, list: r.rows.map((x) => ({ k: at(x, "수강id"), name: at(x, "학생"), cls: at(x, "클래스id"), end: dayOf(at(x, "끝")), free: at(x, "시간없음") === "true" })).filter((x) => cls.has(x.cls) && (!x.end || x.end >= day)) };
 };
-/* 클래스별로 묶은 학생 체크(있는 시간 · 새 시간 공통): R = 위의 답 + { on 고른 수강 id 들, show 보일 클래스 id 들, own 먼저 놓을 클래스 id 들, lock } */
+/* 클래스별로 묶은 학생 체크(있는 시간 · 새 시간 공통): R = 위의 답 + { on 고른 수강 id 들, seen 고르지 않았어도 보일 수강 id 들(열 때 있던 학생 · 방금 찾아 고른 학생), own 먼저 놓을 클래스 id 들, lock } */
 const WHO = {
   ways: [ON], ph: "클래스 또는 학생 추가", none: () => "클래스를 고르면 그 학생이 모두, 학생을 고르면 그 학생의 클래스가 붙습니다",
   empty: (R) => (!R || R.list.length ? "" : "수강 중인 학생이 없습니다 · 학생 보조창의 수강 탭에서 먼저 추가해 주세요"),
-  cells: (R) => R.list.filter((x) => R.show.has(x.cls)).sort((x, y) => (R.own ? R.own.has(y.cls) - R.own.has(x.cls) : 0) || byName(R.cls.get(x.cls).t, R.cls.get(y.cls).t) || byName(x.cls, y.cls) || byName(x.name, y.name)).map((x) => ({ k: x.k, t: "", g: x.cls, head: R.cls.get(x.cls), name: x.name + (x.free ? " · 시간 없음" : ""), state: R.on.has(x.k) ? ON : "", tip: x.name, lock: R.lock || "" })),
+  cells: (R) => R.list.filter((x) => R.on.has(x.k) || R.seen.has(x.k))   /* 처음에는 이 시간의 학생만(대표 261224), 나머지는 찾아서 */.sort((x, y) => (R.own ? R.own.has(y.cls) - R.own.has(x.cls) : 0) || byName(R.cls.get(x.cls).t, R.cls.get(y.cls).t) || byName(x.cls, y.cls) || byName(x.name, y.name)).map((x) => ({ k: x.k, t: "", g: x.cls, head: R.cls.get(x.cls), all: R.list.filter((y) => y.cls === x.cls).length, name: x.name + (x.free ? " · 시간 없음" : ""), state: R.on.has(x.k) ? ON : "", tip: x.name, lock: R.lock || "" })),
   say: (R, D) => D.filter((c) => c.state).length + "명",
-  adds: (R, D) => { const on = new Set(D.filter((c) => c.state).map((c) => c.k)), L = R.list.filter((x) => !on.has(x.k)); return [...R.cls.values()].map((c) => Object.assign({ n: L.filter((x) => x.cls === c.v).length }, c)).filter((c) => c.n).sort((x, y) => byName(x.t, y.t)).map((c) => Object.assign(c, { group: "클래스", meta: c.n + "명" })).concat(L.sort((x, y) => byName(x.name, y.name)).map((x) => ({ v: x.k, t: x.name, c: "없음", group: "학생", meta: R.cls.get(x.cls).t }))); },
-  /* 고른 것의 클래스가 보이게 하고 → 켤 수강 id 들 */
-  took(R, v) { const L = R.list.filter((x) => x.cls === v || x.k === v); L.forEach((x) => R.show.add(x.cls)); return L.map((x) => x.k); },
+  adds: (R, D) => { const on = new Set(D.filter((c) => c.state).map((c) => c.k)), L = R.list.filter((x) => !on.has(x.k)); return [...R.cls.values()].map((c) => Object.assign({ n: L.filter((x) => x.cls === c.v).length }, c)).filter((c) => c.n).sort((x, y) => byName(x.t, y.t)).map((c) => Object.assign(c, { group: "클래스", meta: c.n + "명" })).concat(L.sort((x, y) => byName(x.name, y.name)).map((x) => ({ v: x.k, t: x.name, c: R.cls.get(x.cls).c, mark: R.cls.get(x.cls).mark, group: "학생", meta: R.cls.get(x.cls).t })   /* 이름이 같아도 어느 클래스인지 아이콘 · 색으로(대표 261224) */)); },
+  /* 고른 것이 보이게 하고 → 켤 수강 id 들 */
+  took(R, v) { const L = R.list.filter((x) => x.cls === v || x.k === v); L.forEach((x) => R.seen.add(x.k)); return L.map((x) => x.k); },
 };
 /* 칸들을 다시 셈 — 이미 켠 것은 그대로 */
 const regrow = (K, R, D) => { const was = new Map(D.map((c) => [c.k, c.state])); return K.cells(R).map((c) => (was.has(c.k) ? Object.assign(c, { state: was.get(c.k) }) : c)); };
@@ -36,7 +36,7 @@ const apply = (D, E) => { const V = new Map(E.map((x) => [x.k, x.v])); return D.
 export function newBlock({ call, branch, lists, face }, cls) {
   const read = enrolls(sender(call), lists, face); let D = [];
   const make = () => {
-    let R = null; const m = sideRows({ fetch: () => read(ymd(new Date()), branch()), take(r) { R = Object.assign(r, { on: new Set(cls ? r.list.filter((x) => x.cls === cls).map((x) => x.k) : []), show: new Set(cls ? [cls] : []) }); }, reset() { D = WHO.cells(R); } });
+    let R = null; const m = sideRows({ fetch: () => read(ymd(new Date()), branch()), take(r) { R = Object.assign(r, { on: new Set(cls ? r.list.filter((x) => x.cls === cls).map((x) => x.k) : []), seen: new Set(cls ? r.list.filter((x) => x.cls === cls).map((x) => x.k) : []) }); }, reset() { D = WHO.cells(R); } });
     return Object.assign(m, { ways: WHO.ways, cells: () => D, say: () => WHO.say(R, D), none: WHO.none, set(E) { D = apply(D, E); m.draw(); }, adds: { ph: WHO.ph, empty: () => WHO.empty(R), opts: () => (R ? WHO.adds(R, D) : []), pick(v) { const ks = WHO.took(R, v); D = regrow(WHO, R, D); m.set(edits(D, ks)); } } });
   };
   return { part: { key: "새 시간의 학생", title: "학생", live: shared(make), draw(host, o) { return cellBoard(host, this, o); } }, picked: () => D.filter((c) => c.state).map((c) => c.k) };
@@ -75,7 +75,7 @@ export function cellParts({ call, id, sync, branch, lists, face }) {
       async read(row, was) {
         const day = [ymd(new Date()), dayOf(id(row, "적용시작"))].sort().pop(), [a, b] = await Promise.all([enrolled(day, id(row, "관id") || branch()), send({ op: "slice", name: "블록학생", eq: { "시간표id": row.slice(4) } })]); if (!a || !b.ok) return null;   /* 아직 시작하지 않은 시간은 시작하는 날의 학생 */
         const on = b.rows.filter((x) => !at(x, "연결끝") || dayOf(at(x, "연결끝")) >= day), has = new Set(on.map((x) => at(x, "수강id")));
-        return Object.assign(a, { day, on: has, show: new Set(a.cls.keys()), own: was ? was.own : new Set(idsOf(id(row, "클래스ids"))) /* 고르는 동안 묶음의 자리가 움직이지 않게 처음 것 그대로 */, lock: on.some((x) => at(x, "연결끝") || dayOf(at(x, "연결시작")) > day) ? "시작일 · 종료일이 따로 정해진 학생이 있는 시간입니다 · 수강학생의 시간에서 바꿔 주세요" : "" });
+        return Object.assign(a, { day, on: has, first: was ? was.first : has, seen: new Set(was ? was.first : has) /* 뺀 학생은 닫을 때까지 빈 칸으로 남아 다시 켤 수 있음 */, own: was ? was.own : new Set(idsOf(id(row, "클래스ids"))) /* 고르는 동안 묶음의 자리가 움직이지 않게 처음 것 그대로 */, lock: on.some((x) => at(x, "연결끝") || dayOf(at(x, "연결시작")) > day) ? "시작일 · 종료일이 따로 정해진 학생이 있는 시간입니다 · 수강학생의 시간에서 바꿔 주세요" : "" });
       },
       put(E, row, R) { const on = new Set(R.on); E.forEach((x) => (x.v ? on.add(x.k) : on.delete(x.k))); return on.size ? send({ op: "saveBlockStudents", timetable: row.slice(4), enrollments: [...on], from: R.day }) : Promise.resolve({ ok: false, why: NEED }); },
     })),
