@@ -1,5 +1,6 @@
-// node v4/build.cjs          — 값 한 장을 만들고(v4/values/), v4/ 를 docs/v4/ 로 옮김(서로를 부르는 길에 판 도장만 붙임)
+// node v4/build.cjs          — 값 한 장을 만들고(v4/values/), v4/ 를 docs/v4/ 로 옮김(서로를 부르는 길에 판 도장만 붙임 · 앱과 보고서의 첫 파일은 부르는 것을 모두 한 파일로 묶음)
 // node v4/build.cjs --check  — 값 한 장 · docs/v4/ 가 원본과 같은지만 봄(쓰지 않음)
+//   묶는 도구 = esbuild(package.json, 받기 npm ci). 없으면 값 한 장까지만 만들고 알림 — 원본(v4/)은 묶지 않아도 그대로 돎
 // 원본: 값 = tools/parts/values/values.json(+ 값 표에 아직 없는 이름 v4/values/extra.json)
 const fs = require("fs"), path = require("path");
 const V4 = __dirname, ROOT = path.join(V4, ".."), OUT = path.join(ROOT, "docs", "v4");
@@ -34,6 +35,11 @@ const bad = [];
 for (const f of Object.keys(files)) { const p = path.join(V4, f), old = fs.existsSync(p) ? fs.readFileSync(p, "utf8") : null;
   if (old === files[f]) continue; if (CHECK) bad.push("v4/" + f + " 가 원본 값과 다름"); else fs.writeFileSync(p, files[f]); }
 
+const done = (n) => { const sec = ((Date.now() - t0) / 1000).toFixed(2);
+  if (bad.length) { console.error("✗ " + bad.length + "곳이 다름 — node v4/build.cjs 로 다시 만드세요\n  " + bad.slice(0, 20).join("\n  ")); process.exit(1); }
+  console.log((CHECK ? "모두 맞음" : "만듦") + " · 파일 " + n + "개 · " + sec + "초"); };
+let pack; try { pack = require("esbuild").buildSync; } catch (e) { if (e.code !== "MODULE_NOT_FOUND") throw e; console.error("값 한 장까지만 " + (CHECK ? "봄" : "만듦") + " — 배포본을 묶으려면 저장소 폴더에서 npm ci"); process.exit(1); }
+
 // ── 배포물: v4/ → docs/v4/ 그대로(조립 도구 · 검사 · 시험 · 설명 글은 빼고) ──
 const SKIP = new Set(["build.cjs", "check.cjs", "README.md", "values/extra.json"]);
 const walk = (d, base, out) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name), r = path.relative(base, f).split(path.sep).join("/");
@@ -46,9 +52,11 @@ const stamp = (r, buf) => { if (!/\.(js|mjs|html|css)$/.test(r)) return buf;
   return Buffer.from(buf.toString("utf8")
     .replace(/(\bfrom\s*|\bimport\s*)(["'])(\.{1,2}\/[^"'?]+\.(?:mjs|js))\2/g, (m, a, q, f) => a + q + f + "?v=" + STAMP + q)
     .replace(/(url\(["']?|href=["']|<script[^>]*\ssrc=["'])((?!https?:)[^"')?#]+\.(?:css|mjs|js))/g, (m, a, f) => a + f + "?v=" + STAMP)); };
-for (const r of src) { const a = stamp(r, fs.readFileSync(path.join(V4, r))), p = path.join(OUT, r), b = fs.existsSync(p) ? fs.readFileSync(p) : null;
+// 묶음: 브라우저가 처음 부르는 두 파일. .map = 오류가 난 줄을 원본 파일 · 줄로 찾는 표(원본 글은 저장소에 있어 안 넣음)
+const ENTRY = ["app.js", "report/main.js"], made = new Map();
+for (const r of ENTRY) pack({ entryPoints: [r], absWorkingDir: V4, bundle: true, minify: true, format: "esm", target: "es2022", charset: "utf8", legalComments: "none", sourcemap: true, sourcesContent: false, outfile: path.join(OUT, r), write: false, logLevel: "error" }).outputFiles.forEach((f) => made.set(path.relative(OUT, f.path).split(path.sep).join("/"), Buffer.from(f.contents)));
+const all = src.concat([...made.keys()].filter((r) => !src.includes(r)));
+for (const r of all) { const a = made.get(r) || stamp(r, fs.readFileSync(path.join(V4, r))), p = path.join(OUT, r), b = fs.existsSync(p) ? fs.readFileSync(p) : null;
   if (b && a.equals(b)) continue; if (CHECK) bad.push("docs/v4/" + r + (b ? " 가 원본과 다름" : " 없음")); else { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, a); } }
-for (const r of dst) if (!src.includes(r)) { if (CHECK) bad.push("docs/v4/" + r + " 는 원본에 없는 파일"); else fs.unlinkSync(path.join(OUT, r)); }
-const sec = ((Date.now() - t0) / 1000).toFixed(2);
-if (bad.length) { console.error("✗ " + bad.length + "곳이 다름 — node v4/build.cjs 로 다시 만드세요\n  " + bad.slice(0, 20).join("\n  ")); process.exit(1); }
-console.log((CHECK ? "모두 맞음" : "만듦") + " · 파일 " + src.length + "개 · " + sec + "초");
+for (const r of dst) if (!all.includes(r)) { if (CHECK) bad.push("docs/v4/" + r + " 는 원본에 없는 파일"); else fs.unlinkSync(path.join(OUT, r)); }
+done(all.length);

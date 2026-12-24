@@ -6,7 +6,7 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 const { chromium } = createRequire(import.meta.url)("playwright"), ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), TYPE = { ".js": "text/javascript", ".mjs": "text/javascript", ".html": "text/html", ".css": "text/css" };
 const srv = http.createServer((q, r) => fs.readFile(path.join(ROOT, decodeURIComponent(q.url.split("?")[0])), (e, b) => { r.writeHead(e ? 404 : 200, { "content-type": TYPE[path.extname(q.url.split("?")[0])] || "text/plain" }); r.end(b || ""); })).listen(0); await new Promise((r) => srv.on("listening", r));
-const browser = await chromium.launch(), at = "http://127.0.0.1:" + srv.address().port + "/v4/report/"; let bad = 0, n = 0;
+const browser = await chromium.launch(), at = "http://127.0.0.1:" + srv.address().port + (process.env.WEB ? "/" + process.env.WEB : "/v4") + "/report/"; let bad = 0, n = 0;
 const ok = (name, v) => { n++; if (!v) { bad++; console.log("✗ " + name); } };
 for (const width of [390, 1280]) {
   const p = await browser.newPage({ viewport: { width, height: 844 } }), errs = []; p.setDefaultTimeout(5000); p.on("pageerror", (e) => errs.push(e.message)); p.on("dialog", (d) => { errs.push("글이 실행됨"); d.dismiss(); });

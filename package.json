@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "description": "배포본을 묶는 도구 하나(v4/build.cjs). 화면 원본은 도구 없이 그대로 돎",
+  "devDependencies": { "esbuild": "0.28.2" }
+}
