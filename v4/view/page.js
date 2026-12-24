@@ -439,6 +439,13 @@ export function page(box, o, hk) {
     return list.filter((x) => t.colOf[x.col] && !t.colOf[x.col].ro && !(t.colOf[x.col].once && !U.isNew(U.now(x.row)))).map((x) => { const row = U.now(x.row), was = U.get(row, x.col); return { row, col: x.col, was, now: x.v && x.v.err ? wrong(x.v.t, x.v.err, isWrong(was) ? was.base : was) : x.v }; })
       .filter((x) => (isWrong(x.was) && isWrong(x.now) ? x.was.t !== x.now.t : x.was !== x.now));
   }
+  /* 한 줄만 가지는 값(solo): 다른 줄에 고르면 앞 줄은 같은 묶음에서 비워짐(되돌리기 한 번) · 가진 줄은 직접 못 바꿈(대표 261225 원장) */
+  function alone(i, list) {
+    const t = T[i], S = (x) => (t.colOf[x.col] || {}).solo, set = (x) => S(x) && x.v === S(x).is, has = (row, k, is) => !t.U.isNew(row) && t.U.value(row, k) === is, last = list.filter(set).pop();
+    const no = list.find((x) => S(x) && !set(x) && has(t.U.now(x.row), x.col, S(x).is)); if (no) hk.notice(S(no).say);
+    list = list.filter((x) => (set(x) ? x === last : !S(x) || !has(t.U.now(x.row), x.col, S(x).is))); if (!last) return list; const me = t.U.now(last.row);
+    return t.rows.filter((row) => row !== me && has(row, last.col, last.v)).map((row) => ({ row, col: last.col, v: "" })).concat(list);
+  }
   /* 새 줄에서 다른 항목을 따라가는 값(끝일 = 시작일): 비었거나 앞 값 그대로일 때만 */
   function follow(i, list) {
     const X = listOf(i).fills; if (X) list = list.flatMap((x) => (x.v && x.v.err ? [x] : [x].concat(Object.entries(X(x.col, x.v)).filter(([k]) => T[i].colOf[k] && !list.some((q) => q.row === x.row && q.col === k)).map(([k, v]) => ({ row: x.row, col: k, v })))));   /* 시즌을 고르면 기간도 */
@@ -448,7 +455,7 @@ export function page(box, o, hk) {
   function change(i, list) {
     const pic = (x) => listOf(i).photo && T[i].colOf[x.col] && T[i].colOf[x.col].input === "사진";   /* 그림은 올릴 때 이미 저장됨 — 여기서는 지우기만, 되돌리기 없음 */
     list.filter((x) => pic(x) && !x.v && listOf(i).value(x.row, x.col)).forEach((x) => listOf(i).photo.off(x.row, x.col).then((r) => { if (!r.ok) hk.notice(r.why); fresh(i, [x.row]); }));
-    list = follow(i, list.filter((x) => !pic(x))); const t = T[i], b = diff(i, list), n = b.length; if (!n) return 0;
+    list = alone(i, follow(i, list.filter((x) => !pic(x)))); const t = T[i], b = diff(i, list), n = b.length; if (!n) return 0;
     t.undo.push(b); t.redo.length = 0; store(i, b, "now", b).then(([r, z]) => { const why = [r.why].concat(z.fail.map((x) => x.why)).filter(Boolean)[0]; if (why) hk.notice(why); else if (z.away) hk.notice("'" + listOf(i).title(z.made[0]) + "' · " + z.away + " 탭에 추가했습니다"); else { const L = listOf(i), same = z.made.length === 1 && L.make.twin && L.make.twin(z.made[0]); if (same) hk.notice(same); } if (A && A.inner && i === P.tab && !A.inner.editing()) { A.inner.stale(); A.k = null; asideSync(); } }); return n;
   }
   /* 칸 값들을 넣고 저장하러 보냄 → Promise[고친 칸의 답 { ok, why, lost 저장 못 한 칸 수, net }, 새 줄의 답(unsaved.mjs send)]. 저장되지 않은 칸은 명세가 옛 값으로 돌려 놓았으니 되돌리기 목록에서 뺌. b = 이 일이 든 되돌리기 묶음 */
@@ -708,10 +715,13 @@ export function page(box, o, hk) {
     const r = await listOf(i).newOf(row, col, name); if (dead) return; if (!r.ok) return hk.notice(r.why);
     change(i, [{ row, col, v: name }]); hk.notice("'" + name + "' 추가했습니다"); asideSync();
   }
+  const reads = (i, row) => (k) => (T[i].colOf[k] ? seen(i, row, T[i].colOf[k]) : "");
+  /* 이 줄에서 못 고치는 까닭: 추가할 때만 고르는 칸 · 한 줄만 가지는 값(원장)을 가진 줄 */
+  const shutAt = (i, row, c) => (T[i].U.isNew(row) ? "" : c.once || (c.solo && T[i].U.value(row, c.key) === c.solo.is ? c.solo.say : ""));
   function openCell(i, req) {
-    const t = T[i], c = t.colOf[req.col], no = c.when && !fits(i, req.row, c.when) ? "이 줄에는 해당하지 않는 칸입니다" : c.once && !t.U.isNew(req.row) ? c.once : ""; if (no) { if (req.close) req.close("esc"); return hk.notice(no); }   /* 못 여는 칸 = 입력을 닫고 알림(안 닫으면 그 칸에 갇힘) */
+    const t = T[i], c = t.colOf[req.col], no = c.when && !fits(i, req.row, c.when) ? "이 줄에는 해당하지 않는 칸입니다" : shutAt(i, req.row, c); if (no) { if (req.close) req.close("esc"); return hk.notice(no); }   /* 못 여는 칸 = 입력을 닫고 알림(안 닫으면 그 칸에 갇힘) */
     t.edit = true;
-    cellOpen(Object.assign({}, c, listOf(i).narrow && listOf(i).narrow(req.row, req.col), listOf(i).photo && { up: (file) => listOf(i).photo.up(req.row, req.col, file) }, c.make && { make: Object.assign({}, c.make, { run: (name) => newOne(i, req.row, req.col, name) }) }), req, { value: seen(i, req.row, c), of: (k) => seen(i, req.row, t.colOf[k]), can: (k) => !!t.colOf[k] && !t.colOf[k].ro && t.tbl.state().order.includes(k), go: (k) => { t.tbl.send({ type: "pick", row: req.row, col: k }); t.tbl.send({ type: "key", key: "F2" }); }, notice: hk.notice, over: () => { t.edit = false; }, esc: () => { if (isWrong(t.U.get(req.row, req.col))) unbad(i, req.row, req.col); }, put: (v) => change(i, (req.rows || [req.row]).map((row) => ({ row, col: req.col, v }))) });
+    cellOpen(Object.assign({}, c, listOf(i).narrow && listOf(i).narrow(req.row, req.col, reads(i, req.row)), listOf(i).photo && { up: (file) => listOf(i).photo.up(req.row, req.col, file) }, c.make && { make: Object.assign({}, c.make, { run: (name) => newOne(i, req.row, req.col, name) }) }), req, { value: seen(i, req.row, c), of: (k) => seen(i, req.row, t.colOf[k]), can: (k) => !!t.colOf[k] && !t.colOf[k].ro && t.tbl.state().order.includes(k), go: (k) => { t.tbl.send({ type: "pick", row: req.row, col: k }); t.tbl.send({ type: "key", key: "F2" }); }, notice: hk.notice, over: () => { t.edit = false; }, esc: () => { if (isWrong(t.U.get(req.row, req.col))) unbad(i, req.row, req.col); }, put: (v) => change(i, (req.rows || [req.row]).map((row) => ({ row, col: req.col, v }))) });
   }
 
   // ── 표 칸의 닫힌 모습(view/cell.js) ──
@@ -827,7 +837,7 @@ export function page(box, o, hk) {
       say: (row, k) => shown(L, col(k), row), value: L.value, html: (row, k) => { const h = t.colOf[k] && cellOf(i, row, k); return col(k).lead === true || h == null ? esc(shown(L, col(k), row)) : h; }, opts: (k) => val(col(k).opts) || [], none: () => noneHtml(i), add: !!(L.make || L.adder) && !onSel && kind !== "피드", open: (req) => openCell(i, req), fx: (f, e) => fx(i, f, e), onSel: onSel || ((sel) => moved(i, sel)),   /* onSel 을 받음 = 대시보드의 카드 — 추가 · 쓰기 상자는 없음 */
       set: (R, k, v, all) => { if (all && t.colOf[k].rest) { R = R.filter((row) => { const x = L.value(row, k); return x == null || x === ""; }); if (!R.length) return hk.notice("이미 모두 적혀 있습니다 · 바꿀 줄에서 눌러 주세요"); } const n = change(i, R.map((row) => ({ row, col: k, v }))); if (n > 1) hk.notice(n + unit + "을 모두 " + (v === true ? "켰습니다" : v === false ? "껐습니다" : v + josa(v, "으로", "로") + " 바꿨습니다"), () => back(i, t.undo, t.redo, "was")); },
       talk: L.talk && !onSel ? (el, row) => (t.U.isNew(row) ? null : L.talk(el, { row, me: hk.sign().name, notice: hk.notice })) : null,
-      write: kind === "피드" && !onSel && L.make && ((el) => writeBox(el, { noun: L.noun, icon: { icon: "edit", tone: toneOf("초록") }, me: hk.sign().name, title: col(leadOf(t)), meta, body, need: L.make.need, fit: () => Object.assign(now(), cutFit(t)), why: () => (L.make.why ? L.make.why() : ""), input: inputAt, notice: hk.notice, post: (v) => pasteIn(i, { set: [], add: [v], say: [] }) })) });
+      write: kind === "피드" && !onSel && L.make && ((el) => writeBox(el, { noun: L.noun, icon: { icon: L.form.icon, tone: toneOf("초록") }, narrow: L.narrow && ((k, get) => L.narrow(null, k, get)), me: hk.sign().name, title: col(leadOf(t)), meta, body, need: L.make.need, fit: () => Object.assign(now(), cutFit(t)), why: () => (L.make.why ? L.make.why() : ""), input: inputAt, notice: hk.notice, post: (v) => pasteIn(i, { set: [], add: [v], say: [] }) })) });
   }
   /* 표 ↔ 목록 · 카드 · 갤러리: 저장한 적 없는 보기는 앞 보기의 묶음을 이어받음(대표 261224). 단계가 줄었다 돌아오면(표 2단계 → 목록 1단계 → 표) 제 묶음 그대로 */
   const LINED = [TABLE, "목록", "카드", "갤러리"], groupOut = (t) => { if (t.tbl && LINED.includes(t.mode)) { const S = t.tbl.state(); t.grp = { by: S.group.slice(), max: S.groupMax }; } };
@@ -966,8 +976,8 @@ export function page(box, o, hk) {
       A.k = k; if (A.info) A.info.destroy(); A.info = null; innerEnd();
       const body = asideEl.querySelector(".as-body"); body.innerHTML = "";
       if (row != null && (L.inside || PK) && A.off !== k && !(t.U && t.U.isNew(row))) { A.inner = innerOpen(i, row, k, body); if (!A.inner && PK) return; }
-      if (row != null && !A.inner) A.info = infoRows(body, { nar: true, peer: hk.peer && ((c) => hk.peer(row, c)), groups: groupsOf(t.U.isNew(row) ? t.cols : t.cols.map((c) => (c.once ? Object.assign({}, c, { ro: c.once, edit: null }) : c)), L.groups, L.hide, "정보").map((g) => (t.U.isNew(row) ? Object.assign(g, { subs: [] }) : g)).filter((g) => g.rows.length || g.subs.length),
-        sub: (el, D, first) => subList(el, D, subHk(i, row, first)), value: (c) => seen(i, row, t.colOf[c]), est: L.est && ((c) => L.est(row, c)), shows: (c) => fits(i, row, c.when), mark: L.markOf && ((c) => L.markOf(row, c)), links: (c) => L.links(row, c), go: (to) => linkTo(i, row, to), bad: (c) => t.U.bad(row, c), fix: (c, blank) => unbad(i, row, c, blank), acts: t.U.isNew(row) ? null : L.acts, act: (c, el) => pressAct(i, L.acts[c], row, el), actNow: (c) => L.acts[c].list.find((j) => j.fits(row)), notice: hk.notice, input: infoIn(L.photo && ((k, file) => L.photo.up(row, k, file)), L.newOf && ((k, name) => newOne(i, row, k, name)), L.narrow && ((k) => L.narrow(row, k))), save: (c, v) => change(i, [{ row, col: c, v }]) });
+      if (row != null && !A.inner) A.info = infoRows(body, { nar: true, peer: hk.peer && ((c) => hk.peer(row, c)), groups: groupsOf(t.U.isNew(row) ? t.cols : t.cols.map((c) => { const no = shutAt(i, row, c); return no ? Object.assign({}, c, { ro: no, edit: null }) : c; }), L.groups, L.hide, "정보").map((g) => (t.U.isNew(row) ? Object.assign(g, { subs: [] }) : g)).filter((g) => g.rows.length || g.subs.length),
+        sub: (el, D, first) => subList(el, D, subHk(i, row, first)), value: (c) => seen(i, row, t.colOf[c]), est: L.est && ((c) => L.est(row, c)), shows: (c) => fits(i, row, c.when), mark: L.markOf && ((c) => L.markOf(row, c)), links: (c) => L.links(row, c), go: (to) => linkTo(i, row, to), bad: (c) => t.U.bad(row, c), fix: (c, blank) => unbad(i, row, c, blank), acts: t.U.isNew(row) ? null : L.acts, act: (c, el) => pressAct(i, L.acts[c], row, el), actNow: (c) => L.acts[c].list.find((j) => j.fits(row)), notice: hk.notice, input: infoIn(L.photo && ((k, file) => L.photo.up(row, k, file)), L.newOf && ((k, name) => newOne(i, row, k, name)), L.narrow && ((k) => L.narrow(row, k, reads(i, row)))), save: (c, v) => change(i, [{ row, col: c, v }]) });
     }
     /* 정보 옆의 탭(구성의 panel) — 정보 줄은 가려 둔 채 그 자리에 얹음. 앞 · 뒤 줄로 넘겨도 보던 탭 · 보던 달 그대로 */
     const PN = A.panel = row == null || (PK && !A.inner) || (t.U && t.U.isNew(row)) ? [] : (A.inner ? A.inner.panel : L.panel) || [], ON = PN.findIndex((x) => x.key === P.side), body = asideEl.querySelector(".as-body");

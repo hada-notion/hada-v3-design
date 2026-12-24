@@ -112,7 +112,8 @@ export const boardCss = css`
 .bd.feed .bd-r.on{background:var(--피드-고름);box-shadow:none}
 .bd.feed .bd-r:last-child{border-radius:0 0 var(--모서리-4) var(--모서리-4)}
 .bd-fc{display:flex;gap:var(--간격-칸여백)}
-.bd-tk{margin-left:calc(var(--크기-40) + var(--간격-칸여백))}
+.bd-fc>.ri:not(.pic){align-self:flex-start;height:var(--크기-24)}   /* 아이콘은 제목 줄 옆(대표 261225) */
+.bd-tk{margin-left:calc(var(--크기-20) + var(--간격-칸여백))}
 .bd.feed.t5 .bd-tk{margin-left:0}
 .bd.feed .bd-t{font-size:var(--글자-16);font-weight:var(--굵기-700);line-height:1.5}
 .bd-top{display:flex;align-items:center;gap:var(--간격-칸여백)}

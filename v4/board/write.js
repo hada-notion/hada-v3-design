@@ -1,5 +1,5 @@
 // 피드 맨 위의 쓰기 상자 — 제목 · 꼭 적는 칸 · 본문을 적고 [게시]를 눌러야 서버로 간다(표의 새 줄과 달리 다 쓴 뒤 한 번에).
-//   writeBox(host, { noun, icon { icon, tone }, me 쓰는 사람 이름, title 제목 열, meta [열 — 꼭 적는 칸과 세부], body 본문 열(없을 수 있음), need [열쇠], fit() → 미리 넣을 값, why() → 지금 쓸 수 없는 까닭, input(놓을 자리, 열 선언, 효과 받는 함수) 입력기 여는 함수, post(값들), notice(글) }) → { destroy }
+//   writeBox(host, { noun, icon { icon, tone }, me 쓰는 사람 이름, title 제목 열, meta [열 — 꼭 적는 칸과 세부], body 본문 열(없을 수 있음), need [열쇠], fit() → 미리 넣을 값, why() → 지금 쓸 수 없는 까닭, input(놓을 자리, 열 선언, 효과 받는 함수) 입력기 여는 함수, narrow(열, 값 읽는 함수) 적은 값에 따라 갈리는 선택지, post(값들), notice(글) }) → { destroy }
 // 규칙 · 모양 원본: 서버 저장소 docs/기준/화면/보기-어긋남-261219.md 19장(쓰기 상자 — 제목 전까지 게시 흐림 · 빠진 것은 왼쪽 안내 한 줄)
 import { css, style } from "../core/dom.js";
 import { josa } from "../core/josa.mjs";
@@ -8,6 +8,7 @@ import { rowIcon } from "../icons/rowicon.js";
 export const writeCss = css`
 .bw{display:flex;flex-direction:column}
 .bw-in{display:flex;gap:var(--간격-칸여백);padding:var(--간격-묶음) var(--간격-틀) var(--간격-기본)}
+.bw-in>.ri{align-self:flex-start;height:var(--크기-34)}   /* 아이콘은 제목 줄 옆(대표 261225) */
 .bw-h{display:flex;align-items:center;gap:var(--간격-칸여백)}
 .bw-h>.bw-c{flex:1;min-width:0}
 .bw-h,.bw-m,.bw-f>.bw-c{margin-left:calc(var(--간격-기본) * -1)}   /* 글이 제목 줄 시작선에 맞게 입력칸 여백만큼 */
@@ -41,7 +42,7 @@ export function writeBox(host, o) {
     L.forEach((x) => { x.inp.destroy(); x.el.remove(); }); live = {}; V = o.fit();
     L = cols.map((c) => { const el = document.createElement("div"); el.className = "bw-c " + (c.cls || ""); el.onclick = () => { const x = L.find((y) => y.el === el).inp; if (x.view().mode !== "edit") x.send({ type: "open" }); };   /* 쓰는 상자라 한 번 누르면 바로 적음 */
       if (o.meta.includes(c)) m.append(el); else if (c.cls) top.prepend(el); else f.append(el);
-      return { key: c.key, el, inp: o.input(el, Object.assign({}, c, { v: V[c.key] == null ? "" : V[c.key], ph: c.cls ? "제목" : c === o.body ? "내용을 입력하세요" : c.label }), (fx) => { if (fx.t === "save") { V[c.key] = fx.v; delete live[c.key]; sync(); } else if (fx.t === "notice") o.notice(fx.text); }) }; }); sync();
+      return { key: c.key, el, inp: o.input(el, Object.assign({}, c, c.split && o.narrow(c.key, (k) => (k in live ? live[k] : V[k])), { v: V[c.key] == null ? "" : V[c.key], ph: c.cls ? "제목" : c === o.body ? "내용을 입력하세요" : c.label }), (fx) => { if (fx.t === "save") { V[c.key] = fx.v; delete live[c.key]; sync(); } else if (fx.t === "notice") o.notice(fx.text); }) }; }); sync();
   }
   const click = (e) => { const b = e.target.closest("[data-w]"); if (!b) return; if (b === no) return fresh(); const why = o.why(); if (why) return o.notice(why); live = {}; const v = Object.fromEntries(Object.entries(V).filter(([k]) => !empty(k))); fresh(); o.post(v); };
   const typed = (e) => { const x = L.find((y) => y.el.contains(e.target)); if (x && (x.el.classList.contains("t") || e.target.tagName === "TEXTAREA")) { live[x.key] = e.target.value; sync(); } };
