@@ -137,7 +137,7 @@ on(appEl, "click", "data-act", {
   brinfo: () => go("설정/학원정보"),
   acainfo: () => { S.aca = false; paint(); ACA.open({ home: document.body, at: appEl.querySelector('[data-act="aca"]'), notice: toast }); },
   br: (t) => { S.aca = false; S.drawer = false; leave().then((ok) => { if (ok) switchBr(+t.dataset.v); else paint(); }); },
-  find: (t) => { S.aca = S.prof = S.on = false; paint(); FIND.open(t); }, online: () => { S.on = !S.on; S.aca = S.prof = false; paint(); }, onlinex: () => { S.on = false; paint(); },
+  find: () => { S.aca = S.prof = S.on = false; paint(); FIND.open(); }, online: () => { S.on = !S.on; S.aca = S.prof = false; paint(); }, onlinex: () => { S.on = false; paint(); },
   prof: () => { S.prof = !S.prof; S.aca = S.on = false; paint(); }, profx: () => { S.prof = false; paint(); },
   logout: () => { S.prof = false; leave().then((ok) => { if (ok) logout(); else paint(); }); },
 });

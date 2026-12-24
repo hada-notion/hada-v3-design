@@ -1017,7 +1017,7 @@ eq(errs, [], '쪽 오류'); console.log('\n통과 ' + good + ' · 실패 ' + bad
 /* ── 상단바: 전체 검색 · 접속한 사람 ── */
 const FI = '.fi ', found = () => txt(FI + '.fi-r>b'), sel = () => page.locator(FI + '[aria-selected="true"]>b').innerText();
 await t('전체 검색: Ctrl+K · 글이 비면 메뉴 · 치면 서버에 한 번 · 맞은 글 표시 · ↑↓ · Enter 로 그 학생 · 다시 열면 최근 찾은 것', async () => {
-  await enter(); await ready(); await page.keyboard.press('Control+k'); await page.waitForSelector(FI + 'input:focus'); eq(await found(), ['학생 목록']); await shot('find-empty');
+  await enter(); await ready(); await page.keyboard.press('Control+k'); await page.waitForSelector(FI + 'input:focus'); eq(await found(), ['학생 목록']); await shot('find-empty'); const b = await page.locator('.fi').boundingBox(), btn = await page.locator('.fi-b').boundingBox(); assert.ok(Math.abs(b.x + b.width / 2 - 680) < 2 && b.y > 60, '화면 가운데 팝업 ' + JSON.stringify(b)); eq(Math.round(btn.width), 280);
   await page.keyboard.type('예시', { delay: 20 }); await page.waitForSelector(FI + 'mark'); eq(F.sent.filter((x) => x.op === 'search').map((x) => [x.q, x.limit]), [['예시', 5]]); eq(await found(), ['예시 하나', '예시 넷']); eq(await sel(), '예시 하나'); await shot('find');
   await page.keyboard.press('ArrowDown'); eq(await sel(), '예시 넷'); await page.keyboard.press('ArrowDown'); eq(await sel(), '예시 하나'); await page.keyboard.press('ArrowUp'); await page.keyboard.press('Enter'); await page.waitForSelector(I0 + '.if-r'); eq(await page.innerText(I0 + '.pg-h1'), '예시 넷'); eq(await page.locator('.fi').count(), 0);
   await page.click('[data-act="find"]'); await page.waitForSelector(FI + 'input:focus'); eq((await found())[0], '예시 넷'); assert.match((await txt(FI + '.fi-h')).join(), /최근 찾은 것/);
@@ -1025,7 +1025,7 @@ await t('전체 검색: Ctrl+K · 글이 비면 메뉴 · 치면 서버에 한 �
 await t('전체 검색 닫기: Esc = 글 지움 → 닫음(보조창은 그대로) · 바깥 누름 · 못 찾음 · 서버 거절', async () => {
   await enter(); await ready(); await page.locator(M + '.tb-row [data-ci="0"]').first().click(); await page.waitForSelector('.as-body'); await page.keyboard.press('Control+k'); await page.keyboard.type('예시'); await page.waitForSelector(FI + 'mark');
   await page.keyboard.press('Escape'); eq(await page.inputValue(FI + 'input'), ''); await page.keyboard.press('Escape'); eq(await page.locator('.fi').count(), 0); eq(await page.locator('.as-body').count(), 1);
-  F.FOUND = {}; await page.keyboard.press('Control+k'); await page.keyboard.type('없는것'); await page.waitForFunction(() => /에 맞는 것이 없습니다/.test(document.querySelector('.fi').textContent)); await page.mouse.click(700, 690); eq(await page.locator('.fi').count(), 0);
+  F.FOUND = {}; await page.keyboard.press('Control+k'); await page.keyboard.type('없는것'); await page.waitForFunction(() => /에 맞는 것이 없습니다/.test(document.querySelector('.fi').textContent)); const at0 = hash(), n0 = await page.locator('.as-body').count(); await page.mouse.click(40, 90); eq(await page.locator('.fi').count(), 0); eq([hash(), await page.locator('.as-body').count()], [at0, n0], '바깥을 눌러도 뒤의 화면은 그대로');
   F.no.search = '이 학원 직원이 아님'; await page.keyboard.press('Control+k'); await page.keyboard.type('학생'); await page.waitForFunction(() => /이 학원 직원이 아님/.test(document.querySelector('.fi').textContent)); eq(await found(), ['학생 목록']); F.FOUND = null;
 });
 await t('전체 검색: 치자마자 Enter = 찾은 뒤 맨 위 것 · 늦게 온 앞 답은 버림 · 더 보기 · 볼 수 없는 메뉴의 자료는 빠짐', async () => {
