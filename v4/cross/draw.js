@@ -57,7 +57,7 @@ export const crossCss = css`
 .cr.live tbody .g th small{display:inline;margin-left:var(--간격-붙임);font-size:var(--글자-12);font-weight:var(--굵기-400)}
 .cr.live tbody .g th svg{vertical-align:middle;margin-right:var(--간격-붙임)}
 .cr.live .cr-m:not(.w),.cr-k .cr-m{min-width:var(--크기-24);height:var(--크기-24);font-weight:var(--굵기-700)}
-.cr-m.w{max-width:100%;height:var(--크기-24);padding:0 var(--간격-기본);gap:var(--간격-붙임);overflow:hidden;text-overflow:ellipsis}
+.cr-m.w{max-width:100%;font-weight:var(--굵기-400);height:var(--크기-24);padding:0 var(--간격-기본);gap:var(--간격-붙임);overflow:hidden;text-overflow:ellipsis}
 .cr-u{position:absolute;top:var(--간격-1);right:var(--간격-1);padding:0 var(--간격-1);border-radius:var(--모서리-4);background:var(--회색-1);font-weight:var(--굵기-700);font-size:var(--글자-11);line-height:var(--크기-12);color:var(--회색-7)}
 .cr-k{position:sticky;left:0;display:flex;flex-wrap:wrap;align-items:center;gap:var(--간격-칸여백);padding:var(--간격-칸여백) 0;font-size:var(--글자-13);color:var(--회색-7)}
 .cr-k>span{display:inline-flex;align-items:center;gap:var(--간격-붙임)}

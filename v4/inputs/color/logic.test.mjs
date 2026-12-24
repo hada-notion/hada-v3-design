@@ -147,7 +147,7 @@ test('직접 고르기: 값 = 색코드 · 열면 바로 색 영역 · 꼴이 �
 test('색코드 ↔ 색 영역이 서로 되돌아옴 · 더한 색의 바탕 · 글자는 원본 계산과 같음', () => {
   for (const h of ['#000000', '#FFFFFF', '#8DB83A', '#3AA0D8', '#B0368F', '#8F97A3', '#EFEEEB']) assert.equal(fromHsv(...toHsv(h)), h);
   assert.equal(toHsv('#FFFFFF', 200)[0], 200);
-  assert.deepEqual(soft('#3CBFA0'), { bg: '#E2F5F1', ink: '#186251' });
+  assert.deepEqual(soft('#3CBFA0'), { bg: '#E2F5F1', ink: '#186251', calm: '#295148' });
 });
 
 test('직접 고르기의 이름: 저장은 색코드 · 보이기는 이름, 아는 이름을 적으면 그 색 · 새 이름은 학원 추가 색으로 · 겹치면 붙잡음(대표 261223)', () => {

@@ -44,14 +44,14 @@ const shot = async (page, name, clip) => { if (SHOTS) await page.screenshot({ pa
 
 await T('닫힌 모습: 옵션 = 색 칩 · 이어진 값 = 글(밑줄은 열리는 곳이 있을 때만) · 빈 값 = 흐린 글', async (p) => {
   same(await H(p, 'one').chips(), ['chip:여학생']); same(await H(p, 'many').chips(), ['chip:주황', 'chip:초록']); same(await H(p, 'link').chips(), ['link:하다중학교']); same(await H(p, 'links').chips(), ['link:하다초등학교', 'link:하다중학교']); same(await H(p, 'open').chips(), ['ph:비어 있음']);
-  eq(await H(p, 'one').css('.pk-chip', 'backgroundColor'), 'rgb(248, 225, 236)'); eq(await H(p, 'one').css('.pk-chip', 'color'), 'rgb(138, 45, 92)'); eq(await H(p, 'one').css('.pk-chip', 'height'), '24px');
+  eq(await H(p, 'one').css('.pk-chip', 'backgroundColor'), 'rgb(248, 225, 236)'); eq(await H(p, 'one').css('.pk-chip', 'color'), 'rgb(107, 58, 83)'); eq(await H(p, 'one').css('.pk-chip', 'height'), '24px');
   eq((await H(p, 'link').css('.pk-link', 'textDecorationLine')), 'none', '열리는 곳이 없으면 밑줄 없음');
   await shot(p, 'pick-closed', { x: 0, y: 0, width: 460, height: 520 });
 });
 await T('고정 10색 칩이 모두 값 이름으로 칠해짐', async (p) => {
   const h = H(p, 'many'); await h.press(); await h.press(); await tick(p);
   const c = await p.evaluate(() => [...document.querySelectorAll('#many .pk-row .pk-chip')].map((e) => getComputedStyle(e).backgroundColor + '|' + getComputedStyle(e).color));
-  eq(c.length, 10); eq(new Set(c).size, 10); eq(c[0], 'rgb(239, 238, 235)|rgb(74, 72, 66)'); eq(c[9], 'rgb(251, 227, 225)|rgb(180, 35, 31)');
+  eq(c.length, 10); eq(new Set(c).size, 10); eq(c[0], 'rgb(239, 238, 235)|rgb(74, 72, 66)'); eq(c[9], 'rgb(251, 227, 225)|rgb(110, 54, 48)');
 });
 await T('한 번 누름 = 고름 · 한 번 더 = 판 열림(지금 값에 ✓ · 방향키 자리)', async (p) => {
   const h = H(p, 'one'); await h.press(); eq(await h.mode(), 'sel'); eq(await h.open(), false); await h.press(); await tick(p); eq(await h.mode(), 'edit'); eq(await h.open(), true);

@@ -32,11 +32,12 @@ export function toHsv(h, h0) {
   return [H, M ? d / M : 0, M];
 }
 export function fromHsv(h, s, v) { return '#' + [5, 3, 1].map((n) => { const k = (n + h / 60) % 6; return Math.round(255 * (v - v * s * Math.max(0, Math.min(k, 4 - k, 1)))).toString(16).padStart(2, '0'); }).join('').toUpperCase(); }
-/* 학원이 더한 색 → 칩의 { bg 연한 바탕, ink 잘 읽히는 진한 글자 } (원본: tools/menus/parts/core/04-js.txt clDerive) */
+/* 학원이 더한 색 → 칩의 { bg 연한 바탕, ink 잘 읽히는 진한 글자, calm 칩의 가라앉은 글자 } (원본: tools/menus/parts/core/04-js.txt clDerive) */
 export function soft(h) {
   const bg = '#' + [1, 3, 5].map((k) => { const v = parseInt(h.slice(k, k + 2), 16); return Math.round(v + (255 - v) * 0.85).toString(16).padStart(2, '0'); }).join('').toUpperCase();
-  const [H, s, v] = toHsv(h), l = v * (1 - s / 2), S = Math.min(0.6, (l > 0 && l < 1 ? (v - l) / Math.min(l, 1 - l) : 0) + 0.1), V = 0.24 * (1 + S);   /* 글자: 밝기 24% */
-  return { bg, ink: fromHsv(H, 2 * (1 - 0.24 / V), V) };
+  const [H, s, v] = toHsv(h), l = v * (1 - s / 2), S = Math.min(0.6, (l > 0 && l < 1 ? (v - l) / Math.min(l, 1 - l) : 0) + 0.1);
+  const ink = (S) => { const V = 0.24 * (1 + S); return fromHsv(H, 2 * (1 - 0.24 / V), V); };   /* 글자: 밝기 24% */
+  return { bg, ink: ink(S), calm: ink(S * 0.55) };
 }
 
 /* 이름 · 색코드 겹침 판정 한 곳: 이름 = 대소문자 구분, 색코드 = 대소문자 무시, 사용 중지한 색도 견줌. 겹치지 않으면 빈 글 */

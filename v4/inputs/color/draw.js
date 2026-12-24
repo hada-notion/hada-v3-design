@@ -41,7 +41,7 @@ export const colorCss = css`
 .in-c-form{display:flex;flex-direction:column;gap:var(--간격-10);white-space:normal}
 .in-c-h{font-weight:var(--굵기-600)}
 .in-c-see{display:flex;align-items:center;gap:var(--간격-8);font-size:var(--글자-12);color:var(--회색-6)}
-.in-c-chip{max-width:100%;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:var(--간격-붙임) var(--간격-기본);border-radius:var(--모서리-4);background:var(--bg);color:var(--ink);font-weight:var(--굵기-600)}
+.in-c-chip{max-width:100%;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:var(--간격-붙임) var(--간격-기본);border-radius:var(--모서리-4);background:var(--bg);color:var(--ink);font-weight:var(--굵기-400)}
 .in-c-grid[hidden],.in-c-see[hidden]{display:none}
 .in-c-pre{display:flex;flex-wrap:wrap;gap:var(--간격-4)}
 .in-c-pre:empty{display:none}
@@ -128,7 +128,7 @@ export function colorInput(host, o, cb) {
     if (n.value !== F.n) n.value = F.n;
     if (!F.direct) {
       put(q(".in-c-pre"), F.presets.map((p) => '<button type="button"' + (p.hex === L.hex(F.hex) ? ' class="on"' : "") + ' data-act="preset" data-v="' + esc(p.n) + '" title="' + esc(p.n) + '" aria-label="' + esc(p.n) + '" style="--bg:' + esc(p.hex) + '"></button>').join(""));
-      const see = q(".in-c-see"), chip = q(".in-c-chip"); see.hidden = !F.soft; chip.textContent = F.n || T.name; if (F.soft) { chip.style.setProperty("--bg", F.soft.bg); chip.style.setProperty("--ink", F.soft.ink); }
+      const see = q(".in-c-see"), chip = q(".in-c-chip"); see.hidden = !F.soft; chip.textContent = F.n || T.name; if (F.soft) { chip.style.setProperty("--bg", F.soft.bg); chip.style.setProperty("--ink", F.soft.calm); }
     }
     if (h.value !== F.hex) h.value = F.hex;
     if (F.hexOk) area.set(L.hex(F.hex));

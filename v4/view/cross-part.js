@@ -27,7 +27,7 @@ export const markOf = (v, opts, K) => (K.icon && K.icons[v] ? icon(K.icons[v], 1
 export function crossPart(box, o) {
   [spanCss, calCss, crossCss, partCss].forEach(style); box.classList.add("xp"); const fold = new Set();
   let own = "", G = null, at = null, host = null, seen = "", was = null;
-  const toneIn = (k, v) => toneOf((o.opts(k).find((x) => x.v === v) || {}).c || "없음"), chip = (k, v, t, wide, tip) => { const Z = toneIn(k, v); return '<span class="cr-m' + (wide ? " w" : "") + '" title="' + esc(tip || v) + '" style="--bg:var(--' + Z[0] + ");--ink:var(--" + Z[1] + ')">' + t + "</span>"; };
+  const toneIn = (k, v) => toneOf((o.opts(k).find((x) => x.v === v) || {}).c || "없음"), chip = (k, v, t, wide, tip) => { const Z = toneIn(k, v); return '<span class="cr-m' + (wide ? " w" : "") + '" title="' + esc(tip || v) + '" style="--bg:var(--' + Z[0] + ");--ink:var(--" + Z[wide ? 3 : 1] + ')">' + t + "</span>"; };
   /* 모은 것 한 벌: 줄 · 열 · 칸의 줄들 · 합계 */
   function gather(rows, S) {
     const P = o.axes(S); if (!P) return null; const K = o.look(S), Y = o.col(P.y), X = o.col(P.x), V = P.v ? o.col(P.v) : null, D = isDay(Y) ? P.y : isDay(X) ? P.x : "", low = isDay(X) && P.unit === "일", opts = V ? o.opts(P.v).map((x) => x.v) : [];
