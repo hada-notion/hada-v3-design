@@ -33,7 +33,7 @@ function optOf(x, kind) {
   const v = str(o.v == null ? o.t : o.v);
   return {
     v, t: str(o.t == null ? v : o.t), kind: str(o.kind || kind || ''),
-    c: o.c || '', dot: !!o.dot, mark: o.mark || '', meta: str(o.meta), sub: str(o.sub), rt: str(o.rt),
+    c: o.c || '', dot: !!o.dot, mark: o.mark || '', ...(o.icon && { icon: o.icon }), ...(o.art && { art: o.art }), meta: str(o.meta), sub: str(o.sub), rt: str(o.rt),
     off: !!o.off, tip: str(o.tip), group: str(o.group),
   };
 }
@@ -65,7 +65,7 @@ export function init(o) {
     recentOn: Array.isArray(o.recent), recent: (o.recent || []).map(str).slice(0, RECENT_MAX),
     add: !!o.add && !o.ro, make: o.make && !o.ro ? Object.assign({ kind: str((o.make && o.make.kind) || kind) }, o.make.run ? { now: true } : {}) : null,
     all: o.all ? { t: str((o.all && o.all.t) || T.all) } : null,
-    edit: !!o.edit, sys: !!o.sys, named: !!o.named, menu: null, label: str(o.label), empty: str(o.empty),
+    edit: !!o.edit, sys: !!o.sys, named: !!o.named, menu: null, label: str(o.label), empty: typeof o.empty === 'function' ? o.empty : str(o.empty),
     ro: o.ro || false, peek: !!o.peek, roKind: o.roKind === '자동' ? '자동' : '고정',
     open: false, q: '', act: null,
   };
@@ -252,14 +252,14 @@ export function on(s, ev) {
 /* 그릴 값 한 벌. 색은 값 이름으로만 낸다(선택지에 실린 c · dot · mark · kind는 받은 그대로 넘김) */
 export function view(s) {
   const R = s.open ? rowsOf(s) : [], at = s.open ? actOf(s, R) : null, lo = s.q.trim(), hand = s.edit || s.sys;   /* hand = 손잡이 · ⋯ 가 보이는 목록 */
-  const chip = (v) => { const x = s.opts.find((y) => y.v === v); return x ? { v, t: x.t, kind: x.kind, c: x.c, dot: x.dot, mark: x.mark } : { v, t: v, kind: s.kind, c: '', dot: false, mark: '' }; };
+  const chip = (v) => { const x = s.opts.find((y) => y.v === v); return x ? { v, t: x.t, kind: x.kind, c: x.c, dot: x.dot, mark: x.mark, ...(x.art && { art: x.art }) } : { v, t: v, kind: s.kind, c: '', dot: false, mark: '' }; };
   const picked = s.multi ? s.val.map(chip) : (s.val === '' ? [] : [chip(s.val)]);
   const m = s.opts.find((y) => y.v === s.menu);
   const rows = R.map((r) => {
     const x = r.x || null, off = !!(x && x.off), on = r.type === 'all' ? (s.multi ? !s.val.length : s.val === '') : !!x && has(s, x.v);
     return {
       key: r.key, type: r.type, v: x ? x.v : r.v, t: x ? x.t : r.t, head: r.head,
-      kind: x ? x.kind : '', c: x ? x.c : '', dot: !!x && x.dot, mark: x ? x.mark : '', meta: x ? x.meta : '', sub: x ? x.sub : '', rt: x ? x.rt : '',
+      kind: x ? x.kind : '', c: x ? x.c : '', dot: !!x && x.dot, mark: x ? x.mark : '', ...(x && x.art && { art: x.art }), meta: x ? x.meta : '', sub: x ? x.sub : '', rt: x ? x.rt : '',
       on, act: r.key === at, off, tip: off ? x.tip : '',
       ink: off ? '회색-4' : '회색-9', bg: r.key === at ? '회색-2' : '없음',
       drag: !!(x && hand && !lo && !r.rec && !s.lead.includes(x.v)), more: !!(x && hand && !s.lead.includes(x.v)),
@@ -268,8 +268,8 @@ export function view(s) {
   return {
     open: s.open, multi: s.multi, picked, text: picked.map((p) => p.t).join(', '), empty: !picked.length,
     find: { on: s.open && findOn(s), text: s.q, ph: s.add ? T.findAdd : T.find },
-    rows, act: at, edit: hand, menu: m ? { v: m.v, t: m.t, c: m.c || '기본', named: s.named } : null,
-    none: { on: s.open && !rows.length, text: s.empty || (lo ? T.noHit(lo) : T.none) },
+    rows, act: at, edit: hand, menu: m ? { v: m.v, t: m.t, c: m.c || '기본', ...(m.icon && { icon: m.icon }), ...(m.art && { art: m.art }), named: s.named } : null,
+    none: { on: s.open && !rows.length, text: (typeof s.empty === 'function' ? s.empty() : s.empty) || (lo ? T.noHit(lo) : T.none) },
     count: s.multi && s.val.length ? T.count(s.val.length) : '',
     readOnly: !!s.ro, icon: s.ro ? (s.roKind === '자동' ? '계산' : '자물쇠') : '', iconTitle: s.ro ? (typeof s.ro === 'string' ? s.ro : T.ro) : '',
   };

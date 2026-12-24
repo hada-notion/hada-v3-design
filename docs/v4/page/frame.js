@@ -4,14 +4,14 @@
 //     path = 경로 마디(마지막 = 지금 자리 = 글자만 · go = 누를 수 있는 마디 = 아이콘 + 이름 · tone 그 아이콘의 색) · close = 경로 줄 끝 닫기 X 를 둘지 · fold = 머리 접힘(제목 줄만 사라짐) · sub = 제목 둘째 줄(넘긴 글이 있을 때만)
 //     row = 탭 줄에 놓을 글(탭 + 단추 — tabs.js · tools.js) · under = 그 아래 보기 설정 줄(있을 때만)
 //   helpPop(단추, 글) = 이 화면 안내 판을 여닫음(help 가 있는 화면만 단추가 있음) · helpPop(자리, "", HTML) = 그 자리 아래에 새로 띄움
-//   눌림 이름(data-pg): fold · close · crumb(data-i) · icon · help
+//   눌림 이름(data-pg): fold · close · crumb(data-i) · icon · help · 큰 메뉴 마디(up)는 data-up — 그 묶음의 첫 메뉴로(app.js 한 곳에서 받음, 대표 261224)
 // 모양 원본: tools/menus/parts/title-row.html(화면 머리 — 이동경로 줄 높이 32 · 경로 접기 · 페이지 닫기 · 표지 40 · 제목 두 줄 · 이 화면 안내 · 탭 줄 높이)
 // 자리 기준: 서버 저장소 docs/기준/화면/시안/개별페이지-단추-시안-2판.html(경로 줄 오른쪽 끝 ^ · X, 접어도 같은 자리) · docs/결정/화면/머리접기-보조창-단추.md
-import { css, esc } from "../core/dom.js?v=8ef8f237";
-import { place } from "../core/pop.js?v=8ef8f237";
-import { avatar } from "../icons/avatar.js?v=8ef8f237";
-import { icon } from "../icons/icon.js?v=8ef8f237";
-import { picOf } from "../icons/rowicon.js?v=8ef8f237";
+import { css, esc } from "../core/dom.js?v=2bd8ca22";
+import { place } from "../core/pop.js?v=2bd8ca22";
+import { avatar } from "../icons/avatar.js?v=2bd8ca22";
+import { icon } from "../icons/icon.js?v=2bd8ca22";
+import { picOf } from "../icons/rowicon.js?v=2bd8ca22";
 export const pageCss = css`
 .pg{position:absolute;inset:0;display:flex;flex-direction:column;min-height:0;background:var(--회색-1);color:var(--회색-9);font-family:var(--글꼴-기본)}
 .pg-slot{display:contents}
@@ -20,6 +20,7 @@ export const pageCss = css`
 .pg-nav{flex:1;min-width:0;display:flex;align-items:center;gap:var(--간격-붙임);font-size:var(--글자-12);color:var(--회색-6);overflow:hidden;white-space:nowrap}
 .pg-cr{flex:none;height:var(--크기-24);box-sizing:border-box;padding:0 var(--간격-붙임);border:0;border-radius:var(--모서리-4);background:transparent;display:flex;align-items:center;gap:var(--간격-붙임);font:inherit;color:inherit}
 button.pg-cr{cursor:pointer}
+button.pg-cr:hover{background:var(--회색-2);color:var(--회색-9)}
 .pg-cr.cur{font-weight:var(--굵기-600);color:var(--회색-9)}
 .pg-ci{width:var(--크기-16);height:var(--크기-16);flex:none;border-radius:var(--모서리-4);background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center}
 .pg-sep{padding:0 var(--간격-붙임);color:var(--회색-4)}
@@ -52,8 +53,8 @@ html:not([data-vw="phone"]) .pg-row>.pt{flex-shrink:99;min-width:var(--크기-20
 `;
 const tone = (t) => ' style="--bg:var(--' + t[0] + ");--ink:var(--" + t[1] + ')"';
 const crumb = (c, i, last, t) => (i ? '<span class="pg-sep" aria-hidden="true">›</span>' : "") +
-  (c.go && !last ? '<button type="button" class="pg-cr" data-pg="crumb" data-i="' + i + '">' : '<span class="pg-cr' + (last ? ' cur" aria-current="page' : "") + '">') +
-  (c.icon ? '<span class="pg-ci"' + tone(c.tone || t) + ">" + icon(c.icon, 11, 2.2) + "</span>" : "") + "<span>" + esc(c.label) + "</span>" + (c.go && !last ? "</button>" : "</span>");
+  ((c.go || c.up) && !last ? '<button type="button" class="pg-cr" ' + (c.up ? 'data-up="" title="' + esc(c.label) + '의 첫 메뉴 열기"' : 'data-pg="crumb" data-i="' + i + '"') + ">" : '<span class="pg-cr' + (last ? ' cur" aria-current="page' : "") + '">') +
+  (c.icon ? '<span class="pg-ci"' + tone(c.tone || t) + ">" + icon(c.icon, 11, 2.2) + "</span>" : "") + "<span>" + esc(c.label) + "</span>" + ((c.go || c.up) && !last ? "</button>" : "</span>");
 /* 이 화면 안내: 단추 아래 작은 판(한 번 더 · 바깥 · Esc = 닫힘) */
 export function helpPop(from, text, html) {
   const was = from.nextElementSibling; if (was) { was.remove(); if (!html) return; }
@@ -65,7 +66,7 @@ export const pageHead = (o) => '<div class="pg-head" aria-label="화면 머리(�
   '<div class="pg-path" data-part="이동경로"><nav class="pg-nav" aria-label="이동경로">' + o.path.map((c, i) => crumb(c, i, i === o.path.length - 1, o.tone)).join("") + "</nav>" +
   '<button type="button" class="pg-pb" data-pg="fold" data-part="경로 접기" aria-expanded="' + (o.fold ? "false" : "true") + '" aria-label="' + (o.fold ? "머리 펴기" : "머리 접기") + '" title="' + (o.fold ? "머리 펴기" : "머리 접기") + '">' + icon(o.fold ? "down" : "chevup", 18, 2) + "</button>" +
   (o.close ? '<button type="button" class="pg-pb" data-pg="close" data-part="페이지 닫기" aria-label="닫기 (Esc)" title="닫기 (Esc)">' + icon("x", 18, 2) + "</button>" : "") + "</div>" +
-  (o.fold ? "" : '<div class="pg-title">' + (o.badge && o.badge.face ? avatar(o.badge.face, false, "big") : '<button type="button" class="pg-ic" data-pg="icon" data-wait="아이콘 바꾸기" aria-label="아이콘 바꾸기" title="아이콘 바꾸기"' + (o.badge && o.badge.pic ? ' style="--bg:transparent">' + picOf(o.badge.pic) : tone((o.badge || o).tone) + ">" + icon((o.badge || o).icon, 22)) + "</button>") +
+  (o.fold ? "" : '<div class="pg-title">' + (o.badge && o.badge.face ? avatar(o.badge.face, false, "big") : '<button type="button" class="pg-ic" ' + (o.badge && o.badge.edit ? 'data-pg="face" aria-label="' + esc(o.badge.edit) + '" title="' + esc(o.badge.edit) + '"' : 'data-pg="icon" data-wait="아이콘 바꾸기" aria-label="아이콘 바꾸기" title="아이콘 바꾸기"') + (o.badge && o.badge.pic ? ' style="--bg:transparent">' + picOf(o.badge.pic) : tone((o.badge || o).tone) + ">" + icon((o.badge || o).icon, 22)) + "</button>") +
     '<div class="pg-tt" data-part="제목 두 줄"><div class="pg-tl"><h1 class="pg-h1">' + esc(o.title) + "</h1>" + (o.twin ? '<button type="button" class="pg-tw" data-pg="twin" title="' + esc(o.twin) + ' 열기"><span aria-hidden="true">/</span> ' + esc(o.twin) + "</button>" : "") + (o.state ? '<span class="pg-st">' + o.state + "</span>" : "") + "</div>" + (o.sub ? '<div class="pg-sub" data-part="제목 소속">' + esc(o.sub) + "</div>" : "") + "</div>" +
     (o.help ? '<button type="button" class="pg-help" data-pg="help" aria-label="이 화면 안내" title="이 화면 안내">' + icon("help", 15) + "</button>" : "") + "</div>") +
   (o.row ? '<div class="pg-row">' + o.row + "</div>" : "") + (o.under || "") + "</div>";

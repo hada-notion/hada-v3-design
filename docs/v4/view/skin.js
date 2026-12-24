@@ -2,16 +2,16 @@
 // 첫 줄 = 학원 색: 하다 기본 · 기본 10색 · 학원이 더한 색 · 새 색. 고르면 화면 전체에 입고, 단추 · 탭 · 줄이 어떻게 보이는지 줄 아래에 팝업으로 보여 줌(대표 261224)
 //   skinView(host, spec, env): spec = { group, skin: { m 메뉴 구성, call 창구 } } — viewSet 과 같은 약속(show · left · editing · back · destroy)
 // 모양 원본: 이전 화면의 설정 › 환경 설정(tools/gen-settings-vals.js · parts/form-methods.js) · 견본 = tools/parts/values 의 '스킨' 시안(261213)
-import { css, esc, on, put, style } from "../core/dom.js?v=8ef8f237";
-import { env as SET } from "../frame/env.js?v=8ef8f237";
-import { skin } from "../frame/skin.js?v=8ef8f237";
-import { infoRows } from "../info/rows.js?v=8ef8f237";
-import { hint } from "../inputs/color/draw.js?v=8ef8f237";
-import { adder, own } from "../inputs/color/own.mjs?v=8ef8f237";
-import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=8ef8f237";
-import { optionLists } from "../server/options.mjs?v=8ef8f237";
-import { say } from "../server/rows.mjs?v=8ef8f237";
-import { inputOf } from "./inputs.js?v=8ef8f237";
+import { css, esc, on, put, style } from "../core/dom.js?v=2bd8ca22";
+import { env as SET } from "../frame/env.js?v=2bd8ca22";
+import { skin } from "../frame/skin.js?v=2bd8ca22";
+import { infoRows } from "../info/rows.js?v=2bd8ca22";
+import { hint } from "../inputs/color/draw.js?v=2bd8ca22";
+import { adder, own } from "../inputs/color/own.mjs?v=2bd8ca22";
+import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=2bd8ca22";
+import { optionLists } from "../server/options.mjs?v=2bd8ca22";
+import { say } from "../server/rows.mjs?v=2bd8ca22";
+import { inputOf } from "./inputs.js?v=2bd8ca22";
 
 const skinCss = css`
 .sk{position:absolute;inset:0;overflow:auto;box-sizing:border-box;padding:var(--간격-틀)}
@@ -27,7 +27,7 @@ const skinCss = css`
 const SEE = [["on", "저장"], ["down", "누른 모양"], ["line", "추가"], ["tab", "고른 탭"], ["row", "고른 줄"]].map(([k, t]) => '<span class="' + k + '">' + t + "</span>").join("");
 export function skinView(host, spec, env) {
   [pageCss, skinCss].forEach(style); const { m, call } = spec.skin; let fold = false, dead = false, info = null;
-  host.innerHTML = '<div class="vs">' + pageFrame() + "</div>"; const body = host.querySelector(".pg-body"), head = () => put(host.querySelector('[data-pslot="head"]'), pageHead({ path: [{ label: spec.group }, { label: m.name }], fold, icon: m.icon, tone: m.tone || ["강조-연함", "강조-진함"], title: m.name, help: m.help, row: "" }));
+  host.innerHTML = '<div class="vs">' + pageFrame() + "</div>"; const body = host.querySelector(".pg-body"), head = () => put(host.querySelector('[data-pslot="head"]'), pageHead({ path: [{ label: spec.group, up: true }, { label: m.name }], fold, icon: m.icon, tone: m.tone || ["강조-연함", "강조-진함"], title: m.name, help: m.help, row: "" }));
   body.innerHTML = '<div class="sk"></div>'; const box = body.firstChild, OPT = optionLists(call);
   const items = (m.items || []).filter((x) => !x.wait), at = (k) => items.find((x) => x.key === k), BASE = "하다 기본", SKIN = "accent_color";
   /* 고를 색 = 이름 · 색코드. 이름이 없는 저장 값은 코드 그대로 한 줄 */

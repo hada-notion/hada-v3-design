@@ -1,12 +1,12 @@
 // 캘린더의 보기 설정 판 — 필터 · 정렬 · 그룹화 · 보이기 숨기기 · 레이아웃. 판 하나하나는 표와 같은 부품이고, 여기서는 캘린더의 속성(cal/props.mjs)을 잇기만 한다.
 //   calTools({ root 눌림을 듣는 곳, layer 판이 놓이는 머리 아래 층, anchor() 눌린 단추, look() · set(바뀐 설정) 보기 설정, filter() · sift(필터 값), cols() 거를 열, layout() 레이아웃 판 글, group 묶을 수 있는 보기인가(), head() 머리 다시 그리기 })
 //     → { at() 열린 판 이름, open(이름 | null), draw() 머리를 다시 그린 뒤 판의 자리 · 글, clear(칩 이름, 몇째) 켜진 것 칩의 ×, destroy() }
-import { on, put, style } from "../core/dom.js?v=8ef8f237";
-import { groupPop, hidePop, sortPop, viewPopCss } from "../page/viewpop.js?v=8ef8f237";
-import { SORT_MAX } from "../table/logic.mjs?v=8ef8f237";
-import { CARDS, GROUPS, SORTS, propName } from "../cal/props.mjs?v=8ef8f237";
-import { filterPop } from "./filter-pop.js?v=8ef8f237";
-import { propFind } from "./prop-find.js?v=8ef8f237";
+import { on, put, style } from "../core/dom.js?v=2bd8ca22";
+import { groupPop, hidePop, sortPop, viewPopCss } from "../page/viewpop.js?v=2bd8ca22";
+import { SORT_MAX } from "../table/logic.mjs?v=2bd8ca22";
+import { CARDS, GROUPS, SORTS, propName } from "../cal/props.mjs?v=2bd8ca22";
+import { filterPop } from "./filter-pop.js?v=2bd8ca22";
+import { propFind } from "./prop-find.js?v=2bd8ca22";
 
 const NAME = { sort: "정렬", group: "그룹화", hide: "미리보기에 보일 정보", layout: "레이아웃" }, one = (k) => ({ key: k, label: propName(k) });
 export function calTools(o) {
@@ -23,14 +23,14 @@ export function calTools(o) {
   }
   const step = (n) => { P.n = n; draw(); if (n != null) P.find.focus(); }, sort = (f) => { const L = o.look().sort.map((x) => x.slice()); P.n = null; o.set({ sort: f(L) || L }); };
   /* 안쪽 겹(열 고르기 · 치던 글)부터 닫음 */
-  const back = () => { if (F ? F.back() : P.n != null) { if (P) step(null); } else open(null); };
+  const back = () => { if (F ? F.back() : P.n != null) { if (P) step(null); } else open(null); }, shut = () => open(null);
   const key = (e) => { if (e.key !== "Escape" || (F && F.inner()) || (e.target.closest(".vp-f") && (e.isComposing || (F || P.find).typed()))) return; e.preventDefault(); e.stopPropagation(); back(); };
   const away = (e) => { if (F) F.leave(e.target); if (!e.target.closest || !e.target.closest(".vp,.ps")) open(null); };
   function open(k) {
     if (!at !== !k) { const f = k ? "addEventListener" : "removeEventListener"; window[f]("keydown", key, true); window[f]("pointerdown", away, true); }
     if (F) { F.destroy(); F = null; box.remove(); } if (P) { P.el.remove(); P = null; } at = k;
     if (NAME[k]) { const el = document.createElement("div"), body = document.createElement("div"); el.className = "vp " + k; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", NAME[k]); body.className = "vp-b"; el.append(body); o.layer.append(el); P = { el, body, n: null, find: propFind(el, back) }; }
-    if (k === "filter") { o.layer.append(box); F = filterPop(box, { cols: o.cols, note: () => "", get: o.filter, set: o.sift, close: back }); }
+    if (k === "filter") { o.layer.append(box); F = filterPop(box, { cols: o.cols, note: () => "", get: o.filter, set: o.sift, close: shut }); }
     o.head(); if (P) P.find.focus();
   }
   const hide = (k) => { const H = o.look().hide; o.set({ hide: CARDS.filter((x) => H.includes(x) !== (x === k)) }); };

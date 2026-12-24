@@ -1,13 +1,13 @@
 // 칸 격자 — 눌러서 켜고 끄는 칸들을 그리는 마스터 하나. 무엇의 칸인지 모른다(진도 칸 · 루틴 체크가 같이 씀).
 //   cellBoard(host, D, { row 주인 줄, first 묶음의 첫 것인가, run 일을 메뉴 표의 되돌리기로 보냄(view/page.js runJob), notice }) → { editing(), destroy() }
-//     D = { title, live(주인 줄) → { m, off() } }(server/side-rows.mjs shared) · m = { state(), load(), watch(fn), ways [표기 — 첫째가 한 번 눌러 켜는 것], cells() [{ k, t 번호 글, name 이름, state, tip, lock 고칠 수 없는 까닭 }], say() 위의 한 줄, none 칸이 없을 때의 글, set([{ k, was, v }], run), adds 더 찾아 넣는 칸(없어도 됨) { ph 흐린 글, opts() 선택지, pick(값, run) } } · 칸의 g(묶음 이름) = 이름 위에 묶음 머리(누르면 그 묶음을 모두 켜고 끔)
+//     D = { title, live(주인 줄) → { m, off() } }(server/side-rows.mjs shared) · m = { state(), load(), watch(fn), ways [표기 — 첫째가 한 번 눌러 켜는 것], cells() [{ k, t 번호 글, name 이름, state, tip, lock 고칠 수 없는 까닭 }], say() 위의 한 줄, none 칸이 없을 때의 글, set([{ k, was, v }], run), adds 더 찾아 넣는 칸(없어도 됨) { ph 흐린 글, empty() 고를 것이 없을 때의 까닭(없어도 됨), opts() 선택지, pick(값, run) } } · 칸의 g(묶음 이름) = 이름 위에 묶음 머리(누르면 그 묶음을 모두 켜고 끔)
 //   누름 = 켜고 끔 · 끌면 지나간 칸 모두(첫 칸을 따라감) · 우클릭 = 표기 고르기 · 화살표로 옮기고 Space · Enter 로 켜고 끔. 이름이 있는 칸이 하나라도 있으면 한 줄에 하나씩
 // 표기는 칸을 칠하지 않고 표시로(서버 저장소 docs/결정/제품/진도-칸-체크.md): 첫째 = ✓, 다른 표기 = 가로줄
-import { css, esc, put, style } from "../core/dom.js?v=8ef8f237";
-import { popMenu } from "../core/menu.js?v=8ef8f237";
-import { pickCell, pickInput } from "../inputs/pick-board/draw.js?v=8ef8f237";
-import { icon } from "../icons/icon.js?v=8ef8f237";
-import { next, plan } from "./logic.mjs?v=8ef8f237";
+import { css, esc, put, style } from "../core/dom.js?v=2bd8ca22";
+import { popMenu } from "../core/menu.js?v=2bd8ca22";
+import { pickCell, pickInput } from "../inputs/pick-board/draw.js?v=2bd8ca22";
+import { icon } from "../icons/icon.js?v=2bd8ca22";
+import { next, plan } from "./logic.mjs?v=2bd8ca22";
 
 const boardCss = css`
 .ce-t,.ce-s{color:var(--회색-6)}
@@ -53,7 +53,7 @@ export function cellBoard(host, D, o) {
   const move = (e) => { if (!drag) return; const i = at(e); if (i >= 0 && i !== drag.to) { drag.to = i; draw(); } }, up = (e) => { if (!drag) return; const d = drag; drag = null; if (d.from === d.to && !box.querySelector(".pick")) return; /* 한 칸만 눌렀으면 click 이 함 — 여기서 다시 그리면 눌린 칸이 바뀌어 click 이 오지 않음 */ if (d.from !== d.to && e.type === "pointerup") { const [a, z] = part(d); set(C().slice(a, z + 1), d.v); } draw(); };
   document.addEventListener("pointermove", move); document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
   box.addEventListener("click", (e) => { const i = at(e), g = e.target.closest(".ce-g"); if (i >= 0) { cur = i; flip(i); } else if (g) { const G = C().filter((c) => c.g === g.dataset.g); set(G, G.every((c) => c.state === m.ways[0]) ? "" : m.ways[0]); } });
-  const find = m.adds && pickInput(host.querySelector(".ce-a"), { opts: m.adds.opts, ph: m.adds.ph, label: m.adds.ph, find: true, sys: false }, (f) => { if (f.t === "save" && f.v) { m.adds.pick(f.v, o.run); setTimeout(() => dead || find.send({ type: "set", v: "" }), 0); } else if (f.t === "notice") o.notice(f.text); });
+  const find = m.adds && pickInput(host.querySelector(".ce-a"), { opts: m.adds.opts, empty: m.adds.empty, ph: m.adds.ph, label: m.adds.ph, find: true, sys: false }, (f) => { if (f.t === "save" && f.v) { m.adds.pick(f.v, o.run); setTimeout(() => dead || find.send({ type: "set", v: "" }), 0); } else if (f.t === "notice") o.notice(f.text); });
   box.addEventListener("contextmenu", (e) => { const i = at(e); if (i < 0) return; e.preventDefault(); e.stopPropagation(); const r = B()[i].getBoundingClientRect(); menu(i, e.clientX || r.left, e.clientY || r.bottom); });
   box.addEventListener("keydown", (e) => {
     if (at(e) >= 0) cur = at(e);

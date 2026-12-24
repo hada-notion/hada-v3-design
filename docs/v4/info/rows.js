@@ -15,17 +15,17 @@
 //     키: 고른 줄에서 Tab = 단추로 · 단추에서 Tab = 다음 줄 · Shift+Tab · Esc = 값으로(입력 중 Tab 은 그대로 다음 줄)
 //   mark = 밖에서 그 줄을 고른 꼴로(표 칸을 누르면 그 칸의 줄) · refresh = 밖에서 값이 바뀜(표 · 다른 자리에서 고침)
 // 모양 원본: tools/parts/tpl/info-rows.html(.ifr 줄 높이 36 · 이름 칸 108 / 좁은 꼴 88 · 값 칸 292 · 줄 고른 바탕 · 구역 제목) · tools/menus/parts/info-lib.js(빈 값 '비어 있음')
-import { SOON } from "../page/state.js?v=8ef8f237";
-import { EST } from "../paste/own.mjs?v=8ef8f237";
-import { css, esc, style } from "../core/dom.js?v=8ef8f237";
-import { linkAt } from "../core/links.js?v=8ef8f237";
-import { popMenu } from "../core/menu.js?v=8ef8f237";
-import { icon } from "../icons/icon.js?v=8ef8f237";
-import { avatar } from "../icons/avatar.js?v=8ef8f237";
-import { linkMark } from "../icons/rowicon.js?v=8ef8f237";
-import { mateOf } from "../inputs/date-board/logic.mjs?v=8ef8f237";
-import { OPENS, openOf } from "./open.mjs?v=8ef8f237";
-import * as L from "./logic.mjs?v=8ef8f237";
+import { SOON } from "../page/state.js?v=2bd8ca22";
+import { EST } from "../paste/own.mjs?v=2bd8ca22";
+import { css, esc, style } from "../core/dom.js?v=2bd8ca22";
+import { linkAt } from "../core/links.js?v=2bd8ca22";
+import { popMenu } from "../core/menu.js?v=2bd8ca22";
+import { icon } from "../icons/icon.js?v=2bd8ca22";
+import { avatar } from "../icons/avatar.js?v=2bd8ca22";
+import { linkMark } from "../icons/rowicon.js?v=2bd8ca22";
+import { mateOf } from "../inputs/date-board/logic.mjs?v=2bd8ca22";
+import { OPENS, openOf } from "./open.mjs?v=2bd8ca22";
+import * as L from "./logic.mjs?v=2bd8ca22";
 
 export const infoCss = css`
 .if{display:flex;flex-direction:column;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}
@@ -76,7 +76,7 @@ export function infoRows(box, o) {
   box.innerHTML = '<section class="if' + (o.nar ? " nar" : "") + (rows.some(actOf) ? " act" : "") + '" aria-label="정보">' + o.groups.map((g) => '<div class="if-g">' + (g.title ? '<div class="if-h">' + esc(g.title) + "</div>" : "") +
     g.rows.map((r) => '<div class="if-r" data-if="' + rows.indexOf(r) + '"><span class="if-l" title="' + esc(r.label) + '">' + esc(r.label) + '</span><div class="if-v"></div></div>').join("") + g.subs.map((D) => (D.wait ? '<div class="if-wait">' + esc(D.wait) + ' · ' + SOON + '</div>' : '<div class="if-sub" data-sub="' + esc(D.key) + '"></div>')).join("") + "</div>").join("") + "</section>";
   const sec = box.firstChild, G = [...sec.querySelectorAll(".if-g")];
-  const markAt = (r, host) => { const v = r.ro && r.input === "글" ? String(o.value(r.key) ?? "") : "", m = v && (r.who ? (v.includes(", ") ? "" : '<span class="lk-m">' + avatar(v) + "</span>") : r.link && o.mark && o.mark(r.key)); if (m) { host.classList.add(r.who || m.logo ? "mw" : "mk"); host.insertAdjacentHTML("beforeend", r.who ? m : linkMark(m)); } };   /* 여기서 못 고치는 이어진 값의 표지 · 직원은 사람 동그라미 */
+  const markAt = (r, host) => { host.querySelectorAll(":scope>.lk-m").forEach((e) => e.remove()); host.classList.remove("mw", "mk"); const v = r.ro && r.input === "글" ? String(o.value(r.key) ?? "") : "", m = v && (r.who ? (v.includes(", ") ? "" : '<span class="lk-m">' + avatar(v) + "</span>") : r.link && o.mark && o.mark(r.key)); if (m) { host.classList.add(r.who || m.logo ? "mw" : "mk"); host.insertAdjacentHTML("beforeend", r.who ? m : linkMark(m)); } };   /* 여기서 못 고치는 이어진 값의 표지 · 직원은 사람 동그라미 */
   const modeOf = (x) => x.inp.view().mode;
   const clears = (x) => !x.r.ro && !x.r.req && !x.r.lead && modeOf(x) !== "edit" && (!!badOf(x.r.key) || (x.v != null && String(x.v) !== "" && x.inp.view().clearOn !== false));
 
@@ -165,7 +165,7 @@ export function infoRows(box, o) {
 
   return {
     mark(key) { if (key == null || s.rows.includes(key)) send({ type: "mark", row: key }); },
-    refresh() { R.forEach((x, key) => { const v = o.value(key); if (v !== x.v && modeOf(x) !== "edit") { x.v = v; x.inp.send({ type: "set", v }); } }); paint(); },
+    refresh() { R.forEach((x, key) => { const v = o.value(key); if ((v !== x.v || typeof x.r.opts === "function") && modeOf(x) !== "edit") { x.v = v; /* 고르는 칸은 값이 같아도 다시(색 · 아이콘이 바뀌었을 수 있음) */ x.inp.send({ type: "set", v }); markAt(x.r, x.host); } }); paint(); },
     cur: () => s.cur,
     editing: () => [...R.values()].some((x) => modeOf(x) === "edit") || subs.some((x) => x.editing()),
     destroy() { dead = true; subs.forEach((x) => x.destroy()); R.forEach((x) => x.inp.destroy()); box.innerHTML = ""; },

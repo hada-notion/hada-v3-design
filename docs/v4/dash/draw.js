@@ -5,18 +5,18 @@
 //   카드 하나 = 머리(이름 · 종류 · 설정 ⋯, 아래 한 줄) + 보기 하나 + 줄 보기는 "모두 보기 ›". 숫자 카드는 작은 이름 · 큰 수 · 아랫줄(num.js). 설정 단추 = 그 카드의 이름 · 종류 · 셈 · 필터 · 정렬 · 자리 · 크기 · 차례 · 삭제
 //   칸 수 = 폭이 정함(넓으면 4 · 좁으면 2)
 // 규칙: 서버 저장소 docs/결정/화면/레이아웃-이름.md · 격자-카드-최소-크기.md · 설정-단추-순서.md
-import { css, style } from "../core/dom.js?v=8ef8f237";
-import { icon } from "../icons/icon.js?v=8ef8f237";
-import { ymd } from "../core/span.mjs?v=8ef8f237";
-import { N } from "../values/values.js?v=8ef8f237";
-import { boardCss } from "../board/draw.js?v=8ef8f237";
-import { place as slotPut } from "../board/logic.mjs?v=8ef8f237";
-import { slotLine, viewPopCss, vpPick } from "../page/viewpop.js?v=8ef8f237";
-import { filterPop } from "../view/filter-pop.js?v=8ef8f237";
-import * as T from "../table/logic.mjs?v=8ef8f237";
-import { numCss } from "./num.js?v=8ef8f237";
-import { faceCss, faces, pieceOf } from "./face.js?v=8ef8f237";
-import { clean, firstCards, fits, HEIGHTS, COLS, isCal, isChart, isRows, RATIO, TYPES, YEAR } from "./logic.mjs?v=8ef8f237";
+import { css, style } from "../core/dom.js?v=2bd8ca22";
+import { icon } from "../icons/icon.js?v=2bd8ca22";
+import { ymd } from "../core/span.mjs?v=2bd8ca22";
+import { N } from "../values/values.js?v=2bd8ca22";
+import { boardCss } from "../board/draw.js?v=2bd8ca22";
+import { place as slotPut } from "../board/logic.mjs?v=2bd8ca22";
+import { slotLine, viewPopCss, vpPick } from "../page/viewpop.js?v=2bd8ca22";
+import { filterPop } from "../view/filter-pop.js?v=2bd8ca22";
+import * as T from "../table/logic.mjs?v=2bd8ca22";
+import { numCss } from "./num.js?v=2bd8ca22";
+import { faceCss, faces, pieceOf } from "./face.js?v=2bd8ca22";
+import { clean, firstCards, fits, HEIGHTS, COLS, isCal, isChart, isRows, RATIO, TYPES, YEAR } from "./logic.mjs?v=2bd8ca22";
 
 const dashCss = faceCss + css`
 .ds-add{grid-column:1/-1;justify-self:start}
@@ -93,7 +93,7 @@ export function dash(box, o) {
   function panel() {
     const c = cards()[pop.i], line = (name, act, t) => slotLine(name, t, act), R = (c.filter && c.filter.rules) || [], x = (c.sort || [])[0], host = pop.host; if (pop.name) { pop.name.destroy(); pop.name = null; }
     const vp = (h) => { host.innerHTML = '<div class="vp card" role="dialog" aria-label="카드 설정">' + h + "</div>"; };
-    if (pop.at === "filter") { host.innerHTML = ""; FP = filterPop(host, { cols: o.filters, note: () => "", get: () => cards()[pop.i].filter || { any: false, rules: [] }, set: (v) => { patch(pop.i, { filter: v && v.rules.length ? v : undefined }); }, close: back }); return; }
+    if (pop.at === "filter") { host.innerHTML = ""; FP = filterPop(host, { chips: false, cols: o.filters, note: () => "", get: () => cards()[pop.i].filter || { any: false, rules: [] }, set: (v) => { patch(pop.i, { filter: v && v.rules.length ? v : undefined }); }, close: back }); return; }
     if (pop.at === "slot") return vp(o.slotsPop(c.t, c.slots, pop.slot));
     if (pop.at) { const [t, L] = PICK[pop.at](); return vp(vpPick(t, t, L, "set")); }
     vp('<div class="vp-slot"><span>이름</span><span class="ds-nm"></span></div>' + line("종류", "kind", typeName(c.t)) + (isChart(c.t) ? line("나눌 항목", "by", label(c.by)) : "") + (isRows(c.t) || isCal(c.t) ? "" : line("세는 것", "agg", c.agg === RATIO ? SHARE : c.agg ? label(c.num) + " " + c.agg : o.noun + " 수")) + (c.t === "숫자" && c.agg !== RATIO && D.some((x) => x.time && x.by) ? line("기간", "on", c.on ? (c.term === YEAR ? YEAR : "이번 달") + " " + label(c.on) : "전체") : "") + line("필터", "filter", R.length ? R.length + "개" : "없음") +

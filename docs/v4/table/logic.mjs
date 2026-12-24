@@ -4,7 +4,7 @@
 // 규칙 원본: 서버 저장소 docs/기준/화면/단축키.md 1 · 2장 · docs/결정/화면/칸-한번-보조창-두번-입력.md · 결정표 B6 · B7 · B10 · B14
 // 작동 원리 원본: tools/menus/parts/grid-lib.js(cs* · col*) · core/05-js.txt(cellPick) · core/06-js.txt(ghKey · vWin · cWin) · tools/parts/win-rows-lib.js(range)
 
-import { clean, live, sayRule } from './filter.mjs?v=8ef8f237';
+import { clean, live, sayRule } from './filter.mjs?v=2bd8ca22';
 
 const MAX_W = 420;      // 열 너비 상한(약 30자)
 const MIN_W = 80;       // 열 너비 하한의 바닥(열 이름 폭은 자리가 minW 로 넘김)
@@ -33,7 +33,7 @@ export function init(o) {
   (o.cols || []).forEach((c) => {
     const maxW = c.maxW || MAX_W, minW = Math.min(maxW, Math.max(MIN_W, c.minW || 0));
     cols[c.key] = { key: c.key, kind: c.kind || '글', ro: typeof c.ro === 'string' ? c.ro : (c.ro ? '여기서는 고칠 수 없는 값이에요' : ''), peek: !!c.peek, sub: c.ro ? c.sub || '' : '', pinned: !!c.pinned,
-      w: clamp(Math.round(c.w || minW), minW, maxW), minW, maxW, link: !!c.link, bulk: c.bulk !== false, lead: !!c.lead, lock: !!c.lock, group: !!c.group, filter: c.filter || '', hidden: !!c.hidden };
+      w: clamp(Math.round(c.w || minW), minW, maxW), minW, maxW, link: !!c.link, bulk: c.bulk !== false, lead: !!c.lead, lock: !!c.lock, group: !!c.group && !c.extra, filter: c.filter || '', hidden: !!c.hidden || !!c.extra, extra: !!c.extra };
     order.push(c.key);
   });
   /* 고정 열은 늘 왼쪽에 모임(고정 = 왼쪽부터 어느 열까지) */
@@ -199,7 +199,7 @@ function review(s, p) {
   s2.fd = null;
   return { s: s2, fx: [{ t: 'view', sort: s2.sort, group: s2.group, hidden: s2.all.filter((k) => s2.cols[k].hidden) }] };
 }
-const hide = (s, on) => { const cols = {}; s.all.forEach((k) => { cols[k] = Object.assign({}, s.cols[k], { hidden: on(k, s.cols[k]) }); }); return cols; };
+const hide = (s, on) => { const cols = {}; s.all.forEach((k) => { cols[k] = Object.assign({}, s.cols[k], { hidden: s.cols[k].extra || on(k, s.cols[k]) }); }); return cols; };
 /* 정렬 목록 다듬기: 없는 열 · 겹친 열은 빼고 SORT_MAX 단계까지 */
 const isCol = (C, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(C, k);
 const list = (x) => (Array.isArray(x) ? x : []);
@@ -211,7 +211,7 @@ function sortList(C, L) {
 /* 저장할 보기 값: { sort [[열, asc | desc]], filter 필터 값, group [열], hidden [열], order [열 — 숨긴 열까지], pinned 고정한 끝 열(없으면 null), width { 열: 폭 — 선언한 폭에서 바꾼 열만 } } */
 export function viewValue(s) {
   const width = {}; s.all.forEach((k) => { if (s.cols[k].w !== s.base.cols[k].w) width[k] = s.cols[k].w; });
-  return { sort: s.sort.map((x) => x.slice()), filter: s.filter, group: s.group.slice(), hidden: s.all.filter((k) => s.cols[k].hidden), order: s.all.slice(), pinned: s.all.filter((k) => s.cols[k].pinned).pop() || null, width, ...(s.slots ? { slots: s.slots } : {}) };
+  return { sort: s.sort.map((x) => x.slice()), filter: s.filter, group: s.group.slice(), hidden: s.all.filter((k) => s.cols[k].hidden && !s.cols[k].extra), order: s.all.slice(), pinned: s.all.filter((k) => s.cols[k].pinned).pop() || null, width, ...(s.slots ? { slots: s.slots } : {}) };
 }
 /* 저장한 보기 값 → 보기 상태. 늘 선언한 꼴에서 시작: 지금 없는 열은 버리고, 값에 없는 열(새로 생긴 열)은 선언에서 앞에 있던 열 바로 뒤에 보이게, 모르는 칸 · 망가진 칸은 선언한 꼴 그대로 */
 function loadView(s, v) {
@@ -219,7 +219,7 @@ function loadView(s, v) {
   const { cols: C, all } = s.base, W = v.width || {}, own = (L, ok) => [...new Set(list(L).filter((k) => isCol(C, k) && ok(C[k])))];
   const order = own(v.order, () => true); all.forEach((k, i) => { if (!order.includes(k)) order.splice(order.indexOf(all[i - 1]) + 1, 0, k); });
   const group = own(v.group, (c) => c.group).slice(0, s.groupMax), fix = (c) => c.lead || c.lock || group.includes(c.key), hidden = own(v.hidden, (c) => !fix(c)).concat(all.filter((k) => C[k].hidden && !fix(C[k]) && !list(v.order).includes(k))), end = order.indexOf(v.pinned), cols = {};
-  order.forEach((k, i) => { const c = C[k]; cols[k] = Object.assign({}, c, { hidden: hidden.includes(k), pinned: end >= 0 ? i <= end : v.pinned !== null && c.pinned, w: Number.isFinite(W[k]) ? clamp(Math.round(W[k]), c.minW, c.maxW) : c.w }); });
+  order.forEach((k, i) => { const c = C[k]; cols[k] = Object.assign({}, c, { hidden: c.extra || hidden.includes(k), pinned: end >= 0 ? i <= end : v.pinned !== null && c.pinned, w: Number.isFinite(W[k]) ? clamp(Math.round(W[k]), c.minW, c.maxW) : c.w }); });
   return review(s, { sort: sortList(C, v.sort), filter: filterOf(C, v.filter), group, cols, all: order, slots: v.slots && typeof v.slots === 'object' ? v.slots : null });
 }
 const filterOf = (C, v) => clean(v, (k) => (isCol(C, k) ? C[k].filter : ''));
@@ -431,7 +431,7 @@ export function headMenu(s, col) {
 }
 /* 켜진 것 칩(원본 core/05-js.txt onChips): 정렬 → 필터(조건마다 하나 — i = 몇째 조건) → 그룹화 → 숨김 차례. name(열) = 열 이름. 숨긴 열에 건 정렬 · 필터는 '(숨김)' */
 export function chips(s, name) {
-  const out = [], hid = s.all.filter((k) => s.cols[k].hidden);
+  const out = [], hid = s.all.filter((k) => s.cols[k].hidden && !s.cols[k].extra);   /* extra = 거르기에만 쓰는 열(시간표의 수강학생) — 열로는 켤 수 없음(대표 261224) */
   if (s.sort.length) out.push({ k: 'sort', t: '정렬 · ' + s.sort.map((x) => name(x[0]) + ' ' + (x[1] === 'asc' ? '↑' : '↓') + (s.cols[x[0]].hidden ? ' (숨김)' : '')).join(' › ') });
   s.filter.rules.forEach((r, i) => { if (live(r)) out.push({ k: 'filter', i, t: '필터 · ' + sayRule(r, s.cols[r[0]].filter, name(r[0])) + (s.cols[r[0]].hidden ? ' (숨김)' : '') }); });
   s.group.forEach((g) => out.push({ k: 'group', col: g, t: '그룹화 · ' + name(g) }));   /* 기준마다 칩 하나 */
