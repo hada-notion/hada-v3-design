@@ -1,44 +1,44 @@
 // 앱 — 입구(로그인 → 관 고르기)를 띄우고, 들어오면 공용 틀을 그린다. 틀의 상태는 여기 한 곳, 부품은 값을 받아 그리기만 한다.
 // 작동 원본: project/Full.dc.html ▼틀:코드(frSide · frFit · 메뉴 누름 · 프로필 · 학원 칸 · 채팅 여닫기) · tools/build-app.cjs(주소 ↔ 메뉴 · Alt 키 · 관 바꾸기)
-import { FACES } from "./icons/faces.js?v=640b81e8";
-import { css, style, put, on } from "./core/dom.js?v=640b81e8";
-import { iconBtnCss } from "./core/iconbtn.js?v=640b81e8";
-import { N } from "./values/values.js?v=640b81e8";
-import { BRANCH } from "./server/branch.js?v=640b81e8";
-import { SRV } from "./server/server.js?v=640b81e8";
-import { idsOf, plainText, say } from "./server/rows.mjs?v=640b81e8";
-import { viewPrefs } from "./server/view-prefs.mjs?v=640b81e8";
-import { menuSpec } from "./server/menu-spec.mjs?v=640b81e8";
-import { found, hallsOf, menusFor } from "./server/search.mjs?v=640b81e8";
-import { online } from "./server/online.mjs?v=640b81e8";
-import { ROLE } from "./server/role.js?v=640b81e8";
-import { LOGOS } from "./icons/logos.js?v=640b81e8";
-import { startGate, logout, reBranch, switchBr, inApp, G, ACA } from "./entry/gate.js?v=640b81e8";
-import { routes } from "./route.js?v=640b81e8";
-import { layout, place, layoutCss, fit } from "./frame/layout.js?v=640b81e8";
-import { academy, academyMenu, academyCss } from "./frame/academy.js?v=640b81e8";
-import { topbar, topbarCss } from "./frame/topbar.js?v=640b81e8";
-import { findBtnCss, finder } from "./frame/find.js?v=640b81e8";
-import { onlineCss, onlineMenu } from "./frame/online.js?v=640b81e8";
-import { profileMenu, profileCss } from "./frame/profile.js?v=640b81e8";
-import { popoverCss } from "./frame/popover.js?v=640b81e8";
-import { sidebar, sidebarCss } from "./frame/sidebar.js?v=640b81e8";
-import { chat, chatCss } from "./frame/chat.js?v=640b81e8";
-import { bottombar, bottombarCss, BASE_KEYS } from "./frame/bottombar.js?v=640b81e8";
-import { toast } from "./frame/toast.js?v=640b81e8";
-import { josa } from "./core/josa.mjs?v=640b81e8";
-import { env } from "./frame/env.js?v=640b81e8";
-import { skin } from "./frame/skin.js?v=640b81e8";
-import { ask } from "./core/ask.js?v=640b81e8";
-import { SOON, loadingBox, stateBox, stateCss } from "./page/state.js?v=640b81e8";
-import { viewSet } from "./view/set.js?v=640b81e8";
-import { calView } from "./view/cal.js?v=640b81e8";
-import { cardsView } from "./view/cards.js?v=640b81e8";
-import { docView } from "./view/doc.js?v=640b81e8";
-import { skinView } from "./view/skin.js?v=640b81e8";
-import { soonView } from "./view/soon.js?v=640b81e8";
-import { screenOf } from "./menus/index.js?v=640b81e8";
-import { badges } from "./menus/badges.mjs?v=640b81e8";
+import { FACES } from "./icons/faces.js?v=a646e6a9";
+import { css, style, put, on } from "./core/dom.js?v=a646e6a9";
+import { iconBtnCss } from "./core/iconbtn.js?v=a646e6a9";
+import { N } from "./values/values.js?v=a646e6a9";
+import { BRANCH } from "./server/branch.js?v=a646e6a9";
+import { SRV } from "./server/server.js?v=a646e6a9";
+import { idsOf, plainText, say } from "./server/rows.mjs?v=a646e6a9";
+import { viewPrefs } from "./server/view-prefs.mjs?v=a646e6a9";
+import { menuSpec } from "./server/menu-spec.mjs?v=a646e6a9";
+import { found, hallsOf, menusFor } from "./server/search.mjs?v=a646e6a9";
+import { online } from "./server/online.mjs?v=a646e6a9";
+import { ROLE } from "./server/role.js?v=a646e6a9";
+import { LOGOS } from "./icons/logos.js?v=a646e6a9";
+import { startGate, logout, reBranch, switchBr, inApp, G, ACA } from "./entry/gate.js?v=a646e6a9";
+import { routes } from "./route.js?v=a646e6a9";
+import { layout, place, layoutCss, fit } from "./frame/layout.js?v=a646e6a9";
+import { academy, academyMenu, academyCss } from "./frame/academy.js?v=a646e6a9";
+import { topbar, topbarCss } from "./frame/topbar.js?v=a646e6a9";
+import { findBtnCss, finder } from "./frame/find.js?v=a646e6a9";
+import { onlineCss, onlineMenu } from "./frame/online.js?v=a646e6a9";
+import { profileMenu, profileCss } from "./frame/profile.js?v=a646e6a9";
+import { popoverCss } from "./frame/popover.js?v=a646e6a9";
+import { sidebar, sidebarCss } from "./frame/sidebar.js?v=a646e6a9";
+import { chat, chatCss } from "./frame/chat.js?v=a646e6a9";
+import { bottombar, bottombarCss, BASE_KEYS } from "./frame/bottombar.js?v=a646e6a9";
+import { toast } from "./frame/toast.js?v=a646e6a9";
+import { josa } from "./core/josa.mjs?v=a646e6a9";
+import { env } from "./frame/env.js?v=a646e6a9";
+import { skin } from "./frame/skin.js?v=a646e6a9";
+import { ask } from "./core/ask.js?v=a646e6a9";
+import { SOON, loadingBox, stateBox, stateCss } from "./page/state.js?v=a646e6a9";
+import { viewSet } from "./view/set.js?v=a646e6a9";
+import { calView } from "./view/cal.js?v=a646e6a9";
+import { cardsView } from "./view/cards.js?v=a646e6a9";
+import { docView } from "./view/doc.js?v=a646e6a9";
+import { skinView } from "./view/skin.js?v=a646e6a9";
+import { soonView } from "./view/soon.js?v=a646e6a9";
+import { screenOf } from "./menus/index.js?v=a646e6a9";
+import { badges } from "./menus/badges.mjs?v=a646e6a9";
 
 // 주소에 ?menus=all 이면 아직 켜지 않은 메뉴도 보임(대표 검토용 — 서버 저장소 넘김 뒤 47)
 // 메뉴 구성 = 서버가 주는 것 하나(이름 · 차례 · 탭 · 항목). 기기에 둔 마지막 구성으로 먼저 그리고, 새로 받은 것이 다르면 바꾼다(syncMenus)
@@ -137,7 +137,7 @@ on(appEl, "click", "data-act", {
   brinfo: () => go("설정/학원정보"),
   acainfo: () => { S.aca = false; paint(); ACA.open({ home: document.body, at: appEl.querySelector('[data-act="aca"]'), notice: toast }); },
   br: (t) => { S.aca = false; S.drawer = false; leave().then((ok) => { if (ok) switchBr(+t.dataset.v); else paint(); }); },
-  find: (t) => { S.aca = S.prof = S.on = false; paint(); FIND.open(t); }, online: () => { S.on = !S.on; S.aca = S.prof = false; paint(); }, onlinex: () => { S.on = false; paint(); },
+  find: () => { S.aca = S.prof = S.on = false; paint(); FIND.open(); }, online: () => { S.on = !S.on; S.aca = S.prof = false; paint(); }, onlinex: () => { S.on = false; paint(); },
   prof: () => { S.prof = !S.prof; S.aca = S.on = false; paint(); }, profx: () => { S.prof = false; paint(); },
   logout: () => { S.prof = false; leave().then((ok) => { if (ok) logout(); else paint(); }); },
 });
