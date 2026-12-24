@@ -12,7 +12,7 @@ import { AGENDA, MONTH, WEEK, YEAR, YEAR_MAX, frame, lookOf, turn } from "../cal
 import { card } from "../cal/props.mjs";
 import { dragOn } from "../cal/drag.js";
 import { tipOn } from "../cal/tip.js";
-import { DOW, agendaHtml, band, calCss, dayName, dow, hourPos, monthHtml, tall, weekHtml, yearHtml } from "../cal/draw.js";
+import { DOW, agendaHtml, band, calCss, capOf, dayName, dow, hourPos, monthHtml, tall, weekHtml, yearHtml } from "../cal/draw.js";
 import { weekTable } from "../cal/week-table.js";
 import { spanCss, spanNav } from "../page/span.js";
 import { N } from "../values/values.js";
@@ -51,7 +51,7 @@ export function calPart(box, o) {
     const x = { day: day(), L, still: !o.toDay, bare: !!o.free, today: o.free ? "" : today(), now: t.getHours() * HOUR + t.getMinutes(), E, none: o.kind !== AGENDA || E.some((e) => e.to >= s.from && e.from <= s.to) ? "" : s.label + " " + o.noun + " 없음", from: s.from, to: s.to };
     const g = S.group[0], join = (Q) => (g ? bundle(Q, (e) => o.value(e.id, g), blockTone("기본"), E.every((e) => e.s == null)) : Q), T = o.kind === WEEK && o.week && o.week(S); flat = !!T; if (T) return nav() + weekTable(Object.assign({ name: "주간 표", days: weekOf(day(), L.wd), E, bare: x.bare, today: x.today, more: true, join }, T));
     if (GROUP) x.E = join(E);
-    return nav() + (o.kind === WEEK ? weekHtml(Object.assign(x, { max: 99 })) : o.kind === AGENDA ? agendaHtml(x) : o.kind === YEAR ? yearHtml(Object.assign(x, { max: YEAR_MAX })) : monthHtml(Object.assign(x, { max: fit() })));
+    return nav() + (o.kind === WEEK ? weekHtml(Object.assign(x, { max: 99, cap: capOf(box, L.wd) })) : o.kind === AGENDA ? agendaHtml(x) : o.kind === YEAR ? yearHtml(Object.assign(x, { max: YEAR_MAX })) : monthHtml(Object.assign(x, { max: fit() })));
   }
   const top = () => { const w = box.querySelector(".cx.week"), S = E.filter((e) => e.s != null).map((e) => e.s); if (w && S.length) w.scrollTop = hourPos(w.lastChild, Math.min(...S)) * w.lastChild.offsetHeight - N["크기-20"]; };   /* 주간은 첫 일정이 보이게 */
   /* 옆으로 넘치면 오늘이 보이는 자리부터 · 날짜 없는 시간표는 첫 수업부터. 같은 기간을 다시 그리면 밀어 둔 자리 그대로 */

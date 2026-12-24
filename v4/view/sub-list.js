@@ -54,9 +54,11 @@ export function subList(host, D, o) {
     if (!win.fresh && !R.includes(k)) return win.w.close();   /* 되돌리기 · 다른 곳에서 지움 */
     win.w.refresh(); win.w.at(seat());
   }
-  function open(k) {
+  /* 이어 적는 목록(m.next — 학생별 점수): Enter = 다음 줄의 같은 칸. 끝 줄이면 그대로 */
+  function next(k, c) { const R = m.rows(), to = R[R.indexOf(k) + 1]; if (to === undefined || dead) return; if (win) win.w.close(); open(to, c); }
+  function open(k, start) {
     const fresh = k == null, goes = !fresh && m.go && m.go(k), me = (win = { k: fresh ? m.add() : k, fresh, w: null });
-    me.w = subWin(host, { notice: o.notice, title: D.noun + (fresh ? " 추가" : ""), value: (c) => m.value(me.k, c), rows: (m.cols && m.cols(me.k) || D.cols).map((c) => Object.assign({}, c, m.opts(me.k, c.key) ? { opts: () => m.opts(me.k, c.key) } : {})),
+    me.w = subWin(host, { start, enter: m.next && !fresh ? (c) => setTimeout(() => { if (win === me) next(me.k, c); }, 0) : null, notice: o.notice, title: D.noun + (fresh ? " 추가" : ""), value: (c) => m.value(me.k, c), rows: (m.cols && m.cols(me.k) || D.cols).map((c) => Object.assign({}, c, m.opts(me.k, c.key) ? { opts: () => m.opts(me.k, c.key) } : {})),
       save: (c, v) => { if (m.change(me.k, c, v, o.run)) setTimeout(me.w.close, 0); else if (!dead) setTimeout(() => { if (win === me) me.w.refresh(); }, 0); },
       link: goes ? { label: goes.to ? goes.label : o.goText || goes.label, run: () => o.go(goes.to || goes.row) } : null,
       drop: !fresh && m.drop ? () => m.drop(me.k, o.run) : null,

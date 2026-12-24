@@ -5,7 +5,7 @@
 //       value(줄 열쇠) → 저장된 값, input(값 자리, 넘길 값, 효과 받는 함수) → { send, view, el, destroy } 입력기 여는 함수, save(줄 열쇠, 값), est(줄 열쇠) → 추정 값 글(흐린 글 '…(추정)' — 빈 글이면 추정 아님),
 //       links(줄 열쇠) → 그 값이 가리키는 자료로 가는 자리들(이름 차례), go(자리) 그리로 감,
 //       bad(줄 열쇠) → 저장 못 한 틀린 값 { t 적힌 글, err 까닭 } 또는 null(적힌 글 그대로 + 빨간 테두리 · 고르면 아래에 까닭), fix(줄 열쇠, 비움) = 그 칸을 고른 채 Delete(비움) · Esc(원래 값으로),
-//       acts { 줄 열쇠: { icon, tip 풍선말 = 이름 } } 그 줄의 단추, act(줄 열쇠) = 눌림, notice(글) 알림, peer(줄 열쇠) → 그 줄에 있는 다른 직원 표시(HTML), shows(줄) → 지금 보일 줄인가(항목의 when — 값이 바뀔 때마다 다시 물음. 없으면 늘 보임) }
+//       enter(줄 열쇠) = 입력 중 Enter로 저장한 뒤(없으면 그 줄에 머묾), acts { 줄 열쇠: { icon, tip 풍선말 = 이름 } } 그 줄의 단추, act(줄 열쇠) = 눌림, notice(글) 알림, peer(줄 열쇠) → 그 줄에 있는 다른 직원 표시(HTML), shows(줄) → 지금 보일 줄인가(항목의 when — 값이 바뀔 때마다 다시 물음. 없으면 늘 보임) }
 //   값 칸 테두리는 입력 중 파랑 · 오류 빨강 둘뿐이고 입력기가 그린다(대표 261222). 줄의 연한 바탕은 고른 동안만 — 입력창이 열리면 빠짐(대표 261223, 표 칸과 같음)
 //   정보 줄은 어떤 입력기인지 모른다 — input 으로 받은 것에 이벤트(press · focus · blur · set)를 넣고 효과만 받는다.
 //   값 지우기 × = 값 칸 바로 밖, 마우스를 올린 줄 · 고른 줄에만(대표 261223). 고른 채 Delete 와 같은 일(틀린 값도 비움). 빈 값 · 못 고치는 줄 · 꼭 넣는 줄 · 제목 줄(lead — 이름은 비우지 않음) · 추정 값 · 입력 중 · 비울 것이 없는 입력기(view().clearOn === false)에는 없음
@@ -145,7 +145,7 @@ export function infoRows(box, o) {
   rows.forEach((r, i) => {
     const el = sec.querySelector('[data-if="' + i + '"]'), host = el.querySelector(".if-v"), v0 = o.value(r.key), x = { r, el, host, v: v0, inp: null, dim: null, clr: null, act: null };
     R.set(r.key, x);
-    x.inp = o.input(host, Object.assign({}, r, mateOf(r, o.value, (k) => R.has(k) && !R.get(k).r.ro), { v: v0, label: r.label, ph: "비어 있음", size: "기본" }, !r.ro && typeof r.ex === "string" ? { ph: r.ex, hint: r.ex } : {}), (f) => send({ type: "fx", row: r.key, f, to: r.pair && r.pair.key }));
+    x.inp = o.input(host, Object.assign({}, r, mateOf(r, o.value, (k) => R.has(k) && !R.get(k).r.ro), { v: v0, label: r.label, ph: "비어 있음", size: "기본" }, !r.ro && typeof r.ex === "string" ? { ph: r.ex, hint: r.ex } : {}), (f) => { send({ type: "fx", row: r.key, f, to: r.pair && r.pair.key }); if (f.t === "enter" && o.enter) o.enter(r.key); });
     /* 누름: 한 번 = 고름 · 고른 줄을 한 번 더 = 입력. 입력 중이 아니면 브라우저가 먼저 포커스를 주지 않게(포커스 = 고름이라 첫 누름이 바로 입력이 됨) */
     el.addEventListener("mousedown", (e) => { if (e.button === 0 && modeOf(x) !== "edit") e.preventDefault(); });
     el.addEventListener("click", (e) => { if (modeOf(x) === "edit") return; if (r.ro && host.contains(e.target) && linksOf(r).length) return linkGo(x, x.act, linkAt(e.target)); if (r.ro && r.sub && toSub(r.sub)) return; x.inp.send({ type: "press" }); if (modeOf(x)) send({ type: "in", row: r.key }); if (o.quick && !r.ro && modeOf(x) === "sel") x.inp.send({ type: "press" }); });   /* quick = 적으려고 연 작은 창 — 한 번에 바로 입력 */

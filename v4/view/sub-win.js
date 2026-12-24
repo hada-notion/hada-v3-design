@@ -1,5 +1,6 @@
 // 작은 창 — 목록의 한 줄을 그 자리에서 더하거나 고치는 창. 안은 정보 줄(info/rows.js, 좁은 꼴) 그대로라 칸마다 바로 저장되고 저장 단추가 없다. 무엇의 줄인지 모른다.
 //   subWin(home, { title, note 제목 아래 흐린 글, shows(열 선언) 지금 보일 칸인가(info/rows.js), rows [열 선언](또는 body(자리) → { focus, editing, refresh, destroy } 안을 직접 그림), value(칸), save(칸, 값), notice(글) 알림, drop 지울 수 있으면 함수, link { label, run } 맨 아래 단추(다른 페이지로), over() 닫힌 뒤, stay 바깥을 눌러도 닫지 않음, subs [딸린 목록 선언(draw)] 정보 줄 아래에 놓을 것, done { label, run } 맨 아래 단추(적던 칸을 받은 뒤 부름 — 닫는 것은 부르는 쪽) }) → { at(요소) 그 요소 아래(모자라면 위)에 놓음, refresh(), editing(), close() }
+//     처음 고르는 칸 = start(칸) — 없으면 고칠 수 있는 첫 칸(대표 261224) · enter(칸) = 그 칸에서 Enter로 저장한 뒤
 //     flat = 뜨지 않고 home 안에 그대로 놓음(보조창에서 적는 추가 — 제목 · 닫기는 보조창 머리 것)
 //     home = 창이 딸릴 자리(목록 상자). 닫기 = X · Esc(입력 중이면 그 칸의 Esc가 먼저) · 바깥 누름(입력 중이던 값은 저장하고 닫음 · 틀린 글이면 그대로)
 // 모양 원본: 서버 저장소 test/screen/aside-window.html(대표 261223 — 결정 정보-탭-학적-가족은-목록과-작은창)
@@ -33,7 +34,7 @@ export function subWin(home, o) {
     '<button type="button" class="sw-b" data-sw="x" aria-label="닫기" title="닫기 (Esc)">' + icon("x", 16, 2) + "</button></div>" + (o.note ? '<div class="sw-n">' + esc(o.note) + "</div>" : "") + '<div class="sw-in"></div>' + (o.link ? '<button type="button" class="sw-go" data-sw="go">' + esc(o.link.label) + icon("right", 16, 2) + "</button>" : o.done ? '<button type="button" class="sw-go" data-sw="done">' + esc(o.done.label) + "</button>" : "");
   home.append(el);
   let shut = false;
-  const info = o.body ? o.body(el.children[o.note ? 2 : 1]) : infoRows(el.children[o.note ? 2 : 1], { nar: true, quick: true, shows: o.shows, groups: [{ title: "", rows: o.rows, subs: o.subs || [] }], sub: (host, D, first) => D.draw(host, { row: "", first, notice: o.notice }), value: o.value, save: o.save, notice: o.notice, input: (h, io, cb) => inputOf(io).open(h, io, cb) });
+  const info = o.body ? o.body(el.children[o.note ? 2 : 1]) : infoRows(el.children[o.note ? 2 : 1], { nar: true, quick: true, enter: o.enter, shows: o.shows, groups: [{ title: "", rows: o.rows, subs: o.subs || [] }], sub: (host, D, first) => D.draw(host, { row: "", first, notice: o.notice }), value: o.value, save: o.save, notice: o.notice, input: (h, io, cb) => inputOf(io).open(h, io, cb) });
   const soon = () => setTimeout(() => { if (!info.editing()) close(); }, LATE);   /* 입력 중이던 칸이 저장된 다음에 · 틀린 글로 붙잡혀 있으면 닫지 않음 */
   const out = (e) => { if (!o.stay && !el.contains(e.target) && !e.target.closest(".ak")) soon(); };   /* 확인 창(core/ask.js)은 바깥이 아님 */
   const esc1 = (e) => { if (e.key !== "Escape" || e.isComposing || info.editing() || document.querySelector(".ak")) return; e.preventDefault(); e.stopPropagation(); close(); };
@@ -41,7 +42,7 @@ export function subWin(home, o) {
   window.addEventListener("pointerdown", out, true); window.addEventListener("keydown", esc1, true);
   el.addEventListener("click", (e) => { e.stopPropagation(); const b = e.target.closest("[data-sw]"); if (!b) return; if (b.dataset.sw === "go") { close(); o.link.run(); } else if (b.dataset.sw === "drop") { o.drop(); close(); } else if (b.dataset.sw === "done") setTimeout(() => { if (!shut && !info.editing()) o.done.run(); }, LATE); else if (o.stay) close(); else soon(); });
   return {
-    at(x) { const first = !el.hasAttribute("popover"); if (!o.flat) place(x, el); if (!first) return; if (o.body) return info.focus(); if (o.link) return el.lastChild.focus({ preventScroll: true }); info.mark(o.rows[0].key); const f = el.querySelector(".if-r input,.if-r [tabindex]"); if (f) f.focus({ preventScroll: true }); },
+    at(x) { const first = !el.hasAttribute("popover"); if (!o.flat) place(x, el); if (!first) return; if (o.body) return info.focus(); if (o.link) return el.lastChild.focus({ preventScroll: true }); const n = Math.max(0, o.rows.findIndex((r) => (o.start ? r.key === o.start : !r.ro))); info.mark(o.rows[n].key); const f = el.querySelector('[data-if="' + n + '"] input,[data-if="' + n + '"] [tabindex]') || el.querySelector(".if-r input,.if-r [tabindex]"); if (f) f.focus({ preventScroll: true }); },
     refresh: info.refresh, editing: info.editing, close,
   };
 }

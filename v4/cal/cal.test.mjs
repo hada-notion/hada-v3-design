@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { bundle, clock, hourSpan, hoursAt, lanes, minutes, monthWeeks, onDay, split, weekOf } from "./logic.mjs";
+import { fold, bundle, clock, hourSpan, hoursAt, lanes, minutes, monthWeeks, onDay, split, weekOf } from "./logic.mjs";
 import { clean, digit, frame, turn, walk, zoom } from "./look.mjs";
 import { card, columns, groupKeys, propName, ranked, sift, toolChips, valueOf } from "./props.mjs";
 import { WHOLE, painter, tints, editor, events, homes, needs, subsOf, tones, tops, withClasses } from "./source.mjs";
@@ -128,4 +128,11 @@ test("블록 색: 메뉴 구성이 처음 값(수업일정 = 띠 시즌 · 바�
   assert.deepEqual(["l1", "l2", "t1"].map((id) => of(id, T)).concat([of("x1", T)[1]]), [["분홍", "보라"], ["분홍", "회색"], ["분홍", "보라"], "초록"]);
   assert.deepEqual([of("l1", { band: "구분", fill: "시즌" }), of("l1", { band: "", fill: "" })], [["보라", "파랑"], ["회색", "회색"]]); assert.deepEqual([W.keys, W.band, W.fill, of("l1", W)], [[], "분류", "세부", ["분홍", "주황"]]);
   assert.deepEqual([clean(null, ["월간"], "", T), clean({ band: "구분", fill: "없는 것" }, ["월간"], "", T), clean({ band: "시즌" }, ["월간"], "", W)].map((L) => [L.band, L.fill]), [["시즌", "세부"], ["구분", "세부"], ["분류", "세부"]]);
+});
+test('겹친 수업: 읽히는 칸만 나란히, 넘치면 시작이 같은 것끼리 +n개 · 하나뿐이면 그대로 · 인쇄(cap 없음)는 모두', () => {
+  const e = (id, s, t) => ({ id, title: id, from: '2027-01-04', to: '2027-01-04', s, e: t, pri: 0 }), L = split([e('a', 900, 1000), e('b', 900, 1000), e('c', 900, 1000), e('d', 960, 1060), e('f', 1200, 1260)]);
+  assert.equal(fold(L), L); assert.deepEqual(fold(L, 3).map((x) => x.e.title).sort(), ['a', 'b', 'c', 'd', 'f']);
+  const F = fold(L, 2); assert.deepEqual(F.map((x) => [x.e.title, x.i, x.n, x.top, x.bottom]), [['a', 0, 2, 900, 1000], ['+2개', 1, 2, 900, 960], ['d', 1, 2, 960, 1060], ['f', 0, 1, 1200, 1260]]);
+  const M = fold(split([[960, 1050], [960, 1050], [960, 1020], [990, 1080], [1020, 1110]].map(([s, e], i) => ({ id: 'm' + i, title: 'm' + i, s, e })), false), 2).filter((x) => x.i === 1).sort((a, b) => a.top - b.top); M.forEach((x, i) => assert.ok(!M[i + 1] || x.bottom <= M[i + 1].top));   /* 마지막 칸끼리 서로 덮지 않음 */
+  assert.equal(F[1].e.id, 'b,c'); assert.equal(F[1].e.list.length, 2);
 });

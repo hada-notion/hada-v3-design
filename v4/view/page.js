@@ -149,7 +149,7 @@ export function page(box, o, hk) {
   const C = o.cuts && o.cuts.length ? o.cuts.map((c) => { const n = Object.assign({}, c); let at = "", f; n.hit = (day) => { if (day !== at) { at = day; f = cond(n, day); } return f; }; return n; }) : null;   /* 나눔 탭 */
   let A = null, dead = false, FI = null, FP = null, VP = null, FC = null;   /* FI 찾기 칸 · FP 필터 판 · VP 정렬 · 그룹화 · 보이기 숨기기 판 { vp 요소, body, find 속성 찾기 칸, at 정렬에서 열을 고르는 단계(없으면 null) } · FC 열린 필터 칩 { i, el, inp } */
   const T = o.tabs.map((tab, i) => { const box = document.createElement("div"); box.className = "pv-tab off" + (tab.list ? " list" : ""); bodyEl.appendChild(box);
-    const t = { box, mode: "", been: {}, st: "", tbl: null, rows: [], cols: [], colOf: {}, undo: [], redo: [], arow: null, acol: null, deep: null, edit: false, info: null, wait: [], held: null, low: new Set(), late: new Set(), found: "", busy: 0, queue: Promise.resolve(), saving: Promise.resolve(true), asking: false, looks: [] };   /* looks = 나눔 탭마다 { now 바꾸던 꼴(없으면 저장한 꼴), kept · pref 저장된 값 } · held = 고친 뒤 제자리에 붙잡아 둔 줄 · low = 방금 만들어져 맨 아래에 남겨 둔 줄 · late = 고친 뒤 거름에서 벗어났지만 남겨 둔 줄 · found = 지금 줄에 쓴 찾기 · busy = 줄을 넣고 빼는 일의 남은 수 · queue = 그 일이 모두 끝나는 때 · saving = 보낸 칸들의 답이 모두 온 때(모두 저장됐는가) · asking = 여러 줄 지우기 · 일을 묻거나 보내는 중 */
+    const t = { box, mode: "", been: {}, st: "", tbl: null, rows: [], cols: [], colOf: {}, undo: [], redo: [], arow: null, acol: null, deep: null, grp: null, owns: {}, edit: false, info: null, wait: [], held: null, low: new Set(), late: new Set(), found: "", busy: 0, queue: Promise.resolve(), saving: Promise.resolve(true), asking: false, looks: [] };   /* looks = 나눔 탭마다 { now 바꾸던 꼴(없으면 저장한 꼴), kept · pref 저장된 값 } · held = 고친 뒤 제자리에 붙잡아 둔 줄 · low = 방금 만들어져 맨 아래에 남겨 둔 줄 · late = 고친 뒤 거름에서 벗어났지만 남겨 둔 줄 · found = 지금 줄에 쓴 찾기 · busy = 줄을 넣고 빼는 일의 남은 수 · queue = 그 일이 모두 끝나는 때 · saving = 보낸 칸들의 답이 모두 온 때(모두 저장됐는가) · asking = 여러 줄 지우기 · 일을 묻거나 보내는 중 */
     if (tab.list) { t.U = unsaved({ value: tab.list.value, make: tab.list.make, miss: (k) => t.colOf[k].label + josa(t.colOf[k].label, "을", "를") + " 적어야 저장됩니다" }); t.L = listWith(tab.list, t.U, () => leadOf(t)); }
     /* 표의 Esc 보다 먼저: 틀린 값인 칸을 고른 채 = 원래 값으로 → 보조창이 열려 있으면 = 보조창 닫기(범위 풀기는 표가 먼저) */
     if (tab.list) box.addEventListener("keydown", (e) => { const s = t.tbl && !t.edit ? t.tbl.state() : null; if (e.key !== "Escape" || e.isComposing || !s || !s.sel || s.end) return; const red = !s.line && isWrong(t.U.get(s.sel.row, s.sel.col)); if (!red && !P.aside) return; e.preventDefault(); e.stopPropagation(); if (red) unbad(i, s.sel.row, s.sel.col); else asideClose(); }, true);
@@ -407,7 +407,7 @@ export function page(box, o, hk) {
   const isDirty = (i) => { const t = T[i]; return !!t.tbl && !!o.prefs && !!t.kept && (modeOff(t) || flat(bare(t, viewValue(t.tbl.state()))) !== flat(bare(t, JSON.parse(t.kept)))); };
   const homeOf = (i) => o.place + "/" + (C ? "" : (o.tabs[i].key || o.tabs[i].label) + "/") + KEEP;
   function viewSave() { const i = P.tab, t = T[i], n = P.cut, mode = t.mode; if (t.tbl && o.prefs) { const now = viewNow(t);
-    Promise.all([o.prefs.set(placeOf(i), Object.assign(JSON.parse(now), { filter: pinIds(t.tbl.state().filter, optsOf(t)) }))].concat(modeOff(t) ? o.prefs.set(homeOf(i), { mode }) : [])).then((R) => { if (dead) return; const no = R.find((r) => !r.ok); if (no) return hk.notice(no.why); t.home = mode; if (t.mode !== mode) { if (t.been[mode]) t.been[mode].kept = now; } else if (n === P.cut) t.kept = now; else t.looks[n].kept = now; if (i === P.tab) head(); hk.notice("설정 저장"); }, () => hk.notice("저장하지 못했어요 · 인터넷 연결을 확인해 주세요")); } }
+    Promise.all([o.prefs.set(placeOf(i), Object.assign(JSON.parse(now), { filter: pinIds(t.tbl.state().filter, optsOf(t)) }))].concat(modeOff(t) ? o.prefs.set(homeOf(i), { mode }) : [])).then((R) => { if (dead) return; const no = R.find((r) => !r.ok); if (no) return hk.notice(no.why); t.home = mode; t.owns[mode + "|" + (C ? n : "")] = true; if (t.mode !== mode) { if (t.been[mode]) t.been[mode].kept = now; } else if (n === P.cut) t.kept = now; else t.looks[n].kept = now; if (i === P.tab) head(); hk.notice("설정 저장"); }, () => hk.notice("저장하지 못했어요 · 인터넷 연결을 확인해 주세요")); } }
   function viewReset() { const t = T[P.tab], end = () => { if (t.tbl && t.kept) t.tbl.send({ type: "viewLoad", value: JSON.parse(t.kept) }); t.mute = false; noted(t); head(); refit(); }; t.mute = true; tsend({ type: "viewLoad", value: JSON.parse(t.kept) }); if (modeOff(t)) setMode(t.home, end); else end(); hk.notice("설정 초기화"); }
 
   // ── 보기 설정의 되돌리기(look-steps.mjs) — 바뀔 때마다 앞 꼴(t.snap)과 견줘 값 고치기와 같은 줄에 한 걸음. 저장한 꼴은 건드리지 않음 ──
@@ -522,7 +522,7 @@ export function page(box, o, hk) {
   const whys = (r) => { const m = new Map(); r.fail.map((x) => x.why).concat(r.unsure.map((row) => row && "들어갔는지 확인 필요")).forEach((w) => m.set(w, (m.get(w) || 0) + 1)); return [...m].map(([w, n]) => w + " " + n + "줄"); };
   /* 보이는 차례대로 [{ row, col }] 빨간 칸(숨긴 열은 맨 뒤) */
   const redCells = (i) => { const t = T[i], S = t.tbl.state(), cols = S.order.concat(t.cols.map((c) => c.key).filter((k) => !S.order.includes(k))); return S.rows.flatMap((row) => cols.filter((col) => t.U.bad(row, col)).map((col) => ({ row, col }))); };
-  /* 화면이 칸을 골라 줌(새 줄 · 되돌아온 줄 · 고칠 칸): 열린 보조창도 그 줄로. 사람이 방향키로 옮길 때는 따라가지 않음(moved) · 보조창에서 적는 중이면 그대로 */
+  /* 화면이 칸을 골라 줌(새 줄 · 되돌아온 줄 · 고칠 칸): 열린 보조창도 그 줄로. 사람이 방향키로 옮길 때는 따라가지 않음(moved — 출결처럼 follow 인 목록만 따라감) · 보조창에서 적는 중이면 그대로 */
   function pickAt(i, row, col) {
     const t = T[i]; t.tbl.send({ type: "pick", row, col });
     if (P.aside && i === P.tab && t.arow !== row && !(A && A.info && A.info.editing()) && !sideBusy()) { t.arow = row; t.acol = col; asideSync(true); }
@@ -739,6 +739,7 @@ export function page(box, o, hk) {
     if (t.late.size && !on.some((row) => t.late.has(row))) { t.late.clear(); reorder(i); if (sel) t.tbl.show(sel.row, sel.col); }   /* 거름에서 벗어난 줄을 떠남 = 그 줄이 빠짐 */
     if (t.held != null && !on.includes(t.held)) { reorder(i); if (sel) t.tbl.show(sel.row, sel.col); }   /* 붙잡아 둔 줄을 떠남 = 그 줄이 정렬 자리로 */
     if (!sel && t.acol != null) { t.acol = null; if (i === P.tab && A && A.info) A.info.mark(null); }
+    if (sel && listOf(i).follow && sel.row !== t.arow) fx(i, { t: "follow", row: sel.row, col: sel.col });   /* 이어서 체크하는 목록(서버 구성의 follow — 출결)만 */
     if (i !== P.tab || !sel || !A || !A.info || sel.row !== t.arow || sel.col === t.acol) return; t.acol = sel.col; A.info.mark(sel.col); }
 
   // ── 탭 본문: 표(읽는 중 · 못 읽음이면 한 줄 글 · 0줄이면 빈 표에 한 줄 글) 또는 정보 줄 ──
@@ -819,16 +820,23 @@ export function page(box, o, hk) {
       talk: L.talk && !onSel ? (el, row) => (t.U.isNew(row) ? null : L.talk(el, { row, me: hk.sign().name, notice: hk.notice })) : null,
       write: kind === "피드" && !onSel && L.make && ((el) => writeBox(el, { noun: L.noun, icon: { icon: "edit", tone: toneOf("초록") }, me: hk.sign().name, title: col(leadOf(t)), meta, body, need: L.make.need, fit: () => Object.assign(now(), cutFit(t)), why: () => (L.make.why ? L.make.why() : ""), input: inputAt, notice: hk.notice, post: (v) => pasteIn(i, { set: [], add: [v], say: [] }) })) });
   }
+  /* 표 ↔ 목록 · 카드 · 갤러리: 저장한 적 없는 보기는 앞 보기의 묶음을 이어받음(대표 261224). 단계가 줄었다 돌아오면(표 2단계 → 목록 1단계 → 표) 제 묶음 그대로 */
+  const LINED = [TABLE, "목록", "카드", "갤러리"], groupOut = (t) => { if (t.tbl && LINED.includes(t.mode)) { const S = t.tbl.state(); t.grp = { by: S.group.slice(), max: S.groupMax }; } };
+  function groupIn(t, saved) {
+    const G = t.grp; t.grp = null; if (!G || saved || !t.tbl) return; if (!LINED.includes(t.mode)) { t.grp = G; return; }
+    const S = t.tbl.state(), by = G.by.filter((k) => t.colOf[k] && canGroup(t.colOf[k])).slice(0, S.groupMax); if (by.join() === S.group.slice(0, G.max).join()) return;
+    const now = viewNow(t), put = (v) => { t.tbl.send({ type: "viewLoad", value: Object.assign(JSON.parse(v), { group: by }) }); return viewNow(t); }; t.kept = put(t.kept); put(now);
+  }
   /* 세운 보기에 꼴을 입힘: 바꾸던 꼴(look) → 저장한 꼴(pref) → 처음 꼴 */
   function dress(i, look, pref) {
     const t = T[i], L = listOf(i), mute = t.mute; t.mute = true;
     if (look && t.tbl) t.tbl.send({ type: "viewLoad", value: JSON.parse(look.now) }); else if (pref && t.tbl) t.tbl.send({ type: "viewLoad", value: Object.assign({}, pref, { filter: byIds(pref.filter, optsOf(t)) }) }); else if (t.tbl && shapeOf(L, t)) t.tbl.send({ type: "viewLoad", value: shapeOf(L, t) });   /* 표를 그린 같은 차례 안에서 — 기본 꼴이 먼저 보이지 않음 */
     if (t.tbl && C) { look1(t); reorder(i); }
     if (t.tbl && t.found !== foundKey() && P.q || t.tbl && !C && (P.chip.length || WK)) reorder(i);
-    if (t.tbl) { t.kept = look ? look.kept : (C && (t.looks[P.cut] || {}).kept) || viewNow(t); carryIn(t); if (i === P.tab) { head(); Promise.resolve().then(refit); } }
+    if (t.tbl) { t.kept = look ? look.kept : (C && (t.looks[P.cut] || {}).kept) || viewNow(t); const K = t.mode + "|" + (C ? P.cut : ""); if (!look) t.owns[K] = !!(C ? (t.looks[P.cut] || {}).pref : pref); groupIn(t, t.owns[K]); carryIn(t); if (i === P.tab) { head(); Promise.resolve().then(refit); } }
     t.mute = mute; if (i === P.tab) noted(t); else snap(t);
   }
-  /* 같은 줄을 다른 보기로: 줄 · 되돌리기 · 보조창은 그대로, 정렬 · 필터 · 묶음 · 자리는 보기마다 제 것 */
+  /* 같은 줄을 다른 보기로: 줄 · 되돌리기 · 보조창은 그대로, 정렬 · 필터 · 자리는 보기마다 제 것(묶음은 저장한 보기만 제 것 — groupIn) */
   const shape = (v) => { const t = T[P.tab], left = ("wd" in v || "wk" in v) && !WK && t.U.left(t.rows); if (left) return hk.notice("저장 안 된 것이 " + left + "개 있어 보이는 기간을 바꾸지 않았습니다"); tsend({ type: "slots", value: Object.assign({}, t.tbl.state().slots, v) }); refit(); };
   /* 단축키로 바꾼 달력 설정 — 처음 값이면 비워 둠(저장 안 한 변경으로 세지 않게) */
   const calSet = (v) => { shape(Object.fromEntries(Object.entries(v).map(([k, x]) => [k, x === CAL[k] ? null : x]))); };
@@ -845,7 +853,7 @@ export function page(box, o, hk) {
   }
   function setMode(k, then) {
     const i = P.tab, t = T[i]; if (!t.tbl || t.edit || k === t.mode || !viewsOf(i).includes(k)) return; if (P.pop !== "layout") popSet(null); chipOff(); if (WK) P.carry = fiveNow(); if (then) t.wait.push(then);   /* 레이아웃 판은 열어 둔 채 — 목록 → 카드처럼 이어서 고름 */
-    if (C) t.looks[P.cut] = Object.assign(t.looks[P.cut] || {}, { now: viewNow(t), kept: t.kept }); if (t.mode !== DASH) t.base = t.mode; t.went = [t.mode].concat((t.went || []).filter((v) => v !== t.mode)); t.been[t.mode] = { looks: t.looks, now: viewNow(t), kept: t.kept }; t.mode = k; t.late.clear(); t.low.clear(); t.held = null; t.looks = [];
+    if (C) t.looks[P.cut] = Object.assign(t.looks[P.cut] || {}, { now: viewNow(t), kept: t.kept }); if (t.mode !== DASH) t.base = t.mode; t.went = [t.mode].concat((t.went || []).filter((v) => v !== t.mode)); groupOut(t); t.been[t.mode] = { looks: t.looks, now: viewNow(t), kept: t.kept }; t.mode = k; t.late.clear(); t.low.clear(); t.held = null; t.looks = [];
     const was = t.been[k], acol = t.acol; if (termed(i)) { head(); return load(i, was && { now: was.now, kept: was.kept }); } (was ? Promise.resolve(null) : Promise.resolve(prefOf(i))).then((pref) => { if (dead || t.mode !== k) return; if (was) t.looks = was.looks; build(i, { rows: t.rows, cols: t.cols, nums: t.nums }); reorder(i); dress(i, C ? null : was, pref); t.acol = acol; t.wait.splice(0).forEach((f) => f()); if (P.pop) popDraw(); asideSync(); if (t.arow != null && P.aside) pickAt(i, t.arow, leadOf(t)); if (!P.pop) t.tbl.focus(); });
   }
   /* 보기에 맞춰 읽을 기간을 고침(주간 = 한 주 …) → 다시 읽어야 하면 true */

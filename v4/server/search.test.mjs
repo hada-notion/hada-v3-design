@@ -2,11 +2,19 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { found, hallsOf, marks, menusFor } from "./search.mjs";
 const MENU = { students: { key: "학생/학생 목록", icon: "user", pages: [{ key: "page:정보" }, { key: "page:상담" }] }, classes: { key: "클래스/클래스 목록", icon: "layers", pages: [{ key: "page:정보" }] } };
-const o = { menuOf: (t) => MENU[t], hall: (id) => (id === "b2" ? "예시 2관" : "") }, one = (kind, x) => found({ groups: [{ kind, label: "묶음", total: 1, rows: [x] }] }, o);
+const o = { menuOf: (t) => MENU[t], hall: (id) => (id === "b2" ? "예시 2관" : ""), menu: () => null }, one = (kind, x) => found({ groups: [{ kind, label: "묶음", total: 1, rows: [x] }] }, o);
 test("학생 = 학교 · 클래스 · 이름이 아닌 것으로 맞았으면 무엇으로 맞았는지", () => {
   const x = { id: "s1", name: "예시 하나", school: "하다중학교", matched: ["guardian", "phone"], pages: { classes: [{ name: "예시 A" }, { name: "예시 B" }] } };
   assert.deepEqual(one("students", x)[0].rows[0], { t: "예시 하나", s: "하다중학교 · 보호자 이름 · 연락처 끝자리", r: "예시 A, 예시 B", icon: "user", to: { key: "학생/학생 목록", row: "srv:s1", tab: "", table: "students", id: "s1" } });
   assert.equal(one("students", { ...x, matched: ["name"] })[0].rows[0].s, "하다중학교");
+});
+test("사람 아래에 클래스 · 교재 · 수강료가 경로로 · 넷부터는 사람만 · 못 보는 메뉴는 빠짐", () => {
+  const x = { id: "s1", name: "예시 하나", school: "", matched: ["name"], pages: { classes: [{ name: "수학 A" }], enrolls: [{ id: "e1", name: "수학 A", branch: "b2", books: [{ id: "p1", name: "개념원리" }], months: ["2026-12"] }] } }, menu = (k) => ({ key: k, icon: k, pages: [{ key: "page:진도" }, { key: "page:수강료" }] });
+  const of = (total, m = menu) => found({ groups: [{ kind: "students", label: "학생", total, rows: [x] }] }, { ...o, menu: m })[0].rows, L = of(1);
+  assert.deepEqual(L.map((r) => r.t), ["예시 하나", "예시 하나 › 수학 A", "예시 하나 › 수학 A › 개념원리", "예시 하나 › 수학 A › 2026.12 수강료"]); assert.equal(L[0].r, ""); assert.equal(L[1].r, "예시 2관");
+  assert.deepEqual(L[3].to, { key: "클래스/수강학생", row: "srv:e1", tab: "page:수강료", table: "enrollments", id: "e1", open: "srv:e1|2026-12", day: "2026-12-01", branch: "b2" }); assert.equal(L[2].to.open, "srv:p1");
+  assert.equal(of(4).length, 1); assert.equal(of(4)[0].r, "수학 A"); assert.equal(of(1, (k) => (k === "재무/수강료" ? null : menu(k))).length, 3);
+  const st = { id: "t1", name: "예시 강사", matched: ["name"], pages: { classes: [{ id: "c1", name: "수학 A", role: "강사" }, { id: "c1", name: "수학 A", role: "보조" }] } }; assert.deepEqual(found({ groups: [{ kind: "staff", label: "직원", total: 1, rows: [st] }] }, { ...o, menuOf: (t) => MENU[t] || { key: "직원/직원", icon: "u" } })[0].rows.map((r) => r.t), ["예시 강사", "예시 강사 › 수학 A"]);
 });
 test("클래스 = 그 관으로 감 · 다른 관이면 관 이름", () => {
   const r = one("classes", { id: "c1", name: "예시 A", branch: "b2", matched: ["name"], pages: { teachers: [{ name: "예시 강사" }] } })[0].rows[0]; assert.equal(r.r, "예시 2관"); assert.equal(r.to.branch, "b2"); assert.equal(r.s, "예시 강사");

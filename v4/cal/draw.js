@@ -1,5 +1,5 @@
 // 캘린더 그리기 — 월간 · 주간 한 장씩. 값을 받아 글만 돌려준다(어느 메뉴인지 모른다). 계산 = logic.mjs
-//   monthHtml({ day 보는 날짜, today, at 키로 옮긴 날짜(테), E 일정들, max 한 칸에 보일 줄 수, L 보기 설정(look.mjs — 보이는 요일 · 주 · 시간 표기 · 기간 날짜) }) · weekHtml({ day, today, at, now 지금 분, E, max 시각 없는 줄 수, L, join 겹치면 묶을 일정인가 · name 묶음 이름 · mix 색이 섞인 묶음의 tone }) → 글
+//   monthHtml({ day 보는 날짜, today, at 키로 옮긴 날짜(테), E 일정들, max 한 칸에 보일 줄 수, L 보기 설정(look.mjs — 보이는 요일 · 주 · 시간 표기 · 기간 날짜) }) · weekHtml({ day, today, at, now 지금 분, E, max 시각 없는 줄 수, cap 한 날에 나란히 보일 칸 수(capOf — 없으면 모두, 인쇄), L, join 겹치면 묶을 일정인가 · name 묶음 이름 · mix 색이 섞인 묶음의 tone }) → 글
 //     일정 = logic.mjs 의 것 + { id, title, more 흐린 글, tone [바탕, 글자, 띠] 값 이름(inputs/pick-board/draw.js blockTone), off 휴강 } · listHtml(제목, 일정들) → '+n개 더보기' 판
 //   stackHtml({ days, E, today }) 날마다 위아래로 쌓기(시간순, 줄을 맞추지 않음) · pile(일정들, 흐린 글도 적는가) 쌓은 카드들
 //   yearHtml({ day, today, at, E, max 한 달에 보일 줄 수 }) 달마다 한 줄 · 가는 막대 · agendaHtml({ from, to 보는 기간, today, at, E, none }) 날짜마다 한 묶음 — 기간 앞에서 이어진 일정은 첫날에
@@ -10,7 +10,7 @@ import { css, esc } from "../core/dom.js";
 import { N } from "../values/values.js";
 import { icon } from "../icons/icon.js";
 import { span, step, weekday } from "../core/span.mjs";
-import { HOUR, clock, hourSpan, lanes, monthWeeks, onDay, split, weekOf } from "./logic.mjs";
+import { HOUR, clock, fold, hourSpan, lanes, monthWeeks, onDay, split, weekOf } from "./logic.mjs";
 
 export const calCss = css`
 .cx{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;overflow-y:auto}   /* 아래 끝까지 가득 */
@@ -145,12 +145,14 @@ const cells = (days, cls, inner) => '<div class="cx-g">' + days.map((d) => '<div
 const grid = (n) => ' style="--n:' + n + '"';
 export const monthHtml = (o) => '<div class="cx" data-part="월간"' + grid(o.L.md) + '><div class="cx-s cx-h">' + weekOf(o.day, o.L.md).map(dow).map((n) => '<div class="cx-d' + hue(n) + '">' + DOW[n] + "</div>").join("") + "</div>" + none(o) +
   monthWeeks(o.day, o.L.wk, o.L.md).map((days) => '<div class="cx-w">' + cells(days, (d) => (o.L.wk < 5 || d.slice(0, 7) === o.day.slice(0, 7) ? "" : " out"), (d) => num(d, o, !o.still)) + bars(o.E, days, o.max, 2, o.L) + "</div>").join("") + "</div>";
+/* 주간에서 한 날에 나란히 읽히는 칸 수 = 하루 폭 ÷ 이름이 읽히는 폭(60). 휴대폰은 하루가 96부터라 그 폭으로 */
+export const capOf = (box, days) => Math.max(1, Math.floor(Math.max((box.clientWidth - N["크기-64"]) / days, N[box.closest('[data-vw="phone"]') ? "크기-96" : "크기-60"]) / N["크기-60"]));
 export function weekHtml(o) {
   const days = weekOf(o.day, o.L.wd), timed = (e) => e.s != null && e.from === e.to, [h0, h1] = hourSpan(o.E.filter((e) => timed(e) && days.includes(e.from))), at = (m) => ((m - h0) / (h1 - h0)).toFixed(4), loose = o.E.filter((e) => !timed(e) && days.some((d) => e.from <= d && e.to >= d));   /* 시각이 없는 일정 — 없으면 줄도 없음(대표 261224) */
   return '<div class="cx week" data-part="주간"' + grid(days.length) + '><div class="cx-s"><div class="cx-h">' + days.map((d) => '<div class="cx-d' + hue(dow(d)) + '">' + DOW[dow(d)] + num(d, o, !o.still && days.length > 1) + "</div>").join("") + "</div>" +
     (!loose.length ? "" : '<div class="cx-a"><div class="cx-w">' + cells(days, () => "", () => "") + bars(loose, days, o.max, 1, o.L) + "</div></div>") + none(o) + "</div>" +
     '<div class="cx-t" data-from="' + h0 + '" data-to="' + h1 + '" style="--hours:' + (h1 - h0) / HOUR + '">' + Array.from({ length: (h1 - h0) / o.L.gap }, (_, i) => h0 + i * o.L.gap).map((t) => '<div class="cx-o' + (t % HOUR ? ' sub" style="--s:' + at(t) + '">' : '" style="--s:' + at(t) + '"><span>' + t / HOUR + ":00</span>") + "</div>").join("") +
-    days.map((d) => '<div class="cx-x"' + ' data-day="' + d + '"' + ">" + split(onDay(o.E.filter(timed), d), o.L.sort.length > 0).map((x) => block(x.e, "cx-k", "--s:" + at(x.top) + ";--e:" + at(x.bottom) + ";--i:" + x.i + ";--n:" + x.n + ";", face(x.e, hours(x.e, o.L.time)))).join("") + (d === o.today && o.now >= h0 && o.now <= h1 ? '<div class="cx-l" style="--s:' + at(o.now) + '"></div>' : "") + "</div>").join("") + "</div></div>";
+    days.map((d) => '<div class="cx-x"' + ' data-day="' + d + '"' + ">" + fold(split(onDay(o.E.filter(timed), d), o.L.sort.length > 0), o.cap).map((x) => block(x.e, "cx-k", "--s:" + at(x.top) + ";--e:" + at(x.bottom) + ";--i:" + x.i + ";--n:" + x.n + ";", face(x.e, x.e.over ? clock(x.e.s) : hours(x.e, o.L.time)))).join("") + (d === o.today && o.now >= h0 && o.now <= h1 ? '<div class="cx-l" style="--s:' + at(o.now) + '"></div>' : "") + "</div>").join("") + "</div></div>";
 }
 /* '시간 없음' 줄의 높이 = 눈금 한 칸(일정이 더 많으면 그만큼 늘어남). 시간 판은 남는 높이를 채우므로 둘을 합친 높이를 한 칸 더 나눔 */
 export function band(week) { const w = week.querySelector(".cx-w"), t = week.lastChild, n = t.style.getPropertyValue("--hours"); if (!w) return; const h = t.offsetHeight > n * N["크기-20"] ? (t.offsetHeight + w.offsetHeight) / (+n + 1) : N["크기-20"]; w.style.minHeight = h + "px"; w.style.setProperty("--h", h + "px"); w.style.setProperty("--lines", h < N["크기-40"] ? 1 : 2); }   /* 칸이 낮으면 이름은 한 줄로 */
