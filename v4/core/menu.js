@@ -24,16 +24,16 @@ let cur = null;   /* 떠 있는 판 하나 { el, from, close } */
 export function popMenu(o) {
   const again = cur && o.from && cur.from === o.from; if (cur) cur.close(); if (again) return;
   style(menuCss);
-  const box = document.createElement("div"), was = document.activeElement; box.innerHTML = menuHtml(o.label, o.items);
+  let took = false; const box = document.createElement("div"), was = document.activeElement; box.innerHTML = menuHtml(o.label, o.items);
   const el = box.firstChild, B = [...el.querySelectorAll(".mn-b")]; el.classList.add("mn-pop"); el.setAttribute("popover", "manual"); document.body.appendChild(el); el.showPopover();   /* 맨 위 층 — 휴대폰의 보조창에도 가려지지 않게 */
   const a = o.from && o.from.getBoundingClientRect(), gap = parseFloat(getComputedStyle(el).paddingTop), at = (n, size, max) => Math.max(gap, Math.min(n, max - size - gap)) + "px";
   el.style.setProperty("--pop-x", at(a ? (o.left ? a.left : a.right - el.offsetWidth) : o.x, el.offsetWidth, window.innerWidth)); el.style.setProperty("--pop-y", at(a ? a.bottom : o.y, el.offsetHeight, window.innerHeight));
   const stop = new AbortController(), out = (e) => { if (e.type === "blur" || !(e.target instanceof Node) || !(el.contains(e.target) || (o.from && o.from.contains(e.target)))) close(); };
   ["pointerdown", "wheel", "resize", "blur"].forEach((n) => window.addEventListener(n, out, { capture: n !== "blur", passive: true, signal: stop.signal }));
-  function close(back) { if (!cur || cur.el !== el) return; cur = null; stop.abort(); el.remove(); if (back && was) was.focus({ preventScroll: true }); }   /* back = 열기 전 자리로 포커스 */
+  function close(back) { if (!cur || cur.el !== el) return; cur = null; stop.abort(); el.remove(); if (back && was) was.focus({ preventScroll: true }); if (!took && o.over) o.over(); }   /* back = 열기 전 자리로 포커스 */
   cur = { el, from: o.from, close };
   el.addEventListener("contextmenu", (e) => e.preventDefault());
-  el.addEventListener("click", (e) => { const b = e.target.closest(".mn-b"); if (!b || b.classList.contains("off")) return; close(true); o.pick(b.dataset.mn); });
+  el.addEventListener("click", (e) => { const b = e.target.closest(".mn-b"); if (!b || b.classList.contains("off")) return; took = true; close(true); o.pick(b.dataset.mn); });
   el.addEventListener("keydown", (e) => {
     e.stopPropagation(); const n = B.indexOf(document.activeElement);
     if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); B[(n + (e.key === "ArrowDown" ? 1 : -1) + B.length) % B.length].focus(); }

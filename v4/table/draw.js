@@ -158,7 +158,7 @@ export function table(box, o) {
     if (hm != null && !s.order.includes(hm)) menuOff();
     const v = V = L.view(s), n = s.rows.length, G = v.group;
     inn.style.setProperty("--w", v.cols.map((c) => px(c.w)).join(" "));
-    body.style.height = px(n * ROW_H); if (noneEl) { noneEl.hidden = n > 0; const h = n ? "" : o.none(); if (h !== noneSig) { noneSig = h; noneEl.firstChild.innerHTML = h; } }   /* 같은 글이면 그대로 — 누르는 동안 단추가 갈리지 않게 */
+    body.style.height = px(n * ROW_H); if (noneEl) { const h = n ? "" : o.none(); noneEl.hidden = !h; if (h !== noneSig) { noneSig = h; noneEl.firstChild.innerHTML = h; } }   /* 같은 글이면 그대로 — 누르는 동안 단추가 갈리지 않게 */
     const hs = headHtml(v);
     if (hs !== headSig) { headSig = hs; head.innerHTML = hs; }
     head.querySelectorAll(".pin").forEach((c) => { c.style.left = px(v.cols[+c.dataset.ci].left || 0); });

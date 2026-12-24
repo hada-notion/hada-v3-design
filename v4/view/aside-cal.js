@@ -1,6 +1,6 @@
 // 보조창의 정보 옆 탭 — 본문 자리에 얹는 것 둘. 둘 다 { back() 안에서 한 단계 물러났으면 true, adds() 여기서 추가해 되돌릴 수 있는 것들, pull() 다시 읽음, day() 보던 날, hist(), undo(k), save(), editing(), left(), destroy() } 를 돌려줌. 어느 메뉴인지 모른다.
 //   asidePart(body, D, o) = 딸린 목록 · 칸 격자 하나(view/sub-list.js 의 선언 D · o 그대로)
-//   asidePage(body, open, hk) = 개별 페이지의 그 탭 그대로 — open(놓을 자리, hk) → 좁은 페이지(view/page.js). 보기 · 저장한 설정이 개별 페이지와 같고, 설정 단추는 없음(기간 넘기기 · 추가만)
+//   asidePage(body, open, hk) = 개별 페이지의 그 탭 그대로 — open(놓을 자리, hk) → 좁은 페이지(view/page.js). 보기 · 저장한 설정이 개별 페이지와 같고, 설정 · 추가 단추는 없음(기간 넘기기와 보기 바꾸기만 — 추가는 그 보기의 빈자리에서)
 //     그 안에서 줄을 열면 그 줄의 보조창이 이 보조창을 통째로 덮음(돌아가기 = 탭으로)
 // 규칙: 서버 저장소 docs/결정/화면/개별페이지-탭-설정.md(보조창의 탭 = 개별 페이지의 탭)
 import { css, style } from "../core/dom.js";
@@ -21,6 +21,9 @@ const sideCss = css`
 .sc.pages .pg-row{margin:0;height:auto}
 .sc.pages .pl{flex:1 1 100%;flex-wrap:wrap;justify-content:flex-end}   /* 칩이 자리에 안 들어가면 다음 줄로 */
 .sc.pages .pl>.pd{margin-right:auto}
+.sc.pages .pl>.sg{margin-right:0}
+.sc.pages .pd-t{min-width:var(--크기-120);padding:0 var(--간격-붙임)}
+@container (width < 30em){.sc.pages .pd{gap:0}.sc.pages .pd-t{font-size:var(--글자-14);padding:0}.sc.pages .pd .pg-pb{width:var(--크기-28)}.sc.pages .pd .st-b{padding:0 var(--간격-기본)}.sc.pages .pl>.sg{flex:1 0 100%}.sc.pages .pl>.sg>button{flex:1}}   /* 좁은 보조창 = 보기 단추를 아랫줄에 꽉 차게 */
 .sc.pages .pv-tab.list{padding-left:0}
 .sc.pages .bd-in{padding-inline:var(--간격-칸여백);box-sizing:border-box}
 .sc.pages .bd.gal .bd-gr{grid-template-columns:repeat(2,minmax(0,1fr))}

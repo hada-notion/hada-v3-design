@@ -91,6 +91,9 @@ button.cx-n:hover{background:var(--회색-2)}
 [data-vw="phone"] .cs-l{padding:var(--간격-붙임) var(--간격-묶음) var(--간격-묶음) 0}
 .cx-y{flex:1 0 auto;min-height:var(--크기-44);display:grid;grid-template-columns:var(--크기-56) minmax(0,1fr);border-bottom:var(--선-구분)}   /* 연간: 한 달이 한 줄, 일정이 많은 달은 늘어남 */
 .cx-y>b{padding:var(--간격-기본) 0 0 var(--간격-칸여백);border-right:var(--선-구분);font-size:var(--글자-14);font-weight:var(--굵기-600);color:var(--회색-9)}
+.cx[data-part="연간"]{overflow-x:auto}
+.cx-y{min-width:calc(var(--크기-56) + var(--크기-20)*31);box-sizing:border-box}   /* 좁은 보조창 = 숫자가 겹치지 않는 폭을 지키고 옆으로 밀어 봄 */
+.cx-y>b{position:sticky;left:0;z-index:var(--층-겹침);background:var(--회색-1)}
 .cx-y .cx-w{border-bottom:0;min-height:0;grid-template-rows:var(--크기-24);row-gap:var(--간격-2);padding-bottom:var(--간격-붙임)}
 .cx-y .cx-c{padding:var(--간격-2) 0 0;text-align:center}
 .cx-y .cx-n{width:var(--크기-20);height:var(--크기-20);font-size:var(--글자-12)}
@@ -169,7 +172,7 @@ export const yearHtml = (o) => '<div class="cx" data-part="연간">' + Array.fro
 }).join("") + "</div>";
 export function agendaHtml(o) {
   const M = new Map(); o.E.filter((e) => e.to >= o.from && e.from <= o.to).forEach((e) => { const d = e.from < o.from ? o.from : e.from; M.set(d, (M.get(d) || []).concat(e)); });
-  return '<div class="cx" data-part="목록">' + none(o) + [...M].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([d, L]) => '<div class="cx-r"><div class="cx-rd' + (d === o.today ? " today" : hue(dow(d))) + '">' + Number(d.slice(5, 7)) + "월 " + Number(d.slice(8)) + "일<small>" + DOW[dow(d)] + "요일" + (d === o.today ? " · 오늘" : "") + '</small></div><div class="cx-rl">' + onDay(L, d).map((e) => block(e, "", "", "<i>" + esc(e.open ? md(e.from) + " –" : e.to > e.from ? md(e.from) + "–" + md(e.to) : hours(e, 2) || "시간 없음") + "</i>" + face(e, "") + (String(e.title).split(" · ").includes(e.sub) ? "" : "<em>" + esc(e.sub) + "</em>"))).join("") + "</div></div>").join("") + "</div>";
+  return '<div class="cx" data-part="목록">' + none(o) + [...M].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([d, L]) => '<div class="cx-r"><div class="cx-rd' + (d === o.today ? " today" : hue(dow(d))) + '">' + Number(d.slice(5, 7)) + "월 " + Number(d.slice(8)) + "일<small>" + DOW[dow(d)] + "요일" + (d === o.today ? " · 오늘" : "") + '</small></div><div class="cx-rl">' + onDay(L, d).map((e) => block(e, "", "", "<i>" + esc(e.open ? md(e.from) + " –" : e.to > e.from ? md(e.from) + "–" + md(e.to) : hours(e, 2) || "시간 없음") + "</i>" + face(e, "") + (String(e.title).split(" · ").includes(e.sub) ? "" : "<em>" + esc(e.sub) + "</em>"))).join("") + "</div></div>").join("") + (o.tail || "") + "</div>";
 }
 export const listHtml = (title, E) => '<div class="cx-pt">' + esc(title) + '<button type="button" class="pg-pb" data-pg="popx" aria-label="닫기" title="닫기">' + icon("x", 16, 2) + '</button></div><div class="cx-pl">' + E.map((e) => block(Object.assign({}, e, { card: false }), "", "", bar(e, "", 2))).join("") + "</div>";
 export const dayName = (d) => Number(d.slice(5, 7)) + "월 " + Number(d.slice(8)) + "일 (" + DOW[dow(d)] + ")";
