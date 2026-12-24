@@ -282,7 +282,7 @@ await t('인쇄: 학생 한 명 = 정보 줄과 학적 · 보호자까지 한 �
   await page.waitForSelector('.pr-p.card'); const x = await page.innerText('.pr-p'); for (const w of ['예시 하나', '010-0000-0009', '하다중학교', '예시 1관 ', '예시 사용자'].map((w) => w.trim())) yes(x.includes(w), w); await shot('print');
 });
 await t('자리 상태: 늦게 오면 불러오는 중 · 못 읽으면 까닭과 다시 읽기 · 비면 안내', async () => {
-  await how({ slice: '권한이 없습니다' }); await page.evaluate(() => { F.wait = 700; F.open(); }); await wait(50); eq(await page.locator('.st-l').getAttribute('aria-label'), '불러오는 중'); await wait(500); await shot('loading');
+  await how({ slice: '권한이 없습니다' }); await page.evaluate(() => { F.tabs = true; F.wait = 700; F.open(); }); await wait(50); eq(await page.locator('.st-l').getAttribute('aria-label'), '불러오는 중'); await wait(500); await shot('loading');
   await page.waitForSelector('.st'); eq(await page.locator(M + '.st').innerText(), '목록을 읽지 못했습니다\n권한이 없습니다\n다시 읽기'); await shot('error'); await how(null); await page.evaluate(() => { F.wait = 0; Object.keys(F.DB).forEach((id) => F.OUT.add(id)); });
   await page.click(M + '.st-b'); await page.waitForSelector(M + '.tb-end .st'); yes((await page.innerText(M + '.st')).startsWith('신규문의 학생이 없습니다'), '빈 안내'); await shot('empty');
 });
