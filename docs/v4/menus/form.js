@@ -3,12 +3,12 @@
 //     H = { rows(보기, 기간) → Promise([줄] | null), list(목록) → 선택지, face(보기, 줄) → 표지, me 내 직원 id }
 //   startOf(처음 값, 열 선언, { me(열) , day }) → 화면 값. 말: today · yesterday(어제) · now · me · tab · at(누른 날짜, 없으면 보는 날) · { is 값 } — { of 다른 항목 }은 부르는 쪽이 따라가게 함
 // 꼴의 원본: 서버 저장소 docs/화면-창구-연결.md 판 160(ask · make) · 161(start · list · opts · 금액)
-import { condOf } from "../core/cond.mjs?v=74c39b65";
-import { josa } from "../core/josa.mjs?v=74c39b65";
-import { dayOf, step, ymd } from "../core/span.mjs?v=74c39b65";
-import { CODEC, cellText } from "../server/rows.mjs?v=74c39b65";
-import { subWin } from "../view/sub-win.js?v=74c39b65";
-import { columns } from "./fields.mjs?v=74c39b65";
+import { condOf } from "../core/cond.mjs?v=250b06ea";
+import { josa } from "../core/josa.mjs?v=250b06ea";
+import { dayOf, step, ymd } from "../core/span.mjs?v=250b06ea";
+import { CODEC, cellText } from "../server/rows.mjs?v=250b06ea";
+import { subWin } from "../view/sub-win.js?v=250b06ea";
+import { columns } from "./fields.mjs?v=250b06ea";
 
 const at = (x, k) => cellText(x.cells[k]), nameOf = (x) => at(x, "제목") || at(x, "이름"), z2 = (n) => String(n).padStart(2, "0"), WON = /금액|숫자/;
 const dated = (f, x) => { const n = nameOf(x), d = f.dates && dayOf(at(x, f.dates.col)).replace(/-/g, "."); return !d || n.includes(d) ? n : d + " " + n; };   /* 날짜로 고르는 줄은 언제인지 보이게 */
@@ -35,7 +35,7 @@ export async function askForm(H, o) {
   const get = (k) => V[k], shows = (c) => condOf(c.when)(get), seen = () => cols.filter(shows), field = (k) => F.find((f) => f.key === k), empty = (k) => String(V[k] == null ? "" : V[k]).trim() === "" || V[k] === false;
   /* 고른 줄에서 오는 값: fill = 고르면 넣어 주는 값 · max = 넘을 수 없는 값 */
   const from = (col) => { const f = seen().map((c) => field(c.key)).find((q) => q.pick && picked[q.key].some((x) => x.cells[col])), x = f && picked[f.key].find((r) => r.row === V[f.key]); return x ? { t: at(x, col), name: nameOf(x) } : null; };
-  function save(k, v) { const was = F.filter((f) => f.fill).map((f) => [f, (from(f.fill) || {}).t]), old = V[k]; V[k] = v; was.forEach(([f, t]) => { const n = from(f.fill); if (n && f.key !== k && (empty(f.key) || V[f.key] === t)) V[f.key] = n.t; }); F.forEach((f) => { if (f.start && f.start.of === k && (empty(f.key) || V[f.key] === old)) V[f.key] = v; }); w.refresh(); }
+  function save(k, v) { const was = F.filter((f) => f.fill).map((f) => [f, (from(f.fill) || {}).t]), old = V[k]; V[k] = v; const S = field(k), got = S && S.sets && v && picked[k] && picked[k].find((x) => x.row === v); if (S && S.sets) Object.entries(got ? S.sets : Object.fromEntries((S.clears || []).map((c) => [c, ""]))).forEach(([c, x]) => { if (c in V) V[c] = got ? at(got, x).replace(/-/g, ".") : ""; }); was.forEach(([f, t]) => { const n = from(f.fill); if (n && f.key !== k && (empty(f.key) || V[f.key] === t)) V[f.key] = n.t; }); F.forEach((f) => { if (f.start && f.start.of === k && (empty(f.key) || V[f.key] === old)) V[f.key] = v; }); w.refresh(); }
   function out() {
     const v = {}, t = {};
     for (const c of seen()) { const f = field(c.key), x = V[c.key], a = typeof c.as === "string" ? CODEC[c.as] : c.as; if (empty(c.key)) continue; const z = a && a.to ? a.to(x) : { v: x }; if (z.why) return { why: c.label + " · " + z.why }; v[c.key] = o.numbers && WON.test(f.kind || "") ? Number(z.v) : z.v; t[c.key] = x; }

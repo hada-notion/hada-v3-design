@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>입력기 ④ 날짜 판 — 눌러 보는 시험 쪽</title>
-<link rel="stylesheet" href="../../../values/values.css?v=74c39b65">
+<link rel="stylesheet" href="../../../values/values.css?v=250b06ea">
 <style>body{margin:0;font-family:var(--글꼴-기본)}.box{width:420px;padding:var(--간격-24);margin:var(--간격-24)}.cell{position:relative;margin-bottom:var(--간격-20)}.gap{height:260px}</style></head><body>
 <!-- 꼴마다 한 칸(모양은 도면이 아님 — 작동만 봄). 값은 예시. v4 폴더를 뿌리로 하는 작은 서버로 연다(board.browser.mjs 가 그렇게 엶) -->
 <div class="box" id="box"></div>
 <script type="module">
-import { dateInput } from '../draw.js?v=74c39b65';
-import { mateOf } from '../logic.mjs?v=74c39b65';
+import { dateInput } from '../draw.js?v=250b06ea';
+import { mateOf } from '../logic.mjs?v=250b06ea';
 const ROWS = { date: { kind: '날짜', v: '2027.01.04' }, datetime: { kind: '날짜시각', v: '2027.01.04 14:30' }, range: { kind: '날짜', end: true, v: '2027.01.04-01.08' }, one: { kind: '날짜', end: true, v: '2027.01.04' }, span: { kind: '날짜시각', end: true, v: '' },
   from: { kind: '날짜', v: '2026.11.02', pair: { side: '시작', key: 'to' } }, to: { kind: '날짜', v: '2027.02.26', pair: { side: '종료', key: 'from' } }, day: { kind: '날짜', v: '', pair: { side: '날짜', key: 'clock' } }, clock: { kind: '시각', v: '14:30', pair: { side: '시각', key: 'day' } },
   month: { kind: '달', v: '2027.01' }, time: { kind: '시각', v: '14:30', step: 10 }, low: { kind: '날짜', v: '2027.01.04' } };

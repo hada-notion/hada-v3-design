@@ -8,9 +8,9 @@
 //   눌림 이름(data-vp): sortcol(data-i 그 단계의 열을 다음 열로) · sortdir(data-i) · sortdel(data-i) · sortpick(data-k 열) · sortadd · sortclear · group(data-k 열 · 빈 값 = 그룹화 없음) · eye(data-k 열) · showall · hideall
 // 원본: tools/parts/tpl/tool-sort.html(폭 320 · 단계 줄 32 · 차례 단추 72 · 빈 정렬 = 바로 칸 고르기 · + 정렬 추가 · 초기화) · tool-group.html(폭 280 · 줄 36 · 동그라미 16 · 줄 끝 'n단계') · tool-eye.html(폭 300 · 줄 32 · 눈 단추 28 · 모두 보이기 · 모두 숨기기) · 값 = tools/menus/parts/core/06-js.txt(sRows · sPick · gOpts · eRows)
 //   원본과 다르게 한 곳: 숨기기 판의 끄는 손잡이(순서 바꾸기)와 판 안 속성 찾기 칸은 아직 없음 — 열 순서는 표의 열 머리를 끌어 바꾼다
-import { css, esc } from "../core/dom.js?v=74c39b65";
-import { icon } from "../icons/icon.js?v=74c39b65";
-import { seg, segCss } from "./seg.js?v=74c39b65";
+import { css, esc } from "../core/dom.js?v=250b06ea";
+import { icon } from "../icons/icon.js?v=250b06ea";
+import { seg, segCss } from "./seg.js?v=250b06ea";
 export const viewPopCss = segCss + css`
 .vp{position:absolute;z-index:var(--층-팝오버);right:var(--pop-x);top:100%;max-height:calc(100vh / var(--hz,1) - var(--pop-y) - var(--간격-12));overflow-y:auto;margin-top:var(--간격-1);overscroll-behavior:contain;box-sizing:border-box;background:var(--회색-1);border-radius:var(--모서리-4);box-shadow:var(--그림자-메뉴);padding:var(--간격-묶음);display:flex;flex-direction:column;gap:var(--간격-칸여백);color:var(--회색-9)}
 [data-vw="phone"] .vp{right:var(--간격-기본);max-width:calc(100% - 2 * var(--간격-기본))}   /* 화면 안에 다 보이게 */
@@ -82,6 +82,9 @@ export const hidePop = (o) => '<div class="vp-eh" data-nf><span class="vp-et">�
     : '<button type="button" class="vp-eye" data-vp="eye" data-k="' + esc(r.key) + '" aria-pressed="' + (r.on ? "true" : "false") + '" aria-label="' + esc(r.label + (r.on ? " 숨기기" : " 표시")) + '" title="' + esc(r.label + (r.on ? " 숨기기" : " 표시")) + '">' + icon(r.on ? "eye" : "eyeoff", 18, 2) + "</button>") + "</div>").join("");
 /* 줄 보기의 자리 고르기: 자리마다 놓인 항목 하나. 자리를 누르면 항목 목록(다른 자리에 있는 항목은 자리 이름을 붙임 — 고르면 옮겨 옴) */
 export const slotLine = (label, say, k) => '<div class="vp-slot"><span>' + esc(label) + '</span><button type="button" class="vp-sb" data-vp="slot" data-k="' + k + '"><span class="vp-el">' + esc(say) + "</span>" + icon("down", 14) + "</button></div>";
+/* 달력 블록의 색 자리(대표 261224) — 두 캘린더가 같은 이름을 씀 */
+export const TINT_SLOTS = [{ k: "band", label: "띠색" }, { k: "fill", label: "바탕색" }];
+export const tintRows = (now, name) => '<div data-nf><div class="vp-h">블록 색</div>' + TINT_SLOTS.map((x) => slotLine(x.label, now[x.k] ? name(now[x.k]) : "없음", x.k)).join("") + '<div class="vp-hr"></div></div>';
 export function slotPop(o) {
   const where = (k) => { const s = o.slots.find((x) => o.now[x.k] === k); return s ? s.label : ""; }, say = (v) => (v === "*" ? "아이콘" : v ? o.name(v) : "없음"), s = o.at && o.slots.find((x) => x.k === o.at);
   const row = (k, label, note, find) => '<button type="button" class="vp-pb" ' + (find ? 'data-n="' + esc(label) + '"' : "data-nf") + ' data-vp="slotpick" data-k="' + esc(k) + '">' + esc(label) + (note ? '<span class="vp-lv note">' + esc(note) + "</span>" : "") + "</button>";
@@ -104,7 +107,7 @@ export const GROUPS = [["표", "table", [["표", "기본"], ["교차", "교차"]
 export const layoutPop = (o) => {
   const known = GROUPS.flatMap(([, , L]) => L.map(([k]) => k)), why = o.why || {}, all = o.list.filter((k) => !known.includes(k)).map((k) => [k, LAY[k], [[k, k]]]).concat(GROUPS).map(([k, ic, L]) => ({ name: k, ic, L: L.filter(([k]) => o.list.includes(k)), no: why[L[0][0]] })).filter((g) => g.L.length || g.no), mine = (g) => g.L.some(([k]) => k === o.cur), at = all.find(mine), none = all.filter((g) => !g.L.length);
   return (o.dash ? '<div class="vp-h">레이아웃</div>' + seg({ label: "레이아웃", wide: true, list: [[o.base, "데이터베이스"], [o.dash, "대시보드"]], cur: o.cur === o.dash ? o.dash : o.base, act: 'data-vp="layout"' }) + HR : "") +
-    (o.dash && o.cur === o.dash ? '<div class="vp-note">필터 · 정렬 · 크기는 카드마다 오른쪽 위 설정 단추에서 고릅니다.</div>' : cards(all.map((g) => big(g.L.length ? act("layout", mine(g) ? o.cur : g.L[0][0]) : "", g.ic, g.name, mine(g), !g.L.length))) +
+    (o.dash && o.cur === o.dash ? '<div class="vp-note">필터 · 정렬 · 크기는 카드마다 오른쪽 위 설정 단추에서 고릅니다.</div>' : cards(all.map((g) => big(g.L.length ? act("layout", mine(g) ? o.cur : g.L[0][0]) : "", g.ic, (o.names || {})[g.name] || g.name, mine(g), !g.L.length))) +
       (at && at.L.length > 1 ? subs(at.name, at.L.map(([k, t]) => (k === "갤러리" ? small(act("ratio", t), t, t === o.ratio, LAY[k]) : small(act("layout", k), t, k === o.cur, LAY[k])))) : "") + none.map((g) => '<div class="vp-note low">' + g.name + " · " + g.no + "</div>").join("") +
       (o.more || []).map((x) => HR + '<div class="vp-h">' + x.title + (x.note ? "<i>" + x.note + "</i>" : "") + "</div>" + subs(x.title, x.list.map(([v, t]) => small(act("way", v, x.k), t, v === x.cur)))).join("") +
       (o.cur === "목록" || o.cur === "카드" ? HR + '<div class="vp-note">앞 칸 · 뒷 칸은 숨기기에서 고릅니다.</div>' : "")) + movedLine(o.moved);

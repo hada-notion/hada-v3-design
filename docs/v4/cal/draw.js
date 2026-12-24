@@ -1,16 +1,16 @@
 // 캘린더 그리기 — 월간 · 주간 한 장씩. 값을 받아 글만 돌려준다(어느 메뉴인지 모른다). 계산 = logic.mjs
 //   monthHtml({ day 보는 날짜, today, at 키로 옮긴 날짜(테), E 일정들, max 한 칸에 보일 줄 수, L 보기 설정(look.mjs — 보이는 요일 · 주 · 시간 표기 · 기간 날짜) }) · weekHtml({ day, today, at, now 지금 분, E, max 시각 없는 줄 수, L, join 겹치면 묶을 일정인가 · name 묶음 이름 · mix 색이 섞인 묶음의 tone }) → 글
-//     일정 = logic.mjs 의 것 + { id, title, more 흐린 글, tone [바탕, 글자, 띠] 값 이름, off 휴강 } · listHtml(제목, 일정들) → '+n개 더보기' 판
+//     일정 = logic.mjs 의 것 + { id, title, more 흐린 글, tone [바탕, 글자, 띠] 값 이름(inputs/pick-board/draw.js blockTone), off 휴강 } · listHtml(제목, 일정들) → '+n개 더보기' 판
 //   stackHtml({ days, E, today }) 날마다 위아래로 쌓기(시간순, 줄을 맞추지 않음) · pile(일정들, 흐린 글도 적는가) 쌓은 카드들
 //   yearHtml({ day, today, at, E, max 한 달에 보일 줄 수 }) 달마다 한 줄 · 가는 막대 · agendaHtml({ from, to 보는 기간, today, at, E, none }) 날짜마다 한 묶음 — 기간 앞에서 이어진 일정은 첫날에
 //     none = 머리 아래 한 줄(목록의 빈 말 · 찾는 중의 안내 — 월간 · 주간은 빈 칸으로 알 수 있어 없음, 대표 261223) · 눌림 이름(data-pg): day(data-day) 날짜 숫자 → 그 날 하루(still = 단추 아님) · ev(data-id) 일정 · bundle(data-id) 묶음 · more(data-day) 더보기
 // 모양 원본: tools/parts/tpl/cal-month.html · cal-week.html(왼쪽 띠 3 + 연한 바탕 · 제목 굵게 · 날짜 동그라미 24 · 시각 칸 64 · 이어지는 막대 ‹ ›) · tools/menus/parts/cal-lib.js
 // 규칙: 겹침 = 주간 나란히(통합일정의 수업은 하나로 묶음 — 대표 261223) · 월간 넘침 = '+n개 더보기' · 타임라인 0~24시가 화면에 가득(서버 저장소 docs/결정/화면/캘린더-눈금-간격.md) · 띠 + 바탕, 점 없음
-import { css, esc } from "../core/dom.js?v=74c39b65";
-import { N } from "../values/values.js?v=74c39b65";
-import { icon } from "../icons/icon.js?v=74c39b65";
-import { span, step, weekday } from "../core/span.mjs?v=74c39b65";
-import { HOUR, clock, hourSpan, lanes, monthWeeks, onDay, split, weekOf } from "./logic.mjs?v=74c39b65";
+import { css, esc } from "../core/dom.js?v=250b06ea";
+import { N } from "../values/values.js?v=250b06ea";
+import { icon } from "../icons/icon.js?v=250b06ea";
+import { span, step, weekday } from "../core/span.mjs?v=250b06ea";
+import { HOUR, clock, hourSpan, lanes, monthWeeks, onDay, split, weekOf } from "./logic.mjs?v=250b06ea";
 
 export const calCss = css`
 .cx{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;overflow-y:auto}   /* 아래 끝까지 가득 */
@@ -40,7 +40,6 @@ button.cx-n:hover{background:var(--회색-2)}
 .cx-ev:hover{filter:brightness(.97)}
 .cx-ev:focus-visible{outline:none}
 .cx-ev:is(.on,:focus-visible)::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 var(--선-굵게) var(--강조)}
-.cx-ev span>svg{margin-right:var(--간격-붙임);vertical-align:-.1em;color:var(--ink)}
 .cx-ev b{font-weight:var(--굵기-600)}
 .cx-ev i{font-style:normal;font-weight:var(--굵기-500);color:var(--회색-8)}
 .cx-ev.off b{text-decoration:line-through;color:var(--회색-6)}
@@ -73,7 +72,7 @@ button.cx-n:hover{background:var(--회색-2)}
 .cx-l::before{content:"";position:absolute;left:calc(var(--간격-붙임) * -1);top:calc(var(--간격-붙임) * -1);width:var(--크기-7);height:var(--크기-7);border-radius:var(--모서리-원);background:var(--캘린더-지금선)}
 .cx-k{position:absolute;top:calc(var(--s) * 100%);height:calc((var(--e) - var(--s)) * 100% - var(--선-1));left:calc(var(--i) / var(--n) * 100% + min(var(--간격-3), 10% / var(--n)));width:calc(100% / var(--n) - min(var(--간격-6), 20% / var(--n)));padding:var(--간격-붙임) min(var(--간격-붙임), 10% / var(--n)) 0 min(var(--간격-칸여백), 30% / var(--n));line-height:1.4;word-break:break-all;display:flex;align-items:flex-start}   /* 많이 겹치면 여백부터 줄여 옆 날로 넘어가지 않게 */
 .cx-k b{font-weight:var(--굵기-700)}
-.cx-k>span{min-width:0}   /* 둘째 줄이 길어도 이름은 카드 너비에서 줄바꿈 */
+.cx-k>span{min-width:0;overflow:hidden;max-height:max(1lh,round(down,100cqh,1lh))}   /* 둘째 줄이 길어도 이름은 카드 너비에서 줄바꿈 · 낮은 칸은 줄이 반만 보이지 않게 아랫줄부터 통째로 뺌: 이름 > 담당 > 시각(대표 261224) */
 .cx-k i{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .cx-k{container-type:size}
 @container (height < 1.3em){.cx-k span{margin-top:calc(var(--간격-3) * -1)}}   /* 한 줄도 안 되게 낮으면 위 여백을 줄여 이름이 잘리지 않게 */
@@ -123,15 +122,14 @@ button.cx-n:hover{background:var(--회색-2)}
 .cx-pl i{margin-left:var(--간격-기본)}
 `;
 export const DOW = ["일", "월", "화", "수", "목", "금", "토"], dow = weekday;
-const hue = (n) => (n === 0 ? " sun" : n === 6 ? " sat" : ""), num = (d, o, go) => (go ? '<button type="button" data-pg="day" data-day="' + d + '" title="하루 보기" aria-label="' + dayName(d) + ' 하루 보기"' : "<span") + ' class="cx-n' + (d === o.today ? " now" : hue(dow(d))) + (d === o.at ? " at" : "") + '">' + Number(d.slice(8)) + (go ? "</button>" : "</span>");
+const hue = (n) => (n === 0 ? " sun" : n === 6 ? " sat" : ""), num = (d, o, go) => o.bare ? "" /* 날짜 없는 한 주 */ : (go ? '<button type="button" data-pg="day" data-day="' + d + '" title="하루 보기" aria-label="' + dayName(d) + ' 하루 보기"' : "<span") + ' class="cx-n' + (d === o.today ? " now" : hue(dow(d))) + (d === o.at ? " at" : "") + '">' + Number(d.slice(8)) + (go ? "</button>" : "</span>");
 const none = (o) => (o.none ? '<div class="cx-e" role="status">' + esc(o.none) + "</div>" : "");   /* 판은 지우지 않고 머리 아래 한 줄 */
 /* 주를 넘는 막대(대표 261223): 띠는 시작하는 주에만, 이어지는 쪽에 띠 색 화살표와 기간 — 시작 줄은 '~끝', 이어진 줄은 '시작 – 끝' */
 const md = (d) => d.slice(5).replace("-", "."), term = (b, how) => (!how ? "" : b.e.open ? md(b.e.from) + " –" : how === 2 && !b.prev && !b.next && b.e.to > b.e.from ? md(b.e.from) + " – " + md(b.e.to) : b.prev ? md(b.e.from) + " – " + md(b.e.to) : b.next ? "~" + md(b.e.to) : "");
 /* 막대 = 제목 + 시각 · 시간 칸 블록 = 제목 아래 시각 */
 const hours = (e, how) => (!how || e.s == null ? "" : clock(e.s) + (how === 2 && e.e != null ? "–" + clock(e.e) : ""));
-const pic = (e) => (e.art ? icon(e.art, 12, 2.2) : "");   /* 제목 앞 그림 하나(대표 261224) */
-const bar = (e, t, how) => "<span>" + pic(e) + "<b>" + esc(e.title) + "</b>" + [hours(e, how), e.more, t].filter(Boolean).map((x) => "<i>" + esc(x) + "</i>").join("") + "</span>";
-const face = (e, time) => "<span>" + pic(e) + "<b>" + esc(e.title) + "</b>" + [e.more, time].filter(Boolean).map((t) => " <i>" + esc(t) + "</i>").join("") + "</span>";
+const bar = (e, t, how) => "<span><b>" + esc(e.title) + "</b>" + [hours(e, how), e.more, t].filter(Boolean).map((x) => "<i>" + esc(x) + "</i>").join("") + "</span>";
+const face = (e, time) => "<span><b>" + esc(e.title) + "</b>" + [e.more, time].filter(Boolean).map((t) => " <i>" + esc(t) + "</i>").join("") + "</span>";
 /* 끌어 늘리는 끝: 시간 칸의 블록 = 위 · 아래, 막대 = 첫 날 · 마지막 날(이어진 쪽은 없음) */
 const end = (k, on) => (on ? '<i class="cx-z" data-z="' + k + '"></i>' : "");
 const ends = (e, kind) => (kind === "cx-k" ? end("s", e.grab.time) + end("e", e.grab.stop) : e.grab.days ? end("s", !/ prev/.test(kind)) + end("e", !/ next/.test(kind)) : "");
@@ -157,7 +155,7 @@ export function weekHtml(o) {
 export function band(week) { const w = week.querySelector(".cx-w"), t = week.lastChild, n = t.style.getPropertyValue("--hours"); if (!w) return; const h = t.offsetHeight > n * N["크기-20"] ? (t.offsetHeight + w.offsetHeight) / (+n + 1) : N["크기-20"]; w.style.minHeight = h + "px"; w.style.setProperty("--h", h + "px"); w.style.setProperty("--lines", h < N["크기-40"] ? 1 : 2); }   /* 칸이 낮으면 이름은 한 줄로 */
 /* 눈금 사이 높이는 그대로 두고 단계만 바뀜 = 60분일 때의 높이(24시간이 화면에 가득)를 단계만큼 늘림 */
 export function tall(week, gap) { const t = week.lastChild; t.style.minHeight = ""; if (gap < HOUR) t.style.minHeight = (t.offsetHeight * HOUR) / gap + "px"; }
-export const pile = (E, more) => E.slice().sort((a, b) => a.s - b.s || a.e - b.e || a.title.localeCompare(b.title, "ko")).map((e) => block(e, "cx-q", "", "<span><i>" + esc(hours(e, 2)) + "</i>" + pic(e) + "<b>" + esc(e.title) + "</b>" + (more && e.more ? "<i>" + esc(e.more) + "</i>" : "") + "</span>")).join("");
+export const pile = (E, more) => E.slice().sort((a, b) => a.s - b.s || a.e - b.e || a.title.localeCompare(b.title, "ko")).map((e) => block(e, "cx-q", "", "<span><i>" + esc(hours(e, 2)) + "</i><b>" + esc(e.title) + "</b>" + (more && e.more ? "<i>" + esc(e.more) + "</i>" : "") + "</span>")).join("");
 export const stackHtml = (o) => '<div class="cs" data-part="요일별"' + grid(o.days.length) + ">" + o.days.map((d) => { const L = onDay(o.E, d); return '<div class="cs-d"><div class="cx-d' + hue(dow(d)) + '">' + DOW[dow(d)] + num(d, o) + "<small>" + L.length + '건</small></div><div class="cs-l">' + pile(L, true) + "</div></div>"; }).join("") + "</div>";
 /* 주간에서 그 시각의 높이(0 ~ 1) · 높이의 시각: t = 시간 판(.cx-t) */
 export const hourPos = (t, m) => (m - t.dataset.from) / (t.dataset.to - t.dataset.from);

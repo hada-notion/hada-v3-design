@@ -5,14 +5,14 @@
 //   editor(옵션, 목록들, 바뀜) → 고르기 판의 edit(색 · 순서) 또는 null — 목록이 여럿이면 바뀐 값이 든 목록만 고침. TOP = 분류의 목록, TAG = 분류마다 세부의 목록
 //   통합캘린더 줄에는 분류가 없어 줄이 온 표로 나눈다(8분류의 뜻 = 서버 저장소 docs/결정/제품/일정-분류-8가지.md). 세부 · 시각은 메뉴 목록(TWIN)을 같이 읽어 맞춤
 //   색 = 옵션 한 곳(docs/결정/화면/일정-세부-색-한-곳.md). 옵션에 색이 없는 세부 = 그 분류에서 안 쓴 색을 옵션 차례 → REST 차례로(보이는 일정과 상관없이 늘 같음)
-import { idsOf, plainText } from "../server/rows.mjs?v=74c39b65";
-import { spare } from "../server/options.mjs?v=74c39b65";
-import { hues } from "../menus/hues.mjs?v=74c39b65";
-import { dayOf } from "../core/span.mjs?v=74c39b65";
-import { rowLooks } from "../server/row-looks.mjs?v=74c39b65";
-import { minutes } from "./logic.mjs?v=74c39b65";
+import { idsOf, plainText } from "../server/rows.mjs?v=250b06ea";
+import { spare } from "../server/options.mjs?v=250b06ea";
+import { hues } from "../menus/hues.mjs?v=250b06ea";
+import { dayOf } from "../core/span.mjs?v=250b06ea";
+import { rowLooks } from "../server/row-looks.mjs?v=250b06ea";
+import { minutes } from "./logic.mjs?v=250b06ea";
 
-const ALL = "통합캘린더", OPTS = "옵션항목", SLOTS = "시간표목록", SLOT_HOME = "클래스/시간표", CLASS = "클래스목록", LINKS = "블록학생", NONE = "클래스 없음", MIXED = "회색", MADE = "lesson_event_kind"; export const ONCE = [SLOTS, CLASS, "영역목록"], STUDENTS = [LINKS];   /* 기간으로 나누지 않고 통째로 읽는 보기 */
+const ALL = "통합캘린더", OPTS = "옵션항목", SLOTS = "시간표목록", SLOT_HOME = "클래스/시간표", CLASS = "클래스목록", LINKS = "블록학생", NONE = "클래스 없음", MIXED = "회색", MADE = "lesson_event_kind", SEASON = "시즌목록"; export const ONCE = [SLOTS, CLASS, "영역목록", SEASON], STUDENTS = [LINKS];   /* 기간으로 나누지 않고 통째로 읽는 보기 */
 const TOPS = { "학원": "파랑", "업무": "갈색", "근무": "빨강", "학생": "초록", "학사": "보라", "수업": "주황", "재무": "노랑", "발송": "분홍" };
 const FIRST = ["학원", "업무", "학사"];   /* 통합일정에서 처음 켜진 분류(대표 261219) */
 const FROM = { students: "학생", records: "학생", enrollments: "학생", enrollment_pauses: "학생", student_schools: "학생", school_events: "학사", exam_notes: "학사", lessons: "수업", timetables: "수업", work_logs: "근무", leave_requests: "근무", staff_leaves: "근무", class_charges: "재무", enrollment_adjusts: "재무", month_adjusts: "재무", payments: "재무", cash_entries: "재무" };
@@ -35,7 +35,7 @@ export function withClasses(O, call, icon = "") {   /* icon = 클래스 메뉴�
   let on = [], off = [], last = {};
   function learn(got) { last = got; const at = (x, k) => plainText(x.cells[k]), H = hues({ all: (v) => rowsOf(got[v]), at }), L = rowsOf(got[CLASS]).map((x) => ({ v: at(x, "이름"), t: at(x, "이름"), c: H.by(CLASS, x.row) || MIXED, mark: H.artBy(CLASS, x.row) || icon, icon: at(x, "아이콘"), art: H.artBy(CLASS, x.row), id: x.row, end: at(x, "종강") === "true" })); on = L.filter((x) => !x.end); off = L.filter((x) => x.end); }
   return Object.assign({}, O, {
-    learn, mark: (top, v) => (top === "수업" && v !== NONE ? (on.concat(off).find((x) => x.v === v) || { mark: icon }).mark : ""), art: (top, v) => ((top === "수업" ? on.concat(off) : O.of(TAG[top]).concat(O.off(TAG[top]))).find((x) => x.v === v) || {}).art || "",
+    learn, mark: (top, v) => (top === "수업" && v !== NONE ? (on.concat(off).find((x) => x.v === v) || { mark: icon }).mark : ""), art: (top, v) => (top === "수업" && (on.concat(off).find((x) => x.v === v) || {}).art) || "",
     of: (k) => (k === CLASS ? on : O.of(k)), off: (k) => (k === CLASS ? off : O.off(k)), edit: (k, closed, done) => (k === CLASS ? rowLooks(call, rowsOf(last[CLASS]), () => { learn(last); done(); }) : O.edit(k, closed, done)),
   });
 }
@@ -51,7 +51,7 @@ const rowsOf = (r) => (r && r.ok ? r.rows : []), get = (x) => (k) => plainText(x
 export const tops = (O) => { const L = O.of(TOP).filter((o) => TOPS[o.v]), c = Object.fromEntries(L.map((o) => [o.v, o.c])); return [...new Set(L.map((o) => o.v).concat(Object.keys(TOPS)))].map((v) => ({ v, t: v, c: c[v] || TOPS[v] })); };
 /* 분류 하나의 세부들 — 옵션 순서 → REST 차례 → 그 밖(이름 차례): Map(이름 → { v, t, c, on 늘 고를 수 있는가 — 쓰는 옵션, 목록이 없는 분류면 REST 모두 }) */
 const kinds = (O, E) => { const memo = {}; return (top) => memo[top] ||= (() => {
-  const on = O.of(TAG[top]), used = on.map((o) => o.c).filter(Boolean), M = new Map(), add = (v, c, live) => { const mark = O.mark && O.mark(top, v), art = !mark && O.art && O.art(top, v), pic = art && O.of(TAG[top]).find((o) => o.v === v); M.has(v) || M.set(v, Object.assign({ v, t: v, c: c || (top === "수업" ? MIXED : spare(used)), on: !!live }, mark && { mark }, art && { art }, pic && { icon: pic.icon })); };
+  const on = O.of(TAG[top]), used = on.map((o) => o.c).filter(Boolean), M = new Map(), add = (v, c, live) => { const mark = O.mark && O.mark(top, v); M.has(v) || M.set(v, Object.assign({ v, t: v, c: c || (top === "수업" ? MIXED : spare(used)), on: !!live }, mark && { mark })); };
   on.forEach((o) => add(o.v, o.c, true)); O.off(TAG[top]).forEach((o) => o.c && add(o.v, o.c));
   (REST[top] || []).forEach((v) => add(v, "", !on.length)); [...new Set(E.filter((e) => e.top === top).flatMap(subList))].sort().forEach((v) => add(v)); return M;
 })(); };
@@ -62,7 +62,8 @@ export const subList = (e) => e.subs || [e.sub];
 function classed(at, names, made, sum, many) {
   const L = idsOf(at("클래스ids") || at("클래스id")).map((id) => names[id]).filter(Boolean), subs = L.length ? L : at("클래스") ? [at("클래스")] : [NONE];
   const lab = at("시간표구분") || at("구분") || (L.length > 1 && many);   /* 시간표와 같은 이름: 그 시간표의 구분(클리닉 · 자기주도) → 클래스가 여럿이면 「세션」(시간표 구성의 named.many), 클래스명은 뒤에 */
-  return { ...(lab && !at("이름") && { title: lab }), sub: subs.join(", "), subs, made, sum: [made === "보강" ? made : "", lab && L.join(" · "), ...sum].filter(Boolean).join(" · ") };
+  const own = lab || (L.length === 1 && L[0]);   /* 저장된 수업의 서버 제목은 날짜 · 시각이라 블록에서는 클래스명 */
+  return { ...(own && !at("이름") && { title: own }), sub: subs.join(", "), subs, made, sum: [made === "보강" ? made : "", lab && L.join(" · "), ...sum].filter(Boolean).join(" · ") };
 }
 /* 막대의 글 = 그 자료가 사는 메뉴(home) 구성의 처음 자리(look.캘린더 — title · more · sum)가 있으면 그것 */
 function fromList(view, m, x, work, look, names, many) {
@@ -87,15 +88,28 @@ export function events(m, got, O, at = () => null) {
   const twin = Object.fromEntries(Object.keys(TWIN).flatMap(list).map((e) => [e.id, e])), slots = new Map(rowsOf(got[SLOTS]).map((x) => [x.row, x])), links = studentsOf(got), linked = (id, day) => links.filter((l) => l.slot === id && (!l.from || l.from <= day) && (!l.to || l.to >= day)).map((l) => l.id), all = rowsOf(got[ALL]).map((x) => fromAll(x, twin, slots, names, linked, many)).filter(Boolean), has = new Set(all.map((e) => e.id));
   const { not = {}, ...is } = m.where || {}, hit = (e) => ([k, v]) => [].concat(v).includes(e.cell(k)), mine = (e) => e.src.t !== m.table || (e.cell("숨김") !== "true" && !Object.entries(not).some(hit(e)) && Object.entries(is).every(hit(e)));
   const E = all.concat(TWIN[m.view] ? list(m.view).filter((e) => !has.has(e.id)) : []).filter(mine), T = tops(O).map((o) => o.v), of = kinds(O, E);
-  return E.map((e) => Object.assign({}, e, { pri: T.indexOf(e.top) * 1000 + [...of(e.top).keys()].indexOf(subList(e)[0]) }));
+  /* 수업의 season = 그 시간표의 시즌 색 — 시즌이 없으면 회색 */
+  const hue = Object.fromEntries(rowsOf(got[SEASON]).map((x) => [x.row, get(x)("색")])), season = (e) => hue[e.src.t === "timetables" ? slots.has(e.src.id) && get(slots.get(e.src.id))("시즌id") : e.cell("시즌id")] || MIXED;
+  return E.map((e) => Object.assign({}, e, e.top === "수업" && { season: season(e) }, { pri: T.indexOf(e.top) * 1000 + [...of(e.top).keys()].indexOf(subList(e)[0]) }));
 }
 /* 고른 분류의 쓰는 세부 모두 + 지금 있는 것 */
 export function subsOf(O, E, picked) {
   const of = kinds(O, E), have = new Set(E.flatMap((e) => subList(e).map((v) => e.top + v))), T = tops(O).map((o) => o.v).filter((t) => picked.includes(t));
   return T.flatMap((t) => [...of(t).values()].filter((x) => x.on || have.has(t + x.v)).map((x) => Object.assign({}, x, { group: T.length > 1 ? t : "" })));
 }
-/* 막대 제목 앞의 그림(대표 261224): 세부의 아이콘 · 수업은 그 클래스의 것(여럿이면 없음) */
+/* 보조창 머리의 그림(블록에는 없음 — 대표 261224): 수업은 그 클래스의 것(여럿이면 없음), 나머지는 메뉴 아이콘 */
 export const artOf = (O, e) => (!O.art || subList(e).length > 1 ? "" : O.art(e.top, e.sub));
+/* 블록의 띠색 · 바탕색(대표 261224): 캘린더마다 고른 속성의 색 — 처음 값은 메뉴 구성(look.캘린더 band · fill), 통합일정은 늘 분류 · 세부. 그 속성이 없는 일정은 띠 = 분류, 바탕 = 세부, 고르지 않으면 회색 */
+export const TINT = { band: "분류", fill: "세부" };
+export function tints(m) {
+  const L = homes(m), keys = m.key === WHOLE ? [] : Object.values(TINT).concat(L.includes("수업") ? ["시즌", "구분"] : []), first = (m.look || {})["캘린더"] || {};
+  return { keys, name: (k) => (k === TINT.fill && L.join() === "수업" ? "클래스" : k), ...Object.fromEntries(Object.entries(TINT).map(([k, v]) => [k, keys.includes(first[k]) ? first[k] : v])) };
+}
+export function painter(O, E) {
+  const color = tones(O, E), made = (v) => (O.of(MADE).concat(O.off(MADE)).find((o) => o.v === v) || {}).c, by = (e, k) => (k === "" ? MIXED : { 분류: color(e, true), 세부: color(e), 시즌: e.season, 구분: e.made && made(e.made) }[k]);
+  return (e, L) => [e.off ? color(e) : by(e, L.fill) || color(e), by(e, L.band) || color(e, true)];   /* [바탕, 띠] — 휴강의 바탕은 늘 휴강 색 */
+}
+/* tones(…)(일정) = 세부의 색 · (일정, true) = 분류의 색 */
 export function tones(O, E) {
   const off = (O.of(MADE).find((o) => o.v === "휴강") || {}).c || MIXED, of = kinds(O, E), T = Object.fromEntries(tops(O).map((o) => [o.v, o.c]));
   return (e, top) => (top ? T[e.top] : e.off ? off : subList(e).length > 1 ? MIXED : of(e.top).get(e.sub).c);   /* 휴강 = 수업 구분 목록의 휴강 색(처음 값 회색) · 클래스가 섞이면 회색(대표 261224) */

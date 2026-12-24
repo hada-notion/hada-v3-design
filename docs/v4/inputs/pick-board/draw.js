@@ -12,19 +12,19 @@
 // 닫힌 모습: 상태(선택지의 dot) = 점 + 글자 · 옵션 = 색 칩(고정 10색 · 색 이름은 선택지의 c · '없음' = 글만) · 이어진 값(kind 나 표지 mark 가 있는 값 — 부르는 쪽이 하나만 줘도) = 표지 + 밑줄 글. 자리가 무엇인지 모른다.
 // 모양 원본: tools/parts/tpl/pick-rows.html(줄 높이 32 · 묶음 머리 · 방향키 자리 바탕 · ✓) · tools/menus/parts/opt-lib.js optChipCss(칩 24 · 좌우 8 · 모서리 6 · 12/600) · tools/menus/parts/core/04-js.txt OPTPAL0(10색)
 //   · tools/menus/parts/title-row.html 칸 목록 상자(안쪽 4 · 모서리 큰 · 팝오버 그림자 · 폭 320까지) · 찾기 칸 · 손잡이 · ✓ · ⋯ = 시안 Inputs ③(대표 261223). ⋯ 판의 색 줄 = 색 입력기와 같은 것
-import { css, esc, put, style } from "../../core/dom.js?v=74c39b65";
-import { ask } from "../../core/ask.js?v=74c39b65";
-import { place } from "../../core/pop.js?v=74c39b65";
-import { icon } from "../../icons/icon.js?v=74c39b65";
-import { linked } from "../../icons/rowicon.js?v=74c39b65";
-import { SCHOOL } from "../../icons/logos.js?v=74c39b65";
-import { people } from "../../icons/avatar.js?v=74c39b65";
-import { iconBoard } from "../icon-board/draw.js?v=74c39b65";
-import { colorInput } from "../color/draw.js?v=74c39b65";
-import { soft } from "../color/logic.mjs?v=74c39b65";
-import { ownOf } from "../color/own.mjs?v=74c39b65";
-import { faceCss } from "../face.js?v=74c39b65";
-import * as L from "./logic.mjs?v=74c39b65";
+import { css, esc, put, style } from "../../core/dom.js?v=250b06ea";
+import { ask } from "../../core/ask.js?v=250b06ea";
+import { place } from "../../core/pop.js?v=250b06ea";
+import { icon } from "../../icons/icon.js?v=250b06ea";
+import { linked } from "../../icons/rowicon.js?v=250b06ea";
+import { SCHOOL } from "../../icons/logos.js?v=250b06ea";
+import { people } from "../../icons/avatar.js?v=250b06ea";
+import { iconBoard } from "../icon-board/draw.js?v=250b06ea";
+import { colorInput } from "../color/draw.js?v=250b06ea";
+import { soft } from "../color/logic.mjs?v=250b06ea";
+import { ownOf } from "../color/own.mjs?v=250b06ea";
+import { faceCss } from "../face.js?v=250b06ea";
+import * as L from "./logic.mjs?v=250b06ea";
 
 export const pickCss = css`
 .pk{border-radius:var(--모서리-4);box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-붙임);min-width:0;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);outline:none;cursor:pointer;font-size:var(--글자-14);color:var(--회색-9)}
@@ -82,6 +82,8 @@ function mine(x) {
   const S = soft(x.hex), R = document.documentElement.style; return [S.bg, S.ink, x.hex, S.calm].map((v, i) => { const name = ["own", x.id, i].join("-"); R.setProperty("--" + name, v); return name; });
 }
 export const toneOf = (c) => { const x = !TONE[c] && ownOf(c); return x ? mine(x) : TONE[c] || TONE["기본"]; };   /* 색 이름 → [바탕, 글자, 점, 칩 글자(가라앉은 색 — 대표 261224)] 값 이름(줄 아이콘처럼 같은 뜻 색을 쓰는 자리가 가져다 씀) */
+/* 달력 블록의 [바탕, 글자, 띠]: 띠만 다른 색을 줄 수 있음(대표 261224) */
+export const blockTone = (c, band) => { const t = toneOf(c); return [t[0], t[1], band ? toneOf(band)[2] : t[2]]; };
 const tone = (name) => (name === "없음" ? "transparent" : "var(--" + name + ")");
 const IC = 16, IC_S = 14, CK_W = 2.6, DOT_W = 3, PULL = 12;   /* 아이콘 크기 · ✓ 굵기 · 손잡이 점 굵기 · 끄는 줄이 목록 밖일 때 한 번에 굴리는 양 */
 const list = (o) => (typeof o.opts === "function" ? o.opts() : o.opts) || [];

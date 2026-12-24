@@ -4,14 +4,14 @@
 // 값 꼴 · 조건 목록 = table/filter.mjs. 열 · 조건 · 값 모두 정보 줄과 같은 입력기(inputs.js)
 // 원본: tools/parts/tpl/tool-filter.html(조건 줄 · '모두 · 하나라도' · + 조건 추가 · 전체 해제 · 빈 필터 = 바로 칸 고르기) · 값 = tools/menus/parts/core/06-js.txt(fRows)
 //   원본과 다르게 한 곳: 조건 수를 막지 않음(대표 261224)
-import { css, esc, on, style } from "../core/dom.js?v=74c39b65";
-import { viewPopCss, vpPick } from "../page/viewpop.js?v=74c39b65";
-import { pickInput } from "../inputs/pick-board/draw.js?v=74c39b65";
-import { icon } from "../icons/icon.js?v=74c39b65";
-import { chipOff, chipOn, chipSort, FILTER_MAX, first, isChip, kindOf, OPS, shape, siftOpts, withOp } from "../table/filter.mjs?v=74c39b65";
-import { check } from "../inputs/text/logic.mjs?v=74c39b65";
-import { inputOf } from "./inputs.js?v=74c39b65";
-import { propFind } from "./prop-find.js?v=74c39b65";
+import { css, esc, on, style } from "../core/dom.js?v=250b06ea";
+import { viewPopCss, vpPick } from "../page/viewpop.js?v=250b06ea";
+import { pickInput } from "../inputs/pick-board/draw.js?v=250b06ea";
+import { icon } from "../icons/icon.js?v=250b06ea";
+import { chipOff, chipOn, chipSort, FILTER_MAX, first, isChip, kindOf, OPS, shape, siftOpts, withOp } from "../table/filter.mjs?v=250b06ea";
+import { check } from "../inputs/text/logic.mjs?v=250b06ea";
+import { inputOf } from "./inputs.js?v=250b06ea";
+import { propFind } from "./prop-find.js?v=250b06ea";
 
 export const filterPopCss = css`
 .vp.filter{width:var(--크기-256)}
@@ -92,17 +92,19 @@ export function filterPop(box, o) {
     PF = pick0 ? propFind(box.firstChild, back) : null; if (PF) PF.focus(); if (inputs[at]) inputs[at].inp.el.focus({ preventScroll: true });
   }
   function sync() { const f = o.get(); if (quiet || f === F) return; F = f; adding = false; draw(); }
-  on(box, "click", "data-fp", {
+  /* 같은 자리(box)에 다시 열리므로, 닫은 창은 더 듣지 않음 — 옛 내용으로 덮어쓰지 않게 */
+  let gone = false; const mine = (m) => Object.fromEntries(Object.entries(m).map(([k, f]) => [k, (el) => gone || f(el)]));
+  on(box, "click", "data-fp", mine({
     del: (el) => { const i = +el.closest(".fp-r").dataset.i; put({ any: F.any, rules: F.rules.filter((_, n) => n !== i) }); },
     add: () => { adding = true; draw(); }, adv: () => { adv = true; draw(); }, basic: () => { adv = false; draw(); },
     clear: () => put({ any: false, rules: [] }),
-  });
-  on(box, "click", "data-vp", { filterpick: (el) => add(el.dataset.k) });
+  }));
+  on(box, "click", "data-vp", mine({ filterpick: (el) => add(el.dataset.k) }));
   sync();
   /* 안쪽 겹부터: 열 고르기 → 조건 줄 → 필터 칩 고르기 → 닫음(false) */
   function stepBack() { if (adding && F.rules.length) adding = false; else if (adv && chips().length) { adv = false; adding = false; } else return false; draw(); return true; }
   function back() { if (!stepBack()) o.close(); }
   /* 열 머리 메뉴에서 옴: 그 열의 조건이 없으면 하나 더하고, 있으면 그대로 보여 줌 */
   const want = (k) => { adv = true; if (F.rules.some((r) => r[0] === k)) draw(); if (!F.rules.some((r) => r[0] === k) && F.rules.length < FILTER_MAX) add(k); };
-  return { sync, want, typed: () => !!PF && PF.typed(), back: () => stepBack(), inner: () => (!!list && !!box.querySelector(".pk-find").value) || inputs.some((x) => x.inp.view().mode === "edit"), leave: (to) => inputs.forEach((x) => { if (!x.host.contains(to) && x.inp.view().mode === "edit") x.inp.send({ type: "blur" }); }), destroy() { if (list) list.destroy(); inputs.forEach((x) => x.inp.destroy()); box.innerHTML = ""; } };
+  return { sync, want, typed: () => !!PF && PF.typed(), back: () => stepBack(), inner: () => (!!list && !!box.querySelector(".pk-find").value) || inputs.some((x) => x.inp.view().mode === "edit"), leave: (to) => inputs.forEach((x) => { if (!x.host.contains(to) && x.inp.view().mode === "edit") x.inp.send({ type: "blur" }); }), destroy() { gone = true; if (list) list.destroy(); inputs.forEach((x) => x.inp.destroy()); box.innerHTML = ""; } };
 }
