@@ -1,19 +1,17 @@
-// 전체 검색창 — 상단바의 찾기 칸(findBtn)과 화면 가운데에 뜨는 팝업(finder, 대표 261224). 무엇을 찾는지 · 어디로 가는지는 모른다.
+// 전체 검색창 — 상단바의 「전체 검색」 글자 단추(findBtn — 되돌리기 옆, 태블릿 · 휴대폰은 오른쪽 돋보기)과 화면 가운데에 뜨는 팝업(finder, 대표 261224). 무엇을 찾는지 · 어디로 가는지는 모른다.
 //   findBtn() → 글(눌림 이름 find) · finder({ start() → 묶음들(글이 비었을 때), ask(글, 묶음 열쇠, 줄 수) → Promise{ why, groups }, go(줄) }) → { open(), close(), on() 떠 있나 }
 //     묶음 = { kind, label, total, rows [{ t, s, r, icon, face }] }(server/search.mjs)
 //   ↑ ↓ 로 고르고 Enter 로 엶(찾는 중에 누르면 찾은 뒤 맨 위 것을 엶) · Esc = 글 지움 → 닫음 · 바깥을 누르면 닫음 · 휴대폰은 화면 가득
-import { css, esc, put, style } from "../core/dom.js?v=a630436b";
-import { avatar } from "../icons/avatar.js?v=a630436b";
-import { icon } from "../icons/icon.js?v=a630436b";
-import { findInput } from "../inputs/find/draw.js?v=a630436b";
-import { marks } from "../server/search.mjs?v=a630436b";
+import { css, esc, put, style } from "../core/dom.js?v=b3c64e17";
+import { avatar } from "../icons/avatar.js?v=b3c64e17";
+import { icon } from "../icons/icon.js?v=b3c64e17";
+import { findInput } from "../inputs/find/draw.js?v=b3c64e17";
+import { marks } from "../server/search.mjs?v=b3c64e17";
 export const findBtnCss = css`
-.fi-b{box-sizing:border-box;flex:0 1 var(--크기-280);min-width:0;height:var(--크기-36);display:flex;align-items:center;gap:var(--간격-기본);padding:0 var(--간격-기본) 0 var(--간격-칸여백);border:0;border-radius:var(--모서리-4);background:var(--회색-2);color:var(--회색-6);font-size:var(--글자꼴-본문-크기);cursor:text}
-.fi-b svg{flex:none}
-.fi-b span{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fi-b kbd{flex:none;padding:var(--간격-2) var(--간격-6);border-radius:var(--모서리-4);background:var(--회색-1);font:inherit;font-size:var(--글자-12)}
-:is([data-vw="phone"],[data-vw="tablet"]) .fi-b{flex:none;width:var(--크기-36);padding:0;justify-content:center;background:transparent;color:var(--회색-8);cursor:pointer}
-:is([data-vw="phone"],[data-vw="tablet"]) .fi-b>:not(svg){display:none}
+.fi-b{box-sizing:border-box;flex:none;height:var(--크기-36);display:flex;align-items:center;gap:var(--간격-기본);padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-4);background:transparent;color:var(--회색-8);font-size:var(--글자꼴-본문-크기);white-space:nowrap;cursor:pointer}
+.fi-b:hover{background:var(--회색-2)}
+:is([data-vw="phone"],[data-vw="tablet"]) .fi-b{width:var(--크기-36);margin-left:auto;padding:0;justify-content:center}
+:is([data-vw="phone"],[data-vw="tablet"]) .fi-b>span,:is([data-vw="phone"],[data-vw="tablet"]) .tb-bar:has(+.fi-b){display:none}
 :is([data-vw="phone"],[data-vw="tablet"]) .fi-b svg{width:var(--크기-20);height:var(--크기-20)}
 :is([data-vw="phone"],[data-vw="tablet"]) .fi-b+.tb-gap{display:none}
 `;
@@ -43,7 +41,7 @@ const boxCss = css`
 [data-vw="phone"] .fi-k{display:none}
 `;
 const WAIT = 250, FIRST = 5, MORE = 20, LONG = 30;   /* 치기를 멈춘 뒤 찾기까지(ms) · 묶음마다 처음 줄 수 · 더 보기 줄 수(서버 끝) · 서버가 받는 글자 수 */
-export const findBtn = () => '<button type="button" class="fi-b" data-part="전체 검색" data-act="find" aria-haspopup="dialog" aria-label="전체 검색" title="전체 검색 (Ctrl+K)">' + icon("search", 16, 2) + "<span>전체 검색</span><kbd>Ctrl K</kbd></button>";
+export const findBtn = () => '<button type="button" class="fi-b" data-part="전체 검색" data-act="find" aria-haspopup="dialog" aria-label="전체 검색" title="전체 검색 (Ctrl+K)">' + icon("search", 16, 2) + "<span>전체 검색</span></button>";
 export function finder(o) {
   let el = null, close = null;
   function open() {

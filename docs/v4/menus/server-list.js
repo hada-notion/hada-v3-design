@@ -2,40 +2,40 @@
 //   serverList(m, own, SPEC, whose) → 명세. SPEC = { all, at, own }(menus/index.js) · whose = 주인 하나의 것만(개별 페이지의 탭) { by 주인 id 열, id, row 주인 줄, key 주인 메뉴, range 서버에 알릴 기간 }. m = 메뉴 구성(server/menu-spec.mjs 의 하위 메뉴) · own(H) → 이 메뉴만 가진 것(없으면 구성만으로 돎). H = { STU 줄(server/rows.mjs), option(열, 목록), picks { 보기: [줄] } 고를 줄들, call }
 //     own 이 줄 수 있는 것: cols { 열: 얹을 값 } · picks [더 읽을 보기] · meta { 보기: 흐린 글로 보일 열 } · base() 새 줄에 늘 붙는 값 · subs { 부품 이름: 딸린 목록 } · acts { 부품 이름: (열) → 정보 줄 단추 } · jobs · est · save(보내기를 감쌈) · make { keys, have, find } · took() 읽은 뒤
 // 원본: menus/student-list.js 가 학생 목록 하나로 하던 일을 메뉴와 상관없는 꼴로 옮김
-import { dayOf, span, step, ymd } from "../core/span.mjs?v=a630436b";
-import { josa } from "../core/josa.mjs?v=a630436b";
-import { LOGO, PERSON, SLOGO, toneOf } from "../inputs/pick-board/draw.js?v=a630436b";
-import { HOME, homeView, hues, needsOf, ownerOf } from "./hues.mjs?v=a630436b";
-import { dayList } from "./day-list.js?v=a630436b";
-import { pickCell } from "../inputs/pick-board/draw.js?v=a630436b";
-import { daysOn, linked, weekly } from "./weekly.mjs?v=a630436b";
-import { GRIDS, LINK, PICKS } from "./grids.js?v=a630436b";
-import { BRANCH } from "../server/branch.js?v=a630436b";
-import { issuer } from "./issue.js?v=a630436b";
-import { FOUND, finder } from "./found.js?v=a630436b";
-import { mapEdit } from "./map-edit.js?v=a630436b";
-import { optionLists } from "../server/options.mjs?v=a630436b";
-import { rowTone, tableRules } from "../server/row-tone.mjs?v=a630436b";
-import { cellText, idsOf, listCodec, say, serverRows } from "../server/rows.mjs?v=a630436b";
-import { photos } from "../server/photos.js?v=a630436b";
-import { FACES } from "../icons/faces.js?v=a630436b";
-import { linkMark } from "../icons/rowicon.js?v=a630436b";
-import { LOGOS, SCHOOL, SCHOOLS } from "../icons/logos.js?v=a630436b";
-import { iconPop } from "../inputs/icon-board/draw.js?v=a630436b";
-import { SRV } from "../server/server.js?v=a630436b";
-import { threads } from "../server/thread.mjs?v=a630436b";
-import { talk } from "../talk/draw.js?v=a630436b";
-import { actJobs } from "./acts.js?v=a630436b";
-import { cellParts, newBlock } from "./cell-parts.js?v=a630436b";
-import { askForm, startOf } from "./form.js?v=a630436b";
-import { ask } from "../core/ask.js?v=a630436b";
-import { partList } from "./part-list.js?v=a630436b";
-import { countOf } from "./counts.mjs?v=a630436b";
-import { condOf } from "../core/cond.mjs?v=a630436b";
-import { frame, lookOf, turn } from "../cal/look.mjs?v=a630436b";
-import { editor } from "../cal/source.mjs?v=a630436b";
-import { rowLooks } from "../server/row-looks.mjs?v=a630436b";
-import { columns, cuts, every, groups, headKey, look, pages, rowViews, way } from "./fields.mjs?v=a630436b";
+import { dayOf, span, step, ymd } from "../core/span.mjs?v=b3c64e17";
+import { josa } from "../core/josa.mjs?v=b3c64e17";
+import { LOGO, PERSON, SLOGO, toneOf } from "../inputs/pick-board/draw.js?v=b3c64e17";
+import { HOME, homeView, hues, needsOf, ownerOf } from "./hues.mjs?v=b3c64e17";
+import { dayList } from "./day-list.js?v=b3c64e17";
+import { pickCell } from "../inputs/pick-board/draw.js?v=b3c64e17";
+import { daysOn, linked, weekly } from "./weekly.mjs?v=b3c64e17";
+import { GRIDS, LINK, PICKS } from "./grids.js?v=b3c64e17";
+import { BRANCH } from "../server/branch.js?v=b3c64e17";
+import { issuer } from "./issue.js?v=b3c64e17";
+import { FOUND, finder } from "./found.js?v=b3c64e17";
+import { mapEdit } from "./map-edit.js?v=b3c64e17";
+import { optionLists } from "../server/options.mjs?v=b3c64e17";
+import { rowTone, tableRules } from "../server/row-tone.mjs?v=b3c64e17";
+import { cellText, idsOf, listCodec, say, serverRows } from "../server/rows.mjs?v=b3c64e17";
+import { photos } from "../server/photos.js?v=b3c64e17";
+import { FACES } from "../icons/faces.js?v=b3c64e17";
+import { linkMark } from "../icons/rowicon.js?v=b3c64e17";
+import { LOGOS, SCHOOL, SCHOOLS } from "../icons/logos.js?v=b3c64e17";
+import { iconPop } from "../inputs/icon-board/draw.js?v=b3c64e17";
+import { SRV } from "../server/server.js?v=b3c64e17";
+import { threads } from "../server/thread.mjs?v=b3c64e17";
+import { talk } from "../talk/draw.js?v=b3c64e17";
+import { actJobs } from "./acts.js?v=b3c64e17";
+import { cellParts, newBlock } from "./cell-parts.js?v=b3c64e17";
+import { askForm, startOf } from "./form.js?v=b3c64e17";
+import { ask } from "../core/ask.js?v=b3c64e17";
+import { partList } from "./part-list.js?v=b3c64e17";
+import { counts } from "./counts.mjs?v=b3c64e17";
+import { condOf } from "../core/cond.mjs?v=b3c64e17";
+import { frame, lookOf, turn } from "../cal/look.mjs?v=b3c64e17";
+import { editor } from "../cal/source.mjs?v=b3c64e17";
+import { rowLooks } from "../server/row-looks.mjs?v=b3c64e17";
+import { columns, cuts, every, groups, headKey, look, pages, rowViews, way } from "./fields.mjs?v=b3c64e17";
 
 const SCH = "학교목록", BR = ["관목록", "전체관"];   /* 한 줄이 관 하나인 보기 = 표지가 그 관의 로고 */
 const LOCK = "바꿀 권한이 없는 칸입니다", TONE = ["강조-연함", "강조-진함"], INFO = { icon: "doc" }, TABLE = { icon: "table" };
@@ -113,7 +113,7 @@ export function serverList(m, own, SPEC, whose) {
   function load() {
     if (m.self && wide()) return Promise.resolve({ ok: true, rows: [], cols: [] });
     const got = Promise.all(views.map((v) => slice(v).then((r) => { picks[v] = r && r.ok ? r.rows : []; if (v === "직원목록") FACES.take(call, picks[v]); if (v === "관목록" && r && r.ok) LOGOS.take(call, r.rows); if (v === SCH && r && r.ok) SCHOOLS.take(call, r.rows); })));
-    return Promise.all([late ? got.then(STU.read) : STU.read(), slice("옵션항목"), rules(), got]).then(([r, o, ru]) => {
+    return Promise.all([late ? (STU.warm(), got.then(STU.read)) : STU.read(), slice("옵션항목"), rules(), got]).then(([r, o, ru]) => {
       if (!r.ok) return r;
       if (m.view === SCH) SCHOOLS.take(call, r.rows.map((row) => ({ row, cells: { 이름: STU.cell(row, "이름"), 로고: STU.cell(row, "로고") } })));
       RULE = ru.tone; LISTS = ru.lists; ITEMS.take(o && o.ok ? o.rows : []); if (X.took) X.took();
@@ -237,7 +237,7 @@ export function serverList(m, own, SPEC, whose) {
   const mapped = m.part === "과목지도" && !whose && m.table && !m.readonly, GR = { edits: mapped, branch, val: words, id: cellOf, at, lists: all, opts: (k) => optsOf(k).map((x) => x.v), tone: (k, v, c) => toneOf(c || (optsOf(k).find((x) => x.v === v) || {}).c) }, grid = GRIDS[m.part] && GRIDS[m.part](GR);
   const when = COLS[m.date] && !COLS[m.date].ro && COLS[m.date].input === "날짜";
   return {
-    key: m.key, title: m.name, icon: m.icon, tone, noun: m.noun, cuts: parts.map((c) => Object.assign({ count: countOf(m.key, c.label) }, TABLE, c)), tabs: [Object.assign({ key: "list", label: m.name }, TABLE)],
+    key: m.key, title: m.name, icon: m.icon, tone, noun: m.noun, cuts: parts.map((c) => Object.assign({ count: counts(m.key, c.label) }, TABLE, c)), tabs: [Object.assign({ key: "list", label: m.name }, TABLE)],
     load, text: (row, k) => (joinOf(k) ? words(row, k) : val(row, k)), value: val, save: X.save || (Object.keys(SURE).length ? sureSave : STU.save), preview: STU.preview, trash: STU.trash, restore: STU.restore, watch: (f) => { const A = [STU.watch(f), PH.watch(f)].concat(BR.includes(m.view) ? [LOGOS.watch(() => f([]))] : m.view === SCH ? [SCHOOLS.watch(() => f([]))] : []); return () => A.forEach((x) => x()); }, photo: SHOT, newOf, narrow, inside: m.inside && inside, peek, self: !!m.self, renamed: (f) => { NAMED.add(f); return () => NAMED.delete(f); },
     make: adds && !m.self && !block ? Object.assign({ need, free: (k, get) => { const f = m.fields.find((x) => x.key === k); return !!f && !!f.when && !condOf(f.when, now())(get); }, unit: m.unit, add: STU.add, sync: STU.sync, why: blocked, fit, follow, twin, ask: MK.ask, name: MK.name, seek: FOUND[MK.find] && finder(MK.find, { call, form: HF, noun: m.noun }) }, X.make) : null, adder: (issue && Object.assign({ popup: true }, issue)) || (block && SPEC.at(m.key) ? block : null) || adder || newOne, chips, sort: m.sort, todo: m.todo, get bare() { return !BRANCH.list().length; }, empty: m.self && wide() ? "관을 하나 골라 주세요" : m.empty, help: m.help,
     /* 요일만 있는 줄(시간표): 달력에서는 보는 기간의 그 요일마다, 색 = 클래스(여럿이면 회색) */

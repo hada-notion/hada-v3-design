@@ -9,9 +9,9 @@
 //   edits 한 번은 20칸까지라 넘으면 나눠 보낸다. 거절된 묶음은 한 줄씩 다시 보내 맞는 줄은 들어가게 하고, 답이 끊기면 그 뒤는 보내지 않는다. 저장 못 한 칸의 화면 글은 S 로 되돌린다.
 //   휴지통 · 되살리기는 한 번에 200줄까지라 넘으면 나눠 보내고, 거절된 데서 멈춘다(done = 거기까지).
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 5-4(create · slice) · 5-8 · 5-18(trashPreview · trash · restore · need_confirm) · 판 129(edits · eq). 확인 창 글 · 연결 문구 = tools/srv-rows.js srvTrashAsk · srvSay
-import { EST } from "../paste/own.mjs?v=a630436b";
-import { cond, whereOf } from "../core/cond.mjs?v=a630436b";
-import { dayOf, pieces } from "../core/span.mjs?v=a630436b";
+import { EST } from "../paste/own.mjs?v=b3c64e17";
+import { cond, whereOf } from "../core/cond.mjs?v=b3c64e17";
+import { dayOf, pieces } from "../core/span.mjs?v=b3c64e17";
 
 const MANY = 200, WAIT = 30000;   /* 휴지통 한 번에 보낼 줄 = 한 번에 다시 읽을 줄 · 새 줄의 답을 기다리는 때(ms) */
 const LOST = "로그인 정보 없음", BLUR = "확인하지 못함";   /* server.js 의 글: 보내기 전에 로그인이 끊김 · 답을 읽지 못함 */
@@ -68,7 +68,7 @@ export function serverRows(call, o) {
   function keep(x) {
     const row = keyOf(x.row), C = x.cells, T = {}, d = D.get(row) || {}; raw.set(row, C); S.set(row, T); stale.delete(row);
     /* 줄 id 여럿을 이름으로 보이는 칸은 이은 이름 글이 아니라 id 칸(at)에서 읽음 */
-    Object.keys(o.cols).forEach((k) => { if (!C[k]) return; const c = o.cols[k], ids = c.multi && typeof c.as === "object" && C[c.at], t = cellText(ids || C[k]); const v = c.as && t !== "" ? codec(c).as(t) : t; T[k] = v === "" && ids ? cellText(C[k]) : v; });   /* 고를 목록에 없는 자료 = 서버가 준 이름 글 그대로 */
+    Object.keys(o.cols).forEach((k) => { if (!C[k]) return; const c = o.cols[k], ids = c.multi && typeof c.as === "object" && C[c.at], t = cellText(ids || C[k]); const v = c.as && t !== "" ? codec(c).as(t) : t; T[k] = v === "" && ids ? cellText(C[k]) : v === "" && c.blank && !C[k].hidden ? c.blank : v; });   /* 고를 목록에 없는 자료 = 서버가 준 이름 글 그대로 */
     D.set(row, Object.assign({}, T, Object.fromEntries(Object.keys(d).filter((k) => pend.has(at(row, k))).map((k) => [k, d[k]]))));
     return row;
   }
@@ -80,6 +80,7 @@ export function serverRows(call, o) {
   const flat = (r) => (r.ok && r.cols ? Object.assign({}, r, { rows: Object.entries(r.cells).flatMap(([k, L]) => { const n = k.lastIndexOf("|"); return L.map((x, i) => ({ row: k + "|" + i, cells: Object.assign({ 학생: { v: k.slice(0, n) }, 날짜: { v: k.slice(n + 1) } }, x) })); }) }) : r);
   const part = (eq, range) => ask(Object.assign({ op: "slice", name: o.view }, o.branch && { branch: o.branch() }, range ? { range, month: range.from.slice(0, 7) } : {}, eq ? { eq } : {})).then(flat);
   const whole = (eq) => { const term = o.span || o.range; return term ? Promise.all(pieces(term).map((range) => part(eq, range))).then((A) => A.find((r) => !r.ok) || (A.length > 1 ? Object.assign({}, A[0], { rows: [...new Map(A.flatMap((r) => r.rows).map((x) => [x.row, x])).values()] }) : A[0])) : part(eq); };
+  const warm = () => { if (!o.span && !o.self) part(); };   /* 줄보다 먼저 알아야 할 것을 기다리는 동안 줄도 같이 읽어 둠(답은 reads.mjs가 기억) */
   const slice = (eq) => whole(eq).then((r) => (r.ok && (o.where || o.span) ? Object.assign({}, r, { rows: r.rows.filter((x) => { const get = (k) => plainText(x.cells[k]); return fits(get) && inSpan(get); }) }) : r));
   function again(rows) {
     rows.forEach((r) => stale.delete(r));
@@ -194,6 +195,7 @@ export function serverRows(call, o) {
   const run = (op, rows) => line(async () => { const r = await ask(op(rows.map(idOf))); if (r.need_over) return r; rows.forEach((row) => stale.add(row)); return r.ok ? r : Object.assign(bad(r), { net: cut(r) }); });
 
   return {
+    warm,
     read, save, add, sync: (rows) => line(() => again(rows)), preview, trash, restore, run, rowOf: keyOf, rows: () => [...raw.keys()].filter((row) => !gone.has(row)),
     val: (row, col) => { const r = D.get(row); return r && r[col] != null ? r[col] : o.cols[col] ? "" : cellText((raw.get(row) || {})[col]); },
     cell: (row, name) => (raw.get(row) || {})[name], busy: (row, col) => pend.has(at(row, col)),

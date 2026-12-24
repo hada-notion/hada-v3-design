@@ -7,10 +7,10 @@
 //   줄을 빨리 넘기는 동안에는 읽지 않게 잠깐 머문 뒤에 읽음
 //   D 에 draw(놓을 자리, o) 가 있으면 그것이 그림(o.row 주인 줄 · o.me 내 이름 · o.notice) → { editing(), destroy() }
 // 모양 원본: 서버 저장소 test/screen/aside-window.html(대표 261223 — 결정 정보-탭-학적-가족은-목록과-작은창)
-import { css, esc, put, style } from "../core/dom.js?v=a630436b";
-import { icon } from "../icons/icon.js?v=a630436b";
-import { pickCell } from "../inputs/pick-board/draw.js?v=a630436b";
-import { LATE, subWin } from "./sub-win.js?v=a630436b";
+import { css, esc, put, style } from "../core/dom.js?v=b3c64e17";
+import { icon } from "../icons/icon.js?v=b3c64e17";
+import { pickCell } from "../inputs/pick-board/draw.js?v=b3c64e17";
+import { LATE, subWin } from "./sub-win.js?v=b3c64e17";
 
 export const listCss = css`
 .sl-h{padding:var(--간격-칸여백) 0 var(--간격-기본);color:var(--회색-6)}
@@ -31,8 +31,8 @@ export const listCss = css`
 .sl-c.on{background:var(--강조-연한바탕);color:var(--강조)}
 .sl-r.on .sl-c{background:var(--회색-1)}
 .sl-no{box-sizing:border-box;width:100%;height:var(--크기-40);margin:0;padding:0;display:flex;align-items:center;gap:var(--간격-기본);color:var(--회색-6)}
-.sl-add{width:fit-content;height:var(--크기-28);margin:var(--간격-6) 0;padding:0 var(--간격-기본);display:flex;align-items:center;gap:var(--간격-붙임);border:0;border-radius:var(--모서리-4);background:var(--강조-연한바탕);color:var(--강조);font:inherit;font-size:var(--글자-13);font-weight:var(--굵기-500);cursor:pointer}   /* 줄과 달라 보이는 작은 하늘색 단추(대표 261224) */
-.sl-add:hover,.sl-add.on{filter:brightness(.96)}
+.sl-add{width:fit-content;height:var(--크기-28);margin:var(--간격-6) calc(var(--간격-기본) * -1);padding:0 var(--간격-기본);display:flex;align-items:center;gap:var(--간격-붙임);border:0;border-radius:var(--모서리-4);background:none;color:var(--강조);font:inherit;font-size:var(--글자-13);font-weight:var(--굵기-500);cursor:pointer}   /* 바탕 없이 글자색만, 줄 글과 왼쪽을 맞춤(대표 261224) */
+.sl-add:hover,.sl-add.on{background:var(--강조-연한바탕)}
 .sl-add:focus-visible{outline:var(--선-굵게) solid var(--브랜드)}
 `;
 const STAY = 200;   /* 이만큼 머문 줄만 읽음(ms) */

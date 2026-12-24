@@ -1,7 +1,7 @@
 // 한 자리에 겹친 줄들의 목록 판 — 달력의 '+n개 더보기'와 교차표의 여럿 든 칸이 같이 쓴다.
 //   morePop(box, 고름(줄)) → { open(누른 단추, 제목, 일정들), off(), destroy() } · 같은 단추를 다시 누르거나 바깥을 누르면 닫힘. box 옆에 놓임
-import { place, unplace } from "../core/pop.js?v=a630436b";
-import { listHtml } from "../cal/draw.js?v=a630436b";
+import { place, unplace } from "../core/pop.js?v=b3c64e17";
+import { listHtml } from "../cal/draw.js?v=b3c64e17";
 export function morePop(box, pick) {
   let pop = null; const seat = box.parentNode;
   function off() { if (!pop) return; unplace(pop); pop.remove(); pop = null; }

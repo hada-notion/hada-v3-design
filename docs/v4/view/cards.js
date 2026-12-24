@@ -4,16 +4,16 @@
 //       lines [카드] 달마다 견주는 선 여럿(menu 대신 — 모두 on 이 있는 카드), months 몇 달(없으면 여섯) · 목록 카드: sort [열, "asc" | "desc"] · show [오른쪽에 보일 열] } }
 //     화면은 세기만 하고 숫자를 지어내지 않음. 그림 = 메뉴마다의 대시보드와 같은 것(dash/face.js · num.js)
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 160 · docs/기준/화면/명세-약속표.md 5장
-import { condOf } from "../core/cond.mjs?v=a630436b";
-import { css, esc, on, put, style } from "../core/dom.js?v=a630436b";
-import { span, step, ymd } from "../core/span.mjs?v=a630436b";
-import { faceCss, faces, lines, percent, pieceOf } from "../dash/face.js?v=a630436b";
-import { calc, COLS, fits, HALF, HEIGHTS, isChart, TYPES, YEAR } from "../dash/logic.mjs?v=a630436b";
-import { numBody, numCss } from "../dash/num.js?v=a630436b";
-import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=a630436b";
-import { spanCss, spanNav } from "../page/span.js?v=a630436b";
-import { SOON, loadingBox, stateBox, stateCss } from "../page/state.js?v=a630436b";
-import { N } from "../values/values.js?v=a630436b";
+import { condOf } from "../core/cond.mjs?v=b3c64e17";
+import { css, esc, on, put, style } from "../core/dom.js?v=b3c64e17";
+import { span, step, ymd } from "../core/span.mjs?v=b3c64e17";
+import { faceCss, faces, lines, percent, pieceOf } from "../dash/face.js?v=b3c64e17";
+import { calc, COLS, fits, HALF, HEIGHTS, isChart, TYPES, YEAR } from "../dash/logic.mjs?v=b3c64e17";
+import { numBody, numCss } from "../dash/num.js?v=b3c64e17";
+import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=b3c64e17";
+import { spanCss, spanNav } from "../page/span.js?v=b3c64e17";
+import { SOON, loadingBox, stateBox, stateCss } from "../page/state.js?v=b3c64e17";
+import { N } from "../values/values.js?v=b3c64e17";
 
 const cardsCss = css`
 .ds.sum .ds-in{padding:var(--간격-묶음) var(--간격-틀)}

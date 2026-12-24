@@ -3,7 +3,7 @@
 //   condOf(조건 · [조건] 모두 · { 열: [값] }) → (열 → 값 글) 을 받아 답하는 함수. 없으면 늘 맞음(항목의 when · need · where). 이미 만든 함수면 그대로
 //   whereOf({ 열: 값, not: { 열: 값 } }) → 같은 꼴의 조건
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 145 · 146 · 160
-import { dayOf, daysAgo } from "./span.mjs?v=a630436b";
+import { dayOf, daysAgo } from "./span.mjs?v=b3c64e17";
 const num = (v) => (v == null || String(v).trim() === "" ? NaN : Number(String(v).replace(/,/g, "")));
 export function cond(c, today) {
   const all = (c.and || []).map((x) => cond(x, today));
