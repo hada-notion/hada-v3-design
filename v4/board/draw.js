@@ -1,9 +1,9 @@
 // 줄 보기 — 그리기 층. 목록 · 카드 · 갤러리 · 피드 네 보기를 이 부품 하나가 그린다(보기마다 다른 것은 줄 하나의 모양뿐). 표(table/draw.js)와 같은 이음새라 페이지는 어느 쪽인지 몰라도 된다.
 //   board(box, o) → { send(ev), redraw(), focus(), show(줄), state(), chips(), destroy() } — 상태(정렬 · 필터 · 묶음 · 자리 · 고른 줄)는 표의 작동 층(table/logic.mjs)
 //     o = { kind 보기 이름(logic.mjs KINDS), rows, cols(표에 넘기는 것과 같은 꼴 + 열 선언), noun, unit 세는 말, hint 처음 자리의 힌트(logic.mjs slotsOf),
-//       links(줄, 열) → 그 칸의 이름마다 갈 자리, go(자리) 그리로 감, title(줄), icon(줄) → { icon, tone }, note(줄) → 아직 저장 안 된 까닭 글, off(줄) → 취소된 줄인가, say(줄, 열) → 보이는 글, value(줄, 열), html(줄, 열) → 표 칸과 같은 모습, opts(열) → [{ v, t, c }], cover(줄) → 표지 그림 주소,
+//       links(줄, 열) → 그 칸의 이름마다 갈 자리, go(자리) 그리로 감, title(줄), badge(줄) → 이름 옆 배지(그린 글, 없으면 빈 글), icon(줄) → { icon, tone }, note(줄) → 아직 저장 안 된 까닭 글, off(줄) → 취소된 줄인가, say(줄, 열) → 보이는 글, value(줄, 열), html(줄, 열) → 표 칸과 같은 모습, opts(열) → [{ v, t, c }], cover(줄) → 표지 그림 주소,
 //       set([줄], 열, 값) 값 바꾸기, open(req) 그 자리에 입력기 열기(표와 같은 req), write(놓을 자리) → { destroy } 피드 맨 위 쓰기 상자(추가할 수 있을 때만), talk(놓을 자리, 줄) → { destroy } | null 피드의 글 밑 댓글(댓글이 있는 자료만 · 저장 안 된 줄은 null), add 끝에 '+ 추가'를 둘지, none() 줄이 없을 때의 글, onSel(고른 것), fx(효과, 일) }
-//   누름: 줄 어디든 한 번 = 보조창 · 뒷 칸의 단추 · 체크 = 바로 바뀜 · 칩 = 고르는 목록. 키: 방향키 = 줄 옮김 · Space · Enter = 보조창 · Delete = 지우기 물음 · Ctrl+Z · Ctrl+Y · 메뉴 키 = 줄 메뉴
+//   누름: 줄 어디든 한 번 = 보조창 · 뒷 칸의 단추 · 체크 = 바로 바뀜 · 칩 = 고르는 목록. 키: 방향키 = 줄 옮김 · Space · Enter = 보조창 · Delete = 지우기 물음 · Ctrl+Z · Ctrl+Y · 메뉴 키 = 줄 메뉴 · 숫자 = 뒷 칸 1 의 단추를 차례대로(0 = 비움) · Esc = 고른 줄 풀기
 //   묶음 머리 = 값 · n건 + 뒷 칸 1 이 단추 · 체크면 모두 바꾸는 단추(목록 = 오른쪽 끝, 카드 = 글 바로 옆 · 갤러리는 없음)
 // 규칙 · 모양 원본: 서버 저장소 docs/기준/화면/조립-넘김-목록-카드-261219.md · 보기-어긋남-261219.md 15 · 16 · 19장 · 시안/보기-시안-41판.html
 //   피드의 틀(한 판 안에 선으로 이어짐)은 이전 보드 · 갤러리의 표지 아래 줄(이름 + 값)도 이전 보드(대표 261223)
@@ -29,6 +29,8 @@ export const boardCss = css`
 .bd [data-ln]{text-decoration:none}
 .bd-r [data-ln]:hover{text-decoration:underline;text-underline-offset:var(--간격-2)}
 .bd-t,.bd-i{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bd-tl{display:flex;align-items:center;gap:var(--간격-기본);min-width:0;font-size:var(--글자-13)}
+.bd-tl>:not(.bd-t){flex:none}
 .bd-t{font-size:var(--글자-15);font-weight:var(--굵기-600)}
 .bd-r.no .bd-t{text-decoration:line-through;color:var(--회색-6)}
 .bd-i{color:var(--회색-6)}
@@ -143,7 +145,9 @@ export function board(box, o) {
   /* 상자는 체크 입력기의 닫힌 모습 그대로(안에 단추가 있어 겉은 span) */
   const tick = (k, on, at, ro) => '<span class="bd-ck" role="button"' + (ro ? ' aria-disabled="true"' : ' data-bk="' + at + '"') + ' data-c="' + esc(k) + '" aria-pressed="' + on + '">' + checkCell({}, on) + esc(C[k].label) + "</span>";
   /* 다른 자료의 이름 = 누르면 그 자료로(한 번) */
-  const lk = (k, h) => '<span class="bd-lk" data-lk="' + esc(k) + '">' + h + "</span>", linked = (row, k) => o.links(row, k).length, name = (row, k) => { const n = linked(row, k), t = o.say(row, k); return n && t ? lk(k, linkWords(t, n)) : esc(t); };
+  /* 날짜는 요일까지(2027.01.01(금)) — 앞 칸 · 피드와 같은 글 */
+  const daySay = (k, t) => { if (C[k].input !== "날짜") return t; const d = when(t); return [d.d, d.t].filter(Boolean).join(" "); };
+  const lk = (k, h) => '<span class="bd-lk" data-lk="' + esc(k) + '">' + h + "</span>", linked = (row, k) => o.links(row, k).length, name = (row, k) => { const n = linked(row, k), t = daySay(k, o.say(row, k)); return n && t ? lk(k, linkWords(t, n)) : esc(t); };
   const face = (row, k) => { const h = o.html(row, k); return h && linked(row, k) ? lk(k, h) : h; };
   let top = {};   /* 막대의 기준 = 보이는 줄 가운데 가장 큰 값 */
   function back(row, k, first) {
@@ -155,7 +159,7 @@ export function board(box, o) {
     return '<span class="bd-v" title="' + esc(c.label) + '"' + (can ? ' data-bk="edit" data-ed="' + esc(k) + '"' : "") + '><span class="bd-vv">' + (h || "<small>" + esc(c.label) + "</small>") + "</span></span>";
   }
   const info = (row, L) => { const bad = o.note(row); return '<span class="bd-i">' + (bad ? '<span class="bad">' + esc(bad) + "</span>" : L.map((k) => (k ? (C[k].input === "체크" ? (o.value(row, k) === true ? esc(C[k].label) : "") : name(row, k)) : "")).filter(Boolean).map((h) => "<span>" + h + "</span>").join("")) + "</span>"; };
-  const title = (row) => '<span class="bd-t">' + esc(o.title(row)) + "</span>", at = (row, k) => when(o.say(row, k));
+  const title = (row) => { const t = '<span class="bd-t">' + esc(o.title(row)) + "</span>", b = o.badge && (o.kind === "카드" || !small()) ? o.badge(row) : "";   /* 좁은 목록은 오른쪽에 상태 글이 있어 한 번만 */ return b ? '<span class="bd-tl">' + t + b + "</span>" : t; }, at = (row, k) => when(o.say(row, k));
   /* 이름 + 값 줄들 — 갤러리의 표지 아래 · 카드의 숫자 줄(힌트 lines) */
   const pairs = (row, L, say) => (L.length ? '<span class="bd-pl">' + L.map((k) => "<span><small>" + esc(C[k].label) + "</small>" + say(row, k) + "</span>").join("") + "</span>" : ""), lines = (o.hint.lines || []).filter((k) => C[k]);
   const DRAW = {
@@ -216,6 +220,12 @@ export function board(box, o) {
   function openAt(row, col, host) { pick(row); if (edit) return; const r = els.get(row); host = r.el.querySelector('[data-ed="' + CSS.escape(col) + '"]') || host; host.classList.add("ed"); edit = { row, host }; o.open({ row, col, how: "enter", host, close }); }
   function close() { if (!edit) return; const r = els.get(edit.row); edit.host.classList.remove("ed"); edit = null; if (r) r.sig = ""; draw(); focus(); }
 
+  /* 숫자 = 고른 줄의 단추를 놓인 차례대로(1 · 2 · 3 …, 0 = 비움) 누르고 다음 줄로 — 값의 이름이 아니라 차례(대표 261224). 숫자 키패드도 */
+  function digitSet(e) {
+    const n = (/^(?:Digit|Numpad)([0-9])$/.exec(e.code) || [])[1], k = slots(true).b1; if (n == null || e.shiftKey || !k || k === ICON || C[k].ro || form(k) !== "단추") return false;
+    const x = n === "0" ? { v: "" } : optsOf(k)[n - 1], row = s.sel.row, next = s.rows[s.rows.indexOf(row) + 1]; e.preventDefault(); if (!x) return true;
+    if (String(o.value(row, k) || "") !== x.v) o.set([row], k, x.v); if (next !== undefined) { pick(next); show(next); } return true;
+  }
   const rowAt = (el) => { const r = el.closest && el.closest("[data-row]"); return r && s.rows.find((k) => k === r.dataset.row); };
   const groupAt = (el) => { const i = +el.closest("[data-g]").dataset.g, G = s.heads[0], a = s.rows.indexOf(G[i]); return s.rows.slice(a, i + 1 < G.length ? s.rows.indexOf(G[i + 1]) : s.rows.length); };
   const ACT = {
@@ -226,13 +236,14 @@ export function board(box, o) {
     click(e) {
       if (e.target.closest(".bw,.tk")) return; const b = e.target.closest("[data-bk]"), row = rowAt(e.target); if (edit && edit.host.contains(e.target)) return;
       const g = e.target.closest("[data-lk]"), to = g && !(b && b.dataset.bk === "edit") && row !== undefined ? o.links(row, g.dataset.lk)[Math.max(0, linkAt(e.target))] : null; if (to) return o.go(to, row);
-      if (b) { focus(); return ACT[b.dataset.bk](b, row); } if (row !== undefined) { focus(); return aside(row); } if (!e.target.closest(".bd-g")) send({ type: "away" });
+      if (b) { if (b.dataset.bk !== "edit") box.focus({ preventScroll: true }); else focus(); return ACT[b.dataset.bk](b, row); } if (row !== undefined) { focus(); return aside(row); } if (!e.target.closest(".bd-g")) send({ type: "away" });
     },
     contextmenu(e) { const row = e.target === box && s.sel ? s.sel.row : rowAt(e.target); if (!els.has(row) || edit || e.target.closest(".tk")) return; e.preventDefault(); pick(row); const q = els.get(row).el.getBoundingClientRect(), key = e.target === box; o.fx({ t: "rowMenu", row, col: lead, x: key ? q.left : e.clientX, y: key ? q.bottom : e.clientY }); },
     keydown(e) {
       if (e.target !== box || edit || e.isComposing) return; const mod = e.ctrlKey || e.metaKey;
       if (mod && /^[zZyY]$/.test(e.key)) return send({ type: "key", key: e.key, ctrl: true, shift: e.shiftKey }, e); if (mod || e.altKey) return;
       if (e.key === "Escape" && s.sel) { e.preventDefault(); return send({ type: "away" }); }
+      if (s.sel && digitSet(e)) return;
       if (MOVE[e.key] && s.rows.length) {   /* 목록 · 피드 = 위아래로 한 줄 · 카드 · 갤러리 = 놓인 자리대로 */
         const side = /Left|Right/.test(e.key); if (side && !GRID) return; e.preventDefault(); const i = s.sel ? s.rows.indexOf(s.sel.row) : -1;
         let n = i < 0 ? 0 : i + MOVE[e.key]; if (i >= 0 && GRID && !side) { const q = (k) => els.get(s.rows[k]).el.getBoundingClientRect(), a = q(i); n = i + MOVE[e.key]; while (s.rows[n] !== undefined && (Math.abs(q(n).left - a.left) > 1 || Math.abs(q(n).top - a.top) < 1)) n += MOVE[e.key]; }

@@ -1,50 +1,38 @@
-// 보조창의 일정 탭 — 날짜 줄 목록 하나(menus/day-list.js 의 명세)를 보조창 안에 달력으로. 개별 페이지의 일정 탭과 같은 달력(cal-part.js)이고, 기간 전환만 본문 맨 위에 놓는다. 어느 메뉴인지 모른다.
-//   asideCal(body, X, o) → { el, at() 열어 본 일정의 보조창 머리 { title, sub, icon, tone, go } 또는 null, back() 달력으로, day() 보던 날, destroy() }
-//     X = 명세(load · text · value · hint.cal · span · rowIcon · goTo · about) · o = { day 처음 볼 날(없으면 오늘), changed() 머리를 다시 그려 달라, pick(단추, 날, 끝(날)) 날짜 고르기, notice }
-//   일정을 누름 = 보조창 안에서 한 단계(그 일정의 정보, 보기만 — 돌아가기로 달력). 원본으로 가는 것은 머리의 ⤢
-// 규칙: 서버 저장소 docs/결정/화면/학생-페이지-일정-탭.md · 캘린더-한-모델과-단면.md(일정을 누르면 정보 먼저)
-import { css, on, put, style } from "../core/dom.js";
-import { dayOf } from "../core/span.mjs";
-import { minutes } from "../cal/logic.mjs";
-import { infoRows } from "../info/rows.js";
-import { spanCss, spanNav } from "../page/span.js";
-import { loadingBox, stateBox } from "../page/state.js";
-import { calPart } from "./cal-part.js";
-import { inputOf } from "./inputs.js";
+// 보조창의 정보 옆 탭 — 본문 자리에 얹는 것 둘. 둘 다 { back() 안에서 한 단계 물러났으면 true, day() 보던 날, hist(), undo(k), save(), editing(), left(), destroy() } 를 돌려줌. 어느 메뉴인지 모른다.
+//   asidePart(body, D, o) = 딸린 목록 · 칸 격자 하나(view/sub-list.js 의 선언 D · o 그대로)
+//   asidePage(body, open, hk) = 개별 페이지의 그 탭 그대로 — open(놓을 자리, hk) → 좁은 페이지(view/page.js). 보기 · 저장한 설정이 개별 페이지와 같고, 설정 단추는 없음(기간 넘기기 · 추가만)
+//     그 안에서 줄을 열면 그 줄의 보조창이 이 보조창을 통째로 덮음(돌아가기 = 탭으로)
+// 규칙: 서버 저장소 docs/결정/화면/개별페이지-탭-설정.md(보조창의 탭 = 개별 페이지의 탭)
+import { css, style } from "../core/dom.js";
 import { subList } from "./sub-list.js";
 
 const sideCss = css`
 .as-body.side{padding:0;overflow:hidden}
 .as-body.side>:not(.sc){display:none}
 .sc{height:100%;display:flex;flex-direction:column}
-.sc .pd{margin:0;padding:var(--간격-기본) var(--간격-칸여백)}
-.sc>.sc-b{flex:1;min-height:0;position:relative}
-.sc-b>.cp{position:absolute;inset:0}
-.sc-b>.st{padding-left:var(--간격-틀)}
 .sc>.sc-i{flex:1;min-height:0;overflow-y:auto;padding:var(--간격-틀)}
-.sc.in>:not(.sc-i){display:none}
+.sc.pages :is(.pg,.pg-main){position:static}
+.sc.pages :is(.pv,.pg){height:100%}
+.as:has(>.as-body>.sc.pages){clip-path:inset(0 0 0 calc(var(--간격-9) * -1))}   /* 안쪽 보조창이 드나들 때 이 보조창 밖으로 나가지 않게(왼쪽 폭 조절 자리는 남김) */
+.sc.pages :is(.pg-path,.pg-title,.pt,.as-rs){display:none}
+.sc.pages .pg-head{padding:var(--간격-기본) var(--간격-칸여백);gap:0}
+.sc.pages .pg-head:not(:has(.pd,.pl-b,.pl-c)){display:none}
+.sc.pages .pg-row{margin:0;height:auto}
+.sc.pages .pl{flex:1 1 100%;flex-wrap:wrap;justify-content:flex-end}   /* 칩이 자리에 안 들어가면 다음 줄로 */
+.sc.pages .pl>.pd{margin-right:auto}
+.sc.pages .pv-tab.list{padding-left:0}
+.sc.pages .bd-in{padding-inline:var(--간격-칸여백);box-sizing:border-box}
+.sc.pages .bd.gal .bd-gr{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sc.pages .pv-tab .cx{padding-right:0}
+.sc.pages .cx-ev.cx-b{padding:0 var(--간격-붙임) 0 var(--간격-6)}
+.sc.pages .as{position:absolute;inset:0;z-index:var(--층-겹침);width:auto;border-left:0}
 `;
-/* 보조창의 부품 탭 — 딸린 목록 · 칸 격자 하나(view/sub-list.js 의 선언 D · o 그대로)를 정보 자리에 */
 export function asidePart(body, D, o) {
   style(sideCss); const el = document.createElement("div"); el.className = "sc"; el.innerHTML = '<div class="sc-i"><div></div></div>'; body.appendChild(el); const v = subList(el.firstChild.firstChild, D, o);
-  return { at: () => null, day: () => "", editing: v.editing, destroy() { v.destroy(); el.remove(); } };
+  return { back: () => false, day: () => "", hist: () => null, undo() {}, save() {}, left: () => 0, editing: v.editing, destroy() { v.destroy(); el.remove(); } };
 }
-export function asideCal(body, X, o) {
-  [spanCss, sideCss].forEach(style); const el = document.createElement("div"), H = X.hint.cal; el.className = "sc"; el.innerHTML = '<div data-pslot="nav"></div><div class="sc-b"></div>'; body.appendChild(el);
-  const box = el.lastChild; let cal = null, cols = [], row = null, info = null, dead = false, seq = 0; if (o.day) X.span.go(o.day);
-  const at = (r, k) => (k ? String(X.text(r, k)) : ""), nav = () => put(el.firstChild, spanNav({ unit: X.span.unit, label: X.span.label() })), calOff = () => { if (cal) cal.destroy(); cal = null; };
-  function event(r) { const from = dayOf(at(r, H.date)), to = dayOf(at(r, H.to)), s = minutes(at(r, H.s)); return from ? { id: r, from, to: to > from ? to : from, s, e: s == null ? null : minutes(at(r, H.e)), title: at(r, H.title), more: at(r, H.more), pri: 0, off: false, tone: X.rowIcon(r).tone, ...X.about(r) } : null; }
-  async function load() {
-    const n = ++seq; nav(); if (!cal) box.innerHTML = loadingBox(); const r = await X.load(); if (dead || n !== seq) return; calOff(); if (!r.ok) { box.innerHTML = stateBox({ icon: "info", title: "일정을 읽지 못했습니다", sub: r.why, act: { do: "again", label: "다시 읽기" } }); return; }
-    cols = r.cols; box.innerHTML = "<div></div>"; cal = calPart(box.firstChild, { rows: r.rows, cols, noun: X.noun, kind: "월간", lead: cols[0].key, day: X.span.day, event, onSel() {}, fx: (f) => { if (f.t === "aside") open(f.row); } });
-  }
-  function shut() { if (info) { info.destroy(); el.lastChild.remove(); } info = row = null; el.classList.remove("in"); }
-  function open(r) {
-    shut(); row = r; el.classList.add("in"); const d = document.createElement("div"); d.className = "sc-i"; el.appendChild(d);
-    info = infoRows(d, { nar: true, groups: [{ title: "정보", rows: cols.filter((c) => at(r, c.key)), subs: [] }], value: (k) => X.value(r, k), input: (h, io, cb) => inputOf(io).open(h, io, cb), notice: o.notice, save() {} }); o.changed("deep");
-  }
-  const go = (n) => { X.span.go(n); load(); };
-  const off = (e) => { if (e.target.closest("[data-pg]")) e.stopPropagation(); };   /* 바깥 페이지의 같은 이름 단추로 새지 않게 */
-  on(el, "click", "data-pg", { span: (b) => go(+b.dataset.d), spanpick: (b) => o.pick(b, X.span.unit, X.span.day(), go), again: load }); el.addEventListener("click", off); load();
-  return { el, day: X.span.day, back() { shut(); o.changed("back"); }, at: () => (row == null ? null : Object.assign({ title: at(row, "title"), sub: at(row, "day"), go: X.goTo(row) }, X.rowIcon(row))), destroy() { dead = true; shut(); calOff(); el.remove(); } };
+export function asidePage(body, open, hk) {
+  style(sideCss); const el = document.createElement("div"); el.className = "sc pages"; body.appendChild(el); el.addEventListener("click", (e) => e.stopPropagation());   /* 이 안의 단추(추가 · 돌아가기 · 닫기)는 이 안의 페이지만 받음 — 바깥 페이지도 같은 이름표를 들음 */
+  const { pg, off, day } = open(el, hk);
+  return { back: () => pg.asideOpen() && (pg.asideBack(), true), day, hist: () => pg.hist(), undo: pg.back, save: pg.saveView, left: pg.left, editing: pg.editing, here: pg.here, peers: pg.peers, destroy() { off(); pg.destroy(); el.remove(); } };
 }

@@ -162,10 +162,11 @@ window.addEventListener("hada-branch", paint);
 /* 관을 추가함: 관 목록을 다시 읽고 그 관의 관 정보로(나머지를 이어서 채움 — 대표 261223) */
 const brInfo = (id) => { const n = numOf(id); if (n < 0) return; history.pushState({ br: id }, "", R.url("설정/학원정보")); switchBr(n, true); };
 window.addEventListener("hada-branches", (e) => reBranch().then(() => { if (e.detail) brInfo(e.detail); })); window.addEventListener("hada-role", () => { if (inApp()) fromHash(); });
-// Ctrl+K 전체 검색 · Alt+[ 사이드 메뉴 · Alt+\ 채팅 · Esc = 열린 메뉴 · 서랍 닫기
+// Ctrl+K 전체 검색 · Ctrl+S 보기 설정 저장 · Alt+[ 사이드 메뉴 · Alt+\ 채팅 · Esc = 열린 메뉴 · 서랍 닫기
 window.addEventListener("keydown", (e) => { if (!inApp()) return;
   if (e.key === "Escape" && (S.aca || S.prof || S.on || S.drawer)) { e.preventDefault(); S.aca = S.prof = S.on = false; S.drawer = false; return paint(); }
   if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && !e.isComposing && !e.defaultPrevented && e.code === "KeyK") { e.preventDefault(); if (FIND.on()) return FIND.close(); return appEl.querySelector('[data-act="find"]').click(); }   /* 글 편집기의 Ctrl+K(링크)는 편집기가 먼저 받음 */
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === "KeyS") { e.preventDefault(); if (!e.repeat && view && view.save) view.save(); return; }   /* 브라우저의 저장 창 대신 — 저장 안 한 보기 설정이 있으면 [저장](대표 261224) */
   if (!e.altKey || e.ctrlKey || e.metaKey || e.isComposing || e.defaultPrevented) return;
   const fn = e.code === "BracketLeft" ? sideTog : (e.code === "Backslash" || e.code === "IntlBackslash") ? chatTog : null;
   if (fn) { e.preventDefault(); fn(); } });

@@ -48,7 +48,7 @@ function fixed(opts, many, tone = [], dot, blank) {
 const STAFF = "직원/직원 목록", isWho = (f) => ["작성자", "쓴사람"].includes(f.key) || f.link === STAFF || f.pick === "직원목록";
 /* 이음 표에 따로 저장하는 칸(rel) → [이 줄의 id 칸, 이은 것의 id 칸] */
 const TIE = { record_students: ["record_id", "student_id"] }, tieOf = (f) => TIE[f.rel] && { t: f.rel, own: TIE[f.rel][0], to: TIE[f.rel][1] };
-const PASS = ["c", "at", "max", "lock", "when", "sub", "pair", "ex", "sets", "clears"];   /* ex = 빈 값일 때 흐리게 보일 글(정보 줄 · 추가 창 — 대표 261224) · sub = 이 값은 그 딸린 목록에서 고침(표에서 열면 보조창의 그 목록으로) */
+const PASS = ["c", "at", "max", "lock", "when", "sub", "pair", "ex", "sets", "clears", "open"];   /* open = 누르면 서버에 물어 새 창으로 여는 칸(보고서 링크 — server-list.js linksOf) · ex = 빈 값일 때 흐리게 보일 글(정보 줄 · 추가 창 — 대표 261224) · sub = 이 값은 그 딸린 목록에서 고침(표에서 열면 보조창의 그 목록으로) */
 export function columns(m, o) {
   const out = {}, more = o.more || {}, lead = headKey(m);
   seen(m.fields).forEach((f0) => {
@@ -57,7 +57,7 @@ export function columns(m, o) {
     const c = Object.assign({ label: f.name, input: f.input }, f.many ? { multi: true, as: "list" } : {}, own);
     PASS.forEach((k) => { if (f[k] != null) c[k] = f[k]; });
     if (f.ro || (f.rel && !c.tie)) { c.ro = f.ro || LATER; delete c.edit; if (f.ro && AUTO.test(f.ro)) c.roKind = "자동"; if (f.dot && c.input === "고르기") c.peek = true; }   /* 못 고치는 상태 칸도 누르면 어떤 상태가 있는지 열어 봄(대표 261223) */
-    if (o.linked && o.linked(f)) c.link = true;   /* 다른 자료를 가리키는 칸 = 밑줄 글 · 누르면 그 자료로 */
+    if (f.open || (o.linked && o.linked(f))) c.link = true;   /* 다른 자료를 가리키는 칸 = 밑줄 글 · 누르면 그 자료로 */
     if (isWho(f) && !(f.key === lead && f.link === m.page)) c.who = true;   /* 직원 이름 = 앞에 사람 동그라미 */
     if (f.add && f.pick && !c.ro) c.make = { kind: f.pick.replace(/목록$/, "") };   /* 없으면 그 자리에서 추가(server-list.js newOf) */
     if (f.off) c.hidden = true; if ((m.groupBy || []).some((g) => g.col === f.key)) c.groups = true;   /* 이름 열이어도 묶을 수 있음 */
@@ -80,7 +80,7 @@ const CALS = ["월간", "주간", "일정목록"];   /* 줄을 날짜에 놓는 
 const GRID = { "과목지도": "격자", "출석부": "교차표" };   /* 본문 부품이 그리는 보기(menus/grids.js) */
 /* 다섯 묶음을 다 고를 수 있는 목록(대표 261224) — 줄을 표로 그리는 메뉴. 제 본문 부품이 있는 메뉴(과목 지도 …)와 한 줄뿐인 메뉴는 서버가 적은 보기만 */
 export const every = (m) => !m.self && (!m.part || !!m.weekly) && rowViews(m).includes("표");
-export const rowViews = (m) => ((!m.self && m.views) || ["표"]).filter((v) => v === "표" || KINDS[v] || (m.part && v === GRID[m.part]) || (CALS.includes(v) && !!m.date && m.fields.length > 0));
+export const rowViews = (m) => ((!m.self && m.views) || ["표"]).filter((v) => v === "표" || KINDS[v] || (m.part && v === GRID[m.part]) || (CALS.includes(v) && (m.weekly ? v === "주간" : !!m.date) && m.fields.length > 0));
 /* 줄 보기의 처음 자리에 쓸 힌트: date 때 · state 상태 · body 본문 · who 쓴 사람 · kind 세부 · off 취소 표시 · sub 작은 글 · cal 달력의 자리 { date 시작 날 · to 끝 날 · s · e 시각 · title · more } · look 서버가 정한 처음 자리(board/logic.mjs) */
 export function look(m) {
   const F = seen(m.fields).filter((f) => !f.off && f.key !== headKey(m)), sub = m.sub || [], key = (test) => (F.find(test) || {}).key || "", time = (f) => f.input === "날짜" || f.input === "시각" || f.kind === "날짜";
@@ -92,20 +92,24 @@ export function look(m) {
 export const drawable = (m) => !!m.view && m.fields.length > 0 && rowViews(m).length > 0 && (m.self ? true : m.nav === "tab" ? cuts(m).length > 0 || !seen(m.tabs).length || (!!m.readonly && seen(m.tabs).length === 1) : ["day", "week", "month"].includes(m.nav) && !!m.date);
 export const cuts = (m) => seen(m.tabs).filter((t) => t.col || t.period).map((t) => Object.assign({}, t, { label: t.name }));
 const inputOf = ([input = "글", kind, more] = []) => Object.assign({ input }, kind ? { kind } : {}, more);
+/* 탭에 적힌 보기의 모양(표지 · 자리 · 주간 · 배지)은 메뉴의 것보다 먼저 */
+const seem = (p, x = {}) => Object.assign({}, p.image && { image: p.image }, p.weekly && { weekly: p.weekly }, p.badge && { badge: p.badge }, p.date && { date: p.date }, p.look && { look: Object.assign({}, x.look, p.look) });
 /* 메뉴가 없는 자료(탭의 view + cols + names + inputs [입력기, 유형]) → 표 하나의 메뉴 구성. 보기만이고, 탭에 table 이 있으면 puts { 열: 서버 칸 } 에 든 열은 고침 · own(주인 칸) 또는 rel(이음 표)과 need 가 있으면 추가 · picks { 열: [고를 보기, id 열] } */
-const sheet = (m, p) => Object.assign(p.table ? { table: p.table, own: p.own, tie: tieOf({ rel: p.rel }), need: p.need, set: p.set, make: p.make, sort: p.sort, unit: p.unit } : {}, { key: m.key + "/" + p.key, name: p.name, icon: m.icon, tone: m.tone, noun: p.noun || p.name, nav: "tab", view: p.view, views: p.views, where: p.where, title: p.cols.includes("제목") ? "제목" : p.cols[0], sections: [{ key: "기본", name: "기본" }], tabs: [], pages: [],
+const sheet = (m, p) => Object.assign(seem(p), p.table ? { table: p.table, own: p.own, tie: tieOf({ rel: p.rel }), need: p.need, set: p.set, make: p.make, sort: p.sort, unit: p.unit } : {}, { key: m.key + "/" + p.key, name: p.name, icon: m.icon, tone: m.tone, noun: p.noun || p.name, nav: "tab", view: p.view, views: p.views, where: p.where, title: p.cols.includes(p.title) ? p.title : p.cols.includes("제목") ? "제목" : p.cols[0], sections: [{ key: "기본", name: "기본" }], tabs: [], pages: [],
   fields: p.cols.map((k, i) => Object.assign({ key: k, name: (p.names || {})[k] || k, section: "기본", seq: i }, inputOf((p.inputs || {})[k]), (p.puts || {})[k] ? { c: p.puts[k] } : { ro: LATER }, (p.picks || {})[k] && { input: "고르기", pick: p.picks[k][0], at: p.picks[k][1] }, (p.links || {})[k] && { link: p.links[k][0], at: p.links[k][1] })) });
 /* 여는 메뉴를 주인 하나의 것으로: 주인 열은 빼고 · 탭으로 나누지 않고 · 늘 거는 조건에 주인을 더함(값은 줄을 열 때) */
-function owned(x, by) {
-  const mine = x.fields.filter((f) => f.at === by || f.key === by), fields = x.fields.filter((f) => !mine.includes(f)), gone = mine.map((f) => f.key);
-  return Object.assign({}, x, { fields, tabs: [], pages: [], groupBy: null, head: fields.some((f) => f.key === x.title) ? x.title : "", title: gone.includes(x.title) ? headKey({ fields }) : x.title, sub: (x.sub || []).filter((k) => !gone.includes(k)), need: x.need && x.need.filter((k) => !gone.includes(k)), own: (mine.find((f) => f.c) || {}).c, tie: tieOf(mine.find((f) => f.rel) || {}) });
+function owned(x, by, drop = []) {   /* drop = 주인을 보면 아는 다른 열(수강 페이지의 학생 · 클래스) */
+  const mine = x.fields.filter((f) => f.at === by || f.key === by), gone = mine.map((f) => f.key).concat(drop), fields = x.fields.filter((f) => !gone.includes(f.key));
+  return Object.assign({}, x, { fields, tabs: [], pages: [], groupBy: null, head: fields.some((f) => f.key === x.title) ? x.title : "", title: gone.includes(x.title) ? headKey({ fields }) : x.title, sub: (x.sub || []).filter((k) => !gone.includes(k)), need: x.need && x.need.filter((k) => !gone.includes(k)), own: (mine.find((f) => f.c) || {}).c, ownMany: !!(mine.find((f) => f.c) || {}).many, tie: tieOf(mine.find((f) => f.rel) || {}) });
 }
+/* 일정 탭에서 추가할 수 있는 메뉴들(탭의 add) — 이 주인을 가리키는 칸을 주인으로 삼음 */
+const whoAdds = (m, p, at) => (Array.isArray(p.add) ? p.add : []).map((k) => { const x = at(k), f = x && x.table && x.fields.find((q) => q.link === m.key && (q.c || q.rel)), by = f && (f.at || f.key); return by && { menu: owned(x, by), by }; }).filter(Boolean);
 /* m 의 탭 → [{ key, label, info 정보 탭 | menu 표로 열 메뉴 구성 + by 주인 id 열 | wait 아직 못 그림 }]. at(메뉴 key, off) → 볼 수 있는 메뉴 구성(없으면 그 탭을 뺌). 탭에 ready 가 있으면 메뉴가 꺼져 있어도 그 탭은 엶 */
 export const pages = (m, at) => seen(m.pages).map((p) => {
-  const T = Object.assign({ key: p.key, label: p.name }, typeof p.panel === "string" && { panel: p.panel }), x = p.open ? at(p.open, !!p.ready) : p.view && (p.cols || []).length ? sheet(m, p) : null; if (p.key === "page:정보") return Object.assign(T, { info: true }); if (p.open && !x) return null;
-  const y = x && Object.assign({}, x, { views: p.views || x.views }, p.open && p.title ? { title: p.title } : {}, p.open && p.sub ? { sub: p.sub } : {}, p.open && p.need ? { need: p.need, make: p.make } : {}, p.open ? { nav: ["day", "week", "month"].includes(x.nav) ? (m.nav === "tab" ? "month" : "tab") : "tab" } : {});   /* 끼운 날짜 메뉴 = 한 달씩 · 주인이 날짜 하나짜리(수업 회차)면 넘길 것이 없음 */
-  if (y && p.by && !y.fields.length && p.open && rowDays(y).length) return Object.assign(T, { days: y, by: p.by }, p.panel === true && { panel: true });   /* 항목 없이 통합캘린더를 읽는 메뉴 = 일정만 거름(menus/day-list.js) */
-  return y && p.by && drawable(Object.assign({}, y, { tabs: [] })) ? Object.assign(T, { menu: p.open ? owned(y, p.by) : y, by: p.by }) : Object.assign(T, { wait: true });
+  const T = { key: p.key, label: p.name }, x = p.open ? at(p.open, !!p.ready) : p.view && (p.cols || []).length ? sheet(m, p) : null; if (p.key === "page:정보") return Object.assign(T, { info: true }); if (p.open && !x) return null;
+  const y = x && Object.assign({}, x, { views: p.views || x.views }, seem(p, x), p.add === false && { add: false }, p.eq && { eqBy: p.by }, p.open && p.title ? { title: p.title } : {}, p.open && p.sub ? { sub: p.sub } : {}, p.open && p.need ? { need: p.need, make: p.make } : {}, p.open ? { nav: ["day", "week", "month"].includes(x.nav) ? (m.nav === "tab" ? "month" : "tab") : "tab" } : {});   /* 끼운 날짜 메뉴 = 한 달씩 · 주인이 날짜 하나짜리(수업 회차)면 넘길 것이 없음 */
+  if (y && p.by && !y.fields.length && p.open && rowDays(y).length) return Object.assign(T, { days: y, by: p.by, adds: whoAdds(m, p, at) });   /* 항목 없이 통합캘린더를 읽는 메뉴 = 일정만 거름(menus/day-list.js) */
+  return y && p.by && drawable(Object.assign({}, y, { tabs: [] })) ? Object.assign(T, { menu: p.open ? Object.assign(owned(y, p.by, p.drop), p.own && { own: p.own }) : y, by: p.by }) : Object.assign(T, { wait: true });
 }).filter(Boolean);
 /* ⤢ 가 가는 곳: { key 메뉴, row 그 개별 페이지의 줄, tab, open 거기서 보조창으로 펼 줄 } 또는 null(갈 곳이 없음 · 볼 수 없는 메뉴). cell(칸) → 그 줄의 값 */
 export function way(m, at, row, cell) {

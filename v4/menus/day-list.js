@@ -1,5 +1,5 @@
-// 한 주인의 일정 — 항목 없이 통합캘린더를 읽는 메뉴(학생일정)를 그 주인 하나의 것으로 거른, 보기만 하는 목록 명세(server-list.js 와 같은 꼴). 개별 페이지의 일정 탭이 쓴다.
-//   dayList(m 메뉴 구성, SPEC, { by 주인 id 가 든 열, id }, { call 창구, branch() 지금 관 id }) → 명세
+// 한 주인의 일정 — 항목 없이 통합캘린더를 읽는 메뉴(학생일정)를 그 주인 하나의 것으로 거른, 보기와 추가만 하는 목록 명세(server-list.js 와 같은 꼴). 개별 페이지의 일정 탭이 쓴다.
+//   dayList(m 메뉴 구성, SPEC, { by 주인 id 가 든 열, id, adds [{ key, label, icon, form() → 추가할 메뉴의 명세 }] }, { call 창구, branch() 지금 관 id }) → 명세
 //   일정으로 바꾸는 것 · 옵션 색 = cal/source.mjs, 원본으로 가는 길 = menus/fields.mjs originOf — 캘린더 메뉴와 같은 것
 //   제목이 그 학생 이름인 줄(문의 · 수강 · 결제)은 이름 대신 무슨 일정인지 보임 — 주인은 페이지 머리에 이미 있음
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 통합캘린더의 student(학생 id 하나 또는 목록)
@@ -11,6 +11,7 @@ import { optionLists } from "../server/options.mjs";
 import { say } from "../server/rows.mjs";
 import { originOf, rowDays } from "./fields.mjs";
 import { HOME } from "./hues.mjs";
+import { addWin } from "../view/cal-form.js";
 
 const dot = (d) => d.replace(/-/g, "."), COLS = [["title", "일정명", { lead: true, pinned: true }], ["day", "날짜", { input: "날짜", kind: "날짜" }], ["end", "끝나는 날", { input: "날짜", kind: "날짜", hidden: true }], ["from", "시작"], ["to", "끝"], ["top", "분류", { input: "고르기" }], ["sub", "세부", { input: "고르기" }], ["sum", "요약"]];
 export function dayList(m, SPEC, whose, { call, branch }) {
@@ -28,8 +29,10 @@ export function dayList(m, SPEC, whose, { call, branch }) {
     });
   }
   const goTo = (row) => { const o = M.has(row) && originOf(m, SPEC.at, M.get(row), WHOLE); return o && o.to.row ? Object.assign({ tab: "" }, o.to) : null; };   /* 개별 페이지가 있는 원본만(대표 261224) */
+  /* 추가 = 어느 일정인지 고르고 그 메뉴의 추가 창으로(주인은 저절로) — 고를 것이 하나면 바로 */
+  const L = whose.adds || [], adder = L.length ? { name: "일정 추가", why: () => "", menus: L, open: (o) => { const x = o.pick || L[0]; return addWin(o.home, o.at, Object.assign({}, o, { form: x.form() })); } } : null;
   return {
-    key: m.key, title: m.name, icon: m.icon, noun: "일정", load, text, value: text, save: () => Promise.resolve({ ok: true }), views: rowDays(m), sort: [{ col: "day" }, { col: "from" }], hint: { sub: ["day", "sub"], date: "day", kind: "sub", state: "", body: "", off: "", lines: [], cal: { date: "day", to: "end", s: "from", e: "to", title: "title", more: "", band: "top", fill: "sub" } }, paint: (row, k) => (M.has(row) ? color(M.get(row), k === "top") : ""), loose: [],
+    key: m.key, title: m.name, icon: m.icon, noun: "일정", load, text, value: text, save: () => Promise.resolve({ ok: true }), views: (m.views || []).filter((v) => ["표", "목록", "카드"].includes(v) || rowDays(m).includes(v)), every: true, adder, sort: [{ col: "day" }, { col: "from" }], hint: { sub: ["day", "sub"], date: "day", kind: "sub", state: "", body: "", off: "", lines: [], cal: { date: "day", to: "end", s: "from", e: "to", title: "title", more: "", band: "top", fill: "sub" } }, paint: (row, k) => (M.has(row) ? color(M.get(row), k === "top") : ""), loose: [],
     span: { unit: "month", now: () => term, day: () => day, label: () => term.label, go(n) { day = typeof n === "string" ? n : n ? step("month", day, n) : ymd(new Date()); term = wide(day); } },
     rowTitle: (row) => text(row, "title"), rowSub: (row) => text(row, "day"), rowIcon: (row) => ({ icon: (M.has(row) && artOf(ITEMS, M.get(row))) || m.icon /* 보조창 머리 = 그 세부의 아이콘(블록에는 없음 — 대표 261224) */, tone: toneOf((M.has(row) && color(M.get(row))) || "회색") }), expand: (row) => !!goTo(row), goTo, about: (row) => { const e = M.get(row); return e && { tone: blockTone(color(e), color(e, true)), top: e.top, sub: e.sub, open: e.open, info: e.info }; }, tabs: [], item: { tabs: [], groups: [{ title: "", cols: COLS.map((c) => c[0]), subs: [] }], hide: [], acts: {} },
   };

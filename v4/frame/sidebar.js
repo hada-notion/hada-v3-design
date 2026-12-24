@@ -1,8 +1,8 @@
 // 사이드 메뉴 — 메인 메뉴 줄(레일) + 서브 메뉴 칸. sidebar({ rail, subs, head, base, prog }) → 글
 //   rail = [{ i, label, icon, cur, dot }] · subs = [{ j, label, icon, cur, grp, num, mark, markIcon, tip }] · base = 시작하기 묶음인지 · prog = { now, max, text } 또는 없음
-//   눌림 이름(data-act): rail(data-i) · sub(data-j) · menuedit · drawerx(좁은 꼴 서랍 바깥)
-// 원본: project/Full.dc.html ▼틀:위 144~164줄(서랍 바깥 · 사이드 칸 · 메인 메뉴 · 서브 메뉴 · 메뉴 편집) · ▼틀:css 69~80줄(좁은 꼴 서랍)
-// 지금 없는 것: 서브 메뉴 줄 오른쪽 '처리할 것 n건' 표시(메뉴 화면이 세는 값 — 그 화면을 붙일 때) · 메뉴 편집(누르면 준비 중 안내)
+//   눌림 이름(data-act): rail(data-i) · sub(data-j) · drawerx(좁은 꼴 서랍 바깥)
+// 원본: project/Full.dc.html ▼틀:위 144~164줄(서랍 바깥 · 사이드 칸 · 메인 메뉴 · 서브 메뉴) · ▼틀:css 69~80줄(좁은 꼴 서랍)
+// 지금 없는 것: 서브 메뉴 줄 오른쪽 '처리할 것 n건' 표시(메뉴 화면이 세는 값 — 그 화면을 붙일 때)
 import { css, esc } from "../core/dom.js";
 import { icon } from "../icons/icon.js";
 export const sidebarCss = css`
@@ -29,8 +29,6 @@ export const sidebarCss = css`
 .sd-s[aria-current="page"] .sd-num{background:var(--강조);color:var(--회색-1)}
 .sd-mark{flex:none;font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-6);display:inline-flex;align-items:center}
 .sd-tip{flex:none;margin:var(--간격-칸여백) var(--간격-기본) 0 var(--간격-칸여백);font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);line-height:1.5;color:var(--회색-5);white-space:nowrap;letter-spacing:var(--자간-좁힘)}
-.sd-edit{border:0;background:transparent;font-family:inherit;cursor:pointer;width:100%;text-align:left;height:var(--크기-40);display:flex;align-items:center;gap:var(--간격-칸여백);padding:0 var(--간격-칸여백);border-radius:var(--모서리-4);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-6);white-space:nowrap}
-.sd-edit svg{flex:none}
 .sd-out{display:none}
 [data-root][data-nar="1"] .sd{top:var(--틀-상단);bottom:0;background:var(--회색-1)}
 [data-root][data-nar="1"] .sd-sub{flex:1;min-width:0}
@@ -45,4 +43,4 @@ export const sidebar = (o) => '<button type="button" class="sd-out" data-part="�
   '<div class="sd-sub" aria-label="서브 메뉴"><div class="sd-head">' + esc(o.head) + "</div>" +
   (o.prog ? '<div class="sd-prog" role="progressbar" aria-valuemin="0" aria-valuemax="' + o.prog.max + '" aria-valuenow="' + o.prog.now + '" aria-label="' + esc(o.prog.text) + '"><div><i style="--w:' + (o.prog.max ? Math.round(o.prog.now / o.prog.max * 100) : 0) + '%"></i></div><span>' + esc(o.prog.text) + "</span></div>" : "") +
   '<div class="sd-list">' + o.subs.map(subBtn).join("") + (o.base ? '<div class="sd-tip">1번부터 순서대로 진행</div>' : "") + "</div>" +
-  '<button type="button" class="sd-edit" data-act="menuedit" data-wait="메뉴 편집">' + icon("edit", 18) + "메뉴 편집</button></div></aside>";
+  "</div></aside>";
