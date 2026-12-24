@@ -740,7 +740,7 @@ export function page(box, o, hk) {
     const t = T[i], L = listOf(i), H0 = L.hint.cal, D = onSel || !L.weekly ? null : weekDrag(i, H0), sp = spanOf(), at = (row, k) => (k && t.colOf[k] ? String(L.text(row, k)) : ""), hue = [L.hint.kind, L.hint.state].map((k) => t.colOf[k]).find((c) => c && val(c.opts));
     const event = (row, S, w) => { const d = dayNow(i, S.slots), H = d === H0.date ? H0 : { date: d, title: H0.title, more: H0.more }, one = (from) => { const to = dayOf(at(row, H.to)), s = minutes(at(row, H.s)) ?? minutes(at(row, H.date)), c = hue && (val(hue.opts).find((x) => x.v === L.value(row, hue.key)) || {}).c, tone = toneOf(c || "기본"), title = at(row, H.title) || L.title(row);
       return { id: row, from, to: to > from ? to : from, s, e: s == null ? null : minutes(at(row, H.e)), title: title || L.noun, more: at(row, H.more), pri: 0, off: !!L.hint.off && L.value(row, L.hint.off) === true, tone, ...(D && !t.U.isNew(row) && { grab: { time: true, stop: true } }), ...(L.about && L.about(row)) }; }; if (L.daysOn && d === H0.date) return L.daysOn(row, w).map(one); const from = dayOf(at(row, H.date)); return from ? one(from) : null; };
-    return calPart(el, { drag: D, rows, cols: slotCols(i), noun: L.noun, kind, lead: leadOf(t), day: sp && sp.day, event, value: (row, k) => String(shown(L, t.colOf[k], row) || ""), week: (S) => { if ((S.slots || {}).way !== TABLE) return null; const k = rowNow(i, S.slots), c = k && slotCols(i).find((x) => x.key === k), names = c ? optsOf(t)(k) : null; return { corner: c ? c.label : "", of: (e) => partsOf(i, e.id, k), names: (names || []).map((x) => (x && typeof x === "object" ? x.v : x)).filter((v) => rows.some((r) => partsOf(i, r, k).includes(v))) }; }, fx: (f, e) => fx(i, f, e), onSel: onSel || ((sel) => moved(i, sel)), shape: onSel ? null : calSet, busy: () => !!P.pop });
+    return calPart(el, { drag: D, rows, cols: slotCols(i), noun: L.noun, kind, lead: leadOf(t), day: sp && sp.day, event, value: (row, k) => String(shown(L, t.colOf[k], row) || ""), week: (S) => { if ((S.slots || {}).way !== TABLE) return null; const k = rowNow(i, S.slots), c = k && slotCols(i).find((x) => x.key === k), names = c ? optsOf(t)(k) : null; return { corner: c ? c.label : "", of: (e) => partsOf(i, e.id, k), names: (names || []).map((x) => (x && typeof x === "object" ? x.v : x)).filter((v) => rows.some((r) => partsOf(i, r, k).includes(v))) }; }, fx: (f, e) => fx(i, f, e), onSel: onSel || ((sel) => moved(i, sel)), shape: onSel ? null : calSet, busy: () => !!P.pop, now: () => spanGo(0), start: dayAt, toDay: !onSel && viewsOf(i).includes("주간") ? dayGo : null });
   }
   /* 칸의 값들(여럿이면 하나씩) */
   const partsOf = (i, row, k) => { const c = T[i].colOf[k], v = String(shown(listOf(i), c, row) || ""); return (c.multi || c.link || c.who ? v.split(/, | · /) : [v]).map((x) => x.trim()).filter(Boolean); };
@@ -789,6 +789,12 @@ export function page(box, o, hk) {
   const shape = (v) => { const t = T[P.tab], left = ("wd" in v || "wk" in v) && !WK && t.U.left(t.rows); if (left) return hk.notice("저장 안 된 것이 " + left + "개 있어 보이는 기간을 바꾸지 않았습니다"); tsend({ type: "slots", value: Object.assign({}, t.tbl.state().slots, v) }); refit(); };
   /* 단축키로 바꾼 달력 설정 — 처음 값이면 비워 둠(저장 안 한 변경으로 세지 않게) */
   const calSet = (v) => { shape(Object.fromEntries(Object.entries(v).map(([k, x]) => [k, x === CAL[k] ? null : x]))); };
+  /* 날짜 칸을 누름 = 그 날짜의 주간, 하루만(대표 261224) */
+  let dayAt = "";   /* 기간이 없는 목록의 달력이 새로 설 때 볼 날짜 */
+  function dayGo(day) {
+    const t = T[P.tab], left = t.U.left(t.rows), one = () => { dayAt = ""; calSet({ wd: 1 }); }; if (left) return hk.notice("저장 안 된 것이 " + left + "개 있어 기간을 옮기지 않았습니다");
+    if (spanOf()) spanOf().go(day); dayAt = day; if (t.mode === "주간") one(); else setMode("주간", one);
+  }
   /* 달력 설정이 보이는 기간을 바꿨으면(하루 · 4주) 머리의 기간과 줄을 맞춤 */
   function refit() {
     const i = P.tab, t = T[i]; if (dead || !t.tbl || !isCal(t.mode)) return; t.cal = t.tbl.state().slots; if (!termed(i)) return;

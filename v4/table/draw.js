@@ -82,7 +82,7 @@ export const tableCss = css`
 .tb-c.mv{background:var(--강조-연한바탕);z-index:var(--층-겹침-위)}
 .tb-tr{transition:transform var(--시간-빠름) var(--시간-곡선)}
 .tb-ring{position:absolute;left:0;top:0;box-sizing:border-box;pointer-events:none}
-.tb-row[data-ri="0"] .pr-f{top:var(--간격-2)}   /* 첫 줄의 얼굴은 머리 줄에 가리지 않게 칸 안에 */
+.tbx:not(.down) .tb-hr:not(:has(.mn))~.tb-body:has([data-ri="0"] .pr){z-index:var(--층-겹침-위)}   /* 첫 줄에 있는 직원의 얼굴이 머리 줄에 가리지 않게 — 굴리면 다시 머리 줄 아래로 */
 .tb-ring.many::before{content:"";position:absolute;inset:var(--칸선);box-shadow:inset 0 0 0 var(--선-1) var(--강조)}
 .tb-fh{position:absolute;right:calc(var(--간격-6) * -1);bottom:calc(var(--간격-6) * -1);width:var(--간격-12);height:var(--간격-12);box-sizing:border-box;background:var(--강조);border:var(--선-굵게) solid var(--회색-1);border-radius:var(--모서리-둥근);cursor:crosshair;pointer-events:auto}
 `;
@@ -350,7 +350,7 @@ export function table(box, o) {
   }
   ["copy", "paste"].forEach((type) => box.addEventListener(type, (e) => { if (!edit) send({ type }, e); }));   /* 입력 중이면 그 입력창 몫 */
   const onView = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; s = L.on(s, viewport()).s; draw(); }); };
-  box.addEventListener("scroll", onView, { passive: true });
+  box.addEventListener("scroll", () => { box.classList.toggle("down", box.scrollTop > 0); onView(); }, { passive: true });
   const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(onView) : null; if (ro) ro.observe(box);
 
   draw(); s = L.on(s, viewport()).s; draw();

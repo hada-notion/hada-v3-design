@@ -6,7 +6,7 @@ import { avatar, hueOf } from "./avatar.js";
 const peerCss = css`
 .pr{position:absolute;inset:var(--칸선,0);z-index:var(--층-겹침);box-shadow:inset 0 0 0 var(--선-1) var(--bg);pointer-events:none}
 .pr.on{background:color-mix(in srgb,var(--bg) 7%,transparent)}
-.pr-f{position:absolute;right:calc(var(--간격-6) * -1);top:calc(var(--크기-20) / -2);display:flex}
+.pr-f{position:absolute;right:calc((var(--선-1) - var(--크기-20)) / 2);top:calc((var(--선-1) - var(--크기-20)) / 2);display:flex}   /* 얼굴 한가운데 = 테두리의 오른쪽 위 모서리(대표 261224) */
 .pr-f>*{box-shadow:0 0 0 var(--선-1) var(--회색-1)}
 .pr-f .av+.av{margin-left:calc(var(--간격-붙임) * -1)}
 .pr-w{margin-right:calc(var(--간격-10) * -1);padding:0 calc(var(--간격-10) + var(--간격-6)) 0 var(--간격-기본);border-radius:var(--모서리-둥근);background:var(--bg);color:var(--회색-1);font-size:var(--글자-11);font-weight:var(--굵기-500);line-height:var(--크기-20);white-space:nowrap}
