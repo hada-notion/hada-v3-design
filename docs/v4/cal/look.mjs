@@ -2,9 +2,9 @@
 //   설정 = { cal 일정목록 · 주간 · 월간 · 연간 (목록 · 연간은 더 고를 것이 없음), wd 주간의 보이는 요일(1 · 5 · 7), gap 주간 눈금(분), md 월간의 보이는 요일(5 · 7), wk 월간의 보이는 주(5 = 한 달), way 주간의 모양(타임라인 · 표), row 표의 줄 기준(빈 값 = 요일별), time 시간 표기, term 기간 날짜, sort 겹칠 때 차례 [[속성, asc | desc]], group 겹치면 묶을 속성(없으면 ""), hide 미리보기에서 숨긴 속성들, band · fill 블록의 띠색 · 바탕색으로 쓸 속성(source.mjs tints — 빈 값 = 회색) }
 //   DEF = 처음 값 · parts(설정) → 레이아웃 판의 칸 [{ k, title, note, list [[값, 이름]] }] · clean(저장된 값, 이 캘린더의 보기들, 처음 묶을 속성, 띠색 · 바탕색으로 고를 수 있는 것) → 아는 값만 · frame(설정, 날짜) → { from, to, label, unit } · turn(설정, 날짜, ±1) = ‹ › · walk(설정, 날짜, 키) → 옮긴 날짜 또는 ""(이 키가 아님) · zoom(설정, ±1) → 바뀐 { 칸: 값 } 또는 null · digit(설정, 숫자) → 같은 꼴 · lookOf(보기, 저장된 모양) → 설정(목록 메뉴의 달력)
 // 원본: tools/menus/parts/cal-lib.js calRES · calWheel · calSet · 키(기준 서버 저장소 docs/기준/화면/단축키.md · docs/결정/화면/캘린더-눈금-간격.md)
-import { fromTo, span, step } from "../core/span.mjs?v=6762b918";
-import { SORT_MAX } from "../table/logic.mjs?v=6762b918";
-import { CARDS, GROUPS, ROWS, SORTS } from "./props.mjs?v=6762b918";
+import { fromTo, span, step } from "../core/span.mjs?v=2abe0a76";
+import { SORT_MAX } from "../table/logic.mjs?v=2abe0a76";
+import { CARDS, GROUPS, ROWS, SORTS } from "./props.mjs?v=2abe0a76";
 
 export const WEEK = "주간", MONTH = "월간", YEAR = "연간", AGENDA = "일정목록", TIMES = "타임라인", TABLE = "표", ROW_MAX = 99, YEAR_MAX = 5;   /* 끝 둘 = 주간 종일 자리 · 연간 한 달에 보일 줄 수 */
 export const WAYS = [[TIMES, TIMES], [TABLE, TABLE]], isTable = (L) => L.cal === WEEK && L.way === TABLE;

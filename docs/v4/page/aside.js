@@ -3,12 +3,12 @@
 // 원본: tools/parts/tpl/aside-head.html(보조창 머리 — 단추 28 아이콘 16 · 제목 16 굵게), 배치는 대표가 고른 시안 261223 · tools/menus/parts/aside-lib.js(폭 380 · 왼쪽 선 · 본문 여백 24)
 // 자리 기준: 서버 저장소 docs/결정/화면/머리접기-보조창-단추.md(보조창 머리 = ⤢ · ⋯ · X 를 제목 줄 끝)
 // 폭: 왼쪽 끝을 끌어 기본(380) ~ 본문의 절반(대표 261223). ← → = 한 칸씩 · 두 번 누르면 기본. 이 브라우저에 기억하고 모든 메뉴가 같은 폭을 씀. asideGrip(자리) = 손잡이를 받는 일(자리마다 한 번)
-import { css, esc } from "../core/dom.js?v=6762b918";
-import { slideIn, slideOut, still } from "../core/move.js?v=6762b918";
-import { avatar } from "../icons/avatar.js?v=6762b918";
-import { icon } from "../icons/icon.js?v=6762b918";
-import { picOf } from "../icons/rowicon.js?v=6762b918";
-import { tabs } from "./tabs.js?v=6762b918";
+import { css, esc } from "../core/dom.js?v=2abe0a76";
+import { slideIn, slideOut, still } from "../core/move.js?v=2abe0a76";
+import { avatar } from "../icons/avatar.js?v=2abe0a76";
+import { icon } from "../icons/icon.js?v=2abe0a76";
+import { picOf } from "../icons/rowicon.js?v=2abe0a76";
+import { tabs } from "./tabs.js?v=2abe0a76";
 export const asideCss = css`
 .as{position:relative;width:clamp(var(--보조창-폭-최소),var(--as-w,var(--보조창-폭-기본)),max(var(--보조창-폭-최소),50%));flex:none;box-sizing:border-box;display:flex;flex-direction:column;min-height:0;background:var(--회색-1);border-left:var(--선-구분)}
 .as-rs{position:absolute;z-index:var(--층-겹침);top:0;bottom:0;left:calc(var(--간격-9) / -2);width:var(--간격-9);cursor:col-resize;touch-action:none;outline:none}
@@ -19,6 +19,8 @@ export const asideCss = css`
 @media (prefers-reduced-motion:reduce){.as.go .as-id,.as.go .as-body>*{animation:none}}
 .as-slot{display:contents}
 .as-head .pt{margin-left:calc(var(--간격-칸여백) * -1)}
+.as-head .pt:has(>:nth-child(7)){gap:0}
+.as-head .pt:has(>:nth-child(7))>.pt-b{padding:0 var(--간격-기본)}   /* 탭이 일곱 이상(학생)이면 사이를 좁혀 다 보이게 */
 .as-head{flex:none;padding:var(--간격-기본) var(--간격-틀) 0;border-bottom:var(--선-구분)}
 .as-bar{height:var(--크기-32);display:flex;align-items:center}
 .as-id{padding:var(--간격-기본) 0;display:flex;align-items:center;gap:var(--간격-칸여백)}

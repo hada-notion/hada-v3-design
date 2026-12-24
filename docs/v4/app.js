@@ -1,46 +1,46 @@
 // 앱 — 입구(로그인 → 관 고르기)를 띄우고, 들어오면 공용 틀을 그린다. 틀의 상태는 여기 한 곳, 부품은 값을 받아 그리기만 한다.
 // 작동 원본: project/Full.dc.html ▼틀:코드(frSide · frFit · 메뉴 누름 · 프로필 · 학원 칸 · 채팅 여닫기) · tools/build-app.cjs(주소 ↔ 메뉴 · Alt 키 · 관 바꾸기)
-import { FACES } from "./icons/faces.js?v=6762b918";
-import { css, style, put, on } from "./core/dom.js?v=6762b918";
-import { iconBtnCss } from "./core/iconbtn.js?v=6762b918";
-import { N } from "./values/values.js?v=6762b918";
-import { BRANCH } from "./server/branch.js?v=6762b918";
-import { SRV } from "./server/server.js?v=6762b918";
-import { idsOf, plainText, say } from "./server/rows.mjs?v=6762b918";
-import { viewPrefs } from "./server/view-prefs.mjs?v=6762b918";
-import { menuSpec } from "./server/menu-spec.mjs?v=6762b918";
-import { found, hallsOf, menusFor } from "./server/search.mjs?v=6762b918";
-import { online } from "./server/online.mjs?v=6762b918";
-import { spots } from "./server/spots.mjs?v=6762b918";
-import { peerHtml } from "./icons/peer.js?v=6762b918";
-import { ROLE } from "./server/role.js?v=6762b918";
-import { LOGOS } from "./icons/logos.js?v=6762b918";
-import { startGate, logout, reBranch, switchBr, inApp, G, ACA } from "./entry/gate.js?v=6762b918";
-import { routes } from "./route.js?v=6762b918";
-import { layout, place, layoutCss, fit } from "./frame/layout.js?v=6762b918";
-import { academy, academyMenu, academyCss } from "./frame/academy.js?v=6762b918";
-import { topbar, topbarCss } from "./frame/topbar.js?v=6762b918";
-import { findBtnCss, finder } from "./frame/find.js?v=6762b918";
-import { onlineCss, onlineMenu } from "./frame/online.js?v=6762b918";
-import { profileMenu, profileCss } from "./frame/profile.js?v=6762b918";
-import { popoverCss } from "./frame/popover.js?v=6762b918";
-import { sidebar, sidebarCss } from "./frame/sidebar.js?v=6762b918";
-import { chat, chatCss } from "./frame/chat.js?v=6762b918";
-import { bottombar, bottombarCss, BASE_KEYS } from "./frame/bottombar.js?v=6762b918";
-import { toast } from "./frame/toast.js?v=6762b918";
-import { josa } from "./core/josa.mjs?v=6762b918";
-import { env } from "./frame/env.js?v=6762b918";
-import { skin } from "./frame/skin.js?v=6762b918";
-import { ask } from "./core/ask.js?v=6762b918";
-import { SOON, loadingBox, stateBox, stateCss } from "./page/state.js?v=6762b918";
-import { viewSet } from "./view/set.js?v=6762b918";
-import { calView } from "./view/cal.js?v=6762b918";
-import { cardsView } from "./view/cards.js?v=6762b918";
-import { docView } from "./view/doc.js?v=6762b918";
-import { skinView } from "./view/skin.js?v=6762b918";
-import { soonView } from "./view/soon.js?v=6762b918";
-import { screenOf } from "./menus/index.js?v=6762b918";
-import { badges } from "./menus/badges.mjs?v=6762b918";
+import { FACES } from "./icons/faces.js?v=2abe0a76";
+import { css, style, put, on } from "./core/dom.js?v=2abe0a76";
+import { iconBtnCss } from "./core/iconbtn.js?v=2abe0a76";
+import { N } from "./values/values.js?v=2abe0a76";
+import { BRANCH } from "./server/branch.js?v=2abe0a76";
+import { SRV } from "./server/server.js?v=2abe0a76";
+import { idsOf, plainText, say } from "./server/rows.mjs?v=2abe0a76";
+import { viewPrefs } from "./server/view-prefs.mjs?v=2abe0a76";
+import { menuSpec } from "./server/menu-spec.mjs?v=2abe0a76";
+import { found, hallsOf, menusFor } from "./server/search.mjs?v=2abe0a76";
+import { online } from "./server/online.mjs?v=2abe0a76";
+import { spots } from "./server/spots.mjs?v=2abe0a76";
+import { peerHtml } from "./icons/peer.js?v=2abe0a76";
+import { ROLE } from "./server/role.js?v=2abe0a76";
+import { LOGOS } from "./icons/logos.js?v=2abe0a76";
+import { startGate, logout, reBranch, switchBr, inApp, G, ACA } from "./entry/gate.js?v=2abe0a76";
+import { routes } from "./route.js?v=2abe0a76";
+import { layout, place, layoutCss, fit } from "./frame/layout.js?v=2abe0a76";
+import { academy, academyMenu, academyCss } from "./frame/academy.js?v=2abe0a76";
+import { topbar, topbarCss } from "./frame/topbar.js?v=2abe0a76";
+import { findBtnCss, finder } from "./frame/find.js?v=2abe0a76";
+import { onlineCss, onlineMenu } from "./frame/online.js?v=2abe0a76";
+import { profileMenu, profileCss } from "./frame/profile.js?v=2abe0a76";
+import { popoverCss } from "./frame/popover.js?v=2abe0a76";
+import { sidebar, sidebarCss } from "./frame/sidebar.js?v=2abe0a76";
+import { chat, chatCss } from "./frame/chat.js?v=2abe0a76";
+import { bottombar, bottombarCss, BASE_KEYS } from "./frame/bottombar.js?v=2abe0a76";
+import { toast } from "./frame/toast.js?v=2abe0a76";
+import { josa } from "./core/josa.mjs?v=2abe0a76";
+import { env } from "./frame/env.js?v=2abe0a76";
+import { skin } from "./frame/skin.js?v=2abe0a76";
+import { ask } from "./core/ask.js?v=2abe0a76";
+import { SOON, loadingBox, stateBox, stateCss } from "./page/state.js?v=2abe0a76";
+import { viewSet } from "./view/set.js?v=2abe0a76";
+import { calView } from "./view/cal.js?v=2abe0a76";
+import { cardsView } from "./view/cards.js?v=2abe0a76";
+import { docView } from "./view/doc.js?v=2abe0a76";
+import { skinView } from "./view/skin.js?v=2abe0a76";
+import { soonView } from "./view/soon.js?v=2abe0a76";
+import { screenOf } from "./menus/index.js?v=2abe0a76";
+import { badges } from "./menus/badges.mjs?v=2abe0a76";
 
 // 만드는 동안은 주소 하나로 모든 메뉴가 보임(대표 261224). ?menus=ready = 켠 메뉴만 — 납품 때는 이것이 기본
 // 메뉴 구성 = 서버가 주는 것 하나(이름 · 차례 · 탭 · 항목). 기기에 둔 마지막 구성으로 먼저 그리고, 새로 받은 것이 다르면 바꾼다(syncMenus)
@@ -162,10 +162,11 @@ window.addEventListener("hada-branch", paint);
 /* 관을 추가함: 관 목록을 다시 읽고 그 관의 관 정보로(나머지를 이어서 채움 — 대표 261223) */
 const brInfo = (id) => { const n = numOf(id); if (n < 0) return; history.pushState({ br: id }, "", R.url("설정/학원정보")); switchBr(n, true); };
 window.addEventListener("hada-branches", (e) => reBranch().then(() => { if (e.detail) brInfo(e.detail); })); window.addEventListener("hada-role", () => { if (inApp()) fromHash(); });
-// Ctrl+K 전체 검색 · Alt+[ 사이드 메뉴 · Alt+\ 채팅 · Esc = 열린 메뉴 · 서랍 닫기
+// Ctrl+K 전체 검색 · Ctrl+S 보기 설정 저장 · Alt+[ 사이드 메뉴 · Alt+\ 채팅 · Esc = 열린 메뉴 · 서랍 닫기
 window.addEventListener("keydown", (e) => { if (!inApp()) return;
   if (e.key === "Escape" && (S.aca || S.prof || S.on || S.drawer)) { e.preventDefault(); S.aca = S.prof = S.on = false; S.drawer = false; return paint(); }
   if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && !e.isComposing && !e.defaultPrevented && e.code === "KeyK") { e.preventDefault(); if (FIND.on()) return FIND.close(); return appEl.querySelector('[data-act="find"]').click(); }   /* 글 편집기의 Ctrl+K(링크)는 편집기가 먼저 받음 */
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === "KeyS") { e.preventDefault(); if (!e.repeat && view && view.save) view.save(); return; }   /* 브라우저의 저장 창 대신 — 저장 안 한 보기 설정이 있으면 [저장](대표 261224) */
   if (!e.altKey || e.ctrlKey || e.metaKey || e.isComposing || e.defaultPrevented) return;
   const fn = e.code === "BracketLeft" ? sideTog : (e.code === "Backslash" || e.code === "IntlBackslash") ? chatTog : null;
   if (fn) { e.preventDefault(); fn(); } });

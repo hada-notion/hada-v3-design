@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><title>입력기 ⑥ 색 — 유형마다</title><style>@import url("../../values/values.css?v=6762b918");</style></head><body>
+<html lang="ko"><head><meta charset="utf-8"><title>입력기 ⑥ 색 — 유형마다</title><style>@import url("../../values/values.css?v=2abe0a76");</style></head><body>
 <!-- 유형 보기(값은 지어낸 예시). 틀은 inputs/kinds.js, 키 하나하나 시험은 keys/demo.html -->
 <script type="module">
-import { kinds } from '../kinds.js?v=6762b918';
-import { colorInput } from './draw.js?v=6762b918';
+import { kinds } from '../kinds.js?v=2abe0a76';
+import { colorInput } from './draw.js?v=2abe0a76';
 const hex = (n) => getComputedStyle(document.documentElement).getPropertyValue('--고르기-' + n).trim(), of = (...L) => L.map((n) => ({ n, hex: hex(n) }));
 const mine = of('하늘', '민트');
 kinds(colorInput, [
