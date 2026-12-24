@@ -11,9 +11,12 @@ const avatarCss = css`
 .av-p:has(+.av-p){margin-right:var(--간격-칸여백)}
 .av-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 `;
-const TONE = [["파랑-7", "파랑-1", "파랑-7-2"], ["주황-5", "칩-주황-바탕", "주황-7"], ["초록-6", "초록-2", "초록-6"], ["고르기-보라-점", "칩-보라-바탕", "보라-7"], ["고르기-분홍-점", "칩-분홍-바탕", "고르기-분홍-글자"]];   /* 진한 바탕 · 연한 바탕 · 그 글자 */
+/* 파랑은 내가 고른 칸의 색이라 사람 색으로 쓰지 않음(대표 261224) */
+const TONE = [["고르기-갈색-점", "칩-갈색-바탕", "고르기-갈색-글자"], ["주황-5", "칩-주황-바탕", "주황-7"], ["초록-6", "초록-2", "초록-6"], ["고르기-보라-점", "칩-보라-바탕", "보라-7"], ["고르기-분홍-점", "칩-분홍-바탕", "고르기-분홍-글자"]];   /* 진한 바탕 · 연한 바탕 · 그 글자 */
+const toneOf = (name) => TONE[[...String(name)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 0) % TONE.length];
+export const hueOf = (name) => toneOf(name)[0];   /* 그 사람의 진한 색 이름 */
 export function avatar(name, soft, size) {
-  style(avatarCss); const h = [...String(name)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 0), t = TONE[h % TONE.length];
+  style(avatarCss); const t = toneOf(name);
   return '<span class="av' + (soft ? " soft" : "") + (size ? " " + size : "") + '" data-p="' + esc(name) + '" aria-hidden="true" style="--bg:var(--' + (soft ? t[1] + ");--ink:var(--" + t[2] : t[0]) + ')">' + esc(String(name).slice(0, 1)) + "</span>";
 }
 export const people = (text, soft) => String(text).split(", ").filter(Boolean).map((n, i) => '<span class="av-p" data-ln="' + i + '">' + avatar(n, soft) + '<span class="av-n">' + esc(n) + "</span></span>").join("");
