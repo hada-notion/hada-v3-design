@@ -7,6 +7,7 @@
 //   줄을 빨리 넘기는 동안에는 읽지 않게 잠깐 머문 뒤에 읽음
 //   D 에 draw(놓을 자리, o) 가 있으면 그것이 그림(o.row 주인 줄 · o.me 내 이름 · o.notice) → { editing(), destroy() }
 // 모양 원본: 서버 저장소 test/screen/aside-window.html(대표 261223 — 결정 정보-탭-학적-가족은-목록과-작은창)
+import { stay } from "../core/stay.mjs";
 import { css, esc, put, style } from "../core/dom.js";
 import { icon } from "../icons/icon.js";
 import { pickCell } from "../inputs/pick-board/draw.js";
@@ -35,7 +36,6 @@ export const listCss = css`
 .sl-add:hover,.sl-add.on{background:var(--강조-연한바탕)}
 .sl-add:focus-visible{outline:var(--선-굵게) solid var(--브랜드)}
 `;
-const STAY = 200;   /* 이만큼 머문 줄만 읽음(ms) */
 export const rowHtml = (k, x, on, out) => '<div class="sl-r' + (on ? " on" : "") + '" data-k="' + esc(k) + '"><button type="button" class="sl-b">' + (x.mark || "") + '<span class="sl-m"><span class="sl-1">' + esc(x.t) + "</span>" + (x.s ? '<span class="sl-2">' + esc(x.s) + "</span>" : "") + "</span>" + (x.state ? '<span class="sl-s">' + pickCell({ opts: [{ v: x.state.t, t: x.state.t, c: x.state.c, dot: true }] }, x.state.t) + "</span>" : "") + (x.c ? '<span class="sl-c' + (x.on ? " on" : "") + '">' + esc(x.c) + "</span>" : "") + "</button>" + (out ? '<button type="button" class="sl-x" aria-label="' + esc(x.t + " " + out.tip) + '" title="' + esc(out.tip) + '">' + icon("x", 14, 2) + "</button>" : "") + "</div>";
 
 /* 보기만 하는 목록(D.lock = 까닭): 추가 · 삭제 · 빼기 없음, 줄을 열면 값만 */
@@ -78,6 +78,6 @@ export function subList(host, D, o) {
     if (same) return;
     if (wait) setTimeout(() => { if (!dead && !win) open(k); }, LATE + 10); else open(k);   /* 앞 창이 저장하고 닫힌 뒤에 */
   });
-  const off = m.watch(draw), t = setTimeout(() => m.load(), STAY); draw();
-  return { editing: () => !!win && win.w.editing(), destroy() { clearTimeout(t); dead = true; if (win) win.w.close(); off(); live.off(); } };
+  const off = m.watch(draw); draw(); const rest = stay(() => m.load());
+  return { editing: () => !!win && win.w.editing(), destroy() { rest(); dead = true; if (win) win.w.close(); off(); live.off(); } };
 }

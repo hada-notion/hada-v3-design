@@ -106,7 +106,8 @@ function one(p, ln) {
   return '<span class="pk-chip" style="--bg:' + tone(c[0]) + ";--ink:" + tone(c[3]) + '">' + (p.art ? icon(p.art, IC_S, 2) : "") + esc(p.t) + "</span>";
 }
 const many = (picked, link, notes) => picked.map((p, i) => one(p, link ? i : null) + (notes && notes[p.t] ? '<span class="pk-note">' + esc(notes[p.t]) + "</span>" : "")).join("");   /* link = 누르면 갈 자료가 있는 열(밑줄 · 몇째 이름인지) */
-export function pickCell(o, v) { style(faceCss); style(pickCss); return many(L.view(state(o || {}, v)).picked, o && o.link, o && o.notes); }
+/* 닫힌 모습은 고른 값만 있으면 됨 — 목록 전체를 다듬거나 고치는 길(edit)을 만들지 않음 */
+export function pickCell(o, v) { style(faceCss); style(pickCss); return many(L.faces(o || {}, list(o || {}), v), o && o.link, o && o.notes); }
 
 export const pickSay = (o, v) => L.view(state(o, v)).text;
 

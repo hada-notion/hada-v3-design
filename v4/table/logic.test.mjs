@@ -393,8 +393,8 @@ test('열 고정: 왼쪽부터 붙는 자리(left) · 여기까지 고정 · 고
 });
 
 // ── 줄이 많을 때(나눠 그리기) · 굴리기 ──
-test('보이는 줄: 100줄 미만이면 전부 · 이상이면 보이는 줄 ± 12줄 + 위아래 빈 칸 높이', () => {
-  assert.deepEqual(rowWindow(99, 45, { top: 0, h: 450, hh: 41 }), { on: false, from: 0, to: 99, top: 0, bottom: 0 });
+test('보이는 줄: 40줄 미만이면 전부 · 이상이면 보이는 줄 ± 12줄 + 위아래 빈 칸 높이', () => {
+  assert.deepEqual(rowWindow(39, 45, { top: 0, h: 450, hh: 41 }), { on: false, from: 0, to: 39, top: 0, bottom: 0 });
   assert.deepEqual(rowWindow(1000, 45, { top: 0, h: 450, hh: 41 }), { on: true, from: 0, to: 22, top: 0, bottom: 978 * 45 });
   assert.deepEqual(rowWindow(1000, 45, { top: 4541, h: 450, hh: 41 }), { on: true, from: 88, to: 122, top: 88 * 45, bottom: 878 * 45 });
   const many = Array.from({ length: 300 }, (x, i) => 'k' + i);
