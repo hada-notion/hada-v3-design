@@ -1,11 +1,11 @@
 // 주간의 「표」 — 한 주를 열 = 요일로 놓고, 칸 안에 일정을 시간순으로 쌓는 보기. 줄 기준이 있으면 그 값마다 한 줄(교차표 마스터), 없으면 요일마다 한 칸. 캘린더 메뉴 · 목록의 캘린더가 같이 쓴다.
 //   weekTable({ name 표 이름, corner 줄 기준의 이름(없으면 "" = 요일별), days [날], E 일정, of(일정) → [줄 값], names [먼저 놓을 줄 값 — 차례], face(값) → 글, say(값) → 이름 아래 흐린 글, today, join(일정들) → 묶은 일정들(없으면 그대로) }) → 글(줄이 없으면 "")
 // 규칙: 서버 저장소 docs/결정/화면/시간표-한-주-캘린더.md · 캘린더-주간-타임라인과-표.md
-import { css, style } from "../core/dom.js?v=11c67308";
-import { weekday } from "../core/span.mjs?v=11c67308";
-import { crossCss, crossHtml } from "../cross/draw.js?v=11c67308";
-import { DOW, calCss, pile, stackHtml } from "./draw.js?v=11c67308";
-import { onDay } from "./logic.mjs?v=11c67308";
+import { css, style } from "../core/dom.js?v=581a9ad2";
+import { weekday } from "../core/span.mjs?v=581a9ad2";
+import { crossCss, crossHtml } from "../cross/draw.js?v=581a9ad2";
+import { DOW, calCss, pile, stackHtml } from "./draw.js?v=581a9ad2";
+import { onDay } from "./logic.mjs?v=581a9ad2";
 const boxCss = css`
 .cw-b{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column}
 .cw-b>.cr{flex:none}

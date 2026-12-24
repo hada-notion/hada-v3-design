@@ -2,11 +2,11 @@
 //   cellParts({ call 창구, id(줄, 열) 서버가 준 값, sync(줄) 주인 줄을 다시 읽음 }) → { 부품 이름: 딸린 목록 선언 }
 //   진도칸 = 교재 전체 분량만큼의 칸(progressCells · markProgressCells) · 루틴체크 = 그 출결의 학생이 할 루틴(lessonRoutines · saveRoutineChecks). 여럿을 골라 잇는 것(시간표의 학생)은 many-pick.js
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 122(진도 칸) · 루틴 체크 · docs/결정/제품/진도-칸-체크.md(학습활동이 체크한 칸은 그 학습기록에서 고침)
-import { cellBoard } from "../cells/draw.js?v=11c67308";
-import { runs } from "../cells/logic.mjs?v=11c67308";
-import { say } from "../server/rows.mjs?v=11c67308";
-import { shared, sideRows } from "../server/side-rows.mjs?v=11c67308";
-import { ON, apply, edits } from "./many.mjs?v=11c67308";
+import { cellBoard } from "../cells/draw.js?v=581a9ad2";
+import { runs } from "../cells/logic.mjs?v=581a9ad2";
+import { say } from "../server/rows.mjs?v=581a9ad2";
+import { shared, sideRows } from "../server/side-rows.mjs?v=581a9ad2";
+import { ON, apply, edits } from "./many.mjs?v=581a9ad2";
 
 const BY = { "옮김": "옮겨 온 표기", "직접": "직접 표기" };
 /* 숫자 + 단위: 3쪽 · P.3 · 3단원 */
@@ -27,7 +27,7 @@ export function boardPart({ sync }, key, title, K) {
   const D = { key, title, noun: title, cols: [], live: shared(make) }; return Object.assign(D, { draw(host, o) { return cellBoard(host, this, o); } });
 }
 export function cellParts({ call, id, sync }) {
-  const send = sender(call), part = (key, title, K) => boardPart({ sync }, key, title, K);
+  const send = sender(call), of = (row) => { const L = id(row, "수업id"); return L ? { lesson: L } : { attendance: row.slice(4) }; }, part = (key, title, K) => boardPart({ sync }, key, title, K);
   return {
     "진도칸": part("진도칸", "진도 칸", {
       ways: [ON, "진행 중"], read: (row) => send({ op: "progressCells", progress: row.slice(4) }).then((r) => (r.ok ? r : null)),
@@ -37,10 +37,10 @@ export function cellParts({ call, id, sync }) {
       async put(E, row) { for (const x of runs(E)) { const r = await send({ op: "markProgressCells", progress: row.slice(4), from: x.from, to: x.to, state: x.v }); if (!r.ok) return r; } return { ok: true }; },
     }),
     "루틴체크": part("루틴체크", "루틴", {
-      ways: [ON], read: (row) => send({ op: "lessonRoutines", lesson: id(row, "수업id") }).then((r) => (r.ok ? r.rows.find((x) => x.attendance === row.slice(4)) || { routines: [] } : null)),
+      ways: [ON], read: (row) => send(Object.assign({ op: "lessonRoutines" }, of(row))).then((r) => (r.ok ? r.rows.find((x) => x.attendance === row.slice(4)) || { routines: [] } : null)),
       cells: (R) => R.routines.map((x) => ({ k: x.id, t: "", name: x.name, state: x.done ? ON : "", tip: x.name, lock: "" })),
       say: (R, D) => D.filter((c) => c.state).length + "/" + D.length, none: () => "이 클래스에 루틴이 없습니다",
-      put(E, row, R) { const V = new Map(E.map((x) => [x.k, x.v])), done = R.routines.filter((x) => (V.has(x.id) ? V.get(x.id) : x.done)).map((x) => x.id); return send({ op: "saveRoutineChecks", lesson: id(row, "수업id"), marks: { [row.slice(4)]: done } }); },
+      put(E, row, R) { const V = new Map(E.map((x) => [x.k, x.v])), done = R.routines.filter((x) => (V.has(x.id) ? V.get(x.id) : x.done)).map((x) => x.id); const L = id(row, "수업id"); return send(Object.assign({ op: "saveRoutineChecks", marks: { [row.slice(4)]: done } }, L ? { lesson: L } : {})); },
     }),
   };
 }
