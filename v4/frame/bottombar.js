@@ -7,5 +7,5 @@ export const bottombarCss = css`
 .bb span{display:inline-flex;align-items:center;gap:var(--간격-붙임)}
 .bb kbd{font-family:inherit;font-size:var(--글자꼴-세부설명-강조-크기);font-weight:var(--글자꼴-세부설명-강조-굵기);color:var(--회색-6)}
 `;
-export const BASE_KEYS = [["Alt+←", "뒤로"], ["Alt+[", "메뉴"], ["Alt+]", "보조창"], ["Alt+\\", "채팅"], ["Ctrl+Z", "되돌리기"], ["Esc", "닫기"]];
+export const BASE_KEYS = [["Alt+←", "뒤로"], ["Alt+[", "메뉴"], ["Alt+]", "보조창"], ["Alt+\\", "채팅"], ["Ctrl+Z", "되돌리기"], ["Ctrl+K", "찾기"], ["Esc", "닫기"]];
 export const bottombar = (keys) => '<div class="bb" data-part="하단바">' + keys.map((k) => "<span><kbd>" + esc(k[0]) + "</kbd>" + esc(k[1]) + "</span>").join("") + "</div>";
