@@ -108,6 +108,7 @@ function screen(fresh) {
   const key = S.m, body = appEl.querySelector(".fr-body");
   if (!key) { if (view) view.destroy(); view = null; viewKey = ""; hist({}); body.innerHTML = '<div class="app-wait" role="status">' + (S.miss ? stateBox({ icon: "info", title: "메뉴를 읽지 못했습니다", sub: S.miss, act: { do: "menus", label: "다시 읽기" } }) : loadingBox()) + "</div>"; return; }
   const spec = screenOf(SPEC.at(key), R.group(key).name, SPEC);
+  if (picked === key && key !== viewKey && spec && spec.span && spec.span.unit === "day") spec.span.go(0); picked = "";
   if (fresh || key !== viewKey) { if (view) view.destroy(); viewKey = key; hist({}); body.innerHTML = "";
     view = !spec ? soonView(body, SPEC.at(key), R.group(key).name) : (spec.cal ? calView : spec.cards ? cardsView : spec.doc ? docView : spec.skin ? skinView : viewSet)(body, spec, { hist, sign: () => ({ place: who().where, name: who().name }), peer: (row, col) => peerHtml(SPOTS.of(row, col)), notice: toast, prefs: PREFS, go: jump }); }
   const to = history.state || {}; if (view) view.show({ row: S.row, tab: S.tab, open: to.open, day: to.day, spot: to.spot, only: to.only, five: to.five }); if (to.open || to.spot) history.replaceState({ day: S.row || to.five ? to.day : null, only: to.only, five: to.five, br: to.br }, ""); paint();   /* 펼 줄 · 고를 줄은 한 번만. 날짜는 새로 고침해도 그 줄을 찾게 남김 */
@@ -123,7 +124,8 @@ function fromHash(fresh) { let to = R.of(location.hash); if (!to || !R.see(to.ke
 /* 새로 받은 구성으로 바꿈: 지금 화면의 메뉴가 달라졌으면 그 화면도 새로 놓음. 적는 중 · 저장 안 된 것이 있으면 다음에 메뉴를 옮길 때 */
 function swapMenus() { if (view && (view.left() || view.editing())) return; const D = SPEC.take(); if (D.length) fromHash(D.includes(S.m)); }
 function syncMenus() { S.miss = ""; SPEC.read().then((r) => { if (!inApp()) return; if (r.fresh) return swapMenus(); if (S.m) return; if (!r.ok) S.miss = say(r.why); else if (!R.home()) S.miss = "볼 수 있는 메뉴가 없습니다"; fromHash(true); }); }
-function go(key, stay) { if (!stay) S.drawer = false; S.aca = S.prof = S.on = false; const u = R.url(key); if (location.hash === u) fromHash(); else location.hash = u; }
+let picked = "";   /* 메뉴를 눌러 온 것 — 하루씩 보는 메뉴(출결)는 오늘부터. 뒤로 · 링크는 보던 날 그대로 */
+function go(key, stay) { picked = key; if (!stay) S.drawer = false; S.aca = S.prof = S.on = false; const u = R.url(key); if (location.hash === u) fromHash(); else location.hash = u; }
 const sideTog = () => { const f = fit(S); if (f.nar) { S.drawer = !S.drawer; return paint(); } const wide = S.wide && !f.side; S.wide = !wide; S.suser = S.wide; paint(); };
 const chatTog = () => { const f = fit(S), onNow = f.nar ? S.chat : S.chat && !f.chat; S.chat = !onNow; S.cuser = S.chat; paint(); };
 

@@ -31,6 +31,10 @@ const partCss = css`
 .cp.low .cx-c{padding-top:var(--간격-2)}
 .cp{container-type:inline-size}
 @container (width < 38em){.cp .cx-m i{display:none}}
+/* 좁은 자리의 주간: 이름이 읽히는 칸 폭을 지키고 옆으로 밀어 봄(시각은 남음) */
+.slim .cx.week{overflow-x:auto}
+.slim .cx.week>*{min-width:calc(var(--크기-60)*var(--n) + var(--w));box-sizing:border-box}
+.slim .cx-k{padding-top:var(--간격-2)}   /* 한 시간 칸에 이름 두 줄이 다 들어가게 */
 `;
 export function calPart(box, o) {
   [spanCss, calCss, partCss].forEach(style); box.classList.add("cp");
@@ -42,7 +46,7 @@ export function calPart(box, o) {
     return Math.max(1, Math.floor((h - N[low ? "크기-24" : "크기-32"] + one - N["크기-20"] + gap) / (one + gap)));
   }
   function html(rows, S) {
-    const w = box.querySelector(".cx.week,.cw-b"); was = w ? { top: w.scrollTop, mid: (w.scrollTop + w.clientHeight / 2) / w.scrollHeight, gap: L.gap } : null; L = lookOf(o.kind, S.slots); if (o.free && L.wd === 1) L.wd = 7;
+    const c0 = box.querySelector(".cx"); side = c0 && c0.at ? { key: c0.at, x: c0.scrollLeft } : null; const w = box.querySelector(".cx.week,.cw-b"); was = w ? { top: w.scrollTop, mid: (w.scrollTop + w.clientHeight / 2) / w.scrollHeight, gap: L.gap } : null; L = lookOf(o.kind, S.slots); if (o.free && L.wd === 1) L.wd = 7; box.classList.toggle("slim", o.kind === WEEK && box.clientWidth < L.wd * N["크기-60"] + N["크기-64"]);
     const s = frame(L, day()), W = o.kind === MONTH ? monthWeeks(day(), L.wk, L.md).flat() : [], w0 = W.length ? { from: W[0], to: W[W.length - 1] } : s, t = new Date(); TIP.off(); E = rows.flatMap((row) => o.event(row, S, w0)).filter(Boolean).map((e) => Object.assign(e, { card: !!e.info }));
     const x = { day: day(), L, still: !o.toDay, bare: !!o.free, today: o.free ? "" : today(), now: t.getHours() * HOUR + t.getMinutes(), E, none: o.kind !== AGENDA || E.some((e) => e.to >= s.from && e.from <= s.to) ? "" : s.label + " " + o.noun + " 없음", from: s.from, to: s.to };
     const g = S.group[0], join = (Q) => (g ? bundle(Q, (e) => o.value(e.id, g), blockTone("기본"), E.every((e) => e.s == null)) : Q), T = o.kind === WEEK && o.week && o.week(S); flat = !!T; if (T) return nav() + weekTable(Object.assign({ name: "주간 표", days: weekOf(day(), L.wd), E, bare: x.bare, today: x.today, more: true, join }, T));
@@ -50,7 +54,10 @@ export function calPart(box, o) {
     return nav() + (o.kind === WEEK ? weekHtml(Object.assign(x, { max: 99 })) : o.kind === AGENDA ? agendaHtml(x) : o.kind === YEAR ? yearHtml(Object.assign(x, { max: YEAR_MAX })) : monthHtml(Object.assign(x, { max: fit() })));
   }
   const top = () => { const w = box.querySelector(".cx.week"), S = E.filter((e) => e.s != null).map((e) => e.s); if (w && S.length) w.scrollTop = hourPos(w.lastChild, Math.min(...S)) * w.lastChild.offsetHeight - N["크기-20"]; };   /* 주간은 첫 일정이 보이게 */
-  const after = () => { const w = box.querySelector(".cx.week,.cw-b"); if (!w) return; const wide = w.matches(".cx"); if (wide) { band(w); tall(w, L.gap); } if (was) w.scrollTop = wide && was.gap !== L.gap ? Math.round(was.mid * w.scrollHeight - w.clientHeight / 2) : was.top; };   /* 다시 그려도, 눈금을 바꿔도 보던 시각 그대로 */
+  /* 옆으로 넘치면 오늘이 보이는 자리부터 · 날짜 없는 시간표는 첫 수업부터. 같은 기간을 다시 그리면 밀어 둔 자리 그대로 */
+  let side = null; const sideKey = () => (E.length ? "" : "-") + frame(L, day()).from;
+  const sideTo = () => { const c = box.querySelector(".cx"); if (!c) return; c.at = sideKey(); if (side && side.key === c.at) { c.scrollLeft = side.x; return; } if (c.scrollWidth <= c.clientWidth) return; const first = o.free && E.filter((e) => e.from).sort((a, b) => (a.from < b.from ? -1 : 1))[0], d = first ? c.querySelector('.cx-x[data-day="' + first.from + '"]') : c.querySelector(".cx-n.now"); if (d) c.scrollLeft = d.getBoundingClientRect().right - c.getBoundingClientRect().right + c.clientWidth / 2; };
+  const after = () => { sideTo(); const w = box.querySelector(".cx.week,.cw-b"); if (!w) return; const wide = w.matches(".cx"); if (wide) { band(w); tall(w, L.gap); } if (was) w.scrollTop = wide && was.gap !== L.gap ? Math.round(was.mid * w.scrollHeight - w.clientHeight / 2) : was.top; };   /* 다시 그려도, 눈금을 바꿔도 보던 시각 그대로 */
   const TIP = tipOn(box, (id) => { const e = E.find((x) => x.id === id); return e && e.card ? card(e, []) : null; });
   const nameOf = (d) => (o.free ? DOW[dow(d)] + "요일" : dayName(d));
   const toDay = (d) => { own = d; o.toDay(d); }, undayed = o.toDay && dayClick(box, { quiet: () => POP.on() || (o.busy && o.busy()), twice: () => !!DRAG && o.drag.makes(), go: toDay });   /* 더보기 판(POP)보다 먼저 들어야 판을 닫는 누름인지 앎 */

@@ -226,7 +226,7 @@ export function board(box, o) {
     const x = n === "0" ? { v: "" } : optsOf(k)[n - 1], row = s.sel.row, next = s.rows[s.rows.indexOf(row) + 1]; e.preventDefault(); if (!x) return true;
     if (String(o.value(row, k) || "") !== x.v) o.set([row], k, x.v); if (next !== undefined) { pick(next); show(next); o.fx({ t: "follow", row: next, col: lead }); } return true;   /* 열린 보조창도 다음 줄로 */
   }
-  const rowAt = (el) => { const r = el.closest && el.closest("[data-row]"); return r && s.rows.find((k) => k === r.dataset.row); };
+  const rowAt = (el) => { const r = el.closest && el.closest("[data-row]"); return r ? s.rows.find((k) => k === r.dataset.row) : undefined; };   /* 카드 밖(빈 자리) = 줄 없음 */
   const groupAt = (el) => { const i = +el.closest("[data-g]").dataset.g, G = s.heads[0], a = s.rows.indexOf(G[i]); return s.rows.slice(a, i + 1 < G.length ? s.rows.indexOf(G[i + 1]) : s.rows.length); };
   const ACT = {
     add: () => o.fx({ t: "addRow" }), pick: (b, row) => { pick(row); o.set([row], b.dataset.c, b.dataset.v); }, tick: (b, row) => { pick(row); o.set([row], b.dataset.c, b.getAttribute("aria-pressed") !== "true"); },

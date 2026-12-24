@@ -110,8 +110,10 @@ button.cx-n:hover{background:var(--회색-2)}
 [data-vw="phone"] .cx{overflow-x:auto}   /* 휴대폰: 모양은 그대로, 글이 읽히는 칸 폭을 지키고 옆으로 밀어 봄 */
 [data-vw="phone"] .cx:is([data-part="월간"],.week)>*{min-width:calc(var(--크기-96)*var(--n) + var(--w,0rem));box-sizing:border-box}
 [data-vw="phone"] .week .cx-b.one>span{-webkit-line-clamp:1;word-break:break-all}   /* 종일 일정이 많아도 시간표가 아래로 밀리지 않게 한 줄씩 */
-[data-vw="phone"] .cx-o{z-index:var(--층-겹침)}
-[data-vw="phone"] .cx-o span{display:block;position:sticky;top:auto;background:var(--회색-1)}   /* 시각은 옆으로 밀어도 남음 */
+[data-vw="phone"] button.cx-n{position:relative}
+[data-vw="phone"] button.cx-n::after{content:"";position:absolute;inset:calc(var(--간격-기본) * -1)}   /* 누르는 자리만 넓게 */
+.slim .cx-o,[data-vw="phone"] .cx-o{z-index:var(--층-겹침)}
+.slim .cx-o span,[data-vw="phone"] .cx-o span{display:block;position:sticky;top:auto;background:var(--회색-1)}   /* 시각은 옆으로 밀어도 남음 */
 [data-vw="phone"] .cx-r{gap:var(--간격-칸여백);padding:var(--간격-칸여백) 0}
 [data-vw="phone"] .cx-rd{width:var(--크기-80)}
 .cx-p{width:var(--크기-280);box-sizing:border-box;max-height:var(--크기-340);display:flex;flex-direction:column;background:var(--회색-1);border-radius:var(--모서리-4);box-shadow:var(--그림자-팝오버)}
@@ -166,7 +168,7 @@ export const yearHtml = (o) => '<div class="cx" data-part="연간">' + Array.fro
 }).join("") + "</div>";
 export function agendaHtml(o) {
   const M = new Map(); o.E.filter((e) => e.to >= o.from && e.from <= o.to).forEach((e) => { const d = e.from < o.from ? o.from : e.from; M.set(d, (M.get(d) || []).concat(e)); });
-  return '<div class="cx" data-part="목록">' + none(o) + [...M].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([d, L]) => '<div class="cx-r"><div class="cx-rd' + (d === o.today ? " today" : hue(dow(d))) + '">' + Number(d.slice(5, 7)) + "월 " + Number(d.slice(8)) + "일<small>" + DOW[dow(d)] + "요일" + (d === o.today ? " · 오늘" : "") + '</small></div><div class="cx-rl">' + onDay(L, d).map((e) => block(e, "", "", "<i>" + esc(e.open ? md(e.from) + " –" : e.to > e.from ? md(e.from) + "–" + md(e.to) : hours(e, 2) || "시간 없음") + "</i>" + face(e, "") + "<em>" + esc(e.sub) + "</em>")).join("") + "</div></div>").join("") + "</div>";
+  return '<div class="cx" data-part="목록">' + none(o) + [...M].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([d, L]) => '<div class="cx-r"><div class="cx-rd' + (d === o.today ? " today" : hue(dow(d))) + '">' + Number(d.slice(5, 7)) + "월 " + Number(d.slice(8)) + "일<small>" + DOW[dow(d)] + "요일" + (d === o.today ? " · 오늘" : "") + '</small></div><div class="cx-rl">' + onDay(L, d).map((e) => block(e, "", "", "<i>" + esc(e.open ? md(e.from) + " –" : e.to > e.from ? md(e.from) + "–" + md(e.to) : hours(e, 2) || "시간 없음") + "</i>" + face(e, "") + (String(e.title).split(" · ").includes(e.sub) ? "" : "<em>" + esc(e.sub) + "</em>"))).join("") + "</div></div>").join("") + "</div>";
 }
 export const listHtml = (title, E) => '<div class="cx-pt">' + esc(title) + '<button type="button" class="pg-pb" data-pg="popx" aria-label="닫기" title="닫기">' + icon("x", 16, 2) + '</button></div><div class="cx-pl">' + E.map((e) => block(Object.assign({}, e, { card: false }), "", "", bar(e, "", 2))).join("") + "</div>";
 export const dayName = (d) => Number(d.slice(5, 7)) + "월 " + Number(d.slice(8)) + "일 (" + DOW[dow(d)] + ")";

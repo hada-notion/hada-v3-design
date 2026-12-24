@@ -33,7 +33,7 @@ export function subWin(home, o) {
     '<button type="button" class="sw-b" data-sw="x" aria-label="닫기" title="닫기 (Esc)">' + icon("x", 16, 2) + "</button></div>" + (o.note ? '<div class="sw-n">' + esc(o.note) + "</div>" : "") + '<div class="sw-in"></div>' + (o.link ? '<button type="button" class="sw-go" data-sw="go">' + esc(o.link.label) + icon("right", 16, 2) + "</button>" : o.done ? '<button type="button" class="sw-go" data-sw="done">' + esc(o.done.label) + "</button>" : "");
   home.append(el);
   let shut = false;
-  const info = o.body ? o.body(el.children[o.note ? 2 : 1]) : infoRows(el.children[o.note ? 2 : 1], { nar: true, shows: o.shows, groups: [{ title: "", rows: o.rows, subs: o.subs || [] }], sub: (host, D, first) => D.draw(host, { row: "", first, notice: o.notice }), value: o.value, save: o.save, notice: o.notice, input: (h, io, cb) => inputOf(io).open(h, io, cb) });
+  const info = o.body ? o.body(el.children[o.note ? 2 : 1]) : infoRows(el.children[o.note ? 2 : 1], { nar: true, quick: true, shows: o.shows, groups: [{ title: "", rows: o.rows, subs: o.subs || [] }], sub: (host, D, first) => D.draw(host, { row: "", first, notice: o.notice }), value: o.value, save: o.save, notice: o.notice, input: (h, io, cb) => inputOf(io).open(h, io, cb) });
   const soon = () => setTimeout(() => { if (!info.editing()) close(); }, LATE);   /* 입력 중이던 칸이 저장된 다음에 · 틀린 글로 붙잡혀 있으면 닫지 않음 */
   const out = (e) => { if (!o.stay && !el.contains(e.target) && !e.target.closest(".ak")) soon(); };   /* 확인 창(core/ask.js)은 바깥이 아님 */
   const esc1 = (e) => { if (e.key !== "Escape" || e.isComposing || info.editing() || document.querySelector(".ak")) return; e.preventDefault(); e.stopPropagation(); close(); };

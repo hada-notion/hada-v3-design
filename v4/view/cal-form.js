@@ -12,7 +12,8 @@ export async function addWin(home, from, o) {
   const all = await read(o); if (!all || !from.isConnected) return null; const Q = F.make.ask, cols = Q ? Q.concat(F.make.need).filter((k, i, A) => A.indexOf(k) === i).map((k) => all.find((c) => c.key === k)).filter(Boolean) : all, V = Object.assign(F.make.fit(), o.day, o.at0), empty = (k) => V[k] == null || String(V[k]).trim() === ""; let busy = false;
   const w = subWin(home, { title: F.make.name || F.noun + " 추가", note: o.who && "대상 · " + o.who, flat: o.flat, stay: true, rows: cols, value: (k) => (V[k] == null ? "" : V[k]), shows: (c) => condOf(c.when)((x) => V[x]), save: (k, v) => { const old = V[k], G = F.make.follow || {}; V[k] = v; if (F.make.fills) Object.assign(V, F.make.fills(k, v)); Object.keys(G).forEach((x) => { if (G[x] === k && (empty(x) || V[x] === old)) V[x] = v; }); w.refresh(); }, notice: o.notice, over: o.over || (() => {}), done: { label: "추가", run() {
     const miss = F.make.need.filter(empty).map((k) => cols.find((c) => c.key === k).label); if (busy) return; if (miss.length) return o.notice(miss.join(" · ") + josa(miss[miss.length - 1], "을", "를") + " 적어야 추가할 수 있습니다");
-    busy = true; F.make.add([Object.fromEntries(Object.entries(V).filter(([k]) => !empty(k)))]).then(async (r) => {
+    busy = true; const off = (k) => { const c = all.find((x) => x.key === k); return !!c && !!c.when && !condOf(c.when)((x) => V[x]); };   /* 감춘 칸의 값은 보내지 않음 */
+    F.make.add([Object.fromEntries(Object.entries(V).filter(([k]) => !empty(k) && !off(k)))]).then(async (r) => {
       busy = false; if (!r.ok) return o.notice(r.why); const { row, left } = r.rows[0]; w.close();
       if (left && left.length) { const z = await F.save(left.map((col) => ({ row, col, v: V[col] }))); if (!z.ok) o.notice(z.why); }
       o.notice(F.noun + josa(F.noun, "을", "를") + " 추가했습니다" + ((t) => (t ? " · " + t : ""))(F.make.twin && F.make.twin(row))); o.done(row);

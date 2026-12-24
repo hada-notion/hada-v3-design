@@ -11,6 +11,10 @@ test('학생 목록의 열: 서버 차례 · 이름 열은 고정 · 읽기만�
   assert.deepEqual([C.이름.lead, C.이름.pinned, C.이름.lock, C.이름.names], [true, true, true, ['성명']]); assert.equal(C.상태.roKind, '자동'); assert.equal(C.보호자번호.roKind, undefined); assert.match(C.보호자번호.ro, /보호자/);
   assert.deepEqual([C.문의일.as, C.문의일.w, C.생년월일.as, C.보류.as, C.보류.c], ['stamp', 180, 'day', 'bool', 'on_hold']); assert.deepEqual([C.학교.view, C.학교.at, C.학교.c, C.성별.list], ['학교목록', '학교id', 'school_id', 'gender']);
 });
+test('첫 열로 묶기: 다른 자료를 고르는 칸은 어느 표에서나 됨 · 글로 적는 제목은 안 됨', () => {
+  const m = { key: '가/나', title: '제목', fields: [{ key: '학생', name: '학생', input: '고르기', pick: '학생목록', at: '학생id', lock: true }, { key: '메모', name: '메모', input: '글' }], sections: [] }, C = make(m); assert.deepEqual([C.학생.lead, C.학생.groups, C.학생.at], [true, true, '학생id']);
+  assert.equal(make(at('학생/학생 목록')).이름.groups, undefined);
+});
 test('클래스 목록의 열: 단위 · 여럿 · 처음 숨김', () => { const C = make(at('클래스/클래스 목록')); assert.deepEqual([C.정원.kind, C.정원.unit, C.학년ids.multi, C.리포트숨김.as, C.교습과정.hidden, C.영역.hidden], ['단위', '명', true, 'list', true, undefined]); });
 test('여러 요일: 월~일 차례로 · 겹치면 한 번 · 비면 정해 둔 글(필터에서도 고름)', () => {
   const m = { key: '가/나', fields: [{ key: '시간', name: '수업 요일', input: '고르기', opts: [...'일월화수목금토'], many: true, ro: '자동', blank: '시간 없음' }], sections: [] }, C = columns(m, { opts: () => ({}), pick: () => ({}) }).시간;

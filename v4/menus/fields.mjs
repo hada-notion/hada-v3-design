@@ -60,7 +60,7 @@ export function columns(m, o) {
     if (f.open || (o.linked && o.linked(f))) c.link = true;   /* 다른 자료를 가리키는 칸 = 밑줄 글 · 누르면 그 자료로 */
     if (isWho(f) && !(f.key === lead && f.link === m.page)) c.who = true;   /* 직원 이름 = 앞에 사람 동그라미 */
     if (f.add && f.pick && !c.ro) c.make = { kind: f.pick.replace(/목록$/, "") };   /* 없으면 그 자리에서 추가(server-list.js newOf) */
-    if (f.off) c.hidden = true; if ((m.groupBy || []).some((g) => g.col === f.key)) c.groups = true;   /* 이름 열이어도 묶을 수 있음 */
+    if (f.off) c.hidden = true; if (f.input === "고르기" || (m.groupBy || []).some((g) => g.col === f.key)) c.groups = true;   /* 첫 열이어도 다른 자료를 고르는 칸(학생 · 클래스 · 직원)은 되풀이되므로 묶을 수 있음 — 글로 적는 제목만 뺌(대표 261224) */
     if (f.key === lead) { c.lead = true; c.pinned = true; }
     out[f.key] = Object.assign(c, more[f.key]);
   });

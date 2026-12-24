@@ -13,6 +13,11 @@ export const tabsCss = css`
 .pt-dn{display:none}
 .one .pg-row>.pt>.pt-b:not([aria-selected="true"]){display:none}
 .one .pg-row>.pt .pt-dn{display:flex;color:var(--회색-6)}
+.one .pg-row>.pt>.pt-b{height:var(--크기-36);margin:0 0 var(--간격-붙임);border:var(--선-테두리);border-radius:var(--모서리-4)}   /* 접힌 탭은 누르는 단추로 보이게 */
+.one .pg-row>.pt>.pt-b::after{display:none}
+.one .pg-row>.pt>.pt-b:hover{background:var(--회색-2)}
+[data-vw="phone"] .pt-b{padding:0 var(--간격-붙임);gap:var(--간격-붙임)}   /* 휴대폰: 탭 다섯이 한 폭에 — 아이콘만 뺌 */
+[data-vw="phone"] .pt-b>svg{display:none}
 `;
 const num = (n) => (n == null ? "" : '<span class="pt-n' + (n ? "" : " zero") + '">' + n.toLocaleString("ko-KR") + "</span>");
 export const tabs = (o) => '<div class="pt" role="tablist" aria-label="보기 탭">' + o.tabs.map((t, i) => '<button type="button" class="pt-b" role="tab" data-pg="tab" data-i="' + i + '" aria-selected="' + (i === o.cur ? "true" : "false") + '">' + (t.icon ? icon(t.icon, 16, 2) : "") + esc(t.label) + num(t.num) + '<span class="pt-dn" aria-hidden="true">' + icon("down", 14, 2) + "</span></button>").join("") + "</div>";
