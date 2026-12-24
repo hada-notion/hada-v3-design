@@ -442,7 +442,7 @@ export function page(box, o, hk) {
   /* 한 줄만 가지는 값(solo): 다른 줄에 고르면 앞 줄은 같은 묶음에서 비워짐(되돌리기 한 번) · 가진 줄은 직접 못 바꿈(대표 261225 원장) */
   function alone(i, list) {
     const t = T[i], S = (x) => (t.colOf[x.col] || {}).solo, set = (x) => S(x) && x.v === S(x).is, has = (row, k, is) => !t.U.isNew(row) && t.U.value(row, k) === is, last = list.filter(set).pop();
-    const no = list.find((x) => S(x) && !set(x) && has(t.U.now(x.row), x.col, S(x).is)); if (no) hk.notice(S(no).say);
+    const no = list.find((x) => S(x) && !set(x) && has(t.U.now(x.row), x.col, S(x).is)); if (no) queueMicrotask(() => hk.notice(S(no).say));   /* 「지움 · n칸」 같은 말보다 뒤에 — 까닭이 남게 */
     list = list.filter((x) => (set(x) ? x === last : !S(x) || !has(t.U.now(x.row), x.col, S(x).is))); if (!last) return list; const me = t.U.now(last.row);
     return t.rows.filter((row) => row !== me && has(row, last.col, last.v)).map((row) => ({ row, col: last.col, v: "" })).concat(list);
   }
