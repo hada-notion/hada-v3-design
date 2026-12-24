@@ -2,16 +2,16 @@
 // 원본: tools/build-app.cjs 입구 글(원본 530~860줄: G · S · paint · srvBoot · logout · 눌림 · 입력 · 키) + tools/app/gate-branch.js(관 선택 그리기).
 // 걷은 것: 예시 길 흉내(서버 없이 들어가던 로그인 · 처음 설정 시제품 코드 · 예시 관 목록 · 화면이 세어 적던 관별 숫자) · 실시간 알림 · 접속자 표시 · 관 외관 사진(보기 · 올리기 · 바꾸기 창) · 배포 매뉴얼 읽기 · 옛 화면(iframe) 넘기기.
 //   입구는 서버(v4/server/server.js)만 본다.
-import { style, on, esc } from "../core/dom.js?v=9a43e167";
-import { SRV } from "../server/server.js?v=9a43e167";
-import { BRANCH } from "../server/branch.js?v=9a43e167";
-import { ROLE } from "../server/role.js?v=9a43e167";
-import { GP, gateCss } from "./gate-parts.js?v=9a43e167";
-import { profileBtn, profileMenu, profileCss } from "../frame/profile.js?v=9a43e167";
-import { toast } from "../frame/toast.js?v=9a43e167";
-import { academyInfo } from "../frame/academy-info.js?v=9a43e167";
-import { LOGOS } from "../icons/logos.js?v=9a43e167";
-import { popoverCss } from "../frame/popover.js?v=9a43e167";
+import { style, on, esc } from "../core/dom.js?v=dd1b7c71";
+import { SRV } from "../server/server.js?v=dd1b7c71";
+import { BRANCH } from "../server/branch.js?v=dd1b7c71";
+import { ROLE } from "../server/role.js?v=dd1b7c71";
+import { GP, gateCss } from "./gate-parts.js?v=dd1b7c71";
+import { profileBtn, profileMenu, profileCss } from "../frame/profile.js?v=dd1b7c71";
+import { toast } from "../frame/toast.js?v=dd1b7c71";
+import { academyInfo } from "../frame/academy-info.js?v=dd1b7c71";
+import { LOGOS } from "../icons/logos.js?v=dd1b7c71";
+import { popoverCss } from "../frame/popover.js?v=dd1b7c71";
 
 const KEY = 'hada-v3-app', INK = 'hada-v3-in';
 export let G = {}; try { G = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { G = {}; }
@@ -92,8 +92,8 @@ function srvBoot() {
   SRV.session().then(({ s, err }) => {
     if (err) { S.busy = false; S.boot = false; S.err = MEERR[err] || err; paint(); return; }
     if (!s) { S.busy = false; S.boot = false; paint(); return; }
-    return SRV.call({ op: 'me' }).then((m) => { S.busy = false; S.boot = false;
-      if (!m || !m.ok) { const w = m && m.why; if (w !== '로그인 정보 없음') S.err = MEERR[w] || '로그인을 확인하지 못했습니다. 다시 시도해 주세요.'; SRV.logout(); paint(); return; }
+    return SRV.call({ op: 'me' }).catch(() => ({ ok: false, why: 'net' })).then((m) => { S.busy = false; S.boot = false;
+      if (!m || !m.ok) { const w = m && m.why; if (w !== '로그인 정보 없음') S.err = MEERR[w] || '로그인을 확인하지 못했습니다. 다시 시도해 주세요.'; if (w !== 'net' && w !== '확인하지 못함') SRV.logout(); paint(); return; }   /* 잠깐 끊긴 것이면 로그인은 그대로 — 새로 고치면 들어감 */
       const names = m.branch_names || [];
       bring(names); if (G.br != null && !names[G.br] && !(G.br === -1 && names.length > 1)) G.br = null;
       const md = s.user.user_metadata || {};

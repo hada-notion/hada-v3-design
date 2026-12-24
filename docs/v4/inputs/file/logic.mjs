@@ -2,7 +2,7 @@
 //   끌어다 놓기 · 고르기 · 붙여넣기로 받은 파일을 거르고, 올리기는 효과로 자리에 맡긴다. 올린 뒤 줄로 보이고 ×로 뺀다.
 //   꼴: init(o) → s / on(s, ev) → { s, fx } / view(s) → 그릴 값.
 
-import { RO_ICON, roKindOf } from '../ro.mjs?v=9a43e167';
+import { RO_ICON, roKindOf } from '../ro.mjs?v=dd1b7c71';
 const str = (x) => String(x == null ? '' : x);
 const MB = 1048576;
 const T = {
@@ -65,7 +65,8 @@ function take(s, P) {
   let n = Object.assign({}, s, { over: false });
   if (!use.length) return { s: n, fx };
   const add = use.map((p, i) => { const nm = str(p.name); return { id: 'f' + (s.seq + i), n: nm, ext: (nm.indexOf('.') > 0 ? nm.split('.').pop() : '').toLowerCase(), s: Number(p.size) || 0, up: 0 }; });
-  n = Object.assign(n, { rows: s.rows.concat(add), seq: s.seq + add.length });
+  if (!s.many) s.rows.filter((r) => r.up != null).forEach((r) => fx.push({ t: 'cancelUpload', id: r.id }));   /* 하나만 받는 칸: 올리던 것은 그만두고 새것으로 */
+  n = Object.assign(n, { rows: s.rows.filter((r) => s.many || r.up == null).concat(add), seq: s.seq + add.length });
   fx.push({ t: 'upload', files: use, ids: add.map((r) => r.id), photo: s.photo, shrink: s.photo ? (s.square ? { square: 96 } : { max: 800 }) : null });
   return { s: n, fx };
 }

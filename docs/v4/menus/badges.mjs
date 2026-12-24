@@ -2,9 +2,9 @@
 //   badges({ call 창구, menus() 볼 수 있는 큰 메뉴들, branch() → 관 id(전체 관이면 빈 값), paint() }) → { num(메뉴 key) → 수, read(늘) 새로 셈(짧은 사이에는 다시 안 셈) }
 //   그 메뉴의 탭 · 칩과 같은 조건으로 셈(menus 구성의 tabs · chipIs) — 누르면 나오는 줄 수와 같음
 // 기준: 서버 저장소 docs/결정/화면/사이드-배지-여덟.md(대표 261209) · 상담 배지는 상담-진행-상태-빼기.md 로 빠짐
-import { condOf, whereOf } from "../core/cond.mjs?v=9a43e167";
-import { dayOf, span, ymd } from "../core/span.mjs?v=9a43e167";
-import { cellText } from "../server/rows.mjs?v=9a43e167";
+import { condOf, whereOf } from "../core/cond.mjs?v=dd1b7c71";
+import { dayOf, span, ymd } from "../core/span.mjs?v=dd1b7c71";
+import { cellText } from "../server/rows.mjs?v=dd1b7c71";
 
 const REST = 60000;   /* 다시 셀 때까지(ms) */
 const due = (today) => (get) => { const d = dayOf(get("날짜")); return !!d && d <= today; }, past = (now) => (get) => !get("결과") && !!get("끝") && get("끝").slice(0, 5) <= now;
@@ -29,8 +29,8 @@ export function badges(H) {
     async read(force) {
       const branch = H.branch(), L = H.menus().flatMap((g) => g.menus).filter((m) => AT[m.key] && m.view); if (!branch || !L.length) return; if (!force && of === branch && Date.now() - at < REST) return; if (of !== branch) N = new Map();
       of = branch; at = Date.now(); const my = ++turn, d = new Date(), today = ymd(d), now = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
-      const got = await Promise.all(L.map(async (m) => { const x = AT[m.key], sp = x.unit && span(x.unit, today), r = await Promise.resolve(H.call(Object.assign({ op: "slice", name: m.view, branch }, sp ? { range: { from: sp.from, to: sp.to }, month: sp.from.slice(0, 7) } : {}))).catch(() => null); return [m.key, r && r.ok && r.rows ? countIn(m, x, r.rows, today, now) : 0]; }));
-      if (my !== turn) return; const was = JSON.stringify([...N]); N = new Map(got); if (JSON.stringify([...N]) !== was) H.paint();
+      const got = await Promise.all(L.map(async (m) => { const x = AT[m.key], sp = x.unit && span(x.unit, today), r = await Promise.resolve(H.call(Object.assign({ op: "slice", name: m.view, branch }, sp ? { range: { from: sp.from, to: sp.to }, month: sp.from.slice(0, 7) } : {}))).catch(() => null); return [m.key, r && r.ok && r.rows ? countIn(m, x, r.rows, today, now) : null]; }));
+      if (my !== turn) return; const was = JSON.stringify([...N]); N = new Map(got.map(([k, n]) => [k, n == null ? N.get(k) || 0 : n]));   /* 못 읽은 것은 앞 숫자 그대로 */ if (JSON.stringify([...N]) !== was) H.paint();
     },
   };
 }

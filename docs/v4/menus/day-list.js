@@ -3,17 +3,17 @@
 //   일정으로 바꾸는 것 · 옵션 색 = cal/source.mjs, 원본으로 가는 길 = menus/fields.mjs originOf — 캘린더 메뉴와 같은 것
 //   제목이 그 학생 이름인 줄(문의 · 수강 · 결제)은 이름 대신 무슨 일정인지 보임 — 주인은 페이지 머리에 이미 있음. 수강은 어느 클래스인지도
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 통합캘린더의 student(학생 id 하나 또는 목록)
-import { ONCE, WHOLE, artOf, events, needs, tones, withClasses } from "../cal/source.mjs?v=9a43e167";
-import { clock } from "../cal/logic.mjs?v=9a43e167";
-import { AGENDA, MONTH, WEEK, YEAR, frame, lookOf, turn } from "../cal/look.mjs?v=9a43e167";
-import { dayOf, once, pieces, span, step, ymd } from "../core/span.mjs?v=9a43e167";
-import { blockTone, toneOf } from "../inputs/pick-board/draw.js?v=9a43e167";
-import { optionLists } from "../server/options.mjs?v=9a43e167";
-import { plainText, say } from "../server/rows.mjs?v=9a43e167";
-import { homeOf, originOf, rowDays } from "./fields.mjs?v=9a43e167";
-import { HOME } from "./hues.mjs?v=9a43e167";
-import { addWin } from "../view/cal-form.js?v=9a43e167";
-import { boxes } from "./server-list.js?v=9a43e167";
+import { ONCE, WHOLE, artOf, events, needs, tones, withClasses } from "../cal/source.mjs?v=dd1b7c71";
+import { clock } from "../cal/logic.mjs?v=dd1b7c71";
+import { AGENDA, MONTH, WEEK, YEAR, frame, lookOf, turn } from "../cal/look.mjs?v=dd1b7c71";
+import { dayOf, once, pieces, span, step, ymd } from "../core/span.mjs?v=dd1b7c71";
+import { blockTone, toneOf } from "../inputs/pick-board/draw.js?v=dd1b7c71";
+import { optionLists } from "../server/options.mjs?v=dd1b7c71";
+import { plainText, say } from "../server/rows.mjs?v=dd1b7c71";
+import { homeOf, originOf, rowDays } from "./fields.mjs?v=dd1b7c71";
+import { HOME } from "./hues.mjs?v=dd1b7c71";
+import { addWin } from "../view/cal-form.js?v=dd1b7c71";
+import { boxes } from "./server-list.js?v=dd1b7c71";
 
 const dot = (d) => d.replace(/-/g, "."), COLS = [["title", "일정명", { lead: true, pinned: true }], ["day", "날짜", { input: "날짜", kind: "날짜" }], ["end", "끝나는 날", { input: "날짜", kind: "날짜", hidden: true }], ["from", "시작"], ["to", "끝"], ["top", "분류", { input: "고르기" }], ["sub", "세부", { input: "고르기" }], ["roll", "출결"], ["sum", "요약"]];
 export function dayList(m, SPEC, whose, { call, branch }) {
@@ -24,13 +24,13 @@ export function dayList(m, SPEC, whose, { call, branch }) {
   const text = (row, k) => (M.has(row) ? OF[k](M.get(row)) : "");
   /* 이 학생의 출결 줄(저장된 것 + 시간표에서 나올 회차) → 수업 id 또는 「시간표id|날짜」 → 결과. 예정 수업은 통합캘린더에 학생이 없어 여기서 앎(대표 261225 한 학생의 통합 일정) */
   const rolls = (range) => Promise.all(pieces(range).map((r) => call({ op: "slice", name: "출석목록", range: r, eq: { 학생id: whose.id }, branch: branch() }).then((x) => x || {}, () => ({})))).then((A) => {
-    const R = new Map(); A.flatMap((r) => (r.ok ? r.rows : [])).forEach((x) => { const at = (k) => plainText(x.cells[k]), v = at("결과"); if (at("수업id")) R.set(at("수업id"), v); if (at("시간표id")) R.set(at("시간표id") + "|" + dayOf(at("날짜")), v); }); return R;
+    if (A.some((r) => !r.ok)) return null; const R = new Map(); A.flatMap((r) => r.rows).forEach((x) => { const at = (k) => plainText(x.cells[k]), v = at("결과"); if (at("수업id")) R.set(at("수업id"), v); if (at("시간표id")) R.set(at("시간표id") + "|" + dayOf(at("날짜")), v); }); return R;
   });
   function load() {
     const range = { from: term.from, to: term.to }, one = (name, r) => call(Object.assign({ op: "slice", name }, name === "옵션항목" ? {} : ONCE.includes(name) ? { branch: branch() } : { range: r, month: r.from.slice(0, 7), branch: branch() })).then((x) => x || {}, () => ({ ok: false, why: "net" })),
       ask = (name) => Promise.all((name === "옵션항목" || ONCE.includes(name) ? [range] : pieces(range)).map((r) => one(name, r))).then((A) => A.find((x) => !x.ok) || (A.length > 1 ? Object.assign({}, A[0], { rows: once(A.flatMap((x) => x.rows)) }) : A[0]));   /* 연간은 나눠 읽어 이음 — 캘린더 메뉴와 같음 */
     return Promise.all([Promise.all(needs().map((name) => ask(name).then((r) => [name, r]))).then(Object.fromEntries), rolls(range)]).then(([got, R]) => {
-      const main = got["통합캘린더"]; if (!main.ok) return { ok: false, why: say(main.why) }; ITEMS.take(got["옵션항목"].ok ? got["옵션항목"].rows : []); ITEMS.learn(got);
+      const main = got["통합캘린더"]; if (!main.ok) return { ok: false, why: say(main.why) }; if (!R) return { ok: false, why: "출결을 읽지 못했습니다" }; ITEMS.take(got["옵션항목"].ok ? got["옵션항목"].rows : []); ITEMS.learn(got);
       E = events(m, got, ITEMS, SPEC.at).map((e) => { const k = e.top !== "수업" ? "" : e.plan ? e.src.id + "|" + e.from : e.src.id; return k && R.has(k) ? Object.assign({}, e, { who: (e.who || []).concat(whose.id), roll: R.get(k) }) : e; }).filter((e) => (e.who || []).includes(whose.id)); M = new Map(E.map((e) => [e.id, e]));
       return { ok: true, rows: E.map((e) => e.id), cols: COLS.map(([key, label, x]) => Object.assign({ key, label, input: "글", ro: "일정은 원본에서 바꿉니다" }, x, x && x.input === "고르기" && { opts: picks(key) })) };
     });

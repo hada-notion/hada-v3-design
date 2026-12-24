@@ -8,11 +8,11 @@
 //   메뉴 페이지는 개별 페이지가 떠 있는 동안에도 그대로 있다(가려 둘 뿐) — 닫고 돌아오면 고른 줄 · 굴림 자리 · 보조창이 그대로.
 // 규칙: 표 칸 한 번 = 보조창(그 줄) · 보조창 ⤢ = 개별 페이지 · 개별 페이지 X · Esc · 경로 앞 마디 = 메뉴 페이지 · Alt+] = 보조창 · Ctrl+F = 찾기 칸 · PageUp · PageDown = 앞 · 뒤 항목(표의 순서 · 보던 탭 · 보던 줄 그대로 · 처음과 끝에서 멈춤 · 입력 중이면 넘기지 않음)
 // 근거: 서버 저장소 docs/결정/화면/칸-한번-보조창-두번-입력.md · 머리접기-보조창-단추.md · 메뉴-채팅-단축키.md · 개별페이지-주인만.md · docs/기준/화면/단축키.md 3장(Esc = 가장 안쪽 겹 하나)
-import { css, style } from "../core/dom.js?v=9a43e167";
-import { condOf } from "../core/cond.mjs?v=9a43e167";
-import { groupsOf } from "../info/logic.mjs?v=9a43e167";
-import { page } from "./page.js?v=9a43e167";
-import { subList } from "./sub-list.js?v=9a43e167";
+import { css, style } from "../core/dom.js?v=dd1b7c71";
+import { condOf } from "../core/cond.mjs?v=dd1b7c71";
+import { groupsOf } from "../info/logic.mjs?v=dd1b7c71";
+import { page } from "./page.js?v=dd1b7c71";
+import { subList } from "./sub-list.js?v=dd1b7c71";
 
 export const viewSetCss = css`
 .vs{position:absolute;inset:0}
@@ -33,7 +33,7 @@ export function viewSet(host, spec, env) {
   const owner = () => (item && item.hist() ? [item] : [menu, item ? 0 : undefined]);
   const hist = () => { if (dead) return; const [pg, i] = owner(); env.hist(pg.hist(i) || {}); };
   const back = (k) => { const [pg, i] = owner(); pg.back(k, i); };
-  const place = spec.key || spec.group + "/" + spec.title, AS = spec.aside || spec.item, CUT = spec.cuts || [], tabKey = (t) => t.key || t.label;
+  const place = spec.key || spec.group + "/" + spec.title, CUT = spec.cuts || [], tabKey = (t) => t.key || t.label;
   const toMenu = (swap) => env.go({ row: null, tab: CUT.length && menu.cut() ? CUT[menu.cut()].key : "" }, swap);
   /* 여러 관을 보는 목록의 보조창: 그 관의 메뉴를 줄 하나만 펼쳐 끼움 → { head() 보조창 머리, go 크게 보기가 갈 자리, menu(단추) ⋯, … viewSet }. to = 그 안에서 누른 다른 자료 */
   const insideOf = (open) => (host, row, to, hk) => {
@@ -86,13 +86,15 @@ export function viewSet(host, spec, env) {
   const seat = (pg, p) => pg.ready(pg.tab()).then(() => { if (!dead) pg.seat(p); });
   const toDay = (day) => { if (spec.span && (day < spec.span.now().from || day > spec.span.now().to)) menu.setSpan(day); };
   /* 주소가 가리키는 자리를 보여 줌. 줄 목록을 읽은 뒤에 그 줄을 찾고, 없는 줄이면 메뉴 페이지로 */
+  let turn = 0;
   function show(loc) {
+    const my = ++turn;   /* 기다리는 사이 다른 자리로 갔으면 늦은 답은 버림 */
     if (SELF) { menu.ready(0).then(() => { const row = menu.rows(0)[0]; if (!dead && row && !item) { at = { row, tab: "" }; openItem(row, ""); hist(); } }); return; }
     const row = loc && loc.row != null ? loc.row : null, tab = (loc && loc.tab) || "";
     if (row == null) { at = { row: null, tab: "" }; closeItem(); const n = (CUT.length ? CUT : spec.tabs).findIndex((t) => t.key === tab); if (n >= 0) { if (CUT.length) menu.setCut(n); else if (spec.tabs.length > 1) menu.setTab(n); } else menu.setView(tab); hist(); if (loc && loc.five) menu.setFive(loc.five); if (loc && loc.day) toDay(loc.day); if (loc && loc.only) menu.only(loc.only); if (loc && loc.spot) seat(menu, loc.spot); menu.focus(); return; }
     if (loc.day) toDay(loc.day);
     menu.ready(0).then(() => {
-      if (dead) return;
+      if (dead || my !== turn) return;
       if (!menu.has(0, row) || !spec.item.tabs.length) { const on = menu.has(0, row); toMenu(true); if (on) seat(menu, { row, aside: true }); return; }   /* 개별 페이지가 없는 메뉴 = 그 줄의 보조창 */
       if (item && at.row === row) { if (at.tab !== tab) { at.tab = tab; item.setTab(Math.max(0, spec.item.tabs.findIndex((t) => tabKey(t) === tab))); hist(); } return; }
       at = { row, tab }; openItem(row, tab, loc.open, loc.day); if (loc.spot) seat(item, loc.spot); hist();

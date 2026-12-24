@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>공용 편집기 — 자리별 겉 네 꼴</title>
-<style>@import url("../../../values/values.css?v=9a43e167");body{margin:0;padding:var(--간격-24);font-family:var(--글꼴-기본);color:var(--회색-9);background:var(--바탕-종이)}h3{margin:var(--간격-24) 0 var(--간격-8);font-size:var(--글자-13);font-weight:var(--굵기-600)}h3:first-child{margin-top:0}.box{box-sizing:border-box;padding:var(--간격-16) var(--간격-24);background:var(--회색-1);border:var(--선-구분);border-radius:var(--모서리-4)}.feed{width:720px}.aside{width:380px}.page{width:780px}.phone{width:360px}hada-doc{display:block}pre{margin:var(--간격-8) 0 0;font-size:var(--글자-12);color:var(--회색-6);white-space:pre-wrap;min-height:var(--크기-16)}</style>
-<script type="module" src="../hada-doc.js?v=9a43e167"></script></head><body>
+<style>@import url("../../../values/values.css?v=dd1b7c71");body{margin:0;padding:var(--간격-24);font-family:var(--글꼴-기본);color:var(--회색-9);background:var(--바탕-종이)}h3{margin:var(--간격-24) 0 var(--간격-8);font-size:var(--글자-13);font-weight:var(--굵기-600)}h3:first-child{margin-top:0}.box{box-sizing:border-box;padding:var(--간격-16) var(--간격-24);background:var(--회색-1);border:var(--선-구분);border-radius:var(--모서리-4)}.feed{width:720px}.aside{width:380px}.page{width:780px}.phone{width:360px}hada-doc{display:block}pre{margin:var(--간격-8) 0 0;font-size:var(--글자-12);color:var(--회색-6);white-space:pre-wrap;min-height:var(--크기-16)}</style>
+<script type="module" src="../hada-doc.js?v=dd1b7c71"></script></head><body>
 <!-- 부품 시험 쪽: 자리별 겉 네 꼴을 한 쪽에(모양은 속성으로만 고름). 값은 지어낸 예시. 모듈 · 값 한 장(v4/values/values.css) · 아이콘 부품(v4/icons/icon.js)을 읽으므로 v4 폴더를 뿌리로 하는 작은 서버로 연다(doc.browser.mjs 가 그렇게 엶).
      저장 · 게시 · 채움 칸 값은 자리(서버) 몫 — 여기서는 부품이 낸 사건과 마크다운만 아래에 적는다. -->
 <h3>피드 — 글만(bare) · 폭 720</h3><div class="box feed"><hada-doc id="feed" bare placeholder="무슨 일이 있었나요?"></hada-doc></div><pre id="o-feed"></pre>
@@ -10,7 +10,7 @@
 <h3>모바일 — 글만(bare) · 폭 360</h3><div class="box phone"><hada-doc id="phone" bare></hada-doc></div><pre id="o-phone"></pre>
 <h3>읽기 전용(bare readonly)</h3><div class="box feed"><hada-doc id="sent" bare readonly></hada-doc></div>
 <script type="module">
-import { chipHtml, toMd, chips } from '../logic.mjs?v=9a43e167';
+import { chipHtml, toMd, chips } from '../logic.mjs?v=dd1b7c71';
 const FIELDS = ['학생이름', '클래스', '안내월', '이번달출석', '다음상담일'];
 const VALS = [{ 학생이름: '하다솜', 클래스: '중2 수학 A반', 안내월: '1월', 이번달출석: '8회 중 8회', 다음상담일: '1월 15일' }, { 학생이름: '하다온', 클래스: '중1 영어 B반', 안내월: '1월', 이번달출석: '6회 중 5회', 다음상담일: '-' }];
 const NOTE = [{ t: 'h2', h: '오늘 수업' }, { t: 'p', h: '<b>일차방정식 활용</b>을 배웠습니다.' }, { t: 'ul', h: '거리 · 속력 · 시간 문제 4개 풀이' }, { t: 'ul', h: '농도 문제는 다음 시간에 다시' }, { t: 'todo', h: '오답 노트 정리', c: true }, { t: 'todo', h: '워크북 42~45쪽', c: false }];

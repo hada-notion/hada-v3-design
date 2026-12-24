@@ -7,15 +7,15 @@
 //   묶음 머리 = 값 · n건 + 뒷 칸 1 이 단추 · 체크면 모두 바꾸는 단추(목록 = 오른쪽 끝, 카드 = 글 바로 옆 · 갤러리는 없음)
 // 규칙 · 모양 원본: 서버 저장소 docs/기준/화면/조립-넘김-목록-카드-261219.md · 보기-어긋남-261219.md 15 · 16 · 19장 · 시안/보기-시안-41판.html
 //   피드의 틀(한 판 안에 선으로 이어짐)은 이전 보드 · 갤러리의 표지 아래 줄(이름 + 값)도 이전 보드(대표 261223)
-import { css, esc, put, style } from "../core/dom.js?v=9a43e167";
-import { linkAt, linkWords } from "../core/links.js?v=9a43e167";
-import { icon } from "../icons/icon.js?v=9a43e167";
-import { people } from "../icons/avatar.js?v=9a43e167";
-import { rowIcon, rowIconCss } from "../icons/rowicon.js?v=9a43e167";
-import { toneOf } from "../inputs/pick-board/draw.js?v=9a43e167";
-import { checkCell } from "../inputs/check/draw.js?v=9a43e167";
-import * as T from "../table/logic.mjs?v=9a43e167";
-import { ICON, KINDS, bar, ratioOf, sizeOf, shape, slotsOf, thin, when } from "./logic.mjs?v=9a43e167";
+import { css, esc, put, style } from "../core/dom.js?v=dd1b7c71";
+import { linkAt, linkWords } from "../core/links.js?v=dd1b7c71";
+import { icon } from "../icons/icon.js?v=dd1b7c71";
+import { people } from "../icons/avatar.js?v=dd1b7c71";
+import { rowIcon, rowIconCss } from "../icons/rowicon.js?v=dd1b7c71";
+import { toneOf } from "../inputs/pick-board/draw.js?v=dd1b7c71";
+import { checkCell } from "../inputs/check/draw.js?v=dd1b7c71";
+import * as T from "../table/logic.mjs?v=dd1b7c71";
+import { ICON, KINDS, bar, ratioOf, sizeOf, shape, slotsOf, thin, when } from "./logic.mjs?v=dd1b7c71";
 
 export const boardCss = css`
 .bd{height:100%;overflow-y:auto;outline:none;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9);--칸-왼:0}
@@ -186,7 +186,7 @@ export function board(box, o) {
 
   // ── 그리기: 줄마다 바뀐 것만 다시 ──
   function draw() {
-    if (dead) return; const P = slots(), G = s.group.length && s.heads ? s.heads[0] : null, live = new Set();
+    if (dead) return; const P = slots(), G = s.group.length && s.heads && s.heads[0].length ? s.heads[0] : null, live = new Set();
     if (edit && !s.rows.includes(edit.row)) return close("blur");
     top = {}; [P.b1, P.b2].forEach((k) => { if (k && form(k) === "막대") top[k] = Math.max(0, ...s.rows.map((r) => Number(o.value(r, k)) || 0)); });
     [1, 2, 3, 4, 5].forEach((n) => box.classList.toggle("t" + n, size >= n)); if (o.kind === "갤러리") { const z = sizeOf(s.slots); box.classList.toggle("tall", ratioOf(s.slots) === "세로"); box.classList.toggle("s", z === "작게"); box.classList.toggle("l", z === "크게"); }

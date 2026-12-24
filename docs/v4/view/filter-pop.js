@@ -4,14 +4,14 @@
 // 값 꼴 · 조건 목록 = table/filter.mjs. 열 · 조건 · 값 모두 정보 줄과 같은 입력기(inputs.js)
 // 원본: tools/parts/tpl/tool-filter.html(조건 줄 · '모두 · 하나라도' · + 조건 추가 · 전체 해제 · 빈 필터 = 바로 칸 고르기) · 값 = tools/menus/parts/core/06-js.txt(fRows)
 //   원본과 다르게 한 곳: 조건 수를 막지 않음(대표 261224)
-import { css, esc, on, style } from "../core/dom.js?v=9a43e167";
-import { viewPopCss, vpPick } from "../page/viewpop.js?v=9a43e167";
-import { pickInput } from "../inputs/pick-board/draw.js?v=9a43e167";
-import { icon } from "../icons/icon.js?v=9a43e167";
-import { chipOff, chipOn, chipSort, FILTER_MAX, first, isChip, kindOf, OPS, shape, siftOpts, withOp } from "../table/filter.mjs?v=9a43e167";
-import { check } from "../inputs/text/logic.mjs?v=9a43e167";
-import { inputOf } from "./inputs.js?v=9a43e167";
-import { propFind } from "./prop-find.js?v=9a43e167";
+import { css, esc, on, style } from "../core/dom.js?v=dd1b7c71";
+import { viewPopCss, vpPick } from "../page/viewpop.js?v=dd1b7c71";
+import { pickInput } from "../inputs/pick-board/draw.js?v=dd1b7c71";
+import { icon } from "../icons/icon.js?v=dd1b7c71";
+import { chipOff, chipOn, chipSort, FILTER_MAX, first, isChip, kindOf, OPS, shape, siftOpts, withOp } from "../table/filter.mjs?v=dd1b7c71";
+import { check } from "../inputs/text/logic.mjs?v=dd1b7c71";
+import { inputOf } from "./inputs.js?v=dd1b7c71";
+import { propFind } from "./prop-find.js?v=dd1b7c71";
 
 export const filterPopCss = css`
 .vp.filter{width:var(--크기-256)}
@@ -38,7 +38,7 @@ export function filterPop(box, o) {
   const add = (k) => { adding = false; put({ any: F.any, rules: F.rules.concat([first(k, kindOf(colOf(k)))]) }); };
   function input(host, c, v, label, save) {
     const inp = inputOf(c).open(host, Object.assign({ v, label }, c), (f) => { if (f.t === "save") save(f.v); else if (f.t === "cancel") save(inp.value()); });
-    if (!c.input) host.addEventListener("input", (e) => { const z = e.isComposing ? null : check(c, inp.el.value); if (z && !z.err) save(z.v); });   /* 글 · 숫자는 치는 대로 거름(틀린 꼴이면 그대로) · Esc = 치기 전 값으로 */
+    if (!c.input) ["input", "compositionend"].forEach((ev) => host.addEventListener(ev, (e) => { const z = e.isComposing ? null : check(c, inp.el.value); if (z && !z.err) save(z.v); }));   /* 글 · 숫자는 치는 대로 거름(틀린 꼴이면 그대로) · Esc = 치기 전 값으로 */
     host.addEventListener("click", (e) => { if (e.target.isConnected && inp.view().mode !== "edit") inp.send({ type: "open" }); }); inputs.push({ host, inp });   /* 달력의 [확인]처럼 눌리며 닫힌 것은 다시 열지 않음 */
   }
   const pick = (host, opts, v, label, save) => input(host, { input: "고르기", opts }, v, label, save);

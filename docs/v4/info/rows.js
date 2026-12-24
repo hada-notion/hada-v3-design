@@ -15,17 +15,17 @@
 //     키: 고른 줄에서 Tab = 단추로 · 단추에서 Tab = 다음 줄 · Shift+Tab · Esc = 값으로(입력 중 Tab 은 그대로 다음 줄)
 //   mark = 밖에서 그 줄을 고른 꼴로(표 칸을 누르면 그 칸의 줄) · refresh = 밖에서 값이 바뀜(표 · 다른 자리에서 고침)
 // 모양 원본: tools/parts/tpl/info-rows.html(.ifr 줄 높이 36 · 이름 칸 108 / 좁은 꼴 88 · 값 칸 292 · 줄 고른 바탕 · 구역 제목) · tools/menus/parts/info-lib.js(빈 값 '비어 있음')
-import { SOON } from "../page/state.js?v=9a43e167";
-import { EST } from "../paste/own.mjs?v=9a43e167";
-import { css, esc, style } from "../core/dom.js?v=9a43e167";
-import { linkAt } from "../core/links.js?v=9a43e167";
-import { popMenu } from "../core/menu.js?v=9a43e167";
-import { icon } from "../icons/icon.js?v=9a43e167";
-import { avatar } from "../icons/avatar.js?v=9a43e167";
-import { linkMark } from "../icons/rowicon.js?v=9a43e167";
-import { mateOf } from "../inputs/date-board/logic.mjs?v=9a43e167";
-import { OPENS, openOf } from "./open.mjs?v=9a43e167";
-import * as L from "./logic.mjs?v=9a43e167";
+import { SOON } from "../page/state.js?v=dd1b7c71";
+import { EST } from "../paste/own.mjs?v=dd1b7c71";
+import { css, esc, style } from "../core/dom.js?v=dd1b7c71";
+import { linkAt } from "../core/links.js?v=dd1b7c71";
+import { popMenu } from "../core/menu.js?v=dd1b7c71";
+import { icon } from "../icons/icon.js?v=dd1b7c71";
+import { avatar } from "../icons/avatar.js?v=dd1b7c71";
+import { linkMark } from "../icons/rowicon.js?v=dd1b7c71";
+import { mateOf } from "../inputs/date-board/logic.mjs?v=dd1b7c71";
+import { OPENS, openOf } from "./open.mjs?v=dd1b7c71";
+import * as L from "./logic.mjs?v=dd1b7c71";
 
 export const infoCss = css`
 .if{display:flex;flex-direction:column;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}
@@ -112,6 +112,8 @@ export function infoRows(box, o) {
       else if (f.t === "show") upDown(x.el);
     }
   }
+  /* 지금 값으로 다시(고르는 칸은 값이 같아도 — 색 · 아이콘이 바뀌었을 수 있음). 적는 중인 줄은 그대로 두었다가 버리면(Esc) 그때 */
+  function renew(x) { if (modeOf(x) === "edit") return; const v = o.value(x.r.key); if (v === x.v && typeof x.r.opts !== "function") return; x.v = v; x.inp.send({ type: "set", v }); markAt(x.r, x.host); }
   function send(ev, e) {
     if (dead) { if (ev.type === "fx" && ev.f.t === "save") o.save(ev.row, ev.f.v); return; }   /* 걷힌 뒤에 다 올라온 파일도 그 줄에 저장 */
     const r = L.on(s, ev); s = r.s; apply(r.fx, e); paint(); }
@@ -145,7 +147,7 @@ export function infoRows(box, o) {
   rows.forEach((r, i) => {
     const el = sec.querySelector('[data-if="' + i + '"]'), host = el.querySelector(".if-v"), v0 = o.value(r.key), x = { r, el, host, v: v0, inp: null, dim: null, clr: null, act: null };
     R.set(r.key, x);
-    x.inp = o.input(host, Object.assign({}, r, mateOf(r, o.value, (k) => R.has(k) && !R.get(k).r.ro), { v: v0, label: r.label, ph: "비어 있음", size: "기본" }, !r.ro && typeof r.ex === "string" ? { ph: r.ex, hint: r.ex } : {}), (f) => { send({ type: "fx", row: r.key, f, to: r.pair && r.pair.key }); if (f.t === "enter" && o.enter) o.enter(r.key); });
+    x.inp = o.input(host, Object.assign({}, r, mateOf(r, o.value, (k) => R.has(k) && !R.get(k).r.ro), { v: v0, label: r.label, ph: "비어 있음", size: "기본" }, !r.ro && typeof r.ex === "string" ? { ph: r.ex, hint: r.ex } : {}), (f) => { send({ type: "fx", row: r.key, f, to: r.pair && r.pair.key }); if (f.t === "enter" && o.enter) o.enter(r.key); if (f.t === "cancel") Promise.resolve().then(() => { if (!dead) renew(x); }); });
     /* 누름: 한 번 = 고름 · 고른 줄을 한 번 더 = 입력. 입력 중이 아니면 브라우저가 먼저 포커스를 주지 않게(포커스 = 고름이라 첫 누름이 바로 입력이 됨) */
     el.addEventListener("mousedown", (e) => { if (e.button === 0 && modeOf(x) !== "edit") e.preventDefault(); });
     el.addEventListener("click", (e) => { if (modeOf(x) === "edit") return; if (r.ro && host.contains(e.target) && linksOf(r).length) return linkGo(x, x.act, linkAt(e.target)); if (r.ro && r.sub && toSub(r.sub)) return; x.inp.send({ type: "press" }); if (modeOf(x)) send({ type: "in", row: r.key }); if (o.quick && !r.ro && modeOf(x) === "sel") x.inp.send({ type: "press" }); });   /* quick = 적으려고 연 작은 창 — 한 번에 바로 입력 */
@@ -167,7 +169,7 @@ export function infoRows(box, o) {
 
   return {
     mark(key) { if (key == null || s.rows.includes(key)) send({ type: "mark", row: key }); },
-    refresh() { R.forEach((x, key) => { const v = o.value(key); if ((v !== x.v || typeof x.r.opts === "function") && modeOf(x) !== "edit") { x.v = v; /* 고르는 칸은 값이 같아도 다시(색 · 아이콘이 바뀌었을 수 있음) */ x.inp.send({ type: "set", v }); markAt(x.r, x.host); } }); paint(); },
+    refresh() { R.forEach(renew); paint(); },
     cur: () => s.cur, peers,
     editing: () => [...R.values()].some((x) => modeOf(x) === "edit") || subs.some((x) => x.editing()),
     destroy() { dead = true; subs.forEach((x) => x.destroy()); R.forEach((x) => x.inp.destroy()); box.innerHTML = ""; },
