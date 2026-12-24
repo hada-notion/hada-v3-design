@@ -39,7 +39,7 @@ button.cx-n:hover{background:var(--회색-2)}
 .cx-ev::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--선-3);background:var(--ink)}
 .cx-ev:hover{filter:brightness(.97)}
 .cx-ev:focus-visible{outline:none}
-.cx-ev:is(.on,:focus-visible)::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 var(--선-굵게) var(--강조)}
+.cx-ev:is(.on,:focus-visible)::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 var(--선-1) var(--강조)}
 .cx-ev b{font-weight:var(--굵기-600)}
 .cx-ev i{font-style:normal;font-weight:var(--굵기-500);color:var(--회색-8)}
 .cx-ev.off b{text-decoration:line-through;color:var(--회색-6)}

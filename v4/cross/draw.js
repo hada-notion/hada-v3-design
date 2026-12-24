@@ -46,7 +46,7 @@ export const crossCss = css`
 .cr.live thead .now,.cr.live thead .now small{color:var(--강조)}
 .cr.live thead .now{background:var(--강조-연한바탕)}
 .cr.live tbody .now{background:color-mix(in srgb,var(--강조-연한바탕) 40%,var(--회색-1));color:inherit;font-weight:inherit}
-.cr.live .at{box-shadow:inset 0 0 0 var(--선-굵게) var(--강조)}
+.cr.live .at{box-shadow:inset 0 0 0 var(--선-1) var(--강조)}
 .cr.live .off>*{opacity:.5}
 .cr.live tbody th{cursor:pointer}
 .cr.live tbody .n{min-width:0;padding:0 var(--간격-2)}
