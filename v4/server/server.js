@@ -1,5 +1,5 @@
 // 서버 연결 한 곳 — 로그인(구글) · 처음 설정 · me · 창구 부르기.
-// 원본 tools/server.js 를 그대로 옮김(값 · 이름 · 순서 같음). 걷은 것: 예시 길 판정(V4는 서버 길 하나) · 옛 화면용 옵션 저장 거울 · 실시간 알림(live) · 접속자 표시(presence) — 그것을 쓰는 화면 부품을 붙일 때 원본에서 다시 가져옴.
+// 원본 tools/server.js 를 그대로 옮김(값 · 이름 · 순서 같음). 걷은 것: 예시 길 판정(V4는 서버 길 하나) · 옛 화면용 옵션 저장 거울 · 실시간 알림(live) — 그것을 쓰는 화면 부품을 붙일 때 원본에서 다시 가져옴.
 // 칸 · 문구 원본 = 서버 저장소 docs/화면-창구-연결.md. 키는 공개용(publishable) — 비밀값 아님.
 // 쓰는 법: import { SRV } from "./server.js" — SRV.login() · session() · call({op:…}) · logout() · keep() · check() · setupNeeded() · setup()
 import { SERVER } from "./address.mjs";
@@ -49,7 +49,28 @@ export const SRV = (function () {
     return msg ? msg.replace(/\+/g, ' ') : '';
   }
 
+  /* 접속한 사람들의 통로 하나: see(지금 모두 { 로그인 id: [값] }, 내 로그인 id) · 끊기면 세 번까지 다시 들어감(볼 권한이 없는 통로는 서버가 거절 — 조용히 빈 채로) */
+  function room(topic, see) {
+    var ch = null, off = false, last = null, on = false;
+    function join(tries) {
+      load().then(function () { return sb.auth.getSession(); }).then(function (r) {
+        var s = r.data.session; if (off || !s) return;
+        sb.realtime.setAuth(s.access_token);
+        var c = ch = sb.channel(topic, { config: { private: true, presence: { key: s.user.id } } });
+        c.on('presence', { event: 'sync' }, function () { if (c === ch) see(c.presenceState(), s.user.id); });
+        c.subscribe(function (st) {
+          if (off || c !== ch) return;
+          if (st === 'SUBSCRIBED') { on = true; tries = 0; if (last) c.track(last); return; }
+          on = false; ch = null; sb.removeChannel(c); see({}, s.user.id); if (tries < 3) setTimeout(function () { if (!off) join(tries + 1); }, 1500 * (tries + 1));
+        });
+      }).catch(function () {});
+    }
+    join(0);
+    return { say: function (o) { last = o; if (on) ch.track(o); }, stop: function () { off = true; on = false; if (ch) sb.removeChannel(ch); } };
+  }
+
   var API = {
+    room: room,
     setupNeeded: function () { return fetch(fn('academy-setup'), { headers: { apikey: KEY } }).then(j).then(function (x) { return !!(x && x.ok && x.needed); }); },
     setup: function (body) { return fetch(fn('academy-setup'), { method: 'POST', headers: { apikey: KEY, 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(j); },
     // 구글 계정 고르기 화면을 늘 띄움(prompt=select_account, 261208 대표 "로그아웃 후 로그인할 때 계정 인증 절차가 없네") — 학원 공용 PC에서 앞 사람 구글 계정으로 바로 들어가지 않게

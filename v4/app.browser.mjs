@@ -42,6 +42,7 @@ const ans = (q) => {
   if (q.op === 'searchBooks') return q.query === '없는책' ? { ok: true, inLibrary: [], books: [] } : { ok: true, inLibrary: [{ id: 'bk1', title: '예시 교재 가', isbn13: '1' }], books: [{ isbn13: '1', title: '예시 교재 가', registered: true, linked: true, libraryId: 'bk1' }, { isbn13: '2', title: '예시 교재 나', author: '예시 지은이', publisher: '예시출판', price: 15000 }, { isbn13: '3', title: '예시 교재 다', registered: true, linked: false }] };
   if (q.op === 'fetchBookDetail') return { ok: true, units: [{ name: '1. 가', include: true }, { name: '정답', include: false }, { name: '2. 나', include: true }] };
   if (q.op === 'registerBook') { F.DB['라이브러리목록'].push({ row: 'bk9', 이름: '예시 교재 나' }); return { ok: true, book: { id: 'bk9' } }; }
+  if (q.op === 'search') { const f = F.FOUND || { students: ['s1', 's4'].map((id, i) => ({ id, name: ['예시 하나', '예시 넷'][i], school: '하다중학교', matched: ['name'], pages: { classes: [{ id: 'c1', name: '예시 수학 A' }] } })) }; return { ok: true, groups: Object.entries(f).filter(([k]) => !q.kinds || q.kinds.includes(k)).map(([kind, L]) => ({ kind, label: { students: '학생', classes: '클래스', records: '기록' }[kind], total: L.length, rows: L.slice(0, q.limit) })) }; }
   if (q.op === 'schoolExams') return { ok: true, rows: F.EXAMS };
   if (q.op === 'examTakers') return { ok: true, rows: F.TAKERS[q.area] };
   if (q.op === 'saveSchoolScore') { Object.assign(F.TAKERS[q.area].find((x) => x.student_id === q.student), 'score' in q ? { score: q.score } : { grade_rank: q.grade_rank }); return { ok: true }; }
@@ -67,10 +68,12 @@ const ans = (q) => {
   if (q.op === 'threadDrop') { F.TALK = F.TALK.filter((y) => y.id !== q.id && y.reply_to !== q.id); return { ok: true }; }
   return { ok: false, why: '모르는 일 ' + q.op };
 };
+/* 가짜 접속자 통로: 내가 알린 값은 나(me)로, 다른 사람은 시험이 PEERS 로 넣고 sync() 를 부름 */
+const RT = 'realtime:{setAuth(){}},removeChannel(c){window.ROOMS=ROOMS.filter((x)=>x!==c)},channel(t){window.ROOMS=window.ROOMS||[];window.PEERS=window.PEERS||{};window.sync=()=>ROOMS.forEach((c)=>c.see());const c={t,mine:null,on(k,f,g){c.see=g;return c},presenceState:()=>Object.assign(c.mine?{me:[c.mine]}:{},PEERS),track(o){c.mine=o;setTimeout(()=>c.see())},subscribe(f){ROOMS.push(c);setTimeout(()=>f("SUBSCRIBED"))}};return c}';
 const browser = await chromium.launch(), errs = []; let page = null, ctx = null;
 async function enter(hash = '') { if (ctx) await ctx.close(); ctx = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1360, height: 720 }, deviceScaleFactor: 2 }); page = await ctx.newPage(); page.setDefaultTimeout(6000); page.on('pageerror', (e) => errs.push(String(e.stack).split('\n').slice(0, 4).join(' ')));
   await ctx.route((u) => u.hostname !== '127.0.0.1', async (r) => { const u = r.request().url();
-    if (u.includes('supabase-js')) return r.fulfill({ contentType: 'text/javascript', body: 'window.supabase={createClient:()=>({auth:{onAuthStateChange(){},getSession:async()=>({data:{session:{access_token:"x",user:{email:"owner@example.test",user_metadata:{}}}}}),signOut:async()=>{}}})}' });
+    if (u.includes('supabase-js')) return r.fulfill({ contentType: 'text/javascript', body: 'window.supabase={createClient:()=>({auth:{onAuthStateChange(){},getSession:async()=>({data:{session:{access_token:"x",user:{id:"me",email:"owner@example.test",user_metadata:{}}}}}),signOut:async()=>{}},' + RT + '})}' });
     if (!u.includes('academy-window')) return r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
     const h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }; if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 200, headers: h });
     const q = JSON.parse(r.request().postData()); F.sent.push(q); if (F.wait[q.op]) await F.wait[q.op]; return r.fulfill({ contentType: 'application/json', headers: h, body: JSON.stringify(ans(q)) }).catch(() => {}); });
@@ -961,4 +964,43 @@ await t('요약 화면: 다른 메뉴의 줄을 세어 격자에 · 세는 법�
   await card('최근').locator('.ds-l').first().click(); await wait(800); assert.match(decodeURIComponent(page.url()), /학생 목록\/srv:/);
   await page.setViewportSize({ width: 390, height: 844 }); await open(); await page.setViewportSize({ width: 390, height: 844 }); await wait(400); assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390); await shot('sum-phone');
 });
-eq(errs, [], '쪽 오류'); console.log('\n통과 ' + good + ' · 실패 ' + bad); await browser.close(); srv.close(); process.exit(bad ? 1 : 0);
+eq(errs, [], '쪽 오류'); console.log('\n통과 ' + good + ' · 실패 ' + bad); 
+/* ── 상단바: 전체 검색 · 접속한 사람 ── */
+const FI = '.fi ', found = () => txt(FI + '.fi-r>b'), sel = () => page.locator(FI + '[aria-selected="true"]>b').innerText();
+await t('전체 검색: Ctrl+K · 글이 비면 메뉴 · 치면 서버에 한 번 · 맞은 글 표시 · ↑↓ · Enter 로 그 학생 · 다시 열면 최근 찾은 것', async () => {
+  await enter(); await ready(); await page.keyboard.press('Control+k'); await page.waitForSelector(FI + 'input:focus'); eq(await found(), ['학생 목록']); await shot('find-empty');
+  await page.keyboard.type('예시', { delay: 20 }); await page.waitForSelector(FI + 'mark'); eq(F.sent.filter((x) => x.op === 'search').map((x) => [x.q, x.limit]), [['예시', 5]]); eq(await found(), ['예시 하나', '예시 넷']); eq(await sel(), '예시 하나'); await shot('find');
+  await page.keyboard.press('ArrowDown'); eq(await sel(), '예시 넷'); await page.keyboard.press('ArrowDown'); eq(await sel(), '예시 하나'); await page.keyboard.press('ArrowUp'); await page.keyboard.press('Enter'); await page.waitForSelector(I0 + '.if-r'); eq(await page.innerText(I0 + '.pg-h1'), '예시 넷'); eq(await page.locator('.fi').count(), 0);
+  await page.click('[data-act="find"]'); await page.waitForSelector(FI + 'input:focus'); eq((await found())[0], '예시 넷'); assert.match((await txt(FI + '.fi-h')).join(), /최근 찾은 것/);
+});
+await t('전체 검색 닫기: Esc = 글 지움 → 닫음(보조창은 그대로) · 바깥 누름 · 못 찾음 · 서버 거절', async () => {
+  await enter(); await ready(); await page.locator(M + '.tb-row [data-ci="0"]').first().click(); await page.waitForSelector('.as-body'); await page.keyboard.press('Control+k'); await page.keyboard.type('예시'); await page.waitForSelector(FI + 'mark');
+  await page.keyboard.press('Escape'); eq(await page.inputValue(FI + 'input'), ''); await page.keyboard.press('Escape'); eq(await page.locator('.fi').count(), 0); eq(await page.locator('.as-body').count(), 1);
+  F.FOUND = {}; await page.keyboard.press('Control+k'); await page.keyboard.type('없는것'); await page.waitForFunction(() => /에 맞는 것이 없습니다/.test(document.querySelector('.fi').textContent)); await page.mouse.click(700, 690); eq(await page.locator('.fi').count(), 0);
+  F.no.search = '이 학원 직원이 아님'; await page.keyboard.press('Control+k'); await page.keyboard.type('학생'); await page.waitForFunction(() => /이 학원 직원이 아님/.test(document.querySelector('.fi').textContent)); eq(await found(), ['학생 목록']); F.FOUND = null;
+});
+await t('전체 검색: 치자마자 Enter = 찾은 뒤 맨 위 것 · 늦게 온 앞 답은 버림 · 더 보기 · 볼 수 없는 메뉴의 자료는 빠짐', async () => {
+  F.FOUND = { students: Array.from({ length: 7 }, (_, i) => ({ id: i ? 's' + (i + 10) : 's1', name: '예시 ' + (i + 1), school: null, matched: ['phone'], pages: { classes: [] } })), classes: [{ id: 'c1', name: '예시 수학 A', branch: 'b1', matched: ['name'], pages: { teachers: [] } }] };
+  await enter(); await ready(); await page.keyboard.press('Control+k'); await page.keyboard.type('0001'); await page.waitForSelector(FI + '.more'); eq((await found()).length, 5); assert.match((await txt(FI + '.fi-r')).join(), /연락처 끝자리/); assert.ok(!(await txt(FI + '.fi-h')).join().includes('클래스'));
+  await page.click(FI + '.more'); await page.waitForFunction(() => document.querySelectorAll('.fi .fi-r').length === 7); eq(F.sent.filter((x) => x.op === 'search').pop(), { op: 'search', q: '0001', limit: 20, kinds: ['students'] });
+  let go; F.wait.search = new Promise((ok) => { go = ok; }); await page.fill(FI + 'input', '예시'); await page.keyboard.press('Enter'); await wait(400); eq(await page.locator('.fi').count(), 1); go(); await page.waitForSelector(I0 + '.if-r'); eq(await page.innerText(I0 + '.pg-h1'), '예시 하나'); F.FOUND = null;
+});
+await t('전체 관에서: 관마다의 접속한 사람을 모두 · 검색한 학생은 그 학생의 관으로 바꿔 엶', async () => {
+  F.BR = [{ id: 'b1', name: '예시 1관' }, { id: 'b2', name: '예시 2관' }]; F.DB['학생목록'].forEach((x) => { x.관연결 = '{b2}'; }); F.FOUND = null;
+  F.across = { key: '전체 관', name: '전체 관', icon: 'M3 3h7v7H3z', across: true, menus: [{ key: '전체 관/학생', name: '학생', icon: 'M3 3h7v7H3z', nav: 'tab', view: '학생목록', views: ['표'], idcol: '학생id', noun: '학생', unit: '명', title: '이름', readonly: true, tabs: [{ key: '모두', name: '모두', views: ['표'], where: {} }], pages: [], sections: [{ key: '기본', name: '기본' }], fields: [{ key: '이름', name: '이름', section: '기본', seq: 1, input: '글', ro: '자동', lock: true }] }] };
+  await enter(); await ready(); await page.click('[data-act="aca"]'); await page.click('[data-act="br"][data-v="-1"]'); await page.waitForFunction(() => decodeURIComponent(location.hash).startsWith('#/전체 관/')); await wait(); eq(await page.evaluate(() => ROOMS.map((c) => c.t)), ['presence:b1:students', 'presence:b2:students']);
+  await page.keyboard.press('Control+k'); await page.keyboard.type('예시'); await page.waitForSelector(FI + 'mark'); await page.keyboard.press('Enter'); await page.waitForSelector(I0 + '.if-r'); eq(await page.innerText(I0 + '.pg-h1'), '예시 하나'); eq(await page.evaluate(() => localStorage.getItem('hada-v3-branch')), '1'); await wait(); eq(await page.evaluate(() => ROOMS.map((c) => c.t)), ['presence:b2:students']);
+});
+await t('접속한 사람: 혼자면 없음 · 얼굴 셋과 나머지 수 · 누르면 이름 · 직책 · 메뉴 · 같은 화면 · 로그아웃하면 나감', async () => {
+  await enter(); await ready(); await wait(); eq(await page.locator('.on-b').count(), 0); eq(await page.evaluate(() => ROOMS.map((c) => [c.t, c.mine.where, c.mine.role])), [['presence:b1:students', '학생 목록', '원장']]);
+  await page.evaluate(() => { const p = (name, role, menu, where) => [{ name, role, menu, where, at: 1 }]; window.PEERS = { a: p('김예시', '강사', '수업/출결', '출결'), b: p('박예시', '행정', '학생/학생 목록', '학생 목록'), c: p('이예시', '강사', '클래스/시간표', '시간표'), d: p('최예시', '조교', '수업/과제', '과제') }; sync(); });
+  await page.waitForSelector('.on-b'); eq(await txt('.on-b .av'), ['김', '박', '이']); eq(await page.innerText('.on-b .on-n:not(.all)'), '+1'); await shot('online-bar'); await page.click('.on-b'); eq((await txt('.on-r')).length, 5); eq(await page.locator('.on-r', { hasText: '같은 화면' }).locator('span small').allInnerTexts(), ['행정 · 학생 목록']); assert.match((await txt('.on-r'))[0], /\(나\)/); await shot('online');
+  await page.keyboard.press('Escape'); eq(await page.locator('.on-menu').count(), 0); await page.click('.on-b'); await page.evaluate(() => { window.PEERS = {}; sync(); }); await wait(); eq(await page.locator('.on-b,.on-menu').count(), 0);
+  await page.click('[data-act="prof"]'); await page.click('[data-act="logout"]'); await page.waitForFunction(() => ROOMS.length === 0);
+});
+await t('상단바 휴대폰 · 태블릿: 한 줄에 다 들어감 · 검색은 화면 가득 · 접속한 사람은 숫자', async () => {
+  F.FOUND = null; for (const w of [360, 390, 800]) { await enter(); await page.setViewportSize({ width: w, height: 700 }); await page.waitForSelector('.tb'); await page.evaluate(() => { window.PEERS = Object.fromEntries(['김예시', '박예시', '이예시', '최예시'].map((name, i) => ['k' + i, [{ name, at: 1 }]])); }); await wait(300); await page.evaluate(() => sync()); await page.waitForSelector('.on-b');
+    const r = await page.evaluate(() => { const t = document.querySelector('.tb').getBoundingClientRect(), L = [...document.querySelectorAll('.tb button')].filter((e) => e.offsetWidth).map((e) => e.getBoundingClientRect()); return { over: Math.max(...L.map((x) => x.right)) - t.right, hit: L.some((a, i) => i && a.left < L[i - 1].right - 1) }; }); assert.ok(r.over <= 0 && !r.hit, w + ' ' + JSON.stringify(r)); await shot('bar-' + w);
+    if (w < 800) eq((await page.innerText('.on-b')).trim(), '4'); await page.click('[data-act="find"]'); await page.keyboard.type('예시'); await page.waitForSelector(FI + 'mark'); const b = await page.locator('.fi').boundingBox(); if (w < 800) eq([b.x, b.y, b.width, b.height], [0, 0, w, 700]); else assert.ok(b.x >= 0 && b.x + b.width <= w); await shot('find-' + w); }
+});
+await browser.close(); srv.close(); process.exit(bad ? 1 : 0);
