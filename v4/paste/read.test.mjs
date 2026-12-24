@@ -23,3 +23,6 @@ test('전화 다듬기: 앞 0 이 빠진 휴대폰만 · 자릿수가 틀린 휴
   const P = { kind: '전화' }, z = ['10', '0000', '0001'].join(''); assert.equal(tidy(P, z).t, '0' + z); assert.equal(tidy(P, '10-0000-0001').t, '0' + z); assert.ok(tidy(P, '10-000-0001').err); assert.ok(tidy(P, '010-000-0001').err); assert.equal(tidy(P, '010-0000-0001').t, '010-0000-0001'); assert.equal(tidy(P, '212345678').t, '212345678');
 });
 test('칸 속 줄 바꿈 · 엑셀 빈칸은 빈칸 하나로', () => { assert.equal(tidy({ input: '글' }, ' 하다시\n1길\u00a0').t, '하다시 1길'); });
+test('시각 · 달 열: 그 꼴만 받음(날짜로 읽지 않음)', () => {
+  const T = { input: '날짜', kind: '시각' }, M = { input: '날짜', kind: '달' }; assert.deepEqual([tidy(T, '14:30').t, tidy(T, '오후 2:30').t, tidy(M, '2026.12').t, tidy(M, '2026-12').t], ['14:30', '14:30', '2026.12', '2026.12']); assert.deepEqual([tidy(T, '14:30').err, tidy(M, '2026.12').err], ['', '']); assert.ok(tidy(T, '2026-12-24').err); assert.ok(tidy(M, '2026-12-24').err);
+});

@@ -389,6 +389,7 @@ test('열 고정: 왼쪽부터 붙는 자리(left) · 여기까지 고정 · 고
   const nar = view(on(r.s, { type: 'viewport', top: 0, left: 0, h: 500, w: 480 }).s); assert.equal(nar.pinnedOn, false);
   assert.deepEqual(on(on(r.s, { type: 'viewport', w: 480 }).s, { type: 'colMove', col: 'grade', to: 4 }).fx, []);   /* 잠시 풀려도 설정은 그대로 */
   r = on(r.s, { type: 'colPin', col: null }); assert.deepEqual(r.fx, [{ t: 'colPin', cols: [] }]); assert.equal(view(r.s).pinnedOn, false);
+  const hid = [{ type: 'colPin', col: 'school' }, { type: 'colHide', col: 'school' }, { type: 'colPin', col: null }].reduce((x, ev) => on(x, ev).s, mk()); assert.equal(hid.cols.school.pinned, false);   /* 숨긴 열도 풂 */
   const mixed = init({ rows: ROWS, cols: [{ key: 'a' }, { key: 'b', pinned: true }] }); assert.deepEqual(view(mixed).cols.map((c) => c.key), ['b', 'a']);   /* 고정 열은 왼쪽에 모임 */
 });
 

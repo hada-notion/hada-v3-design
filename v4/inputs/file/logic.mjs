@@ -65,7 +65,8 @@ function take(s, P) {
   let n = Object.assign({}, s, { over: false });
   if (!use.length) return { s: n, fx };
   const add = use.map((p, i) => { const nm = str(p.name); return { id: 'f' + (s.seq + i), n: nm, ext: (nm.indexOf('.') > 0 ? nm.split('.').pop() : '').toLowerCase(), s: Number(p.size) || 0, up: 0 }; });
-  n = Object.assign(n, { rows: s.rows.concat(add), seq: s.seq + add.length });
+  if (!s.many) s.rows.filter((r) => r.up != null).forEach((r) => fx.push({ t: 'cancelUpload', id: r.id }));   /* 하나만 받는 칸: 올리던 것은 그만두고 새것으로 */
+  n = Object.assign(n, { rows: s.rows.filter((r) => s.many || r.up == null).concat(add), seq: s.seq + add.length });
   fx.push({ t: 'upload', files: use, ids: add.map((r) => r.id), photo: s.photo, shrink: s.photo ? (s.square ? { square: 96 } : { max: 800 }) : null });
   return { s: n, fx };
 }

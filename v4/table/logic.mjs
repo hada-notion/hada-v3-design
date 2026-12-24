@@ -290,7 +290,7 @@ export function on(s, ev) {
     }
     case 'colPin': {   /* 여기까지 고정(col) · 고정 풀기(col 없음) */
       const k = ev.col == null ? -1 : s.order.indexOf(ev.col); if (ev.col != null && k < 0) return none(s);
-      const cols = Object.assign({}, s.cols); s.order.forEach((key, i) => { if (!s.group.includes(key) || (k >= 0 && k < s.group.length)) cols[key] = Object.assign({}, s.cols[key], { pinned: i <= k }); });   /* 묶은 열은 제 고정 값을 두고 따라 붙기만 함(묶은 열까지만 고정할 때만 제 값) */
+      const cols = Object.assign({}, s.cols); s.order.forEach((key, i) => { if (!s.group.includes(key) || (k >= 0 && k < s.group.length)) cols[key] = Object.assign({}, s.cols[key], { pinned: i <= k }); }); if (k < 0) s.all.forEach((key) => { if (s.cols[key].hidden) cols[key] = Object.assign({}, s.cols[key], { pinned: false }); });   /* 숨긴 열도 풂 · 묶은 열은 제 고정 값을 두고 따라 붙기만 함(묶은 열까지만 고정할 때만 제 값) */
       const all = s.all.filter((x) => cols[x].pinned).concat(s.all.filter((x) => !cols[x].pinned));
       return { s: up(s, { cols, all }), fx: [{ t: 'colPin', cols: s.order.slice(0, k + 1) }] };
     }

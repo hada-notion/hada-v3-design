@@ -45,7 +45,7 @@ export function crossPart(box, o) {
     return (v ? chip(P.v, v, G.letter ? markOf(v, G.opts, G.K) : (G.K.icon && G.K.icons[v] ? icon(G.K.icons[v], 14, 2) : "") + esc(v), !G.letter, tip) : "–") + more;
   }
   function tableHtml(S) {
-    const { P, K, Y, X, V, E, F, all, get } = G, dim = o.dim(), face = (k) => { const x = o.opts(P.y).find((q) => q.v === k); return k && x && x.c && !Y.link ? pickCell({ opts: [x], kind: Y.kind }, k) : ""; }, line = (k) => { const h = headOf(Y, k); return { k, t: h.t, s: h.s, face: face(k) }; };
+    const { P, K, Y, X, E, F, all, get } = G, dim = o.dim(), face = (k) => { const x = o.opts(P.y).find((q) => q.v === k); return k && x && x.c && !Y.link ? pickCell({ opts: [x], kind: Y.kind }, k) : ""; }, line = (k) => { const h = headOf(Y, k); return { k, t: h.t, s: h.s, face: face(k) }; };
     let L = G.ys.map(line); G.groups = new Map();
     if (G.by) { const O = o.opts(K.by).map((x) => x.v), M = new Map(); G.ys.forEach((y) => { const g = G.by.get(y) || ""; M.set(g, (M.get(g) || []).concat(y)); }); const names = [...M.keys()].sort((a, b) => (a === "") - (b === "") || (O.indexOf(a) + 1 || 999) - (O.indexOf(b) + 1 || 999) || a.localeCompare(b, "ko", { numeric: true })); L = names.flatMap((g) => { G.groups.set(g, M.get(g)); return [{ group: true, k: g, t: g || NONE, s: M.get(g).length + "줄", fold: fold.has(g) }].concat(fold.has(g) ? [] : M.get(g).map(line)); }); }
     G.lines = L; G.xs = G.T.xs.map((k) => Object.assign({ k }, headOf(X, k))); const many = (ys) => [...new Set(ys.flatMap((y) => all.get(y)))], inCol = (ys, x) => [...new Set(ys.flatMap((y) => G.T.at(y, x)))], R = many(G.ys), shownEnds = E.filter((e) => !K.off.includes(e.k));

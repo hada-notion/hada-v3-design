@@ -1,7 +1,6 @@
 // 학생 목록 — 구성(메뉴 · 탭 · 묶음 · 항목)은 서버가 주고(server/menu-spec.mjs), 여기에는 이 메뉴만 가진 부품과 계산만 둔다: 학적 · 보호자 · 형제/자매 작은 창 · 맞추기 ⟳ · 추정 생년월일 · 학년 저장 값 · 붙여 넣기에서 볼 다른 이름.
 //   studentParts(H) → server-list.js 의 own. H = { STU, option, picks, call, branch() 이 목록의 관 }
 // 원본: tools/srv-stu.js(학생목록 조각 · 이름 칸 = '이름' · 문의일 = 이 기기 시각으로) · 붙여 넣기 이름 = tools/menus/students/stu-block.js SYN
-import { BRANCH } from "../server/branch.js";
 import { cellText } from "../server/rows.mjs";
 import { ask } from "../core/ask.js";
 import { EST } from "../paste/own.mjs";

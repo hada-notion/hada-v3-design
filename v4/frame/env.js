@@ -18,6 +18,6 @@ export const env = {
   put(call, x, v) {
     if (x.scope === HERE) { hold({ [x.key]: v }); return Promise.resolve({ ok: true }); }
     const old = env.of(x), set = (n) => { got[x.key] = n; if (CAL.includes(x.key)) hold({ [x.key]: n }); }; set(v);
-    return call({ op: "setEnv", key: x.key, value: v }).then((r) => { if (!r.ok) set(old); return r; });
+    return call({ op: "setEnv", key: x.key, value: v }).catch(() => ({ ok: false, why: "net" })).then((r) => { if (!r.ok) set(old); return r; });
   },
 };

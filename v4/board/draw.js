@@ -186,7 +186,7 @@ export function board(box, o) {
 
   // ── 그리기: 줄마다 바뀐 것만 다시 ──
   function draw() {
-    if (dead) return; const P = slots(), G = s.group.length && s.heads ? s.heads[0] : null, live = new Set();
+    if (dead) return; const P = slots(), G = s.group.length && s.heads && s.heads[0].length ? s.heads[0] : null, live = new Set();
     if (edit && !s.rows.includes(edit.row)) return close("blur");
     top = {}; [P.b1, P.b2].forEach((k) => { if (k && form(k) === "막대") top[k] = Math.max(0, ...s.rows.map((r) => Number(o.value(r, k)) || 0)); });
     [1, 2, 3, 4, 5].forEach((n) => box.classList.toggle("t" + n, size >= n)); if (o.kind === "갤러리") { const z = sizeOf(s.slots); box.classList.toggle("tall", ratioOf(s.slots) === "세로"); box.classList.toggle("s", z === "작게"); box.classList.toggle("l", z === "크게"); }

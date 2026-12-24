@@ -149,3 +149,7 @@ test('view 의 색 값 이름은 값 이름표(values.json)에 있는 이름이�
     for (const r of v.rows) for (const k of ['bar', 'ink']) assert.ok(has(r[k]), k + ' = ' + r[k]);
   }
 });
+test('하나만 받는 칸: 올리는 중에 다시 고르면 앞의 것은 그만둠 · 여럿 받는 칸은 둘 다', () => {
+  const two = [{ type: 'choose', files: [PNG] }, { type: 'choose', files: [F('나중.png', 10, 'image/png')] }], a = run(init({ kind: '사진' }), ...two); assert.deepEqual(a.fx.map((f) => f.t), ['cancelUpload', 'upload']); assert.equal(a.s.rows.length, 1);
+  assert.deepEqual(on(a.s, { type: 'uploaded', id: 'f1', file: { src: 'A' } }).fx, []); assert.equal(run(init({ many: true }), ...two).s.rows.length, 2);
+});

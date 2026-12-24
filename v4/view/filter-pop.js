@@ -38,7 +38,7 @@ export function filterPop(box, o) {
   const add = (k) => { adding = false; put({ any: F.any, rules: F.rules.concat([first(k, kindOf(colOf(k)))]) }); };
   function input(host, c, v, label, save) {
     const inp = inputOf(c).open(host, Object.assign({ v, label }, c), (f) => { if (f.t === "save") save(f.v); else if (f.t === "cancel") save(inp.value()); });
-    if (!c.input) host.addEventListener("input", (e) => { const z = e.isComposing ? null : check(c, inp.el.value); if (z && !z.err) save(z.v); });   /* 글 · 숫자는 치는 대로 거름(틀린 꼴이면 그대로) · Esc = 치기 전 값으로 */
+    if (!c.input) ["input", "compositionend"].forEach((ev) => host.addEventListener(ev, (e) => { const z = e.isComposing ? null : check(c, inp.el.value); if (z && !z.err) save(z.v); }));   /* 글 · 숫자는 치는 대로 거름(틀린 꼴이면 그대로) · Esc = 치기 전 값으로 */
     host.addEventListener("click", (e) => { if (e.target.isConnected && inp.view().mode !== "edit") inp.send({ type: "open" }); }); inputs.push({ host, inp });   /* 달력의 [확인]처럼 눌리며 닫힌 것은 다시 열지 않음 */
   }
   const pick = (host, opts, v, label, save) => input(host, { input: "고르기", opts }, v, label, save);

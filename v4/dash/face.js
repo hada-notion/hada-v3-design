@@ -1,5 +1,5 @@
 // 카드 한 장의 얼굴 — 숫자 · 원 · 막대 · 선의 그림과 이름 · 아래 한 줄. 한 메뉴의 대시보드(dash/draw.js)와 여러 메뉴를 세는 요약 화면(view/cards.js)이 같이 쓴다.
-//   faces(o, D) → { nameOf(카드), under(카드, 줄들), number(카드, 줄들, 차례), chart(카드, 줄들), none } — 모두 글(HTML)을 돌려줌. 카드 = dash/logic.mjs 의 것
+//   faces(o, D, all() 지금 모든 줄) → { nameOf(카드), under(카드, 줄들), number(카드, 줄들, 차례), chart(카드, 줄들), none } — 모두 글(HTML)을 돌려줌. 카드 = dash/logic.mjs 의 것
 //     o = { rows, noun, unit, hint, value(줄, 열), sayNum(열, 수) → 글, day() 보는 날(없으면 오늘) } · D = 열들(옵션까지 아는 것)
 //   조각 · 막대 · 점에는 data-v(그 값, 날짜면 'YYYY.MM')가 붙음 — 누르면 그 줄들을 여는 것은 쓰는 쪽의 일(pieceOf 로 조건을 얻어)
 //   lines(달들, [{ name, n, say }]) → 선 여럿 · percent(몫) → "12.5%"
@@ -59,6 +59,8 @@ export const faceCss = css`
 .ds.nar .ds-l>small{display:none}
 .ds-o{flex:none;width:var(--크기-80);height:var(--크기-80);border-radius:var(--모서리-원);background:var(--img);display:flex;align-items:center;justify-content:center}
 .ds-o>span{width:var(--크기-56);height:var(--크기-56);border-radius:var(--모서리-원);background:var(--회색-1);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:var(--글자-16);font-weight:var(--굵기-700)}
+.ds-o>.long{font-size:var(--글자-13);white-space:nowrap}
+.ds-ar.far,.ds-x.far{margin-left:var(--크기-64)}   /* 눈금 글이 긴 그림(1,500만) */
 .ds-o small{font-size:var(--글자-12);font-weight:var(--굵기-400);color:var(--회색-6)}
 .ds-l{display:flex;align-items:center;gap:var(--간격-기본);min-height:var(--크기-24)}
 .ds-l>i{flex:none;width:var(--크기-10);height:var(--크기-10);border-radius:var(--모서리-원);background:var(--c)}
@@ -102,10 +104,10 @@ const pale = (k) => "color-mix(in srgb,var(--" + (k || REST) + ") 58%,var(--회�
 /* 세로 그림 하나: X = [{ t 아래 글, tip, mark 누를 값 }] · S = [{ n [수], c 색(없으면 파랑-4) }] · dot 선(점) · mon 달 막대 · whole 1 아래로 안 나눔 · hot 짙은 자리. 음수면 0 줄 아래로 */
 function plot(X, S, { dot, mon, whole, hot }) {
   const all = S.flatMap((s) => s.n), T = scale(Math.max(...all), whole, Math.min(...all)), lo = T[0], pct = (n) => (((n - lo) / (T[T.length - 1] - lo)) * 100).toFixed(1), zero = +pct(0);
-  const at = (n, c) => ' style="--n:' + pct(n) + "%;--s:" + Math.min(zero, pct(n)) + "%;--h:" + Math.abs(pct(n) - zero).toFixed(1) + "%" + (c ? ";--c:" + c : "") + '"', solo = S.length === 1;
-  return '<div class="ds-ar">' + T.map((n) => '<div class="ds-g' + (n ? "" : " zero") + '" style="--h:' + pct(n) + '%"><span>' + short(n) + "</span></div>").join("") + (dot ? S.map((s) => line(s.n.map((n, i) => [(((i + 0.5) / X.length) * 100).toFixed(2), 100 - pct(n)]), s.c)).join("") : "") +
+  const at = (n, c) => ' style="--n:' + pct(n) + "%;--s:" + Math.min(zero, pct(n)) + "%;--h:" + Math.abs(pct(n) - zero).toFixed(1) + "%" + (c ? ";--c:" + c : "") + '"', solo = S.length === 1, far = T.some((n) => short(n).length > 4) ? " far" : "";
+  return '<div class="ds-ar' + far + '">' + T.map((n) => '<div class="ds-g' + (n ? "" : " zero") + '" style="--h:' + pct(n) + '%"><span>' + short(n) + "</span></div>").join("") + (dot ? S.map((s) => line(s.n.map((n, i) => [(((i + 0.5) / X.length) * 100).toFixed(2), 100 - pct(n)]), s.c)).join("") : "") +
     '<div class="ds-cs' + (dot ? " dot" : mon ? " mon" : "") + '">' + X.map((x, i) => "<div" + x.mark + ' title="' + esc(x.tip) + '"' + (solo ? (S[0].n[i] < 0 ? ' class="neg"' : "") + at(S[0].n[i]) : "") + ">" + S.map((s) => "<i" + (i === hot ? ' class="hot"' : "") + (solo ? "" : at(s.n[i], s.c)) + "></i>").join("") + (solo && (i === hot || (!dot && S[0].n[i])) ? "<b>" + short(S[0].n[i]) + "</b>" : "") + "</div>").join("") +
-    '</div></div><div class="ds-x">' + X.map((x) => "<span>" + esc(x.t) + "</span>").join("") + "</div>";
+    '</div></div><div class="ds-x' + far + '">' + X.map((x) => "<span>" + esc(x.t) + "</span>").join("") + "</div>";
 }
 /* 선 여럿 — 달마다 견줌: months ['YYYY.MM'] · L = [{ name, n [달마다의 수], say(수) → 글 }]. 이름과 이 달의 수는 위 한 줄에 */
 export function lines(months, L) {
@@ -113,7 +115,7 @@ export function lines(months, L) {
   return '<div class="ds-lg">' + L.map((x, i) => '<div class="ds-l"><i style="--c:' + S[i].c + '"></i><span>' + esc(x.name) + "</span><b>" + esc(x.say(x.n[last])) + "</b></div>").join("") + "</div>" + plot(months.map((m, i) => ({ t: Number(m.slice(5)) + "월", mark: "", tip: [m].concat(L.map((x) => x.name + " " + x.say(x.n[i]))).join(" · ") })), S, { dot: true, hot: last });
 }
 const none = '<div class="ds-no">보일 것이 없습니다</div>';
-export function faces(o, D) {
+export function faces(o, D, all = () => o.rows) {
   const C = Object.fromEntries(D.map((c) => [c.key, c])), label = (k) => C[k].label, today = () => (o.day ? o.day() : ymd(new Date())), mark = (k) => (k === null ? "" : ' data-v="' + esc(k) + '"');
   /* 적은 이름이 없으면 카드가 하는 일 그대로: 거른 값 + 나눈 열 + 세는 것 */
   function nameOf(c) {
@@ -124,7 +126,7 @@ export function faces(o, D) {
   /* 머리 아래 한 줄: 몇 개인지 · 어느 차례인지 */
   const under = (c, rows) => { const x = (c.sort || [])[0]; return isChart(c.t) ? o.noun + (c.agg ? " " + rows.length.toLocaleString("ko-KR") + o.unit : " " + say(c, rows.length)) : rows.length.toLocaleString("ko-KR") + o.unit + (x ? " · " + (C[x[0]].time ? (x[1] === "desc" ? "최근 순" : "빠른 순") : label(x[0]) + " 순") : ""); };
   function number(c, rows, i) {
-    if (c.agg === RATIO) return numBody(o.rows.length ? percent(rows.length / o.rows.length) : "–", { t: o.noun + " " + o.rows.length.toLocaleString("ko-KR") + o.unit + " 중 " + rows.length.toLocaleString("ko-KR") + o.unit }, !i);
+    if (c.agg === RATIO) return numBody(all().length ? percent(rows.length / all().length) : "–", { t: o.noun + " " + all().length.toLocaleString("ko-KR") + o.unit + " 중 " + rows.length.toLocaleString("ko-KR") + o.unit }, !i);
     if (c.on) { const m = monthly(rows, c, o.value, today()), d = Math.round((m.now - m.was) * 100) / 100; return numBody(say(c, m.now), { t: (d > 0 ? "▲ " : d < 0 ? "▼ " : "- ") + (c.term === YEAR ? "전년" : "전월") + " 대비 " + (d > 0 ? "+" : "") + say(c, d), up: d }, !i); }
     const st = !c.agg && D.find((x) => x.key === o.hint.state && x.by), S = st ? tally(rows, { by: st.key }, o.value, st).filter((x) => x.k) : [];   /* 줄 수 = 상태마다 몇, 합계 · 평균 = 몇 줄에서 */
     return numBody(say(c, calc(rows, c, o.value)), { t: c.agg ? o.noun + " " + rows.length.toLocaleString("ko-KR") + o.unit : S.length > 1 ? S.slice(0, 3).map((x) => x.k + " " + x.n).join(" · ") : "" }, !i);
@@ -133,9 +135,9 @@ export function faces(o, D) {
   function chart(c, rows) {
     const col = D.find((x) => x.key === c.by), L = tally(rows, c, o.value, col, o.day && o.day()), max = Math.max(...L.map((x) => Math.abs(x.n))); if (!L.length || !max) return none;
     if (c.t === "원") {
-      const S = slices(L); if (!S.length) return none; const all = S.reduce((a, x) => a + x.n, 0), ink = tones(tally(o.rows, c, o.value, col).map((x) => x.k), col.opts, (n) => toneOf(n)[2]), tone = (k) => pale(ink[k]), GAP = S.length > 1 ? 0.6 : 0; let at = 0;
-      const arc = S.map((x) => { const a = at, b = (at += (x.n / all) * 100); return tone(x.k) + " " + a + "% " + (b - GAP) + "%,var(--회색-1) " + (b - GAP) + "% " + b + "%"; }).join(",");
-      return '<div class="ds-pie"><div class="ds-o" aria-hidden="true" style="--img:conic-gradient(' + arc + ')"><span><small>합계</small>' + short(all) + '</span></div><div class="ds-ls">' + S.map((x) => { const t = keyName(c, x.k); return '<div class="ds-l"' + mark(x.k) + ' title="' + esc(t) + '"><i style="--c:' + tone(x.k) + '"></i><span>' + esc(t) + "</span>" + esc(say(c, x.n)) + "<small>" + Math.round((x.n / all) * 100) + "%</small></div>"; }).join("") + "</div></div>";
+      const S = slices(L); if (!S.length) return none; const sum = S.reduce((a, x) => a + x.n, 0), ink = tones(tally(all(), c, o.value, col).map((x) => x.k), col.opts, (n) => toneOf(n)[2]), tone = (k) => pale(ink[k]), GAP = S.length > 1 ? 0.6 : 0; let at = 0;
+      const arc = S.map((x) => { const a = at, b = (at += (x.n / sum) * 100); return tone(x.k) + " " + a + "% " + (b - GAP) + "%,var(--회색-1) " + (b - GAP) + "% " + b + "%"; }).join(",");
+      return '<div class="ds-pie"><div class="ds-o" aria-hidden="true" style="--img:conic-gradient(' + arc + ')"><span' + (short(sum).length > 5 ? ' class="long"' : "") + "><small>합계</small>" + short(sum) + '</span></div><div class="ds-ls">' + S.map((x) => { const t = keyName(c, x.k); return '<div class="ds-l"' + mark(x.k) + ' title="' + esc(t) + '"><i style="--c:' + tone(x.k) + '"></i><span>' + esc(t) + "</span>" + esc(say(c, x.n)) + "<small>" + Math.round((x.n / sum) * 100) + "%</small></div>"; }).join("") + "</div></div>";
     }
     const hot = col.time ? L.length - 1 : L.findIndex((x) => Math.abs(x.n) === max), dot = c.t === "선", name = (x) => (col.time ? Number(x.k.slice(5)) + "월" : keyName(c, x.k)), full = (x) => ((col.time ? x.k : name(x)) + " · " + say(c, x.n));
     if (!dot && L.length > WIDE && !col.time) return L.map((x) => '<div class="ds-l bar"' + mark(x.k) + ' title="' + esc(full(x)) + '"><span class="ds-w">' + esc(name(x)) + '</span><div class="ds-br"><i style="--w:' + ((Math.abs(x.n) / max) * 100).toFixed(1) + '%"></i></div><b>' + short(x.n) + "</b></div>").join("");

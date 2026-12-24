@@ -29,8 +29,8 @@ export function badges(H) {
     async read(force) {
       const branch = H.branch(), L = H.menus().flatMap((g) => g.menus).filter((m) => AT[m.key] && m.view); if (!branch || !L.length) return; if (!force && of === branch && Date.now() - at < REST) return; if (of !== branch) N = new Map();
       of = branch; at = Date.now(); const my = ++turn, d = new Date(), today = ymd(d), now = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
-      const got = await Promise.all(L.map(async (m) => { const x = AT[m.key], sp = x.unit && span(x.unit, today), r = await Promise.resolve(H.call(Object.assign({ op: "slice", name: m.view, branch }, sp ? { range: { from: sp.from, to: sp.to }, month: sp.from.slice(0, 7) } : {}))).catch(() => null); return [m.key, r && r.ok && r.rows ? countIn(m, x, r.rows, today, now) : 0]; }));
-      if (my !== turn) return; const was = JSON.stringify([...N]); N = new Map(got); if (JSON.stringify([...N]) !== was) H.paint();
+      const got = await Promise.all(L.map(async (m) => { const x = AT[m.key], sp = x.unit && span(x.unit, today), r = await Promise.resolve(H.call(Object.assign({ op: "slice", name: m.view, branch }, sp ? { range: { from: sp.from, to: sp.to }, month: sp.from.slice(0, 7) } : {}))).catch(() => null); return [m.key, r && r.ok && r.rows ? countIn(m, x, r.rows, today, now) : null]; }));
+      if (my !== turn) return; const was = JSON.stringify([...N]); N = new Map(got.map(([k, n]) => [k, n == null ? N.get(k) || 0 : n]));   /* 못 읽은 것은 앞 숫자 그대로 */ if (JSON.stringify([...N]) !== was) H.paint();
     },
   };
 }
