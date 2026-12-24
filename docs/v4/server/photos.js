@@ -2,7 +2,7 @@
 //   photos(call, o) → { url(줄, 칸) 보일 주소(받는 중 · 없음 = 빈 글 — 받으면 watch 로 알림), up(줄, 칸, 파일) → Promise{ ok, why, file: { src } }, off(줄, 칸) → Promise{ ok, why }, watch(fn(줄들)) → 그만 부르는 함수 }
 //     call = 창구 부르기 · o = { path(줄, 칸) 칸의 경로, src(줄, 칸) → { t, id, c } 서버 자리, sync(줄) → Promise 그 줄을 다시 읽음 }
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 5-10 그림(imageUpload · imageSave · imageUrl) — 긴 변 800 JPEG, 주소는 5분
-import { say } from "./rows.mjs?v=dd1b7c71";
+import { say } from "./rows.mjs?v=db92ca2f";
 
 const LONG = 800, TYPE = "image/jpeg", EARLY = 30;   /* EARLY = 주소가 끝나기 전에 새로 받을 여유(초) */
 /* 긴 변을 줄여 JPEG 로. 비치는 곳은 흰 바탕 */

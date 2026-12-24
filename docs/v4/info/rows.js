@@ -15,17 +15,17 @@
 //     키: 고른 줄에서 Tab = 단추로 · 단추에서 Tab = 다음 줄 · Shift+Tab · Esc = 값으로(입력 중 Tab 은 그대로 다음 줄)
 //   mark = 밖에서 그 줄을 고른 꼴로(표 칸을 누르면 그 칸의 줄) · refresh = 밖에서 값이 바뀜(표 · 다른 자리에서 고침)
 // 모양 원본: tools/parts/tpl/info-rows.html(.ifr 줄 높이 36 · 이름 칸 108 / 좁은 꼴 88 · 값 칸 292 · 줄 고른 바탕 · 구역 제목) · tools/menus/parts/info-lib.js(빈 값 '비어 있음')
-import { SOON } from "../page/state.js?v=dd1b7c71";
-import { EST } from "../paste/own.mjs?v=dd1b7c71";
-import { css, esc, style } from "../core/dom.js?v=dd1b7c71";
-import { linkAt } from "../core/links.js?v=dd1b7c71";
-import { popMenu } from "../core/menu.js?v=dd1b7c71";
-import { icon } from "../icons/icon.js?v=dd1b7c71";
-import { avatar } from "../icons/avatar.js?v=dd1b7c71";
-import { linkMark } from "../icons/rowicon.js?v=dd1b7c71";
-import { mateOf } from "../inputs/date-board/logic.mjs?v=dd1b7c71";
-import { OPENS, openOf } from "./open.mjs?v=dd1b7c71";
-import * as L from "./logic.mjs?v=dd1b7c71";
+import { SOON } from "../page/state.js?v=db92ca2f";
+import { EST } from "../paste/own.mjs?v=db92ca2f";
+import { css, esc, style } from "../core/dom.js?v=db92ca2f";
+import { linkAt } from "../core/links.js?v=db92ca2f";
+import { popMenu } from "../core/menu.js?v=db92ca2f";
+import { icon } from "../icons/icon.js?v=db92ca2f";
+import { avatar } from "../icons/avatar.js?v=db92ca2f";
+import { linkMark } from "../icons/rowicon.js?v=db92ca2f";
+import { mateOf } from "../inputs/date-board/logic.mjs?v=db92ca2f";
+import { OPENS, openOf } from "./open.mjs?v=db92ca2f";
+import * as L from "./logic.mjs?v=db92ca2f";
 
 export const infoCss = css`
 .if{display:flex;flex-direction:column;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}

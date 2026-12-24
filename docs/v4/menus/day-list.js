@@ -3,17 +3,17 @@
 //   일정으로 바꾸는 것 · 옵션 색 = cal/source.mjs, 원본으로 가는 길 = menus/fields.mjs originOf — 캘린더 메뉴와 같은 것
 //   제목이 그 학생 이름인 줄(문의 · 수강 · 결제)은 이름 대신 무슨 일정인지 보임 — 주인은 페이지 머리에 이미 있음. 수강은 어느 클래스인지도
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 통합캘린더의 student(학생 id 하나 또는 목록)
-import { ONCE, WHOLE, artOf, events, needs, tones, withClasses } from "../cal/source.mjs?v=dd1b7c71";
-import { clock } from "../cal/logic.mjs?v=dd1b7c71";
-import { AGENDA, MONTH, WEEK, YEAR, frame, lookOf, turn } from "../cal/look.mjs?v=dd1b7c71";
-import { dayOf, once, pieces, span, step, ymd } from "../core/span.mjs?v=dd1b7c71";
-import { blockTone, toneOf } from "../inputs/pick-board/draw.js?v=dd1b7c71";
-import { optionLists } from "../server/options.mjs?v=dd1b7c71";
-import { plainText, say } from "../server/rows.mjs?v=dd1b7c71";
-import { homeOf, originOf, rowDays } from "./fields.mjs?v=dd1b7c71";
-import { HOME } from "./hues.mjs?v=dd1b7c71";
-import { addWin } from "../view/cal-form.js?v=dd1b7c71";
-import { boxes } from "./server-list.js?v=dd1b7c71";
+import { ONCE, WHOLE, artOf, events, needs, tones, withClasses } from "../cal/source.mjs?v=db92ca2f";
+import { clock } from "../cal/logic.mjs?v=db92ca2f";
+import { AGENDA, MONTH, WEEK, YEAR, frame, lookOf, turn } from "../cal/look.mjs?v=db92ca2f";
+import { dayOf, once, pieces, span, step, ymd } from "../core/span.mjs?v=db92ca2f";
+import { blockTone, toneOf } from "../inputs/pick-board/draw.js?v=db92ca2f";
+import { optionLists } from "../server/options.mjs?v=db92ca2f";
+import { plainText, say } from "../server/rows.mjs?v=db92ca2f";
+import { drawable, homeOf, originOf, pages, rowDays } from "./fields.mjs?v=db92ca2f";
+import { HOME } from "./hues.mjs?v=db92ca2f";
+import { addWin } from "../view/cal-form.js?v=db92ca2f";
+import { boxes } from "./server-list.js?v=db92ca2f";
 
 const dot = (d) => d.replace(/-/g, "."), COLS = [["title", "일정명", { lead: true, pinned: true }], ["day", "날짜", { input: "날짜", kind: "날짜" }], ["end", "끝나는 날", { input: "날짜", kind: "날짜", hidden: true }], ["from", "시작"], ["to", "끝"], ["top", "분류", { input: "고르기" }], ["sub", "세부", { input: "고르기" }], ["roll", "출결"], ["sum", "요약"]];
 export function dayList(m, SPEC, whose, { call, branch }) {
@@ -35,8 +35,8 @@ export function dayList(m, SPEC, whose, { call, branch }) {
       return { ok: true, rows: E.map((e) => e.id), cols: COLS.map(([key, label, x]) => Object.assign({ key, label, input: "글", ro: "일정은 원본에서 바꿉니다" }, x, x && x.input === "고르기" && { opts: picks(key) })) };
     });
   }
-  /* 보조창 = 그 일정이 처음 생긴 메뉴의 것(보기만 · 「○○에서 수정」). 예정 회차는 줄이 없어 일정의 글만 */
-  const goTo = (row) => { if (!M.has(row)) return null; const e = M.get(row), o = originOf(m, SPEC.at, e, WHOLE); return homeOf(m, SPEC.at, e, WHOLE) || (o ? Object.assign({ tab: "" }, o.to, e.plan && { spot: { ev: e.id } }) : null); }, { inside } = boxes(m, SPEC, goTo), paged = (row) => { const o = M.has(row) && originOf(m, SPEC.at, M.get(row), WHOLE); return !!o && (!!o.to.row || M.get(row).plan); };
+  /* 보조창 = 그 일정이 처음 생긴 메뉴의 것(보기만 · 「○○에서 수정」). 저장 전 수업도 그 수업 */
+  const goTo = (row) => { if (!M.has(row)) return null; const e = M.get(row), o = originOf(m, SPEC.at, e, WHOLE); return homeOf(m, SPEC.at, e) || (o ? Object.assign({ tab: "" }, o.to) : null); }, { inside } = boxes(m, SPEC, goTo), paged = (row) => { const to = goTo(row), x = to && to.row && SPEC.at(to.key); return !!x && drawable(x) && pages(x, SPEC.at).length > 0; };
   /* 추가 = 어느 일정인지 고르고 그 메뉴의 추가 창으로(주인은 저절로) — 고를 것이 하나면 바로 */
   const L = whose.adds || [], adder = L.length ? { name: "일정 추가", why: () => "", menus: L, open: (o) => { const x = o.pick || L[0]; return addWin(o.home, o.at, Object.assign({}, o, { form: x.form() })); } } : null;
   return {

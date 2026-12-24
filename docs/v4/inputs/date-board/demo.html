@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><title>입력기 ④ 날짜 판 — 유형마다</title><style>@import url("../../values/values.css?v=dd1b7c71");</style></head><body>
+<html lang="ko"><head><meta charset="utf-8"><title>입력기 ④ 날짜 판 — 유형마다</title><style>@import url("../../values/values.css?v=db92ca2f");</style></head><body>
 <!-- 유형 보기(값은 지어낸 예시). 틀은 inputs/kinds.js, 키 하나하나 시험은 keys/demo.html -->
 <script type="module">
-import { kinds } from '../kinds.js?v=dd1b7c71';
-import { dateInput } from './draw.js?v=dd1b7c71';
+import { kinds } from '../kinds.js?v=db92ca2f';
+import { dateInput } from './draw.js?v=db92ca2f';
 kinds(dateInput, [
   ['날짜', '2027.01.04', '날짜', { end: true }], ['날짜', '2027.01.04-01.08', '기간', { end: true }], ['날짜시각', '2027.01.04 14:30', '날짜 + 시각', { end: true }], ['날짜시각', '2027.01.04 14:00-15:00', '기간 + 시각', { end: true }],
   ['날짜', '2015.03.02', '생년월일'], ['날짜', '2026.11.02', '기간 · 시작 칸', { pair: { side: '시작', key: '기간 · 종료 칸' } }], ['날짜', '2027.02.26', '기간 · 종료 칸', { pair: { side: '종료', key: '기간 · 시작 칸' } }],

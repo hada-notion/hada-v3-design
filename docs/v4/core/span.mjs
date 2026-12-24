@@ -19,6 +19,8 @@ export function span(unit, day) {
 }
 export const step = (unit, day, n) => (unit === "month" || unit === "year" ? ((d) => ymd(new Date(d.getFullYear(), d.getMonth() + n * (unit === "year" ? 12 : 1), 1)))(at(day)) : plus(day, unit === "week" ? n * 7 : n));
 export const dayOf = (t) => { const s = String(t == null ? "" : t); if (/^\d{4}-\d{2}-\d{2}[ T]\d/.test(s)) { const d = new Date(s.replace(" ", "T").replace(/([+-]\d{2})$/, "$1:00")); return isNaN(d) ? "" : ymd(d); } const m = /^(\d{4})\D(\d{1,2})(?:\D(\d{1,2}))?/.exec(s); return m ? m[1] + "-" + p2(m[2]) + "-" + p2(m[3] || 1) : ""; };
+/* 그 주 월요일 · 그 달 1일로 맞춘 날짜 글(주나 달 하나를 가리키는 칸 — 구성의 snap). 날짜가 아니면 그대로 */
+export const snapDay = (unit, t) => { const d = dayOf(t); return !d ? t : (unit === "month" ? d.slice(0, 8) + "01" : plus(d, -((weekday(d) + 6) % 7))).replace(/-/g, "."); };
 export const daysAgo = (day, n) => plus(day, -n);
 /* 서버는 한 번에 92일까지라 긴 기간은 나눠 읽음 → [{ from, to }] */
 const READ_DAYS = 92;

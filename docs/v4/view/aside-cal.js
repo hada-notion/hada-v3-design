@@ -3,8 +3,8 @@
 //   asidePage(body, open, hk) = 개별 페이지의 그 탭 그대로 — open(놓을 자리, hk) → 좁은 페이지(view/page.js). 보기 · 저장한 설정이 개별 페이지와 같고, 설정 · 추가 단추는 없음(기간 넘기기와 보기 바꾸기만 — 추가는 그 보기의 빈자리에서)
 //     그 안에서 줄을 열면 그 줄의 보조창이 이 보조창을 통째로 덮음(돌아가기 = 탭으로)
 // 규칙: 서버 저장소 docs/결정/화면/개별페이지-탭-설정.md(보조창의 탭 = 개별 페이지의 탭)
-import { css, style } from "../core/dom.js?v=dd1b7c71";
-import { subList } from "./sub-list.js?v=dd1b7c71";
+import { css, style } from "../core/dom.js?v=db92ca2f";
+import { subList } from "./sub-list.js?v=db92ca2f";
 
 const sideCss = css`
 .as-body.side{padding:0;overflow:hidden}
@@ -38,5 +38,5 @@ export function asidePart(body, D, o) {
 export function asidePage(body, open, hk) {
   style(sideCss); const el = document.createElement("div"); el.className = "sc pages"; body.appendChild(el); el.addEventListener("click", (e) => e.stopPropagation());   /* 이 안의 단추(추가 · 돌아가기 · 닫기)는 이 안의 페이지만 받음 — 바깥 페이지도 같은 이름표를 들음 */
   const { pg, off, day } = open(el, hk);
-  return { back: () => pg.asideOpen() && (pg.asideBack(), true), spot: () => (pg.asideOpen() ? pg.spot() : null), seat: (p) => pg.ready(pg.tab()).then(() => pg.seat(p)), day, hist: () => pg.hist(), adds: pg.adds, pull: pg.pull, undo: pg.back, save: pg.saveView, left: pg.left, editing: pg.editing, here: pg.here, peers: pg.peers, destroy() { off(); pg.destroy(); el.remove(); } };
+  return { back: () => pg.asideOpen() && (pg.asideBack(), true), spot: () => (pg.asideOpen() ? pg.spot() : null), seat: (p) => pg.ready(pg.tab()).then(() => pg.seat(p)), day, hist: () => pg.hist(), adds: pg.adds, pull: pg.pull, undo: pg.back, save: pg.saveView, left: pg.left, editing: pg.editing, here: pg.here, hide() { el.remove(); }, peers: pg.peers, destroy() { off(); pg.destroy(); el.remove(); } };
 }

@@ -6,11 +6,11 @@
 //     none = 머리 아래 한 줄(목록의 빈 말 · 찾는 중의 안내 — 월간 · 주간은 빈 칸으로 알 수 있어 없음, 대표 261223) · 눌림 이름(data-pg): day(data-day) 날짜 숫자 → 그 날 하루(still = 단추 아님) · ev(data-id) 일정 · bundle(data-id) 묶음 · more(data-day) 더보기
 // 모양 원본: tools/parts/tpl/cal-month.html · cal-week.html(왼쪽 띠 3 + 연한 바탕 · 제목 굵게 · 날짜 동그라미 24 · 시각 칸 64 · 이어지는 막대 ‹ ›) · tools/menus/parts/cal-lib.js
 // 규칙: 겹침 = 주간 나란히(통합일정의 수업은 하나로 묶음 — 대표 261223) · 월간 넘침 = '+n개 더보기' · 타임라인 0~24시가 화면에 가득(서버 저장소 docs/결정/화면/캘린더-눈금-간격.md) · 띠 + 바탕, 점 없음
-import { css, esc } from "../core/dom.js?v=dd1b7c71";
-import { N } from "../values/values.js?v=dd1b7c71";
-import { icon } from "../icons/icon.js?v=dd1b7c71";
-import { span, step, weekday } from "../core/span.mjs?v=dd1b7c71";
-import { HOUR, clock, fold, hourSpan, lanes, monthWeeks, onDay, split, weekOf } from "./logic.mjs?v=dd1b7c71";
+import { css, esc } from "../core/dom.js?v=db92ca2f";
+import { N } from "../values/values.js?v=db92ca2f";
+import { icon } from "../icons/icon.js?v=db92ca2f";
+import { span, step, weekday } from "../core/span.mjs?v=db92ca2f";
+import { HOUR, clock, fold, hourSpan, lanes, monthWeeks, onDay, split, weekOf } from "./logic.mjs?v=db92ca2f";
 
 export const calCss = css`
 .cx{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;overflow-y:auto}   /* 아래 끝까지 가득 */
@@ -115,7 +115,8 @@ button.cx-n:hover{background:var(--회색-2)}
 [data-vw="phone"] .week .cx-b.one>span{-webkit-line-clamp:1;word-break:break-all}   /* 종일 일정이 많아도 시간표가 아래로 밀리지 않게 한 줄씩 */
 [data-vw="phone"] button.cx-n{position:relative}
 [data-vw="phone"] button.cx-n::after{content:"";position:absolute;inset:calc(var(--간격-기본) * -1)}   /* 누르는 자리만 넓게 */
-.slim .cx-o span,[data-vw="phone"] .cx-o span{display:block;position:sticky;top:auto;z-index:var(--층-겹침);background:var(--회색-1)}   /* 시각은 옆으로 밀어도 남음 — 선은 카드 밑 */
+.slim .cx-o,[data-vw="phone"] .cx-o{height:calc(100% / var(--hours))}
+.slim .cx-o span,[data-vw="phone"] .cx-o span{display:block;position:sticky;top:auto;box-sizing:border-box;width:var(--w);height:100%;padding-right:var(--간격-기본);z-index:var(--층-겹침);background:var(--회색-1)}   /* 시각은 옆으로 밀어도 남음 — 한 시간 높이만큼 바탕을 두어 밀려온 블록이 글자 사이로 안 비침 · 선은 카드 밑 */
 [data-vw="phone"] .cx-r{gap:var(--간격-칸여백);padding:var(--간격-칸여백) 0}
 [data-vw="phone"] .cx-rd{width:var(--크기-80)}
 .cx-p{width:var(--크기-280);box-sizing:border-box;max-height:var(--크기-340);display:flex;flex-direction:column;background:var(--회색-1);border-radius:var(--모서리-4);box-shadow:var(--그림자-팝오버)}

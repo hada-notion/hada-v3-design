@@ -8,11 +8,11 @@
 //   메뉴 페이지는 개별 페이지가 떠 있는 동안에도 그대로 있다(가려 둘 뿐) — 닫고 돌아오면 고른 줄 · 굴림 자리 · 보조창이 그대로.
 // 규칙: 표 칸 한 번 = 보조창(그 줄) · 보조창 ⤢ = 개별 페이지 · 개별 페이지 X · Esc · 경로 앞 마디 = 메뉴 페이지 · Alt+] = 보조창 · Ctrl+F = 찾기 칸 · PageUp · PageDown = 앞 · 뒤 항목(표의 순서 · 보던 탭 · 보던 줄 그대로 · 처음과 끝에서 멈춤 · 입력 중이면 넘기지 않음)
 // 근거: 서버 저장소 docs/결정/화면/칸-한번-보조창-두번-입력.md · 머리접기-보조창-단추.md · 메뉴-채팅-단축키.md · 개별페이지-주인만.md · docs/기준/화면/단축키.md 3장(Esc = 가장 안쪽 겹 하나)
-import { css, style } from "../core/dom.js?v=dd1b7c71";
-import { condOf } from "../core/cond.mjs?v=dd1b7c71";
-import { groupsOf } from "../info/logic.mjs?v=dd1b7c71";
-import { page } from "./page.js?v=dd1b7c71";
-import { subList } from "./sub-list.js?v=dd1b7c71";
+import { css, style } from "../core/dom.js?v=db92ca2f";
+import { condOf } from "../core/cond.mjs?v=db92ca2f";
+import { groupsOf } from "../info/logic.mjs?v=db92ca2f";
+import { page } from "./page.js?v=db92ca2f";
+import { subList } from "./sub-list.js?v=db92ca2f";
 
 export const viewSetCss = css`
 .vs{position:absolute;inset:0}
@@ -38,9 +38,9 @@ export function viewSet(host, spec, env) {
   /* 여러 관을 보는 목록의 보조창: 그 관의 메뉴를 줄 하나만 펼쳐 끼움 → { head() 보조창 머리, go 크게 보기가 갈 자리, menu(단추) ⋯, … viewSet }. to = 그 안에서 누른 다른 자료 */
   const insideOf = (open) => (host, row, to, hk) => {
     const n = open(row, to || undefined); if (!n) return null;
-    let on = false; const s = n.spec, v = viewSet(host, s, { hist: () => { hk.hist(); if (on && !v.menu.has(0, n.row)) hk.saved(); }, sign: env.sign, notice: env.notice, prefs: null, go: (g) => { if (g.out) env.go(g); else if (g.key) hk.go(Object.assign({ branch: n.to.branch }, g)); } });
+    let on = false; const s = n.spec, v = viewSet(host, s, { hist: () => { hk.hist(); if (on && !v.menu.has(0, n.row)) hk.saved(); }, sign: env.sign, notice: env.notice, prefs: null, back: hk.back, go: (g) => { if (g.out) env.go(g); else if (g.key) hk.go(Object.assign({ branch: n.to.branch }, g)); } });
     v.show({ row: n.row }); v.menu.ready(0).then(() => { on = v.menu.has(0, n.row); hk.ready(on); }); const off = s.watch(() => { if (on) hk.saved(); });
-    return Object.assign({}, v, { panel: panelOf(s).map((p) => Object.assign({}, p, { row: n.row })), to: n.to, fix: n.fix, paged: s.panels.length > 0, stale: n.stale, head: () => (on ? Object.assign({ title: s.rowTitle(n.row), state: s.rowState && s.rowState(n.row), sub: s.rowSubs(n.row) }, s.rowIcon(n.row)) : null), more: (from) => v.rowMenu(n.row, from), destroy() { off(); v.destroy(); } });
+    return Object.assign({}, v, { panel: panelOf(s).map((p) => Object.assign({}, p, { row: n.row })), to: n.to, fix: n.fix, paged: s.panels.length > 0, stale: n.stale, head: () => (on ? Object.assign({ title: s.rowTitle(n.row), state: s.rowState && s.rowState(n.row), sub: (n.to.why ? [{ label: n.to.why }] : []).concat(s.rowSubs(n.row)) }, s.rowIcon(n.row)) : null), more: (from) => v.rowMenu(n.row, from), destroy() { off(); v.destroy(); } });
   };
   /* 보조창의 탭 = 개별 페이지의 탭 그대로(이름 · 차례 · 보기 · 저장한 설정, 대표 261224) + 보조창에만 두는 탭(side — 부품 하나 part).
      open(줄, 처음 볼 날) → (놓을 자리, hk) → { pg 그 탭 하나만 그린 좁은 페이지, off() 그만 지켜봄, day() 보던 날 } */
@@ -92,7 +92,7 @@ export function viewSet(host, spec, env) {
     if (SELF) { menu.ready(0).then(() => { const row = menu.rows(0)[0]; if (!dead && row && !item) { at = { row, tab: "" }; openItem(row, ""); hist(); } }); return; }
     const row = loc && loc.row != null ? loc.row : null, tab = (loc && loc.tab) || "";
     if (row == null) { at = { row: null, tab: "" }; closeItem(); const n = (CUT.length ? CUT : spec.tabs).findIndex((t) => t.key === tab); if (n >= 0) { if (CUT.length) menu.setCut(n); else if (spec.tabs.length > 1) menu.setTab(n); } else menu.setView(tab); hist(); if (loc && loc.five) menu.setFive(loc.five); if (loc && loc.day) toDay(loc.day); if (loc && loc.only) menu.only(loc.only); if (loc && loc.spot) seat(menu, loc.spot); menu.focus(); return; }
-    if (loc.day) toDay(loc.day);
+    if (loc.day) toDay(loc.day); if (spec.hold && spec.hold(row)) menu.setSpan(spec.span.day());
     menu.ready(0).then(() => {
       if (dead || my !== turn) return;
       if (!menu.has(0, row) || !spec.item.tabs.length) { const on = menu.has(0, row); toMenu(true); if (on) seat(menu, { row, aside: true }); return; }   /* 개별 페이지가 없는 메뉴 = 그 줄의 보조창 */
@@ -123,7 +123,7 @@ export function viewSet(host, spec, env) {
   function backKey(e) {
     if (!(e.ctrlKey || e.metaKey) || e.defaultPrevented || e.altKey || e.isComposing || !/^[zy]$/i.test(e.key) || !host.getClientRects().length) return;
     const el = e.target, pg = item || menu; if (el.closest(".pv-grid,.ak") || pg.editing() || (!host.contains(el) && el.matches("input,textarea,[contenteditable]"))) return;
-    e.preventDefault(); e.stopPropagation(); back(/y/i.test(e.key) || e.shiftKey ? "now" : "was");
+    e.preventDefault(); e.stopPropagation(); (env.back || back)(/y/i.test(e.key) || e.shiftKey ? "now" : "was");   /* env.back = 캘린더의 보조창: 닫은 창에서 고친 것까지 캘린더가 한 차례로 */
   }
   /* 붙여넣기: 초점이 표도 입력창도 아닌 빈 곳에 있어도 지금 표에 붙임 */
   function pasteAt(e) {
