@@ -98,7 +98,7 @@ export function calView(host, spec, env) {
   const fits = (L) => sift(now.filter, dayNum(new Date()))(L.filter(inTop).filter(inSub)), opts = () => { const T = tops(ITEMS), V = (L) => L.map((x) => x.v); return { 분류: V(T), 세부: V(subsOf(ITEMS, E, V(T))) }; };
   const join = (L) => (look().group && groups() ? bundle(L, (e) => (e.src.t === "staff_hours" ? "" : valueOf(e, look().group)), blockTone("기본")) : L);   /* 그룹화를 고른 때만. 표는 칸마다 묶음 · 정해 둔 근무 시각은 적힌 일정이 아니라 묶지 않음 */
   function pickOut() {
-    const paint = painter(ITEMS, E), week = look().cal === WEEK; shown = ranked(finds(fits(E)), look().sort, opts()).map((e) => { return Object.assign({}, e, week && e.top === "수업" && !e.more && { more: e.sum }, { card: true, art: artOf(ITEMS, e), grab: DO.grab(e), tone: blockTone(...paint(e, look())) }); });
+    const paint = painter(ITEMS, E), week = look().cal === WEEK; shown = ranked(finds(fits(E)), look().sort, opts()).map((e) => { return Object.assign({}, e, week && e.top === "수업" && !e.more && { more: e.sum }, { card: true, grab: DO.grab(e), tone: blockTone(...paint(e, look())) }); });
     drawn = isTable(look()) ? shown : join(shown);
   }
   /* 순서 · 색은 옵션 한 곳 — 바꾸면 보이는 차례(우선순위)와 색이 바로 따라감 */

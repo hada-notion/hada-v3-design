@@ -97,7 +97,7 @@ export function subsOf(O, E, picked) {
   const of = kinds(O, E), have = new Set(E.flatMap((e) => subList(e).map((v) => e.top + v))), T = tops(O).map((o) => o.v).filter((t) => picked.includes(t));
   return T.flatMap((t) => [...of(t).values()].filter((x) => x.on || have.has(t + x.v)).map((x) => Object.assign({}, x, { group: T.length > 1 ? t : "" })));
 }
-/* 막대 제목 앞의 그림(대표 261224): 세부의 아이콘 · 수업은 그 클래스의 것(여럿이면 없음) */
+/* 보조창 머리의 그림(블록에는 없음 — 대표 261224): 세부의 아이콘 · 수업은 그 클래스의 것(여럿이면 없음) */
 export const artOf = (O, e) => (!O.art || subList(e).length > 1 ? "" : O.art(e.top, e.sub));
 /* 블록의 띠색 · 바탕색(대표 261224): 캘린더마다 고른 속성의 색 — 처음 값은 메뉴 구성(look.캘린더 band · fill), 통합일정은 늘 분류 · 세부. 그 속성이 없는 일정은 띠 = 분류, 바탕 = 세부, 고르지 않으면 회색 */
 export const TINT = { band: "분류", fill: "세부" };

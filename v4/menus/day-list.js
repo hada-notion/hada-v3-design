@@ -3,7 +3,7 @@
 //   일정으로 바꾸는 것 · 옵션 색 = cal/source.mjs, 원본으로 가는 길 = menus/fields.mjs originOf — 캘린더 메뉴와 같은 것
 //   제목이 그 학생 이름인 줄(문의 · 수강 · 결제)은 이름 대신 무슨 일정인지 보임 — 주인은 페이지 머리에 이미 있음
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 통합캘린더의 student(학생 id 하나 또는 목록)
-import { ONCE, WHOLE, artOf, events, needs, tones, withClasses } from "../cal/source.mjs";
+import { ONCE, WHOLE, events, needs, tones, withClasses } from "../cal/source.mjs";
 import { clock } from "../cal/logic.mjs";
 import { span, step, ymd } from "../core/span.mjs";
 import { blockTone, toneOf } from "../inputs/pick-board/draw.js";
@@ -31,6 +31,6 @@ export function dayList(m, SPEC, whose, { call, branch }) {
   return {
     key: m.key, title: m.name, icon: m.icon, noun: "일정", load, text, value: text, save: () => Promise.resolve({ ok: true }), views: rowDays(m), sort: [{ col: "day" }, { col: "from" }], hint: { sub: ["day", "sub"], date: "day", kind: "sub", state: "", body: "", off: "", lines: [], cal: { date: "day", to: "end", s: "from", e: "to", title: "title", more: "", band: "top", fill: "sub" } }, paint: (row, k) => (M.has(row) ? color(M.get(row), k === "top") : ""), loose: [],
     span: { unit: "month", now: () => term, day: () => day, label: () => term.label, go(n) { day = typeof n === "string" ? n : n ? step("month", day, n) : ymd(new Date()); term = wide(day); } },
-    rowTitle: (row) => text(row, "title"), rowSub: (row) => text(row, "day"), rowIcon: (row) => ({ icon: m.icon, tone: toneOf((M.has(row) && color(M.get(row))) || "회색") }), expand: (row) => !!goTo(row), goTo, about: (row) => { const e = M.get(row); return e && { art: artOf(ITEMS, e), tone: blockTone(color(e), color(e, true)), top: e.top, sub: e.sub, open: e.open, info: e.info }; }, tabs: [], item: { tabs: [], groups: [{ title: "", cols: COLS.map((c) => c[0]), subs: [] }], hide: [], acts: {} },
+    rowTitle: (row) => text(row, "title"), rowSub: (row) => text(row, "day"), rowIcon: (row) => ({ icon: m.icon, tone: toneOf((M.has(row) && color(M.get(row))) || "회색") }), expand: (row) => !!goTo(row), goTo, about: (row) => { const e = M.get(row); return e && { tone: blockTone(color(e), color(e, true)), top: e.top, sub: e.sub, open: e.open, info: e.info }; }, tabs: [], item: { tabs: [], groups: [{ title: "", cols: COLS.map((c) => c[0]), subs: [] }], hide: [], acts: {} },
   };
 }
