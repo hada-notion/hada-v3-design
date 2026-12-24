@@ -3,6 +3,7 @@
 //   서버가 묶음(op reads)을 모르면 하나씩 LANES 개까지만 나란히 보냄
 // 기준: 서버 저장소 docs/결정/화면/읽기는-모아서-한-번에.md
 const LANES = 3, PACK = 8, READ = ["slice", "menuSpec", "academyInfo", "env", "viewPrefs", "tables"];   /* 나란히 보내는 묶음 수 · 한 묶음의 물음 수(서버는 12까지) */
+const ALONE = (x) => x.op.op === "menuSpec";   /* 메뉴 구성은 혼자 감 — 화면은 기기에 둔 구성으로 먼저 그리는데, 같은 묶음의 표가 이것을 기다리지 않게 */
 export function reads(send) {
   let Q = [], busy = 0, soon = false, single = false, turn = 0;
   const LIVE = new Map();   /* 물음 글 → 아직 답이 안 온 물음 */
@@ -20,7 +21,8 @@ export function reads(send) {
     } catch (e) { done(A, (x) => x.eyes.forEach(([, rej]) => rej(e))); }
     finally { busy--; run(); }
   }
-  function run() { while (Q.length && busy < LANES) { const A = Q.splice(0, single ? 1 : Math.min(PACK, Math.ceil(Q.length / (LANES - busy)))); A.forEach((x) => { x.sent = turn; }); go(A); } }
+  const size = () => { const n = single ? 1 : Math.min(PACK, Math.ceil(Q.length / (LANES - busy))), i = Q.findIndex(ALONE); return i < 0 ? n : i ? Math.min(n, i) : 1; };
+  function run() { while (Q.length && busy < LANES) { const A = Q.splice(0, size()); A.forEach((x) => { x.sent = turn; }); go(A); } }
   return {
     is: (op) => !!op && READ.includes(op.op),
     stir: () => { turn++; },

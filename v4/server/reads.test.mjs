@@ -25,4 +25,7 @@ test('거절은 모두에게 같은 까닭 · 연결 끊김은 거절된 Promise
   const F = mk(); F.no = '로그인 정보 없음'; let P = Promise.all(names(4).map(F.r.read)); await F.flow(); assert.ok((await P).every((x) => x.why === F.no));
   F.no = ''; F.down = true; P = Promise.allSettled(names(4).map(F.r.read)); await F.flow(); assert.ok((await P).every((x) => x.status === 'rejected')); F.down = false; const p = F.r.read(S('v0')); await F.flow(); assert.equal((await p).of, 'v0');
 });
+test('메뉴 구성은 혼자 감: 늦어도 같이 부른 표는 먼저 옴 · 나란히 셋은 그대로', async () => {
+  const F = mk(), Q = names(12); Q.splice(2, 0, { op: 'menuSpec' }); const P = Promise.all(Q.map(F.r.read)); await F.flow(); await P; assert.equal(F.top, 3); assert.equal(F.sent.filter((q) => q.op === 'menuSpec').length, 1); assert.ok(F.sent.every((q) => q.op !== 'reads' || q.asks.every((x) => x.op !== 'menuSpec')));
+});
 test('저장 · me 는 모으지 않음', () => { const F = mk(); assert.deepEqual([S('a'), { op: 'edits' }, { op: 'me' }, null].map(F.r.is), [true, false, false, false]); });
