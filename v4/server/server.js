@@ -50,24 +50,41 @@ export const SRV = (function () {
     return msg ? msg.replace(/\+/g, ' ') : '';
   }
 
-  /* 접속한 사람들의 통로 하나: see(지금 모두 { 로그인 id: [값] }, 내 로그인 id) · 끊기면 세 번까지 다시 들어감(볼 권한이 없는 통로는 서버가 거절 — 조용히 빈 채로) */
-  function room(topic, see) {
-    var ch = null, off = false, last = null, on = false;
+  /* 직원끼리 주고받는 통로: see(지금 모두 { 로그인 id: [값] }, 내 로그인 id) 접속한 사람 · hear(값 — by = 보낸 로그인 id, 들어가면 null) 지나가는 말. 같은 이름의 통로는 하나를 같이 씀 · 끊기면 세 번까지 다시 들어감(볼 권한이 없는 통로는 서버가 거절 — 조용히 빈 채로)
+     say(값) = 내 접속 값(서버가 30초에 다섯 번까지만 받아 네 번이 넘으면 마지막 값을 모았다 보냄) · send(값) = 말 한 번(내 다른 창에는 안 들림) */
+  var ROOMS = {}, SPAN = 30000, SAYS = 4;
+  function open(topic) {
+    var h = { users: [], last: null, on: false, off: false, ch: null, me: '', at: [], wait: 0 };
+    function see(all) { h.users.forEach(function (u) { if (u.see) u.see(all, h.me); }); }
+    h.say = function () {
+      if (!h.on || !h.last || h.wait) return; var now = Date.now(); h.at = h.at.filter(function (t) { return t > now - SPAN; });
+      if (h.at.length < SAYS) { h.at.push(now); h.ch.track(h.last); } else h.wait = setTimeout(function () { h.wait = 0; h.say(); }, h.at[0] + SPAN - now);
+    };
     function join(tries) {
       load().then(function () { return sb.auth.getSession(); }).then(function (r) {
-        var s = r.data.session; if (off || !s) return;
-        sb.realtime.setAuth(s.access_token);
-        var c = ch = sb.channel(topic, { config: { private: true, presence: { key: s.user.id } } });
-        c.on('presence', { event: 'sync' }, function () { if (c === ch) see(c.presenceState(), s.user.id); });
+        var s = r.data.session; if (h.off || !s) return;
+        sb.realtime.setAuth(s.access_token); h.me = s.user.id;
+        var c = h.ch = sb.channel(topic, { config: { private: true, presence: { key: h.me } } });
+        c.on('presence', { event: 'sync' }, function () { if (c === h.ch) see(c.presenceState()); });
+        c.on('broadcast', { event: 'spot' }, function (m) { if (c === h.ch && m.payload && m.payload.by !== h.me) h.users.forEach(function (u) { if (u.hear) u.hear(m.payload); }); });
         c.subscribe(function (st) {
-          if (off || c !== ch) return;
-          if (st === 'SUBSCRIBED') { on = true; tries = 0; if (last) c.track(last); return; }
-          on = false; ch = null; sb.removeChannel(c); see({}, s.user.id); if (tries < 3) setTimeout(function () { if (!off) join(tries + 1); }, 1500 * (tries + 1));
+          if (h.off || c !== h.ch) return;
+          if (st === 'SUBSCRIBED') { h.on = true; tries = 0; h.at = []; h.say(); h.users.forEach(function (u) { if (u.hear) u.hear(null); }); return; }
+          h.on = false; h.ch = null; sb.removeChannel(c); see({}); if (tries < 3) setTimeout(function () { if (!h.off) join(tries + 1); }, 1500 * (tries + 1));
         });
       }).catch(function () {});
     }
-    join(0);
-    return { say: function (o) { last = o; if (on) ch.track(o); }, stop: function () { off = true; on = false; if (ch) sb.removeChannel(ch); } };
+    h.start = function () { join(0); };
+    return h;
+  }
+  function room(topic, see, hear) {
+    var h = ROOMS[topic], u = { see: see, hear: hear }, fresh = !h; if (fresh) h = ROOMS[topic] = open(topic); h.users.push(u);
+    if (fresh) h.start(); else if (h.on) setTimeout(function () { if (h.on && h.users.indexOf(u) >= 0) { if (see) see(h.ch.presenceState(), h.me); if (hear) hear(null); } });
+    return {
+      say: function (o) { h.last = o; h.say(); },
+      send: function (o) { if (h.on) h.ch.send({ type: 'broadcast', event: 'spot', payload: Object.assign({ by: h.me }, o) }); },
+      stop: function () { h.users = h.users.filter(function (x) { return x !== u; }); if (h.users.length) return; delete ROOMS[topic]; h.off = true; h.on = false; clearTimeout(h.wait); if (h.ch) sb.removeChannel(h.ch); },
+    };
   }
   // 창구에 한 번 보내기
   function post(op) {
