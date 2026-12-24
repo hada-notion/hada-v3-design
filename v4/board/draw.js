@@ -69,7 +69,8 @@ export const boardCss = css`
 .bd.list .bd-r:hover{background:var(--회색-2)}
 .bd-r.on{box-shadow:inset 0 0 0 var(--선-굵게) var(--강조)}
 .bd.list .bd-fr{flex:none;width:var(--크기-112)}
-.bd.list .bd-g{padding-right:var(--크기-40);border-bottom:var(--선-1) solid var(--틀-고리)}
+.bd.list .bd-g{box-sizing:border-box;min-height:var(--크기-44);padding:var(--간격-붙임) var(--크기-40) var(--간격-붙임) var(--간격-기본);background:var(--바탕-종이);border-bottom:var(--선-1) solid var(--틀-고리)}
+.bd.list .bd-g>.bd-sg{background:var(--회색-1)}
 .bd.list .bd-g>.bd-sg,.bd.list .bd-g>.bd-ck{margin-left:auto}
 .bd.t2 .bd-bk{flex-direction:column;align-items:flex-end;gap:0}
 .bd.t2 .bd-br,.bd.card .bd-br{width:var(--크기-36)}
