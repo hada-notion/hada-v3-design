@@ -5,13 +5,13 @@
 //   editor(옵션, 목록들, 바뀜) → 고르기 판의 edit(색 · 순서) 또는 null — 목록이 여럿이면 바뀐 값이 든 목록만 고침. TOP = 분류의 목록, TAG = 분류마다 세부의 목록
 //   통합캘린더 줄에는 분류가 없어 줄이 온 표로 나눈다(8분류의 뜻 = 서버 저장소 docs/결정/제품/일정-분류-8가지.md). 세부 · 시각은 메뉴 목록(TWIN)을 같이 읽어 맞춤
 //   색 = 옵션 한 곳(docs/결정/화면/일정-세부-색-한-곳.md). 옵션에 색이 없는 세부 = 그 분류에서 안 쓴 색을 옵션 차례 → REST 차례로(보이는 일정과 상관없이 늘 같음)
-import { idsOf, plainText } from "../server/rows.mjs?v=58abedc9";
-import { spare } from "../server/options.mjs?v=58abedc9";
-import { hues } from "../menus/hues.mjs?v=58abedc9";
-import { dayOf } from "../core/span.mjs?v=58abedc9";
-import { rowLooks } from "../server/row-looks.mjs?v=58abedc9";
-import { minutes } from "./logic.mjs?v=58abedc9";
-import { propName } from "./props.mjs?v=58abedc9";
+import { idsOf, plainText } from "../server/rows.mjs?v=21685222";
+import { spare } from "../server/options.mjs?v=21685222";
+import { hues } from "../menus/hues.mjs?v=21685222";
+import { dayOf } from "../core/span.mjs?v=21685222";
+import { rowLooks } from "../server/row-looks.mjs?v=21685222";
+import { minutes } from "./logic.mjs?v=21685222";
+import { propName } from "./props.mjs?v=21685222";
 
 const ALL = "통합캘린더", OPTS = "옵션항목", SLOTS = "시간표목록", SLOT_HOME = "클래스/시간표", CLASS = "클래스목록", LINKS = "블록학생", NONE = "클래스 없음", MIXED = "회색", MADE = "lesson_event_kind", SEASON = "시즌목록"; export const ONCE = [SLOTS, CLASS, "영역목록", SEASON], STUDENTS = [LINKS];   /* 기간으로 나누지 않고 통째로 읽는 보기 */
 const TOPS = { "학원": "파랑", "업무": "갈색", "근무": "빨강", "학생": "초록", "학사": "보라", "수업": "주황", "재무": "노랑", "발송": "분홍" };
@@ -116,9 +116,12 @@ export function tones(O, E) {
   return (e, top) => (top ? T[e.top] : e.off ? off : subList(e).length > 1 ? MIXED : of(e.top).get(e.sub).c);   /* 휴강 = 수업 구분 목록의 휴강 색(처음 값 회색) · 클래스가 섞이면 회색(대표 261224) */
 }
 const no = () => Promise.resolve({ ok: false, why: "순서와 색을 바꿀 수 없는 값입니다" });
-export function editor(O, keys, done) {
-  const L = keys.map((k) => ({ E: O.edit(k, true, done), all: () => O.of(k).map((o) => o.v) })).filter((x) => x.E); if (!L.length) return null;
+/* grow = 값도 추가 · 이름 바꾸기 · 사용 중지 · 삭제(새 값은 목록이 하나로 정해졌을 때만 — 어느 목록의 것인지 알 수 있어야 함) */
+export function editor(O, keys, done, grow) {
+  const L = keys.map((k) => ({ E: O.edit(k, !grow, done), all: () => O.of(k).map((o) => o.v) })).filter((x) => x.E); if (!L.length) return null;
+  const on = (v) => L.find((y) => y.all().includes(v)), pass = (k) => (v, ...a) => { const x = on(v); return x ? x.E[k](v, ...a) : no(); };
   return {
+    ...(grow && { name: pass("name"), off: pass("off"), remove: pass("remove"), check: pass("check"), ...(L.length === 1 && { add: L[0].E.add }) }),
     /* 판에 안 보이는 값은 제자리에 둠 */
     order(vs) {
       const W = L.map((x) => { const to = vs.filter((v) => x.all().includes(v)); let n = 0; return { x, to: x.all().map((v) => (to.includes(v) ? to[n++] : v)) }; }).filter(({ x, to }) => to.some((v, i) => v !== x.all()[i]));

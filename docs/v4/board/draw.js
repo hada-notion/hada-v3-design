@@ -7,15 +7,15 @@
 //   묶음 머리 = 값 · n건 + 뒷 칸 1 이 단추 · 체크면 모두 바꾸는 단추(목록 = 오른쪽 끝, 카드 = 글 바로 옆 · 갤러리는 없음)
 // 규칙 · 모양 원본: 서버 저장소 docs/기준/화면/조립-넘김-목록-카드-261219.md · 보기-어긋남-261219.md 15 · 16 · 19장 · 시안/보기-시안-41판.html
 //   피드의 틀(한 판 안에 선으로 이어짐)은 이전 보드 · 갤러리의 표지 아래 줄(이름 + 값)도 이전 보드(대표 261223)
-import { css, esc, put, style } from "../core/dom.js?v=58abedc9";
-import { linkAt, linkWords } from "../core/links.js?v=58abedc9";
-import { icon } from "../icons/icon.js?v=58abedc9";
-import { people } from "../icons/avatar.js?v=58abedc9";
-import { rowIcon, rowIconCss } from "../icons/rowicon.js?v=58abedc9";
-import { toneOf } from "../inputs/pick-board/draw.js?v=58abedc9";
-import { checkCell } from "../inputs/check/draw.js?v=58abedc9";
-import * as T from "../table/logic.mjs?v=58abedc9";
-import { ICON, KINDS, bar, ratioOf, shape, slotsOf, thin, when } from "./logic.mjs?v=58abedc9";
+import { css, esc, put, style } from "../core/dom.js?v=21685222";
+import { linkAt, linkWords } from "../core/links.js?v=21685222";
+import { icon } from "../icons/icon.js?v=21685222";
+import { people } from "../icons/avatar.js?v=21685222";
+import { rowIcon, rowIconCss } from "../icons/rowicon.js?v=21685222";
+import { toneOf } from "../inputs/pick-board/draw.js?v=21685222";
+import { checkCell } from "../inputs/check/draw.js?v=21685222";
+import * as T from "../table/logic.mjs?v=21685222";
+import { ICON, KINDS, bar, ratioOf, shape, slotsOf, thin, when } from "./logic.mjs?v=21685222";
 
 export const boardCss = css`
 .bd{height:100%;overflow-y:auto;outline:none;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9);--칸-왼:0}
@@ -112,7 +112,8 @@ export const boardCss = css`
 .bd.feed .bd-r.on{background:var(--피드-고름);box-shadow:none}
 .bd.feed .bd-r:last-child{border-radius:0 0 var(--모서리-4) var(--모서리-4)}
 .bd-fc{display:flex;gap:var(--간격-칸여백)}
-.bd-tk{margin-left:calc(var(--크기-40) + var(--간격-칸여백))}
+.bd-fc>.ri:not(.pic){align-self:flex-start;height:var(--크기-24)}   /* 아이콘은 제목 줄 옆(대표 261225) */
+.bd-tk{margin-left:calc(var(--크기-20) + var(--간격-칸여백))}
 .bd.feed.t5 .bd-tk{margin-left:0}
 .bd.feed .bd-t{font-size:var(--글자-16);font-weight:var(--굵기-700);line-height:1.5}
 .bd-top{display:flex;align-items:center;gap:var(--간격-칸여백)}
