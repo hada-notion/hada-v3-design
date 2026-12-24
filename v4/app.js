@@ -118,6 +118,7 @@ on(appEl, "click", "data-act", {
 });
 /* 아직 없는 기능의 단추: 조용히 있지 않고 준비 중이라고 알림(처음 쓰는 눈 검수 261224) */
 appEl.addEventListener("click", (e) => { const b = e.target.closest("[data-wait]"); if (b) toast(b.dataset.wait + josa(b.dataset.wait, "은", "는") + " " + SOON + "입니다"); });
+appEl.addEventListener("click", (e) => { if (e.target.closest("[data-up]")) go(R.first(R.group(S.m))); });   /* 이동경로의 큰 메뉴(대표 261224) */
 on(appEl, "click", "data-pg", { menus: () => { syncMenus(); fromHash(true); } });
 /* 주소가 바뀜(누른 링크 · 뒤로 · 앞으로) */
 function moved() {

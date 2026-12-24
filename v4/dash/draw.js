@@ -93,7 +93,7 @@ export function dash(box, o) {
   function panel() {
     const c = cards()[pop.i], line = (name, act, t) => slotLine(name, t, act), R = (c.filter && c.filter.rules) || [], x = (c.sort || [])[0], host = pop.host; if (pop.name) { pop.name.destroy(); pop.name = null; }
     const vp = (h) => { host.innerHTML = '<div class="vp card" role="dialog" aria-label="카드 설정">' + h + "</div>"; };
-    if (pop.at === "filter") { host.innerHTML = ""; FP = filterPop(host, { cols: o.filters, note: () => "", get: () => cards()[pop.i].filter || { any: false, rules: [] }, set: (v) => { patch(pop.i, { filter: v && v.rules.length ? v : undefined }); }, close: back }); return; }
+    if (pop.at === "filter") { host.innerHTML = ""; FP = filterPop(host, { chips: false, cols: o.filters, note: () => "", get: () => cards()[pop.i].filter || { any: false, rules: [] }, set: (v) => { patch(pop.i, { filter: v && v.rules.length ? v : undefined }); }, close: back }); return; }
     if (pop.at === "slot") return vp(o.slotsPop(c.t, c.slots, pop.slot));
     if (pop.at) { const [t, L] = PICK[pop.at](); return vp(vpPick(t, t, L, "set")); }
     vp('<div class="vp-slot"><span>이름</span><span class="ds-nm"></span></div>' + line("종류", "kind", typeName(c.t)) + (isChart(c.t) ? line("나눌 항목", "by", label(c.by)) : "") + (isRows(c.t) || isCal(c.t) ? "" : line("세는 것", "agg", c.agg === RATIO ? SHARE : c.agg ? label(c.num) + " " + c.agg : o.noun + " 수")) + (c.t === "숫자" && c.agg !== RATIO && D.some((x) => x.time && x.by) ? line("기간", "on", c.on ? (c.term === YEAR ? YEAR : "이번 달") + " " + label(c.on) : "전체") : "") + line("필터", "filter", R.length ? R.length + "개" : "없음") +

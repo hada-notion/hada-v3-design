@@ -1,5 +1,5 @@
 // 필터 판 — 처음에는 고르기 창과 같은 속성 목록(✓ = 머리의 필터 칩 · 손잡이 = 칩 차례), 맨 아래 「고급 필터 설정」을 누르면 조건 줄(열 · 조건 · 값 · ×)을 입력기로 그린다(대표 261224). 보기 설정 줄의 필터 단추 아래에 뜬다. 어느 표인지 모른다.
-//   filterPop(box, { cols() [거를 수 있는 열 선언], note(열) 열 목록의 흐린 글(숨김 …), get() 필터 값, set(필터 값), close() 판 닫기 }) → { sync() 밖에서 바뀐 필터 값으로 다시 그림, want(열) 그 열의 조건 줄이 있게 함, inner() 안쪽 겹(목록 · 달력 · 치던 글)이 열려 있음, leave(누른 곳) 그 밖의 치던 값을 넣음, destroy() }
+//   filterPop(box, { cols() [거를 수 있는 열 선언], note(열) 열 목록의 흐린 글(숨김 …), get() 필터 값, set(필터 값), close() 판 닫기, chips: false 머리에 칩을 놓을 곳이 없음(대시보드 카드 — 바로 조건 줄) }) → { sync() 밖에서 바뀐 필터 값으로 다시 그림, want(열) 그 열의 조건 줄이 있게 함, inner() 안쪽 겹(목록 · 달력 · 치던 글)이 열려 있음, leave(누른 곳) 그 밖의 치던 값을 넣음, destroy() }
 //   값은 넣는 즉시 거름(저장 단추 없음 — 보기 설정의 [저장]이 따로 있음). 칩이 될 수 있는 것 = 고르기 열. 고르기 열이 하나도 없으면 바로 고급 필터 설정
 // 값 꼴 · 조건 목록 = table/filter.mjs. 열 · 조건 · 값 모두 정보 줄과 같은 입력기(inputs.js)
 // 원본: tools/parts/tpl/tool-filter.html(조건 줄 · '모두 · 하나라도' · + 조건 추가 · 전체 해제 · 빈 필터 = 바로 칸 고르기) · 값 = tools/menus/parts/core/06-js.txt(fRows)
@@ -51,7 +51,7 @@ export function filterPop(box, o) {
   }
   const BOX = '<div class="fp-i"></div>', slot = (s) => (s === "" ? '<span class="fp-no"></span>' : s === "two" ? BOX + BOX : BOX);
   /* 처음 모습 = 다른 고르기 창과 같은 목록(찾기 · 손잡이 · ✓, 켜면 바로 머리의 필터 칩 — 대표 261224). 조건은 맨 아래 「고급 필터 설정」 */
-  const chips = () => o.cols().filter((c) => kindOf(c) === "sel"), kinds = (k) => (colOf(k) ? kindOf(colOf(k)) : "");
+  const chips = () => (o.chips === false ? [] : o.cols().filter((c) => kindOf(c) === "sel")), kinds = (k) => (colOf(k) ? kindOf(colOf(k)) : "");
   function paint(html) { const at = box.firstChild && box.firstChild.style.cssText; box.innerHTML = html; if (at) box.firstChild.style.cssText = at; }   /* 판을 바꿔 그려도 자리(--pop-x · --pop-y)는 그대로 */
   /* 목록 차례 = 머리 칩의 차례(대표 261224): 처음에는 켠 것이 칩 차례대로 위 · 나머지는 표의 열 차례. 끌면 칩 차례도 바뀌고, 새로 켠 칩은 목록에서 놓인 자리로 들어감 */
   let ORD = null;

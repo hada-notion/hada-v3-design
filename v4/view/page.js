@@ -67,8 +67,8 @@ import { plain } from "./plain.js";
 import { todoHtml } from "./todo.js";
 import { arrange, viewValue, SORT_MAX } from "../table/logic.mjs";
 import { cond, condOf } from "../core/cond.mjs";
-import { dayOf, ymd as isoDay } from "../core/span.mjs";
-import { minutes } from "../cal/logic.mjs";
+import { dayOf, ymd as isoDay, weekday } from "../core/span.mjs";
+import { clock, minutes } from "../cal/logic.mjs";
 import { seg } from "../page/seg.js";
 import { spanCss, spanNav } from "../page/span.js";
 import { byIds, filterTest, findIn, given, bare as bareSift, chipVals, isChip, kindOf, live, pinIds, alike, renamed, sayRule, siftOpts, withVals, ymd } from "../table/filter.mjs";
@@ -123,7 +123,7 @@ const stateHtml = (x) => (x ? pickCell({ opts: [{ v: x.t, t: x.t, c: x.c, dot: t
 const NUM = { "숫자": true, "금액": true, "단위": true };
 const optVals = (c) => { const L = (val(c.opts) || []).map((x) => (x && typeof x === "object" ? x.v : x)), F = Array.isArray(c.lead) ? c.lead.map(String) : []; return F.concat(L.filter((x) => !F.includes(x))); };
 const isSel = (c) => c.input === "고르기" && !c.multi && !c.kind;   /* 선택 칸(값 하나 · 옵션) — 옵션 순서로 정렬 · 묶음 */
-const canGroup = (c) => (c.lead !== true || !!c.groups) && !["긴글", "파일", "사진", "편집기"].includes(c.input);   /* 묶을 수 있는 열 = 같은 값끼리 모을 수 있는 열 모두(대표 261222) — 이름 열 · 긴 글 · 파일은 뺌 */
+const canGroup = (c) => !c.extra && (c.lead !== true || !!c.groups) && !["긴글", "파일", "사진", "편집기"].includes(c.input);   /* 묶을 수 있는 열 = 같은 값끼리 모을 수 있는 열 모두(대표 261222) — 이름 열 · 긴 글 · 파일은 뺌 */
 const sortInfo = (c) => ({ num: (c.input || "글") === "글" && !!NUM[c.kind], date: c.input === "날짜", opts: c.input === "고르기" && !c.kind ? optVals(c) : null });
 const CHIP = -2, CHNAME = "구분", ALL = { v: "전체", t: "전체" };
 /* 도구 이름 → 그 도구가 가진 저장값 조각. 여기 없는 조각(열 차례 · 고정 · 너비)은 머리의 보기 설정 단추에만 나타남 */
@@ -188,13 +188,13 @@ export function page(box, o, hk) {
     return toolRow({ icon: LAY[t.mode], only: t.mode === DASH ? ["layout"] : board1(t) && !KINDS[t.mode] && t.mode !== CROSS ? ["filter"].concat(S.groupMax ? "group" : [], seats(P.tab) ? "hide" : [], "layout") : null, dirty: t.dirty, chips: t.tbl.chips().filter((c) => c.k !== "filter" || !fchips(t).includes(c.i)).map((c) => (c.k === "filter" ? Object.assign({}, c, { t: "필터 · " + ruleText(t, c.i) + (S.cols[S.filter.rules[c.i][0]].hidden ? " (숨김)" : "") }) : c)), was: changed(t), on: { filter: S.filter.rules.some(live), sort: sortNow(t).length > 0, group: S.group.length > 0 || !!(t.mode === CROSS && lookOf(S).by) }, open: P.pop });
   }
   const POP = { sort: "정렬", group: "그룹화", hide: "표시할 정보", layout: "레이아웃" };
-  const slotPick = (i, kind, saved, at, group) => { const cols = slotCols(i); return slotPop({ slots: KINDS[kind].slots, now: slotsOf(kind, cols, listOf(i).hint, saved, []), name: (k) => cols.find((c) => c.key === k).label, group: group || [], at, title: listOf(i).owner ? "제목" : T[i].colOf[leadOf(T[i])].label, cols: cols.map((c) => ({ key: c.key, label: c.label, off: !canPlace(c) })) }); };   /* 줄 보기의 자리 판 — 보기 설정과 대시보드 카드가 같이 씀 */
+  const slotPick = (i, kind, saved, at, group) => { const cols = slotCols(i); return slotPop({ slots: KINDS[kind].slots, now: slotsOf(kind, cols, listOf(i).hint, saved, []), name: (k) => cols.find((c) => c.key === k).label, group: group || [], at, title: listOf(i).owner ? "제목" : T[i].colOf[leadOf(T[i])].label, cols: cols.filter((c) => !c.extra).map((c) => ({ key: c.key, label: c.label, off: !canPlace(c) })) }); };   /* 줄 보기의 자리 판 — 보기 설정과 대시보드 카드가 같이 씀 */
   /* 자리가 따로 있는 보기: 교차표 = 줄 · 열 · 칸 값, 달력 = 어느 날짜로 놓을지(날짜가 여럿일 때) */
   const daysOf = (i) => slotCols(i).filter((c) => isDay(c) && !c.loose), seats = (i) => (T[i].mode === CROSS ? SLOTS : isCal(T[i].mode) && daysOf(i).length > 1 ? [{ k: "d", label: "날짜", must: true, can: isDay }] : null);
   const axesNow = (i, S) => axesOf(slotCols(i), Object.assign({}, listOf(i).hint, { cut: cutting() ? C[P.cut].col : "" }), S, !!termAt(i)), dayNow = (i, S) => (daysOf(i).some((c) => c.key === (S || {}).d) ? S.d : (listOf(i).hint.cal || {}).date);
   /* 교차표의 나머지 꼴(줄 차례 · 묶기 · 칸 모양 · 감춘 합계 열) */
   const lookOf = (S) => { const x = S.slots || {}; return { order: x.order || [], by: x.by || "", icon: x.face === "아이콘", icons: x.icons || {}, off: x.off || [] }; }, sortNow = (t) => (t.mode === CROSS ? lookOf(t.tbl.state()).order : t.tbl.state().sort);
-  const sortCols = (t) => (t.mode === CROSS ? [{ key: "", label: t.colOf[axesNow(P.tab, t.tbl.state().slots).y].label + " (줄 값)" }].concat(t.tbl.ends().map((e) => ({ key: e.k, label: e.t === "합계" ? "합계" : "합계 · " + e.t }))) : t.cols.map((c) => ({ key: c.key, label: c.label })));
+  const sortCols = (t) => (t.mode === CROSS ? [{ key: "", label: t.colOf[axesNow(P.tab, t.tbl.state().slots).y].label + " (줄 값)" }].concat(t.tbl.ends().map((e) => ({ key: e.k, label: e.t === "합계" ? "합계" : "합계 · " + e.t }))) : t.cols.filter((c) => !c.extra).map((c) => ({ key: c.key, label: c.label })));
   const seatNow = (i, S) => (T[i].mode === CROSS ? axesNow(i, S) || {} : { d: dayNow(i, S) }), rowsBy = (i) => slotCols(i).filter((c) => canAxis(c) && !isDay(c) && c.key !== (listOf(i).hint.cal || {}).date), rowNow = (i, S) => { const L = rowsBy(i), k = (S || {}).row; return k === "" || L.some((c) => c.key === k) ? k : (L.find((c) => c.who) || L.find((c) => c.input === "고르기" && !c.link && !c.multi && !(cutting() && C[P.cut].col === c.key)) || L[0] || { key: "" }).key; };
   const seatPick = (i, saved, at) => slotPop({ slots: seats(i), now: seatNow(i, saved), name: (k) => (slotCols(i).find((c) => c.key === k) || {}).label, group: [], at, cols: slotCols(i), tail: T[i].mode !== CROSS ? "" : crossSeat(i) });
   const crossSeat = (i) => { const t = T[i], S = t.tbl.state(), P1 = axesNow(i, S.slots) || {}, c = t.colOf[P1.v], K = lookOf(S); return crossTail(Object.assign({}, K, { at: VP.mark, opts: c && c.input === "고르기" ? (optsOf(t)(P1.v) || []).map((x) => x.v) : [], ends: t.tbl.ends() })); };
@@ -210,7 +210,7 @@ export function page(box, o, hk) {
       : P.pop === "layout" ? layoutPop({ list: rowsViews(P.tab), dash: viewsOf(P.tab).includes(DASH) && DASH, base: baseOf(P.tab), cur: t.mode, moved: modeOff(t), ratio: t.mode === "갤러리" ? ratioOf(S.slots) : "", why: whyOf(P.tab), more: waysOf(P.tab, S.slots) })
       : seats(P.tab) ? seatPick(P.tab, S.slots, VP.at)
       : board1(t) ? slotPick(P.tab, t.mode, S.slots, VP.at, S.group)
-      : hidePop({ rows: S.order.concat(S.all.filter((k) => S.cols[k].hidden)).map((k) => ({ key: k, label: nm(k), on: !S.cols[k].hidden, fixed: S.cols[k].lead || S.cols[k].lock || S.group.includes(k) })) }));
+      : hidePop({ rows: S.order.concat(S.all.filter((k) => S.cols[k].hidden && !S.cols[k].extra)).map((k) => ({ key: k, label: nm(k), on: !S.cols[k].hidden, fixed: S.cols[k].lead || S.cols[k].lock || S.group.includes(k) })) }));
     VP.find.show(P.pop === "layout" ? false : P.pop === "sort" ? pick : P.pop !== "hide" || !board1(t) || VP.at != null); if (back) VP.find.focus();
   }
   const sortAt = (at) => { VP.at = at; popDraw(); if (at != null) VP.find.focus(); };
@@ -224,7 +224,7 @@ export function page(box, o, hk) {
     if (FP && k !== "filter") { const back = flEl.contains(document.activeElement); FP.destroy(); FP = null; fpEl.remove(); if (back) focus(); }
     if (VP) { const back = VP.vp.contains(document.activeElement); VP.vp.remove(); VP = null; if (back) focus(); }
     if (POP[k]) { const vp = document.createElement("div"), body = document.createElement("div"); vp.className = "vp " + k; vp.setAttribute("role", "dialog"); vp.setAttribute("aria-label", POP[k]); body.className = "vp-b"; vp.append(body); vp.addEventListener("keydown", (e) => { if (e.key === "Escape") e.stopPropagation(); }); flEl.append(vp); VP = { vp, body, at: null, find: propFind(vp, popBack) }; }
-    if (!FP && k === "filter") { const t = T[P.tab], S = () => t.tbl.state(); flEl.appendChild(fpEl); FP = filterPop(fpEl, { cols: () => t.cols.filter((c) => canSift(c) && kindOf(c)), note: (c) => (S().cols[c].hidden ? "숨김" : ""), get: () => S().filter, set: (value) => t.tbl.send({ type: "filter", value }), close: () => popSet(null) }); }
+    if (!FP && k === "filter") { const t = T[P.tab], S = () => t.tbl.state(); flEl.appendChild(fpEl); FP = filterPop(fpEl, { cols: () => t.cols.filter((c) => canSift(c) && kindOf(c)), note: (c) => (S().cols[c].hidden && !S().cols[c].extra ? "숨김" : ""), get: () => S().filter, set: (value) => t.tbl.send({ type: "filter", value }), close: () => popSet(null) }); }
     head(); if (VP) VP.find.focus();
   }
   const fpEl = document.createElement("div"); fpEl.addEventListener("keydown", (e) => { if (e.key === "Escape") e.stopPropagation(); });   /* 안쪽 겹이 받은 Esc 는 보조창 · 페이지까지 가지 않음 */
@@ -713,12 +713,23 @@ export function page(box, o, hk) {
     const t = T[i], L = listOf(i), cut = () => { const n = cutting() && C[P.cut]; return n && n.is ? n.is[0] : ""; };
     return plain(el0, { rows, cols: slotCols(i), noun: L.noun, name: kind, lead: leadOf(t), draw: (R) => L.grid(R, cut()) || noneHtml(i), link: L.gridLink, tool: L.gridTool && ((el) => L.gridTool(el, { cut, home: flEl, notice: hk.notice, pull: () => pull(i) })), fx: (f, e) => fx(i, f, e), onSel: (sel) => moved(i, sel) });
   }
+  /* 요일로 되풀이되는 줄(시간표)을 달력에서 끌기: 놓은 날의 요일 · 시각이 그 줄의 값이 됨(그 주만이 아니라 매주). 빈 곳 = 그 요일 · 시각이 적힌 추가 창(대표 261224) */
+  function weekDrag(i, H) {
+    const t = T[i], L = listOf(i), DAY = "요일", put = (z, day) => Object.fromEntries([[DAY, "일월화수목금토"[weekday(day)]], [H.s, clock(z.s)], [H.e, clock(z.e)]].filter((x) => x[1]));
+    return {
+      makes: () => !!(L.make || L.adder) && !shut(), make: (z) => addRow(i, put(z, z.day)),
+      move(e, z) {
+        const V = put(z, z.from); if (!change(i, Object.entries(V).map(([col, v]) => ({ row: e.id, col, v })))) return; const b = t.undo[t.undo.length - 1];
+        hk.notice("'" + e.title + "' · 매주 " + V[DAY] + "요일 " + V[H.s] + (V[H.e] ? "–" + V[H.e] : "") + (L.daysOn(e.id, { from: z.from, to: z.from }).length ? "" : " · 이 날은 적용 기간 밖이라 보이지 않습니다"), () => back(i, t.undo, t.redo, "was", b));
+      },
+    };
+  }
   /* 달력 — 줄 하나가 일정 하나. 어느 열이 날짜 · 시각 · 제목인지는 메뉴 구성(menus/fields.mjs look)이, 색은 세부(없으면 상태)의 옵션이 정함 */
   function calOf(i, el, kind, rows, onSel) {
-    const t = T[i], L = listOf(i), H0 = L.hint.cal, sp = spanOf(), at = (row, k) => (k && t.colOf[k] ? String(L.text(row, k)) : ""), hue = [L.hint.kind, L.hint.state].map((k) => t.colOf[k]).find((c) => c && val(c.opts));
+    const t = T[i], L = listOf(i), H0 = L.hint.cal, D = onSel || !L.weekly ? null : weekDrag(i, H0), sp = spanOf(), at = (row, k) => (k && t.colOf[k] ? String(L.text(row, k)) : ""), hue = [L.hint.kind, L.hint.state].map((k) => t.colOf[k]).find((c) => c && val(c.opts));
     const event = (row, S, w) => { const d = dayNow(i, S.slots), H = d === H0.date ? H0 : { date: d, title: H0.title, more: H0.more }, one = (from) => { const to = dayOf(at(row, H.to)), s = minutes(at(row, H.s)) ?? minutes(at(row, H.date)), c = hue && (val(hue.opts).find((x) => x.v === L.value(row, hue.key)) || {}).c, tone = toneOf(c || "기본"), title = at(row, H.title) || L.title(row);
-      return { id: row, from, to: to > from ? to : from, s, e: s == null ? null : minutes(at(row, H.e)), title: title || L.noun, more: at(row, H.more), pri: 0, off: !!L.hint.off && L.value(row, L.hint.off) === true, tone, ...(L.about && L.about(row)) }; }; if (L.daysOn && d === H0.date) return L.daysOn(row, w).map(one); const from = dayOf(at(row, H.date)); return from ? one(from) : null; };
-    return calPart(el, { rows, cols: slotCols(i), noun: L.noun, kind, lead: leadOf(t), day: sp && sp.day, event, value: (row, k) => String(shown(L, t.colOf[k], row) || ""), week: (S) => { if ((S.slots || {}).way !== TABLE) return null; const k = rowNow(i, S.slots), c = k && slotCols(i).find((x) => x.key === k), names = c ? optsOf(t)(k) : null; return { corner: c ? c.label : "", of: (e) => partsOf(i, e.id, k), names: (names || []).map((x) => (x && typeof x === "object" ? x.v : x)).filter((v) => rows.some((r) => partsOf(i, r, k).includes(v))) }; }, fx: (f, e) => fx(i, f, e), onSel: onSel || ((sel) => moved(i, sel)), shape: onSel ? null : calSet, busy: () => !!P.pop });
+      return { id: row, from, to: to > from ? to : from, s, e: s == null ? null : minutes(at(row, H.e)), title: title || L.noun, more: at(row, H.more), pri: 0, off: !!L.hint.off && L.value(row, L.hint.off) === true, tone, ...(D && !t.U.isNew(row) && { grab: { time: true, stop: true } }), ...(L.about && L.about(row)) }; }; if (L.daysOn && d === H0.date) return L.daysOn(row, w).map(one); const from = dayOf(at(row, H.date)); return from ? one(from) : null; };
+    return calPart(el, { drag: D, rows, cols: slotCols(i), noun: L.noun, kind, lead: leadOf(t), day: sp && sp.day, event, value: (row, k) => String(shown(L, t.colOf[k], row) || ""), week: (S) => { if ((S.slots || {}).way !== TABLE) return null; const k = rowNow(i, S.slots), c = k && slotCols(i).find((x) => x.key === k), names = c ? optsOf(t)(k) : null; return { corner: c ? c.label : "", of: (e) => partsOf(i, e.id, k), names: (names || []).map((x) => (x && typeof x === "object" ? x.v : x)).filter((v) => rows.some((r) => partsOf(i, r, k).includes(v))) }; }, fx: (f, e) => fx(i, f, e), onSel: onSel || ((sel) => moved(i, sel)), shape: onSel ? null : calSet, busy: () => !!P.pop });
   }
   /* 칸의 값들(여럿이면 하나씩) */
   const partsOf = (i, row, k) => { const c = T[i].colOf[k], v = String(shown(listOf(i), c, row) || ""); return (c.multi || c.link || c.who ? v.split(/, | · /) : [v]).map((x) => x.trim()).filter(Boolean); };
@@ -881,7 +892,7 @@ export function page(box, o, hk) {
     if (row == null && L.todo && t.st === "ok") { const says = (r, k) => (t.colOf[k] ? L.text(r, k) : ""), n = cutting() && C[P.cut], D = L.todo.map((g) => ({ name: g.name, rows: t.rows.filter((r) => !t.U.isNew(r) && (!n || inCut(n, L, r)) && fits(i, r, g.when)).map((r) => ({ id: r, t: L.title(r), s: (g.show || []).map((k) => says(r, k)).filter(Boolean).join(" · ") })) })); put(asideEl.querySelector(".as-body"), todoHtml(D)); }
     const IN = A.inner && A.inner.head(), ic = IN || (row != null && !PK && L.icon && L.icon(row)) || o;
     if (A.inner) return void put(asideEl.querySelector('[data-pslot="ahead"]'), asideHead({ title: IN ? IN.title : PK ? "" : L.title(row), state: IN ? stateHtml(IN.state) : "", sub: IN ? IN.sub : [], face: ic.face, pic: ic.pic, icon: ic.icon, tone: ic.tone, back: !!PK, ...TABS, expand: true, more: !!IN }));
-    put(asideEl.querySelector('[data-pslot="ahead"]'), asideHead({ title: row != null ? L.title(row) : L.todo ? "할 일 도우미" : "", state: row == null || t.U.isNew(row) ? "" : stateHtml(L.state && L.state(row)), sub: row == null ? [] : L.subs ? L.subs(row) : [{ label: L.sub(row) }].filter((x) => x.label), face: ic.face, pic: ic.pic, icon: ic.icon, tone: ic.tone, back: deep(t), ...TABS, tab: row == null ? "" : TABS.tab, expand: !!L.expand && row != null && !t.U.isNew(row) && L.expand(row), more: row != null }));
+    put(asideEl.querySelector('[data-pslot="ahead"]'), asideHead({ title: row != null ? L.title(row) : L.todo ? "할 일 도우미" : "", state: row == null || t.U.isNew(row) ? "" : stateHtml(L.state && L.state(row)), sub: row == null ? [] : L.subs ? L.subs(row) : [{ label: L.sub(row) }].filter((x) => x.label), face: ic.face, pic: ic.pic, edit: row != null && ic.edit, icon: ic.icon, tone: ic.tone, back: deep(t), ...TABS, tab: row == null ? "" : TABS.tab, expand: !!L.expand && row != null && !t.U.isNew(row) && L.expand(row), more: row != null }));
     if (A.info && t.acol && (fresh || mark)) A.info.mark(t.acol);   /* 줄이 바뀌었거나 표에서 칸을 누른 때만 — 값만 다시 그릴 때는 고른 줄을 건드리지 않음 */
   }
   /* 한 단계 들어감(보조창 안에서 다른 줄을 엶): deep = { row 들어온 줄, up 돌아갈 자리 }. 표에서 다른 줄을 열면 저절로 끝남 */
@@ -911,7 +922,7 @@ export function page(box, o, hk) {
   const focus = () => { const t = T[P.tab]; if (t.tbl) t.tbl.focus(); };
 
   on(host, "click", "data-pg", {
-    fold: () => { P.fold = !P.fold; head(); }, close: () => hk.close(), crumb: (el) => hk.crumb(+el.dataset.i), owner: (el) => (A && A.inner ? goIn(P.tab, T[P.tab].arow, Object.assign({ branch: A.inner.to.branch }, A.inner.head().sub[+el.dataset.i].go)) : hk.go(listOf(P.tab).subs(T[P.tab].arow)[+el.dataset.i].go)),
+    fold: () => { P.fold = !P.fold; head(); }, close: () => hk.close(), crumb: (el) => hk.crumb(+el.dataset.i), face: (el) => (el.closest(".as") ? listOf(P.tab).faceEdit(T[P.tab].arow, el, hk.notice) : o.faceEdit(el)), owner: (el) => (A && A.inner ? goIn(P.tab, T[P.tab].arow, Object.assign({ branch: A.inner.to.branch }, A.inner.head().sub[+el.dataset.i].go)) : hk.go(listOf(P.tab).subs(T[P.tab].arow)[+el.dataset.i].go)),
     tab: (el) => { const i = +el.dataset.i; if (el.closest(".as")) { P.side = i ? A.panel[i - 1].key : ""; return asideSync(); } if (VT) return hk.go({ row: null, tab: VT[i] }, true); if (C) { setCut(i); return hk.tab(i); } if (i === P.tab) return; setTab(i); hk.tab(i); },
     tool: (el) => { const k = el.dataset.k; if (k === "search") { if (T[P.tab].tbl) { if (P.find && !P.q) findSet(false); else findSet(true); } } else if (k === "settings") { P.tools = !P.tools; if (P.pop) popSet(null); else head(); } else if (k === "aside") asideToggle(); else if (k === "print") printNow(); else if (k === "add") addRow(P.tab); },
     view: (el) => { const k = el.dataset.k; if (k === "save") viewSave(); else if (k === "reset") viewReset(); else if (T[P.tab].tbl && (k === "filter" || k === "sort" || k === "group" || k === "hide" || k === "layout")) popSet(P.pop === k ? null : k); },

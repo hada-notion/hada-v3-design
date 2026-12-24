@@ -40,6 +40,7 @@ button.cx-n:hover{background:var(--회색-2)}
 .cx-ev:hover{filter:brightness(.97)}
 .cx-ev:focus-visible{outline:none}
 .cx-ev:is(.on,:focus-visible)::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 var(--선-굵게) var(--강조)}
+.cx-ev span>svg{margin-right:var(--간격-붙임);vertical-align:-.1em;color:var(--ink)}
 .cx-ev b{font-weight:var(--굵기-600)}
 .cx-ev i{font-style:normal;font-weight:var(--굵기-500);color:var(--회색-8)}
 .cx-ev.off b{text-decoration:line-through;color:var(--회색-6)}
@@ -48,8 +49,8 @@ button.cx-n:hover{background:var(--회색-2)}
 .cx-b>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .cx-b.one{height:var(--크기-26)}
 .cx-b i{margin-left:var(--간격-기본)}
-.cx-b svg{position:absolute;top:var(--간격-2);right:0;color:var(--ink)}
-.cx-b svg:first-child{right:auto;left:0}
+.cx-b>svg{position:absolute;top:var(--간격-2);right:0;color:var(--ink)}
+.cx-b>svg:first-child{right:auto;left:0}
 .cx-b.prev::before{display:none}
 .cx-b.prev{margin-left:0;padding-left:var(--간격-묶음);border-top-left-radius:0;border-bottom-left-radius:0}
 .cx-b.next{margin-right:0;padding-right:var(--간격-묶음);border-top-right-radius:0;border-bottom-right-radius:0}
@@ -128,8 +129,9 @@ const none = (o) => (o.none ? '<div class="cx-e" role="status">' + esc(o.none) +
 const md = (d) => d.slice(5).replace("-", "."), term = (b, how) => (!how ? "" : b.e.open ? md(b.e.from) + " –" : how === 2 && !b.prev && !b.next && b.e.to > b.e.from ? md(b.e.from) + " – " + md(b.e.to) : b.prev ? md(b.e.from) + " – " + md(b.e.to) : b.next ? "~" + md(b.e.to) : "");
 /* 막대 = 제목 + 시각 · 시간 칸 블록 = 제목 아래 시각 */
 const hours = (e, how) => (!how || e.s == null ? "" : clock(e.s) + (how === 2 && e.e != null ? "–" + clock(e.e) : ""));
-const bar = (e, t, how) => "<span><b>" + esc(e.title) + "</b>" + [hours(e, how), e.more, t].filter(Boolean).map((x) => "<i>" + esc(x) + "</i>").join("") + "</span>";
-const face = (e, time) => "<span><b>" + esc(e.title) + "</b>" + [e.more, time].filter(Boolean).map((t) => " <i>" + esc(t) + "</i>").join("") + "</span>";
+const pic = (e) => (e.art ? icon(e.art, 12, 2.2) : "");   /* 제목 앞 그림 하나(대표 261224) */
+const bar = (e, t, how) => "<span>" + pic(e) + "<b>" + esc(e.title) + "</b>" + [hours(e, how), e.more, t].filter(Boolean).map((x) => "<i>" + esc(x) + "</i>").join("") + "</span>";
+const face = (e, time) => "<span>" + pic(e) + "<b>" + esc(e.title) + "</b>" + [e.more, time].filter(Boolean).map((t) => " <i>" + esc(t) + "</i>").join("") + "</span>";
 /* 끌어 늘리는 끝: 시간 칸의 블록 = 위 · 아래, 막대 = 첫 날 · 마지막 날(이어진 쪽은 없음) */
 const end = (k, on) => (on ? '<i class="cx-z" data-z="' + k + '"></i>' : "");
 const ends = (e, kind) => (kind === "cx-k" ? end("s", e.grab.time) + end("e", e.grab.stop) : e.grab.days ? end("s", !/ prev/.test(kind)) + end("e", !/ next/.test(kind)) : "");
@@ -155,7 +157,7 @@ export function weekHtml(o) {
 export function band(week) { const w = week.querySelector(".cx-w"), t = week.lastChild, n = t.style.getPropertyValue("--hours"); if (!w) return; const h = t.offsetHeight > n * N["크기-20"] ? (t.offsetHeight + w.offsetHeight) / (+n + 1) : N["크기-20"]; w.style.minHeight = h + "px"; w.style.setProperty("--h", h + "px"); w.style.setProperty("--lines", h < N["크기-40"] ? 1 : 2); }   /* 칸이 낮으면 이름은 한 줄로 */
 /* 눈금 사이 높이는 그대로 두고 단계만 바뀜 = 60분일 때의 높이(24시간이 화면에 가득)를 단계만큼 늘림 */
 export function tall(week, gap) { const t = week.lastChild; t.style.minHeight = ""; if (gap < HOUR) t.style.minHeight = (t.offsetHeight * HOUR) / gap + "px"; }
-export const pile = (E, more) => E.slice().sort((a, b) => a.s - b.s || a.e - b.e || a.title.localeCompare(b.title, "ko")).map((e) => block(e, "cx-q", "", "<span><i>" + esc(hours(e, 2)) + "</i><b>" + esc(e.title) + "</b>" + (more && e.more ? "<i>" + esc(e.more) + "</i>" : "") + "</span>")).join("");
+export const pile = (E, more) => E.slice().sort((a, b) => a.s - b.s || a.e - b.e || a.title.localeCompare(b.title, "ko")).map((e) => block(e, "cx-q", "", "<span><i>" + esc(hours(e, 2)) + "</i>" + pic(e) + "<b>" + esc(e.title) + "</b>" + (more && e.more ? "<i>" + esc(e.more) + "</i>" : "") + "</span>")).join("");
 export const stackHtml = (o) => '<div class="cs" data-part="요일별"' + grid(o.days.length) + ">" + o.days.map((d) => { const L = onDay(o.E, d); return '<div class="cs-d"><div class="cx-d' + hue(dow(d)) + '">' + DOW[dow(d)] + num(d, o) + "<small>" + L.length + '건</small></div><div class="cs-l">' + pile(L, true) + "</div></div>"; }).join("") + "</div>";
 /* 주간에서 그 시각의 높이(0 ~ 1) · 높이의 시각: t = 시간 판(.cx-t) */
 export const hourPos = (t, m) => (m - t.dataset.from) / (t.dataset.to - t.dataset.from);

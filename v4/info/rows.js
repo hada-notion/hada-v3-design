@@ -76,7 +76,7 @@ export function infoRows(box, o) {
   box.innerHTML = '<section class="if' + (o.nar ? " nar" : "") + (rows.some(actOf) ? " act" : "") + '" aria-label="정보">' + o.groups.map((g) => '<div class="if-g">' + (g.title ? '<div class="if-h">' + esc(g.title) + "</div>" : "") +
     g.rows.map((r) => '<div class="if-r" data-if="' + rows.indexOf(r) + '"><span class="if-l" title="' + esc(r.label) + '">' + esc(r.label) + '</span><div class="if-v"></div></div>').join("") + g.subs.map((D) => (D.wait ? '<div class="if-wait">' + esc(D.wait) + ' · ' + SOON + '</div>' : '<div class="if-sub" data-sub="' + esc(D.key) + '"></div>')).join("") + "</div>").join("") + "</section>";
   const sec = box.firstChild, G = [...sec.querySelectorAll(".if-g")];
-  const markAt = (r, host) => { const v = r.ro && r.input === "글" ? String(o.value(r.key) ?? "") : "", m = v && (r.who ? (v.includes(", ") ? "" : '<span class="lk-m">' + avatar(v) + "</span>") : r.link && o.mark && o.mark(r.key)); if (m) { host.classList.add(r.who || m.logo ? "mw" : "mk"); host.insertAdjacentHTML("beforeend", r.who ? m : linkMark(m)); } };   /* 여기서 못 고치는 이어진 값의 표지 · 직원은 사람 동그라미 */
+  const markAt = (r, host) => { host.querySelectorAll(":scope>.lk-m").forEach((e) => e.remove()); host.classList.remove("mw", "mk"); const v = r.ro && r.input === "글" ? String(o.value(r.key) ?? "") : "", m = v && (r.who ? (v.includes(", ") ? "" : '<span class="lk-m">' + avatar(v) + "</span>") : r.link && o.mark && o.mark(r.key)); if (m) { host.classList.add(r.who || m.logo ? "mw" : "mk"); host.insertAdjacentHTML("beforeend", r.who ? m : linkMark(m)); } };   /* 여기서 못 고치는 이어진 값의 표지 · 직원은 사람 동그라미 */
   const modeOf = (x) => x.inp.view().mode;
   const clears = (x) => !x.r.ro && !x.r.req && !x.r.lead && modeOf(x) !== "edit" && (!!badOf(x.r.key) || (x.v != null && String(x.v) !== "" && x.inp.view().clearOn !== false));
 
@@ -165,7 +165,7 @@ export function infoRows(box, o) {
 
   return {
     mark(key) { if (key == null || s.rows.includes(key)) send({ type: "mark", row: key }); },
-    refresh() { R.forEach((x, key) => { const v = o.value(key); if (v !== x.v && modeOf(x) !== "edit") { x.v = v; x.inp.send({ type: "set", v }); } }); paint(); },
+    refresh() { R.forEach((x, key) => { const v = o.value(key); if ((v !== x.v || typeof x.r.opts === "function") && modeOf(x) !== "edit") { x.v = v; /* 고르는 칸은 값이 같아도 다시(색 · 아이콘이 바뀌었을 수 있음) */ x.inp.send({ type: "set", v }); markAt(x.r, x.host); } }); paint(); },
     cur: () => s.cur,
     editing: () => [...R.values()].some((x) => modeOf(x) === "edit") || subs.some((x) => x.editing()),
     destroy() { dead = true; subs.forEach((x) => x.destroy()); R.forEach((x) => x.inp.destroy()); box.innerHTML = ""; },

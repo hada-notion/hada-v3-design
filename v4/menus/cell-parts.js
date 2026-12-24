@@ -22,6 +22,7 @@ const enrolls = (send, lists, face) => async (day, branch) => {
 /* 클래스별로 묶은 학생 체크(있는 시간 · 새 시간 공통): R = 위의 답 + { on 고른 수강 id 들, show 보일 클래스 id 들, own 먼저 놓을 클래스 id 들, lock } */
 const WHO = {
   ways: [ON], ph: "클래스 또는 학생 추가", none: () => "클래스를 고르면 그 학생이 모두, 학생을 고르면 그 학생의 클래스가 붙습니다",
+  empty: (R) => (!R || R.list.length ? "" : "수강 중인 학생이 없습니다 · 학생 보조창의 수강 탭에서 먼저 추가해 주세요"),
   cells: (R) => R.list.filter((x) => R.show.has(x.cls)).sort((x, y) => (R.own ? R.own.has(y.cls) - R.own.has(x.cls) : 0) || byName(R.cls.get(x.cls).t, R.cls.get(y.cls).t) || byName(x.cls, y.cls) || byName(x.name, y.name)).map((x) => ({ k: x.k, t: "", g: x.cls, head: R.cls.get(x.cls), name: x.name + (x.free ? " · 시간 없음" : ""), state: R.on.has(x.k) ? ON : "", tip: x.name, lock: R.lock || "" })),
   say: (R, D) => D.filter((c) => c.state).length + "명",
   adds: (R, D) => { const on = new Set(D.filter((c) => c.state).map((c) => c.k)), L = R.list.filter((x) => !on.has(x.k)); return [...R.cls.values()].map((c) => Object.assign({ n: L.filter((x) => x.cls === c.v).length }, c)).filter((c) => c.n).sort((x, y) => byName(x.t, y.t)).map((c) => Object.assign(c, { group: "클래스", meta: c.n + "명" })).concat(L.sort((x, y) => byName(x.name, y.name)).map((x) => ({ v: x.k, t: x.name, c: "없음", group: "학생", meta: R.cls.get(x.cls).t }))); },
@@ -36,7 +37,7 @@ export function newBlock({ call, branch, lists, face }, cls) {
   const read = enrolls(sender(call), lists, face); let D = [];
   const make = () => {
     let R = null; const m = sideRows({ fetch: () => read(ymd(new Date()), branch()), take(r) { R = Object.assign(r, { on: new Set(cls ? r.list.filter((x) => x.cls === cls).map((x) => x.k) : []), show: new Set(cls ? [cls] : []) }); }, reset() { D = WHO.cells(R); } });
-    return Object.assign(m, { ways: WHO.ways, cells: () => D, say: () => WHO.say(R, D), none: WHO.none, set(E) { D = apply(D, E); m.draw(); }, adds: { ph: WHO.ph, opts: () => (R ? WHO.adds(R, D) : []), pick(v) { const ks = WHO.took(R, v); D = regrow(WHO, R, D); m.set(edits(D, ks)); } } });
+    return Object.assign(m, { ways: WHO.ways, cells: () => D, say: () => WHO.say(R, D), none: WHO.none, set(E) { D = apply(D, E); m.draw(); }, adds: { ph: WHO.ph, empty: () => WHO.empty(R), opts: () => (R ? WHO.adds(R, D) : []), pick(v) { const ks = WHO.took(R, v); D = regrow(WHO, R, D); m.set(edits(D, ks)); } } });
   };
   return { part: { key: "새 시간의 학생", title: "학생", live: shared(make), draw(host, o) { return cellBoard(host, this, o); } }, picked: () => D.filter((c) => c.state).map((c) => c.k) };
 }
@@ -51,7 +52,7 @@ export function cellParts({ call, id, sync, branch, lists, face }) {
         set(E, run) {
           const v = E[0].v; D = apply(D, E);
           side.commit(run, { done: (E.length === 1 && D.find((c) => c.k === E[0].k).name || E.length + (K.unit || "칸")) + " " + (K.word ? K.word[v ? 0 : 1] : v || "풀기"), turn: true, run: async () => { const r = await put(E, "v"); return r.ok ? { ok: true, items: E, n: 1 } : r; }, back: (items, rows, undo) => put(items, undo ? "was" : "v").then((r) => { side.again(); return r; }) });
-        } }, K.adds && { adds: { ph: K.ph, opts: () => (R ? K.adds(R, D) : []), pick(v, run) { const ks = K.took(R, v); D = regrow(K, R, D); const E = edits(D, ks); if (R.lock) side.draw(); else if (E.length) side.set(E, run); } } });
+        } }, K.adds && { adds: { ph: K.ph, empty: () => (K.empty ? K.empty(R) : ""), opts: () => (R ? K.adds(R, D) : []), pick(v, run) { const ks = K.took(R, v); D = regrow(K, R, D); const E = edits(D, ks); if (R.lock) side.draw(); else if (E.length) side.set(E, run); } } });
     };
     const D = { key, title, noun: title, cols: [], live: shared(make) }; return Object.assign(D, { draw(host, o) { return cellBoard(host, this, o); } });
   };

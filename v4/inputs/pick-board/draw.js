@@ -17,7 +17,9 @@ import { ask } from "../../core/ask.js";
 import { place } from "../../core/pop.js";
 import { icon } from "../../icons/icon.js";
 import { linked } from "../../icons/rowicon.js";
+import { SCHOOL } from "../../icons/logos.js";
 import { people } from "../../icons/avatar.js";
+import { iconBoard } from "../icon-board/draw.js";
 import { colorInput } from "../color/draw.js";
 import { soft } from "../color/logic.mjs";
 import { ownOf } from "../color/own.mjs";
@@ -32,6 +34,7 @@ export const pickCss = css`
 .pk-ph{color:var(--회색-5);white-space:nowrap}
 .pk-ic{flex:none;display:inline-flex;color:var(--회색-6)}
 .pk-chip{display:inline-flex;align-items:center;box-sizing:border-box;flex:0 1 auto;min-width:0;height:var(--크기-24);padding:0 var(--간격-기본);border-radius:var(--모서리-4);font-size:var(--글자-12);font-weight:var(--굵기-600);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--bg);color:var(--ink)}
+.pk-chip>svg{flex:none;margin-right:var(--간격-붙임)}
 .pk-link{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pk-link[data-ln]{text-decoration:underline;text-underline-offset:var(--간격-2)}
 .pk.flat{display:none}
@@ -67,6 +70,7 @@ export const pickCss = css`
 .pk-del{height:var(--크기-32);margin:0;padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-4);background:transparent;font:inherit;color:var(--회색-9);display:flex;align-items:center;gap:var(--간격-10);cursor:pointer}
 .pk-del:hover{background:var(--회색-2)}
 .pk-del+.in-c-grid{padding-top:var(--간격-6);border-top:var(--선-구분)}
+.pk-pic{display:inline-flex}
 .pk-name:focus{box-shadow:inset 0 0 0 var(--선-1) var(--강조)}
 .pk-none,.pk-cnt{flex:none;padding:var(--간격-기본);font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-6)}
 `;
@@ -87,15 +91,15 @@ const state = (o, v) => { const E = editOf(o), Q = list(o); return L.init(Object
 const join = (v) => (Array.isArray(v) ? v.join(", ") : v);
 
 export const PERSON = "사람";   /* 선택지의 mark 가 이것이면 아이콘 대신 사람 동그라미 */
-export const LOGO = "로고:";   /* mark 가 이 글로 시작하면(뒤 = 아이콘 이름) 그 관이 올린 로고, 없으면 아이콘 */
+export const SLOGO = "학교로고:", LOGO = "로고:";   /* mark 가 이 글로 시작하면(뒤 = 아이콘 이름) 그 관이 올린 로고, 없으면 아이콘 */
 /* 값 하나: 이어진 값 = 표지(mark 아이콘 이름 · c 주인 색) + 밑줄 글 · 상태(선택지의 dot) = 점 + 글자(대표 261223) · 옵션 = 색 칩(색 '없음' = 칩 없이 글 — 열 이름 · 조건처럼 옵션이 아닌 목록) */
 function one(p, ln) {
   if (p.mark === PERSON) return people(p.t);
-  if (p.kind || p.mark) { const name = '<span class="pk-link"' + (ln == null ? "" : ' data-ln="' + ln + '"') + ">" + esc(p.t) + "</span>"; return p.mark ? linked(p.mark.startsWith(LOGO) ? { icon: p.mark.slice(LOGO.length), tone: toneOf(p.c), logo: p.t } : { icon: p.mark, tone: toneOf(p.c) }, name) : name; }
+  if (p.kind || p.mark) { const name = '<span class="pk-link"' + (ln == null ? "" : ' data-ln="' + ln + '"') + ">" + esc(p.t) + "</span>"; return p.mark ? linked(p.mark.startsWith(LOGO) ? { icon: p.mark.slice(LOGO.length), tone: toneOf(p.c), logo: p.t } : p.mark.startsWith(SLOGO) ? { icon: p.mark.slice(SLOGO.length), tone: toneOf(p.c), logo: SCHOOL + p.t } : { icon: p.mark, tone: toneOf(p.c) }, name) : name; }
   if (p.c === "없음") return '<span class="pk-t">' + esc(p.t) + "</span>";
   const c = toneOf(p.c);
   if (p.dot) return '<span class="pk-st"><span class="pk-dot" style="--bg:' + tone(c[2]) + '"></span><span class="pk-t">' + esc(p.t) + "</span></span>";
-  return '<span class="pk-chip" style="--bg:' + tone(c[0]) + ";--ink:" + tone(c[1]) + '">' + esc(p.t) + "</span>";
+  return '<span class="pk-chip" style="--bg:' + tone(c[0]) + ";--ink:" + tone(c[1]) + '">' + (p.art ? icon(p.art, IC_S, 2) : "") + esc(p.t) + "</span>";
 }
 const many = (picked, link, notes) => picked.map((p, i) => one(p, link ? i : null) + (notes && notes[p.t] ? '<span class="pk-note">' + esc(notes[p.t]) + "</span>" : "")).join("");   /* link = 누르면 갈 자료가 있는 열(밑줄 · 몇째 이름인지) */
 export function pickCell(o, v) { style(faceCss); style(pickCss); return many(L.view(state(o || {}, v)).picked, o && o.link, o && o.notes); }
@@ -139,7 +143,7 @@ export function pickInput(host, o, cb) {
       findEl = pop.firstChild; listEl = findEl.nextSibling; tail = pop.lastChild;
       if (s.multi) listEl.setAttribute("aria-multiselectable", "true");
       pop.addEventListener("mousedown", (e) => { if (e.target.tagName !== "INPUT") e.preventDefault(); });   /* 줄을 눌러도 초점이 칸 · 찾기 칸에 남게 */
-      pop.addEventListener("click", (e) => { e.stopPropagation(); if (menu && menu.contains(e.target)) { const b = e.target.closest(".pk-del"); if (b) { step({ type: b.dataset.do }); back(); } return; }
+      pop.addEventListener("click", (e) => { e.stopPropagation(); if (menu && menu.contains(e.target)) { const b = e.target.closest(".pk-del"); if (b && b.dataset.do === "icon") return void iconGo(b); if (b) { step({ type: b.dataset.do }); back(); } return; }
         const m = e.target.closest("[data-mo]"), r = e.target.closest("[data-pk]"); if (m || menu) menuGo(m ? m.dataset.mo : null); else if (r && o.flat && r.querySelector(".pk-more")) menuGo(r.querySelector(".pk-more").dataset.mo); else if (r && (!o.flat || o.keep || /^add|^make/.test(r.dataset.pk))) step({ type: "pick", key: r.dataset.pk }); });   /* 자리의 누름(고름 · 다시 엶)으로 번지지 않게 */
       findEl.addEventListener("input", (e) => { if (!composing && !e.isComposing) step({ type: "input", text: findEl.value }); });
       findEl.addEventListener("compositionend", () => step({ type: "input", text: findEl.value }));
@@ -161,16 +165,20 @@ export function pickInput(host, o, cb) {
     if (fresh) {
       if (menu) menu.remove();
       menu = document.createElement("div"); menu.className = "pk-menu"; menu.dataset.v = m.v; menu.setAttribute("role", "dialog"); menu.setAttribute("aria-label", m.t + " 이름 · 색");
-      menu.innerHTML = (m.named ? '<input class="pk-name" type="text" autocomplete="off" spellcheck="false" aria-label="옵션 이름">' + (editOf(o).off ? '<button type="button" class="pk-del" data-do="off" tabindex="-1">' + icon("eyeoff", IC) + "사용 중지</button>" : "") + '<button type="button" class="pk-del" data-do="remove" tabindex="-1">' + icon("trash", IC) + "삭제</button>" : "");
+      menu.innerHTML = (m.named ? '<input class="pk-name" type="text" autocomplete="off" spellcheck="false" aria-label="옵션 이름">' + (editOf(o).off ? '<button type="button" class="pk-del" data-do="off" tabindex="-1">' + icon("eyeoff", IC) + "사용 중지</button>" : "") + '<button type="button" class="pk-del" data-do="remove" tabindex="-1">' + icon("trash", IC) + "삭제</button>" : "") + (editOf(o).icon ? '<button type="button" class="pk-del" data-do="icon" tabindex="-1"><span class="pk-pic"></span>아이콘 바꾸기</button>' : "");
       nameEl = menu.querySelector(".pk-name"); pop.appendChild(menu);
       if (nameEl) { nameEl.value = m.t; nameEl.addEventListener("keydown", nameKey); nameEl.addEventListener("focusout", out); }
     }
     const put1 = () => place(pop, menu, [...listEl.querySelectorAll("[data-mo]")].find((b) => b.dataset.mo === m.v) || listEl, true);
+    const pic = menu.querySelector(".pk-pic"); if (pic) pic.innerHTML = icon(m.art || "smile", IC); at = m;
     if (fresh && editOf(o).color) hues = colorInput(menu, { flat: true, v: m.c, grow: put1 }, (f) => { if (f.t === "save") step({ type: "color", c: f.v }); else if (f.t === "cancel") menuGo(null); });
     else if (editOf(o).color) hues.send({ type: "set", v: m.c });
     put1();
     if (fresh && nameEl) { nameEl.focus({ preventScroll: true }); nameEl.select(); }
   }
+  /* 아이콘 창은 ⋯ 판 안에 두고 옆에 띄움(판이 닫히면 같이 없어짐) */
+  let at = null;
+  function iconGo(from) { const was = menu.querySelector(".ib"); if (was) return was.remove(); const v = at.v, B = iconBoard(menu, { v: at.icon }, (k) => send1((E) => E.icon(v, k)), () => { B.el.remove(); const b = menu && (nameEl || (findEl.hidden ? el : findEl)); if (b) b.focus({ preventScroll: true }); }); B.el.addEventListener("focusout", out); place(menu, B.el, from, true); B.focus(); }
   const back = () => { if (!menu && s.open) (findEl.hidden ? el : findEl).focus({ preventScroll: true }); };   /* ⋯ 판이 닫히면 초점은 찾기 칸으로 */
   const menuGo = (v, drop) => { const text = nameEl && !drop ? nameEl.value : null; step({ type: "menu", v, text }); back(); };
   function nameKey(e) {

@@ -22,7 +22,7 @@ export function linked(h, f) {
     memo = { L, k, M }; return M;
   }
   const of = (row) => [...(map().get(h.id(row)) || new Map())];
-  return { key: f.name, name: f.name, opts: () => named(all().map((x) => [h.at(x, f.by), h.at(x, who)])), ids: (row) => of(row).map((x) => x[0]).join(", "), names: (row) => of(row).map((x) => x[1]).join(", ") };
+  return { key: f.name, name: f.name, opts: () => named(all().filter((x) => !h.has || h.has(h.at(x, f.row))).map((x) => [h.at(x, f.by), h.at(x, who)])), ids: (row) => of(row).map((x) => x[0]).join(", "), names: (row) => of(row).map((x) => x[1]).join(", ") };
 }
 /* [[id, 이름]] → 이름 차례의 선택지 */
 export const named = (L) => [...new Map(L)].filter((x) => x[0]).sort((a, b) => a[1].localeCompare(b[1], "ko")).map(([v, t]) => ({ v, t, c: "없음" }));

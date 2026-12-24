@@ -58,14 +58,14 @@ function typed(s, F, k, t) {
 }
 
 /* 꼴 둘: 이름으로 고름(기본) · kind '직접' = 색코드를 직접 고름(값 = '#RRGGBB', 이름이 있는 색이면 이름으로 보임)
-   o = { v 지금 색 이름, fixed [정해진 색 이름…](없으면 고정 10색), fixedHex [정해진 색의 색코드…](겹침 판정용 — 값 원본에서 자리가 넘김),
+   o = { v 지금 색 이름, fixed [정해진 색 이름…](없으면 고정 10색), no [고를 수 없게 뺄 정해진 색…](지금 값이면 보임), fixedHex [정해진 색의 색코드…](겹침 판정용 — 값 원본에서 자리가 넘김),
          more [{ n 이름, hex 색코드, off 사용 중지 }] | 그것을 돌려주는 함수(학원이 더한 색), presets [{ n, hex }](추천 색), addable + 보임(기본 켬), hex0 색 추가의 처음 색코드,
          ro true | 이유 글(못 고침), roKind '자동'(계산된 값) | '고정'(기본) } */
 export function init(o) {
   o = o || {};
   return {
     direct: o.kind === '직접', val: o.kind === '직접' ? hex(o.v) || str(o.v) : str(o.v),
-    fixed: (o.fixed || FIXED).map(str), fixedHex: (o.fixedHex || []).map(hex),
+    no: o.no || [], fixed: (o.fixed || FIXED).map(str), fixedHex: (o.fixedHex || []).map(hex),
     more: ((typeof o.more === 'function' ? o.more() : o.more) || []).map((x) => ({ n: str(x.n), hex: hex(x.hex), off: !!x.off })).filter((x) => x.n),
     presets: (o.presets || []).map((x) => ({ n: str(x.n), hex: hex(x.hex) })).filter((x) => x.n && x.hex),
     addable: o.addable !== false, hex0: hex(o.hex0),
@@ -76,7 +76,7 @@ export function init(o) {
 
 /* 판에 보이는 색: 정해진 색 → 학원이 더한 색(사용 중지는 지금 값일 때만) */
 function listOf(s) {
-  return s.fixed.map((n) => ({ v: n, fixed: true, hex: '' }))
+  return s.fixed.filter((n) => !s.no.includes(n) || n === s.val).map((n) => ({ v: n, fixed: true, hex: '' }))
     .concat(s.more.filter((x) => !x.off || x.n === s.val).map((x) => ({ v: x.n, fixed: false, hex: x.hex })));
 }
 /* 지금 고를 수 있는 색 이름들 */

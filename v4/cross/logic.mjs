@@ -12,7 +12,7 @@
 import { span, step } from "../core/span.mjs";
 const NUM = ["숫자", "금액", "단위"];
 export const isDay = (c) => (c.input === "날짜" || String(c.kind || "").startsWith("날짜")) && c.kind !== "시각", isNum = (c) => (c.input || "글") === "글" && NUM.includes(c.kind);
-export const canAxis = (c) => !c.loose && (c.lead === true ? !!c.owner : c.input === "고르기" || !!c.link || !!c.who || isDay(c)), canValue = (c) => c.lead !== true && ((c.input === "고르기" && !c.multi && !c.link && !c.who) || isNum(c) || c.input === "체크");
+export const canAxis = (c) => !c.loose && !c.extra && (c.lead === true ? !!c.owner : c.input === "고르기" || !!c.link || !!c.who || isDay(c)), canValue = (c) => c.lead !== true && ((c.input === "고르기" && !c.multi && !c.link && !c.who) || isNum(c) || c.input === "체크");
 /* 메뉴가 기간을 넘기지 않을 때 교차표가 스스로 넘기는 기간: 일 = 한 달 · 주 = 한 분기 · 달 = 한 해 */
 export function term(unit, day, n = 0) {
   if (unit === "달") { const r = span("year", step("year", day, n)); return Object.assign({ unit: "year" }, r, { label: r.from.slice(0, 4) + "년" }); }
