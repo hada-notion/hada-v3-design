@@ -82,6 +82,8 @@ function mine(x) {
   const S = soft(x.hex), R = document.documentElement.style; return [S.bg, S.ink, x.hex, S.calm].map((v, i) => { const name = ["own", x.id, i].join("-"); R.setProperty("--" + name, v); return name; });
 }
 export const toneOf = (c) => { const x = !TONE[c] && ownOf(c); return x ? mine(x) : TONE[c] || TONE["기본"]; };   /* 색 이름 → [바탕, 글자, 점, 칩 글자(가라앉은 색 — 대표 261224)] 값 이름(줄 아이콘처럼 같은 뜻 색을 쓰는 자리가 가져다 씀) */
+/* 달력 블록의 [바탕, 글자, 띠, 아이콘]: 아이콘은 늘 바탕과 같은 색, 띠만 다른 색을 줄 수 있음(대표 261224) */
+export const blockTone = (c, band) => { const t = toneOf(c); return [t[0], t[1], band ? toneOf(band)[2] : t[2], t[2]]; };
 const tone = (name) => (name === "없음" ? "transparent" : "var(--" + name + ")");
 const IC = 16, IC_S = 14, CK_W = 2.6, DOT_W = 3, PULL = 12;   /* 아이콘 크기 · ✓ 굵기 · 손잡이 점 굵기 · 끄는 줄이 목록 밖일 때 한 번에 굴리는 양 */
 const list = (o) => (typeof o.opts === "function" ? o.opts() : o.opts) || [];

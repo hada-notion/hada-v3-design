@@ -144,6 +144,7 @@ export function serverRows(call, o) {
       const todo = list.map((x, n) => n).filter((n) => !lost.has(n));
       while (todo.length) {
         let n = 0, m = 0; while (n < todo.length && m + J[todo[n]].L.length <= MAX) m += J[todo[n++]].L.length;
+        if (n < todo.length && list[todo[n]].row === list[todo[n - 1]].row) { const at0 = todo.findIndex((q) => list[q].row === list[todo[n]].row); if (at0 > 0) n = at0; }   /* 한 줄의 칸들은 나눠 보내지 않음(시즌과 그 기간) */
         const part = todo.splice(0, n), R = [...new Set(part.map((q) => list[q].row))]; let r = await send(part); if (r.ok) continue;
         if (cut(r) || R.length === 1) no(part, r);
         else for (const row of R) { const P = part.filter((q) => list[q].row === row); if (!cut(r)) r = await send(P); if (!r.ok) no(P, r); }

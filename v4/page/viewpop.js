@@ -82,6 +82,9 @@ export const hidePop = (o) => '<div class="vp-eh" data-nf><span class="vp-et">�
     : '<button type="button" class="vp-eye" data-vp="eye" data-k="' + esc(r.key) + '" aria-pressed="' + (r.on ? "true" : "false") + '" aria-label="' + esc(r.label + (r.on ? " 숨기기" : " 표시")) + '" title="' + esc(r.label + (r.on ? " 숨기기" : " 표시")) + '">' + icon(r.on ? "eye" : "eyeoff", 18, 2) + "</button>") + "</div>").join("");
 /* 줄 보기의 자리 고르기: 자리마다 놓인 항목 하나. 자리를 누르면 항목 목록(다른 자리에 있는 항목은 자리 이름을 붙임 — 고르면 옮겨 옴) */
 export const slotLine = (label, say, k) => '<div class="vp-slot"><span>' + esc(label) + '</span><button type="button" class="vp-sb" data-vp="slot" data-k="' + k + '"><span class="vp-el">' + esc(say) + "</span>" + icon("down", 14) + "</button></div>";
+/* 달력 블록의 색 자리(대표 261224) — 두 캘린더가 같은 이름을 씀 */
+export const TINT_SLOTS = [{ k: "band", label: "띠색" }, { k: "fill", label: "바탕색" }];
+export const tintRows = (now, name) => '<div data-nf><div class="vp-h">블록 색</div>' + TINT_SLOTS.map((x) => slotLine(x.label, now[x.k] ? name(now[x.k]) : "없음", x.k)).join("") + '<div class="vp-hr"></div></div>';
 export function slotPop(o) {
   const where = (k) => { const s = o.slots.find((x) => o.now[x.k] === k); return s ? s.label : ""; }, say = (v) => (v === "*" ? "아이콘" : v ? o.name(v) : "없음"), s = o.at && o.slots.find((x) => x.k === o.at);
   const row = (k, label, note, find) => '<button type="button" class="vp-pb" ' + (find ? 'data-n="' + esc(label) + '"' : "data-nf") + ' data-vp="slotpick" data-k="' + esc(k) + '">' + esc(label) + (note ? '<span class="vp-lv note">' + esc(note) + "</span>" : "") + "</button>";
@@ -104,7 +107,7 @@ export const GROUPS = [["표", "table", [["표", "기본"], ["교차", "교차"]
 export const layoutPop = (o) => {
   const known = GROUPS.flatMap(([, , L]) => L.map(([k]) => k)), why = o.why || {}, all = o.list.filter((k) => !known.includes(k)).map((k) => [k, LAY[k], [[k, k]]]).concat(GROUPS).map(([k, ic, L]) => ({ name: k, ic, L: L.filter(([k]) => o.list.includes(k)), no: why[L[0][0]] })).filter((g) => g.L.length || g.no), mine = (g) => g.L.some(([k]) => k === o.cur), at = all.find(mine), none = all.filter((g) => !g.L.length);
   return (o.dash ? '<div class="vp-h">레이아웃</div>' + seg({ label: "레이아웃", wide: true, list: [[o.base, "데이터베이스"], [o.dash, "대시보드"]], cur: o.cur === o.dash ? o.dash : o.base, act: 'data-vp="layout"' }) + HR : "") +
-    (o.dash && o.cur === o.dash ? '<div class="vp-note">필터 · 정렬 · 크기는 카드마다 오른쪽 위 설정 단추에서 고릅니다.</div>' : cards(all.map((g) => big(g.L.length ? act("layout", mine(g) ? o.cur : g.L[0][0]) : "", g.ic, g.name, mine(g), !g.L.length))) +
+    (o.dash && o.cur === o.dash ? '<div class="vp-note">필터 · 정렬 · 크기는 카드마다 오른쪽 위 설정 단추에서 고릅니다.</div>' : cards(all.map((g) => big(g.L.length ? act("layout", mine(g) ? o.cur : g.L[0][0]) : "", g.ic, (o.names || {})[g.name] || g.name, mine(g), !g.L.length))) +
       (at && at.L.length > 1 ? subs(at.name, at.L.map(([k, t]) => (k === "갤러리" ? small(act("ratio", t), t, t === o.ratio, LAY[k]) : small(act("layout", k), t, k === o.cur, LAY[k])))) : "") + none.map((g) => '<div class="vp-note low">' + g.name + " · " + g.no + "</div>").join("") +
       (o.more || []).map((x) => HR + '<div class="vp-h">' + x.title + (x.note ? "<i>" + x.note + "</i>" : "") + "</div>" + subs(x.title, x.list.map(([v, t]) => small(act("way", v, x.k), t, v === x.cur)))).join("") +
       (o.cur === "목록" || o.cur === "카드" ? HR + '<div class="vp-note">앞 칸 · 뒷 칸은 숨기기에서 고릅니다.</div>' : "")) + movedLine(o.moved);

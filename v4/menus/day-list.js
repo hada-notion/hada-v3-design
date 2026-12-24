@@ -6,7 +6,7 @@
 import { ONCE, WHOLE, artOf, events, needs, tones, withClasses } from "../cal/source.mjs";
 import { clock } from "../cal/logic.mjs";
 import { span, step, ymd } from "../core/span.mjs";
-import { toneOf } from "../inputs/pick-board/draw.js";
+import { blockTone, toneOf } from "../inputs/pick-board/draw.js";
 import { optionLists } from "../server/options.mjs";
 import { say } from "../server/rows.mjs";
 import { originOf, rowDays } from "./fields.mjs";
@@ -29,8 +29,8 @@ export function dayList(m, SPEC, whose, { call, branch }) {
   }
   const goTo = (row) => { const o = M.has(row) && originOf(m, SPEC.at, M.get(row), WHOLE); return o && o.to.row ? Object.assign({ tab: "" }, o.to) : null; };   /* 개별 페이지가 있는 원본만(대표 261224) */
   return {
-    key: m.key, title: m.name, icon: m.icon, noun: "일정", load, text, value: text, save: () => Promise.resolve({ ok: true }), views: rowDays(m), sort: [{ col: "day" }, { col: "from" }], hint: { sub: ["day", "sub"], date: "day", kind: "sub", state: "", body: "", off: "", lines: [], cal: { date: "day", to: "end", s: "from", e: "to", title: "title", more: "" } }, loose: [],
+    key: m.key, title: m.name, icon: m.icon, noun: "일정", load, text, value: text, save: () => Promise.resolve({ ok: true }), views: rowDays(m), sort: [{ col: "day" }, { col: "from" }], hint: { sub: ["day", "sub"], date: "day", kind: "sub", state: "", body: "", off: "", lines: [], cal: { date: "day", to: "end", s: "from", e: "to", title: "title", more: "", band: "top", fill: "sub" } }, paint: (row, k) => (M.has(row) ? color(M.get(row), k === "top") : ""), loose: [],
     span: { unit: "month", now: () => term, day: () => day, label: () => term.label, go(n) { day = typeof n === "string" ? n : n ? step("month", day, n) : ymd(new Date()); term = wide(day); } },
-    rowTitle: (row) => text(row, "title"), rowSub: (row) => text(row, "day"), rowIcon: (row) => ({ icon: m.icon, tone: toneOf((M.has(row) && color(M.get(row))) || "회색") }), expand: (row) => !!goTo(row), goTo, about: (row) => { const e = M.get(row); return e && { art: artOf(ITEMS, e), top: e.top, sub: e.sub, open: e.open, info: e.info }; }, tabs: [], item: { tabs: [], groups: [{ title: "", cols: COLS.map((c) => c[0]), subs: [] }], hide: [], acts: {} },
+    rowTitle: (row) => text(row, "title"), rowSub: (row) => text(row, "day"), rowIcon: (row) => ({ icon: m.icon, tone: toneOf((M.has(row) && color(M.get(row))) || "회색") }), expand: (row) => !!goTo(row), goTo, about: (row) => { const e = M.get(row); return e && { art: artOf(ITEMS, e), tone: blockTone(color(e), color(e, true)), top: e.top, sub: e.sub, open: e.open, info: e.info }; }, tabs: [], item: { tabs: [], groups: [{ title: "", cols: COLS.map((c) => c[0]), subs: [] }], hide: [], acts: {} },
   };
 }

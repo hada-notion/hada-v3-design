@@ -12,7 +12,7 @@ import { dayOf } from "../core/span.mjs";
 import { rowLooks } from "../server/row-looks.mjs";
 import { minutes } from "./logic.mjs";
 
-const ALL = "통합캘린더", OPTS = "옵션항목", SLOTS = "시간표목록", SLOT_HOME = "클래스/시간표", CLASS = "클래스목록", LINKS = "블록학생", NONE = "클래스 없음", MIXED = "회색", MADE = "lesson_event_kind"; export const ONCE = [SLOTS, CLASS, "영역목록"], STUDENTS = [LINKS];   /* 기간으로 나누지 않고 통째로 읽는 보기 */
+const ALL = "통합캘린더", OPTS = "옵션항목", SLOTS = "시간표목록", SLOT_HOME = "클래스/시간표", CLASS = "클래스목록", LINKS = "블록학생", NONE = "클래스 없음", MIXED = "회색", MADE = "lesson_event_kind", SEASON = "시즌목록"; export const ONCE = [SLOTS, CLASS, "영역목록", SEASON], STUDENTS = [LINKS];   /* 기간으로 나누지 않고 통째로 읽는 보기 */
 const TOPS = { "학원": "파랑", "업무": "갈색", "근무": "빨강", "학생": "초록", "학사": "보라", "수업": "주황", "재무": "노랑", "발송": "분홍" };
 const FIRST = ["학원", "업무", "학사"];   /* 통합일정에서 처음 켜진 분류(대표 261219) */
 const FROM = { students: "학생", records: "학생", enrollments: "학생", enrollment_pauses: "학생", student_schools: "학생", school_events: "학사", exam_notes: "학사", lessons: "수업", timetables: "수업", work_logs: "근무", leave_requests: "근무", staff_leaves: "근무", class_charges: "재무", enrollment_adjusts: "재무", month_adjusts: "재무", payments: "재무", cash_entries: "재무" };
@@ -87,7 +87,9 @@ export function events(m, got, O, at = () => null) {
   const twin = Object.fromEntries(Object.keys(TWIN).flatMap(list).map((e) => [e.id, e])), slots = new Map(rowsOf(got[SLOTS]).map((x) => [x.row, x])), links = studentsOf(got), linked = (id, day) => links.filter((l) => l.slot === id && (!l.from || l.from <= day) && (!l.to || l.to >= day)).map((l) => l.id), all = rowsOf(got[ALL]).map((x) => fromAll(x, twin, slots, names, linked, many)).filter(Boolean), has = new Set(all.map((e) => e.id));
   const { not = {}, ...is } = m.where || {}, hit = (e) => ([k, v]) => [].concat(v).includes(e.cell(k)), mine = (e) => e.src.t !== m.table || (e.cell("숨김") !== "true" && !Object.entries(not).some(hit(e)) && Object.entries(is).every(hit(e)));
   const E = all.concat(TWIN[m.view] ? list(m.view).filter((e) => !has.has(e.id)) : []).filter(mine), T = tops(O).map((o) => o.v), of = kinds(O, E);
-  return E.map((e) => Object.assign({}, e, { pri: T.indexOf(e.top) * 1000 + [...of(e.top).keys()].indexOf(subList(e)[0]) }));
+  /* 수업의 season = 그 시간표의 시즌 색 — 시즌이 없으면 회색 */
+  const hue = Object.fromEntries(rowsOf(got[SEASON]).map((x) => [x.row, get(x)("색")])), season = (e) => hue[e.src.t === "timetables" ? slots.has(e.src.id) && get(slots.get(e.src.id))("시즌id") : e.cell("시즌id")] || MIXED;
+  return E.map((e) => Object.assign({}, e, e.top === "수업" && { season: season(e) }, { pri: T.indexOf(e.top) * 1000 + [...of(e.top).keys()].indexOf(subList(e)[0]) }));
 }
 /* 고른 분류의 쓰는 세부 모두 + 지금 있는 것 */
 export function subsOf(O, E, picked) {
@@ -96,6 +98,17 @@ export function subsOf(O, E, picked) {
 }
 /* 막대 제목 앞의 그림(대표 261224): 세부의 아이콘 · 수업은 그 클래스의 것(여럿이면 없음) */
 export const artOf = (O, e) => (!O.art || subList(e).length > 1 ? "" : O.art(e.top, e.sub));
+/* 블록의 띠색 · 바탕색(대표 261224): 캘린더마다 고른 속성의 색 — 처음 값은 메뉴 구성(look.캘린더 band · fill), 통합일정은 늘 분류 · 세부. 그 속성이 없는 일정은 띠 = 분류, 바탕 = 세부, 고르지 않으면 회색 */
+export const TINT = { band: "분류", fill: "세부" };
+export function tints(m) {
+  const L = homes(m), keys = m.key === WHOLE ? [] : Object.values(TINT).concat(L.includes("수업") ? ["시즌", "구분"] : []), first = (m.look || {})["캘린더"] || {};
+  return { keys, name: (k) => (k === TINT.fill && L.join() === "수업" ? "클래스" : k), ...Object.fromEntries(Object.entries(TINT).map(([k, v]) => [k, keys.includes(first[k]) ? first[k] : v])) };
+}
+export function painter(O, E) {
+  const color = tones(O, E), made = (v) => (O.of(MADE).concat(O.off(MADE)).find((o) => o.v === v) || {}).c, by = (e, k) => (k === "" ? MIXED : { 분류: color(e, true), 세부: color(e), 시즌: e.season, 구분: e.made && made(e.made) }[k]);
+  return (e, L) => [e.off ? color(e) : by(e, L.fill) || color(e), by(e, L.band) || color(e, true)];   /* [바탕, 띠] — 휴강의 바탕은 늘 휴강 색 */
+}
+/* tones(…)(일정) = 세부의 색 · (일정, true) = 분류의 색 */
 export function tones(O, E) {
   const off = (O.of(MADE).find((o) => o.v === "휴강") || {}).c || MIXED, of = kinds(O, E), T = Object.fromEntries(tops(O).map((o) => [o.v, o.c]));
   return (e, top) => (top ? T[e.top] : e.off ? off : subList(e).length > 1 ? MIXED : of(e.top).get(e.sub).c);   /* 휴강 = 수업 구분 목록의 휴강 색(처음 값 회색) · 클래스가 섞이면 회색(대표 261224) */

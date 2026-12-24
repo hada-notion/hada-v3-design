@@ -14,8 +14,8 @@ const boxCss = css`
 `;
 export function weekTable(o) {
   [calCss, crossCss, boxCss].forEach(style); const E = o.E.map((e) => Object.assign({}, e, { grab: null }, o.corner && e.sub && o.of(e).includes(e.title) ? { title: e.sub, more: e.more === e.sub ? "" : e.more } : {})), join = o.join || ((L) => L), /* 제목이 줄 이름과 같으면 무슨 일정인지 */ wrap = (h) => '<div class="cw-b">' + h + "</div>";
-  if (!o.corner) return wrap(stackHtml({ days: o.days, E: join(E), today: o.today }));
+  if (!o.corner) return wrap(stackHtml({ days: o.days, E: join(E), today: o.today, bare: o.bare }));
   const who = new Map(E.map((e) => [e.id, o.of(e).filter(Boolean)])), names = [...new Set((o.names || []).concat(E.flatMap((e) => who.get(e.id))))].concat(E.some((e) => !who.get(e.id).length) ? "" : []), mine = (y) => E.filter((e) => (y.k ? who.get(e.id).includes(y.k) : !who.get(e.id).length));
-  return !names.length ? "" : wrap(crossHtml({ name: o.name, full: true, corner: o.corner, ys: names.map((k) => ({ k, t: k || "미정", s: k && o.say ? o.say(k) : "", face: k && o.face ? o.face(k) : "" })), xs: o.days.map((d) => ({ k: d, t: DOW[weekday(d)], s: d.slice(5).replace("-", "."), hue: d === o.today ? " now" : [" sun", , , , , , " sat"][weekday(d)] })),
+  return !names.length ? "" : wrap(crossHtml({ name: o.name, full: true, corner: o.corner, ys: names.map((k) => ({ k, t: k || "미정", s: k && o.say ? o.say(k) : "", face: k && o.face ? o.face(k) : "" })), xs: o.days.map((d) => ({ k: d, t: DOW[weekday(d)], s: o.bare ? "" : d.slice(5).replace("-", "."), hue: d === o.today ? " now" : [" sun", , , , , , " sat"][weekday(d)] })),
     cell: (y, x) => pile(join(onDay(mine(y), x.k)), o.more) }));   /* 빈 것은 맨 아래 */
 }
