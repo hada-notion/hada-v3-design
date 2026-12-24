@@ -37,7 +37,7 @@ import { SRV } from "../server/server.js";
 import { addWin, editWin } from "./cal-form.js";
 import { dragOn } from "../cal/drag.js";
 import { calDo } from "./cal-do.js";
-import { typing, word } from "./look-steps.mjs";
+import { typing as inked, word } from "./look-steps.mjs";
 import { dayClick } from "./day-click.js";
 import { isToday, lookDigit, lookWheel } from "./look-keys.js";
 import { calTools } from "./cal-tools.js";
@@ -187,7 +187,7 @@ export function calView(host, spec, env) {
   function noted() {
     const a = snap, b = snap = seen(); if (!a || back1 || !now.saved) return; const D = [...new Set(Object.keys(a).concat(Object.keys(b)))].filter((k) => a[k] !== b[k]); if (!D.length) return;
     const of = (x) => Object.fromEntries(D.map((k) => [k, x[k] === undefined ? undefined : JSON.parse(x[k])])), was = of(a), next = of(b);
-    DO.looked({ name: word(D.map(TOOL)), was, now: next, on: D.join() === "gap" ? "확대" : D.join() === "filter" && typing(was.filter, next.filter) ? "글" : "", look: lookBack });
+    DO.looked({ name: word(D.map(TOOL)), was, now: next, on: D.join() === "gap" ? "확대" : D.join() === "filter" && inked(was.filter, next.filter) ? "글" : "", look: lookBack });
   }
   function lookBack(v) { chipOff(); if (v.at) { now.day = v.at.day; aim = false; if (asideOn()) asideOff(); back1 = true; try { setLook(v.at.look); } finally { back1 = false; } week = v.at.week; snap = seen(); return head(); }
     const L = Object.assign({}, v); back1 = true; try { ["top", "sub", "filter"].forEach((k) => { if (k in L) { now[k] = L[k]; delete L[k]; } }); if (Object.keys(L).length) setLook(L); else draw(); } finally { back1 = false; } TOOLS.draw(); }

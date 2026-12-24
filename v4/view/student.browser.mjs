@@ -61,7 +61,7 @@ const ans = (q) => { const f = F.how && F.how[q.op];
 SRV.call = (q) => { F.sent.push(JSON.parse(JSON.stringify(q))); return new Promise((ok) => setTimeout(ok, F.wait)).then(() => ans(q)); };
 let set; const here = () => { const p = location.hash.split("/"); return { row: p[1] ? decodeURIComponent(p[1]) : null, tab: "" }; };
 F.kept = {}; const prefs = { get: async (k) => F.kept[k], set: async (k, v) => { F.kept[k] = JSON.parse(JSON.stringify(v)); return { ok: true }; } };
-F.open = () => { if (set) set.destroy(); set = viewSet(document.getElementById("set"), studentList, { hist: (h) => { F.hist = h; }, sign: () => ({ place: "예시 1관", name: "예시 사용자" }), notice: toast, prefs: F.keep ? prefs : undefined, go: (l) => { location.hash = "#/" + (l.row ? encodeURIComponent(l.row) : ""); } }); F.set = set; set.show(here()); return set.menu.ready(0).then(() => { F.tbl = set.menu.table(0); F.spec = studentList; /* 탭 조건을 뺀 채(모두 보임)로 시험 — 탭은 F.tabs 를 켠 시험에서 */ if (!F.tabs) (document.querySelector(".pl-c.cut") || { click() {} }).click(); }); };
+F.open = () => { if (set) set.destroy(); set = viewSet(document.getElementById("set"), F.tabs ? studentList : Object.create(studentList, { cuts: { value: null } }), { hist: (h) => { F.hist = h; }, sign: () => ({ place: "예시 1관", name: "예시 사용자" }), notice: toast, prefs: F.keep ? prefs : undefined, go: (l) => { location.hash = "#/" + (l.row ? encodeURIComponent(l.row) : ""); } }); F.set = set; set.show(here()); return set.menu.ready(0).then(() => { F.tbl = set.menu.table(0); F.spec = studentList; /* 탭 조건을 뺀 채(모두 보임)로 시험 — 탭은 F.tabs 를 켠 시험에서 */ }); };
 window.addEventListener("hashchange", () => set.show(here())); F.open();
 </script></body></html>`;
 const server = http.createServer(async (q, r) => {
