@@ -151,6 +151,14 @@ function pickRow(s, r) {
   return { s: shut(Object.assign({}, n, { val: x.v })), fx: fx.concat(FX_BACK) };
 }
 
+/* 열린 칸 위쪽의 값을 누름 = 그 값만 뺌(대표 261224). 여럿일 때만 — 하나 고르기는 다른 값을 고르면 바뀌고, 상태처럼 비울 수 없는 칸이 있음 */
+function dropOne(s, i) {
+  if (!s.open || !s.multi || s.ro || !(i in s.val)) return { s, fx: [] };
+  const x = s.opts.find((y) => y.v === s.val[i]); if (x && x.off) return { s, fx: x.tip ? [{ t: 'notice', text: x.tip }] : [] };
+  const v = s.val.filter((_, n) => n !== i);
+  return { s: Object.assign({}, s, { val: v }), fx: [{ t: 'save', v: v.slice() }].concat(findOn(s) ? [{ t: 'focus', to: 'find' }] : []) };
+}
+
 const linkedOf = (s, v) => { const x = s.opts.find((y) => y.v === str(v)); return !!x && !!(x.kind || x.mark); };   /* 다른 자료를 가리키는 줄 */
 /* 끌어 순서 바꾸기: v 줄을 to 줄 자리로. 고정 첫 값 · 목록에 없는 값은 못 옮긴다 */
 function moveRow(s, v, to) {
@@ -220,7 +228,7 @@ function onKey(s, ev) {
 }
 
 /* ev = { type:'key', key, ctrl, shift, composing } | { type:'input', text }(찾기 칸 글 전체) | { type:'open', text? } | { type:'toggle' }(칸 누름)
-        | { type:'pick', v } | { type:'pick', key }(줄 누름 — view 줄의 key) | { type:'move', v, to }(끌어 놓음) | { type:'menu', v, text }(⋯ 판 열기 · 닫기) | { type:'color', c }(⋯ 판에서 색 고름) | { type:'off' }(⋯ 판의 사용 중지) | { type:'remove' }(⋯ 판의 삭제) | { type:'opts', opts, from, to }(선택지가 바뀜) | { type:'blur' } */
+        | { type:'pick', v } | { type:'pick', key }(줄 누름 — view 줄의 key) | { type:'drop', i }(위쪽의 i째 값 누름 = 뺌) | { type:'move', v, to }(끌어 놓음) | { type:'menu', v, text }(⋯ 판 열기 · 닫기) | { type:'color', c }(⋯ 판에서 색 고름) | { type:'off' }(⋯ 판의 사용 중지) | { type:'remove' }(⋯ 판의 삭제) | { type:'opts', opts, from, to }(선택지가 바뀜) | { type:'blur' } */
 export function on(s, ev) {
   ev = ev || {};
   switch (ev.type) {
@@ -238,6 +246,7 @@ export function on(s, ev) {
       const R = rowsOf(s), key = ev.key != null ? str(ev.key) : (ev.all ? 'all' : null);
       return pickRow(s, key != null ? R.find((r) => r.key === key) : R.find((r) => r.type === 'opt' && !r.rec && r.x.v === str(ev.v)) || R.find((r) => r.type === 'opt' && r.x.v === str(ev.v)));
     }
+    case 'drop': return dropOne(s, ev.i);
     case 'move': return moveRow(s, ev.v, ev.to);
     case 'menu': return menuTo(s, ev);
     case 'color': { const x = s.opts.find((y) => y.v === s.menu); return { s, fx: x && x.c !== ev.c ? [{ t: 'edit', v: x.v, c: ev.c }] : [] }; }
