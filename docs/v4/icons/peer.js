@@ -1,8 +1,8 @@
 // 칸에 있는 다른 직원 — 그 사람 색 테두리와 모서리의 얼굴(상단바 얼굴과 같은 색), 입력 중이면 연한 바탕과 얼굴 옆 「입력 중」. 표 칸과 정보 줄이 같이 씀(놓는 자리가 position 을 가짐)
 //   peerHtml([{ name, edit }] 입력 중인 사람 먼저) → 글(없으면 "")
 // 결정: 서버 저장소 docs/결정/화면/칸에-보이는-접속자.md
-import { css, style } from "../core/dom.js?v=70982e8b";
-import { avatar, hueOf } from "./avatar.js?v=70982e8b";
+import { css, style } from "../core/dom.js?v=d7a417d5";
+import { avatar, hueOf } from "./avatar.js?v=d7a417d5";
 const peerCss = css`
 .pr{position:absolute;inset:var(--칸선,0);z-index:var(--층-겹침);box-shadow:inset 0 0 0 var(--선-1) var(--bg);pointer-events:none}
 .pr.on{background:color-mix(in srgb,var(--bg) 7%,transparent)}

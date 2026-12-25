@@ -1,11 +1,11 @@
 // 메뉴 구성의 실행(acts) → 줄 메뉴의 일(view/page.js jobs). 어느 메뉴인지 모른다.
 //   actJobs(L, { STU 줄(server/rows.mjs), call 창구, H 물을 창의 재료(form.js), branch() 지금 관 }) → [일]. 일 = page.js 의 일 + { fits(줄) 그 줄에 맞는가, many 여러 줄도, danger 빨간 글, more 목록이 바뀔 수 있어 뒤에 다시 읽음, open(o) 물을 칸이 있으면 창을 엶 }
-//     하는 일은 하나: set 칸 값(되돌리기 됨) · op 창구 말(줄마다 한 번 · 되돌리기 없음 — make { table, as, set } 가 있으면 물은 값으로 그 표에 하나를 먼저 만들어 그 id 를 as 로 같이 보냄) · add 딸린 줄 추가(되돌리기 = 휴지통) · drop 딸린 줄 휴지통(되돌리기 됨) · copy [열] 그 열들을 그대로 옮긴 새 줄(물은 칸이 덮어씀 · 되돌리기 = 휴지통)
+//     하는 일은 하나: set 칸 값(되돌리기 됨) · turn 후보 가운데 다음 값(되돌리기 됨) · op 창구 말(줄마다 한 번 · 되돌리기 없음 — make { table, as, set } 가 있으면 물은 값으로 그 표에 하나를 먼저 만들어 그 id 를 as 로 같이 보냄) · add 딸린 줄 추가(되돌리기 = 휴지통) · drop 딸린 줄 휴지통(되돌리기 됨) · copy [열] 그 열들을 그대로 옮긴 새 줄(물은 칸이 덮어씀 · 되돌리기 = 휴지통)
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 160 · 161
-import { condOf } from "../core/cond.mjs?v=70982e8b";
-import { ymd } from "../core/span.mjs?v=70982e8b";
-import { cellText, idsOf, say } from "../server/rows.mjs?v=70982e8b";
-import { askForm } from "./form.js?v=70982e8b";
+import { condOf } from "../core/cond.mjs?v=d7a417d5";
+import { ymd } from "../core/span.mjs?v=d7a417d5";
+import { cellText, idsOf, say } from "../server/rows.mjs?v=d7a417d5";
+import { askForm } from "./form.js?v=d7a417d5";
 
 export function actJobs(L, X) {
   const { STU, call } = X, text = (row) => (k) => cellText(STU.cell(row, k)), send = (op) => Promise.resolve(call(op)).then((r) => r || { ok: false, why: "net" }, () => ({ ok: false, why: "net" }));
@@ -21,6 +21,16 @@ export function actJobs(L, X) {
       async run(rows, x) {
         const V = Object.assign({}, a.set, x.t), list = rows.flatMap((row) => Object.entries(V).map(([col, v]) => ({ row, col, was: STU.val(row, col), v: v == null ? "" : v === "true" ? true : v === "false" ? false : v }))), r = await STU.save(list), lost = new Set((r.lost || []).map((n) => list[n].row)), n = rows.length - (r.ok ? 0 : lost.size);
         return n ? { ok: true, items: list.filter((q) => !lost.has(q.row)), n, say: r.ok ? "" : r.why } : r;
+      },
+      back: (items, rows, undo) => STU.save(items.map((q) => ({ row: q.row, col: q.col, v: undo ? q.was : q.v })), undo) }),
+    /* turn { op, by, now, days, col } — 창구가 준 후보(days) 가운데 지금 값(now) 다음 것을 col 에 적음. 끝이면 처음으로(과제 제출일 '조정' — 서버 저장소 docs/결정/제품/과제-제출일-자동-조정.md). 되돌리기 됨 */
+    turn: (a) => ({ icon: "check", numbers: false, more: true,
+      async run(rows) {
+        const T = a.turn, list = [], why = [];
+        for (const row of rows) { const r = await send({ op: T.op, [T.by]: row.slice(4) }); if (!r.ok) { why.push(say(r.why)); if (r.why === "net") break; continue; } const D = r[T.days] || [], v = D[(D.indexOf(r[T.now]) + 1) % (D.length || 1)]; if (v) list.push({ row, col: T.col, was: STU.val(row, T.col), v }); else why.push(T.none || "고를 날이 없습니다"); }
+        if (!list.length) return { ok: false, why: why[0] };
+        const r = await STU.save(list), lost = new Set((r.lost || []).map((n) => list[n].row)), n = list.length - (r.ok ? 0 : lost.size);
+        return n ? { ok: true, items: list.filter((q) => !lost.has(q.row)), n, say: r.ok ? (why.length ? "못 한 것 " + (rows.length - n) + " · " + why[0] : "") : r.why } : r;
       },
       back: (items, rows, undo) => STU.save(items.map((q) => ({ row: q.row, col: q.col, v: undo ? q.was : q.v })), undo) }),
     op: (a) => ({ icon: a.make ? "plus" : "check", numbers: true, more: true,

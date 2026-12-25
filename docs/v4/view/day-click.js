@@ -1,7 +1,7 @@
 // 달력의 날짜 칸(빈 곳)을 누름 = 그 날짜로 — 두 번 누르기(그 날짜에 추가)와 끌기는 그대로
 //   dayClick(box, { quiet() 판이 열려 있는가(그때 누름은 판을 닫는 누름), twice() 두 번 누를 일이 있는가, go(날짜) }) → 떼는 함수
 // 결정: 서버 저장소 docs/결정/화면/캘린더-날짜-칸은-하루-보기.md
-import { css, style } from "../core/dom.js?v=70982e8b";
+import { css, style } from "../core/dom.js?v=d7a417d5";
 const dayCss = css`
 .dc .cx:not(.week) .cx-c{cursor:pointer}
 `;

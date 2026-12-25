@@ -5,16 +5,16 @@
 //     by 가 없으면 주인 없는 목록(설정 › 옵션의 청구 항목 · 휴가 종류) · more = 고칠 때만 있는 칸 · quiet = 줄에는 안 적는 열 · add.last = 새 줄을 맨 뒤에 놓는 순서 칸 · drop 'gone' = 휴지통 없이 삭제(먼저 묻고, 쓰는 곳이 있으면 서버가 거절)
 //     why = 고치는 곳이 다른 메뉴인 목록에서 칸을 누르면 알릴 글
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 160 · 161(subs) · 208(mine)
-import { dayOf } from "../core/span.mjs?v=70982e8b";
-import { dropAsk } from "../inputs/pick-board/draw.js?v=70982e8b";
-import { sizeText } from "../inputs/file/logic.mjs?v=70982e8b";
-import { openFile, pickFile, putFile } from "../server/files.js?v=70982e8b";
-import { CODEC, cellText, onTouch, say } from "../server/rows.mjs?v=70982e8b";
-import { shared, sideRows } from "../server/side-rows.mjs?v=70982e8b";
-import { columns } from "./fields.mjs?v=70982e8b";
-import { askForm } from "./form.js?v=70982e8b";
-import { matesOf } from "./mates.js?v=70982e8b";
-import { twins } from "./twins.mjs?v=70982e8b";
+import { dayOf } from "../core/span.mjs?v=d7a417d5";
+import { dropAsk } from "../inputs/pick-board/draw.js?v=d7a417d5";
+import { sizeText } from "../inputs/file/logic.mjs?v=d7a417d5";
+import { openFile, pickFile, putFile } from "../server/files.js?v=d7a417d5";
+import { CODEC, cellText, onTouch, say } from "../server/rows.mjs?v=d7a417d5";
+import { shared, sideRows } from "../server/side-rows.mjs?v=d7a417d5";
+import { columns } from "./fields.mjs?v=d7a417d5";
+import { askForm } from "./form.js?v=d7a417d5";
+import { matesOf } from "./mates.js?v=d7a417d5";
+import { twins } from "./twins.mjs?v=d7a417d5";
 
 const RO = "여기서는 보기만 합니다", KIND = [[/_on$|_date$|_(start|end)$/, "날짜"], [/_month$/, "달"], [/_at$/, "날짜시각"]];
 export function partList(key, P, X) {
