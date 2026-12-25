@@ -1,6 +1,6 @@
 // 교차표로 세우기 — 줄 목록을 '줄 축 × 열 축'으로 모으는 계산만(그리기 없음). 어느 메뉴인지 모른다.
 //   열 선언 = 표의 열 { key, label, input, kind, multi, link, who, lead, owner(첫 열이 다른 자료인가) … }
-//   isDay(열) · canAxis(열) 줄 · 열에 놓을 수 있는가(고르기 · 이어진 값 · 사람 · 날짜, 제목은 뺌) · canValue(열) 칸 값에 놓을 수 있는가(값 하나 고르기 · 숫자 · 체크)
+//   isDay(열) · canAxis(열) 줄 · 열에 놓을 수 있는가(고르기 · 이어진 값 · 사람 · 날짜, 글로 적는 제목은 뺌 — 첫 열이 이어진 값(출결의 학생)이면 됨) · canValue(열) 칸 값에 놓을 수 있는가(값 하나 고르기 · 숫자 · 체크)
 //   axesOf(열들, 힌트(cut = 탭이 이미 거른 열 — 처음 값에서 뺌), 저장한 것, 기간이 있는가) → { y, x, v 칸 값(없으면 "" = 개수), unit 일 · 주 · 달, blank 빈 날도 보임, sum 합계 } — 저장한 것이 틀리면 처음 값. 줄 · 열이 될 것이 둘이 안 되면 null
 //   term(단위, 날, n) → { unit, from, to, label } 메뉴에 기간이 없을 때 스스로 넘기는 기간(n = 몇 기간 앞뒤)
 //   put(지금, 자리, 열) → 새 자리(줄 · 열에 같은 열을 고르면 서로 맞바꿈)
@@ -12,7 +12,7 @@
 import { span, step } from "../core/span.mjs";
 const NUM = ["숫자", "금액", "단위"];
 export const isDay = (c) => (c.input === "날짜" || String(c.kind || "").startsWith("날짜")) && c.kind !== "시각", isNum = (c) => (c.input || "글") === "글" && NUM.includes(c.kind);
-export const canAxis = (c) => !c.loose && !c.extra && (c.lead === true ? !!c.owner : c.input === "고르기" || !!c.link || !!c.who || isDay(c)), canValue = (c) => c.lead !== true && ((c.input === "고르기" && !c.multi && !c.link && !c.who) || isNum(c) || c.input === "체크");
+export const canAxis = (c) => !c.loose && !c.extra && (c.lead === true ? !!c.owner || !!c.link || !!c.who : c.input === "고르기" || !!c.link || !!c.who || isDay(c)), canValue = (c) => c.lead !== true && ((c.input === "고르기" && !c.multi && !c.link && !c.who) || isNum(c) || c.input === "체크");
 /* 메뉴가 기간을 넘기지 않을 때 교차표가 스스로 넘기는 기간: 일 = 한 달 · 주 = 한 분기 · 달 = 한 해 */
 export function term(unit, day, n = 0) {
   if (unit === "달") { const r = span("year", step("year", day, n)); return Object.assign({ unit: "year" }, r, { label: r.from.slice(0, 4) + "년" }); }
