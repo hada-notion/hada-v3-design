@@ -1,8 +1,8 @@
 // 알림 띠(토스트) — 화면 아래 가운데에 한 줄. toast(글, 되돌리는 함수, 누르는 글) → { again(), rest() 앞 글과 [되돌리기]를 빼고 누르는 글만 남김, close() }. 3초 뒤 사라짐 · 되돌리는 함수가 있으면 [되돌리기] 단추가 붙고 5초
 //   누르는 글 = { text() → 글(다 끝났으면 ""), go() 누르면 할 일 }: 글이 남아 있는 동안 저절로 사라지지 않고, 닫거나 again() 때 글이 비면 사라짐(결과 한 줄의 '고칠 칸 4개')
 // 원본: 띠 모양 = tools/menus/parts/core/02-markup.txt 560줄(알림 띠 ntOn) · 띠의 자리 · 떠오름 = tools/build-app.cjs TOAST_CSS · 속 글 = tools/app/gate-parts.js GP.toast
-import { css, esc, style } from "../core/dom.js?v=2cb66b96";
-import { icon } from "../icons/icon.js?v=2cb66b96";
+import { css, esc, style } from "../core/dom.js?v=0d469f37";
+import { icon } from "../icons/icon.js?v=0d469f37";
 const toastCss = css`
 .toast{position:fixed;left:50%;bottom:var(--간격-28);z-index:var(--층-알림);transform:translate(-50%,var(--간격-칸여백));display:flex;align-items:center;gap:var(--간격-칸여백);height:var(--크기-40);box-sizing:border-box;padding:0 var(--간격-기본) 0 var(--간격-묶음);border-radius:var(--모서리-4);background:var(--회색-9);color:var(--회색-1);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);font-family:var(--글꼴-기본);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity var(--시간-보통),transform var(--시간-보통)}
 .toast>span{padding-right:var(--간격-칸여백)}

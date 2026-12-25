@@ -6,7 +6,7 @@
 //     W = 구성의 weekly { period [시작 열, 끝 열], twin, filters [열 | { name, view, row, by }] } · h = { val(줄, 열) 보이는 글, id(줄) → 서버 id, at(받아 둔 줄, 칸), all(보기) → 받아 둔 줄들, field(열) → 항목 구성, week() → { from, to } }
 //   carried(W, field, 짝 메뉴의 항목들) → [{ key 이쪽 열, col 짝의 열, name, from 이어진 것이면 그 필터 }] — 제목 스위치로 오갈 때 고른 값이 따라갈 칩
 // 정한 것: 서버 저장소 docs/결정/화면/시간표-한-주-캘린더.md
-import { dayOf, step, weekday, ymd } from "../core/span.mjs?v=2cb66b96";
+import { dayOf, step, weekday, ymd } from "../core/span.mjs?v=0d469f37";
 const DAYS = "일월화수목금토", SEASON = "시즌목록", OF = { "직원/직원 목록": "직원목록" }, viewOf = (f) => f.pick || OF[f.link];   /* 읽기만 하는 칸(강사)은 가리키는 메뉴의 보기에서 고름 */
 const over = (a, b, w) => (!a || a <= w.to) && (!b || b >= w.from);
 export function daysOn(W, val, row, w) {
@@ -24,7 +24,7 @@ export function linked(h, f) {
     memo = { L, k, M }; return M;
   }
   const of = (row) => [...(map().get(h.id(row)) || new Map())];
-  return { key: f.name, name: f.name, opts: () => named(all().filter((x) => !h.has || h.has(h.at(x, f.row))).map((x) => [h.at(x, f.by), h.at(x, who)])), ids: (row) => of(row).map((x) => x[0]).join(", "), names: (row) => of(row).map((x) => x[1]).join(", ") };
+  return { key: f.name, name: f.name, opts: () => named(all().filter((x) => !h.has || h.has(h.at(x, f.row))).map((x) => [h.at(x, f.by), h.at(x, who)])).map((o) => Object.assign(o, (h.more && h.more(f, o.v)) || {})),   /* face = 그 보기의 표지 · 흐린 글(학생 = 학교 학년) */ ids: (row) => of(row).map((x) => x[0]).join(", "), names: (row) => of(row).map((x) => x[1]).join(", ") };
 }
 /* [[id, 이름]] → 이름 차례의 선택지 */
 export const named = (L) => [...new Map(L)].filter((x) => x[0]).sort((a, b) => a[1].localeCompare(b[1], "ko")).map(([v, t]) => ({ v, t, c: "없음" }));
