@@ -18,7 +18,6 @@ const partCss = css`
 .pn.xp{overflow:hidden;padding-top:var(--간격-칸여백)}
 .pv-tab .xp{padding-right:var(--간격-틀)}
 .xp>.pd{padding:0 0 var(--간격-기본);margin:0}
-.xp-b{align-self:flex-start;box-sizing:border-box;max-width:100%;min-height:0;overflow:auto;border:var(--선-구분)}   /* 둘레선은 굴리는 틀에 — 표가 좁으면 표만큼만 */
 .xp-in{position:fixed;z-index:var(--층-겹침-위);min-width:var(--크기-120);height:var(--크기-36);background:var(--회색-1)}
 `;
 const md = (d) => +d.slice(5, 7) + "." + +d.slice(8), today = () => ymd(new Date()), MOVE = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }, NONE = "비어 있음";
@@ -54,7 +53,7 @@ export function crossPart(box, o) {
   const legend = (act) => (!G.letter ? "" : keys(G.opts.map((v) => [chip(G.P.v, v, markOf(v, G.opts, G.K)), v]), act && "아이콘 바꾸기"));
   function html(rows, S) {
     const w = box.querySelector(".xp-b"); if (w) was = [w.scrollLeft, w.scrollTop]; G = gather(rows, S); if (!G || (!rows.length)) return "";
-    return (G.N ? spanNav({ unit: G.N.unit, label: G.N.label }) : "") + '<div class="xp-b">' + tableHtml(S) + "</div>" + legend(true);
+    return (G.N ? spanNav({ unit: G.N.unit, label: G.N.label }) : "") + '<div class="cr-f xp-b">' + tableHtml(S) + "</div>" + legend(true);
   }
   /* 굴린 자리는 그대로. 다른 기간 · 다른 축이면 오늘 열이 가운데로 */
   function after() { const w = box.querySelector(".xp-b"); if (!w || !G) return; const key = [G.P.y, G.P.x, G.P.unit, G.N ? G.N.from : (o.span() || {}).from].join("|"), now = w.querySelector("thead .now"); if (key === seen && was) [w.scrollLeft, w.scrollTop] = was; else w.scrollLeft = now ? now.offsetLeft - w.clientWidth / 2 : 0; seen = key; }

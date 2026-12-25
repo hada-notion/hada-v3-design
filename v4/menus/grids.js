@@ -17,7 +17,7 @@ export const GRIDS = {
     const own = h.branch(), free = h.edits && !!cut && !!own;   /* 지도는 관 × 과목마다 하나 — 고치기도 그 하나를 볼 때만 */
     const axis = (view, no) => h.lists(view).filter((x) => (!cut || h.at(x, "과목") === cut) && (!own || h.at(x, "관id") === own)).sort((a, b) => h.at(a, "순서") - h.at(b, "순서")).map((x, i) => ({ k: x.row, t: (no ? i + 1 + ". " : "") + h.at(x, "이름"), s: cut ? "" : h.at(x, "과목") }));
     const ys = axis("코스목록"), xs = axis("단계목록", true), at = new Map(rows.map((row) => [h.id(row, "코스id") + "|" + h.id(row, "단계id"), row])); if (!free && (!ys.length || !xs.length)) return "";
-    return crossHtml({ more: free ? { x: "+ 단계", y: "+ 코스" } : null, name: "과목 지도", wide: true, corner: "코스", say: [cut && cut + " 지도", "코스 " + ys.length, "단계 " + xs.length, ys.length && xs.length ? "칸 " + ys.reduce((n, y) => n + xs.filter((x) => at.has(y.k + "|" + x.k)).length, 0) + "/" + ys.length * xs.length + " 채움" : "코스와 단계를 추가하면 칸에 교재를 넣을 수 있습니다"].filter(Boolean).join(" · "), ys, xs, cell: (y, x) => { const row = at.get(y.k + "|" + x.k); return row ? card(row, h.val(row, "라이브러리"), [h.val(row, "전체단원") && h.val(row, "전체단원") + h.val(row, "단위"), "클래스 " + (h.val(row, "클래스수") || 0) + "곳"].filter(Boolean).join(" · ")) : free ? blank(y.k + "|" + x.k, "+ 교재") : ""; } });
+    return crossHtml({ more: free ? { x: "+ 단계", y: "+ 코스" } : null, name: "과목 지도", live: true, wide: true, frame: true, corner: "코스", say: [cut && cut + " 지도", "코스 " + ys.length, "단계 " + xs.length, ys.length && xs.length ? "칸 " + ys.reduce((n, y) => n + xs.filter((x) => at.has(y.k + "|" + x.k)).length, 0) + "/" + ys.length * xs.length + " 채움" : "코스와 단계를 추가하면 칸에 교재를 넣을 수 있습니다"].filter(Boolean).join(" · "), ys, xs, cell: (y, x) => { const row = at.get(y.k + "|" + x.k); return row ? card(row, h.val(row, "라이브러리"), [h.val(row, "전체단원") && h.val(row, "전체단원") + h.val(row, "단위"), "클래스 " + (h.val(row, "클래스수") || 0) + "곳"].filter(Boolean).join(" · ")) : free ? blank(y.k + "|" + x.k, "+ 교재") : ""; } });
   },
   /* 클래스마다 한 부(대표 261225 "클래스별로 한부씩"). 줄 = 학생(id로 — 이름이 같은 다른 학생은 따로, 이름 옆에 학년 · 학교) · 열 = 그 클래스의 수업이 있는 날 · 칸 = 결과의 아이콘 또는 첫 글자(하루 여럿이면 여럿) · 끝 열과 끝 줄 = 결과마다 센 수 */
   "출석부": (h) => {
@@ -26,7 +26,7 @@ export const GRIDS = {
     function sheet(rows, res, tw, K) {
       const C = new Map(), key = (y, x) => y + "|" + x, Y = new Map(rows.map((row) => [who(row), h.val(row, "학생")])); rows.forEach((row) => { const k = key(who(row), day(h.val(row, "날짜"))); C.set(k, (C.get(k) || []).concat(row)); });
       const n = (L, v) => L.filter((r) => h.val(r, "결과") === v).length || "", ys = [...Y].map(([k, name]) => ({ k, t: name + (tw.has(k) ? " · " + tw.get(k) : "") })).sort((a, b) => a.t.localeCompare(b.t, "ko")), days = uniq(rows.map((r) => day(h.val(r, "날짜")))).sort();
-      return { n: ys.length, html: crossHtml({ name: "출석부", corner: "학생", ys, xs: days.map((d) => ({ k: d, t: String(+d.slice(6, 8)), s: DAYS[(date(d) + 6) % 7], hue: hue(d) })),
+      return { n: ys.length, html: crossHtml({ name: "출석부", live: true, low: true, corner: "학생", ys, xs: days.map((d) => ({ k: d, t: String(+d.slice(6, 8)), s: DAYS[(date(d) + 6) % 7], hue: hue(d) })),
         cell: (y, x) => (C.get(key(y.k, x.k)) || []).map((r) => { const v = h.val(r, "결과"); return face(v, [h.val(r, "수업"), v || "아직 없음"].filter(Boolean).join(" · "), K); }).join(""),
         ends: res.map((v) => ({ t: v, at: (y) => n(rows.filter((r) => who(r) === y.k), v) })), foot: res.map((v) => ({ t: v, at: (x) => n(rows.filter((r) => day(h.val(r, "날짜")) === x.k), v) })) }) };
     }

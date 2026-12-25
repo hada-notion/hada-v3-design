@@ -13,3 +13,6 @@ test('soon: 오늘부터 n일 안(양 끝 포함) · over: 다른 열보다 큰 
   const m = cond({ col: '날', soon: 14 }, '2026-12-23'); assert.deepEqual(['2026.12.23', '2027-01-06', '2027-01-07', '2026-12-22', ''].map((날) => m(get({ 날 }))), [true, true, false, false, false]);
   const o = cond({ col: '가', over: '나' }); assert.deepEqual([['12', '10'], ['10', '10'], ['1,200', '300'], ['5', ''], ['', '3']].map(([가, 나]) => o(get({ 가, 나 }))), [true, false, true, false, false]);
 });
+test('any: 하나라도 맞으면 맞음(정리 필요 = 과목 · 분량 · 단위 중 빈 것)', () => {
+  const m = condOf({ any: [{ col: '과목', has: false }, { col: '분량', has: false }] }); assert.deepEqual([['수학', '12'], ['', '12'], ['수학', ''], ['', '']].map(([과목, 분량]) => m(get({ 과목, 분량 }))), [false, true, true, true]);
+});
