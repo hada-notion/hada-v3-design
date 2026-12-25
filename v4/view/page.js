@@ -828,7 +828,7 @@ export function page(box, o, hk) {
     return calPart(el, { drag: D, add: () => addRow(i), rows, cols: slotCols(i), noun: L.noun, kind, lead: leadOf(t), free: L.free, day: L.free ? () => isoDay(new Date()) : sp && sp.day, event, value: (row, k) => String(shown(L, t.colOf[k], row) || ""), week: (S) => { if ((S.slots || {}).way !== TABLE) return null; const k = rowNow(i, S.slots), c = k && slotCols(i).find((x) => x.key === k), names = c ? optsOf(t)(k) : null; return { corner: c ? c.label : "", of: (e) => partsOf(i, e.id, k), names: (names || []).map((x) => (x && typeof x === "object" ? x.v : x)).filter((v) => rows.some((r) => partsOf(i, r, k).includes(v))) }; }, fx: (f, e) => fx(i, f, e), onSel: onSel || ((sel) => moved(i, sel)), shape: onSel ? null : calSet, busy: () => !!P.pop, now: () => spanGo(0), start: dayAt, toDay: !onSel && !L.free && viewsOf(i).includes("주간") ? dayGo : null });
   }
   /* 칸의 값들(여럿이면 하나씩) */
-  const partsOf = (i, row, k) => { const c = T[i].colOf[k], v = String(shown(listOf(i), c, row) || ""); return (c.multi || c.link || c.who ? v.split(/, | · /) : [v]).map((x) => x.trim()).filter(Boolean); };
+  const partsOf = (i, row, k) => { const c = T[i].colOf[k], v = String(shown(listOf(i), c, row) || ""); return (c.multi || c.link || c.who ? v.split(c.at && !c.multi ? ", " : /, | · /) : [v]).map((x) => x.trim()).filter(Boolean); };   /* 이어진 자료 하나(id 칸이 있는 칸)의 이름 안 가운뎃점은 가르지 않음 — 수강학생 "학생 · 클래스" */
   /* 교차표 — 줄 축 · 열 축 · 칸 값은 숨기기에서, 날짜 단위는 레이아웃에서 고름 */
   function crossOf(i, el, kind, rows) {
     const t = T[i], L = listOf(i), sp = termAt(i), all = (k) => (optsOf(t)(k) || []).map((x) => (x && typeof x === "object" ? x : { v: x })), hue = t.colOf[L.hint.state], mine = (k) => cutting() && C[P.cut].col === k && C[P.cut].is;
