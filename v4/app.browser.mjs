@@ -1005,7 +1005,7 @@ await t('같은 속성은 어디서나 같은 얼굴: 학생 그림 = 상태 색
   eq(await page.locator(M + '.tb-row [data-ln]').count(), 6); await shot('same'); await page.locator(M + '.tb-row .pk-st').first().click(); await wait(); assert.match(await page.locator('.if-v.ln .in-t').first().evaluate((e) => getComputedStyle(e).textDecorationLine), /underline/); eq(await page.locator('.as .pk-dot').first().evaluate((e) => e.style.getPropertyValue('--bg')).catch(() => 'var(--파랑-5)'), 'var(--파랑-5)');
   await enter('?menus=all' + at('클래스', '시간표')); await ready(); await page.locator(M + '.tb-row [data-ci="0"]').first().click(); await wait();
   const pic = () => page.locator('.as-ic').evaluate((e) => e.getAttribute('style').match(/--bg:([^;]*)/)[1]); eq(await pic(), 'var(--칩-회색-바탕)');
-  await enter('?menus=all' + at('클래스', '수강학생')); await ready(); await page.locator(M + '.tb-row .pk-st').first().click(); await wait(); eq(await pic(), 'var(--칩-회색-바탕)'); await shot('owner');
+  await enter('?menus=all' + at('클래스', '수강학생')); await ready(); await page.locator(M + '.tb-row .pk-st').first().click(); await wait(); eq(await pic(), 'var(--파랑-1)', '첫 열이 학생이면 보조창 그림도 학생의 상태 색(대표 261225)'); await shot('owner');
 });
 
 await t('공통 말(판 160 · 161): 처음 정렬 · 빈 글 · 안내 · 칩 조건 · 줄 메뉴의 일 · 물을 창 · 조건에 맞는 항목만', async () => {
@@ -1464,8 +1464,8 @@ await t('겹친 수업: 읽히는 만큼만 나란히 두고 나머지는 +n개 
 });
 await t('이름이 같은 학생: 표 · 목록에서 학년이 붙음, 하나뿐이면 그대로 · 출결은 화살표로 옮겨도 보조창이 따라감', async () => {
   roll(); const m = menu('수업/출결'); m.follow = true; m.fields[0] = { ...m.fields[0], input: '고르기', at: '학생id', link: '학생/학생 목록', pick: '학생목록' }; m.title = '학생'; const T = F.DB['학생목록'].filter((x) => ['s1', 's2'].includes(x.row)); T.forEach((x, i) => { x.이름 = '예시 쌍둥'; x.학년 = ['중1', '고2'][i]; }); F.DB['출석목록'][0].학생 = F.DB['출석목록'][1].학생 = '예시 쌍둥';
-  await enter('?menus=all' + at('수업', '출결')); await page.waitForSelector(RW); await wait(500); await shot('twin-list'); eq((await txt(M + '.bd-t')).map((x) => x.replace(/\s+/g, ' ')), ['예시 쌍둥 · 중1', '예시 쌍둥 · 고2', '예시 셋']);
-  await page.locator(RW).first().click(); await page.waitForSelector('.as .as-t'); await wait(300); const who = () => page.locator('.as .as-t').first().innerText(); assert.match(await who(), /중1/); await page.keyboard.press('ArrowDown'); await wait(500); assert.match(await who(), /고2/); await page.keyboard.press('ArrowDown'); await wait(500); eq((await who()).trim(), '예시 셋'); await lay('표'); await wait(300); await shot('twin-table'); assert.match(await page.locator(M + '.tb').first().innerText().catch(() => page.locator(M).first().innerText()), /중1/); unroll();
+  await enter('?menus=all' + at('수업', '출결')); await page.waitForSelector(RW); await wait(500); await shot('twin-list'); eq((await txt(M + '.bd-t')).map((x) => x.replace(/\s+/g, ' ')), ['예시 쌍둥 · 중1', '예시 쌍둥 · 고2', '예시 셋하다중학교 중1'], '이름이 하나뿐이면 제목은 이름 그대로 + 옆에 흐린 학교 학년'); eq(await txt(M + '.bd-t .bd-n'), ['하다중학교 중1']);
+  await page.locator(RW).first().click(); await page.waitForSelector('.as .as-t'); await wait(300); const who = () => page.locator('.as .as-t').first().innerText(); assert.match(await who(), /중1/); await page.keyboard.press('ArrowDown'); await wait(500); assert.match(await who(), /고2/); await page.keyboard.press('ArrowDown'); await wait(500); eq((await who()).trim(), '예시 셋하다중학교 중1', '보조창 머리도 이름 + 흐린 학교 학년'); eq(await txt('.as .as-t .as-n'), ['하다중학교 중1']); await lay('표'); await wait(300); await shot('twin-table'); assert.match(await page.locator(M + '.tb').first().innerText().catch(() => page.locator(M).first().innerText()), /중1/); unroll();
 });
 await t('반차 = 오전 · 오후를 물음: 표에서 고르면 보조창에 그 칸 · 연차면 없음 · 추가 창은 고르는 칸이 한 번에 열림 · 감춘 칸의 값은 안 보냄', async () => {
   const pick = (key, name, o) => Object.assign({ key, name, section: '기본', seq: 1, input: '고르기' }, o); VIEW['휴가신청'] = 'leave_requests'; COLS.leave_requests = { 직원id: 'staff_id', 종류: 'kind_id', 시작일: 'starts_on', 반차구분: 'half_part' };
