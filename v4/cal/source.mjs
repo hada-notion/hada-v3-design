@@ -90,6 +90,7 @@ function fromAll(x, twin, slots, names, linked, many, crew) {
 /* 시간표에 이어진 학생들(읽은 때만) — 아직 줄이 없는 회차의 학생과 필터의 이름 */
 export const studentsOf = (got) => rowsOf(got[LINKS]).map((x) => { const at = get(x); return { slot: at("시간표id"), id: at("학생id"), name: at("학생"), from: dayOf(at("연결시작")), to: dayOf(at("연결끝")) }; }).filter((l) => l.id);
 /* 어느 캘린더든 전체 일정 하나(통합캘린더 + 자기 목록에만 있는 줄). 메뉴에 늘 거는 조건은 자기 목록의 줄에만 */
+export const PEOPLE = "학생목록";   /* 일정 제목 옆 학교 학년을 읽는 곳 */
 export function events(m, got, O, at = () => null) {
   const crew = crewNames(got), names = Object.fromEntries(rowsOf(got[CLASS]).map((x) => [x.row, plainText(x.cells["이름"])])), many = ((at(SLOT_HOME, true) || {}).named || {}).many, work = new Set(O.of(TAG["업무"]).concat(O.off(TAG["업무"])).map((o) => o.v)), list = (view) => rowsOf(got[view]).map((x) => fromList(view, TWIN[view], x, work, ((at(TWIN[view].home) || {}).look || {})["캘린더"], names, many)).filter((e) => e.from).map((e) => (view === "일정목록" ? Object.assign(e, { info: Object.assign({}, e.info, { 담당: crew(e.info.담당) }) }) : e));
   const twin = Object.fromEntries(Object.keys(TWIN).flatMap(list).map((e) => [e.id, e])), slots = new Map(rowsOf(got[SLOTS]).map((x) => [x.row, x])), links = studentsOf(got), linked = (id, day) => links.filter((l) => l.slot === id && (!l.from || l.from <= day) && (!l.to || l.to >= day)).map((l) => l.id), all = rowsOf(got[ALL]).map((x) => fromAll(x, twin, slots, names, linked, many, crew)).filter(Boolean), has = new Set(all.map((e) => e.id));
@@ -97,7 +98,9 @@ export function events(m, got, O, at = () => null) {
   const E = all.concat(TWIN[m.view] ? list(m.view).filter((e) => !has.has(e.id)) : []).filter(mine), T = tops(O).map((o) => o.v), of = kinds(O, E);
   /* 수업의 season = 그 시간표의 시즌 색 — 시즌이 없으면 회색 */
   const hue = Object.fromEntries(rowsOf(got[SEASON]).map((x) => [x.row, get(x)("색")])), season = (e) => hue[e.src.t === "timetables" ? slots.has(e.src.id) && get(slots.get(e.src.id))("시즌id") : e.cell("시즌id")] || MIXED;
-  return E.map((e) => Object.assign({}, e, e.top === "수업" && { season: season(e) }, { pri: T.indexOf(e.top) * 1000 + [...of(e.top).keys()].indexOf(subList(e)[0]) }));
+  /* 제목이 학생 이름인 일정 = 흐린 글 앞에 학교 학년(대표 261225 "어디든 학생이 나올 때는 … 학교학년 같이") — 학생 목록을 읽은 때만 */
+  const who = new Map(rowsOf(got[PEOPLE]).map((x) => [x.row, { name: get(x)("이름"), say: [get(x)("학교"), get(x)("학년")].filter(Boolean).join(" ") }])), noted = (e) => { const w = e.who && e.who.length === 1 && who.get(e.who[0]); return w && w.say && w.name === e.title ? { more: [w.say, e.more].filter(Boolean).join(" · ") } : null; };
+  return E.map((e) => Object.assign({}, e, noted(e), e.top === "수업" && { season: season(e) }, { pri: T.indexOf(e.top) * 1000 + [...of(e.top).keys()].indexOf(subList(e)[0]) }));
 }
 /* 고른 분류의 쓰는 세부 모두 + 지금 있는 것 */
 export function subsOf(O, E, picked) {

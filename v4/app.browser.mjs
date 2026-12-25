@@ -25,6 +25,7 @@ const reset = () => { F.spec = JSON.parse(SPEC); F.wait = {}; F.no = {}; F.GONE 
 let made = 0;
 const ans = (q) => {
   if (F.no[q.op]) return { ok: false, why: F.no[q.op] };
+  if (F.OPS && F.OPS[q.op]) return F.OPS[q.op](q);
   if (q.op === 'me') return { ok: true, role: '원장', admin: true, open: true, branch_names: F.BR };
   if (q.op === 'menuSpec') return { ok: true, menus: F.spec, ...(F.across ? { across: F.across } : {}) };
   if (q.op === 'viewPrefs') return { ok: true, prefs: Object.fromEntries(F.sent.filter((x) => x.op === 'setViewPref').map((x) => [x.place, x.value])) };
@@ -1029,6 +1030,16 @@ await t('공통 말(판 160 · 161): 처음 정렬 · 빈 글 · 안내 · 칩 �
   /* 조건에 안 맞는 항목은 보조창에 없음 */
   await enter(at('학교', '학교 목록')); await ready(); await wait(300); const side = async (n) => { await page.locator(M + '.tb-row', { hasText: n }).locator('[data-ci="0"]').click(); await wait(); return page.locator('.as .if-r:visible .if-l').allInnerTexts(); };
   await page.locator(M + '.tb-row').first().locator('[data-ci="0"]').click(); await page.keyboard.press('Space'); await wait(500); const url = m.fields.find((f) => f.key === 'URL').name; eq([(await side('하다중학교')).includes(url), (await side('하다초등학교')).includes(url)], [true, false]);
+});
+await t('줄 동작 turn(넘김 뒤 145): 창구가 준 후보 가운데 지금 값 다음 것 · 끝이면 처음으로 · 되돌리기 · 후보가 없으면 그 글', async () => {
+  const m = F.spec.flatMap((g) => g.menus).find((x) => x.key === '학교/학교 목록'), D = ['https://example.com/1', 'https://example.com/2', 'https://example.com/3'], sc = () => F.DB['학교목록'].find((x) => x.row === 'sc1'), was = { acts: m.acts, ready: m.ready, tabs: m.tabs, url: sc().URL };
+  Object.assign(m, { ready: true, tabs: [], acts: [{ key: 'due', name: '제출일 조정', many: true, turn: { op: 'homeworkDueDays', by: 'check', now: 'due', days: 'days', col: 'URL', none: '예시 고를 날 없음' } }] }); sc().URL = D[0]; let days = D; F.OPS = { homeworkDueDays: (q) => ({ ok: true, due: sc().URL, days }) };
+  await enter(at('학교', '학교 목록')); await ready(); await wait(400);
+  const go = async () => { await page.locator(M + '.tb-row', { hasText: '하다중학교' }).locator('[data-ci="0"]').click({ button: 'right' }); await wait(); await page.locator('.mn-b', { hasText: '제출일 조정' }).click(); await wait(600); return sc().URL; };
+  eq([await go(), await go(), await go()], [D[1], D[2], D[0]], '1 → 2 → 3 → 1'); eq(F.sent.filter((q) => q.op === 'homeworkDueDays').map((q) => q.check), ['sc1', 'sc1', 'sc1']);
+  await page.keyboard.press('Escape'); await page.locator(M + '.tb-row').first().locator('[data-ci="0"]').click(); await page.keyboard.press('Control+z'); await wait(600); eq(sc().URL, D[2], '되돌리기 = 앞 값'); await page.keyboard.press('Control+y'); await wait(600); eq(sc().URL, D[0], '다시 하기');
+  days = []; const n = F.sent.filter((q) => q.op === 'edits').length; await go(); eq(F.sent.filter((q) => q.op === 'edits').length, n, '후보가 없으면 안 적음'); assert.match((await txt('.toast')).join(), /예시 고를 날 없음/); await shot('turn');
+  delete F.OPS; Object.assign(m, { acts: was.acts, ready: was.ready, tabs: was.tabs }); sc().URL = was.url;
 });
 await t('전체 관: 관이 둘일 때만 · 메뉴는 across 만 · 숫자 = 합은 서버 것 · 빈 값은 빈칸 · 0 이 아닐 때만 색 · 누르면 그 관의 그 메뉴(조건 그대로) · 뒤로 · 새로 고침 · 직원학생은 관으로 묶음 · 읽기만', async () => {
   const ALL = '.ac-br[data-v="-1"]', cells = (o) => ({ cells: Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { v, src: null }])) }), who = () => page.locator('.ac-txt').first().innerText();
