@@ -1,6 +1,6 @@
 // 아이콘 부품 — 선 아이콘(svg)은 이 파일만 그린다. icon(길, 크기, 굵기) · 길은 PATH 이름 또는 path d 글.
 // 원본: 틀(project/Full.dc.html ▼틀:위 · ▼틀:채팅)과 입구(tools/build-app.cjs SI · I_LOCK · I_BOOK · I_BACK, tools/app/gate-parts.js)의 아이콘 길
-import { esc } from "../core/dom.js?v=d85efee4";
+import { esc } from "../core/dom.js?v=5b053134";
 export const PATH = {
   side: "M3 3h18v18H3zM9 3v18", back: "M19 12H5M12 19l-7-7 7-7", fwd: "M5 12h14M12 5l7 7-7 7",
   undo: "M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11", redo: "m15 14 5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13",
@@ -43,7 +43,7 @@ export const PATH = {
   docGrip: "M8.25 4.5h.01M15.75 4.5h.01M8.25 12h.01M15.75 12h.01M8.25 19.5h.01M15.75 19.5h.01",   /* 점 여섯(굵기 4.2 로 그림 — 16 크기에서 지름 2.8 점) */
   /* 학부모 보고서(v4/report) — 원본: docs/report 의 줄 아이콘 · 아래 탭 */
   book: "M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z", mail: "M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM3.5 6.5 12 13l8.5-6.5", card: "M5 6h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM3 10h18M7 15h4", star: "m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4l-5.2 2.7 1-5.8L3.5 9.2l5.9-.9z", ring: "M12 19a7 7 0 1 0 0-14 7 7 0 0 0 0 14z",
-  upload: "M12 16V5M7 10l5-5 5 5M5 19h14", image: "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM7 8.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0M21 15l-5-5L5 21", file: "M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM13 2v7h7",   /* 파일 · 사진 입력기(v4/inputs/file): 올리기 · 그림 파일 · 그 밖 파일 */
+  play: "M8 5v14l11-7z", upload: "M12 16V5M7 10l5-5 5 5M5 19h14", image: "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM7 8.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0M21 15l-5-5L5 21", file: "M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM13 2v7h7",   /* 파일 · 사진 입력기(v4/inputs/file): 올리기 · 그림 파일 · 그 밖 파일 */
 };
 export function icon(d, size, stroke, cls) {
   return '<svg' + (cls ? ' class="' + cls + '"' : "") + ' width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (stroke || 1.8) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + esc(PATH[d] || d) + '"></path></svg>';

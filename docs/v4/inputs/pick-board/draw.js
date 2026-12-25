@@ -12,19 +12,19 @@
 // 닫힌 모습: 상태(선택지의 dot) = 점 + 글자 · 옵션 = 색 칩(고정 10색 · 색 이름은 선택지의 c · '없음' = 글만) · 이어진 값(kind 나 표지 mark 가 있는 값 — 부르는 쪽이 하나만 줘도) = 표지 + 밑줄 글. 자리가 무엇인지 모른다.
 // 모양 원본: tools/parts/tpl/pick-rows.html(줄 높이 32 · 묶음 머리 · 방향키 자리 바탕 · ✓) · tools/menus/parts/opt-lib.js optChipCss(칩 24 · 좌우 8 · 모서리 6 · 12/600) · tools/menus/parts/core/04-js.txt OPTPAL0(10색)
 //   · tools/menus/parts/title-row.html 칸 목록 상자(안쪽 4 · 모서리 큰 · 팝오버 그림자 · 폭 320까지) · 찾기 칸 · 손잡이 · ✓ · ⋯ = 시안 Inputs ③(대표 261223). ⋯ 판의 색 줄 = 색 입력기와 같은 것
-import { css, esc, style } from "../../core/dom.js?v=d85efee4";
-import { ask } from "../../core/ask.js?v=d85efee4";
-import { place } from "../../core/pop.js?v=d85efee4";
-import { icon } from "../../icons/icon.js?v=d85efee4";
-import { linked } from "../../icons/rowicon.js?v=d85efee4";
-import { SCHOOL } from "../../icons/logos.js?v=d85efee4";
-import { people } from "../../icons/avatar.js?v=d85efee4";
-import { iconBoard } from "../icon-board/draw.js?v=d85efee4";
-import { colorInput } from "../color/draw.js?v=d85efee4";
-import { soft } from "../color/logic.mjs?v=d85efee4";
-import { ownOf } from "../color/own.mjs?v=d85efee4";
-import { faceCss } from "../face.js?v=d85efee4";
-import * as L from "./logic.mjs?v=d85efee4";
+import { css, esc, style } from "../../core/dom.js?v=5b053134";
+import { ask } from "../../core/ask.js?v=5b053134";
+import { place } from "../../core/pop.js?v=5b053134";
+import { icon } from "../../icons/icon.js?v=5b053134";
+import { linked } from "../../icons/rowicon.js?v=5b053134";
+import { SCHOOL } from "../../icons/logos.js?v=5b053134";
+import { people } from "../../icons/avatar.js?v=5b053134";
+import { iconBoard } from "../icon-board/draw.js?v=5b053134";
+import { colorInput } from "../color/draw.js?v=5b053134";
+import { soft } from "../color/logic.mjs?v=5b053134";
+import { ownOf } from "../color/own.mjs?v=5b053134";
+import { faceCss } from "../face.js?v=5b053134";
+import * as L from "./logic.mjs?v=5b053134";
 
 export const pickCss = css`
 .pk{border-radius:var(--모서리-4);box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-붙임);min-width:0;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);outline:none;cursor:pointer;font-size:var(--글자-14);color:var(--회색-9)}
@@ -45,6 +45,8 @@ export const pickCss = css`
 /* 정보 줄처럼 높이가 늘어나는 자리 · 펼친 목록: 긴 이름을 자르지 않고 줄바꿈(대표 261223). 표 칸은 줄 높이가 정해져 있어 한 줄 */
 .pk.sz-m{padding-block:var(--간격-6)}
 .sz-m .pk-vals{flex-wrap:wrap}
+.pk.tight .av-n{position:absolute;width:var(--크기-1);height:var(--크기-1);overflow:hidden;clip-path:inset(50%)}
+.pk.tight .av-p:has(+.av-p){margin-right:var(--간격-붙임)}   /* 사람이 여럿이라 한 줄에 다 안 들어가면 동그라미만(대표 261225) — 이름은 올리면 보임, 고르는 동안은 이름 */
 .sz-m .pk-link,.pk-row .pk-link{white-space:normal;overflow-wrap:anywhere}
 .pk-pop{line-height:1.5;box-sizing:border-box;min-width:var(--pop-w);width:max-content;max-width:var(--크기-320);max-height:var(--크기-320);display:flex;flex-direction:column;gap:var(--간격-붙임);padding:var(--간격-붙임);background:var(--회색-1);border-radius:var(--모서리-4);box-shadow:var(--그림자-팝오버);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-9);cursor:default}
 .pk-find{flex:none;box-sizing:border-box;width:100%;height:var(--크기-32);margin:0;padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-4);outline:none;background:var(--바탕-종이);font:inherit;color:var(--회색-9);caret-color:var(--강조)}
@@ -124,6 +126,9 @@ export function pickInput(host, o, cb) {
   host.appendChild(box);
 
   const mode = () => (s.open ? "edit" : sel ? "sel" : "");
+  /* 사람들이 한 줄을 넘는가 — 이름을 모두 놓아 보고 정함 */
+  function fit() { const P = o.size === "칸" ? [] : [...box.querySelectorAll(".pk-vals>.av-p")]; box.classList.remove("tight"); const on = P.length > 1 && !s.open && P[P.length - 1].offsetTop > P[0].offsetTop; box.classList.toggle("tight", on); P.forEach((p) => { if (on) p.title = p.textContent.slice(p.firstChild.textContent.length); else p.removeAttribute("title"); }); }
+  let wide = 0; const sizes = new ResizeObserver(() => { if (box.clientWidth !== wide) { wide = box.clientWidth; fit(); } });
   function rowHtml(r) {
     const mk = r.type === "add" || r.type === "make";
     return (r.head ? '<div class="pk-hd" role="presentation">' + esc(r.head) + "</div>" : "")
@@ -134,6 +139,7 @@ export function pickInput(host, o, cb) {
       + (r.on ? '<span class="pk-ck">' + icon("check", IC_S, CK_W) + "</span>" : "")
       + (r.more && o.dots !== false ? '<button type="button" class="pk-more" tabindex="-1" data-mo="' + esc(r.v) + '" aria-haspopup="dialog" aria-expanded="' + (s.menu === r.v) + '" aria-label="' + esc(r.t) + ' 이름 · 색 바꾸기">' + icon("more", IC) + "</button>" : "") + "</div>";
   }
+  if (o.size !== "칸") sizes.observe(box);
   function paint() {
     if (dead) return;
     const v = L.view(s);
@@ -141,6 +147,7 @@ export function pickInput(host, o, cb) {
     box.setAttribute("aria-expanded", String(v.open));
     box.innerHTML = '<span class="pk-vals">' + (v.picked.length ? many(v.picked, o.link) : '<span class="pk-ph">' + esc(o.ph || "") + "</span>") + "</span>"
       + (v.open ? '<span class="pk-ic">' + icon("down", IC) + "</span>" : sel && v.icon ? '<span class="pk-ic" title="' + esc(v.iconTitle) + '">' + icon(v.icon === "계산" ? "calc" : "lock", IC) + "</span>" : "");
+    if (box.isConnected) fit();
     if (!v.open) { if (pop) { pop.remove(); pop = findEl = listEl = tail = menu = nameEl = null; } return; }
     if (!pop) {
       since = performance.now(); pop = document.createElement("div"); pop.className = "pk-pop" + (o.flat ? " flat" : "");
@@ -302,7 +309,7 @@ export function pickInput(host, o, cb) {
 
   return {
     el, send, value: () => val, view: () => Object.assign(L.view(s), { mode: mode() }),
-    destroy() {
+    destroy() { sizes.disconnect();
       if (dead) return; dead = true;
       Object.keys(H).forEach((k) => el.removeEventListener(k, H[k]));
       if (pop) pop.remove(); box.remove();

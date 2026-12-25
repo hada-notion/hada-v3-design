@@ -6,16 +6,17 @@
 //   표 칸을 조립하는 곳은 cell.js(닫힌 모습 + 줄 아이콘)
 //   idle(이름) = 표가 고른 칸에 놓고 키만 듣는 쉬는 입력 요소
 // 다른 입력기의 그리기 층이 생기면 여기에 한 줄 더하고, 화면 명세의 열 선언에서 input 만 바꾼다.
-import { N } from "../values/values.js?v=d85efee4";
-import { textInput, blank, textCell, textSay, textAlign } from "../inputs/text/draw.js?v=d85efee4";
-import { pickInput, pickCell, pickSay } from "../inputs/pick-board/draw.js?v=d85efee4";
-import { checkInput, checkCell } from "../inputs/check/draw.js?v=d85efee4";
-import { dateInput } from "../inputs/date-board/draw.js?v=d85efee4";
-import { textMax } from "../inputs/date-board/logic.mjs?v=d85efee4";
-import { longText, longCell } from "../inputs/long-text/draw.js?v=d85efee4";
-import { colorInput, colorCell } from "../inputs/color/draw.js?v=d85efee4";
-import { fileInput, fileCell, fileSay } from "../inputs/file/draw.js?v=d85efee4";
-import { crop } from "../inputs/file/crop.js?v=d85efee4";
+import { N } from "../values/values.js?v=5b053134";
+import { textInput, blank, textCell, textSay, textAlign } from "../inputs/text/draw.js?v=5b053134";
+import { pickInput, pickCell, pickSay } from "../inputs/pick-board/draw.js?v=5b053134";
+import { checkInput, checkCell } from "../inputs/check/draw.js?v=5b053134";
+import { dateInput } from "../inputs/date-board/draw.js?v=5b053134";
+import { textMax } from "../inputs/date-board/logic.mjs?v=5b053134";
+import { longText, longCell } from "../inputs/long-text/draw.js?v=5b053134";
+import { docCell, docInput } from "../inputs/doc/draw.js?v=5b053134";
+import { colorInput, colorCell } from "../inputs/color/draw.js?v=5b053134";
+import { fileInput, fileCell, fileSay } from "../inputs/file/draw.js?v=5b053134";
+import { crop } from "../inputs/file/crop.js?v=5b053134";
 /* 파일 · 사진: 받은 파일을 열 선언의 up(파일, { photo, shrink, pct(0~100) }) → Promise{ ok, file 저장할 파일 값(사진 = { src }) | why } 로 올리고 그 답을 입력기에 돌려줌. 틀이 있는 사진(round · square)은 올리기 전에 자르기 창에서 맞춤 — 취소하면 앞 사진 그대로 */
 const WHOLE = new Map();   /* 잘라 올린 사진의 주소 → 고른 원래 그림 — 이 창을 닫기 전까지는 잘린 바깥까지 다시 맞출 수 있게(서버에는 자른 것만) */
 const files = (kind) => ({
@@ -41,5 +42,7 @@ export const INPUTS = {
   "파일": files("파일"),
   "사진": files("사진"),
 };
-export const inputOf = (c) => INPUTS[c.input || "글"];
+/* 긴 글 가운데 본문(열 선언의 doc) = 공용 편집기. 저장 값은 같은 글(마크다운) */
+const DOC = { open: docInput, cell: (c, v) => longCell(c, docCell(v)), say: (c, v) => docCell(v), w: N["크기-240"] };
+export const inputOf = (c) => (c.doc && c.input === "긴글" ? DOC : INPUTS[c.input || "글"]);
 export const idle = blank;

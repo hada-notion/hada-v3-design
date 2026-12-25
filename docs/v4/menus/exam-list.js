@@ -2,13 +2,13 @@
 //   examList(m 메뉴 구성, { call 창구 }) → 명세(server-list.js 와 같은 꼴). 줄 열쇠 = 'exam:학사일정/학년'
 //   어떤 시험 · 누가 응시하는가는 서버가 셈(schoolExams · examTakers) — 화면은 만들지 않고 점수만 적음(saveSchoolScore)
 // 정한 것: 서버 저장소 docs/결정/db/학교시험-자동-생성.md(대표 261209) · 등급은 1~5(대표 261209)
-import { ymd } from "../core/span.mjs?v=d85efee4";
-import { css, put, style } from "../core/dom.js?v=d85efee4";
-import { fillBoard } from "../cross/fill.js?v=d85efee4";
-import { seg, segCss } from "../page/seg.js?v=d85efee4";
-import { BRANCH } from "../server/branch.js?v=d85efee4";
-import { say } from "../server/rows.mjs?v=d85efee4";
-import { cuts } from "./fields.mjs?v=d85efee4";
+import { ymd } from "../core/span.mjs?v=5b053134";
+import { css, put, style } from "../core/dom.js?v=5b053134";
+import { fillBoard } from "../cross/fill.js?v=5b053134";
+import { seg, segCss } from "../page/seg.js?v=5b053134";
+import { BRANCH } from "../server/branch.js?v=5b053134";
+import { say } from "../server/rows.mjs?v=5b053134";
+import { cuts } from "./fields.mjs?v=5b053134";
 
 const examCss = css`
 .ex-h{display:flex;align-items:center;justify-content:space-between;gap:var(--간격-기본);padding:var(--간격-묶음) 0 var(--간격-기본);color:var(--회색-6)}
