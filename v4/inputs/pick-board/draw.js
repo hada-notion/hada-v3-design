@@ -31,7 +31,7 @@ export const pickCss = css`
 .pk.sz-m{min-height:var(--크기-36)}
 .pk.sz-cell{padding-left:var(--칸-왼,var(--간격-묶음));border-radius:0;position:absolute;left:0;top:0;width:100%;height:100%}
 .pk-vals{flex:1;min-width:0;display:flex;align-items:center;gap:var(--간격-붙임);overflow:hidden}
-.pk-ph{color:var(--회색-5);white-space:nowrap}
+.pk-ph{color:var(--회색-6);white-space:nowrap}
 .pk-ic{flex:none;display:inline-flex;color:var(--회색-6)}
 .pk-chip{display:inline-flex;align-items:center;box-sizing:border-box;flex:0 1 auto;min-width:0;height:var(--크기-24);padding:0 var(--간격-기본);border-radius:var(--모서리-4);font-size:var(--글자-12);font-weight:var(--굵기-400);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--bg);color:var(--ink)}
 .pk-chip>svg{flex:none;margin-right:var(--간격-붙임)}

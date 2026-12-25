@@ -1263,6 +1263,9 @@ await t('상담 종류: 등록일 앞 = 등록상담 목록, 그날부터 = 정�
   await esc(); await esc(); await cell('전화'); await more('방문'); await page.locator('.pk-del[data-do="remove"]').click(); await wait(600); await page.waitForSelector('.ak'); await page.keyboard.press('Enter'); await wait(600); eq(await ks(), ['전화']); eq(all().slice(0, 2), ['step 전화', 'regular 학생 상담']);
   untalk();
 });
+await t('빈 칸 글과 단축키 줄: 어느 입력기든 같은 회색', async () => { await enter('?menus=all' + at('학생', '학생 목록', 'srv:s1')); await wait(600);
+  const c = await page.evaluate(() => { const see = (e) => e.offsetWidth, of = (q, p) => [...document.querySelectorAll(q)].filter((e) => see(e) && (p ? !e.value && e.placeholder : e.textContent)).map((e) => getComputedStyle(e, p).color), i = document.createElement('i'); i.style.color = 'var(--회색-6)'; document.body.append(i); const want = getComputedStyle(i).color; i.remove(); const all = { 고르기: of('.pk-ph'), 글: of('.in-t', '::placeholder'), 단축키: of('.bb span') }; return Object.entries(all).map(([k, v]) => k + (v.length > 0 && v.every((x) => x === want))); }).catch((e) => String(e));
+  eq(c, ['고르기true', '글true', '단축키true'], '색'); });
 await t('일정 탭의 상담 추가 창: 종류는 그 학생의 등록일로 갈림', async () => {
   talks(); const I = '[data-part="개별 페이지"] ', tab = '?tab=' + encodeURIComponent('page:일정'); F.DB['출석목록'] = [];
   for (const [id, L] of [['s1', ['학생 상담', '학부모 상담']], [F.DB['학생목록'].find((x) => x.상태 === '신규문의').학생id, ['전화', '방문']]]) { await enter('?menus=all' + at('학생', '학생 목록', 'srv:' + id) + tab); await page.waitForSelector(I + '[data-k="add"]'); await wait(400); await page.click(I + '[data-k="add"]'); await wait(500); await shot('days-add'); await page.locator('.as .if-r', { hasText: '상담 종류' }).click(); await wait(300); eq((await txt('.pk-pop .pk-row')).map((x) => x.trim()), L); }

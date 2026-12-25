@@ -168,7 +168,7 @@ export function view(s) {
     height: L ? '높이-입력-긴글' : SIZES[s.size], userHeight: L ? s.h : 0, lineHeight: L ? '줄높이-긴글' : '',
     border: err ? '빨강-7' : (edit || (sel && s.frame)) ? '강조' : s.frame ? '회색-3' : '없음',
     bg: (edit || err || s.frame) ? '회색-1' : sel && !ro ? '강조-연한바탕' : '없음',
-    ink: s.v === '' && !edit ? '회색-5' : '회색-9', caret: edit ? '강조' : '없음',
+    ink: s.v === '' && !edit ? '회색-6' : '회색-9', caret: edit ? '강조' : '없음',
     icon: sel ? (ro ? roIcon(s) : '연필') : '', roKind: ro ? s.roKind : '', iconTitle: sel && ro ? (typeof s.ro === 'string' ? s.ro : '바꿀 수 없는 값') : '',
     gripOn: L && edit, grip: L ? '오른쪽-아래' : '',
   };

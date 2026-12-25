@@ -162,5 +162,5 @@ export function on(s, ev) {
 export function view(s) {
   const text = textOf(s);
   return { kind: s.kind, open: s.open, text, wd: (s.kind === 'date' || s.kind === 'datetime') && !/-/.test(text) ? weekday(s.val.s) : '', empty: !text, errOn: !!s.err, err: s.err, locked: !!s.lock,
-    ink: text ? '회색-9' : '회색-5', clearOn: !!text && !s.lock, attrs: s.open ? attrs(s) : null };
+    ink: text ? '회색-9' : '회색-6', clearOn: !!text && !s.lock, attrs: s.open ? attrs(s) : null };
 }

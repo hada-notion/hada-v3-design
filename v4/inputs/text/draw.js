@@ -14,6 +14,7 @@ import * as L from "./logic.mjs";
 
 export const textCss = css`
 .in-t{border-radius:var(--모서리-4);box-sizing:border-box;display:block;width:100%;min-width:0;margin:0;border:0;outline:none;font:inherit;color:var(--ink);background:var(--bg);padding:0 var(--간격-칸여백) 0 var(--간격-묶음)}
+.in-t::placeholder{color:var(--회색-6);opacity:1}
 .in-t.sz-s{height:var(--크기-32)}
 .in-t.sz-m{height:var(--크기-36)}
 .in-t.sz-l{height:var(--크기-44)}
