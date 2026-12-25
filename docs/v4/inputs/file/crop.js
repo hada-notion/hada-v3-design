@@ -2,10 +2,10 @@
 //   crop(그림 파일, { round 동그란 틀(사람) — 없으면 네모(로고 · 도장: 그림이 다 들어올 때까지 줄일 수 있음) }) → Promise(잘린 그림 Blob · 취소 = null · 읽지 못하면 거절)
 //   끌기 · 화살표 = 자리, 막대 · 휠 · + − = 크기, Enter = 저장, Esc = 취소
 // 셈은 crop.mjs, 창의 꼴은 되묻는 창(core/ask.js)과 같음. 대표 261225 "정사각형이나 원 모양으로 · 높이나 위치 조정, 자르기도"
-import { css, style } from "../../core/dom.js?v=0d469f37";
-import { askCss } from "../../core/ask.js?v=0d469f37";
-import { icon } from "../../icons/icon.js?v=0d469f37";
-import * as C from "./crop.mjs?v=0d469f37";
+import { css, style } from "../../core/dom.js?v=e8b9687f";
+import { askCss } from "../../core/ask.js?v=e8b9687f";
+import { icon } from "../../icons/icon.js?v=e8b9687f";
+import * as C from "./crop.mjs?v=e8b9687f";
 export const cropCss = css`
 .cr-s{position:relative;height:var(--크기-320);overflow:hidden;border-radius:var(--모서리-4);background:var(--회색-2);display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;outline:none;user-select:none}
 .cr-s:active{cursor:grabbing}

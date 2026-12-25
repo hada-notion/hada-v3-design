@@ -1,10 +1,10 @@
 // 글 안의 카드 하나 — <hada-card data-t="img|file|embed" data-f 파일 id · data-n 이름 · 제목 · data-u 주소 · data-d 설명 · data-g 그림 주소 · small 작게(피드)>. 값이 바뀌면 다시 그림
 //   유튜브 = 그 자리에서 재생 · 그 밖의 주소 = 제목 · 설명 · 그림 카드(새 창) · 사진 · 파일은 볼 때마다 짧은 주소를 받음(hands.mjs)
 //   data-wait = 올리는 중 · data-src = 올리기 전의 사진 · 지우기는 사건 card-off(편집기가 받음) — edit 속성이 있을 때만 단추
-import { css } from '../../core/dom.js?v=0d469f37';
-import { icon } from '../../icons/icon.js?v=0d469f37';
-import { esc, hostOf, sizeOf, webOk, ytOf } from './logic.mjs?v=0d469f37';
-import { HANDS } from './hands.mjs?v=0d469f37';
+import { css } from '../../core/dom.js?v=e8b9687f';
+import { icon } from '../../icons/icon.js?v=e8b9687f';
+import { esc, hostOf, sizeOf, webOk, ytOf } from './logic.mjs?v=e8b9687f';
+import { HANDS } from './hands.mjs?v=e8b9687f';
 const CSS = css`
 :host{display:block;position:relative;margin:var(--간격-6) 0;font-size:var(--글자-13);line-height:1.5;color:var(--회색-9);user-select:none}
 .p{display:block;max-width:100%;max-height:var(--크기-520);border-radius:var(--모서리-4);cursor:default}

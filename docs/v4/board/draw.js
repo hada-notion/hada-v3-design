@@ -7,20 +7,20 @@
 //   묶음 머리 = 값 · n건 + 뒷 칸 1 이 단추 · 체크면 모두 바꾸는 단추(목록 = 오른쪽 끝, 카드 = 글 바로 옆 · 갤러리는 없음)
 // 규칙 · 모양 원본: 서버 저장소 docs/기준/화면/조립-넘김-목록-카드-261219.md · 보기-어긋남-261219.md 15 · 16 · 19장 · 시안/보기-시안-41판.html
 //   피드의 틀(한 판 안에 선으로 이어짐)은 이전 보드 · 갤러리의 표지 아래 줄(이름 + 값)도 이전 보드(대표 261223)
-import { css, esc, put, style } from "../core/dom.js?v=0d469f37";
-import { docCss, docHtml } from "../report/doc.js?v=0d469f37";
-import "../inputs/doc/card.js?v=0d469f37";
-import { fromMd, isCard } from "../inputs/doc/logic.mjs?v=0d469f37";
+import { css, esc, put, style } from "../core/dom.js?v=e8b9687f";
+import { docCss, docHtml } from "../report/doc.js?v=e8b9687f";
+import "../inputs/doc/card.js?v=e8b9687f";
+import { fromMd, isCard } from "../inputs/doc/logic.mjs?v=e8b9687f";
 /* 피드 글 아래에 작게 — 앞의 넷, 나머지는 개수 */
 const CUT = 4, cardsOf = (L) => (L.length ? '<div class="bd-cd">' + L.slice(0, CUT).map((b) => "<hada-card small" + ["t", "f", "n", "u", "d", "g"].map((k) => (b[k] ? " data-" + k + '="' + esc(b[k]) + '"' : "")).join("") + "></hada-card>").join("") + (L.length > CUT ? "<span>+" + (L.length - CUT) + "</span>" : "") + "</div>" : "");
-import { linkAt, linkWords } from "../core/links.js?v=0d469f37";
-import { icon } from "../icons/icon.js?v=0d469f37";
-import { people } from "../icons/avatar.js?v=0d469f37";
-import { rowIcon, rowIconCss } from "../icons/rowicon.js?v=0d469f37";
-import { toneOf } from "../inputs/pick-board/draw.js?v=0d469f37";
-import { checkCell } from "../inputs/check/draw.js?v=0d469f37";
-import * as T from "../table/logic.mjs?v=0d469f37";
-import { ICON, KINDS, bar, ratioOf, sizeOf, shape, slotsOf, thin, when } from "./logic.mjs?v=0d469f37";
+import { linkAt, linkWords } from "../core/links.js?v=e8b9687f";
+import { icon } from "../icons/icon.js?v=e8b9687f";
+import { people } from "../icons/avatar.js?v=e8b9687f";
+import { rowIcon, rowIconCss } from "../icons/rowicon.js?v=e8b9687f";
+import { toneOf } from "../inputs/pick-board/draw.js?v=e8b9687f";
+import { checkCell } from "../inputs/check/draw.js?v=e8b9687f";
+import * as T from "../table/logic.mjs?v=e8b9687f";
+import { ICON, KINDS, bar, ratioOf, sizeOf, shape, slotsOf, thin, when } from "./logic.mjs?v=e8b9687f";
 
 export const boardCss = css`
 .bd{height:100%;overflow-y:auto;outline:none;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9);--칸-왼:0}
