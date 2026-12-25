@@ -16,7 +16,8 @@ export function photos(call, o) {
   const arg = (row, k) => { const s = o.src(row, k); return s && { t: s.t, id: s.id, col: s.c }; };
   let NEW = null; const tell = (row) => { if (NEW) return void NEW.add(row); const S = (NEW = new Set([row])); setTimeout(() => { NEW = null; eyes.forEach((f) => f([...S])); }, 0); };   /* 한 번에 온 그림은 한 번만 다시 그림 */
   function url(row, k) {
-    const path = o.path(row, k), a = path && arg(row, k), x = a ? KEEP.get(path) || {} : {}; if (!a) return "";
+    const path = o.path(row, k); if (/^https:/.test(path)) return path;   /* 바깥 그림 주소(교재 표지)는 묻지 않고 그대로 */
+    const a = path && arg(row, k), x = a ? KEEP.get(path) || {} : {}; if (!a) return "";
     if (!x.busy && !(x.till > Date.now())) { x.busy = true; KEEP.set(path, x); imageLine(call)(a).then((r) => { x.busy = false; x.till = Date.now() + ((r.ok ? r.expiresIn : EARLY * 2) - EARLY) * 1000; if (r.ok) { x.url = r.url; tell(row); } }); }
     return x.url || "";
   }

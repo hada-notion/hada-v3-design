@@ -63,6 +63,6 @@ test('표의 첫 열: 고정한 주인 먼저 · 제목이 항목에 없으면 �
 });
 test('비율 칸: 0 ~ 1 을 퍼센트로 보임', () => { const c = columns({ key: 'x', fields: [{ key: 'a', name: '진도율', input: '글', kind: '비율', ro: '자동으로 셈' }] }, {}).a; assert.deepEqual([c.kind, c.as], ['숫자', 'rate']); assert.equal(CODEC.rate.as('0.1522'), '15%'); });
 test('본문 칸(doc)은 정보 묶음에 없음 · 개별 페이지에만 있는 탭(only page)은 표시가 붙음', () => {
-  const m = { key: '가/나', nav: 'tab', sections: [{ key: '기본', name: '기본' }], fields: [{ key: '이름', name: '이름', input: '글', section: '기본' }, { key: '메모', name: '기록', input: '긴글', section: '기본', doc: true }], pages: [{ key: 'page:변경이력', name: '변경이력', only: 'page', view: '변경이력', by: '학생id', eq: true, views: ['표'], cols: ['일시'], why: '보기만' }] };
+  const m = { key: '가/나', nav: 'tab', sections: [{ key: '기본', name: '기본' }], fields: [{ key: '이름', name: '이름', input: '글', section: '기본' }, { key: '메모', name: '기록', input: '긴글', section: '기본', doc: true }], pages: [], solo: [{ key: 'page:변경이력', name: '변경이력', only: 'page', view: '변경이력', by: '학생id', eq: true, views: ['표'], cols: ['일시'], why: '보기만' }] };
   const G = groups(m, 'panel', {}); assert.deepEqual([G.groups[0].cols, G.hide], [['이름'], ['메모']]); const [p] = pages(m, () => null); assert.deepEqual([p.alone, p.menu.eqBy, p.menu.fields[0].ro], [true, '학생id', '보기만']);
 });
