@@ -1041,6 +1041,22 @@ await t('줄 동작 turn(넘김 뒤 145): 창구가 준 후보 가운데 지금 
   days = []; const n = F.sent.filter((q) => q.op === 'edits').length; await go(); eq(F.sent.filter((q) => q.op === 'edits').length, n, '후보가 없으면 안 적음'); assert.match((await txt('.toast')).join(), /예시 고를 날 없음/); await shot('turn');
   delete F.OPS; Object.assign(m, { acts: was.acts, ready: was.ready, tabs: was.tabs }); sc().URL = was.url;
 });
+await t('보드 보기(넘김 뒤 152): 열 × 줄 띠 · 값이 빈 줄은 묶음 · 카드를 끌어 놓으면 두 값이 바뀜 · 되돌리기 · 그룹화로 축 바꾸기', async () => {
+  const f = (key, c, input, x) => ({ key, name: key, input, section: '기본', seq: 1, c, ...x }), bk = (row, 이름, 단계, 묶음, 종류) => ({ row, 이름, 단계, 묶음, 종류 });
+  F.spec.push({ key: '판', name: '판', icon: 'M3 3h7v7H3z', menus: [{ key: '판/교재판', name: '교재판', icon: 'M3 3h7v7H3z', nav: 'tab', ready: true, view: '교재판목록', table: 'boards', noun: '교재', unit: '권', title: '이름', need: ['이름'], views: ['보드', '표'], look: { 보드: { x: '단계', y: '묶음' } }, go: { panel: true }, tabs: [], pages: [], sections: [{ key: '기본', name: '기본' }],
+    fields: [f('이름', 'title', '글'), f('단계', 'stage', '글', { kind: '단위', unit: '단계' }), f('묶음', 'course', '고르기', { opts: ['가', '나'] }), f('종류', 'kind', '고르기', { opts: ['갑', '을'] })] }] });
+  VIEW['교재판목록'] = 'boards'; COLS.boards = { 이름: 'title', 단계: 'stage', 묶음: 'course', 종류: 'kind' }; F.DB['교재판목록'] = [bk('k1', '예시 교재 가', '1', '가', '갑'), bk('k2', '예시 교재 나', '2', '나', '을'), bk('k3', '예시 교재 다', null, null, '갑')];
+  await enter('?menus=all' + at('판', '교재판')); await page.setViewportSize({ width: 1360, height: 1200 }); await page.waitForSelector(M + '.kb'); await wait(400);
+  const heads = () => txt(M + '.kb thead th'), bands = () => txt(M + '.kb tbody th'), inCell = (x, y) => page.locator(M + '.kb td[data-kx="' + x + '"]' + (y ? '[data-ky="' + y + '"]' : '') + ' .kb-k b').allInnerTexts(), tray = () => page.locator(M + '.kb-t .kb-k b').allInnerTexts(), row = (id) => F.DB['교재판목록'].find((x) => x.row === id), pull = async (id, to) => { const mid = async (q) => { const b = await page.locator(q).boundingBox(); return [b.x + b.width / 2, b.y + Math.min(b.height / 2, 40)]; }, a = await mid(M + '.kb-k[data-id="srv:' + id + '"]'), b = await mid(to); await page.mouse.move(a[0], a[1]); await page.mouse.down(); await page.mouse.move(a[0] + 8, a[1] + 8, { steps: 4 }); await page.mouse.move(b[0], b[1], { steps: 8 }); await wait(150); await page.mouse.up(); };
+  eq((await heads()).map((x) => x.replace(/\s+/g, '')), ['묶음\\단계', '1단계1', '2단계1', '3단계0', '4단계0'], '숫자 칸의 열 = 1..(3과 가장 큰 값 중 큰 쪽)+1'); eq((await bands()).map((x) => x.replace(/\s+/g, '')), ['가1', '나1']);
+  eq([await inCell('1', '가'), await inCell('2', '나'), await tray()], [['예시 교재 가'], ['예시 교재 나'], ['예시 교재 다']]); assert.match((await txt(M + '.kb-t strong')).join(), /아직 안 놓은 교재/); await shot('kanban');
+  await pull('k3', M + '.kb td[data-kx="3"][data-ky="가"]'); await wait(600); eq([row('k3').단계, row('k3').묶음], ['3', '가'], '끌어 놓으면 두 값'); eq(await inCell('3', '가'), ['예시 교재 다']); eq(await tray(), []);
+  await pull('k1', M + '.kb-t'); await wait(600); eq([!row('k1').단계, !row('k1').묶음], [true, true], '묶음에 놓으면 둘 다 비움'); eq(await tray(), ['예시 교재 가']);
+  await page.locator(M + '.kb-k[data-id="srv:k1"]').click(); await page.keyboard.press('Escape'); await page.keyboard.press('Control+z'); await wait(600); eq([row('k1').단계, row('k1').묶음], ['1', '가'], '되돌리기'); eq(await inCell('1', '가'), ['예시 교재 가']);
+  await page.locator(M + '[data-pg="tool"][data-k="settings"]').click(); await wait(200); await page.locator(M + '[data-pg="view"][data-k="group"]').click(); await wait(300); await page.locator('.vp .vp-lb, .vp [role="option"], .vp button', { hasText: /^종류$/ }).first().click(); await wait(500); await page.keyboard.press('Escape');
+  eq((await heads()).map((x) => x.replace(/\s+/g, '')), ['갑2', '을1'], '그룹화 1 = 열 · 줄 띠 없음'); eq(await page.locator(M + '.kb tbody th').count(), 0); await shot('kanban-group');
+  F.spec.pop(); delete VIEW['교재판목록']; delete COLS.boards; delete F.DB['교재판목록'];
+});
 await t('전체 관: 관이 둘일 때만 · 메뉴는 across 만 · 숫자 = 합은 서버 것 · 빈 값은 빈칸 · 0 이 아닐 때만 색 · 누르면 그 관의 그 메뉴(조건 그대로) · 뒤로 · 새로 고침 · 직원학생은 관으로 묶음 · 읽기만', async () => {
   const ALL = '.ac-br[data-v="-1"]', cells = (o) => ({ cells: Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { v, src: null }])) }), who = () => page.locator('.ac-txt').first().innerText();
   await enter(); await ready(); await page.click('[data-act="aca"]'); assert.equal(await page.locator(ALL).count(), 0, '관이 하나면 없음');

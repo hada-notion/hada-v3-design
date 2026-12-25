@@ -130,7 +130,9 @@ export function serverList(m, own, SPEC, whose) {
       /* 두 목록이 함께 나오면: 새 값은 첫 목록에 · 묶음 머리 너머로 끌면 그 목록으로(대표 261225 — 결정 상담-종류-구분선으로-옮기기) */
       edit: () => { const H2 = half(), E = listsIn(H2, col).edit(), E0 = H2.length > 1 && F.split.names && E && E.shift && listsIn(H2.slice(0, 1), col).edit(); return E0 ? Object.assign(E, { add: E0.add, move: (v, g, n) => E.shift(v, F.lists[F.split.names.indexOf(g)], n) }) : E; } };
     const own = X.narrow && X.narrow(row, col); if (own) return own;
-    const f = m.fields.find((x) => x.key === col), c = COLS[col]; if (!f || !f.pickAt || !c || !c.opts) return null;
+    const f = m.fields.find((x) => x.key === col), c = COLS[col];
+    if (f && f.under && c && c.opts) { const u = String(get(f.under) || ""), ok = new Set(all(f.pick).filter((x) => at(x, f.under) === u).map((x) => at(x, "이름"))); return { opts: () => c.opts().filter((o) => ok.has(o.v)) }; }   /* under = 고를 것을 이 줄의 그 열 값이 같은 것으로 좁힘(코스 = 그 영역의 코스) */
+    if (!f || !f.pickAt || !c || !c.opts) return null;
     const b = m.table === "branches" ? row.slice(4) : HERE(), ok = new Set(all(f.pick).filter((x) => at(x, f.pickAt).includes(b)).map((x) => at(x, "이름"))); return { opts: () => c.opts().filter((o) => ok.has(o.v)) };
   }
   /* 날짜로 넘기는 메뉴: 지금 보는 하루 · 한 주 · 한 달. 다른 메뉴에 다녀와도 그대로 */
@@ -183,10 +185,10 @@ export function serverList(m, own, SPEC, whose) {
   const tail = (row) => NM.add.map((k) => { const q = /^\((.+)\)$/.exec(k), v = words(row, q ? q[1] : k); return v && q ? "(" + v + ")" : v; });
   const titleOf = (row) => { if (!m.named) return nameOf(row); const t = words(row, m.title), head = labelOf(row) || (t.includes(", ") ? NM.many : t); return head && [head, ...tail(row)].filter(Boolean).join(" "); };   /* 이름이 여럿인 줄(합반 시간표)은 가운뎃점 — 수업일정의 이름과 같게(넘김 뒤 91) */
   /* 머리의 아이콘을 누름(대표 261224): 클래스 = 아이콘 고르기(비우면 영역의 아이콘) · 학교 = 로고 그림 올리기 */
-  const markCol = { [SCH]: "로고", "클래스목록": "아이콘" }[m.view] || "";
+  const markCol = { [SCH]: "로고", "클래스목록": "아이콘", "영역목록": "아이콘" }[m.view] || "";   /* 영역 = 과목 메뉴의 영역 탭(대표 261226) */
   function faceEdit(row, el, notice) {
     const told = (r) => { if (!r.ok) notice(r.why); };
-    if (m.view !== SCH) return iconPop(el, { v: cellOf(row, markCol), none: "영역의 아이콘으로" }, (k) => { const x = { row, cells: { 색: STU.cell(row, "색"), 아이콘: Object.assign({}, STU.cell(row, markCol)) } }, E = rowLooks(call, [x]); if (E && E.icon) E.icon(row, k).then((r) => { told(r); return STU.sync([row]); }); });
+    if (m.view !== SCH) return iconPop(el, { v: cellOf(row, markCol), none: m.view === "클래스목록" ? "영역의 아이콘으로" : "기본 아이콘으로" }, (k) => { const x = { row, cells: { 색: STU.cell(row, "색"), 아이콘: Object.assign({}, STU.cell(row, markCol)) } }, E = rowLooks(call, [x]); if (E && E.icon) E.icon(row, k).then((r) => { told(r); return STU.sync([row]); }); });
     const f = document.createElement("input"); f.type = "file"; f.accept = "image/*"; f.addEventListener("change", () => { if (f.files[0]) SHOT.up(row, markCol, f.files[0]).then(told); }); f.click();
   }
   const rowIcon = (row) => ({ pic: BR.includes(m.view) ? LOGOS.of(cellOf(row, "관id") || row) : m.view === SCH ? SCHOOLS.of(row) : "", edit: markCol && !SEAL && (STU.cell(row, markCol) || {}).src ? (m.view === SCH ? "학교 로고 올리기" : "아이콘 바꾸기") : "", face: isStaff ? words(row, m.title) : "", ...(ownIs && ownIs.view !== "직원목록" ? { icon: HUE.artBy(ownIs.view, cellOf(row, headIs.at)) || ownIs.icon, tone: kinTone(ownIs, cellOf(row, headIs.at)) } : { icon: HUE.art(m.view, (k) => cellOf(row, k)) || SPEC.icon(HOME[m.view]) || m.icon, tone: toneOf(m.weekly && words(row, m.title).includes(", ") ? "회색" /* 클래스가 여럿인 시간표 = 달력 블록과 같은 회색 */ : !OWNER ? own1(row) || kindTone(row) || "초록" : (!OWNER.by ? own1(row) : OWNER.view === "직원목록" ? "파랑" : HUE.by(OWNER.view, cellOf(row, OWNER.by))) || "회색") }) });   /* 제목이 이어진 값(출결 · 보강의 학생)이면 줄 아이콘도 그 자료의 것 — 표 첫 열과 같이(대표 261225) */
