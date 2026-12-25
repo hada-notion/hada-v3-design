@@ -66,7 +66,7 @@ import { dash } from "../dash/draw.js";
 import { numCards, numCss } from "../dash/num.js";
 import { DASH } from "../dash/logic.mjs";
 import { plain } from "./plain.js";
-import { kanbanDrag, kanbanHtml } from "../kanban/draw.js";
+import { kanbanDrag, kanbanHtml, kanbanTray } from "../kanban/draw.js";
 import { todoHtml } from "./todo.js";
 import { arrange, viewValue, SORT_MAX } from "../table/logic.mjs";
 import { cond, condOf } from "../core/cond.mjs";
@@ -804,16 +804,17 @@ export function page(box, o, hk) {
   function kanbanOf(i, el0, kind, rows) {
     const t = T[i], L = listOf(i), B = ((L.hint || {}).look || {})[BOARD] || {}, col = (k) => t.colOf[k], num = (c) => ["숫자", "단위"].includes(c.kind), raw = (row, k) => { const c = col(k), v = num(c) ? L.value(row, k) : shown(L, c, row); return v == null ? "" : String(v); };
     const axes = (S) => { const g = S.group.filter(col); return g.length ? g : [B.x, B.y].filter((k) => k && col(k)); }, tabIs = (k) => (cutting() && C[P.cut].col === k && C[P.cut].is ? C[P.cut].is[0] : "");
-    const heads = (k, R) => { const c = col(k), seen = [...new Set(R.map((r) => raw(r, k)))].filter(Boolean); let base = [];
+    const G = () => (L.axes ? L.axes(tabIs) : {}); let A = [], NOW = [], LAST = null, TRAY = null, DR = null;   /* TRAY = 보조창에 펼친 「아직 안 놓은」 묶음 */
+    const trayFill = () => { if (TRAY && LAST) TRAY.el.innerHTML = kanbanTray(LAST); }, trayOpen = () => { const open = paneOf(i); if (!open || !DR || !LAST) return; open({ title: LAST.tray }, (io) => { const mine = TRAY = { el: io.home, off: DR.add(io.home) }; trayFill(); return { close() { mine.off(); if (TRAY === mine) TRAY = null; } }; }); };
+    const heads = (k, R) => { const c = col(k), seen = [...new Set(R.map((r) => raw(r, k)))].filter(Boolean), g = G()[k]; let base = []; if (g) { const own = g.rows(); return own.map((x) => ({ v: x.name, t: x.name, id: x.id })).concat(seen.filter((v) => !own.some((x) => x.name === v)).sort().map((v) => ({ v, t: v }))); }
       if (num(c)) base = Array.from({ length: Math.max(3, ...seen.map(Number).filter(Number.isFinite)) + 1 }, (_, j) => String(j + 1));
       else { const N = L.narrow && L.narrow(null, k, tabIs), O = (N && N.opts ? N.opts() : optsOf(t)(k)) || []; base = O.map((x) => (x && typeof x === "object" ? x.v : x)); if (!(N && N.opts) && base.length > 12) base = []; }
       return base.concat(seen.filter((v) => !base.includes(v)).sort()).map((v) => ({ v, t: v + (num(c) && c.unit ? c.unit : "") })); };
-    let A = [];
-    const draw = (R, S) => { A = axes(S); if (!A.length) return kanbanHtml({ xs: [], none: "그룹화에서 열로 놓을 속성을 골라 주세요" }); const sub = (L.hint.sub || []).filter((k) => col(k) && !A.includes(k));
-      return kanbanHtml({ rows: R, tray: "아직 안 놓은 " + L.noun, noY: A[1] ? col(A[1]).label + josa(col(A[1]).label, "이", "가") + " 없습니다" : "", x: col(A[0]).label, y: A[1] ? col(A[1]).label : "", xs: heads(A[0], R), ys: A[1] ? heads(A[1], R) : null, at: (row) => ({ x: raw(row, A[0]), y: A[1] ? raw(row, A[1]) : null }), drag: A.some((k) => !col(k).ro), dim: (row) => !!S.dim && S.dim.has(row),
-        card: (row) => ({ title: L.title(row), sub: sub.map((k) => String(shown(L, col(k), row) || "")).filter(Boolean).join(" · "), img: L.cover ? L.cover(row) : "", tone: o.tone }) }); };
-    const move = (row, to) => { const list = [[A[0], to.x], [A[1], to.y]].filter(([k, v]) => k && v != null && raw(row, k) !== v); if (!list.length) return; const no = list.map(([k]) => col(k)).find((c) => c.ro); if (no) return hk.notice(typeof no.ro === "string" ? no.label + " · " + no.ro : no.label + josa(no.label, "은", "는") + " 여기서 바꿀 수 없습니다"); change(i, list.map(([k, v]) => ({ row, col: k, v }))); };
-    return plain(el0, { rows, cols: slotCols(i), noun: L.noun, name: kind, lead: leadOf(t), groupMax: 2, draw: (R, S) => (R.length ? draw(R, S) : noneHtml(i)), tool: (el) => kanbanDrag(el, { can: () => !shut(), move }), fx: (f, e) => fx(i, f, e), onSel: (sel) => moved(i, sel) });
+    const draw = (R, S) => { A = axes(S); NOW = R; const g = G(), M = { x: g[A[0]] ? g[A[0]].name : "", y: g[A[1]] ? g[A[1]].name : "" }; if (!A.length) return kanbanHtml({ xs: [], none: "그룹화에서 열로 놓을 속성을 골라 주세요" }); const sub = (L.hint.sub || []).filter((k) => col(k) && !A.includes(k));
+      LAST = { rows: R, more: M, tray: "아직 안 놓은 " + L.noun, noY: A[1] ? col(A[1]).label + josa(col(A[1]).label, "이", "가") + " 없습니다" : "", x: col(A[0]).label, y: A[1] ? col(A[1]).label : "", xs: heads(A[0], R), ys: A[1] ? heads(A[1], R) : null, at: (row) => ({ x: raw(row, A[0]), y: A[1] ? raw(row, A[1]) : null }), drag: A.some((k) => !col(k).ro), dim: (row) => !!S.dim && S.dim.has(row),
+        card: (row) => ({ title: L.title(row), sub: sub.map((k) => String(shown(L, col(k), row) || "")).filter(Boolean).join(" · "), img: L.cover ? L.cover(row) : "", tone: o.tone }) }; trayFill(); return kanbanHtml(LAST); };
+    const move = (row, to) => { const list = [[A[0], to.x], [A[1], to.y]].filter(([k, v]) => k && v != null && raw(row, k) !== v); if (!list.length) return; const no = list.map(([k]) => col(k)).find((c) => c.ro); if (no) return hk.notice(typeof no.ro === "string" ? no.label + " · " + no.ro : no.label + josa(no.label, "은", "는") + " 여기서 바꿀 수 없습니다"); if (L.narrow) list.forEach(([k]) => L.narrow(row, k)); change(i, list.map(([k, v]) => ({ row, col: k, v }))); };
+    return plain(el0, { rows, cols: slotCols(i), noun: L.noun, name: kind, lead: leadOf(t), groupMax: 2, draw: (R, S) => (R.length ? draw(R, S) : noneHtml(i)), tool: (el) => { const ax = (n) => { const k = A[n], g = k && G()[k]; return g && Object.assign({}, g, { to: n ? ["위로 옮기기", "아래로 옮기기"] : ["앞으로 옮기기", "뒤로 옮기기"], mine: () => g.rows().map((x) => Object.assign({ cells: NOW.filter((r) => raw(r, k) === x.name).length, uses: 0 }, x)) }); }, d = DR = kanbanDrag(el, { can: () => !shut(), move }), tray = (ev) => { if (ev.target.closest("[data-tray]") && (ev.type === "click" || ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); ev.stopPropagation(); trayOpen(); } }, e = L.axisTool && L.axisTool(el, { axes: { get x() { return ax(0); }, get y() { return ax(1); } }, home: flEl, notice: hk.notice, pull: () => pull(i), pane: paneOf(i) }); el.addEventListener("click", tray, true); el.addEventListener("keydown", tray, true); return { destroy() { el.removeEventListener("click", tray, true); el.removeEventListener("keydown", tray, true); d.destroy(); DR = null; if (e) e.destroy(); } }; }, fx: (f, e) => fx(i, f, e), onSel: (sel) => moved(i, sel) });
   }
   /* 요일로 되풀이되는 줄(시간표)을 달력에서 끌기: 놓은 날의 요일 · 시각이 그 줄의 값이 됨(그 주만이 아니라 매주). 빈 곳 = 그 요일 · 시각이 적힌 추가 창(대표 261224) */
   function weekDrag(i, H) {

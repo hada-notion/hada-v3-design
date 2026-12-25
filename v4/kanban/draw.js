@@ -1,56 +1,63 @@
 // 보드 보기 — 줄 목록을 '열(그룹화 1) × 줄 띠(그룹화 2)'의 칸에 카드로 놓고, 카드를 끌어 다른 칸에 놓으면 그 두 속성 값이 바뀐다. 어느 메뉴 · 어떤 속성인지 모른다.
-//   kanbanHtml(o) → 글 · o = { xs [{ v 값, t 머리 글 }] 열, ys [{ v, t }] | null 줄 띠(없으면 한 줄), x · y 축 이름(머리 모서리), at(줄) → { x, y }, card(줄) → { title, sub, img 표지 주소, tone 표지가 없을 때의 색 이름 }, rows, dim(줄) 흐리게, none 열이 없을 때의 글, tray 아직 칸에 놓지 않은 줄(값이 빈 줄) 묶음의 이름, noY 줄 띠 값이 하나도 없을 때의 글 }
-//   kanbanDrag(box, { can() 끌 수 있는가, move(줄, { x, y }) }) → { destroy } — 카드(data-id)를 칸(data-kx · data-ky)에 놓음
+//   kanbanHtml(o) → 글 · o = { more { x, y } 머리에서 바로 더할 수 있는 축의 말(「+ 단계」 — 머리에 data-ax · data-k, 더하기에 data-more: menus/map-edit.js 가 받음), xs [{ v 값, t 머리 글, id }] 열, ys [{ v, t }] | null 줄 띠(없으면 한 줄), x · y 축 이름(머리 모서리), at(줄) → { x, y }, card(줄) → { title, sub, img 표지 주소, tone 표지가 없을 때의 색 이름 }, rows, dim(줄) 흐리게, none 열이 없을 때의 글, tray 아직 칸에 놓지 않은 줄(값이 빈 줄) 묶음의 이름, noY 줄 띠 값이 하나도 없을 때의 글 }
+//   kanbanTray(o) → 아직 칸에 놓지 않은 줄의 카드 글(보조창에 펼침 — 대표 261226). 보드에는 그 수를 적은 단추(data-tray)만
+//   kanbanDrag(box, { can() 끌 수 있는가, move(줄, { x, y }) }) → { destroy, add(다른 자리) → 떼기 } — 카드(data-id)를 칸(data-kx · data-ky)에 놓음. add = 보조창의 묶음에서도 끌고 놓음
 //   갤러리 묶음의 보기 하나(page/viewpop.js GROUPS) · 이음새는 view/plain.js(누름 = 보조창 · 방향키 · 줄 메뉴)
 // 정한 것: 서버 저장소 docs/결정/화면/커리큘럼은-진행-라인.md(대표 261226 — 그룹화 1 = 열 · 그룹화 2 = 줄, 표지 카드, 끌어 놓기)
 import { css, esc, style } from "../core/dom.js";
 
 export const kanbanCss = css`
-.kb{align-self:flex-start;max-width:100%;box-sizing:border-box;overflow:auto;border:var(--선-구분);border-radius:var(--모서리-4);font-family:var(--글꼴-기본);font-size:var(--글자-13);color:var(--회색-9)}
+.kb{align-self:flex-start;max-width:100%;box-sizing:border-box;overflow:auto;font-family:var(--글꼴-기본);font-size:var(--글자-13);color:var(--회색-9)}
 .kb table{border-collapse:separate;border-spacing:0}
-.kb th,.kb td{border-right:var(--선-구분);border-bottom:var(--선-구분);vertical-align:top;text-align:left}
-.kb tr>:last-child{border-right:0}
-.kb tbody tr:last-child>*{border-bottom:0}
+.kb th,.kb td{border-bottom:var(--선-구분);vertical-align:top;text-align:left}
+.kb tbody tr:last-child>*,.kb .kb-a,.kb .kb-e{border-bottom:0}
 .kb thead th{position:sticky;top:0;z-index:var(--층-겹침);height:var(--크기-44);padding:0 var(--간격-칸여백);background:var(--회색-1);font-weight:var(--굵기-600);white-space:nowrap}
 .kb-w small{margin-left:var(--간격-붙임);font-weight:var(--굵기-400);color:var(--회색-6)}
-.kb tbody th{position:sticky;left:0;min-width:var(--크기-120);padding:var(--간격-칸여백);background:var(--바탕-종이);font-weight:var(--굵기-600)}
-.kb td{min-width:var(--크기-220);padding:var(--간격-기본);background:var(--회색-1)}
+.kb tbody th{position:sticky;left:0;min-width:var(--크기-120);padding:var(--간격-칸여백);background:var(--회색-1);font-weight:var(--굵기-600)}
+.kb td{min-width:var(--크기-120);padding:var(--간격-칸여백)}
 .kb td.over{background:var(--강조-연한바탕)}
 .kb-c{display:flex;flex-wrap:wrap;align-content:flex-start;gap:var(--간격-기본);min-height:var(--크기-160)}
 .kb-k{width:var(--크기-96);cursor:pointer;user-select:none;border-radius:var(--모서리-4)}
 .kb-k[draggable="true"]{cursor:grab}
 .kb-k.drag,.kb-k.dm{opacity:.4}
 .kb-k.on .kb-v{outline:var(--선-선택);outline-offset:var(--크기-1)}
-.kb-v{display:flex;align-items:flex-end;height:var(--크기-130);box-sizing:border-box;padding:var(--간격-기본);border-radius:var(--모서리-4);background:var(--bg,var(--회색-2));color:var(--ink,var(--회색-8));font-size:var(--글자-12);font-weight:var(--굵기-700);line-height:1.3;overflow:hidden}
+.kb-v{display:flex;align-items:flex-end;height:var(--크기-130);box-sizing:border-box;padding:var(--간격-기본);border-radius:var(--모서리-4);background:var(--bg,var(--회색-2));color:var(--ink,var(--회색-8));font-size:var(--글자-12);font-weight:var(--굵기-700);line-height:1.3;overflow:hidden;box-shadow:var(--그림자-작게)}
 .kb-k.pic .kb-v{background-image:var(--img);background-size:cover;background-position:center}
 .kb-k b{display:block;margin-top:var(--간격-붙임);font-size:var(--글자-12);font-weight:var(--굵기-500);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kb-k i{display:block;font-style:normal;font-size:var(--글자-11);color:var(--회색-6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 끄는 동안 놓일 자리 */
+.kb-g{width:var(--크기-96);height:var(--크기-130);box-sizing:border-box;border:var(--선-점선);border-radius:var(--모서리-4);pointer-events:none}
 .kb-n{padding:var(--간격-틀);color:var(--회색-6)}
+.kb .kb-a{position:relative;min-width:var(--크기-120);font-weight:var(--굵기-500);color:var(--회색-6);cursor:pointer;white-space:nowrap}
+.kb .kb-a:hover,.kb .kb-a:focus-visible{color:var(--강조);outline:none}
+.kb .kb-a[data-on] .in-t{padding:0 var(--간격-칸여백);box-shadow:none;background:var(--회색-1);font-weight:var(--굵기-600);color:var(--회색-9)}
 .kb-w{display:flex;flex-direction:column;gap:var(--간격-틀);min-width:0}
-.kb-t{padding:var(--간격-칸여백);border:var(--선-점선);border-radius:var(--모서리-4)}
-.kb-t.over{background:var(--강조-연한바탕)}
-.kb-t>strong{display:block;margin-bottom:var(--간격-기본);font-size:var(--글자-13);font-weight:var(--굵기-600)}
-.kb-t .kb-c{min-height:var(--크기-56)}
+.kb-t{align-self:flex-start;padding:var(--간격-기본) var(--간격-칸여백);border:var(--선-점선);border-radius:var(--모서리-4);font-family:var(--글꼴-기본);font-size:var(--글자-13);font-weight:var(--굵기-600);color:var(--회색-9);cursor:pointer}
+.kb-t:hover,.kb-t:focus-visible,.kb-t.over,.kb-p.over{background:var(--강조-연한바탕);outline:none}
+.kb-p{padding:var(--간격-4);gap:var(--간격-4);justify-content:center;min-height:var(--크기-200);font-family:var(--글꼴-기본);color:var(--회색-9)}
 `;
 const tone = (t) => (t && t[0] ? ' style="--bg:var(--' + t[0] + ");--ink:var(--" + t[1] + ')"' : "");
 const cardHtml = (o, row) => { const c = o.card(row), img = c.img ? ' style="--img:url(&quot;' + esc(encodeURI(c.img)) + '&quot;)"' : ""; return '<div class="kb-k' + (c.img ? " pic" : "") + (o.dim && o.dim(row) ? " dm" : "") + '" data-id="' + esc(row) + '" draggable="' + !!o.drag + '"' + img + '><div class="kb-v"' + (c.img ? "" : tone(c.tone)) + ">" + (c.img ? "" : esc(c.title)) + "</div><b>" + esc(c.title) + "</b>" + (c.sub ? "<i>" + esc(c.sub) + "</i>" : "") + "</div>"; };
+const outOf = (o) => { const P = new Map(o.rows.map((r) => [r, o.at(r)])); return { P, out: (r) => P.get(r).x === "" || (!!o.ys && P.get(r).y === "") }; };
+export function kanbanTray(o) { style(kanbanCss); const { out } = outOf(o); return '<div class="kb-c kb-p" data-kx=""' + (o.ys ? ' data-ky=""' : "") + ">" + o.rows.filter(out).map((r) => cardHtml(o, r)).join("") + "</div>"; }
 export function kanbanHtml(o) {
-  style(kanbanCss); if (!o.xs.length) return '<div class="kb-n">' + esc(o.none) + "</div>";
-  const P = new Map(o.rows.map((r) => [r, o.at(r)])), out = (r) => P.get(r).x === "" || (!!o.ys && P.get(r).y === ""), IN = o.rows.filter((r) => !out(r)), OUT = o.rows.filter(out), of = (x, y) => IN.filter((r) => P.get(r).x === x && (y === null || P.get(r).y === y)), n = (L) => "<small>" + L.length + "</small>";
+  style(kanbanCss); const M = o.more || {}, ax = (a, h) => (M[a] && h.id ? ' data-ax="' + a + '" data-k="' + esc(h.id) + '" tabindex="0"' : ""), plus = (a) => '<th class="kb-a" role="button" tabindex="0" data-more="' + a + '">+ ' + esc(M[a]) + "</th>";
+  if (!o.xs.length && !M.x) return '<div class="kb-n">' + esc(o.none) + "</div>";
+  const { P, out } = outOf(o), IN = o.rows.filter((r) => !out(r)), OUT = o.rows.filter(out), of = (x, y) => IN.filter((r) => P.get(r).x === x && (y === null || P.get(r).y === y)), n = (L) => "<small>" + L.length + "</small>";
   const ys = o.ys || [{ v: null, t: "" }], cell = (x, y) => '<td data-kx="' + esc(x) + '"' + (y === null ? "" : ' data-ky="' + esc(y) + '"') + '><div class="kb-c">' + of(x, y).map((r) => cardHtml(o, r)).join("") + "</div></td>";
-  return '<div class="kb-w"><div class="kb"><table><thead><tr>' + (o.ys ? "<th>" + esc(o.y + " \\ " + o.x) + "</th>" : "") + o.xs.map((x) => '<th scope="col">' + esc(x.t) + n(of(x.v, null)) + "</th>").join("") + "</tr></thead><tbody>" +
-    ys.map((y) => "<tr>" + (o.ys ? '<th scope="row">' + esc(y.t) + n(IN.filter((r) => P.get(r).y === y.v)) + "</th>" : "") + o.xs.map((x) => cell(x.v, y.v)).join("") + "</tr>").join("") + (ys.length ? "" : '<tr><td class="kb-n" colspan="' + (o.xs.length + 1) + '">' + esc(o.noY) + "</td></tr>") + "</tbody></table></div>" +
-    '<div class="kb-t" data-kx=""' + (o.ys ? ' data-ky=""' : "") + "><strong>" + esc(o.tray) + n(OUT) + '</strong><div class="kb-c">' + OUT.map((r) => cardHtml(o, r)).join("") + "</div></div></div>";
+  return '<div class="kb-w"><div class="kb"><table><thead><tr>' + (o.ys ? '<th aria-label="' + esc(o.y + " \\ " + o.x) + '"></th>' : "") + o.xs.map((x) => '<th scope="col"' + ax("x", x) + ">" + esc(x.t) + n(of(x.v, null)) + "</th>").join("") + (M.x ? plus("x") : "") + "</tr></thead><tbody>" +
+    ys.map((y) => "<tr>" + (o.ys ? '<th scope="row"' + ax("y", y) + ">" + esc(y.t) + n(IN.filter((r) => P.get(r).y === y.v)) + "</th>" : "") + o.xs.map((x) => cell(x.v, y.v)).join("") + (M.x ? '<td class="kb-e"></td>' : "") + "</tr>").join("") + (ys.length || (o.ys && M.y) ? "" : '<tr><td class="kb-n" colspan="' + (o.xs.length + 2) + '">' + esc(o.noY) + "</td></tr>") + (o.ys && M.y ? "<tr>" + plus("y") + '<td colspan="' + (o.xs.length + 1) + '"></td></tr>' : "") + "</tbody></table></div>" +
+    '<div class="kb-t" role="button" tabindex="0" data-tray data-kx=""' + (o.ys ? ' data-ky=""' : "") + ">" + esc(o.tray) + n(OUT) + "</div></div>";
 }
 /* 끌기: 카드를 집어 칸 위에 놓음. 놓는 곳이 제자리면 아무 일도 없음 */
 export function kanbanDrag(box, o) {
-  let id = null; const zone = (e) => e.target.closest && e.target.closest("[data-kx]"), clear = () => box.querySelectorAll(".over").forEach((x) => x.classList.remove("over"));
+  let id = null; const ALL = [box], zone = (e) => e.target.closest && e.target.closest("[data-kx]"), clear = () => ALL.forEach((b) => { b.querySelectorAll(".over").forEach((x) => x.classList.remove("over")); b.querySelectorAll(".kb-g").forEach((x) => x.remove()); });
   const H = {
     dragstart(e) { const c = e.target.closest && e.target.closest(".kb-k"); if (!c || !o.can()) { e.preventDefault(); return; } id = c.dataset.id; c.classList.add("drag"); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", id); },
-    dragover(e) { const z = id && zone(e); if (!z) return; e.preventDefault(); if (!z.classList.contains("over")) { clear(); z.classList.add("over"); } },
+    dragover(e) { const z = id && zone(e); if (!z) return; e.preventDefault(); if (!z.classList.contains("over")) { clear(); z.classList.add("over"); const c = z.tagName === "TD" && z.querySelector(".kb-c"); if (c && !c.querySelector('.kb-k[data-id="' + CSS.escape(id) + '"]')) c.insertAdjacentHTML("beforeend", '<div class="kb-g"></div>'); } },
     drop(e) { const z = id && zone(e); if (!z) return; e.preventDefault(); const row = id; id = null; clear(); o.move(row, { x: z.dataset.kx, y: z.dataset.ky }); },
-    dragend() { id = null; clear(); box.querySelectorAll(".kb-k.drag").forEach((x) => x.classList.remove("drag")); },
+    dragend() { id = null; clear(); ALL.forEach((b) => b.querySelectorAll(".kb-k.drag").forEach((x) => x.classList.remove("drag"))); },
   };
-  Object.keys(H).forEach((k) => box.addEventListener(k, H[k]));
-  return { destroy: () => Object.keys(H).forEach((k) => box.removeEventListener(k, H[k])) };
+  const on = (b) => Object.keys(H).forEach((k) => b.addEventListener(k, H[k])), off = (b) => { Object.keys(H).forEach((k) => b.removeEventListener(k, H[k])); ALL.splice(ALL.indexOf(b), 1); }; on(box);
+  return { destroy: () => ALL.slice().forEach(off), add: (b) => { ALL.push(b); on(b); return () => off(b); } };
 }
