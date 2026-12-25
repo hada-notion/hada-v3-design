@@ -7,20 +7,20 @@
 //   묶음 머리 = 값 · n건 + 뒷 칸 1 이 단추 · 체크면 모두 바꾸는 단추(목록 = 오른쪽 끝, 카드 = 글 바로 옆 · 갤러리는 없음)
 // 규칙 · 모양 원본: 서버 저장소 docs/기준/화면/조립-넘김-목록-카드-261219.md · 보기-어긋남-261219.md 15 · 16 · 19장 · 시안/보기-시안-41판.html
 //   피드의 틀(한 판 안에 선으로 이어짐)은 이전 보드 · 갤러리의 표지 아래 줄(이름 + 값)도 이전 보드(대표 261223)
-import { css, esc, put, style } from "../core/dom.js?v=381ec3a4";
-import { docCss, docHtml } from "../report/doc.js?v=381ec3a4";
-import "../inputs/doc/card.js?v=381ec3a4";
-import { fromMd, isCard } from "../inputs/doc/logic.mjs?v=381ec3a4";
+import { css, esc, put, style } from "../core/dom.js?v=70982e8b";
+import { docCss, docHtml } from "../report/doc.js?v=70982e8b";
+import "../inputs/doc/card.js?v=70982e8b";
+import { fromMd, isCard } from "../inputs/doc/logic.mjs?v=70982e8b";
 /* 피드 글 아래에 작게 — 앞의 넷, 나머지는 개수 */
 const CUT = 4, cardsOf = (L) => (L.length ? '<div class="bd-cd">' + L.slice(0, CUT).map((b) => "<hada-card small" + ["t", "f", "n", "u", "d", "g"].map((k) => (b[k] ? " data-" + k + '="' + esc(b[k]) + '"' : "")).join("") + "></hada-card>").join("") + (L.length > CUT ? "<span>+" + (L.length - CUT) + "</span>" : "") + "</div>" : "");
-import { linkAt, linkWords } from "../core/links.js?v=381ec3a4";
-import { icon } from "../icons/icon.js?v=381ec3a4";
-import { people } from "../icons/avatar.js?v=381ec3a4";
-import { rowIcon, rowIconCss } from "../icons/rowicon.js?v=381ec3a4";
-import { toneOf } from "../inputs/pick-board/draw.js?v=381ec3a4";
-import { checkCell } from "../inputs/check/draw.js?v=381ec3a4";
-import * as T from "../table/logic.mjs?v=381ec3a4";
-import { ICON, KINDS, bar, ratioOf, sizeOf, shape, slotsOf, thin, when } from "./logic.mjs?v=381ec3a4";
+import { linkAt, linkWords } from "../core/links.js?v=70982e8b";
+import { icon } from "../icons/icon.js?v=70982e8b";
+import { people } from "../icons/avatar.js?v=70982e8b";
+import { rowIcon, rowIconCss } from "../icons/rowicon.js?v=70982e8b";
+import { toneOf } from "../inputs/pick-board/draw.js?v=70982e8b";
+import { checkCell } from "../inputs/check/draw.js?v=70982e8b";
+import * as T from "../table/logic.mjs?v=70982e8b";
+import { ICON, KINDS, bar, ratioOf, sizeOf, shape, slotsOf, thin, when } from "./logic.mjs?v=70982e8b";
 
 export const boardCss = css`
 .bd{height:100%;overflow-y:auto;outline:none;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9);--칸-왼:0}
@@ -91,6 +91,10 @@ export const boardCss = css`
 .bd-h{display:flex;align-items:center;min-width:0;gap:var(--간격-칸여백)}
 .bd.card .bd-bk{flex-direction:row;justify-content:space-between;margin-top:auto;padding-top:var(--간격-기본);border-top:var(--선-구분);min-height:var(--크기-32)}
 .bd.card .bd-bk>.bd-v{max-width:50%}
+.bd.list.t3 .bd-fr{width:auto}
+.bd.list.t3 .bd-r{padding-right:var(--간격-기본)}   /* 좁으면 시각 칸은 글만큼 · 오른쪽 여백도 줄여 이름 자리를 남김 */
+.bd.list.t2 .bd-r .bd-sg{height:var(--크기-24)}
+.bd.list.t2 .bd-r .bd-sg>button{font-size:var(--글자-12);padding:0 var(--간격-기본)}
 .bd.card .bd-g .bd-sg{height:var(--크기-24)}
 .bd.card .bd-g .bd-sg>button{font-size:var(--글자-12);padding:0 var(--간격-기본)}
 /* 갤러리 폭: 가로형 160 · 200 · 280, 세로형 120 · 160 · 240(대표 261225: 세로형은 그대로, 가로형은 200) */
@@ -173,7 +177,7 @@ export function board(box, o) {
   function back(row, k, first) {
     if (!k) return ""; const c = C[k], f = form(k), v = o.value(row, k);
     if (f === "체크") return '<span class="bd-v">' + tick(k, v === true, "tick", !!c.ro) + "</span>";
-    if (f === "단추" && first && !small()) return seg(k, v, "pick");
+    if (f === "단추" && first && (!small() || o.kind === "목록")) return seg(k, v, "pick");   /* 좁은 목록(보조창의 딸린 목록 · 휴대폰)도 한 번에 체크 — 수업 페이지 = 학생 목록에서 출결 바로(대표 261221). 좁으면 작은 단추 */
     if (f === "막대") { const b = bar(v, c.max, top[k]); return '<span class="bd-v" title="' + esc(c.label) + '"><span class="bd-br" style="--w:' + b.w + '%"></span>' + esc(b.t) + (b.r ? "<small>" + b.r + "</small>" : "") + "</span>"; }
     const h = face(row, k), can = !c.ro && c.input === "고르기"; if (!h && !can) return "";
     return '<span class="bd-v" title="' + esc(c.label) + '"' + (can ? ' data-bk="edit" data-ed="' + esc(k) + '"' : "") + '><span class="bd-vv">' + (h || "<small>" + esc(c.label) + "</small>") + "</span></span>";
