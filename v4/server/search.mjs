@@ -10,7 +10,7 @@ const bare = (s) => String(s || "").replace(/\s+/g, "").toLowerCase(), names = (
 const FEW = 3;   /* 딸린 것까지 펼칠 사람 수 — 성만 쳐서 여럿이 나올 때는 사람만 */
 const WHY = { guardian: "보호자 이름", phone: "연락처 끝자리" };   /* 보이는 글에 없는 것으로 맞았을 때만 적음 */
 const LINE = {
-  students: (x) => ({ t: x.name, s: [x.school].concat((x.matched || []).includes("name") ? [] : (x.matched || []).map((k) => WHY[k])).filter(Boolean).join(" · "), r: names(x.pages.classes) }),
+  students: (x) => ({ t: x.name, s: [[x.school, x.grade].filter(Boolean).join(" ") /* 학생 옆 = 학교 학년 */].concat((x.matched || []).includes("name") ? [] : (x.matched || []).map((k) => WHY[k])).filter(Boolean).join(" · "), r: names(x.pages.classes) }),
   classes: (x, o) => ({ t: x.name, s: names(x.pages.teachers), r: o.hall(x.branch), branch: x.branch }),
   staff: (x) => ({ t: x.name, face: x.name, r: [...new Set((x.pages.classes || []).map((c) => c.name))].join(", ") }),
   schools: (x) => ({ t: x.name, s: x.level }),
