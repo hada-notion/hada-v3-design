@@ -33,16 +33,17 @@ export const mapEdit = (H) => (box, o) => {
   const made = (t) => (r) => ({ op: "trash", items: [{ t, id: r.made[0].id }] }), edits = (t, c, L, k) => ({ op: "edits", items: L.map((x) => ({ src: { t, id: x.id, c }, value: String(x[k]), expect: String(x[k === "v" ? "was" : "v"]) })) });
   const win = (at, title, label, f, run, adds) => { const go = (b) => askForm(H.form, Object.assign({ home: o.home, at, notice: o.notice, title, label, of: () => "", fields: [Object.assign({ key: "v", need: true }, f)], run: ({ v }) => run(v.v) }, b)); return adds && o.pane ? o.pane({ title }, go) : go(); };   /* 추가 = 보조창 · 이름 바꾸기 = 그 자리 */
   const NAME = (v) => ({ name: "이름", input: "글", max: 50, start: { is: v } }), eul = (w) => josa(w, "을", "를");
-  /* 다른 표의 축(보드)은 더하기 자리에서 바로 이름을 적음 — Enter · 다른 곳 누름 = 추가(빈 이름이면 그만둠) · Esc = 그만둠(대표 261226) */
-  function addIn(a, cell) {
-    const A = AX[a], own = A.own(); if (!own) return o.notice("탭을 먼저 골라 주세요"); if (cell.dataset.on) return; cell.dataset.on = "1";
-    const was = cell.textContent; let v = "", done = false; cell.textContent = "";
-    const end = (go) => { if (done) return; done = true; const name = String(v || T.value() || "").trim(); T.destroy(); delete cell.dataset.on; cell.textContent = was; if (go && name) act({ op: "create", items: [{ t: A.t, values: Object.assign({}, own, { name }) }] }, A.name + eul(A.name) + " 추가했습니다", made(A.t)); };
-    const T = textInput(cell, { v: "", label: A.name + " 이름", ph: A.name + " 이름", size: "칸", max: 50 }, (f) => { if (f.t === "save") v = f.v; else if (f.t === "cancel") end(false); else if (f.t === "enter") end(true); });
-    T.el.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Escape") end(false); }); T.el.addEventListener("blur", () => setTimeout(() => end(true))); T.el.focus();
+  /* 다른 표의 축(보드)은 그 자리에서 바로 이름을 적음(더하기 · 이름 바꾸기) — Enter · 다른 곳 누름 = 보냄(빈 이름 · 그대로면 그만둠) · Esc = 그만둠(대표 261226) */
+  function typeIn(cell, label, v0, done) {
+    if (cell.dataset.on) return; cell.dataset.on = "1"; const was = cell.innerHTML; let over = false; cell.textContent = "";
+    const end = (go) => { if (over) return; over = true; const name = T.el.value.trim(); T.destroy(); delete cell.dataset.on; cell.innerHTML = was; if (go && name && name !== v0) done(name); };
+    const T = textInput(cell, { v: v0, label, ph: label, size: "칸", max: 50 }, (f) => { if (f.t === "cancel") end(false); else if (f.t === "enter") end(true); });
+    T.el.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Escape") end(false); else if (e.key === "Enter" && !e.isComposing) end(true); }); T.el.addEventListener("blur", () => setTimeout(() => end(true))); T.el.focus(); T.el.select();
   }
+  function addIn(a, cell) { const A = AX[a], own = A.own(); if (!own) return o.notice("탭을 먼저 골라 주세요"); typeIn(cell, A.name + " 이름", "", (name) => act({ op: "create", items: [{ t: A.t, values: Object.assign({}, own, { name }) }] }, A.name + eul(A.name) + " 추가했습니다", made(A.t))); }
   function add(a, at) { const A = AX[a]; if (!A) return; if (A.own) return addIn(a, at); const subject_id = A.own ? "" : subject(), own = A.own ? A.own() : subject_id && { branch_id: H.branch(), subject_id }; if (!own) return o.notice(A.own ? "탭을 먼저 골라 주세요" : "과목을 찾지 못했습니다"); win(at, A.name + " 추가", "추가", NAME(""), (name) => act({ op: "create", items: [{ t: A.t, values: Object.assign({}, own, { name }) }] }, A.name + eul(A.name) + " 추가했습니다", made(A.t)), true); }
-  const rename = (a, x, at) => win(at, AX[a].name + " 이름 바꾸기", "바꾸기", NAME(x.name), (name) => (name === x.name ? { ok: true } : act(edits(AX[a].t, "name", [{ id: x.id, v: name, was: x.name }], "v"), "이름을 바꿨습니다", () => edits(AX[a].t, "name", [{ id: x.id, v: name, was: x.name }], "was"))));
+  const renameIn = (a, x, at) => typeIn(at, AX[a].name + " 이름", x.name, (name) => act(edits(AX[a].t, "name", [{ id: x.id, v: name, was: x.name }], "v"), "이름을 바꿨습니다", () => edits(AX[a].t, "name", [{ id: x.id, v: name, was: x.name }], "was")));
+  const rename = (a, x, at) => AX[a].own ? renameIn(a, x, at) : win(at, AX[a].name + " 이름 바꾸기", "바꾸기", NAME(x.name), (name) => (name === x.name ? { ok: true } : act(edits(AX[a].t, "name", [{ id: x.id, v: name, was: x.name }], "v"), "이름을 바꿨습니다", () => edits(AX[a].t, "name", [{ id: x.id, v: name, was: x.name }], "was"))));
   function move(a, id, to) { const L = reord(mine(a), id, to); if (L.length) act(edits(AX[a].t, "ord", L, "v"), "순서를 바꿨습니다", () => edits(AX[a].t, "ord", L, "was")); }
   async function drop(a, x) { const A = AX[a]; if (A.keep && x.cells) return o.notice("'" + x.name + "'에 놓인 것 " + x.cells + "개를 먼저 옮겨 주세요"); if (x.cells && !(await ask({ title: "'" + x.name + "' " + A.name + eul(A.name) + " 휴지통으로 옮길까요?", sub: "교재 " + x.cells + "권" + (x.uses ? "과, 이 교재를 고른 클래스 " + x.uses + "곳의 연결" : "") + "도 같이 옮깁니다. 학생의 진도는 그대로입니다", ok: "휴지통으로" }))) return; act({ op: "trash", items: [{ t: A.t, id: x.id }] }, "휴지통으로 옮겼습니다", () => ({ op: "restore", items: [{ t: A.t, id: x.id }] })); }
   const fill = (el) => { const [course_id, stage_id] = el.dataset.put.split("|"); win(el, "교재 넣기", "넣기", { name: "교재", input: "고르기", pick: "라이브러리목록" }, (book_id) => act({ op: "create", items: [{ t: "curriculum_cells", values: { course_id, stage_id, book_id } }] }, "교재를 넣었습니다", made("curriculum_cells")), true); };
@@ -51,7 +52,7 @@ export const mapEdit = (H) => (box, o) => {
   const E = {
     click(e) { if (e.target.closest("[data-on]")) { e.stopPropagation(); return; } const m = e.target.closest("[data-more]"), p = e.target.closest("[data-put]"), h = headOf(e.target); if (!m && !p && !h) return; e.stopPropagation(); if (moved) { moved = false; return; } if (m) add(m.dataset.more, m); else if (p) fill(p); else menu(h); },
     keydown(e) { if (e.target.closest("[data-on]") && !e.target.matches("[data-on]")) return; const h = headOf(e.target); if (e.key !== "Enter" && e.key !== " ") return; const more = !h && e.target.closest("[data-more]"); if (more && AX[more.dataset.more] && AX[more.dataset.more].own) { e.preventDefault(); e.stopPropagation(); return add(more.dataset.more, more); } if (h) { e.preventDefault(); e.stopPropagation(); menu(h); } else if (e.target.closest("[data-more],[data-put]")) e.stopPropagation(); },
-    pointerdown(e) { const h = headOf(e.target); moved = false; if (h && e.button === 0) D = { h, x: e.clientX, y: e.clientY, on: false, to: -1 }; },
+    pointerdown(e) { const h = !e.target.closest("[data-on]") && headOf(e.target); moved = false; if (h && e.button === 0) D = { h, x: e.clientX, y: e.clientY, on: false, to: -1 }; },
   };
   /* 끌기: 같은 축의 머리 위에서 놓을 쪽에 선 하나 */
   const W = {
