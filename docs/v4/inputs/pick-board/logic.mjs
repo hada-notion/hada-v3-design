@@ -3,7 +3,7 @@
 //   자리(표 칸 · 정보 줄 · 창 · 필터)는 o만 넘기고, 저장 · 닫기 · 다음 칸 이동은 효과(fx)를 받아 스스로 한다.
 //   꼴: init(o) → s / on(s, ev) → { s, fx } / view(s) → 그릴 값.
 
-import { RO_ICON, roKindOf } from '../ro.mjs?v=542f42a8';
+import { RO_ICON, roKindOf } from '../ro.mjs?v=2cb66b96';
 const str = (x) => String(x == null ? '' : x);
 const FIND_OVER = 8;          // 후보가 이 수를 넘으면 찾기 칸을 켠다
 const NAME_MAX = 30;          // 옵션 이름 길이(서버 규칙과 같음)
@@ -161,15 +161,17 @@ function dropOne(s, i) {
 }
 
 const linkedOf = (s, v) => { const x = s.opts.find((y) => y.v === str(v)); return !!x && !!(x.kind || x.mark); };   /* 다른 자료를 가리키는 줄 */
-/* 끌어 순서 바꾸기: v 줄을 to 줄 자리로. 고정 첫 값 · 목록에 없는 값은 못 옮긴다 */
-function moveRow(s, v, to) {
+/* 끌어 순서 바꾸기: v 줄을 to 줄 자리로. 고정 첫 값 · 목록에 없는 값은 못 옮긴다. group = 놓은 자리의 묶음 — 제 묶음과 다르면 그 묶음으로 옮김(자리가 edit.move 를 줄 때만 옴) */
+function moveRow(s, v, to, group) {
   if (s.sys) return { s, fx: [{ t: 'notice', text: s.kind || linkedOf(s, v) ? T.sysLink : T.sysOrder }] };
   v = str(v); to = str(to);
   const i = s.opts.findIndex((x) => x.v === v), j = s.opts.findIndex((x) => x.v === to);
   if (!s.edit || i < 0 || j < 0 || s.lead.includes(v) || s.lead.includes(to)) return { s, fx: [{ t: 'notice', text: T.fixed }] };
-  if (i === j) return { s, fx: [] };
+  const g = group != null && str(group) !== s.opts[i].group ? str(group) : null;
+  if (i === j && g == null) return { s, fx: [] };
   const L = s.opts.slice(), [x] = L.splice(i, 1);
-  L.splice(j, 0, x);
+  L.splice(j, 0, g == null ? x : Object.assign({}, x, { group: g }));
+  if (g != null) return { s: Object.assign({}, s, { opts: L }), fx: [{ t: 'shift', v, group: g, at: L.filter((y) => y.group === g).findIndex((y) => y.v === v) + 1 }] };
   const order = L.map((y) => y.v).filter((y) => !s.lead.includes(y));
   return { s: Object.assign({}, s, { opts: L }), fx: [{ t: 'reorder', v, to, order }] };
 }
@@ -229,7 +231,7 @@ function onKey(s, ev) {
 }
 
 /* ev = { type:'key', key, ctrl, shift, composing } | { type:'input', text }(찾기 칸 글 전체) | { type:'open', text? } | { type:'toggle' }(칸 누름)
-        | { type:'pick', v } | { type:'pick', key }(줄 누름 — view 줄의 key) | { type:'drop', i }(위쪽의 i째 값 누름 = 뺌) | { type:'move', v, to }(끌어 놓음) | { type:'menu', v, text }(⋯ 판 열기 · 닫기) | { type:'color', c }(⋯ 판에서 색 고름) | { type:'off' }(⋯ 판의 사용 중지) | { type:'remove' }(⋯ 판의 삭제) | { type:'opts', opts, from, to }(선택지가 바뀜) | { type:'blur' } */
+        | { type:'pick', v } | { type:'pick', key }(줄 누름 — view 줄의 key) | { type:'drop', i }(위쪽의 i째 값 누름 = 뺌) | { type:'move', v, to, group? }(끌어 놓음 · group = 놓은 묶음) | { type:'menu', v, text }(⋯ 판 열기 · 닫기) | { type:'color', c }(⋯ 판에서 색 고름) | { type:'off' }(⋯ 판의 사용 중지) | { type:'remove' }(⋯ 판의 삭제) | { type:'opts', opts, from, to }(선택지가 바뀜) | { type:'blur' } */
 export function on(s, ev) {
   ev = ev || {};
   switch (ev.type) {
@@ -248,7 +250,7 @@ export function on(s, ev) {
       return pickRow(s, key != null ? R.find((r) => r.key === key) : R.find((r) => r.type === 'opt' && !r.rec && r.x.v === str(ev.v)) || R.find((r) => r.type === 'opt' && r.x.v === str(ev.v)));
     }
     case 'drop': return dropOne(s, ev.i);
-    case 'move': return moveRow(s, ev.v, ev.to);
+    case 'move': return moveRow(s, ev.v, ev.to, ev.group);
     case 'menu': return menuTo(s, ev);
     case 'color': { const x = s.opts.find((y) => y.v === s.menu); return { s, fx: x && x.c !== ev.c ? [{ t: 'edit', v: x.v, c: ev.c }] : [] }; }
     case 'off': return s.named && s.menu != null ? { s: Object.assign({}, s, { menu: null }), fx: [{ t: 'off', v: s.menu }] } : { s, fx: [] };   // 사용 중지
@@ -274,7 +276,7 @@ export function view(s) {
   const rows = R.map((r) => {
     const x = r.x || null, off = !!(x && x.off), on = r.type === 'all' ? (s.multi ? !s.val.length : s.val === '') : !!x && has(s, x.v);
     return {
-      key: r.key, type: r.type, v: x ? x.v : r.v, t: x ? x.t : r.t, head: r.head,
+      key: r.key, type: r.type, v: x ? x.v : r.v, t: x ? x.t : r.t, head: r.head, group: !!(x && r.head && x.group === r.head),   /* group = 머리가 묶음 이름(최근 · 전체가 아님) */
       kind: x ? x.kind : '', c: x ? x.c : '', dot: !!x && x.dot, mark: x ? x.mark : '', ...(x && x.art && { art: x.art }), meta: x ? x.meta : '', sub: x ? x.sub : '', rt: x ? x.rt : '',
       on, act: r.key === at, off, tip: off ? x.tip : '',
       ink: off ? '회색-4' : '회색-9', bg: r.key === at ? '회색-2' : '없음',

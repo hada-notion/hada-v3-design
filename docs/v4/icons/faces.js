@@ -1,7 +1,7 @@
 // 직원의 사진 — 이름마다 [올린 프로필 사진 → 구글 사진]. 사진이 없거나 못 읽으면 이름 글자 그대로(icons/avatar.js). 같은 이름이 둘이면 누구인지 몰라 글자로 둠.
 //   FACES.take(call, 직원목록 줄들) 읽은 줄에서 사진을 앎 · load(call) 직원목록을 읽어 앎 · of(직원 id) → 보일 주소 또는 "" · watch(fn) → 그만 부르는 함수
 // 규칙: 서버 저장소 docs/결정/화면/줄-아이콘.md(직원 = 동그라미, 대표 261223 사진 차례) · 줄의 열 = 사진(저장소 경로) · 구글사진(주소)
-import { imageLine } from "../server/image-line.mjs?v=542f42a8";
+import { imageLine } from "../server/image-line.mjs?v=2cb66b96";
 const WHO = new Map(), GOT = new Map(), eyes = new Set(), el = document.createElement("style"); let sig = "";   /* WHO = id → { name, path, google } · GOT = 경로 · 주소 → 보일 주소(못 읽음 = "") */
 const txt = (x, k) => { const c = x.cells[k]; return c && c.v != null ? String(c.v) : ""; };
 const pic = (w) => (w && (GOT.get(w.path) || GOT.get(w.google))) || "";

@@ -1,7 +1,7 @@
 // 입력기 ③ 고르기 판 — 그리기 층. 작동 층(logic.mjs)의 그릴 값을 닫힌 칸(칩 · 밑줄 글)과 열린 판(찾기 칸 · 목록)으로 그리고, DOM 일을 이벤트로 넣고, 효과를 처리한다.
 //   pickInput(host, o, cb) → { send(ev), value(), view(), el, destroy() }
 //     host = 자리가 주는 상자(position:relative). o = 작동 층 init 에 넘기는 값 그대로 + size('칸' = 표 칸에 꼭 맞춤 · 그 밖 = 줄 높이 36) · el(자리가 이미 가진 키 받는 요소 — 표 칸) · ph(빈 값 흐린 글)
-//       opts 는 목록 또는 목록을 돌려주는 함수(열 때마다 다시 읽음) · edit = 옵션을 여기서 고치는 자리(값 또는 돌려주는 함수, 없으면 고르기만): { add(글) 새 값 · order([값]) · color(값, 색 이름) · name(값, 새 이름) · off(값) 사용 중지(없어도 됨) · remove(값) 아주 삭제 · check(값) 지울 수 있는지 → Promise{ ok, why }(있으면 지우기 전에 한 번 물음) — add · name · remove 는 셋이 같이 있거나 없음(서버가 정한 목록 = 색 · 순서만) }
+//       opts 는 목록 또는 목록을 돌려주는 함수(열 때마다 다시 읽음) · edit = 옵션을 여기서 고치는 자리(값 또는 돌려주는 함수, 없으면 고르기만): { add(글) 새 값 · order([값]) · move(값, 묶음 이름, 그 묶음의 몇 번째) 묶음 머리 너머로 끌어 다른 묶음으로(없으면 묶음 안에서만 순서) · color(값, 색 이름) · name(값, 새 이름) · off(값) 사용 중지(없어도 됨) · remove(값) 아주 삭제 · check(값) 지울 수 있는지 → Promise{ ok, why }(있으면 지우기 전에 한 번 물음) — add · name · remove 는 셋이 같이 있거나 없음(서버가 정한 목록 = 색 · 순서만) }
 //         모두 부르는 즉시 opts 가 바뀌고 Promise{ ok, why } 를 준다. 거절이면 opts 를 되돌려 둔 채 why
 //       flat = 칸 없이 목록을 펼친 채로 놓음(옵션 화면의 값 판): 고르지 않고 · 줄을 누르면 ⋯ 판 · 닫히지 않음
 //       keep = flat 인데 고르기도 함(필터 판의 속성 목록): 줄을 누르면 고르고 빼며 판은 그대로 · dots: false = ⋯ 를 두지 않음(이름 · 색이 없는 목록)
@@ -12,19 +12,19 @@
 // 닫힌 모습: 상태(선택지의 dot) = 점 + 글자 · 옵션 = 색 칩(고정 10색 · 색 이름은 선택지의 c · '없음' = 글만) · 이어진 값(kind 나 표지 mark 가 있는 값 — 부르는 쪽이 하나만 줘도) = 표지 + 밑줄 글. 자리가 무엇인지 모른다.
 // 모양 원본: tools/parts/tpl/pick-rows.html(줄 높이 32 · 묶음 머리 · 방향키 자리 바탕 · ✓) · tools/menus/parts/opt-lib.js optChipCss(칩 24 · 좌우 8 · 모서리 6 · 12/600) · tools/menus/parts/core/04-js.txt OPTPAL0(10색)
 //   · tools/menus/parts/title-row.html 칸 목록 상자(안쪽 4 · 모서리 큰 · 팝오버 그림자 · 폭 320까지) · 찾기 칸 · 손잡이 · ✓ · ⋯ = 시안 Inputs ③(대표 261223). ⋯ 판의 색 줄 = 색 입력기와 같은 것
-import { css, esc, style } from "../../core/dom.js?v=542f42a8";
-import { ask } from "../../core/ask.js?v=542f42a8";
-import { place } from "../../core/pop.js?v=542f42a8";
-import { icon } from "../../icons/icon.js?v=542f42a8";
-import { linked } from "../../icons/rowicon.js?v=542f42a8";
-import { SCHOOL } from "../../icons/logos.js?v=542f42a8";
-import { people } from "../../icons/avatar.js?v=542f42a8";
-import { iconBoard } from "../icon-board/draw.js?v=542f42a8";
-import { colorInput } from "../color/draw.js?v=542f42a8";
-import { soft } from "../color/logic.mjs?v=542f42a8";
-import { ownOf } from "../color/own.mjs?v=542f42a8";
-import { faceCss } from "../face.js?v=542f42a8";
-import * as L from "./logic.mjs?v=542f42a8";
+import { css, esc, style } from "../../core/dom.js?v=2cb66b96";
+import { ask } from "../../core/ask.js?v=2cb66b96";
+import { place } from "../../core/pop.js?v=2cb66b96";
+import { icon } from "../../icons/icon.js?v=2cb66b96";
+import { linked } from "../../icons/rowicon.js?v=2cb66b96";
+import { SCHOOL } from "../../icons/logos.js?v=2cb66b96";
+import { people } from "../../icons/avatar.js?v=2cb66b96";
+import { iconBoard } from "../icon-board/draw.js?v=2cb66b96";
+import { colorInput } from "../color/draw.js?v=2cb66b96";
+import { soft } from "../color/logic.mjs?v=2cb66b96";
+import { ownOf } from "../color/own.mjs?v=2cb66b96";
+import { faceCss } from "../face.js?v=2cb66b96";
+import * as L from "./logic.mjs?v=2cb66b96";
 
 export const pickCss = css`
 .pk{border-radius:var(--모서리-4);box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-붙임);min-width:0;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);outline:none;cursor:pointer;font-size:var(--글자-14);color:var(--회색-9)}
@@ -131,7 +131,7 @@ export function pickInput(host, o, cb) {
   let wide = 0; const sizes = new ResizeObserver(() => { if (box.clientWidth !== wide) { wide = box.clientWidth; fit(); } });
   function rowHtml(r) {
     const mk = r.type === "add" || r.type === "make";
-    return (r.head ? '<div class="pk-hd" role="presentation">' + esc(r.head) + "</div>" : "")
+    return (r.head ? '<div class="pk-hd" role="presentation"' + (r.group ? ' data-g="' + esc(r.head) + '"' : "") + ">" + esc(r.head) + "</div>" : "")
       + '<div class="pk-row' + (r.off ? " off" : "") + '" role="option" aria-selected="' + r.on + '" data-pk="' + esc(r.key) + '" title="' + esc(r.tip) + '" style="--bg:' + tone(r.bg) + ";--ink:" + tone(r.ink) + '">'
       + (r.drag ? '<span class="pk-grip" title="끌어 순서 바꾸기">' + icon("grip", IC_S, DOT_W) + "</span>" : "")
       + (mk ? icon("plus", IC_S) + '<span class="pk-t">' + esc(r.t) + "</span>" : r.type === "all" || (r.off && !r.dot) ? '<span class="pk-t">' + esc(r.t) + "</span>" : one(r))
@@ -213,7 +213,9 @@ export function pickInput(host, o, cb) {
     const end = (ev) => {
       listEl.removeEventListener("pointermove", move); listEl.removeEventListener("pointerup", end); listEl.removeEventListener("pointercancel", end);
       const was = new Map(R.map((x) => [x.dataset.pk, x.getBoundingClientRect().top]));
-      if (ev.type === "pointerup" && at !== i) step({ type: "move", v: k.slice(2), to: R[at].dataset.pk.slice(2) }); else paint();
+      /* 묶음 사이로 옮길 수 있는 판(edit.move): 잡은 줄의 가운데가 놓인 묶음 = 그 위의 마지막 묶음 머리 */
+      const mid = me.getBoundingClientRect(), G = (editOf(o) || {}).move ? [...listEl.querySelectorAll(".pk-hd[data-g]")] : [], hd = G.filter((h) => h.getBoundingClientRect().top <= mid.top + mid.height / 2).pop() || G[0], group = hd ? hd.dataset.g : undefined;
+      if (ev.type === "pointerup" && (at !== i || (group != null && group !== (s.opts.find((x) => x.v === k.slice(2)) || {}).group))) step({ type: "move", v: k.slice(2), to: R[at].dataset.pk.slice(2), group }); else paint();
       if (!listEl) return;
       listEl.classList.remove("dg"); const N = [...listEl.querySelectorAll(".pk-row")].filter((x) => was.has(x.dataset.pk)), D = N.map((x) => was.get(x.dataset.pk) - x.getBoundingClientRect().top);
       N.forEach((x, n) => slide(x, D[n])); listEl.getBoundingClientRect(); listEl.classList.add("dg"); N.forEach((x) => slide(x, 0));
@@ -233,6 +235,7 @@ export function pickInput(host, o, cb) {
       else if (f.t === "see") see(f.key);
       else if (f.t === "add") send1((E) => E.add(f.text));
       else if (f.t === "reorder") send1((E) => E.order(f.order));
+      else if (f.t === "shift") send1((E) => E.move(f.v, f.group, f.at));
       else if (f.t === "off") send1((E) => E.off(f.v));
       else if (f.t === "remove") { /* 초점이 판으로 돌아온 뒤에 물음 — 창이 닫히면 그 자리로 */ const E = editOf(o); Promise.resolve().then(() => !E.check || dropAsk(E, f.v)).then((y) => { if (y === true) send1((E) => E.remove(f.v)); }); }
       else if (f.t === "edit") send1((E) => (f.name ? E.name(f.v, f.name) : E.color(f.v, f.c)), f.name && f.v, f.name);
