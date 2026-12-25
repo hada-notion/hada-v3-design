@@ -3,7 +3,7 @@
 //     m = { state() "" 읽는 중 | "ok" | "no", why() 못 읽은 까닭, rows() 서버가 준 차례, load() 처음 한 번, watch(fn) → 그만 부르는 함수, post(글, 답글 달 댓글), react(id), resolve(id, 켬), drop(id) } 일은 모두 → Promise{ ok, why }
 //   tree(줄들) → [{ x 첫 댓글, re [답글] }] — 첫 댓글을 못 받은 답글은 첫 댓글처럼
 // 창구 원본: 서버 저장소 docs/화면-창구-연결.md 판 97(thread …)
-import { shared } from "./side-rows.mjs?v=19bb1c68";
+import { shared } from "./side-rows.mjs?v=8aa6d65f";
 export const LIKE = "좋아요";   /* 반응 하나 */
 const NET = "저장하지 못했어요 · 인터넷 연결을 확인해 주세요";
 export const threads = (call) => { const at = shared((k) => thread(call, JSON.parse(k))); return (t, id) => at(JSON.stringify({ t, id })); };

@@ -4,21 +4,20 @@
 //     edit(줄, 열, 자리, 끝남) 입력기를 엶, fill(칸 { y, x }) → 새 줄에 넣을 값 또는 null, blank(값들, 열, 자리, 끝남) 빈 칸의 입력기, set(줄, 열, 값), make(값들, 열, 값) 새 줄, head(열, 값, 누른 자리) 이 값만 보기 · 빼기, icons() 아이콘 고르는 판을 엶 }
 //   한 번 누름 = 고름(하나면 보조창 · 여럿이면 목록 판) · 한 번 더 · Enter = 값 고치기(빈 칸은 새 기록) · 숫자 키 = n째 옵션 · 방향키 = 옆 칸 · Esc = 풂 · 머리 = 그 값만 보기 · 묶음 머리 = 접기
 // 규칙: 서버 저장소 docs/기준/화면/보기-어긋남-261219.md 14장 · 14-1(시안 22판 = 시안/보기-시안-41판.html) · 휴대폰도 같은 표(대표 261224 PC 와 1:1)
-import { css, esc, style } from "../core/dom.js?v=19bb1c68";
-import { step, weekday, ymd } from "../core/span.mjs?v=19bb1c68";
-import { icon } from "../icons/icon.js?v=19bb1c68";
-import { DOW, calCss } from "../cal/draw.js?v=19bb1c68";
-import { crossCss, crossHtml, keys } from "../cross/draw.js?v=19bb1c68";
-import { ends, foot, isDay, ranked, short, solo, tally, term } from "../cross/logic.mjs?v=19bb1c68";
-import { pickCell, toneOf } from "../inputs/pick-board/draw.js?v=19bb1c68";
-import { spanCss, spanNav } from "../page/span.js?v=19bb1c68";
-import { morePop } from "./more-pop.js?v=19bb1c68";
-import { plain } from "./plain.js?v=19bb1c68";
+import { css, esc, style } from "../core/dom.js?v=8aa6d65f";
+import { step, weekday, ymd } from "../core/span.mjs?v=8aa6d65f";
+import { icon } from "../icons/icon.js?v=8aa6d65f";
+import { DOW, calCss } from "../cal/draw.js?v=8aa6d65f";
+import { crossCss, crossHtml, keys } from "../cross/draw.js?v=8aa6d65f";
+import { ends, foot, isDay, ranked, short, solo, tally, term } from "../cross/logic.mjs?v=8aa6d65f";
+import { pickCell, toneOf } from "../inputs/pick-board/draw.js?v=8aa6d65f";
+import { spanCss, spanNav } from "../page/span.js?v=8aa6d65f";
+import { morePop } from "./more-pop.js?v=8aa6d65f";
+import { plain } from "./plain.js?v=8aa6d65f";
 const partCss = css`
 .pn.xp{overflow:hidden;padding-top:var(--간격-칸여백)}
 .pv-tab .xp{padding-right:var(--간격-틀)}
 .xp>.pd{padding:0 0 var(--간격-기본);margin:0}
-.xp-b{align-self:flex-start;box-sizing:border-box;max-width:100%;min-height:0;overflow:auto;border:var(--선-구분)}   /* 둘레선은 굴리는 틀에 — 표가 좁으면 표만큼만 */
 .xp-in{position:fixed;z-index:var(--층-겹침-위);min-width:var(--크기-120);height:var(--크기-36);background:var(--회색-1)}
 `;
 const md = (d) => +d.slice(5, 7) + "." + +d.slice(8), today = () => ymd(new Date()), MOVE = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }, NONE = "비어 있음";
@@ -54,7 +53,7 @@ export function crossPart(box, o) {
   const legend = (act) => (!G.letter ? "" : keys(G.opts.map((v) => [chip(G.P.v, v, markOf(v, G.opts, G.K)), v]), act && "아이콘 바꾸기"));
   function html(rows, S) {
     const w = box.querySelector(".xp-b"); if (w) was = [w.scrollLeft, w.scrollTop]; G = gather(rows, S); if (!G || (!rows.length)) return "";
-    return (G.N ? spanNav({ unit: G.N.unit, label: G.N.label }) : "") + '<div class="xp-b">' + tableHtml(S) + "</div>" + legend(true);
+    return (G.N ? spanNav({ unit: G.N.unit, label: G.N.label }) : "") + '<div class="cr-f xp-b">' + tableHtml(S) + "</div>" + legend(true);
   }
   /* 굴린 자리는 그대로. 다른 기간 · 다른 축이면 오늘 열이 가운데로 */
   function after() { const w = box.querySelector(".xp-b"); if (!w || !G) return; const key = [G.P.y, G.P.x, G.P.unit, G.N ? G.N.from : (o.span() || {}).from].join("|"), now = w.querySelector("thead .now"); if (key === seen && was) [w.scrollLeft, w.scrollTop] = was; else w.scrollLeft = now ? now.offsetLeft - w.clientWidth / 2 : 0; seen = key; }

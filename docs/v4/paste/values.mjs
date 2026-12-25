@@ -5,7 +5,7 @@
 //     시각(kind 시각) 14:30 · 달(kind 달) 2012.05
 //     전화(kind 전화): 앞의 0 이 빠진 휴대폰 번호(1012345678). 다른 번호는 어느 지역인지 모르므로 그대로 두어 꼴 검사에 걸리게
 // 규칙: 서버 저장소 docs/결정/화면/붙여넣기-날짜-읽기.md
-import { dayErr, monthNorm } from "../inputs/date-board/logic.mjs?v=19bb1c68";
+import { dayErr, monthNorm } from "../inputs/date-board/logic.mjs?v=8aa6d65f";
 
 const p2 = (n) => String(n).padStart(2, "0"), DAY = "2012-05-20처럼 적어 주세요", STAMP = "2012-05-20 14:30처럼 적어 주세요", ONLY = { 시각: [clock, "14:30처럼 적어 주세요"], 달: [monthNorm, "2012.05처럼 적어 주세요"] };
 const FORMS = [/^(\d{4})([-./]) ?(\d{1,2})\2 ?(\d{1,2})\.?$/, /^(\d{4})()년 ?(\d{1,2})월 ?(\d{1,2})일$/, /^(\d{4})()(\d{2})(\d{2})$/];
