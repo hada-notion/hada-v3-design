@@ -1198,6 +1198,8 @@ button.as-ic{padding:0;border:0;cursor:pointer}
 .tb-c.gm:not(.gn){--칸선-아래:calc(var(--선-1) * 0)}
 .tb-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tb-t:has(>span){display:flex;align-items:center;gap:var(--간격-붙임)}
+.tb-t>.pk-note{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}   /* 칸이 좁으면 흐린 글(학교 학년)이 먼저 줄고 이름이 남음 */
+.tb-t:has(>.pk-note)>.lk{flex:0 0 auto;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .tb-hl{display:inline-block;vertical-align:top}
 .tb-c.right{justify-content:flex-end}
 .tb-c.lead{font-weight:var(--굵기-500);line-height:calc(var(--간격-칸여백) * 2 + var(--줄-21) - var(--선-1))}
