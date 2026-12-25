@@ -3,8 +3,8 @@
 //   눌림 이름(data-act): rail(data-i) · sub(data-j) · drawerx(좁은 꼴 서랍 바깥)
 // 원본: project/Full.dc.html ▼틀:위 144~164줄(서랍 바깥 · 사이드 칸 · 메인 메뉴 · 서브 메뉴) · ▼틀:css 69~80줄(좁은 꼴 서랍)
 // 지금 없는 것: 서브 메뉴 줄 오른쪽 '처리할 것 n건' 표시(메뉴 화면이 세는 값 — 그 화면을 붙일 때)
-import { css, esc } from "../core/dom.js?v=e8b9687f";
-import { icon } from "../icons/icon.js?v=e8b9687f";
+import { css, esc } from "../core/dom.js?v=279de8da";
+import { icon } from "../icons/icon.js?v=279de8da";
 export const sidebarCss = css`
 .sd{grid-column:1;grid-row:2;box-sizing:border-box;display:flex;min-height:0;border-right:var(--선-구분);overflow:hidden}
 .sd-rail{width:var(--크기-80);flex:none;box-sizing:border-box;padding:var(--간격-칸여백) var(--간격-기본) var(--간격-기본);display:flex;flex-direction:column;gap:var(--간격-붙임);background:var(--회색-1);border-right:var(--선-1) solid var(--틀-고리);overflow-y:auto}
@@ -36,7 +36,7 @@ export const sidebarCss = css`
 `;
 const railBtn = (m) => '<button type="button" class="sd-r" data-act="rail" data-i="' + m.i + '" aria-current="' + (m.cur ? "page" : "false") + '">' + icon(m.icon, 20) + esc(m.label) + (m.dot ? '<span class="sd-dot" aria-hidden="true"></span>' : "") + "</button>";
 const subBtn = (s) => (s.grp ? '<div class="sd-grp">' + esc(s.grp) + "</div>" : "") + '<button type="button" class="sd-s" data-act="sub" data-j="' + s.j + '" aria-current="' + (s.cur ? "page" : "false") + '" title="' + esc(s.tip || "") + '">' +
-  (s.num ? '<span class="sd-num" aria-hidden="true">' + s.num + "</span>" : icon(s.icon, 18)) + "<b>" + esc(s.label) + "</b>" +
+  icon(s.icon, 18) + "<b>" + esc(s.label) + "</b>" + (s.num ? '<span class="sd-num" aria-hidden="true">' + s.num + "</span>" : "") +   /* 아이콘은 그대로 · 챙길 건수는 글 오른쪽(대표 261225) */
   (s.markIcon ? '<span class="sd-mark" title="' + esc(s.mark) + '" aria-label="' + esc(s.mark) + '">' + icon(s.markIcon, 14, 2) + "</span>" : "") + "</button>";
 export const sidebar = (o) => '<button type="button" class="sd-out" data-part="서랍 바깥" data-act="drawerx" aria-label="메뉴 닫기" tabindex="-1"></button>' +
   '<aside class="sd drawer" data-part="사이드 칸" aria-label="사이드 메뉴"><nav class="sd-rail" aria-label="메인 메뉴">' + o.rail.map(railBtn).join("") + "</nav>" +

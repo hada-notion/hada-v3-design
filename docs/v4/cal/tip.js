@@ -2,8 +2,8 @@
 //   tipOn(box, card(일정 id) → { title, rows [[이름, 값]] } 또는 null) → { off() }
 //   여러 날 막대에서는 마우스가 있는 날 옆에(대표 261214). 누르거나 끄는 동안 · 손가락 화면에서는 안 뜸
 // 원본: tools/menus/parts/cal-lib.js calTipOn(350ms 뒤 · 칸 오른쪽, 자리 없으면 왼쪽)
-import { css, esc, style } from "../core/dom.js?v=e8b9687f";
-import { place, unplace } from "../core/pop.js?v=e8b9687f";
+import { css, esc, style } from "../core/dom.js?v=279de8da";
+import { place, unplace } from "../core/pop.js?v=279de8da";
 const tipCss = css`
 .cx-tp{box-sizing:border-box;max-width:var(--크기-280);padding:var(--간격-칸여백);border-radius:var(--모서리-4);background:var(--회색-1);box-shadow:var(--그림자-메뉴);pointer-events:none;font-size:var(--글자-12);line-height:var(--글자꼴-세부설명-줄높이);overflow-wrap:anywhere}
 .cx-tp>b{display:block;font-size:var(--글자-14);font-weight:var(--굵기-600)}

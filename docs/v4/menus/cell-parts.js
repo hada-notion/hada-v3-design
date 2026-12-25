@@ -2,11 +2,11 @@
 //   cellParts({ call 창구, id(줄, 열) 서버가 준 값, sync(줄) 주인 줄을 다시 읽음 }) → { 부품 이름: 딸린 목록 선언 }
 //   진도칸 = 교재 전체 분량만큼의 칸(progressCells · markProgressCells) · 루틴체크 = 그 출결의 학생이 할 루틴(lessonRoutines · saveRoutineChecks). 여럿을 골라 잇는 것(시간표의 학생)은 many-pick.js
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 122(진도 칸) · 루틴 체크 · docs/결정/제품/진도-칸-체크.md(학습활동이 체크한 칸은 그 학습기록에서 고침)
-import { cellBoard } from "../cells/draw.js?v=e8b9687f";
-import { runs } from "../cells/logic.mjs?v=e8b9687f";
-import { say } from "../server/rows.mjs?v=e8b9687f";
-import { shared, sideRows } from "../server/side-rows.mjs?v=e8b9687f";
-import { ON, apply, edits } from "./many.mjs?v=e8b9687f";
+import { cellBoard } from "../cells/draw.js?v=279de8da";
+import { runs } from "../cells/logic.mjs?v=279de8da";
+import { say } from "../server/rows.mjs?v=279de8da";
+import { shared, sideRows } from "../server/side-rows.mjs?v=279de8da";
+import { ON, apply, edits } from "./many.mjs?v=279de8da";
 
 const BY = { "옮김": "옮겨 온 표기", "직접": "직접 표기" };
 /* 숫자 + 단위: 3쪽 · P.3 · 3단원 */

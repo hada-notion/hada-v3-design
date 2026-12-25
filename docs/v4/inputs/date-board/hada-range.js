@@ -9,11 +9,11 @@
  *         range-hold(틀린 글인 채 Enter · Tab · 밖 누름 · [확인] — 닫지 않고 오류 글을 보이며 초점을 붙잡음. e.detail = { text }. Esc 로만 버림)
  * 키: ↑↓←→ · Shift+방향 · Shift+누름 = 종료일 · Shift+Delete = 그 줄 비우기(종료 줄 = 종료일 빼기) · 숫자 YYYYMMDD · HHmm
  * 원본 동작 = tools/range/hada-range.js */
-import { css } from '../../core/dom.js?v=e8b9687f';
-import { place } from '../../core/pop.js?v=e8b9687f';
-import { fromTo, span as term, weekday } from '../../core/span.mjs?v=e8b9687f';
-import { icon } from '../../icons/icon.js?v=e8b9687f';
-import { fieldErr, monthTyping, timeNorm } from './logic.mjs?v=e8b9687f';
+import { css } from '../../core/dom.js?v=279de8da';
+import { place } from '../../core/pop.js?v=279de8da';
+import { fromTo, span as term, weekday } from '../../core/span.mjs?v=279de8da';
+import { icon } from '../../icons/icon.js?v=279de8da';
+import { fieldErr, monthTyping, timeNorm } from './logic.mjs?v=279de8da';
 (function () {
   if (customElements.get('hada-range')) return;
   const CSS = css`

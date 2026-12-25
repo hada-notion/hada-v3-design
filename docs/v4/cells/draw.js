@@ -3,12 +3,12 @@
 //     D = { title, live(주인 줄) → { m, off() } }(server/side-rows.mjs shared) · m = { state(), load(), watch(fn), ways [표기 — 첫째가 한 번 눌러 켜는 것], cells() [{ k, t 번호 글, name 이름, state, tip, lock 고칠 수 없는 까닭 }], say() 위의 한 줄, none 칸이 없을 때의 글, set([{ k, was, v }], run), adds 더 찾아 넣는 칸(없어도 됨) { ph 흐린 글, empty() 고를 것이 없을 때의 까닭(없어도 됨), opts() 선택지, pick(값, run) } } · 칸의 g(묶음 이름) = 이름 위에 묶음 머리(누르면 보이는 그 묶음을 모두 켜고 끔) · all = 묶음의 온 수(보이지 않는 것까지, 없으면 보이는 수)
 //   누름 = 켜고 끔 · 끌면 지나간 칸 모두(첫 칸을 따라감) · 우클릭 = 표기 고르기 · 화살표로 옮기고 Space · Enter 로 켜고 끔. 이름이 있는 칸이 하나라도 있으면 한 줄에 하나씩
 // 표기는 칸을 칠하지 않고 표시로(서버 저장소 docs/결정/제품/진도-칸-체크.md): 첫째 = ✓, 다른 표기 = 가로줄
-import { stay } from "../core/stay.mjs?v=e8b9687f";
-import { css, esc, put, style } from "../core/dom.js?v=e8b9687f";
-import { popMenu } from "../core/menu.js?v=e8b9687f";
-import { pickCell, pickInput } from "../inputs/pick-board/draw.js?v=e8b9687f";
-import { icon } from "../icons/icon.js?v=e8b9687f";
-import { next, plan } from "./logic.mjs?v=e8b9687f";
+import { stay } from "../core/stay.mjs?v=279de8da";
+import { css, esc, put, style } from "../core/dom.js?v=279de8da";
+import { popMenu } from "../core/menu.js?v=279de8da";
+import { pickCell, pickInput } from "../inputs/pick-board/draw.js?v=279de8da";
+import { icon } from "../icons/icon.js?v=279de8da";
+import { next, plan } from "./logic.mjs?v=279de8da";
 
 const boardCss = css`
 .ce-t,.ce-s{color:var(--회색-6)}
