@@ -2,8 +2,8 @@
 //   올린 것이 없거나 받는 중 · 같은 이름이 둘이면 아이콘 그대로.
 //   LOGOS(관) · SCHOOLS(학교) = { take(call, 줄들) 읽은 줄에서 앎 · load(call) 목록을 읽어 앎 · of(id) → 보일 주소 또는 "" · watch(fn) → 그만 부르는 함수 }
 // 규칙: 서버 저장소 docs/결정/화면/로고는-정사각형.md · 줄의 열 = 로고(저장소 경로)
-import { imageLine } from "../server/image-line.mjs?v=309ca3db";
-import { keep, lasting, recall, thumb } from "./thumb.js?v=309ca3db";
+import { imageLine } from "../server/image-line.mjs?v=774a0cb4";
+import { keep, lasting, recall, thumb } from "./thumb.js?v=774a0cb4";
 export const SCHOOL = "학교/";   /* 이름이 같은 관과 섞이지 않게 */
 const txt = (x, k) => { const c = x.cells[k]; return c && c.v != null ? String(c.v) : ""; }, bare = (id) => String(id || "").replace(/^srv:/, "");
 function book(kind, t, view, pre, box) {

@@ -8,9 +8,9 @@
 //   눌림 이름(data-vp): sortcol(data-i 그 단계의 열을 다음 열로) · sortdir(data-i) · sortdel(data-i) · sortpick(data-k 열) · sortadd · sortclear · group(data-k 열 · 빈 값 = 그룹화 없음) · eye(data-k 열) · showall · hideall
 // 원본: tools/parts/tpl/tool-sort.html(폭 320 · 단계 줄 32 · 차례 단추 72 · 빈 정렬 = 바로 칸 고르기 · + 정렬 추가 · 초기화) · tool-group.html(폭 280 · 줄 36 · 동그라미 16 · 줄 끝 'n단계') · tool-eye.html(폭 300 · 줄 32 · 눈 단추 28 · 모두 보이기 · 모두 숨기기) · 값 = tools/menus/parts/core/06-js.txt(sRows · sPick · gOpts · eRows)
 //   원본과 다르게 한 곳: 숨기기 판의 끄는 손잡이(순서 바꾸기)와 판 안 속성 찾기 칸은 아직 없음 — 열 순서는 표의 열 머리를 끌어 바꾼다
-import { css, esc } from "../core/dom.js?v=309ca3db";
-import { icon } from "../icons/icon.js?v=309ca3db";
-import { seg, segCss } from "./seg.js?v=309ca3db";
+import { css, esc } from "../core/dom.js?v=774a0cb4";
+import { icon } from "../icons/icon.js?v=774a0cb4";
+import { seg, segCss } from "./seg.js?v=774a0cb4";
 export const viewPopCss = segCss + css`
 .vp{position:absolute;z-index:var(--층-팝오버);right:var(--pop-x);top:100%;max-height:calc(100vh / var(--hz,1) - var(--pop-y) - var(--간격-12));overflow-y:auto;margin-top:var(--간격-1);overscroll-behavior:contain;box-sizing:border-box;background:var(--회색-1);border-radius:var(--모서리-4);box-shadow:var(--그림자-메뉴);padding:var(--간격-묶음);display:flex;flex-direction:column;gap:var(--간격-칸여백);color:var(--회색-9)}
 [data-vw="phone"] .vp{right:var(--간격-기본);max-width:calc(100% - 2 * var(--간격-기본))}   /* 화면 안에 다 보이게 */
@@ -105,7 +105,7 @@ const small = (data, t, on, ic) => '<button type="button" class="vp-ss" ' + data
 export const GROUPS = [["표", "table", [["표", "기본"], ["교차", "교차"]]], ["목록", "list", [["목록", "리스트"], ["카드", "카드"]]], ["갤러리", "image", [["갤러리", "가로"], ["갤러리", "세로"], ["보드", "보드"]]], ["캘린더", "cal", [["일정목록", "일정목록"], ["주간", "주간"], ["월간", "월간"], ["연간", "연간"]]], ["피드", "chat", [["피드", "기본"]]]];
 /* 쓸 수 없는 묶음은 흐리게 두고 까닭을 적음(why { 보기: 까닭 }). went = 다녀온 보기(가까운 것부터) — 묶음을 누르면 그 묶음에서 쓰던 보기로, 없으면 list 의 앞 것. more = 고른 보기만의 것 [{ title, note, k, list [[값, 이름]], cur }] */
 export const layoutPop = (o) => {
-  const known = GROUPS.flatMap(([, , L]) => L.map(([k]) => k)), why = o.why || {}, all = o.list.filter((k) => !known.includes(k)).map((k) => [k, LAY[k], [[k, k]]]).concat(GROUPS).map(([k, ic, L]) => ({ name: k, ic, L: L.filter(([k]) => o.list.includes(k)), no: why[L[0][0]] })).filter((g) => g.L.length || g.no), mine = (g) => g.L.some(([k]) => k === o.cur), back = (g) => (o.went || []).concat(o.list).find((v) => g.L.some(([k]) => k === v)), at = all.find(mine), none = all.filter((g) => !g.L.length);
+  const known = GROUPS.flatMap(([, , L]) => L.map(([k]) => k)), why = o.why || {}, all = o.list.filter((k) => !known.includes(k)).map((k) => [k, LAY[k], [[k, k]]]).concat(GROUPS).map(([k, ic, L]) => ({ name: k, ic, first: L[0][0], L: L.filter(([k]) => o.list.includes(k)), no: why[L[0][0]] })).filter((g) => g.L.length || g.no), mine = (g) => g.L.some(([k]) => k === o.cur), back = (g) => (o.went || []).concat(o.list).find((v) => g.L.some(([k]) => k === v)), at = all.find(mine), none = all.filter((g) => g.no && !g.L.some(([k]) => k === g.first));   /* 묶음의 첫 보기를 못 쓰면 까닭을 적음 — 묶음 안의 다른 보기(보드)는 쓸 수 있어도 */
   return (o.dash ? '<div class="vp-h">레이아웃</div>' + seg({ label: "레이아웃", wide: true, list: [[o.base, "데이터베이스"], [o.dash, "대시보드"]], cur: o.cur === o.dash ? o.dash : o.base, act: 'data-vp="layout"' }) + HR : "") +
     (o.dash && o.cur === o.dash ? '<div class="vp-note">필터 · 정렬 · 크기는 카드마다 오른쪽 위 설정 단추에서 고릅니다.</div>' : cards(all.map((g) => big(g.L.length ? act("layout", mine(g) ? o.cur : back(g)) : "", g.ic, (o.names || {})[g.name] || g.name, mine(g), !g.L.length))) +
       (at && at.L.length > 1 ? subs(at.name, at.L.map(([k, t]) => (k === "갤러리" ? small(act("ratio", t), t, o.cur === k && t === o.ratio, LAY[k]) : small(act("layout", k), t, k === o.cur, LAY[k])))) : "") + none.map((g) => '<div class="vp-note low">' + g.name + " · " + g.no + "</div>").join("") +

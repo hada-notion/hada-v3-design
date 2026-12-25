@@ -4,15 +4,15 @@
 //   cellWidth(열 선언, 글로 본 값들) → 너비를 정한 열 선언 · cellOpen(열 선언, 표가 준 req, { value 지금 값, of(열) 그 줄의 다른 칸 값, put(값) 저장(범위면 범위의 줄 모두 — req.rows), notice, over(닫힘), esc(버리고 닫힘) }) = 그 칸의 입력기를 열어 표와 이음
 // 규칙: 서버 저장소 docs/기준/화면/상태.md 2장(추정 값 = 흐린 글 '(추정)') · docs/결정/화면/줄-아이콘.md
 // 모양 원본: tools/parts/tpl/table-grid.html(이름 칸 = 아이콘 상자 + 간격-기본 + 이름) · tools/menus/parts/info-lib.js(ivDim 흐린 글 회색-5)
-import { css, esc, style } from "../core/dom.js?v=309ca3db";
-import { linkWords } from "../core/links.js?v=309ca3db";
-import { people } from "../icons/avatar.js?v=309ca3db";
-import { linked, rowIconCss, rowIcon } from "../icons/rowicon.js?v=309ca3db";
-import { errNote } from "../inputs/text/draw.js?v=309ca3db";
-import { mateOf } from "../inputs/date-board/logic.mjs?v=309ca3db";
-import { EST } from "../paste/own.mjs?v=309ca3db";
-import { inputOf } from "./inputs.js?v=309ca3db";
-import { N } from "../values/values.js?v=309ca3db";
+import { css, esc, style } from "../core/dom.js?v=774a0cb4";
+import { linkWords } from "../core/links.js?v=774a0cb4";
+import { people } from "../icons/avatar.js?v=774a0cb4";
+import { linked, rowIconCss, rowIcon } from "../icons/rowicon.js?v=774a0cb4";
+import { errNote } from "../inputs/text/draw.js?v=774a0cb4";
+import { mateOf } from "../inputs/date-board/logic.mjs?v=774a0cb4";
+import { EST } from "../paste/own.mjs?v=774a0cb4";
+import { inputOf } from "./inputs.js?v=774a0cb4";
+import { N } from "../values/values.js?v=774a0cb4";
 
 export const cellCss = css`
 .cl-lead{min-width:0;display:flex;align-items:center;gap:var(--간격-붙임)}

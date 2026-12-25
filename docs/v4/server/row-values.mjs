@@ -3,10 +3,10 @@
 //     위 = 위 목록의 줄 id(없으면 모두). 새 값은 그 아래에 추가. 순서는 전체 차례에서 그 값들의 자리만 서로 바꿈
 //   약속은 server/options.mjs 의 edit 와 같음: 부르면 바로 바뀌고, 거절이면 되돌리고 { ok: false, why }
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 창구 판 223
-import { byName } from "../inputs/color/own.mjs?v=309ca3db";
-import { glyph } from "../icons/glyphs.mjs?v=309ca3db";
-import { cellText, say } from "./rows.mjs?v=309ca3db";
-import { rowLooks } from "./row-looks.mjs?v=309ca3db";
+import { byName } from "../inputs/color/own.mjs?v=774a0cb4";
+import { glyph } from "../icons/glyphs.mjs?v=774a0cb4";
+import { cellText, say } from "./rows.mjs?v=774a0cb4";
+import { rowLooks } from "./row-looks.mjs?v=774a0cb4";
 
 export function rowValues(call, P) {
   let L = [], tail = Promise.resolve(); const up = P.up || {};

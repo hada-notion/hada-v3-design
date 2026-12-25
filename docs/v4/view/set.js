@@ -8,11 +8,11 @@
 //   메뉴 페이지는 개별 페이지가 떠 있는 동안에도 그대로 있다(가려 둘 뿐) — 닫고 돌아오면 고른 줄 · 굴림 자리 · 보조창이 그대로.
 // 규칙: 표 칸 한 번 = 보조창(그 줄) · 보조창 ⤢ = 개별 페이지 · 개별 페이지 X · Esc · 경로 앞 마디 = 메뉴 페이지 · Alt+] = 보조창 · Ctrl+F = 찾기 칸 · PageUp · PageDown = 앞 · 뒤 항목(표의 순서 · 보던 탭 · 보던 줄 그대로 · 처음과 끝에서 멈춤 · 입력 중이면 넘기지 않음)
 // 근거: 서버 저장소 docs/결정/화면/칸-한번-보조창-두번-입력.md · 머리접기-보조창-단추.md · 메뉴-채팅-단축키.md · 개별페이지-주인만.md · docs/기준/화면/단축키.md 3장(Esc = 가장 안쪽 겹 하나)
-import { css, style } from "../core/dom.js?v=309ca3db";
-import { condOf } from "../core/cond.mjs?v=309ca3db";
-import { groupsOf } from "../info/logic.mjs?v=309ca3db";
-import { page } from "./page.js?v=309ca3db";
-import { subList } from "./sub-list.js?v=309ca3db";
+import { css, style } from "../core/dom.js?v=774a0cb4";
+import { condOf } from "../core/cond.mjs?v=774a0cb4";
+import { groupsOf } from "../info/logic.mjs?v=774a0cb4";
+import { page } from "./page.js?v=774a0cb4";
+import { subList } from "./sub-list.js?v=774a0cb4";
 
 export const viewSetCss = css`
 .vs{position:absolute;inset:0}
@@ -54,7 +54,7 @@ export function viewSet(host, spec, env) {
   /* 이어진 값을 누르면 그 자료를 보조창에 — 끼워진 페이지(nar)는 바깥 보조창이 맡음 */
   const peekOf = (x) => x.peek && !spec.nar && Object.assign(insideOf(x.peek), x.peek);
   /* 명세 하나 → 표 탭 하나(page.js list) */
-  const listOf = (x) => ({ form: x, tag: x.tag, noun: x.noun, blank: typeof x.icon === "string" ? x.icon : "" /* 빈 화면 그림 = 그 목록의 메뉴 아이콘 */, load: x.load, text: x.text, value: x.value, save: x.save, title: x.rowTitle, titleNote: x.titleNote, sub: x.rowSub, subs: x.rowSubs, icon: x.rowIcon, faceEdit: x.faceEdit, leadIcon: x.leadIcon, markOf: x.markOf, notes: x.notesOf, split: x.split, follow: x.follow, links: x.linksOf || (() => []), est: x.est, make: x.make, pull: x.pull, drop: x.drop, adder: x.adder, chips: x.chips, sort: x.sort, empty: x.empty, bare: x.bare, draw: x.draw, todo: x.todo, jobs: x.jobs, photo: x.photo, newOf: x.newOf, fix: x.fix, narrow: x.narrow, panel: panelOf(x), inside: x.inside && Object.assign(insideOf(x.inside), { base: x.goTo }), peek: peekOf(x), preview: x.preview, trash: x.trash, restore: x.restore, watch: x.watch, renamed: x.renamed, sum: x.sum, groupBy: x.groupBy, views: x.views, every: x.every, viewFrom: x.viewFrom, weekly: x.weekly, fills: x.fills, free: x.free, daysOn: x.daysOn, about: x.about, paint: x.paint, grid: x.grid, face: x.face, gridTool: x.gridTool, gridLink: x.gridLink, dash: !!x.views, hint: x.hint || {}, talk: x.talk, loose: x.loose || [], owner: !!x.owner, cover: x.cover, unit: x.unit, expand: x.expand || (() => true), groups: (x.aside || x.item).groups, hide: (x.aside || x.item).hide, acts: (x.aside || x.item).acts, state: x.rowState });
+  const listOf = (x) => ({ form: x, tag: x.tag, noun: x.noun, blank: typeof x.icon === "string" ? x.icon : "" /* 빈 화면 그림 = 그 목록의 메뉴 아이콘 */, load: x.load, text: x.text, value: x.value, save: x.save, title: x.rowTitle, titleNote: x.titleNote, sub: x.rowSub, subs: x.rowSubs, icon: x.rowIcon, faceEdit: x.faceEdit, leadIcon: x.leadIcon, markOf: x.markOf, notes: x.notesOf, split: x.split, follow: x.follow, links: x.linksOf || (() => []), est: x.est, make: x.make, pull: x.pull, drop: x.drop, adder: x.adder, chips: x.chips, sort: x.sort, empty: x.empty, bare: x.bare, draw: x.draw, todo: x.todo, jobs: x.jobs, photo: x.photo, newOf: x.newOf, fix: x.fix, narrow: x.narrow, panel: panelOf(x), inside: x.inside && Object.assign(insideOf(x.inside), { base: x.goTo }), peek: peekOf(x), preview: x.preview, trash: x.trash, restore: x.restore, watch: x.watch, renamed: x.renamed, sum: x.sum, groupBy: x.groupBy, views: x.views, every: x.every, viewFrom: x.viewFrom, weekly: x.weekly, fills: x.fills, free: x.free, daysOn: x.daysOn, about: x.about, paint: x.paint, grid: x.grid, face: x.face, gridTool: x.gridTool, axes: x.axes, axisTool: x.axisTool, gridLink: x.gridLink, dash: !!x.views, hint: x.hint || {}, talk: x.talk, loose: x.loose || [], owner: !!x.owner, cover: x.cover, unit: x.unit, expand: x.expand || (() => true), groups: (x.aside || x.item).groups, hide: (x.aside || x.item).hide, acts: (x.aside || x.item).acts, state: x.rowState });
   const tabOf = (t, x, keys) => (t.wait ? { key: t.key, label: t.label, icon: t.icon, keys: [], wait: true } : { key: t.key, label: t.label, icon: t.icon, keys, span: x.span, list: listOf(x) });
   if (env.only === "box") return insideOf(spec.peek);
   /* ⤢ = 그 줄의 개별 페이지 또는 주인 페이지의 탭 */
