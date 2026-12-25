@@ -50,7 +50,7 @@ export function viewSet(host, spec, env) {
       { close() {}, crumb() {}, front() {}, tab() {}, hist: hk.hist, sign: env.sign, peer: null, notice: env.notice, changed: () => { pg.refresh(); hk.hist(); }, go: hk.go, expand: (r, col) => { const to = X && (X.goTo ? X.goTo(r) : null); if (to) hk.go(to); } });
     return { pg, off: X && X.watch ? X.watch(saved) || (() => {}) : () => {}, day: () => (X && X.span ? X.span.day() : "") };
   };
-  const panelOf = (x) => (x.panels || (x.item || {}).tabs || []).filter((t) => t.spec || t.wait || t.list).map((t) => ({ key: tabKey(t), label: t.label, open: asTab(t, x) })).concat((x.side || []).map((t) => ({ key: tabKey(t), label: t.label, part: t.panel })));
+  const panelOf = (x) => (x.panels || (x.item || {}).tabs || []).filter((t) => !t.alone && (t.spec || t.wait || t.list)).map((t) => ({ key: tabKey(t), label: t.label, open: asTab(t, x) })).concat((x.side || []).map((t) => ({ key: tabKey(t), label: t.label, part: t.panel, doc: t.doc })));
   /* 이어진 값을 누르면 그 자료를 보조창에 — 끼워진 페이지(nar)는 바깥 보조창이 맡음 */
   const peekOf = (x) => x.peek && !spec.nar && Object.assign(insideOf(x.peek), x.peek);
   /* 명세 하나 → 표 탭 하나(page.js list) */

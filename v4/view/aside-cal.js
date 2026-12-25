@@ -4,6 +4,7 @@
 //     그 안에서 줄을 열면 그 줄의 보조창이 이 보조창을 통째로 덮음(돌아가기 = 탭으로)
 // 규칙: 서버 저장소 docs/결정/화면/개별페이지-탭-설정.md(보조창의 탭 = 개별 페이지의 탭)
 import { css, style } from "../core/dom.js";
+import { docInput } from "../inputs/doc/draw.js";
 import { subList } from "./sub-list.js";
 
 const sideCss = css`
@@ -11,6 +12,8 @@ const sideCss = css`
 .as-body.side>:not(.sc){display:none}
 .sc{height:100%;display:flex;flex-direction:column}
 .sc>.sc-i{flex:1;min-height:0;overflow-y:auto;padding:var(--간격-틀)}
+.sc.doc>.sc-t{padding:var(--간격-기본) var(--간격-틀);border-bottom:var(--선-구분);font-size:var(--글자-12);color:var(--회색-6)}
+.sc.doc>.sc-i{cursor:text}
 .sc.pages :is(.pg,.pg-main){position:static}
 .sc.pages :is(.pv,.pg){height:100%}
 .sc.pages .pg-body{isolation:isolate}   /* 본문의 붙박이 줄(달력 요일 · 목록 머리)이 그 위에 덮는 안쪽 보조창 위로 비치지 않게 */
@@ -34,6 +37,13 @@ const sideCss = css`
 export function asidePart(body, D, o) {
   style(sideCss); const el = document.createElement("div"); el.className = "sc"; el.innerHTML = '<div class="sc-i"><div></div></div>'; body.appendChild(el); const v = subList(el.firstChild.firstChild, D, o);
   return { back: () => false, spot: () => null, seat() {}, day: () => "", hist: () => null, undo() {}, save() {}, left: () => 0, editing: v.editing, destroy() { v.destroy(); el.remove(); } };
+}
+/* 본문 하나(공용 편집기) — 글만. 블록은 / 로 고르고 글자 꾸미기는 글자를 고르면 뜨는 막대(대표 261225). 멈추면 · 벗어나면 저장. o = { value(), save(글), ro 못 고치는 까닭, label } */
+export function asideDoc(body, o) {
+  style(sideCss); const el = document.createElement("div"); el.className = "sc doc"; el.innerHTML = (o.ro ? '<div class="sc-t"></div>' : "") + '<div class="sc-i"></div>'; body.appendChild(el);
+  const I = docInput(el.lastChild, { v: o.value(), label: o.label, ro: o.ro, ph: o.ro ? "적은 기록이 없습니다" : "" }, (f) => { if (f.t === "save") o.save(f.v); });
+  if (o.ro) el.firstChild.textContent = o.ro; else el.lastChild.addEventListener("click", (e) => { if (e.target === el.lastChild) I.el.focus(); });
+  return { back: () => false, spot: () => null, seat() {}, day: () => "", hist: () => null, undo() {}, save() {}, left: () => 0, editing: () => I.view().mode === "edit", again: () => I.send({ type: "set", v: o.value() }), focus: () => I.el.focus(), destroy() { I.destroy(); el.remove(); } };
 }
 export function asidePage(body, open, hk) {
   style(sideCss); const el = document.createElement("div"); el.className = "sc pages"; body.appendChild(el); el.addEventListener("click", (e) => e.stopPropagation());   /* 이 안의 단추(추가 · 돌아가기 · 닫기)는 이 안의 페이지만 받음 — 바깥 페이지도 같은 이름표를 들음 */

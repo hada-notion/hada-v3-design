@@ -45,6 +45,8 @@ export const pickCss = css`
 /* 정보 줄처럼 높이가 늘어나는 자리 · 펼친 목록: 긴 이름을 자르지 않고 줄바꿈(대표 261223). 표 칸은 줄 높이가 정해져 있어 한 줄 */
 .pk.sz-m{padding-block:var(--간격-6)}
 .sz-m .pk-vals{flex-wrap:wrap}
+.pk.tight .av-n{position:absolute;width:var(--크기-1);height:var(--크기-1);overflow:hidden;clip-path:inset(50%)}
+.pk.tight .av-p:has(+.av-p){margin-right:var(--간격-붙임)}   /* 사람이 여럿이라 한 줄에 다 안 들어가면 동그라미만(대표 261225) — 이름은 올리면 보임, 고르는 동안은 이름 */
 .sz-m .pk-link,.pk-row .pk-link{white-space:normal;overflow-wrap:anywhere}
 .pk-pop{line-height:1.5;box-sizing:border-box;min-width:var(--pop-w);width:max-content;max-width:var(--크기-320);max-height:var(--크기-320);display:flex;flex-direction:column;gap:var(--간격-붙임);padding:var(--간격-붙임);background:var(--회색-1);border-radius:var(--모서리-4);box-shadow:var(--그림자-팝오버);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-9);cursor:default}
 .pk-find{flex:none;box-sizing:border-box;width:100%;height:var(--크기-32);margin:0;padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-4);outline:none;background:var(--바탕-종이);font:inherit;color:var(--회색-9);caret-color:var(--강조)}
@@ -124,6 +126,9 @@ export function pickInput(host, o, cb) {
   host.appendChild(box);
 
   const mode = () => (s.open ? "edit" : sel ? "sel" : "");
+  /* 사람들이 한 줄을 넘는가 — 이름을 모두 놓아 보고 정함 */
+  function fit() { const P = o.size === "칸" ? [] : [...box.querySelectorAll(".pk-vals>.av-p")]; box.classList.remove("tight"); const on = P.length > 1 && !s.open && P[P.length - 1].offsetTop > P[0].offsetTop; box.classList.toggle("tight", on); P.forEach((p) => { if (on) p.title = p.textContent.slice(p.firstChild.textContent.length); else p.removeAttribute("title"); }); }
+  let wide = 0; const sizes = new ResizeObserver(() => { if (box.clientWidth !== wide) { wide = box.clientWidth; fit(); } });
   function rowHtml(r) {
     const mk = r.type === "add" || r.type === "make";
     return (r.head ? '<div class="pk-hd" role="presentation">' + esc(r.head) + "</div>" : "")
@@ -134,6 +139,7 @@ export function pickInput(host, o, cb) {
       + (r.on ? '<span class="pk-ck">' + icon("check", IC_S, CK_W) + "</span>" : "")
       + (r.more && o.dots !== false ? '<button type="button" class="pk-more" tabindex="-1" data-mo="' + esc(r.v) + '" aria-haspopup="dialog" aria-expanded="' + (s.menu === r.v) + '" aria-label="' + esc(r.t) + ' 이름 · 색 바꾸기">' + icon("more", IC) + "</button>" : "") + "</div>";
   }
+  if (o.size !== "칸") sizes.observe(box);
   function paint() {
     if (dead) return;
     const v = L.view(s);
@@ -141,6 +147,7 @@ export function pickInput(host, o, cb) {
     box.setAttribute("aria-expanded", String(v.open));
     box.innerHTML = '<span class="pk-vals">' + (v.picked.length ? many(v.picked, o.link) : '<span class="pk-ph">' + esc(o.ph || "") + "</span>") + "</span>"
       + (v.open ? '<span class="pk-ic">' + icon("down", IC) + "</span>" : sel && v.icon ? '<span class="pk-ic" title="' + esc(v.iconTitle) + '">' + icon(v.icon === "계산" ? "calc" : "lock", IC) + "</span>" : "");
+    if (box.isConnected) fit();
     if (!v.open) { if (pop) { pop.remove(); pop = findEl = listEl = tail = menu = nameEl = null; } return; }
     if (!pop) {
       since = performance.now(); pop = document.createElement("div"); pop.className = "pk-pop" + (o.flat ? " flat" : "");
@@ -302,7 +309,7 @@ export function pickInput(host, o, cb) {
 
   return {
     el, send, value: () => val, view: () => Object.assign(L.view(s), { mode: mode() }),
-    destroy() {
+    destroy() { sizes.disconnect();
       if (dead) return; dead = true;
       Object.keys(H).forEach((k) => el.removeEventListener(k, H[k]));
       if (pop) pop.remove(); box.remove();

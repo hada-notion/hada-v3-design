@@ -110,7 +110,7 @@ export function serverList(m, own, SPEC, whose) {
     return Object.assign({ opts, edit: () => pickEdit(view, () => H.STU.swap(col, null, null)) }, many ? { as: listCodec(nameOf, (t) => idOf(view, t)), by: { name: nameOf, id: (t) => idOf(view, t) } } : { to: (t) => idOf(view, t), id: (t) => idOf(view, t).v || "" });
   }
   /* 고를 줄이 그 관의 것만(항목의 pickAt = 그 보기에서 소속 관이 든 열): 관의 줄이면 그 줄의 관, 아니면 지금 관. 닫힌 칸은 모든 줄에서 이름을 찾음 */
-  /* 학생의 날짜(등록일) 앞뒤로 갈리는 선택지(split { by 학생 칸, at 그 id 열, of 학생의 보기, col 가르는 날짜, day 이 줄의 날짜 }): 앞이면 lists 의 첫째, 그날부터는 둘째(대표 261225). 학생이 없거나 앞뒤가 섞이면 모두. get(열) = 아직 저장 안 된 값까지 읽는 길 */
+  /* 학생의 날짜(등록일)가 지났는지로 갈리는 선택지(split { by 학생 칸, at 그 id 열, of 학생의 보기, col 가르는 날짜, names 목록마다의 이름 }): 아직인 학생이 있으면 lists 의 첫째만, 모두 지났으면 둘째 · 첫째 둘 다(대표 261225 "등록학생은 사후 기록을 위해 등록상담까지"). 학생이 없으면 모두. get(열) = 아직 저장 안 된 값까지 읽는 길 · side = 먼저 고른 쪽(통합일정의 추가 — 그쪽만, 둘째 쪽이면 학생도 지난 학생만) */
   /* 분류 → 세부(HEAD = heads 를 가진 칸): 분류는 저장하지 않음 — 값 = 세부가 든 목록의 자리, 고르면 세부를 그 목록의 첫 값으로(저장 · 되돌리기는 세부만), 세부를 고르면 분류가 따라감(대표 261225) */
   const HEAD = m.fields.find((f) => f.heads), SUB = HEAD && m.fields.find((f) => f.key === HEAD.heads), topOf = (v) => { const n = v ? SUB.lists.findIndex((k) => ITEMS.of(k).concat(ITEMS.off(k)).some((x) => x.v === v)) : -1; return n < 0 ? "" : HEAD.opts[n]; };
   const heads = (k, v) => { if (!HEAD || (k !== HEAD.key && k !== SUB.key)) return null; if (k === SUB.key) return { [HEAD.key]: topOf(v) }; if (!v) return {}; const x = ITEMS.of(SUB.lists[HEAD.opts.indexOf(v)])[0]; return { [SUB.key]: x ? x.v : "" }; };
@@ -118,12 +118,15 @@ export function serverList(m, own, SPEC, whose) {
   const subSave = async (items, back) => { const I = items.map((x, n) => n).filter((n) => items[n].col !== HEAD.key), r = I.length ? await STU.save(I.map((n) => items[n]), back) : { ok: true }; return r.lost ? Object.assign({}, r, { lost: r.lost.map((n) => I[n]) }) : r; };
   const halves = (f, row, get) => {
     if (f.split.head) { const n = HEAD.opts.indexOf(String(get(f.split.head) || "")); return n < 0 ? f.lists : [f.lists[n]]; }
-    const Z = f.split, t = String(get(Z.by) || ""), ids = whose && whose.by === Z.at ? [whose.id] : row && t === words(row, Z.by) ? idsOf(cellOf(row, Z.at)) : t.split(", "), day = dayOf(String(get(Z.day) || "")) || now();
-    const S = [...new Set(all(Z.of).filter((x) => ids.includes(x.row) || ids.includes(at(x, "이름"))).map((x) => { const d = dayOf(at(x, Z.col)); return d && d <= day ? 1 : 0; }))]; return S.length === 1 ? [f.lists[S[0]]] : f.lists;
+    const Z = f.split, t = String(get(Z.by) || ""), ids = whose && whose.by === Z.at ? [whose.id] : row && t === words(row, Z.by) ? idsOf(cellOf(row, Z.at)) : t.split(", ");
+    const L = all(Z.of).filter((x) => ids.includes(x.row) || ids.includes(at(x, "이름"))); return !L.length ? f.lists : L.every((x) => past(Z, x)) ? f.lists.slice().reverse() : f.lists.slice(0, 1);
   };
+  const past = (Z, x) => { const d = dayOf(at(x, Z.col)); return !!d && d <= now(); };
   const listsIn = (L, key) => ({ opts: () => L.flatMap((k) => dotted(k, key).opts()), edit: (done) => editor(ITEMS, L, (from, to) => { if (from !== to) NAMED.forEach((f) => f(key, from, to)); H.STU.swap(key, from, to); if (done) done(from, to); }, !!m.fields.find((f) => f.key === key).grow) });
-  function narrow(row, col, get = (k) => words(row, k)) {
-    const F = m.fields.find((x) => x.key === col); if (F && F.split) return { opts: () => { const L = listsIn(halves(F, row, get), col).opts(), v = get(col), was = v && !L.some((o) => o.v === v) && COLS[col].opts().find((o) => o.v === v); return was ? L.concat([was]) : L; }, edit: () => listsIn(halves(F, row, get), col).edit() };   /* 이미 적힌 값은 다른 쪽 것이어도 보임 */
+  function narrow(row, col, get = (k) => words(row, k), side = null) {
+    const F = m.fields.find((x) => x.key === col), Q = side == null ? null : m.fields.find((x) => x.split && x.split.by), half = () => (Q === F && Q ? [F.lists[side]] : halves(F, row, get)), named = (k, many) => (many && F.split.names ? { group: F.split.names[F.lists.indexOf(k)] } : {});
+    if (Q && side && col === Q.split.by) return { opts: () => { const ok = new Set(all(Q.split.of).filter((x) => past(Q.split, x)).map((x) => at(x, "이름"))); return COLS[col].opts().filter((o) => ok.has(o.v)); } };
+    if (F && F.split) return { opts: () => { const H2 = half(), L = H2.flatMap((k) => listsIn([k], col).opts().map((o) => Object.assign({}, o, named(k, H2.length > 1)))), v = get(col), was = v && !L.some((o) => o.v === v) && COLS[col].opts().find((o) => o.v === v); return was ? L.concat([was]) : L; }, edit: () => listsIn(half(), col).edit() };   /* 이미 적힌 값은 다른 쪽 것이어도 보임 */
     const own = X.narrow && X.narrow(row, col); if (own) return own;
     const f = m.fields.find((x) => x.key === col), c = COLS[col]; if (!f || !f.pickAt || !c || !c.opts) return null;
     const b = m.table === "branches" ? row.slice(4) : HERE(), ok = new Set(all(f.pick).filter((x) => at(x, f.pickAt).includes(b)).map((x) => at(x, "이름"))); return { opts: () => c.opts().filter((o) => ok.has(o.v)) };
@@ -270,7 +273,7 @@ export function serverList(m, own, SPEC, whose) {
   /* 일정 탭의 추가: 그 메뉴(상담 · 운영일정)의 추가 창을 이 주인의 것으로 */
   const dayAdds = (p, row) => p.adds.map(({ menu, by }) => { let s = null; return { key: menu.key, label: menu.name, icon: menu.icon, form: () => (s = s || serverList(menu, SPEC.own[menu.key], SPEC, { by, id: row.slice(4) })) }; });
   const asideTab = (key, label, D) => D && { key, label, panel: D.title === label ? Object.assign({}, D, { title: "" }) : D };   /* 보조창의 정보 옆에 부품 하나를 그리는 탭(구성의 side · 글로 온 panel) */
-  const itemTab = (p) => Object.assign({ key: p.key, label: p.label }, p.info ? INFO : TABLE, p.wait ? { wait: true } : p.days ? { spec: (row) => dayList(p.days, DEEP, { by: p.by, id: row.slice(4), adds: SEAL ? [] : dayAdds(p, row) }, { call, branch }) } : p.menu ? { spec: (row) => { const d = dayAt(row); return serverList(p.menu, SPEC.own[p.menu.key], DEEP, { by: p.by, id: row.slice(4), row, key: m.key, range: d ? { from: d, to: d } : null }); } } : {});
+  const itemTab = (p) => Object.assign({ key: p.key, label: p.label }, p.alone && { alone: true }, p.info ? INFO : TABLE, p.wait ? { wait: true } : p.days ? { spec: (row) => dayList(p.days, DEEP, { by: p.by, id: row.slice(4), adds: SEAL ? [] : dayAdds(p, row) }, { call, branch }) } : p.menu ? { spec: (row) => { const d = dayAt(row); return serverList(p.menu, SPEC.own[p.menu.key], DEEP, { by: p.by, id: row.slice(4), row, key: m.key, range: d ? { from: d, to: d } : null }); } } : {});
   /* 추가할 수 있는가: 서버가 꼭 있어야 할 칸을 알려 주고 · 그 칸을 모두 여기서 적을 수 있고 · 늘 거는 조건의 값을 새 줄에 넣을 수 있을 때 */
   const adds = m.add !== false && (!whose || m.own || m.tie) && m.table && need.length && need.every((k) => COLS[k] && !COLS[k].ro) && Object.keys(m.where || {}).every((k) => k === "not" || m.set || (COLS[k] && COLS[k].c));
   /* 달력 블록의 색으로 쓸 칸 값의 색 이름 — 값이 여럿이거나 비면 "" · 체크는 켬 · 끔 두 색(시간표의 보강 = 수업 구분의 보강 · 정규 색) */
@@ -294,6 +297,6 @@ export function serverList(m, own, SPEC, whose) {
     hold: rows.hold ? (row) => { const id = row.slice(4); if (held === id || STU.rows().includes(row)) return false; held = id; return true; } : null,
     groupBy: m.groupBy, views: rowViews(m), every: every(m), viewFrom: parts.length ? null : m.viewFrom, grid, face: FACE[m.view], gridLink: LINK[m.part], gridTool: mapped ? mapEdit({ call, lists: all, at, branch, form: HF }) : null, hint, talk: talks ? roomOf : null, loose: (m.sub || []).filter((k) => !COLS[k]).map((key) => ({ key, label: key, input: "글", ro: LOCK, loose: true })), owner: headKey(m) !== m.title, cover: m.image && ((row) => { const v = val(row, m.image); return /^(https?|blob):/.test(v) ? v : ""; }), unit: m.unit, drop: m.table && !m.readonly && !m.keep ? { label: "삭제", sub: "휴지통으로", done: "휴지통으로 이동했습니다" } : null,
     jobs, est: X.est, rowTitle: titleNow, rowSub: (row) => subOf(row).map((x) => x.label).join(" · "), rowSubs: subOf, trail, rowIcon, faceEdit, markOf, notesOf, follow: !!m.follow, linksOf, tag: !!m.tag, leadIcon: ownIs && ((row) => ({ face: ownIs.view === "직원목록" ? words(row, headIs.key) : "", icon: HUE.artBy(ownIs.view, cellOf(row, headIs.at)) || ownIs.icon, tone: kinTone(ownIs, cellOf(row, headIs.at)) })), rowState,
-    aside: info("panel"), side: (m.side || []).map((x) => asideTab("side:" + x.name, x.name, subs[x.part])).filter(Boolean), item: Object.assign({ tabs: m.self ? [Object.assign({ key: "info", label: ((m.tabs || [])[0] || { name: "정보" }).name }, INFO)] : ofs.map(itemTab) }, info("page")),
+    aside: info("panel"), side: (m.side || []).map((x) => asideTab("side:" + x.name, x.name, subs[x.part])).filter(Boolean).concat(m.fields.filter((f) => f.doc && COLS[f.key]).slice(0, 1).map((f) => ({ key: "doc", label: "기록", doc: f.key }))), item: Object.assign({ tabs: m.self ? [Object.assign({ key: "info", label: ((m.tabs || [])[0] || { name: "정보" }).name }, INFO)] : ofs.map(itemTab) }, info("page")),
   };
 }

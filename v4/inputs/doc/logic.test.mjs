@@ -17,6 +17,7 @@ test('줄임: 줄 바꿈 없는 빈칸(nbsp)도 빈칸으로 · 다른 글은 �
 });
 test("'/' · '{' 메뉴: 커서 앞 글에서 거를 글자를 찾음", () => {
   assert.equal(L.trigger('안녕 /', 'block'), ''); assert.equal(L.trigger('/제목', 'block'), '제목'); assert.equal(L.trigger('/a b', 'block'), null); assert.equal(L.trigger('글', 'block'), null);
+  assert.equal(L.trigger('https://example.com/a', 'block'), null); assert.equal(L.trigger('보기 https:/', 'block'), null); assert.equal(L.trigger('https://example.com /', 'block'), '');
   assert.equal(L.trigger('{학생', 'fill'), '학생'); assert.equal(L.trigger('{a}', 'fill'), null); assert.equal(L.trigger('{a b', 'fill'), null); assert.equal(L.trigger('/1234567890123', 'block'), null);
 });
 test('블록 메뉴: 아홉 종류 · 한글 · 영어로 거름 · 칸 목록이 있으면 채움 칸 줄', () => {
@@ -117,4 +118,23 @@ test('값 읽기 · 링크 주소 · 색 이름 · 안내 표', () => {
   assert.equal(L.linkOk('https://example.test'), true); assert.equal(L.linkOk('mailto:a@example.test'), true); assert.equal(L.linkOk('javascript:alert(1)'), false);
   assert.equal(L.colorOk('red'), true); assert.equal(L.colorOk('black'), false); assert.equal(L.blockName('todo'), '체크 목록');
   const keys = L.HELP.flatMap((g) => g[1].map((r) => r[1])).join(' '); for (const k of ['Ctrl+B', 'Ctrl+K', 'Ctrl+Shift+0', 'Esc', 'Ctrl+D', 'Ctrl+Enter', 'Ctrl+/']) assert.ok(keys.includes(k), k);
+});
+test('링크는 저장했다 열어도 남음 · 위험한 주소는 글자 그대로', () => {
+  const h = '보기 <a href="https://example.test/a?b=1&amp;c=2" target="_blank" rel="noopener">안내문</a> 끝', md = L.toMd([{ t: 'p', h }]);
+  assert.equal(md.trim(), '보기 [안내문](https://example.test/a?b=1&c=2) 끝'); assert.equal(L.toMd(L.fromMd(md)), md); assert.ok(/<a href="https:\/\/example\.test/.test(L.fromMd(md)[0].h));
+  assert.ok(!/<a/.test(L.fromMd('[누름](javascript:alert(1))')[0].h));
+});
+test('꾸밈을 뺀 글(표 · 목록 · 캘린더): 기호와 색 꼬리표가 안 보임', () => {
+  assert.equal(L.plain('# 제목\n- **굵게** 하나\n[ ] <span data-fc="blue">할 일</span>'), '제목\n굵게 하나\n할 일'); assert.equal(L.plain(''), ''); assert.equal(L.plain(null), ''); assert.equal(L.plain('그냥 글\n둘째 줄'), '그냥 글\n둘째 줄');
+});
+test('카드: 사진 · 파일 · 링크 카드는 한 줄로 저장했다 그대로 열림 · 올리는 중인 것은 저장 안 됨 · 한 줄 글에는 이름', () => {
+  const id = '0f0e0d0c-0b0a-4908-8706-050403020100', B = [{ t: 'img', f: id, n: '칠판 [1].jpg' }, { t: 'file', f: id, n: '교안.hwp' }, { t: 'embed', u: 'https://example.test/a_(b)?x=1', n: '겨울 특강', d: '1월 | 안내', g: 'https://example.test/a.png' }, { t: 'embed', u: 'https://example.test/', n: '' }], md = L.toMd(B), back = L.fromMd(md);
+  assert.deepEqual(back.map((b) => b.t), ['img', 'file', 'embed', 'embed']); assert.equal(back[0].f, id); assert.equal(back[0].n, '칠판 1 .jpg'); assert.equal(back[2].g, B[2].g); assert.equal(back[2].d, '1월 안내'); assert.equal(back[2].u, 'https://example.test/a_%28b%29?x=1'); assert.equal(L.toMd(back), md);
+  assert.equal(L.toMd([{ t: 'img', n: 'a' }, { t: 'p', h: '글' }]), '글'); assert.equal(L.plain(md), '칠판 1 .jpg\n교안.hwp\n겨울 특강\n링크 카드'); assert.equal(L.fromMd('![x](javascript:alert(1))')[0].t, 'p'); assert.equal(L.fromMd('앞 ![x](https://example.test) 뒤')[0].t, 'p');
+});
+test('주소 하나만 적은 글 · 유튜브 주소 여러 꼴 · 넣기 메뉴는 서버와 이어졌을 때만', () => {
+  assert.equal(L.onlyUrl(' https://example.test/a '), 'https://example.test/a'); assert.equal(L.onlyUrl('보기 https://example.test'), ''); assert.equal(L.onlyUrl('https://'), '');
+  for (const u of ['https://www.youtube.com/watch?v=abcDEF12_-3&t=1m5s', 'https://youtu.be/abcDEF12_-3?t=65', 'https://m.youtube.com/shorts/abcDEF12_-3', 'https://www.youtube.com/live/abcDEF12_-3']) assert.equal((L.ytOf(u) || {}).id, 'abcDEF12_-3', u);
+  assert.equal(L.ytOf('https://youtu.be/abcDEF12_-3?t=1m5s').at, 65); assert.equal(L.ytOf('https://example.test/watch?v=abcDEF12_-3'), null);
+  assert.deepEqual(L.menuItems('block', '사진', [], null, true).map((x) => x.k), ['#img']); assert.equal(L.menuItems('block', '사진', []).length, 0); assert.equal(L.turnTo('img', 'p'), 'img');
 });

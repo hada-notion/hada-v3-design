@@ -8,6 +8,11 @@
 // 규칙 · 모양 원본: 서버 저장소 docs/기준/화면/조립-넘김-목록-카드-261219.md · 보기-어긋남-261219.md 15 · 16 · 19장 · 시안/보기-시안-41판.html
 //   피드의 틀(한 판 안에 선으로 이어짐)은 이전 보드 · 갤러리의 표지 아래 줄(이름 + 값)도 이전 보드(대표 261223)
 import { css, esc, put, style } from "../core/dom.js";
+import { docCss, docHtml } from "../report/doc.js";
+import "../inputs/doc/card.js";
+import { fromMd, isCard } from "../inputs/doc/logic.mjs";
+/* 피드 글 아래에 작게 — 앞의 넷, 나머지는 개수 */
+const CUT = 4, cardsOf = (L) => (L.length ? '<div class="bd-cd">' + L.slice(0, CUT).map((b) => "<hada-card small" + ["t", "f", "n", "u", "d", "g"].map((k) => (b[k] ? " data-" + k + '="' + esc(b[k]) + '"' : "")).join("") + "></hada-card>").join("") + (L.length > CUT ? "<span>+" + (L.length - CUT) + "</span>" : "") + "</div>" : "");
 import { linkAt, linkWords } from "../core/links.js";
 import { icon } from "../icons/icon.js";
 import { people } from "../icons/avatar.js";
@@ -86,9 +91,13 @@ export const boardCss = css`
 .bd.card .bd-bk>.bd-v{max-width:50%}
 .bd.card .bd-g .bd-sg{height:var(--크기-24)}
 .bd.card .bd-g .bd-sg>button{font-size:var(--글자-12);padding:0 var(--간격-기본)}
-.bd.gal .bd-gr{grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--크기-160)),1fr))}
-.bd.gal.s .bd-gr{grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--크기-120)),1fr))}
-.bd.gal.l .bd-gr{grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--크기-240)),1fr))}
+/* 갤러리 폭: 가로형 160 · 200 · 280, 세로형 120 · 160 · 240(대표 261225: 세로형은 그대로, 가로형은 200) */
+.bd.gal .bd-gr{grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--크기-200)),1fr))}
+.bd.gal.s .bd-gr{grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--크기-160)),1fr))}
+.bd.gal.l .bd-gr{grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--크기-280)),1fr))}
+.bd.gal.tall .bd-gr{grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--크기-160)),1fr))}
+.bd.gal.tall.s .bd-gr{grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--크기-120)),1fr))}
+.bd.gal.tall.l .bd-gr{grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--크기-240)),1fr))}
 .bd.gal .bd-r{flex-direction:column;gap:var(--간격-칸여백);min-width:0;padding:var(--간격-기본);border-radius:var(--모서리-4)}
 .bd.gal .bd-r:hover{background:var(--갤러리-올림)}
 .bd-cv{position:relative;box-sizing:border-box;aspect-ratio:16/9;display:flex;flex-direction:column;justify-content:flex-end;gap:var(--간격-붙임);padding:var(--간격-칸여백);border-radius:var(--모서리-4);background:var(--회색-2);box-shadow:var(--그림자-작게);overflow:hidden}
@@ -123,6 +132,11 @@ export const boardCss = css`
 .bd-who{flex:none;display:flex;align-items:center;gap:var(--간격-기본);color:var(--회색-6)}
 .bd-meta{display:flex;flex-wrap:wrap;align-items:center;gap:var(--간격-붙임) var(--간격-기본);font-size:var(--글자-12);line-height:1.5;color:var(--회색-5)}
 .bd-meta b{font-weight:var(--굵기-500);color:var(--회색-9)}
+.bd-body.doc{white-space:normal}
+.bd-body.doc:has(>.rd:empty){display:none}
+.bd-cd{display:flex;flex-wrap:wrap;align-items:center;gap:var(--간격-기본);margin-top:var(--간격-기본);font-size:var(--글자-13);color:var(--회색-6)}
+.bd-body .rd{font-size:inherit;line-height:inherit}
+.bd-body .rd>*{margin:0}
 .bd-body{line-height:calc(1.7em + var(--간격-붙임));color:var(--회색-8);white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .bd.feed.t3 .bd-r{padding:var(--간격-묶음)}
 .bd.feed.t3 .bd-who .av-n{display:none}
@@ -132,7 +146,7 @@ const CLS = { "목록": "list", "카드": "card", "갤러리": "gal", "피드": 
 const MOVE = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -1, ArrowRight: 1 };
 
 export function board(box, o) {
-  style(boardCss); style(rowIconCss);
+  style(docCss); style(boardCss); style(rowIconCss);
   const K = KINDS[o.kind], C = Object.fromEntries(o.cols.map((c) => [c.key, c])), lead = (o.cols.find((c) => c.lead) || o.cols[0]).key, small = () => o.tight || o.kind === "카드" || size >= 2;
   let s = T.init({ rows: o.rows, cols: o.cols, groupMax: K.group }), size = 0, edit = null, els = new Map(), W = null, sig = "", dead = false;
   const GRID = o.kind === "카드" || o.kind === "갤러리", plus = (size, w) => '<button type="button" class="bd-new" data-bk="add">' + icon("plus", size, w) + "새 " + esc(o.noun) + "</button>";
@@ -176,7 +190,7 @@ export function board(box, o) {
     "피드": (row, P) => { const H = o.hint, who = H.who && o.say(row, H.who), d = H.date && at(row, H.date), part = (k) => k && C[k] && face(row, k), X = [P.x1, P.x2].filter(Boolean), text = H.body && C[H.body] ? String(o.value(row, H.body) || "") : "", used = [H.who, H.date, H.kind, H.state];
       const meta = [part(H.kind)].concat((H.sub || []).filter((k) => C[k] && !used.includes(k)).map(part), part(H.state)).filter(Boolean), line = (L) => (L.length ? '<span class="bd-meta">' + L.map((h) => "<span>" + h + "</span>").join("") + "</span>" : "");
       return rowIcon(o.icon(row)) + '<span class="bd-m"><span class="bd-top">' + title(row) + (who ? '<span class="bd-who">' + people(who, true) + "</span>" : "") + "</span>" + line(d && d.d ? [esc([d.d, d.t].filter(Boolean).join(" "))] : []) +
-        line(meta.concat(X.map((k) => esc(C[k].label) + " <b>" + (C[k].input === "체크" ? (o.value(row, k) === true ? "예" : "아니오") : name(row, k) || "–") + "</b>"))) + (o.note(row) ? info(row, []) : "") + (text ? '<span class="bd-body">' + esc(text) + "</span>" : "") + "</span>"; },
+        line(meta.concat(X.map((k) => esc(C[k].label) + " <b>" + (C[k].input === "체크" ? (o.value(row, k) === true ? "예" : "아니오") : name(row, k) || "–") + "</b>"))) + (o.note(row) ? info(row, []) : "") + (text ? '<div class="bd-body' + (C[H.body].doc ? ' doc">' + docHtml(fromMd(text).filter((b) => !isCard(b.t))) : '">' + esc(text)) + "</div>" + cardsOf(C[H.body].doc ? fromMd(text).filter((b) => isCard(b.t)) : []) : "") + "</span>"; },
   };
   /* 묶음 머리: 모두 바꾸기는 바로 바꿀 수 있는 뒷 칸 1 에만 */
   function headHtml(rows, P) {
@@ -240,7 +254,7 @@ export function board(box, o) {
     click(e) {
       if (e.target.closest(".bw,.tk")) return; const b = e.target.closest("[data-bk]"), row = rowAt(e.target); if (edit && edit.host.contains(e.target)) return;
       const g = e.target.closest("[data-lk]"), to = g && !(b && b.dataset.bk === "edit") && row !== undefined ? o.links(row, g.dataset.lk)[Math.max(0, linkAt(e.target))] : null; if (to) return o.go(to, row);
-      if (b) { if (b.dataset.bk !== "edit") box.focus({ preventScroll: true }); else focus(); return ACT[b.dataset.bk](b, row); } if (row !== undefined) { focus(); return aside(row); } if (!e.target.closest(".bd-g")) send({ type: "away" });
+      if (b) { if (b.dataset.bk !== "edit") box.focus({ preventScroll: true }); else focus(); return ACT[b.dataset.bk](b, row); } if (row !== undefined) { focus(); if (e.target.closest(".bd-body")) { pick(row); return o.fx({ t: "aside", row, col: o.hint.body }); } return aside(row); } if (!e.target.closest(".bd-g")) send({ type: "away" });
     },
     contextmenu(e) { const row = e.target === box && s.sel ? s.sel.row : rowAt(e.target); if (!els.has(row) || edit || e.target.closest(".tk")) return; e.preventDefault(); pick(row); const q = els.get(row).el.getBoundingClientRect(), key = e.target === box; o.fx({ t: "rowMenu", row, col: lead, x: key ? q.left : e.clientX, y: key ? q.bottom : e.clientY }); },
     keydown(e) {

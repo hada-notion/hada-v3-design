@@ -27,8 +27,11 @@ import { profileMenu, profileCss } from "./frame/profile.js";
 import { popoverCss } from "./frame/popover.js";
 import { sidebar, sidebarCss } from "./frame/sidebar.js";
 import { chat, chatCss } from "./frame/chat.js";
-import { bottombar, bottombarCss, BASE_KEYS } from "./frame/bottombar.js";
+import { bottombar, bottombarCss } from "./frame/bottombar.js";
+import { KEYS, watch, whereOf } from "./frame/keys.mjs";
 import { toast } from "./frame/toast.js";
+import { setHands } from "./inputs/doc/hands.mjs";
+import { docFiles } from "./server/doc-files.js";
 import { josa } from "./core/josa.mjs";
 import { env } from "./frame/env.js";
 import { skin } from "./frame/skin.js";
@@ -49,6 +52,7 @@ const disk = { getItem: (k) => localStorage.getItem(k), setItem: (k, v) => local
 const SPEC = menuSpec(SRV.call, disk, new URLSearchParams(location.search).get("menus") !== "ready"), M = () => (BRANCH.isAll() ? SPEC.across() : SPEC.menus()), R = routes(M);   /* 전체 관 = 여러 관을 한 번에 보는 메뉴만(대표 261223) */
 const HOME0 = R.home; R.home = () => { const m = !BRANCH.list().length && SPEC.across().flatMap((g) => g.menus).find((x) => x.table === "branches"); return m ? m.key : HOME0(); };   /* 관이 하나도 없으면 첫 화면은 「관」 — 첫 관을 추가하는 자리 */
 
+setHands(docFiles(SRV.call, () => idNow() || ((window.hadaMe || {}).branches || [{}])[0].id, toast));   /* 글 안의 사진 · 파일 · 링크 카드 */
 const PREFS = viewPrefs(SRV.call);   /* 보기 설정 저장 자리 — 관에 들어올 때마다 새로 읽음 */
 
 LOGOS.watch(() => { if (S.aca) paint(); });   /* 관마다 올린 로고 — 들어올 때 · 관 전환 메뉴를 열 때 읽음 */
@@ -73,6 +77,7 @@ const FIND = finder({
     RECENT.add(Object.assign({}, x, { to, at: to.branch || idNow() })); S.drawer = false; jump(to);
   },
 });
+watch(document, () => paint());   /* 누른 자리가 바뀌면 하단바의 키도 바뀜 */
 const seenGroups = () => M().map((g) => ({ name: g.name, menus: R.subs(g) }));
 const appEl = document.getElementById("app"), gateEl = document.getElementById("gate");
 // 틀 상태: 지금 메뉴 key(m) · 서브 메뉴 펼침(wide, suser = 직접 폄) · 채팅 펼침(chat, cuser) · 채팅 폭 · 창 폭 · 서랍 · 열린 메뉴
@@ -90,7 +95,7 @@ function paint() {
       rail: M().map((x, i) => ({ i, label: x.name, icon: x.icon, cur: x === G0, dot: x.menus.some((m) => NUM.num(m.key)) })),
       subs: R.subs(G0).map((x, j) => ({ j, label: x.name, icon: x.icon, cur: x.key === S.m, grp: "", num: NUM.num(x.key) ? (NUM.num(x.key) > 99 ? "99+" : String(NUM.num(x.key))) : "", markIcon: "", mark: "", tip: NUM.num(x.key) ? "챙길 것 " + NUM.num(x.key) + "건" : "" })) }),
     chat: chat({ open: chatOn || (f.nar && S.chat), nar: f.nar, name: now.name, path: g + " › " + now.name, icon: now.icon }),
-    bottombar: bottombar(((view && view.keys) || []).concat(BASE_KEYS)),
+    bottombar: bottombar(KEYS[whereOf(document)]),
     over: (S.aca ? academyMenu({ aca: ACA.name(), logo: ACA.logo(), none: ACA.none(), admin: !!(window.hadaMe || {}).admin, list: BRANCH.list().map((b) => Object.assign(b, { logo: LOGOS.of(((window.hadaMe || {}).branches || [])[b.i].id) })), cur: BRANCH.cur(), all: BRANCH.isAll(), noInfo: !R.see("설정/학원정보") }) : "") + (S.prof ? profileMenu(me) : "") + (S.on ? onlineMenu(ONLINE.list()) : ""),
   } });
 }

@@ -6,6 +6,7 @@
 //   통합캘린더 줄에는 분류가 없어 줄이 온 표로 나눈다(8분류의 뜻 = 서버 저장소 docs/결정/제품/일정-분류-8가지.md). 세부 · 시각은 메뉴 목록(TWIN)을 같이 읽어 맞춤
 //   색 = 옵션 한 곳(docs/결정/화면/일정-세부-색-한-곳.md). 옵션에 색이 없는 세부 = 그 분류에서 안 쓴 색을 옵션 차례 → REST 차례로(보이는 일정과 상관없이 늘 같음)
 import { idsOf, plainText } from "../server/rows.mjs";
+import { plain } from "../inputs/doc/logic.mjs";
 import { spare } from "../server/options.mjs";
 import { hues } from "../menus/hues.mjs";
 import { dayOf } from "../core/span.mjs";
@@ -15,7 +16,7 @@ import { propName } from "./props.mjs";
 
 const ALL = "통합캘린더", OPTS = "옵션항목", SLOTS = "시간표목록", SLOT_HOME = "클래스/시간표", CLASS = "클래스목록", LINKS = "블록학생", NONE = "클래스 없음", MIXED = "회색", MADE = "lesson_event_kind", SEASON = "시즌목록"; export const ONCE = [SLOTS, CLASS, "영역목록", SEASON], STUDENTS = [LINKS];   /* 기간으로 나누지 않고 통째로 읽는 보기 */
 const TOPS = { "학원": "파랑", "업무": "갈색", "근무": "빨강", "학생": "초록", "학사": "보라", "수업": "주황", "재무": "노랑", "발송": "분홍" };
-const FIRST = ["학원", "업무", "학사"];   /* 통합일정에서 처음 켜진 분류(대표 261219) */
+const FIRST = [];   /* 통합일정은 처음에 분류 전체(대표 261225) */
 const FROM = { students: "학생", records: "학생", enrollments: "학생", enrollment_pauses: "학생", student_schools: "학생", school_events: "학사", exam_notes: "학사", lessons: "수업", timetables: "수업", work_logs: "근무", leave_requests: "근무", staff_leaves: "근무", class_charges: "재무", enrollment_adjusts: "재무", month_adjusts: "재무", payments: "재무", cash_entries: "재무" };
 /* 날짜 꼬리표 이름 → 메뉴 구성의 칩 이름(다른 것만) */
 const NAME = { "students:문의": "신규문의", "enrollments:수강 종료": "종료", "class_charges:청구 달": "청구", "month_adjusts:청구 달": "청구", "cash_entries:결제": "비용", "exam_notes:학교 시험": "시험" };
@@ -69,7 +70,7 @@ function classed(at, names, made, sum, many) {
 }
 /* 막대의 글 = 그 자료가 사는 메뉴(home) 구성의 처음 자리(look.캘린더 — title · more · sum)가 있으면 그것 */
 function fromList(view, m, x, work, look, names, many) {
-  const D = Object.assign({}, LIST[view], look), at = get(x), from = dayOf(at("날짜")), C = D.made && classed(at, names, D.made(at), D.sum.map(at), many), sub = C ? C.sub : D.sub(at);
+  const D = Object.assign({}, LIST[view], look), raw = get(x), at = (k) => (k === "메모" || k === "기록" ? plain(raw(k)).replace(/\s*\n\s*/g, " ") : raw(k)) /* 본문은 꾸밈 기호를 뺀 글 */, from = dayOf(at("날짜")), C = D.made && classed(at, names, D.made(at), D.sum.map(at), many), sub = C ? C.sub : D.sub(at);
   return { id: x.row, src: { t: m.table, id: x.row }, top: D.top || (work.has(sub) ? "업무" : "학원"), sub, title: at(D.title || m.title) || at("클래스") || sub, more: D.more ? at(D.more) : "", from, to: dayOf(at("끝날짜")) || from,
     s: D.s ? minutes(at(D.s)) : null, e: D.e ? minutes(at(D.e)) : null, off: at("휴강") === "true", sum: D.sum.map(at).filter(Boolean).join(" · "), info: Object.fromEntries(Object.entries(D.info).map(([k, c]) => [k, at(c)])), cell: at, ...C };
 }

@@ -17,6 +17,7 @@ export const writeCss = css`
 .bw-c>:is(.in-t,.pk,.dt),.bw-c .in-lt-v,.bw-c .in-lt-a{padding-left:var(--간격-기본);padding-right:var(--간격-기본)}
 .bw-c.t>.in-t.on,.bw-f>.bw-c>.in-lt:not(.err) .in-lt-a{box-shadow:none;resize:none}   /* 적는 동안 테두리 없음(대표 261223) */
 .bw-f>.bw-c :is(.in-lt-v,.in-lt-a){min-height:calc(3lh + var(--간격-5) * 2)}   /* 내용은 처음부터 세 줄 자리(대표 261223) */
+.bw-f>.bw-c>hada-doc{box-sizing:border-box;min-height:calc(3lh + var(--간격-5) * 2);padding:var(--간격-5) var(--간격-기본)}
 .bw-f>.bw-c .in-lt-v{justify-content:flex-start;line-height:var(--줄높이-긴글)}
 .bw-m{display:flex;flex-wrap:wrap;align-items:center;gap:var(--간격-붙임)}
 .bw-m>.bw-c{border:var(--선-1) solid transparent;border-radius:var(--모서리-4);font-size:var(--글자-12);color:var(--회색-5)}
@@ -43,10 +44,11 @@ export function writeBox(host, o) {
     L.forEach((x) => { x.inp.destroy(); x.el.remove(); }); live = {}; V = o.fit();
     L = cols.map((c) => { const el = document.createElement("div"); el.className = "bw-c " + (c.cls || ""); el.onclick = () => { const x = L.find((y) => y.el === el).inp; if (x.view().mode !== "edit") x.send({ type: "open" }); };   /* 쓰는 상자라 한 번 누르면 바로 적음 */
       if (o.meta.includes(c)) m.append(el); else if (c.cls) top.prepend(el); else f.append(el);
-      return { key: c.key, el, inp: o.input(el, Object.assign({}, c, c.split && o.narrow(c.key, (k) => (k in live ? live[k] : V[k])), { v: V[c.key] == null ? "" : V[c.key], ph: c.cls ? "제목" : c === o.body ? "내용을 입력하세요" : c.label }), (fx) => { if (fx.t === "save") { V[c.key] = fx.v; delete live[c.key]; sync(); } else if (fx.t === "notice") o.notice(fx.text); }) }; }); sync();
+      return { key: c.key, el, inp: o.input(el, Object.assign({}, c, c.split && o.narrow(c.key, (k) => (k in live ? live[k] : V[k])), { v: V[c.key] == null ? "" : V[c.key], ph: c.cls ? "제목" : c === o.body ? "내용을 입력하세요" : c.label }), (fx) => { if (fx.t === "save") { V[c.key] = fx.v; delete live[c.key]; sync(); } else if (fx.t === "enter" && c.doc) { if (!go.disabled) go.click(); } else if (fx.t === "notice") o.notice(fx.text); }) }; }); sync();
   }
-  const click = (e) => { const b = e.target.closest("[data-w]"); if (!b) return; if (b === no) return fresh(); const why = o.why(); if (why) return o.notice(why); live = {}; const v = Object.fromEntries(Object.entries(V).filter(([k]) => !empty(k))); fresh(); o.post(v); };
-  const typed = (e) => { const x = L.find((y) => y.el.contains(e.target)); if (x && (x.el.classList.contains("t") || e.target.tagName === "TEXTAREA")) { live[x.key] = e.target.value; sync(); } };
-  host.addEventListener("click", click); host.addEventListener("input", typed); fresh();
-  return { destroy() { host.removeEventListener("click", click); host.removeEventListener("input", typed); L.forEach((x) => x.inp.destroy()); } };
+  const doc = o.body && o.body.doc && o.tools, inDoc = (e) => { if (e.target.tagName === "HADA-DOC") o.tools(e.target); };
+  const click = (e) => { const b = e.target.closest("[data-w]"); if (!b) return; if (doc) o.tools(null); if (b === no) return fresh(); const ed = host.querySelector("hada-doc"); if (ed && ed.busy) return o.notice("사진 · 파일을 올리는 중입니다. 잠시 뒤 게시해 주세요."); const why = o.why(); if (why) return o.notice(why); live = {}; const v = Object.fromEntries(Object.entries(V).filter(([k]) => !empty(k))); fresh(); o.post(v); };
+  const typed = (e) => { const x = L.find((y) => y.el.contains(e.target)); if (x && e.target.tagName === "HADA-DOC") { live[x.key] = x.inp.now(); sync(); } else if (x && (x.el.classList.contains("t") || e.target.tagName === "TEXTAREA")) { live[x.key] = e.target.value; sync(); } };
+  host.addEventListener("click", click); host.addEventListener("input", typed); if (doc) host.addEventListener("focusin", inDoc); fresh();
+  return { destroy() { host.removeEventListener("click", click); host.removeEventListener("input", typed); if (doc) { host.removeEventListener("focusin", inDoc); o.tools(null); } L.forEach((x) => x.inp.destroy()); } };
 }

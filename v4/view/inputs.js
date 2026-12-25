@@ -13,6 +13,7 @@ import { checkInput, checkCell } from "../inputs/check/draw.js";
 import { dateInput } from "../inputs/date-board/draw.js";
 import { textMax } from "../inputs/date-board/logic.mjs";
 import { longText, longCell } from "../inputs/long-text/draw.js";
+import { docCell, docInput } from "../inputs/doc/draw.js";
 import { colorInput, colorCell } from "../inputs/color/draw.js";
 import { fileInput, fileCell, fileSay } from "../inputs/file/draw.js";
 import { crop } from "../inputs/file/crop.js";
@@ -41,5 +42,7 @@ export const INPUTS = {
   "파일": files("파일"),
   "사진": files("사진"),
 };
-export const inputOf = (c) => INPUTS[c.input || "글"];
+/* 긴 글 가운데 본문(열 선언의 doc) = 공용 편집기. 저장 값은 같은 글(마크다운) */
+const DOC = { open: docInput, cell: (c, v) => longCell(c, docCell(v)), say: (c, v) => docCell(v), w: N["크기-240"] };
+export const inputOf = (c) => (c.doc && c.input === "긴글" ? DOC : INPUTS[c.input || "글"]);
 export const idle = blank;
