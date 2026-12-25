@@ -36,7 +36,7 @@ export const sidebarCss = css`
 `;
 const railBtn = (m) => '<button type="button" class="sd-r" data-act="rail" data-i="' + m.i + '" aria-current="' + (m.cur ? "page" : "false") + '">' + icon(m.icon, 20) + esc(m.label) + (m.dot ? '<span class="sd-dot" aria-hidden="true"></span>' : "") + "</button>";
 const subBtn = (s) => (s.grp ? '<div class="sd-grp">' + esc(s.grp) + "</div>" : "") + '<button type="button" class="sd-s" data-act="sub" data-j="' + s.j + '" aria-current="' + (s.cur ? "page" : "false") + '" title="' + esc(s.tip || "") + '">' +
-  (s.num ? '<span class="sd-num" aria-hidden="true">' + s.num + "</span>" : icon(s.icon, 18)) + "<b>" + esc(s.label) + "</b>" +
+  icon(s.icon, 18) + "<b>" + esc(s.label) + "</b>" + (s.num ? '<span class="sd-num" aria-hidden="true">' + s.num + "</span>" : "") +   /* 아이콘은 그대로 · 챙길 건수는 글 오른쪽(대표 261225) */
   (s.markIcon ? '<span class="sd-mark" title="' + esc(s.mark) + '" aria-label="' + esc(s.mark) + '">' + icon(s.markIcon, 14, 2) + "</span>" : "") + "</button>";
 export const sidebar = (o) => '<button type="button" class="sd-out" data-part="서랍 바깥" data-act="drawerx" aria-label="메뉴 닫기" tabindex="-1"></button>' +
   '<aside class="sd drawer" data-part="사이드 칸" aria-label="사이드 메뉴"><nav class="sd-rail" aria-label="메인 메뉴">' + o.rail.map(railBtn).join("") + "</nav>" +
