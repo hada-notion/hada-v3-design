@@ -1,11 +1,11 @@
 // 캘린더에서 일정 하나를 더하거나 고치는 작은 창 — 그 자료의 메뉴 구성(칸 · 저장 길)을 그대로 쓴다(창 = sub-win.js). 어느 메뉴인지 모른다.
 //   addWin(home, from, { form 명세(server-list.js), day 처음 값 { 칸: 글 }, notice, done(새 줄 id), at0 더 채울 값, seat 달력에서 고른 빈 칸 { day, s, e }, who 주인 이름(위에 「대상」으로 보임), flat 창틀 없이 그 자리에, seatAt 날짜 · 시각을 적을 칸 { date, s, e }(없으면 달력 모양의 것), side 갈리는 목록에서 고른 쪽, over 닫힌 뒤 }) · editWin(home, from, { form, row 줄 열쇠, notice, done(), gone() 지운 뒤 }) → Promise(연 창 또는 null)
 //   더하기 = 꼭 적는 칸을 모두 적고 [추가]를 눌러야 서버로 감(바깥을 눌러도 닫히지 않음) · 고치기 = 칸마다 바로 저장
-import { clock } from "../cal/logic.mjs?v=d7a417d5";
-import { condOf } from "../core/cond.mjs?v=d7a417d5";
-import { ask } from "../core/ask.js?v=d7a417d5";
-import { josa } from "../core/josa.mjs?v=d7a417d5";
-import { subWin } from "./sub-win.js?v=d7a417d5";
+import { clock } from "../cal/logic.mjs?v=44f78d7d";
+import { condOf } from "../core/cond.mjs?v=44f78d7d";
+import { ask } from "../core/ask.js?v=44f78d7d";
+import { josa } from "../core/josa.mjs?v=44f78d7d";
+import { subWin } from "./sub-win.js?v=44f78d7d";
 
 /* 이 칸을 보일 때인가 — 표 · 보조창과 같은 조건(form.pull = 자기 칸이 없는 조건 값을 고른 줄에서) */
 const fits = (F, c, get) => condOf(c.when)(F.pull ? F.pull(get) : get);

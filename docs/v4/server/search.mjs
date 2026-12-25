@@ -4,13 +4,13 @@
 //   menusFor(글, 큰 메뉴들) → 이름에 그 글이 든 메뉴 묶음(글이 비면 모두) · hallsOf(표, id) → 전체 관에서 그 자료의 관을 물을 창구 말 { op, 칸 } 또는 없음
 //   marks(글, 찾는 글) → [[조각, 맞았나]] — 빈칸 · 대소문자는 서버처럼 무시
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 99
-import { dayOf } from "../core/span.mjs?v=d7a417d5";
+import { dayOf } from "../core/span.mjs?v=44f78d7d";
 
 const bare = (s) => String(s || "").replace(/\s+/g, "").toLowerCase(), names = (L) => (L || []).map((x) => x.name).filter(Boolean).join(", "), day = (at) => dayOf(at).split("-").join(".");
 const FEW = 3;   /* 딸린 것까지 펼칠 사람 수 — 성만 쳐서 여럿이 나올 때는 사람만 */
 const WHY = { guardian: "보호자 이름", phone: "연락처 끝자리" };   /* 보이는 글에 없는 것으로 맞았을 때만 적음 */
 const LINE = {
-  students: (x) => ({ t: x.name, s: [x.school].concat((x.matched || []).includes("name") ? [] : (x.matched || []).map((k) => WHY[k])).filter(Boolean).join(" · "), r: names(x.pages.classes) }),
+  students: (x) => ({ t: x.name, s: [[x.school, x.grade].filter(Boolean).join(" ") /* 학생 옆 = 학교 학년 */].concat((x.matched || []).includes("name") ? [] : (x.matched || []).map((k) => WHY[k])).filter(Boolean).join(" · "), r: names(x.pages.classes) }),
   classes: (x, o) => ({ t: x.name, s: names(x.pages.teachers), r: o.hall(x.branch), branch: x.branch }),
   staff: (x) => ({ t: x.name, face: x.name, r: [...new Set((x.pages.classes || []).map((c) => c.name))].join(", ") }),
   schools: (x) => ({ t: x.name, s: x.level }),

@@ -2,9 +2,9 @@
 //   docInput(host, o, cb) → 다른 입력기와 같은 약속 { send, value, view, el, destroy } — 치다가 멈추면 · 벗어나면 저장(save), Ctrl+Enter = enter
 //     o = { v 글, ph 자리 글, label, ro 보기만 }
 //   docCell(값) → 표 · 목록에 보이는 글(꾸밈 기호를 뺌)
-import { css, style } from "../../core/dom.js?v=d7a417d5";
-import { fromMd, plain, toMd } from "./logic.mjs?v=d7a417d5";
-import "./hada-doc.js?v=d7a417d5";
+import { css, style } from "../../core/dom.js?v=44f78d7d";
+import { fromMd, plain, toMd } from "./logic.mjs?v=44f78d7d";
+import "./hada-doc.js?v=44f78d7d";
 const docInCss = css`
 hada-doc{display:block;min-width:0;cursor:text}
 hada-doc[readonly]{cursor:auto}
