@@ -9,7 +9,7 @@
 //   ranked(줄 값들, 차례 [[열쇠("" = 줄 값), asc | desc]], 견줄 수(줄 값, 열쇠)) → 줄 값들(같으면 받은 차례, 비어 있음은 맨 끝)
 //   solo(줄들, 줄의 축 값들(줄), 글(줄)) → Map(줄 값 → 글) 또는 null(줄 하나에 값이 여럿 = 그 속성으로는 못 묶음)
 // 규칙: 서버 저장소 docs/기준/화면/조립/레이아웃-확정-261215.md 3-1 · 보기-어긋남-261219.md 14장
-import { span, step } from "../core/span.mjs?v=279de8da";
+import { span, step } from "../core/span.mjs?v=ade7aa10";
 const NUM = ["숫자", "금액", "단위"];
 export const isDay = (c) => (c.input === "날짜" || String(c.kind || "").startsWith("날짜")) && c.kind !== "시각", isNum = (c) => (c.input || "글") === "글" && NUM.includes(c.kind);
 export const canAxis = (c) => !c.loose && !c.extra && (c.lead === true ? !!c.owner || !!c.link || !!c.who : c.input === "고르기" || !!c.link || !!c.who || isDay(c)), canValue = (c) => c.lead !== true && ((c.input === "고르기" && !c.multi && !c.link && !c.who) || isNum(c) || c.input === "체크");
@@ -23,7 +23,8 @@ export const UNITS = ["일", "주", "달"], SLOTS = [["y", "줄"], ["x", "열"],
 export function axesOf(cols, h, saved, term) {
   const A = cols.filter(canAxis), key = (c) => (c ? c.key : ""), S = saved || {}, ok = (k, L) => L.some((c) => c.key === k); if (A.length < 2) return null;
   const day = A.find((c) => isDay(c) && h.cal && c.key === h.cal.date), who = A.find((c) => c.owner) || A.find((c) => c.who) || A.find((c) => c.link), B = A.filter((c) => c.key !== h.cut), state = B.find((c) => c.key === h.state), sel = B.find((c) => !isDay(c) && c !== state && !c.multi) || B.find((c) => !isDay(c) && c !== state);
-  let y = ok(S.y, A) ? S.y : key(term && day && who ? who : sel || A[0]), x = ok(S.x, A) ? S.x : key(term && day ? day : state || B.find((c) => c.key !== y && !isDay(c)) || day);
+  const L0 = (h.look || {})["교차"] || {};   /* 서버가 정한 처음 줄 · 열(출결 = 수강학생) */
+  let y = ok(S.y, A) ? S.y : ok(L0.y, A) ? L0.y : key(term && day && who ? who : sel || A[0]), x = ok(S.x, A) ? S.x : ok(L0.x, A) && L0.x !== y ? L0.x : key(term && day ? day : state || B.find((c) => c.key !== y && !isDay(c)) || day);
   if (y === x) { const o = key(A.find((c) => c.key !== y && !isDay(c)) || A.find((c) => c.key !== y)); if (ok(S.x, A)) y = o; else x = o; }
   const V = cols.filter((c) => canValue(c) && c.key !== y && c.key !== x), v = S.v === "" || ok(S.v, V) ? S.v : key(isDay(A.find((c) => c.key === x)) && V.find((c) => c.key === h.state));
   return { y, x, v, unit: UNITS.includes(S.unit) ? S.unit : "일", blank: S.blank !== false, sum: (sums(cols.find((c) => c.key === v)).find(([k]) => k === S.sum) || sums(cols.find((c) => c.key === v))[0])[0] };

@@ -15,17 +15,17 @@
 //     키: 고른 줄에서 Tab = 단추로 · 단추에서 Tab = 다음 줄 · Shift+Tab · Esc = 값으로(입력 중 Tab 은 그대로 다음 줄)
 //   mark = 밖에서 그 줄을 고른 꼴로(표 칸을 누르면 그 칸의 줄) · refresh = 밖에서 값이 바뀜(표 · 다른 자리에서 고침)
 // 모양 원본: tools/parts/tpl/info-rows.html(.ifr 줄 높이 36 · 이름 칸 108 / 좁은 꼴 88 · 값 칸 292 · 줄 고른 바탕 · 구역 제목) · tools/menus/parts/info-lib.js(빈 값 '비어 있음')
-import { SOON } from "../page/state.js?v=279de8da";
-import { EST } from "../paste/own.mjs?v=279de8da";
-import { css, esc, style } from "../core/dom.js?v=279de8da";
-import { linkAt } from "../core/links.js?v=279de8da";
-import { popMenu } from "../core/menu.js?v=279de8da";
-import { icon } from "../icons/icon.js?v=279de8da";
-import { avatar } from "../icons/avatar.js?v=279de8da";
-import { linkMark } from "../icons/rowicon.js?v=279de8da";
-import { mateOf } from "../inputs/date-board/logic.mjs?v=279de8da";
-import { OPENS, openOf } from "./open.mjs?v=279de8da";
-import * as L from "./logic.mjs?v=279de8da";
+import { SOON } from "../page/state.js?v=ade7aa10";
+import { EST } from "../paste/own.mjs?v=ade7aa10";
+import { css, esc, style } from "../core/dom.js?v=ade7aa10";
+import { linkAt } from "../core/links.js?v=ade7aa10";
+import { popMenu } from "../core/menu.js?v=ade7aa10";
+import { icon } from "../icons/icon.js?v=ade7aa10";
+import { avatar } from "../icons/avatar.js?v=ade7aa10";
+import { linkMark } from "../icons/rowicon.js?v=ade7aa10";
+import { mateOf } from "../inputs/date-board/logic.mjs?v=ade7aa10";
+import { OPENS, openOf } from "./open.mjs?v=ade7aa10";
+import * as L from "./logic.mjs?v=ade7aa10";
 
 export const infoCss = css`
 .if{display:flex;flex-direction:column;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}
@@ -35,6 +35,10 @@ export const infoCss = css`
 .if-r{display:flex;align-items:flex-start;column-gap:var(--간격-붙임);box-sizing:content-box;min-height:var(--크기-36);max-width:calc(var(--정보-이름-폭) + var(--간격-칸여백) + var(--정보-값-폭) + var(--간격-틀));padding:0 var(--간격-기본);margin:0 calc(var(--간격-기본) * -1);border-radius:var(--모서리-4);cursor:pointer}
 .if-r:has(>.pr){position:relative}
 .if-r[hidden],.if-g[hidden],.if-est[hidden]{display:none}
+.if-n{position:absolute;inset:0;box-sizing:border-box;pointer-events:none;display:flex;align-items:center;white-space:nowrap;overflow:hidden;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);font-size:var(--글자꼴-본문-크기)}
+.if-v.mk .if-n{padding-left:calc(var(--간격-묶음) + var(--크기-16) + var(--간격-붙임))}
+.if-n i{font-style:normal;visibility:hidden}
+.if-n b{font-weight:inherit;color:var(--회색-7);margin-left:var(--간격-6)}
 .if-est.bad{color:var(--회색-9);box-shadow:inset 0 0 0 var(--선-1) var(--빨강-7)}
 .if-why.bad{color:var(--빨강-7)}
 .if-r.on{background:var(--강조-연한바탕)}
@@ -77,7 +81,7 @@ export function infoRows(box, o) {
   box.innerHTML = '<section class="if' + (o.nar ? " nar" : "") + (rows.some(actOf) ? " act" : "") + '" aria-label="정보">' + o.groups.map((g) => '<div class="if-g">' + (g.title ? '<div class="if-h">' + esc(g.title) + "</div>" : "") +
     g.rows.map((r) => '<div class="if-r" data-if="' + rows.indexOf(r) + '"><span class="if-l" title="' + esc(r.label) + '">' + esc(r.label) + '</span><div class="if-v"></div></div>').join("") + g.subs.map((D) => (D.wait ? '<div class="if-wait">' + esc(D.wait) + ' · ' + SOON + '</div>' : '<div class="if-sub" data-sub="' + esc(D.key) + '"></div>')).join("") + "</div>").join("") + "</section>";
   const sec = box.firstChild, G = [...sec.querySelectorAll(".if-g")];
-  const markAt = (r, host) => { host.querySelectorAll(":scope>.lk-m").forEach((e) => e.remove()); host.classList.remove("mw", "mk"); const v = r.ro && r.input === "글" ? String(o.value(r.key) ?? "") : "", m = v && (r.who ? (v.includes(", ") ? "" : '<span class="lk-m">' + avatar(v) + "</span>") : r.link && o.mark && o.mark(r.key)); if (m) { host.classList.add(r.who || m.logo ? "mw" : "mk"); host.insertAdjacentHTML("beforeend", r.who ? m : linkMark(m)); } };   /* 여기서 못 고치는 이어진 값의 표지 · 직원은 사람 동그라미 */
+  const markAt = (r, host) => { host.querySelectorAll(":scope>.lk-m,:scope>.if-n").forEach((e) => e.remove()); const N = r.link && o.notes ? Object.values(o.notes(r.key) || {}) : []; if (N.length) host.insertAdjacentHTML("beforeend", '<span class="if-n" aria-hidden="true"><i>' + esc(String(o.value(r.key) ?? "")) + "</i><b>" + esc(N.join(", ")) + "</b></span>"); host.classList.remove("mw", "mk"); const v = r.ro && r.input === "글" ? String(o.value(r.key) ?? "") : "", m = v && (r.who ? (v.includes(", ") ? "" : '<span class="lk-m">' + avatar(v) + "</span>") : r.link && o.mark && o.mark(r.key)); if (m) { host.classList.add(r.who || m.logo ? "mw" : "mk"); host.insertAdjacentHTML("beforeend", r.who ? m : linkMark(m)); } };   /* 여기서 못 고치는 이어진 값의 표지 · 직원은 사람 동그라미 */
   const modeOf = (x) => x.inp.view().mode;
   const clears = (x) => !x.r.ro && !x.r.req && !x.r.lead && modeOf(x) !== "edit" && (!!badOf(x.r.key) || (x.v != null && String(x.v) !== "" && x.inp.view().clearOn !== false));
 

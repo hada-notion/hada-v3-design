@@ -1,10 +1,10 @@
 // 편집 도구 — 공용 편집기(hada-doc.js) 하나에 블록 고르기 · 글자 꾸미기 단추를 붙임. 누르는 동안 편집기의 커서는 그대로.
 //   docTools(host, ed <hada-doc>) → { destroy() } — 피드에서 쓰는 동안 보조창을 통째로 씀. 「기록」 탭에는 없음(/ 로 고름)
 // 규칙: 서버 저장소 docs/결정/화면/보조창이-편집-도구.md
-import { css, esc, on, style } from "../../core/dom.js?v=279de8da";
-import { icon } from "../../icons/icon.js?v=279de8da";
-import { HANDS } from "./hands.mjs?v=279de8da";
-import { BLOCKS, COLORS, PUTS, inkCss } from "./logic.mjs?v=279de8da";
+import { css, esc, on, style } from "../../core/dom.js?v=ade7aa10";
+import { icon } from "../../icons/icon.js?v=ade7aa10";
+import { HANDS } from "./hands.mjs?v=ade7aa10";
+import { BLOCKS, COLORS, PUTS, inkCss } from "./logic.mjs?v=ade7aa10";
 const toolCss = css`
 .dk{display:flex;flex-flow:row wrap;gap:var(--간격-붙임)}
 .dk button{display:flex;align-items:center;justify-content:center;gap:var(--간격-기본);width:var(--크기-28);height:var(--크기-28);padding:0;border:0;border-radius:var(--모서리-4);background:transparent;font:inherit;color:var(--회색-8);cursor:pointer}

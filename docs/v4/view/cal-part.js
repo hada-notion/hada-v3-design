@@ -5,23 +5,23 @@
 //   o.drag(있으면 주간 타임라인 · 월간에서 끌기를 받음) = { makes() 빈 곳에 더할 수 있는가, move(일정, 새 자리), make(자리, 누른 점, 놓아줌) } · o.add() 자리 없이 추가 — 옮길 수 있는 일정은 event 가 grab { time, stop } 을 줌
 //   그룹화(주간 · 월간) = 같은 날 · 같은 값 · 시작과 끝이 똑같은 일정을 한 블록으로, 누르면 목록 판 · '+n개 더보기' = 그날 전체 판 · 일정을 누름 = 그 줄을 고르고 보조창(plain.js) · 마우스를 올림 = 캘린더 메뉴와 같은 미리보기(일정에 속성 info 가 있을 때)
 // 규칙: 서버 저장소 docs/결정/화면/메인-캘린더.md(개별 페이지 일정 탭 = 메인 캘린더를 그 항목으로 거른 것) · 격자-카드-최소-크기.md(작은 전용 그림은 만들지 않음)
-import { css, style } from "../core/dom.js?v=279de8da";
-import { ymd } from "../core/span.mjs?v=279de8da";
-import { HOUR, bundle, monthWeeks, onDay, weekOf } from "../cal/logic.mjs?v=279de8da";
-import { AGENDA, MONTH, WEEK, YEAR, YEAR_MAX, frame, lookOf, turn } from "../cal/look.mjs?v=279de8da";
-import { card } from "../cal/props.mjs?v=279de8da";
-import { dragOn } from "../cal/drag.js?v=279de8da";
-import { tipOn } from "../cal/tip.js?v=279de8da";
-import { DOW, agendaHtml, band, calCss, capOf, dayName, dow, hourPos, monthHtml, tall, weekHtml, yearHtml } from "../cal/draw.js?v=279de8da";
-import { weekTable } from "../cal/week-table.js?v=279de8da";
-import { icon } from "../icons/icon.js?v=279de8da";
-import { spanCss, spanNav } from "../page/span.js?v=279de8da";
-import { N } from "../values/values.js?v=279de8da";
-import { blockTone } from "../inputs/pick-board/draw.js?v=279de8da";
-import { dayClick } from "./day-click.js?v=279de8da";
-import { isToday, lookDigit, lookWheel } from "./look-keys.js?v=279de8da";
-import { morePop } from "./more-pop.js?v=279de8da";
-import { plain } from "./plain.js?v=279de8da";
+import { css, style } from "../core/dom.js?v=ade7aa10";
+import { ymd } from "../core/span.mjs?v=ade7aa10";
+import { HOUR, bundle, monthWeeks, onDay, weekOf } from "../cal/logic.mjs?v=ade7aa10";
+import { AGENDA, MONTH, WEEK, YEAR, YEAR_MAX, frame, lookOf, turn } from "../cal/look.mjs?v=ade7aa10";
+import { card } from "../cal/props.mjs?v=ade7aa10";
+import { dragOn } from "../cal/drag.js?v=ade7aa10";
+import { tipOn } from "../cal/tip.js?v=ade7aa10";
+import { DOW, agendaHtml, band, calCss, capOf, dayName, dow, hourPos, monthHtml, tall, weekHtml, yearHtml } from "../cal/draw.js?v=ade7aa10";
+import { weekTable } from "../cal/week-table.js?v=ade7aa10";
+import { icon } from "../icons/icon.js?v=ade7aa10";
+import { spanCss, spanNav } from "../page/span.js?v=ade7aa10";
+import { N } from "../values/values.js?v=ade7aa10";
+import { blockTone } from "../inputs/pick-board/draw.js?v=ade7aa10";
+import { dayClick } from "./day-click.js?v=ade7aa10";
+import { isToday, lookDigit, lookWheel } from "./look-keys.js?v=ade7aa10";
+import { morePop } from "./more-pop.js?v=ade7aa10";
+import { plain } from "./plain.js?v=ade7aa10";
 
 const partCss = css`
 .pn.cp{overflow:hidden}

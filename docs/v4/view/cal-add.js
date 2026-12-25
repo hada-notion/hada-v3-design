@@ -1,9 +1,9 @@
 // 여러 메뉴의 일정이 모이는 캘린더(통합일정)의 추가 — 분류 → 세부를 차례로 고르면 그 메뉴의 추가 창이 이어짐(대표 261225). 어느 메뉴인지 모른다.
 //   kindsOf(X, 옵션) → 그 분류의 세부들 [{ v 이름, c 색, art 아이콘, menu, at0 처음 값, side 갈리는 목록의 차례, seat 날짜를 적는 칸 }]. X = 메뉴 구성 adds 의 한 줄(서버 저장소 supabase/functions/_shared/menu-base.mjs)
 //   addSteps(host, { rows 고를 것들 [{ v, c, art, note }], label, pick(v), more { name, edit, opts } 세부를 추가 · 편집하는 단추(없으면 없음), again() 바뀐 뒤 }) → { destroy() }
-import { css, esc } from "../core/dom.js?v=279de8da";
-import { icon } from "../icons/icon.js?v=279de8da";
-import { pickInput, toneOf } from "../inputs/pick-board/draw.js?v=279de8da";
+import { css, esc } from "../core/dom.js?v=ade7aa10";
+import { icon } from "../icons/icon.js?v=ade7aa10";
+import { pickInput, toneOf } from "../inputs/pick-board/draw.js?v=ade7aa10";
 export const calAddCss = css`
 .ad{display:flex;flex-direction:column;gap:var(--간격-기본)}
 .ad-b{width:100%;min-height:var(--크기-56);box-sizing:border-box;padding:var(--간격-기본) var(--간격-칸여백);border:var(--선-테두리);border-radius:var(--모서리-4);background:var(--회색-1);display:flex;align-items:center;gap:var(--간격-칸여백);font-family:inherit;text-align:left;color:var(--회색-9);cursor:pointer}
