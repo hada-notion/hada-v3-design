@@ -8,11 +8,11 @@
 //   메뉴 페이지는 개별 페이지가 떠 있는 동안에도 그대로 있다(가려 둘 뿐) — 닫고 돌아오면 고른 줄 · 굴림 자리 · 보조창이 그대로.
 // 규칙: 표 칸 한 번 = 보조창(그 줄) · 보조창 ⤢ = 개별 페이지 · 개별 페이지 X · Esc · 경로 앞 마디 = 메뉴 페이지 · Alt+] = 보조창 · Ctrl+F = 찾기 칸 · PageUp · PageDown = 앞 · 뒤 항목(표의 순서 · 보던 탭 · 보던 줄 그대로 · 처음과 끝에서 멈춤 · 입력 중이면 넘기지 않음)
 // 근거: 서버 저장소 docs/결정/화면/칸-한번-보조창-두번-입력.md · 머리접기-보조창-단추.md · 메뉴-채팅-단축키.md · 개별페이지-주인만.md · docs/기준/화면/단축키.md 3장(Esc = 가장 안쪽 겹 하나)
-import { css, style } from "../core/dom.js?v=c144a2f2";
-import { condOf } from "../core/cond.mjs?v=c144a2f2";
-import { groupsOf } from "../info/logic.mjs?v=c144a2f2";
-import { page } from "./page.js?v=c144a2f2";
-import { subList } from "./sub-list.js?v=c144a2f2";
+import { css, style } from "../core/dom.js?v=5a13299d";
+import { condOf } from "../core/cond.mjs?v=5a13299d";
+import { groupsOf } from "../info/logic.mjs?v=5a13299d";
+import { page } from "./page.js?v=5a13299d";
+import { subList } from "./sub-list.js?v=5a13299d";
 
 export const viewSetCss = css`
 .vs{position:absolute;inset:0}

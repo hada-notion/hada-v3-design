@@ -4,7 +4,7 @@
 //   kanbanDrag(box, { can() 끌 수 있는가, move(줄, { x, y }) }) → { destroy, add(다른 자리) → 떼기 } — 카드(data-id)를 칸(data-kx · data-ky)에 놓음. add = 보조창의 묶음에서도 끌고 놓음
 //   갤러리 묶음의 보기 하나(page/viewpop.js GROUPS) · 이음새는 view/plain.js(누름 = 보조창 · 방향키 · 줄 메뉴)
 // 정한 것: 서버 저장소 docs/결정/화면/커리큘럼은-진행-라인.md(대표 261226 — 그룹화 1 = 열 · 그룹화 2 = 줄, 표지 카드, 끌어 놓기)
-import { css, esc, style } from "../core/dom.js?v=c144a2f2";
+import { css, esc, style } from "../core/dom.js?v=5a13299d";
 
 export const kanbanCss = css`
 .kb{align-self:flex-start;max-width:100%;box-sizing:border-box;overflow:auto;font-family:var(--글꼴-기본);font-size:var(--글자-13);color:var(--회색-9)}
@@ -12,8 +12,7 @@ export const kanbanCss = css`
 .kb th,.kb td{border-bottom:var(--선-구분);vertical-align:top;text-align:left}
 .kb tbody tr:last-child>*,.kb tbody .kb-a,.kb .kb-e{border-bottom:0}
 /* 열 머리 = 표 머리(table/draw.js .tb-hr · .tb-hc)와 같은 높이 · 선 · 글씨(대표 261226) */
-.kb thead th{vertical-align:middle;position:sticky;top:0;z-index:var(--층-겹침);height:var(--크기-44);padding:0 var(--간격-묶음);background:var(--회색-1);font-size:var(--글자-12);font-weight:var(--굵기-500);color:var(--회색-6);white-space:nowrap;box-shadow:inset calc(var(--선-1) * -1) 0 0 var(--회색-2)}
-.kb thead th:last-child{box-shadow:none}
+.kb thead th{vertical-align:middle;position:sticky;top:0;z-index:var(--층-겹침);height:var(--크기-44);padding:0 var(--간격-묶음);background:var(--회색-1);font-size:var(--글자-12);font-weight:var(--굵기-500);color:var(--회색-6);white-space:nowrap}
 .kb-w small{margin-left:var(--간격-붙임);font-weight:var(--굵기-400);color:var(--회색-6)}
 .kb tbody th{position:sticky;left:0;min-width:var(--크기-120);padding:var(--간격-칸여백) var(--간격-묶음);background:var(--회색-1);font-weight:var(--굵기-600)}
 .kb td{min-width:var(--크기-120);padding:var(--간격-칸여백) var(--간격-묶음)}
@@ -71,10 +70,13 @@ export function kanbanHtml(o) {
 /* 끌기: 카드를 집어 칸 위에 놓음. 놓는 곳이 제자리면 아무 일도 없음 */
 export function kanbanDrag(box, o) {
   let id = null; const ALL = [box], zone = (e) => e.target.closest && e.target.closest("[data-kx]"), clear = () => ALL.forEach((b) => { b.querySelectorAll(".over").forEach((x) => x.classList.remove("over")); b.querySelectorAll(".kb-g").forEach((x) => x.remove()); });
+  /* 놓은 표지가 놓은 곳에서 제자리로 날아감 — 다시 그려진 뒤의 그 칸에서 찾음(몇 장면 기다림) */
+  const fly = (row, to, x, y, n = 30) => { if (to.x === "") return; const c = [...box.querySelectorAll(".kb-k")].find((k) => { const td = k.dataset.id === row && k.closest("td[data-kx]"); return td && td.dataset.kx === to.x && (to.y == null || td.dataset.ky === to.y); });
+    if (!c) { if (n) requestAnimationFrame(() => fly(row, to, x, y, n - 1)); return; } const r = c.getBoundingClientRect(); c.animate([{ transform: "translate(" + (x - r.left - r.width / 2) + "px," + (y - r.top - r.height / 2) + "px) scale(1.08)", opacity: 0.7 }, { transform: "none", opacity: 1 }], { duration: 260, easing: "cubic-bezier(.2,.8,.2,1)" }); };
   const H = {
     dragstart(e) { const c = e.target.closest && e.target.closest(".kb-k,[data-row][draggable=true]"); if (!c || !o.can()) { e.preventDefault(); return; } id = c.dataset.id || c.dataset.row; c.classList.add("drag"); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", id); },
     dragover(e) { const z = id && zone(e); if (!z) return; e.preventDefault(); if (!z.classList.contains("over")) { clear(); z.classList.add("over"); const c = z.tagName === "TD" && z.querySelector(".kb-c"); if (c && !c.querySelector('.kb-k[data-id="' + CSS.escape(id) + '"]')) c.insertAdjacentHTML("beforeend", '<div class="kb-g"></div>'); } },
-    drop(e) { const z = id && zone(e); if (!z) return; e.preventDefault(); const row = id; id = null; clear(); o.move(row, { x: z.dataset.kx, y: z.dataset.ky }); },
+    drop(e) { const z = id && zone(e); if (!z) return; e.preventDefault(); const row = id, to = { x: z.dataset.kx, y: z.dataset.ky }; id = null; clear(); o.move(row, to); fly(row, to, e.clientX, e.clientY); },
     dragend() { id = null; clear(); ALL.forEach((b) => b.querySelectorAll(".drag").forEach((x) => x.classList.remove("drag"))); },
   };
   const on = (b) => Object.keys(H).forEach((k) => b.addEventListener(k, H[k])), off = (b) => { Object.keys(H).forEach((k) => b.removeEventListener(k, H[k])); ALL.splice(ALL.indexOf(b), 1); }; on(box);
