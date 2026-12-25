@@ -23,7 +23,8 @@ export const UNITS = ["일", "주", "달"], SLOTS = [["y", "줄"], ["x", "열"],
 export function axesOf(cols, h, saved, term) {
   const A = cols.filter(canAxis), key = (c) => (c ? c.key : ""), S = saved || {}, ok = (k, L) => L.some((c) => c.key === k); if (A.length < 2) return null;
   const day = A.find((c) => isDay(c) && h.cal && c.key === h.cal.date), who = A.find((c) => c.owner) || A.find((c) => c.who) || A.find((c) => c.link), B = A.filter((c) => c.key !== h.cut), state = B.find((c) => c.key === h.state), sel = B.find((c) => !isDay(c) && c !== state && !c.multi) || B.find((c) => !isDay(c) && c !== state);
-  let y = ok(S.y, A) ? S.y : key(term && day && who ? who : sel || A[0]), x = ok(S.x, A) ? S.x : key(term && day ? day : state || B.find((c) => c.key !== y && !isDay(c)) || day);
+  const L0 = (h.look || {})["교차"] || {};   /* 서버가 정한 처음 줄 · 열(출결 = 수강학생) */
+  let y = ok(S.y, A) ? S.y : ok(L0.y, A) ? L0.y : key(term && day && who ? who : sel || A[0]), x = ok(S.x, A) ? S.x : ok(L0.x, A) && L0.x !== y ? L0.x : key(term && day ? day : state || B.find((c) => c.key !== y && !isDay(c)) || day);
   if (y === x) { const o = key(A.find((c) => c.key !== y && !isDay(c)) || A.find((c) => c.key !== y)); if (ok(S.x, A)) y = o; else x = o; }
   const V = cols.filter((c) => canValue(c) && c.key !== y && c.key !== x), v = S.v === "" || ok(S.v, V) ? S.v : key(isDay(A.find((c) => c.key === x)) && V.find((c) => c.key === h.state));
   return { y, x, v, unit: UNITS.includes(S.unit) ? S.unit : "일", blank: S.blank !== false, sum: (sums(cols.find((c) => c.key === v)).find(([k]) => k === S.sum) || sums(cols.find((c) => c.key === v))[0])[0] };

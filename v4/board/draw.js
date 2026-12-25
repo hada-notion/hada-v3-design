@@ -37,6 +37,7 @@ export const boardCss = css`
 .bd-tl{display:flex;align-items:center;gap:var(--간격-기본);min-width:0;font-size:var(--글자-13)}
 .bd-tl>:not(.bd-t){flex:none}
 .bd-t{font-size:var(--글자-15);font-weight:var(--굵기-600)}
+.bd-n{margin-left:var(--간격-6);font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-7)}
 .bd-r.no .bd-t{text-decoration:line-through;color:var(--회색-6)}
 .bd-i{color:var(--회색-6)}
 .bd-i:empty{display:none}   /* 놓인 것이 없는 정보 줄은 자리도 없음 — 이름 줄이 줄 가운데에 */
@@ -178,7 +179,7 @@ export function board(box, o) {
     return '<span class="bd-v" title="' + esc(c.label) + '"' + (can ? ' data-bk="edit" data-ed="' + esc(k) + '"' : "") + '><span class="bd-vv">' + (h || "<small>" + esc(c.label) + "</small>") + "</span></span>";
   }
   const info = (row, L) => { const bad = o.note(row); return '<span class="bd-i">' + (bad ? '<span class="bad">' + esc(bad) + "</span>" : L.map((k) => (k && o.say(row, k) !== o.title(row) /* 타이틀과 같은 말은 한 번만 */ ? (C[k].input === "체크" ? (o.value(row, k) === true ? esc(C[k].label) : "") : name(row, k)) : "")).filter(Boolean).map((h) => "<span>" + h + "</span>").join("")) + "</span>"; };
-  const title = (row) => { const t = '<span class="bd-t">' + esc(o.title(row)) + "</span>", b = o.badge && (o.kind === "카드" || !small()) ? o.badge(row) : "";   /* 좁은 목록은 오른쪽에 상태 글이 있어 한 번만 */ return b ? '<span class="bd-tl">' + t + b + "</span>" : t; }, at = (row, k) => when(o.say(row, k));
+  const title = (row) => { const n = o.titleNote && o.titleNote(row), t = '<span class="bd-t">' + esc(o.title(row)) + (n ? '<span class="bd-n">' + esc(n) + "</span>" : "") + "</span>", b = o.badge && (o.kind === "카드" || !small()) ? o.badge(row) : "";   /* 좁은 목록은 오른쪽에 상태 글이 있어 한 번만 */ return b ? '<span class="bd-tl">' + t + b + "</span>" : t; }, at = (row, k) => when(o.say(row, k));
   /* 이름 + 값 줄들 — 갤러리의 표지 아래 · 카드의 숫자 줄(힌트 lines) */
   const pairs = (row, L, say) => (L.length ? '<span class="bd-pl">' + L.map((k) => "<span><small>" + esc(C[k].label) + "</small>" + say(row, k) + "</span>").join("") + "</span>" : ""), lines = (o.hint.lines || []).filter((k) => C[k]);
   const DRAW = {
