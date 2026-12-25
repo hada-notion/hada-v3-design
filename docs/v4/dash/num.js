@@ -2,7 +2,7 @@
 //   numBody(수 글, 아랫줄) → HTML. 수 글 = "1,200명"처럼 단위까지 붙은 글(단위는 작게) · 아랫줄 = { t 글, up 1 늘어남 | -1 줄어듦 | 없음 } 또는 null
 //   numCards([{ label, text 수 글, first 큰 카드, hot 눈에 띄게, key 누르면 부를 이름(data-k — 없으면 못 누름), soon 수 대신 놓을 글 }]) → 카드 격자 HTML
 // 규칙: 서버 저장소 docs/기준/화면/조립/레이아웃-확정-261215.md 5장(숫자)
-import { css, esc } from "../core/dom.js?v=5b053134";
+import { css, esc } from "../core/dom.js?v=7feb70e2";
 export const numCss = css`
 .nu-t{color:var(--회색-6);font-size:var(--글자-14);font-weight:var(--굵기-400);line-height:1.3}
 .nu-n{margin-top:auto;font-size:var(--글자-32);font-weight:var(--굵기-700);line-height:1;color:var(--회색-9);white-space:nowrap}
