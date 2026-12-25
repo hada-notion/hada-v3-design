@@ -12,12 +12,12 @@
 //   표 끝 '+ 추가' 한 줄 = table-grid.html 의 rowAddOn 줄(아이콘 16 · 옆으로 굴려도 왼쪽에 남음) — 높이 40 은 서버 저장소 docs/기준/화면/표-기준-261220.md
 //   묶음 = tools/menus/parts/grid-lib.js 줄 세우기(묶은 열 맨 앞 · 묶음 첫 줄에만 값 · 묶음 사이 진한 선 · 보조창에 연 줄의 묶음만 줄마다 펼침) · core/01-markup.txt(data-gh 올리면 보임 · data-gx)
 // DOM 일 원본: tools/menus/parts/grid-lib.js csPtr(끌기 4 문턱 · 끈 직후 누름 무시 · 채우기 손잡이) · colResize(두 번 누르기 450ms · 내용 맞춤 폭) · colDown(열 끌어 옮기기 미리 보기 · 가장자리 굴림) · csFocus(키 받는 입력)
-import { css, esc, style } from "../core/dom.js?v=7feb70e2";
-import { together } from "../core/once.mjs?v=7feb70e2";
-import { menuCss, menuHtml } from "../core/menu.js?v=7feb70e2";
-import { icon } from "../icons/icon.js?v=7feb70e2";
-import { N } from "../values/values.js?v=7feb70e2";
-import * as L from "./logic.mjs?v=7feb70e2";
+import { css, esc, style } from "../core/dom.js?v=542f42a8";
+import { together } from "../core/once.mjs?v=542f42a8";
+import { menuCss, menuHtml } from "../core/menu.js?v=542f42a8";
+import { icon } from "../icons/icon.js?v=542f42a8";
+import { N } from "../values/values.js?v=542f42a8";
+import * as L from "./logic.mjs?v=542f42a8";
 
 export const tableCss = css`
 .tbx{position:relative;overflow:auto;box-sizing:border-box;font-family:var(--글꼴-기본);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-9);background:var(--회색-1)}
@@ -152,7 +152,7 @@ export function table(box, o) {
   }
   /* scroll = 굴림 · 크기만 바뀜: 이미 그린 줄은 그대로 두고 새로 보이는 줄만 만듦 */
   function draw(scroll) { together(() => paint(scroll === true)); }
-  let shown = "";   /* 마지막에 그린 열들의 자리 — 이것이 바뀌면 굴림이어도 다시 그림 */
+  let had0 = null, shown = "";   /* 마지막에 그린 열들의 자리 — 이것이 바뀌면 굴림이어도 다시 그림 */
   function paint(scroll) {
     if (edit && riOf(edit.row) < 0) {   /* 입력 중인 줄이 사라짐: 칸을 먼저 닫고(친 글은 칸 밖을 누른 것처럼 저장 신호로 나감) 그림 — 줄을 걷는 도중에 닫히면 같은 자리를 두 번 옮기게 됨 */
       const at = document.activeElement, on = !!at && edit.host.contains(at);
@@ -163,6 +163,8 @@ export function table(box, o) {
     const v = V = L.view(s), n = s.rows.length, G = v.group;
     inn.style.setProperty("--w", v.cols.map((c) => px(c.w)).join(" "));
     body.style.height = px(n * ROW_H); if (noneEl) { const h = n ? "" : o.none(); noneEl.hidden = !h; if (h !== noneSig) { noneSig = h; noneEl.firstChild.innerHTML = h; } }   /* 같은 글이면 그대로 — 누르는 동안 단추가 갈리지 않게 */
+    /* 그릴 열 범위가 그려 둔 범위 안이면(표가 좁아짐 = 보조창이 열림) 그려 둔 범위 그대로 — 보이는 줄을 전부 다시 만들지 않게. 열 수 · 순서 · 너비가 바뀌면 새로 */
+    const cw = v.win.cols, ck = v.cols.map((c) => c.key + ":" + c.w).join(); if (cw.on && had0 && had0.k === ck && cw.a >= had0.a && cw.b <= had0.b) { cw.a = had0.a; cw.b = had0.b; } had0 = cw.on ? { k: ck, a: cw.a, b: cw.b } : null;
     const span = [v.win.cols.a, v.win.cols.b].concat(v.cols.map((c) => c.left)).join(), still = scroll && span === shown; shown = span;
     const hs = still ? headSig : headHtml(v);
     if (hs !== headSig) { headSig = hs; head.innerHTML = hs; }
