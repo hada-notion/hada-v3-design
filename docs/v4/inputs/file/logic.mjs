@@ -2,7 +2,7 @@
 //   끌어다 놓기 · 고르기 · 붙여넣기로 받은 파일을 거르고, 올리기는 효과로 자리에 맡긴다. 올린 뒤 줄로 보이고 ×로 뺀다.
 //   꼴: init(o) → s / on(s, ev) → { s, fx } / view(s) → 그릴 값.
 
-import { RO_ICON, roKindOf } from '../ro.mjs?v=5a13299d';
+import { RO_ICON, roKindOf } from '../ro.mjs?v=1af4b82b';
 const str = (x) => String(x == null ? '' : x);
 const MB = 1048576;
 const T = {

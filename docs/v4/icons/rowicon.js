@@ -2,9 +2,9 @@
 //   rowIcon({ icon 아이콘 이름, tone [바탕, 글자] 값 이름 }) → 글(HTML). 어떤 모양 · 어떤 색인지는 부르는 쪽(명세)이 건넨다 — 여기는 메뉴 · 상태를 모른다.
 //   linked(같은 꼴, 이름 글) → 칸 안 이어진 값 = 표지 16(바탕 없이 색 선만) + 이름 · linkMark(같은 꼴) → 그 표지만
 // 규칙: docs/기준/화면/아이콘-제목-경로.md 2장(크기 넷) · 서버 저장소 docs/결정/화면/줄-아이콘.md(모양 = 그 메뉴 사이드 아이콘 · 색 = 보기 색, 학생 줄만 상태 색)
-import { css, esc, style } from "../core/dom.js?v=5a13299d";
-import { icon } from "./icon.js?v=5a13299d";
-import { avatar } from "./avatar.js?v=5a13299d";
+import { css, esc, style } from "../core/dom.js?v=1af4b82b";
+import { icon } from "./icon.js?v=1af4b82b";
+import { avatar } from "./avatar.js?v=1af4b82b";
 
 export const rowIconCss = css`
 .ri{flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--ink)}

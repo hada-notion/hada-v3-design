@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>입력기 ⑤ 체크 — 꼴마다</title>
-<style>@import url("../../../values/values.css?v=5a13299d");
+<style>@import url("../../../values/values.css?v=1af4b82b");
 body{margin:0;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}.box{width:460px;padding:var(--간격-24)}h3{margin:var(--간격-20) 0 var(--간격-6);font-size:var(--글자-13);font-weight:var(--굵기-600)}
 .cells{display:flex}.cell{position:relative;width:120px;height:45px;border:var(--선-테두리)}pre{font-size:var(--글자-12);margin:var(--간격-4) 0 0;min-height:var(--크기-16);white-space:pre-wrap}</style></head><body>
 <!-- 체크 입력기를 꼴마다 띄우는 작은 시험 쪽(로그인 · 서버 없음, 값은 지어낸 예시). v4 폴더를 뿌리로 하는 작은 서버로 연다(check.browser.mjs 가 그렇게 엶).
@@ -8,8 +8,8 @@ body{margin:0;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:
 <div class="box"><h3>정보 줄</h3><div id="rows"></div><pre id="o-rows"></pre>
 <h3>표 칸</h3><div class="cells"><div class="cell" id="c-box"></div></div><pre id="o-cell"></pre></div>
 <script type="module">
-import { infoRows } from '../../../info/rows.js?v=5a13299d';
-import { checkInput } from '../draw.js?v=5a13299d';
+import { infoRows } from '../../../info/rows.js?v=1af4b82b';
+import { checkInput } from '../draw.js?v=1af4b82b';
 const ROWS = [
   { key: 'yes', label: '문자 수신', v: true },
   { key: 'no', label: '차량 이용', v: false },

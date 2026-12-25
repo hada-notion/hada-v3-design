@@ -1,7 +1,7 @@
 // 이어진 자료(영역 · 과목 · 강의실 · 클래스 …)의 색 · 순서를 고르는 자리에서 고침(대표 261224 — 서버 저장소 docs/결정/화면/색-시스템은-상태만.md). 이름 · 추가 · 삭제는 그 자료의 메뉴에서.
 //   rowLooks(call, 줄들 [{ row, cells }] 보이는 순서, 바뀜) → 고르기 판의 edit { color(id 또는 이름, 색), order(id 또는 이름들), icon(id 또는 이름, 아이콘 이름 | "") — 아이콘이 있는 자료만 } 또는 null(서버가 고칠 자리 src 를 주지 않음)
-import { byName } from "../inputs/color/own.mjs?v=5a13299d";
-import { cellText, say } from "./rows.mjs?v=5a13299d";
+import { byName } from "../inputs/color/own.mjs?v=1af4b82b";
+import { cellText, say } from "./rows.mjs?v=1af4b82b";
 
 const MAX = 20, no = (why) => Promise.resolve({ ok: false, why });
 export function rowLooks(call, L, done = () => {}) {
