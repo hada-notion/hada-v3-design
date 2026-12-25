@@ -805,7 +805,15 @@ export function page(box, o, hk) {
     return {
       makes: () => !!(L.make || L.adder) && !shut(), make: (z, at, free) => addRow(i, put(z, z.day), false, null, { at, free }),
       move(e, z) {
-        const V = put(z, z.from); if (!change(i, Object.entries(V).map(([col, v]) => ({ row: e.id, col, v })))) return; const b = t.undo[t.undo.length - 1];
+        const V = put(z, z.from);
+        if (L.split && L.split.need(e.id)) {   /* 앞 주부터 있던 시간표 = 이 주부터만 시간이 달라짐(앞 주는 그대로 · 한 줄기) */
+          let cur = ""; const go = () => L.split.go(e.id, V).then((r) => { if (r.ok) cur = r.id; if (!dead) pull(i); return r; }), un = () => L.split.undo(cur).then((r) => { if (!dead) pull(i); return r; });
+          hold(t, go()).then((r) => { if (dead) return; if (!r.ok) return hk.notice(r.why || "저장하지 못했습니다");
+            const b = [{ job: { back: (items, R, undo) => (undo ? un() : go()) }, items: [], rows: [], n: 1 }]; t.undo.push(b); t.redo.length = 0; hk.hist();
+            hk.notice("'" + e.title + "' · 이 주부터 매주 " + V[DAY] + "요일 " + V[H.s] + (V[H.e] ? "–" + V[H.e] : "") + " · 앞 주는 그대로", () => back(i, t.undo, t.redo, "was", b)); });
+          return;
+        }
+        if (!change(i, Object.entries(V).map(([col, v]) => ({ row: e.id, col, v })))) return; const b = t.undo[t.undo.length - 1];
         hk.notice("'" + e.title + "' · 매주 " + V[DAY] + "요일 " + V[H.s] + (V[H.e] ? "–" + V[H.e] : "") + (L.daysOn(e.id, { from: z.from, to: z.from }).length ? "" : " · 이 날은 적용 기간 밖이라 보이지 않습니다"), () => back(i, t.undo, t.redo, "was", b));
       },
     };
