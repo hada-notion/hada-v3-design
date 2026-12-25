@@ -127,7 +127,7 @@ export function editor(O, keys, done, grow) {
   const L = keys.map((k) => ({ E: O.edit(k, !grow, done), all: () => O.of(k).map((o) => o.v) })).filter((x) => x.E); if (!L.length) return null;
   const on = (v) => L.find((y) => y.all().includes(v)), pass = (k) => (v, ...a) => { const x = on(v); return x ? x.E[k](v, ...a) : no(); };
   return {
-    ...(grow && { name: pass("name"), off: pass("off"), remove: pass("remove"), check: pass("check"), ...(L.length === 1 && { add: L[0].E.add }) }),
+    ...(grow && { name: pass("name"), off: pass("off"), remove: pass("remove"), shift: pass("shift"), check: pass("check"), ...(L.length === 1 && { add: L[0].E.add }) }),
     /* 판에 안 보이는 값은 제자리에 둠 */
     order(vs) {
       const W = L.map((x) => { const to = vs.filter((v) => x.all().includes(v)); let n = 0; return { x, to: x.all().map((v) => (to.includes(v) ? to[n++] : v)) }; }).filter(({ x, to }) => to.some((v, i) => v !== x.all()[i]));

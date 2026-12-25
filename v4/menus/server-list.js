@@ -126,7 +126,9 @@ export function serverList(m, own, SPEC, whose) {
   function narrow(row, col, get = (k) => words(row, k), side = null) {
     const F = m.fields.find((x) => x.key === col), Q = side == null ? null : m.fields.find((x) => x.split && x.split.by), half = () => (Q === F && Q ? [F.lists[side]] : halves(F, row, get)), named = (k, many) => (many && F.split.names ? { group: F.split.names[F.lists.indexOf(k)] } : {});
     if (Q && side && col === Q.split.by) return { opts: () => { const ok = new Set(all(Q.split.of).filter((x) => past(Q.split, x)).map((x) => at(x, "이름"))); return COLS[col].opts().filter((o) => ok.has(o.v)); } };
-    if (F && F.split) return { opts: () => { const H2 = half(), L = H2.flatMap((k) => listsIn([k], col).opts().map((o) => Object.assign({}, o, named(k, H2.length > 1)))), v = get(col), was = v && !L.some((o) => o.v === v) && COLS[col].opts().find((o) => o.v === v); return was ? L.concat([was]) : L; }, edit: () => listsIn(half(), col).edit() };   /* 이미 적힌 값은 다른 쪽 것이어도 보임 */
+    if (F && F.split) return { opts: () => { const H2 = half(), L = H2.flatMap((k) => listsIn([k], col).opts().map((o) => Object.assign({}, o, named(k, H2.length > 1)))), v = get(col), was = v && !L.some((o) => o.v === v) && COLS[col].opts().find((o) => o.v === v); return was ? L.concat([was]) : L; },   /* 이미 적힌 값은 다른 쪽 것이어도 보임 */
+      /* 두 목록이 함께 나오면: 새 값은 첫 목록에 · 묶음 머리 너머로 끌면 그 목록으로(대표 261225 — 결정 상담-종류-구분선으로-옮기기) */
+      edit: () => { const H2 = half(), E = listsIn(H2, col).edit(), E0 = H2.length > 1 && F.split.names && E && E.shift && listsIn(H2.slice(0, 1), col).edit(); return E0 ? Object.assign(E, { add: E0.add, move: (v, g, n) => E.shift(v, F.lists[F.split.names.indexOf(g)], n) }) : E; } };
     const own = X.narrow && X.narrow(row, col); if (own) return own;
     const f = m.fields.find((x) => x.key === col), c = COLS[col]; if (!f || !f.pickAt || !c || !c.opts) return null;
     const b = m.table === "branches" ? row.slice(4) : HERE(), ok = new Set(all(f.pick).filter((x) => at(x, f.pickAt).includes(b)).map((x) => at(x, "이름"))); return { opts: () => c.opts().filter((o) => ok.has(o.v)) };

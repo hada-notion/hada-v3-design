@@ -10,7 +10,7 @@ const names = (O) => O.of('route').map((x) => x.v);
 
 test('쓰는 값만 순서대로 · 서버가 정한 목록은 색 · 순서만 · 권한이 없으면 고칠 자리 없음', () => {
   const { O } = make(); assert.deepEqual(O.of('route'), [{ v: '전화', t: '전화', c: '파랑', id: 'a' }, { v: '방문', t: '방문', c: '', id: 'b' }]);
-  assert.deepEqual(Object.keys(O.edit('gender', true, () => {})), ['order', 'color']); assert.deepEqual(Object.keys(O.edit('route', false, () => {})), ['order', 'color', 'add', 'off', 'remove', 'check', 'name']);
+  assert.deepEqual(Object.keys(O.edit('gender', true, () => {})), ['order', 'color']); assert.deepEqual(Object.keys(O.edit('route', false, () => {})), ['order', 'color', 'add', 'off', 'remove', 'shift', 'check', 'name']);
   O.take([row('a', 'route', '전화', 1, '파랑', 'true', false)]); assert.equal(O.edit('route', false, () => {}), null);
 });
 test('순서 · 색 · 이름: 바로 바뀌고 달라진 칸만 차례로 보냄 · 들어간 뒤 알림', async () => {
@@ -19,6 +19,11 @@ test('순서 · 색 · 이름: 바로 바뀌고 달라진 칸만 차례로 보�
   assert.deepEqual(names(O), ['찾아옴', '전화']); assert.deepEqual(said, [[], ['방문', '방문'], ['방문', '찾아옴']]);
   const it = (id, c, value, expect) => ({ src: { t: 'option_items', id, c }, value, expect });
   assert.deepEqual(sent.map((q) => q.items), [[it('b', 'ord', '1', '2'), it('a', 'ord', '2', '1')], [it('b', 'color', '초록', null)], [it('b', 'name', '찾아옴', '방문')]]);
+});
+test('짝이 되는 목록으로 옮김: 먼저 옮겨 보이고 그 자리를 보냄 · 거절이면 제자리와 까닭', async () => {
+  const { O, sent } = make((q) => (q.op === 'moveOption' && q.id === 'a' ? { ok: false, why: '1건의 상담에 쓰여 다른 목록으로 변경할 수 없습니다' } : null)), E = O.edit('route', false, () => {});
+  const p = E.shift('방문', 'gender', 1); assert.deepEqual(O.of('gender').map((x) => x.v), ['방문', '남']); assert.deepEqual(names(O), ['전화']); assert.deepEqual(await p, { ok: true }); assert.deepEqual(sent[0], { op: 'moveOption', id: 'b', to: 'gender', ord: 1 }); assert.equal(sent[1].op, 'slice');
+  assert.deepEqual(await E.shift('전화', 'gender', 2), { ok: false, why: '1건의 상담에 쓰여 다른 목록으로 변경할 수 없습니다' }); assert.deepEqual(names(O), ['전화', '방문']);
 });
 test('새 값: 맨 뒤에 만들고 이어서 고칠 수 있음 · 쓰지 않던 값이면 다시 켬 · 사용 중지', async () => {
   const { O, sent } = make(), E = O.edit('route', false, () => {}); E.add('소개'); assert.deepEqual(names(O), ['전화', '방문', '소개']); await E.color('소개', '보라');

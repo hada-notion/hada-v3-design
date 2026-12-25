@@ -304,6 +304,12 @@ test('순서 = 옵션 원본 순서 그대로, 고정 첫 값(lead)은 옵션에
   assert.deepEqual(view(s).rows.map((r) => r.t), ['상담 전', '1차 상담', '등록']);
 });
 
+test('묶음 머리 너머로 끌어 놓음: 그 묶음으로 옮기고 몇 번째인지 알림 · 제 묶음이면 순서만', () => {
+  const O = [{ v: '가', group: '위' }, { v: '나', group: '위' }, { v: '다', group: '아래' }, { v: '라', group: '아래' }], s0 = run(init({ opts: O, edit: true }), { type: 'open' }).s, heads = (s) => view(s).rows.map((r) => (r.head ? '[' + r.head + ']' : '') + r.t);
+  const up = run(s0, { type: 'move', v: '라', to: '다', group: '위' }); assert.deepEqual(up.fx, [{ t: 'shift', v: '라', group: '위', at: 3 }]); assert.deepEqual(heads(up.s), ['[위]가', '나', '라', '[아래]다']);
+  const down = run(s0, { type: 'move', v: '가', to: '가', group: '아래' }); assert.deepEqual(down.fx, [{ t: 'shift', v: '가', group: '아래', at: 1 }]);
+  assert.deepEqual(ts(run(s0, { type: 'move', v: '라', to: '다', group: '아래' }).fx), ['reorder']); assert.deepEqual(run(s0, { type: 'move', v: '라', to: '라', group: '아래' }).fx, []);
+});
 test('손잡이 = 끌어 순서: 새 순서를 효과로 알리고 목록도 바로 그 순서', () => {
   const s0 = run(init({ opts: FIVE, edit: true }), { type: 'open' }).s;
   assert.equal(view(s0).rows.every((r) => r.drag), true);
