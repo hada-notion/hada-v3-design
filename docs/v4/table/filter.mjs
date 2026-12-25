@@ -9,7 +9,7 @@
 //   given(필터 값, 성격(열)) → { 열: 값 } 걸린 필터가 하나로 정해 주는 값(새 줄에 미리 넣을 것) — 고르기 한 개 '이다' · 글 '이다' · 숫자 '같음' · 체크함
 // 규칙: 서버 저장소 docs/기준/화면/모듈기획/3-01-검색 · 3-02-필터 · 보기-어긋남-261219.md 8장
 // 작동 원리 원본: tools/menus/parts/core/06-js.txt(defRule · 조건 맞추기 — 이후 · 이전은 그날도 듦) · 05-js.txt(칩 글)
-import { span } from "../core/span.mjs?v=ade7aa10";
+import { span } from "../core/span.mjs?v=381ec3a4";
 export const FILTER_MAX = 50;   /* 칩 개수는 막지 않음(대표 261224) — 망가진 저장값만 자름 */
 const NUM = ['숫자', '금액', '단위'], EMPTY = [['empty', '비어 있음'], ['some', '비어 있지 않음']];
 export const OPS = {

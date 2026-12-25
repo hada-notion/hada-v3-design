@@ -1,7 +1,7 @@
 // 입력기 ⑤ 체크 — 작동 층(그리기 없음). 예/아니오 = 체크 상자 하나(값 true | false). 값이 여럿이면 고르기 판(대표 261223 — 칩 꼴은 두지 않음).
 // 누르는 즉시 저장(효과 save). 되돌리기는 Ctrl+Z(효과 undo — 되돌리는 일은 자리 몫).
 
-import { RO_ICON, roKindOf } from '../ro.mjs?v=ade7aa10';
+import { RO_ICON, roKindOf } from '../ro.mjs?v=381ec3a4';
 const up = (s, p) => Object.assign({}, s, p);
 const why = (s) => [{ t: 'notice', text: typeof s.ro === 'string' ? s.ro : '바꿀 수 없는 값입니다' }];
 const flip = (s) => ({ s: up(s, { v: !s.v, last: { was: s.v } }), fx: [{ t: 'save', v: !s.v }] });

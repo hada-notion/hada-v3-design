@@ -4,12 +4,12 @@
 //     X = { call 창구, id(줄, 열) 서버가 준 값, sync(줄), branch(), lists(보기) → 읽어 둔 줄, face(보기, 줄) → { c, mark } }
 //     P(many.mjs 에 더해) = { on { view, by 이 줄의 id 로 거르는 열, id, from, to 이어진 기간(없어도 됨) }, day 이 줄이 시작하는 날의 열, branch 이 줄의 관 열, first 먼저 놓을 묶음 id 들의 열, save { op, by 이 줄의 id, ids 고른 것 모두, day 이날부터, make 새 줄의 칸 값 }, blank 하나도 없어도 됨, none · empty · need · keep(다 뺄 때 덧붙임) · lock 안내 글 }
 //     저장은 고른 것 모두를 한 번에(무엇이 늘고 줄었는지는 서버가 셈)
-import { cellBoard } from "../cells/draw.js?v=ade7aa10";
-import { dayOf, ymd } from "../core/span.mjs?v=ade7aa10";
-import { cellText, idsOf } from "../server/rows.mjs?v=ade7aa10";
-import { shared, sideRows } from "../server/side-rows.mjs?v=ade7aa10";
-import { boardPart, sender } from "./cell-parts.js?v=ade7aa10";
-import { ON, adds, apply, cells, edits, picked, pool, regrow, took } from "./many.mjs?v=ade7aa10";
+import { cellBoard } from "../cells/draw.js?v=381ec3a4";
+import { dayOf, ymd } from "../core/span.mjs?v=381ec3a4";
+import { cellText, idsOf } from "../server/rows.mjs?v=381ec3a4";
+import { shared, sideRows } from "../server/side-rows.mjs?v=381ec3a4";
+import { boardPart, sender } from "./cell-parts.js?v=381ec3a4";
+import { ON, adds, apply, cells, edits, picked, pool, regrow, took } from "./many.mjs?v=381ec3a4";
 
 const at = (x, k) => cellText(x.cells[k]), today = () => ymd(new Date());
 /* 고를 것 모두 → { list, groups } 또는 null */
