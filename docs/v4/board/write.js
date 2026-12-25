@@ -1,10 +1,10 @@
 // 피드 맨 위의 쓰기 상자 — 제목 · 꼭 적는 칸 · 본문을 적고 [게시]를 눌러야 서버로 간다(표의 새 줄과 달리 다 쓴 뒤 한 번에).
 //   writeBox(host, { noun, icon { icon, tone }, me 쓰는 사람 이름, title 제목 열(제목을 안 적는 자료면 없음 — 저절로 정해지는 이름, 대표 261225), meta [열 — 꼭 적는 칸과 세부], body 본문 열(없을 수 있음), need [열쇠], fit() → 미리 넣을 값, why() → 지금 쓸 수 없는 까닭, input(놓을 자리, 열 선언, 효과 받는 함수) 입력기 여는 함수, narrow(열, 값 읽는 함수) 적은 값에 따라 갈리는 선택지, post(값들), notice(글) }) → { destroy }
 // 규칙 · 모양 원본: 서버 저장소 docs/기준/화면/보기-어긋남-261219.md 19장(쓰기 상자 — 제목 전까지 게시 흐림 · 빠진 것은 왼쪽 안내 한 줄)
-import { css, style } from "../core/dom.js?v=c6384263";
-import { josa } from "../core/josa.mjs?v=c6384263";
-import { people } from "../icons/avatar.js?v=c6384263";
-import { rowIcon } from "../icons/rowicon.js?v=c6384263";
+import { css, style } from "../core/dom.js?v=309ca3db";
+import { josa } from "../core/josa.mjs?v=309ca3db";
+import { people } from "../icons/avatar.js?v=309ca3db";
+import { rowIcon } from "../icons/rowicon.js?v=309ca3db";
 export const writeCss = css`
 .bw{display:flex;flex-direction:column}
 .bw-in{display:flex;gap:var(--간격-칸여백);padding:var(--간격-묶음) var(--간격-틀) var(--간격-기본)}

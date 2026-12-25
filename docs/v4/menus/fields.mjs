@@ -4,13 +4,13 @@
 //   cuts(m) → [{ key, label, 조건(core/cond.mjs) }] 목록의 탭(조건으로 나눔) · pages(m, at) → 개별 페이지의 탭 · way(m, at, 줄, 칸 값) → ⤢ 가 가는 곳 · calViews(m) → 캘린더로 그릴 보기 · sheets(m) → 탭마다 보기가 따로인 메뉴의 탭
 //   모르는 입력기 · 종류면 그것만 빼고 나머지는 그대로 만든다 · 모르는 부품은 { wait 이름 }(그 자리에 준비 중)
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 145 · 146
-import { KINDS as TEXTS } from "../inputs/text/logic.mjs?v=c6384263";
-import { KINDS } from "../board/logic.mjs?v=c6384263";
-import { snapDay } from "../core/span.mjs?v=c6384263";
-import { glyph } from "../icons/glyphs.mjs?v=c6384263";
-import { byName } from "../inputs/color/own.mjs?v=c6384263";
-import { listCodec } from "../server/rows.mjs?v=c6384263";
-import { seen } from "../server/menu-spec.mjs?v=c6384263";
+import { KINDS as TEXTS } from "../inputs/text/logic.mjs?v=309ca3db";
+import { KINDS } from "../board/logic.mjs?v=309ca3db";
+import { snapDay } from "../core/span.mjs?v=309ca3db";
+import { glyph } from "../icons/glyphs.mjs?v=309ca3db";
+import { byName } from "../inputs/color/own.mjs?v=309ca3db";
+import { listCodec } from "../server/rows.mjs?v=309ca3db";
+import { seen } from "../server/menu-spec.mjs?v=309ca3db";
 
 const AUTO = /^자동으로/;   /* 읽기만 하는 까닭 글 — 저절로 정해지는 값은 계산 표지 */
 const THERE = "그 관으로 들어가서 고칩니다";   /* 여러 관을 한 번에 보는 자리(readonly) */
@@ -83,7 +83,7 @@ const CALS = ["월간", "주간", "일정목록"];   /* 줄을 날짜에 놓는 
 const GRID = { "과목지도": "격자", "출석부": "교차표" };   /* 본문 부품이 그리는 보기(menus/grids.js) */
 /* 다섯 묶음을 다 고를 수 있는 목록(대표 261224) — 줄을 표로 그리는 메뉴. 제 본문 부품이 있는 메뉴(과목 지도 …)와 한 줄뿐인 메뉴는 서버가 적은 보기만 */
 export const every = (m) => !m.self && (!m.part || !!m.weekly) && rowViews(m).includes("표");
-export const rowViews = (m) => ((!m.self && m.views) || ["표"]).filter((v) => v === "표" || KINDS[v] || (m.part && v === GRID[m.part]) || (CALS.includes(v) && (m.weekly ? v === "주간" : !!m.date) && m.fields.length > 0));
+export const rowViews = (m) => ((!m.self && m.views) || ["표"]).filter((v) => v === "표" || v === "보드" || KINDS[v] || (m.part && v === GRID[m.part]) || (CALS.includes(v) && (m.weekly ? v === "주간" : !!m.date) && m.fields.length > 0));
 /* 줄 보기의 처음 자리에 쓸 힌트: date 때 · state 상태 · body 본문 · who 쓴 사람 · kind 세부 · off 취소 표시 · sub 작은 글 · cal 달력의 자리 { date 시작 날 · to 끝 날 · s · e 시각 · title · more } · look 서버가 정한 처음 자리(board/logic.mjs) */
 export function look(m) {
   const F = seen(m.fields).filter((f) => !f.off && !f.heads && f.key !== headKey(m)), sub = m.sub || [], key = (test) => (F.find(test) || {}).key || "", time = (f) => f.input === "날짜" || f.input === "시각" || f.kind === "날짜";

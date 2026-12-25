@@ -2,7 +2,7 @@
 // 다른 점: 고른 채 치면 끝에 이어 씀 · Enter = 줄 바꿈(글자 그대로) · Ctrl+Enter = 저장 · 손잡이(오른쪽 아래)로 높이.
 // 리스트: 줄 머리에 '* ' = 점(• 로 바뀜) · '1. ' = 숫자. Enter = 다음 줄에 이어짐 · 빈 줄에서 Enter = 끝냄 · 표시 바로 뒤에서 Backspace = 표시만 지움. 저장은 보통 글 그대로라 어디서나 같게 보인다.
 // 채움 칸 꼴: fills(이름 목록)를 받으면 글 안의 #{이름} 자리를 표시하고, 입력 중에 이름을 눌러 커서 자리에 넣는다.
-import * as text from '../text/logic.mjs?v=c6384263';
+import * as text from '../text/logic.mjs?v=309ca3db';
 
 /* 보기 값(입력 전): 줄 바꿈 그대로, N 줄까지만 보이고 넘으면 '더 보기' */
 export function clip(v, expanded, N) {
