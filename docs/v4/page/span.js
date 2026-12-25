@@ -1,9 +1,9 @@
 // 기간 전환 — ‹ 기간 › 오늘. 탭이 없는 날짜 메뉴에서 탭 줄 왼쪽(탭 자리)에 놓인다.
 //   spanNav({ label 지금 기간, unit day · week · month · year · weeks(여러 주), seg 보기 고르기 { list [[값, 이름]], cur }(캘린더 메뉴만) }) → 글 · 눌림 이름(data-pg): span(data-d = -1 앞 · 1 다음 · 0 오늘) · spanpick(기간 글 — 날짜 고르기) · seg(data-k = 보기 이름)
 // 원본: tools/menus/parts/title-row.html data-pernav(단추 32 · 글 가운데 굵게 · 오늘 단추) · 자리 = 서버 저장소 docs/결정/화면/머리줄-본문전환.md
-import { css, esc } from "../core/dom.js?v=f557a0ac";
-import { icon } from "../icons/icon.js?v=f557a0ac";
-import { seg, segCss } from "./seg.js?v=f557a0ac";
+import { css, esc } from "../core/dom.js?v=4afc802b";
+import { icon } from "../icons/icon.js?v=4afc802b";
+import { seg, segCss } from "./seg.js?v=4afc802b";
 export const spanCss = segCss + css`
 .pd{flex:none;margin-left:calc(var(--간격-기본) * -1);display:flex;align-items:center;gap:var(--간격-붙임);padding-bottom:var(--간격-붙임)}
 .pd-t{min-width:var(--크기-160);height:var(--크기-36);padding:0 var(--간격-칸여백);border:0;border-radius:var(--모서리-4);background:transparent;font-family:inherit;text-align:center;font-size:var(--글자-16);font-weight:var(--굵기-700);color:var(--회색-9);white-space:nowrap;cursor:pointer}
