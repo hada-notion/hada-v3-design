@@ -1,6 +1,6 @@
 // 하단바 — 본문 맨 아래 한 줄, 그 자리에서 쓰는 키 안내만(단추 없음). bottombar(keys) → 글 · keys = [[키, 하는 일], …]
 // 원본: project/Full.dc.html ▼틀:본문 209줄(하단바 — 기본 묶음 data-bbs="g"). 무엇을 보일지는 지금 누른 자리가 정함(frame/keys.mjs)
-import { css, esc } from "../core/dom.js?v=774a0cb4";
+import { css, esc } from "../core/dom.js?v=c144a2f2";
 export const bottombarCss = css`
 .bb{flex:none;height:var(--크기-48);box-sizing:border-box;background:var(--회색-1);padding:0 var(--간격-틀);border-top:var(--선-구분);display:flex;align-items:center;justify-content:flex-end;gap:var(--간격-묶음);font-size:var(--글자꼴-세부설명-크기);font-weight:var(--글자꼴-세부설명-굵기);color:var(--회색-6);white-space:nowrap;overflow:hidden}
 [data-vw="phone"] .bb{display:none}   /* 휴대폰에는 자판이 없어 키 안내를 안 둠(대표 261224) */
