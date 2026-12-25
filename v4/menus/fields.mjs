@@ -21,7 +21,7 @@ const INPUT = {
   "글": (f) => (f.kind === "비율" ? { kind: "숫자", as: "rate" } : !f.kind || TEXTS.includes(f.kind) ? { kind: f.kind, unit: f.unit } : DATE(f)),
   "긴글": () => ({}), "색": (f) => Object.assign({ as: byName }, f.no && { no: f.no }), "체크": () => ({ as: "bool" }),
   "날짜": (f) => DATE(f),
-  "시각": () => ({ input: "날짜", kind: "시각", as: "clock" }), "파일": (f) => (f.c ? { input: "사진", square: !!f.square } : { input: "글", as: "file", ro: LATER }),   /* 표에 칸이 있는 파일 = 그림 칸(server/photos.js) · 그 밖은 이름만 보임 */
+  "시각": () => ({ input: "날짜", kind: "시각", as: "clock" }), "파일": (f) => (f.c ? { input: "사진", square: !!f.square, round: !!f.round } : { input: "글", as: "file", ro: LATER }),   /* 표에 칸이 있는 파일 = 그림 칸(server/photos.js) · 그 밖은 이름만 보임 */
   /* 못 고치는 고르기 = 서버가 준 이름 글 그대로 */
   "고르기": (f, o) => (f.list ? o.opts(f.list, f.key) : f.lists ? o.lists(f.lists, f.key) : f.opts ? free(f, o, fixed(f.opts, !!f.many, f.tone, f.dot, f.blank)) : f.rel ? tied(f, o) : f.pick && (f.many || !f.ro) ? o.pick(f.pick, f.key, !!f.many) : f.ro ? Object.assign({ input: "글" }, o.had && { sift: () => o.had(f) }) : null),   /* 거를 때는 지금 줄에 있는 값에서 고름(sift) */
 };
@@ -50,7 +50,7 @@ function fixed(opts, many, tone = [], dot, blank) {
 const STAFF = "직원/직원 목록", isWho = (f) => ["작성자", "쓴사람"].includes(f.key) || f.link === STAFF || f.pick === "직원목록";
 /* 이음 표에 따로 저장하는 칸(rel) → [이 줄의 id 칸, 이은 것의 id 칸] */
 const TIE = { record_students: ["record_id", "student_id"] }, tieOf = (f) => TIE[f.rel] && { t: f.rel, own: TIE[f.rel][0], to: TIE[f.rel][1] };
-const PASS = ["c", "at", "max", "lock", "when", "sub", "pair", "ex", "sets", "clears", "open", "rest", "once", "solo", "split"];   /* solo { is, say } = 한 줄만 가질 수 있는 값(원장): 다른 줄에 고르면 앞 줄은 비워지고, 가진 줄은 직접 못 바꿈 · split = 학생의 날짜 앞뒤로 갈리는 선택지(server-list.js narrow) · rest = 묶음 머리에서 한꺼번에 누르면 빈 줄만 채움(출결 — 이미 적은 지각 · 결석을 덮지 않음) · once { 글 } = 추가할 때만 고름(저장된 줄에서는 이 글로 알림) · open = 누르면 서버에 물어 새 창으로 여는 칸(보고서 링크 — server-list.js linksOf) · ex = 빈 값일 때 흐리게 보일 글(정보 줄 · 추가 창 — 대표 261224) · sub = 이 값은 그 딸린 목록에서 고침(표에서 열면 보조창의 그 목록으로) */
+const PASS = ["c", "at", "max", "lock", "when", "sub", "pair", "ex", "sets", "clears", "open", "rest", "once", "solo", "split", "heads"];   /* solo { is, say } = 한 줄만 가질 수 있는 값(원장): 다른 줄에 고르면 앞 줄은 비워지고, 가진 줄은 직접 못 바꿈 · split = 다른 칸에 따라 갈리는 선택지(학생의 날짜 앞뒤 · 위 분류 — server-list.js narrow) · heads = 저장하지 않고 그 칸(세부)에서 읽는 분류 · rest = 묶음 머리에서 한꺼번에 누르면 빈 줄만 채움(출결 — 이미 적은 지각 · 결석을 덮지 않음) · once { 글 } = 추가할 때만 고름(저장된 줄에서는 이 글로 알림) · open = 누르면 서버에 물어 새 창으로 여는 칸(보고서 링크 — server-list.js linksOf) · ex = 빈 값일 때 흐리게 보일 글(정보 줄 · 추가 창 — 대표 261224) · sub = 이 값은 그 딸린 목록에서 고침(표에서 열면 보조창의 그 목록으로) */
 export function columns(m, o) {
   const out = {}, more = o.more || {}, lead = headKey(m);
   seen(m.fields).forEach((f0) => {
@@ -86,7 +86,7 @@ export const every = (m) => !m.self && (!m.part || !!m.weekly) && rowViews(m).in
 export const rowViews = (m) => ((!m.self && m.views) || ["표"]).filter((v) => v === "표" || KINDS[v] || (m.part && v === GRID[m.part]) || (CALS.includes(v) && (m.weekly ? v === "주간" : !!m.date) && m.fields.length > 0));
 /* 줄 보기의 처음 자리에 쓸 힌트: date 때 · state 상태 · body 본문 · who 쓴 사람 · kind 세부 · off 취소 표시 · sub 작은 글 · cal 달력의 자리 { date 시작 날 · to 끝 날 · s · e 시각 · title · more } · look 서버가 정한 처음 자리(board/logic.mjs) */
 export function look(m) {
-  const F = seen(m.fields).filter((f) => !f.off && f.key !== headKey(m)), sub = m.sub || [], key = (test) => (F.find(test) || {}).key || "", time = (f) => f.input === "날짜" || f.input === "시각" || f.kind === "날짜";
+  const F = seen(m.fields).filter((f) => !f.off && !f.heads && f.key !== headKey(m)), sub = m.sub || [], key = (test) => (F.find(test) || {}).key || "", time = (f) => f.input === "날짜" || f.input === "시각" || f.kind === "날짜";
   const state = m.badge || key((f) => f.dot || f.key === "상태") || key((f) => f.input === "고르기" && f.opts && !f.many), who = key((f) => isWho(f) && !f.many), chip = (f) => f.input === "고르기" && !f.pick && !f.many && (f.list || f.lists || f.opts);
   const isDay = (f) => f.input === "날짜" || f.kind === "날짜", sorts = (m.sort || []).map((x) => x.col), day = (m.weekly && "요일") || m.date || key((f) => f.input === "날짜" && sub.includes(f.key)) || key((f) => isDay(f) && sorts.includes(f.key)) || key((f) => isDay(f) && f.kind === "날짜시각") || key(isDay), T = F.filter((f) => f.input === "시각"), cal = day && Object.assign({ date: day, to: key((f) => f.input === "날짜" && /^(끝|종료)/.test(f.key) && f.key !== day), s: (T[0] || {}).key, e: (T[1] || {}).key, title: m.title, more: "" }, (m.look || {})["캘린더"]);
   return { look: m.look, cal, sub, state, who, date: key((f) => time(f) && sub.includes(f.key)) || (m.nav !== "day" && m.date) || "", body: key((f) => f.input === "긴글"), kind: key((f) => chip(f) && f.key !== state), off: key((f) => f.input === "체크" && f.key === "취소") };

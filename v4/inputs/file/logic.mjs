@@ -36,14 +36,14 @@ export function sift(P, o) {
 }
 
 /* o = { kind '사진' | '파일'(기본), v 지금 값(사진 = 그림 주소 글 · 파일 = { n, s } 목록 또는 이름 글), accept [확장자…](파일), many 여럿(파일만), maxMB 크기 한도,
-         square 사진을 네모로 자름, name 사진 주인 이름(그림이 없을 때 첫 글자),
+         square 네모 틀(로고 · 도장) · round 동그란 틀(사람 사진, 대표 261225) — 틀이 있으면 고른 그림을 자르기 창(crop.js)에서 맞춤, name 사진 주인 이름(그림이 없을 때 첫 글자),
          ro true | 이유 글(못 고침), roKind '자동'(계산된 값) | '권한' | '고정'(기본) } */
 export function init(o) {
   o = o || {};
   const photo = o.kind === '사진';
   return {
     photo, accept: photo ? 'image/*' : (o.accept || null), many: photo ? false : !!o.many,
-    maxMB: Number(o.maxMB) || (photo ? 5 : 20), square: !!o.square, name: str(o.name),
+    maxMB: Number(o.maxMB) || (photo ? 5 : 20), square: !!o.square, round: !!o.round, name: str(o.name),
     ro: o.ro || false, roKind: roKindOf(o),
     rows: photo ? (str(o.v) ? [{ id: 'f0', n: '', ext: '', s: 0, src: str(o.v), up: null }] : [])
       : files(o.v).map((f, i) => Object.assign({}, f, { id: 'f' + i, up: null })),   // up = 올리는 중이면 0~100, 다 올렸으면 null
@@ -120,7 +120,7 @@ export function view(s) {
     photo: s.photo, many: s.many,
     drop: { text: T.drop, over: s.over, bg: s.over ? '강조-연한바탕' : '없음', line: s.over ? '강조' : '회색-3' },
     rows: s.rows.map((r) => ({ id: r.id, t: r.n, size: sizeText(r.s), icon: iconOf(r.ext), src: str(r.src), upOn: r.up != null, up: r.up == null ? 0 : r.up, bar: '강조', ink: r.up != null ? '회색-6' : '회색-9' })),
-    pic: s.photo ? { has: !!top, src: top ? top.src : '', ini: s.name.slice(0, 1), alt: s.name, square: s.square, busy } : null,
+    pic: s.photo ? { has: !!top, src: top ? top.src : '', ini: s.name.slice(0, 1), alt: s.name, square: s.square, round: s.round, busy } : null,
     empty: !s.rows.length, clearOn: false,   /* 지우기는 줄마다의 × · 사진 지우기 단추 — 정보 줄의 ×는 없음 */
     readOnly: !!s.ro, icon: s.ro ? RO_ICON[s.roKind] : '', iconTitle: s.ro ? (typeof s.ro === 'string' ? s.ro : T.ro) : '',
   };

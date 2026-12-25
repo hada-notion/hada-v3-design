@@ -41,7 +41,7 @@ export function actJobs(L, X) {
   return (L || []).map((a) => {
     const kind = Object.keys(KIND).find((k) => a[k]); if (!kind) return null;
     const J = KIND[kind](a), Q = a.ask, ask = Q && !(Q.fields || []).length, hit = (row) => condOf(a.when, ymd(new Date()))(text(row));
-    const job = (x) => Object.assign({}, J, { key: a.key, at: a.at || "", label: a.name, done: a.name, many: !!a.many, danger: a.tone === "danger", fits: hit, icon: a.tone === "danger" ? "x" : J.icon,
+    const job = (x) => Object.assign({}, J, { key: a.key, at: a.at || "", label: a.name, done: a.name, many: !!a.many, adds: !!(a.add || a.copy), danger: a.tone === "danger", fits: hit, icon: a.tone === "danger" ? "x" : J.icon,
       run: (rows, sure) => (ask && !sure ? Promise.resolve({ ask: { title: Q.title, sub: Q.note, ok: a.name } }) : J.run(rows, x || { v: {}, t: {} })) });
     return Object.assign(job(), Q && !ask ? { open: (rows, o) => askForm(X.H, Object.assign({ fields: Q.fields, title: Q.title || a.name, note: Q.note, label: a.name, numbers: J.numbers, of: text(rows[0]) }, o, { run: (v) => o.run(job(v)) })) } : {});
   }).filter(Boolean);

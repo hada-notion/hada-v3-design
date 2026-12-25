@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { fold, bundle, clock, hourSpan, hoursAt, lanes, minutes, monthWeeks, onDay, split, weekOf } from "./logic.mjs";
 import { clean, digit, frame, turn, walk, zoom } from "./look.mjs";
 import { card, columns, groupKeys, propName, ranked, sift, toolChips, valueOf } from "./props.mjs";
-import { WHOLE, painter, tints, editor, events, homes, needs, subsOf, tones, tops, withClasses } from "./source.mjs";
+import { WHOLE, crewOf, painter, tints, editor, events, homes, needs, subsOf, tones, tops, withClasses } from "./source.mjs";
 import { optionLists } from "../server/options.mjs";
 import { homeOf } from "../menus/fields.mjs";
 
@@ -69,6 +69,12 @@ test("같은 일정 = 어느 캘린더에서나 같은 구분 · 같은 색(대�
   const TOP = ["학원", "업무", "근무", "학생", "학사", "수업", "재무", "발송"], A = events({ view: "통합캘린더", chips: TOP }, got, O), face = (E, c) => (e) => [e.id, e.top, e.sub, e.title, e.s, e.e, c(e)], whole = new Map(A.map((e) => [e.src.id, face(A, tones(O, A))(e).slice(1)])); assert.equal(A.length, 14);
   const MENUS = [["일정목록", "events", "제목", ["학원", "업무"]], ["학사일정목록", "school_events", "이름", ["시험"]], ["근무목록", "work_logs", "직원", ["근무", "휴가"]], ["수업목록", "lessons", "이름", ["정규", "보강", "휴강"]], ["통합캘린더", "", "", ["상담", "신규문의", "수강 시작", "종료", "휴원"]], ["통합캘린더", "", "", ["청구", "결제", "비용"]]]; let n = 0;
   MENUS.forEach(([view, table, title, chips]) => { const E = events({ view, table, title, chips }, got, O).filter((e) => homes({ view, chips }).includes(e.top)); E.forEach((e) => { n++; assert.deepEqual(face(E, tones(O, [e]))(e).slice(1), whole.get(e.src.id), view + " " + e.sub); }); }); assert.equal(n, 14);
+});
+test("담당(대표 261225): 운영일정 · 상담도 담당이 붙고 · 고를 이름은 보이는 일정에 없어도 이 관의 직원 모두", () => {
+  const crew = rows([{ row: "p1", 이름: "예시 나", 재직상태: "재직" }, { row: "p2", 이름: "예시 가", 재직상태: "휴직" }, { row: "p3", 이름: "예시 다", 재직상태: "퇴사" }]), m = { key: WHOLE, view: "통합캘린더", chips: ["학원", "업무", "학생"] };
+  const got = { "옵션항목": OPT, "직원목록": crew, "일정목록": rows([{ row: "e1", 제목: "회의", 구분: "직원 회의", 날짜: "2026-12-22", 담당자: "{p1,p2}" }, { row: "e2", 제목: "행사", 구분: "학원 행사", 날짜: "2026-12-22", 담당자: "{}" }]), "통합캘린더": { ok: true, rows: [all("일정", "events", "e1"), all("일정", "events", "e2"), all("상담", "records", "r1", { staff: "p2" }), all("상담", "records", "r2", { staff: null })] } }, E = events(m, got, O);
+  assert.deepEqual(E.map((x) => valueOf(x, "담당")), ["예시 나, 예시 가", "", "예시 가", ""]); const who = (L) => columns(L, { 담당: crewOf(got) }).find((c) => c.key === "담당").opts.map((x) => x.v);
+  assert.deepEqual([who([]), who(E)], [["예시 가", "예시 나"], ["예시 가", "예시 나"]]); assert.deepEqual(sift({ any: false, rules: [["담당", "is", ["예시 가"]]] }, "20261222")(E).map((x) => x.src.id), ["e1", "r1"]); assert.equal(sift({ any: false, rules: [["담당", "is", []]] }, "20261222")(E).length, 4);
 });
 test("도구: 고른 정렬이 겹칠 때 차례 · 필터 · 묶을 값이 없으면 그대로 · 미리보기 · 저장한 값 다듬기(대표 261223)", () => {
   const x = (n, s, who, o) => e(n, D[0], Object.assign({ s: H(s), e: H(s) + 90, top: "수업", sub: "정규", pri: 5000, info: { 담당: who } }, o)), L = [x("가", 16, "예시 다"), x("나", 17, "예시 가"), x("다", 17, "")], opts = { 분류: ["수업"], 세부: ["정규"] };

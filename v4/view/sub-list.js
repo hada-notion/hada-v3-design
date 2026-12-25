@@ -1,5 +1,5 @@
 // 딸린 목록 — 정보 줄 사이에 끼우는 두 줄 리스트(그 줄에 딸린 것: 학적 · 보호자 · 형제 …)와 그 줄을 더하고 고치는 작은 창(view/sub-win.js). 폭은 놓인 자리를 따라간다. 어느 메뉴인지 모른다.
-//   subList(host, D, { row 주인 줄, first 묶음의 첫 것인가, run(일) 일을 메뉴 표의 되돌리기 한 줄로 보냄(view/page.js runJob), notice, go(줄 열쇠) 다른 줄로(개별 페이지에서는 그 개별 페이지 · 보조창에서는 한 단계 들어감), goText 그 단추 글(없으면 선언의 label) }) → { editing(), destroy() }
+//   subList(host, D, { row 주인 줄, first 묶음의 첫 것인가, run(일) 일을 메뉴 표의 되돌리기 한 줄로 보냄(view/page.js runJob), notice, go(줄 열쇠) 다른 줄로(개별 페이지에서는 그 개별 페이지 · 보조창에서는 한 단계 들어감), goText 그 단추 글(없으면 선언의 label), pane 있으면 [추가]를 보조창에서 적음(view/page.js pane) }) → { editing(), destroy() }
 //     D(딸린 목록 선언) = { key 이름표, title 작은 제목(없어도 됨), noun 줄 이름, cols [작은 창의 열 선언], live(주인 줄) → { m, off() } }
 //     m(살아 있는 값) = { state(), load(), watch(fn) — server/side-rows.mjs · rows() [줄], line(줄) → { t 첫 줄, s 둘째 줄(빈 글이면 없음), c 오른쪽 꼬리표, on 강조색 꼬리표, state { t, c } 오른쪽 상태(점 + 글자), mark 글 앞 표지 HTML(rowicon.js linkMark) },
 //                       cols(줄) 그 줄에만 쓰는 열 선언(없으면 cols 대로), go(줄) → { label, row } 작은 창 맨 아래 단추와 그것이 여는 개별 페이지의 줄 열쇠 · 다른 메뉴의 자료면 { label, to 갈 자리 } · 없으면 null(없으면 함수도 없음), now(줄) 저장되어 바뀐 지금 열쇠, value(줄, 칸), opts(줄, 칸) → 그 칸의 선택지(없으면 열 선언대로),
@@ -63,7 +63,7 @@ export function subList(host, D, o) {
     me.w = subWin(host, { start, enter: m.next && !fresh ? (c) => setTimeout(() => { if (win === me) next(me.k, c); }, 0) : null, notice: o.notice, title: D.noun + (fresh ? " 추가" : ""), value: (c) => m.value(me.k, c), rows: (m.cols && m.cols(me.k) || D.cols).map((c) => Object.assign({}, c, m.opts(me.k, c.key) ? { opts: () => m.opts(me.k, c.key) } : {})),
       save: (c, v) => { if (m.change(me.k, c, v, o.run)) setTimeout(me.w.close, 0); else if (!dead) setTimeout(() => { if (win === me) me.w.refresh(); }, 0); },
       link: goes ? { label: goes.to ? goes.label : o.goText || goes.label, run: () => o.go(goes.to || goes.row) } : null,
-      drop: !fresh && m.drop ? () => m.drop(me.k, o.run) : null,
+      drop: !fresh && m.drop ? () => m.drop(me.k, o.run, o.notice) : null,
       over() { const why = m.leave(me.k); if (win === me) win = null; if (why) o.notice(why); const back = host.contains(document.activeElement) || document.activeElement === document.body; if (dead) return; draw(); const at = [...box.children].find((b) => b.dataset.k === me.k); if (back) (at ? at.firstElementChild : box.querySelector("button") || document.body).focus({ preventScroll: true }); } });
     draw();
   }
@@ -73,7 +73,7 @@ export function subList(host, D, o) {
   box.addEventListener("pointerdown", () => { was = win && (win.fresh && !m.rows().includes(win.k) ? "" : win.k); });
   box.addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return; const r = b.closest(".sl-r"), k = r ? r.dataset.k : null; if (b.matches(".sl-x")) return m.out.run(k, o.run); const same = was === (k == null ? "" : k), wait = was != null; was = null;
-    if (k == null ? m.start : m.tap) return k == null ? m.start(b, o.run, o.notice) : m.tap(k, o.notice);
+    if (k == null ? m.start : m.tap) return k == null ? m.start(b, o.run, o.notice, o.pane) : m.tap(k, o.notice);
     if ((e.detail > 1 || m.direct) && k != null && jump(k)) return;   /* 고칠 것이 없는 줄(m.direct)은 한 번에 그 자료로 */
     if (same) return;
     if (wait) setTimeout(() => { if (!dead && !win) open(k); }, LATE + 10); else open(k);   /* 앞 창이 저장하고 닫힌 뒤에 */

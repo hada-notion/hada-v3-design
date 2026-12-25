@@ -1,5 +1,5 @@
 // 피드 맨 위의 쓰기 상자 — 제목 · 꼭 적는 칸 · 본문을 적고 [게시]를 눌러야 서버로 간다(표의 새 줄과 달리 다 쓴 뒤 한 번에).
-//   writeBox(host, { noun, icon { icon, tone }, me 쓰는 사람 이름, title 제목 열, meta [열 — 꼭 적는 칸과 세부], body 본문 열(없을 수 있음), need [열쇠], fit() → 미리 넣을 값, why() → 지금 쓸 수 없는 까닭, input(놓을 자리, 열 선언, 효과 받는 함수) 입력기 여는 함수, narrow(열, 값 읽는 함수) 적은 값에 따라 갈리는 선택지, post(값들), notice(글) }) → { destroy }
+//   writeBox(host, { noun, icon { icon, tone }, me 쓰는 사람 이름, title 제목 열(제목을 안 적는 자료면 없음 — 저절로 정해지는 이름, 대표 261225), meta [열 — 꼭 적는 칸과 세부], body 본문 열(없을 수 있음), need [열쇠], fit() → 미리 넣을 값, why() → 지금 쓸 수 없는 까닭, input(놓을 자리, 열 선언, 효과 받는 함수) 입력기 여는 함수, narrow(열, 값 읽는 함수) 적은 값에 따라 갈리는 선택지, post(값들), notice(글) }) → { destroy }
 // 규칙 · 모양 원본: 서버 저장소 docs/기준/화면/보기-어긋남-261219.md 19장(쓰기 상자 — 제목 전까지 게시 흐림 · 빠진 것은 왼쪽 안내 한 줄)
 import { css, style } from "../core/dom.js";
 import { josa } from "../core/josa.mjs";
@@ -11,6 +11,7 @@ export const writeCss = css`
 .bw-in>.ri{align-self:flex-start;height:var(--크기-34)}   /* 아이콘은 제목 줄 옆(대표 261225) */
 .bw-h{display:flex;align-items:center;gap:var(--간격-칸여백)}
 .bw-h>.bw-c{flex:1;min-width:0}
+.bw-n{flex:1;padding-left:var(--간격-기본);line-height:var(--크기-34);font-weight:var(--굵기-600)}
 .bw-h,.bw-m,.bw-f>.bw-c{margin-left:calc(var(--간격-기본) * -1)}   /* 글이 제목 줄 시작선에 맞게 입력칸 여백만큼 */
 .bw-c{position:relative}
 .bw-c>:is(.in-t,.pk,.dt),.bw-c .in-lt-v,.bw-c .in-lt-a{padding-left:var(--간격-기본);padding-right:var(--간격-기본)}
@@ -34,8 +35,8 @@ export const writeCss = css`
 `;
 export function writeBox(host, o) {
   style(writeCss); let V = {}, L = [], live = {};   /* live = 치는 동안의 글(칸을 벗어나기 전) — 게시 단추가 치는 순간 켜지게 */
-  const cols = [Object.assign({ cls: "t" }, o.title)].concat(o.meta, o.body ? [o.body] : []), wide = o.meta.length ? '<div class="bw-m"></div>' : "";
-  host.innerHTML = '<div class="bw" data-part="쓰기 상자"><div class="bw-in">' + rowIcon(o.icon) + '<div class="bw-f">' + '<div class="bw-h"><span class="bd-who">' + people(o.me) + "</span></div>" + wide + '</div></div><div class="bw-b"><span role="status"></span><button type="button" data-w="no">취소</button><button type="button" class="go" data-w="go">게시</button></div></div>';
+  const cols = (o.title ? [Object.assign({ cls: "t" }, o.title)] : []).concat(o.meta, o.body ? [o.body] : []), wide = o.meta.length ? '<div class="bw-m"></div>' : "";
+  host.innerHTML = '<div class="bw" data-part="쓰기 상자"><div class="bw-in">' + rowIcon(o.icon) + '<div class="bw-f">' + '<div class="bw-h">' + (o.title ? "" : '<b class="bw-n">새 ' + o.noun + "</b>") + '<span class="bd-who">' + people(o.me) + "</span></div>" + wide + '</div></div><div class="bw-b"><span role="status"></span><button type="button" data-w="no">취소</button><button type="button" class="go" data-w="go">게시</button></div></div>';
   const f = host.querySelector(".bw-f"), top = host.querySelector(".bw-h"), m = host.querySelector(".bw-m"), say = host.querySelector(".bw-b>span"), go = host.querySelector(".go"), no = go.previousElementSibling, empty = (k) => { const v = k in live ? live[k] : V[k]; return v == null || String(v).trim() === ""; };
   function sync() { const miss = o.need.filter(empty).map((k) => cols.find((c) => c.key === k).label), on = cols.some((c) => !empty(c.key)); L.forEach((x) => x.el.classList.toggle("need", o.need.includes(x.key) && empty(x.key))); go.disabled = miss.length > 0; no.hidden = !on; say.textContent = miss.length ? miss.join(" · ") + josa(miss[miss.length - 1], "을", "를") + " 적으면 게시할 수 있습니다" : ""; }
   function fresh() {

@@ -33,22 +33,22 @@ export function issuer(name, { call, form, branch, lesson, noun }) {
   const D = ISSUE[name]; if (!D) return null;
   const send = (op) => Promise.resolve(call(op)).then((r) => (r && r.ok ? r : { ok: false, why: say(r ? r.why : "net") }), () => ({ ok: false, why: say("net") })), title = noun + " 한꺼번에";
   async function write(L, o) {
-    const range = { from: L.day, to: L.day }, get = (view, more) => send(Object.assign({ op: "slice", name: view, branch: branch() }, more)), [A, P] = await Promise.all([get("출석목록", { range }), get("진도목록")]); if (!A.ok || !P.ok) return o.notice(A.why || P.why); if (!o.at.isConnected) return;
+    const range = { from: L.day, to: L.day }, get = (view, more) => send(Object.assign({ op: "slice", name: view, branch: branch() }, more)), [A, P] = await Promise.all([get("출석목록", { range }), get("진도목록")]); if (!A.ok || !P.ok) return o.notice(A.why || P.why); if (!o.at.isConnected) return null;
     const all = A.rows.filter((x) => at(x, "수업id") === L.id && at(x, "결과") !== "결석"); if (!all.length) return o.notice("이 수업에 적을 학생이 없습니다");
     const mine = (a) => P.rows.filter((p) => (at(a, "수강id") ? at(p, "수강id") === at(a, "수강id") : at(p, "학생id") === at(a, "학생id")) && ["진행 중", "다음", "완료"].includes(at(p, "진행상태"))).sort((x, y) => (at(y, "진행상태") === "진행 중") - (at(x, "진행상태") === "진행 중"));
     const names = new Map(), use = new Map(); all.forEach((a) => new Map(mine(a).map((p) => [at(p, "라이브러리id"), at(p, "라이브러리")])).forEach((t, id) => { names.set(id, t); use.set(id, (use.get(id) || 0) + 1); })); const books = [...names].sort((x, y) => use.get(y[0]) - use.get(x[0])).map(([id, t], i) => pick(id, t + " · " + use.get(id) + "명", i));
-    askForm(Object.assign({}, form, { face: () => ({}), rows: async (view) => (view === "교재" ? books : all.map((a, i) => pick(a.row, at(a, "학생") + (at(a, "결과") === "지각" ? " (지각)" : ""), i))) }), {
-      home: o.home, at: o.at, notice: o.notice, title, note: D.note, label: "적기", numbers: false, of: () => "", fields: D.fields(books.length).concat({ key: "who", name: "학생", input: "고르기", pick: "학생", many: true, need: true, start: { is: all.map((a) => a.row).join(", ") } }),
+    return askForm(Object.assign({}, form, { face: () => ({}), rows: async (view) => (view === "교재" ? books : all.map((a, i) => pick(a.row, at(a, "학생") + (at(a, "결과") === "지각" ? " (지각)" : ""), i))) }), {
+      home: o.home, at: o.at, flat: o.flat, over: o.over, notice: o.notice, title, note: D.note, label: "적기", numbers: false, of: () => "", fields: D.fields(books.length).concat({ key: "who", name: "학생", input: "고르기", pick: "학생", many: true, need: true, start: { is: all.map((a) => a.row).join(", ") } }),
       async run({ v }) { const on = new Set(idsOf(v.who)), r = await D.run(v, { id: L.id, branch: branch(), send, steps: mine, who: all.filter((a) => on.has(a.row)), read: async (view, eq) => (await get(view, eq ? { eq } : { range })).rows || null }); if (r.ok) o.done(r.say); return r; },
     });
   }
   return { name: title, why: () => "", open(o) {
-    const L = lesson(); if (L) return write(L, o); const to = ymd(new Date()), range = { from: step("day", to, -BACK), to }; let got = [];
-    askForm(Object.assign({}, form, { face: () => ({}), rows: async () => {
+    const L = lesson(); if (L) return write(L, o); const to = ymd(new Date()), range = { from: step("day", to, -BACK), to }; let got = [], on = false;
+    return askForm(Object.assign({}, form, { face: () => ({}), rows: async () => {
       const r = await send({ op: "slice", name: "수업목록", branch: branch(), range }); if (!r.ok) return null;
       got = r.rows.filter((x) => at(x, "휴강") !== "true" && at(x, "학생id")).map((x) => ({ id: x.row, day: dayOf(at(x, "날짜")), time: at(x, "시작"), t: at(x, "이름") || at(x, "클래스") })).sort((x, y) => (y.day + y.time).localeCompare(x.day + x.time));   /* 출결 줄이 있는 수업만 */
       return got.map((x, i) => pick(x.id, [x.day.replace(/-/g, "."), x.time.slice(0, 5), x.t].filter(Boolean).join(" · "), i)); } }), {
-      home: o.home, at: o.at, notice: o.notice, title, label: "다음", of: () => "", fields: [{ key: "lesson", name: "수업", input: "고르기", pick: "수업", need: true }],
-      async run({ v }) { setTimeout(() => write(got.find((x) => x.id === v.lesson), o)); return { ok: true }; } });
+      home: o.home, at: o.at, flat: o.flat, over: () => { if (!on && o.over) o.over(); }, notice: o.notice, title, label: "다음", of: () => "", fields: [{ key: "lesson", name: "수업", input: "고르기", pick: "수업", need: true }],
+      async run({ v }) { on = true; setTimeout(async () => { const z = await write(got.find((x) => x.id === v.lesson), o); if (z) { if (o.now) o.now(z); } else if (o.over) o.over(); }); return { ok: true }; } });
   } };
 }

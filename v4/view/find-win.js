@@ -1,5 +1,5 @@
 // 찾아서 고르는 작은 창 — 치면 바깥에서 찾아 온 줄이 아래에 나오고, 하나를 누르면 그것으로 이어진다. 무엇을 찾는지는 모른다.
-//   findWin(home, { title, ph, min 찾기 시작할 글자 수, find(글) → Promise{ why, rows [{ t, s 작은 글, no 고를 수 없는 까닭 }] }, pick(줄), own() 직접 적기, notice }) → subWin 과 같음
+//   findWin(home, { title, ph, min 찾기 시작할 글자 수, find(글) → Promise{ why, rows [{ t, s 작은 글, no 고를 수 없는 까닭 }] }, pick(줄), own() 직접 적기, notice, flat · over = subWin 과 같음(over 는 골라서 다음으로 갈 때는 안 부름) }) → subWin 과 같음
 //   Enter = 바로 찾기, ↑ ↓ 로 줄을 옮기고 Enter 로 고름
 import { css, esc, put, style } from "../core/dom.js";
 import { findInput } from "../inputs/find/draw.js";
@@ -17,7 +17,7 @@ const findWinCss = css`
 `;
 const WAIT = 400;   /* 치기를 멈춘 뒤 찾기까지(ms) */
 export function findWin(home, o) {
-  style(findWinCss); let rows = [], turn = 0, timer = 0, last = "", w = null;
+  style(findWinCss); let rows = [], turn = 0, timer = 0, last = "", w = null, on = false;
   const body = (host) => {
     host.innerHTML = '<div class="fw-i"></div><div class="fw-l" role="status"></div>'; const [top, list] = host.children;
     const draw = (msg) => put(list, rows.map((r, n) => '<button type="button" class="fw-r' + (r.no ? " no" : "") + '" data-n="' + n + '">' + esc(r.t) + "<span>" + esc([r.no, r.s].filter(Boolean).join(" · ")) + "</span></button>").join("") + (msg ? '<div class="fw-s">' + esc(msg) + "</div>" : ""));
@@ -28,8 +28,8 @@ export function findWin(home, o) {
     const inp = findInput(top, { v: "", label: o.title, ph: o.ph, bar: false }, (e) => { if (e.t === "text" && !e.typing) { clearTimeout(timer); timer = setTimeout(() => seek(e.v.trim()), WAIT); } });
     const B = () => [...list.querySelectorAll(".fw-r")];
     host.addEventListener("keydown", (e) => { if (e.isComposing) return; const at = B().indexOf(document.activeElement); if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); const n = B()[at + (e.key === "ArrowDown" ? 1 : -1)]; if (n) n.focus(); else if (at === 0) inp.focus(); } else if (e.key === "Enter" && at < 0) { e.preventDefault(); seek(host.querySelector("input").value.trim()); } });
-    list.addEventListener("click", (e) => { const b = e.target.closest(".fw-r"), r = b && rows[b.dataset.n]; if (!r) return; if (r.no) return o.notice(r.no); w.close(); o.pick(r); });
+    list.addEventListener("click", (e) => { const b = e.target.closest(".fw-r"), r = b && rows[b.dataset.n]; if (!r) return; if (r.no) return o.notice(r.no); on = true; w.close(); o.pick(r); });
     return { editing: () => false, refresh() {}, focus: inp.focus, destroy() { turn++; clearTimeout(timer); } };
   };
-  w = subWin(home, { title: o.title, body, over() {}, notice: o.notice, done: { label: "직접 적기", run() { w.close(); o.own(); } } }); return w;
+  w = subWin(home, { title: o.title, body, flat: o.flat, over() { if (!on && o.over) o.over(); }, notice: o.notice, done: { label: "직접 적기", run() { w.close(); o.own(); } } }); return w;
 }

@@ -1,6 +1,6 @@
 // 옵션 목록 — 보기 '옵션항목'(목록 · 값 · 순서 · 사용 · 색)의 줄을 들고, 새 값 · 이름 · 색 · 순서 고치기를 창구 말로 바꿔 보낸다. 어느 메뉴의 어느 칸인지 모른다.
 //   optionLists(call) → { take(답의 줄들), of(목록) → [{ v, t, c, id 서버 번호 }] 쓰는 값만 순서대로 · off(목록) → 쓰지 않는 값만, edit(목록, closed, 바뀜, bare) → 고르기 판의 edit 또는 null(bare = 값이 아직 없는 목록도 고침 — 권한은 다른 목록으로 앎) }
-//     closed = 서버가 값을 정한 목록(tables 답의 optionLists[목록].closed): 색 · 순서만. 고칠 권한이 없으면(칸에 src 가 없음) null = 고르기만
+//     closed = 서버가 값을 정한 목록(shut(tables 답의 optionLists[목록]) — 값을 더할 수 있으면 add): 색 · 순서만. 고칠 권한이 없으면(칸에 src 가 없음) null = 고르기만
 //     바뀜(앞 이름, 새 이름) = 서버에 들어간 뒤 부름(색 = 같은 이름 둘 · 순서 = 없음) — 이름을 바꾸면 그 값을 쓰는 줄의 글자도 서버가 같이 바꾼다(판 81)
 //     add(값, 색코드) = 학원 추가 색(목록 color)만 색코드도. 그 목록은 색을 고르는 자리들이 읽는 곳(inputs/color/own.mjs)에도 둠
 //     off = 사용 중지 — 그 값을 쓰던 줄의 글자는 남고, 같은 이름을 더하면 색 · 순서째로 돌아옴
@@ -17,6 +17,8 @@ const TABLE = "option_items", COLOR = "color", MAX = 20;   /* edits 한 번에 �
 const COL = { 값: "name", 순서: "ord", 사용: "in_use", 색: "color", 아이콘: "icon" };
 /* 일정 세부 목록은 색을 비워 둔 값도 서로 다른 색 — 그 목록에서 안 쓴 색을 차례대로(캘린더 · 표 칸 · 필터가 모두 이 색) */
 const SPARE = ["파랑", "초록", "주황", "보라", "분홍", "노랑", "빨강", "갈색", "회색"], EVENTS = ["event_kind_academy", "event_kind_work", "school_event_kind", "student_event_kind", "send_kind"], ICONED = EVENTS.concat("bill_event_kind", "staff_event_kind");   /* ICONED = 아이콘도 정하는 목록(일정 세부 — 고르기 창과 보조창 머리에만 나옴, 캘린더 블록에는 없음, 대표 261224) */
+/* 값을 더할 수 없는 목록인가(tables 답의 optionLists[목록]) — add 를 주지 않는 서버는 closed 로 */
+export const shut = (M) => !M || (M.add == null ? !!M.closed : !M.add);
 export const spare = (used) => { const c = SPARE.find((x) => !used.includes(x)) || "회색"; used.push(c); return c; };
 const tint = (key, L) => { if (!EVENTS.includes(key)) return L; const used = L.map((x) => x.c).filter(Boolean); return L.map((x) => (x.c ? x : Object.assign({}, x, { c: spare(used) }))); };
 export function optionLists(call) {

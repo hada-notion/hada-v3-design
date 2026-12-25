@@ -15,13 +15,17 @@ import { textMax } from "../inputs/date-board/logic.mjs";
 import { longText, longCell } from "../inputs/long-text/draw.js";
 import { colorInput, colorCell } from "../inputs/color/draw.js";
 import { fileInput, fileCell, fileSay } from "../inputs/file/draw.js";
-/* 파일 · 사진: 받은 파일을 열 선언의 up(파일, { photo, shrink, pct(0~100) }) → Promise{ ok, file 저장할 파일 값(사진 = { src }) | why } 로 올리고 그 답을 입력기에 돌려줌 */
+import { crop } from "../inputs/file/crop.js";
+/* 파일 · 사진: 받은 파일을 열 선언의 up(파일, { photo, shrink, pct(0~100) }) → Promise{ ok, file 저장할 파일 값(사진 = { src }) | why } 로 올리고 그 답을 입력기에 돌려줌. 틀이 있는 사진(round · square)은 올리기 전에 자르기 창에서 맞춤 — 취소하면 앞 사진 그대로 */
+const WHOLE = new Map();   /* 잘라 올린 사진의 주소 → 고른 원래 그림 — 이 창을 닫기 전까지는 잘린 바깥까지 다시 맞출 수 있게(서버에는 자른 것만) */
 const files = (kind) => ({
   open(host, o, cb) {
+    const framed = kind === "사진" && (o.round || o.square), cut = (file) => (framed ? crop(file, { round: !!o.round }) : Promise.resolve(file)), BAD = "읽을 수 없는 그림입니다";
     const inp = fileInput(host, Object.assign({}, o, { kind }), (f) => {
+      if (f.t === "fit") return (WHOLE.has(f.src) ? Promise.resolve(WHOLE.get(f.src)) : fetch(f.src, { cache: "no-store" }).then((r) => (r.ok ? r.blob() : Promise.reject(r)))).then((b) => inp.send({ type: "drop", files: [new File([b], "사진.jpg", { type: b.type })] }), () => cb({ t: "notice", text: "사진을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요" }));
       if (f.t !== "upload") return cb(f);
       f.files.forEach((file, i) => { const id = f.ids[i], no = (text) => inp.send({ type: "failed", id, text });
-        o.up(file, { photo: f.photo, shrink: f.shrink, pct: (pct) => inp.send({ type: "progress", id, pct }) }).then((r) => (r.ok ? inp.send({ type: "uploaded", id, file: r.file }) : no(r.why)), () => no()); });
+        cut(file).then((pic) => (!pic ? inp.send({ type: "remove", id }) : o.up(pic, { photo: f.photo, shrink: f.shrink, pct: (pct) => inp.send({ type: "progress", id, pct }) }).then((r) => { if (!r.ok) return no(r.why); if (framed) WHOLE.set(r.file.src, file); inp.send({ type: "uploaded", id, file: r.file }); }, () => no())), () => no(BAD)); });
     });
     return inp;
   },

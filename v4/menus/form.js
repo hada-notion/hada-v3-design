@@ -40,7 +40,7 @@ export async function askForm(H, o) {
   function save(k, v) { const was = F.filter((f) => f.fill).map((f) => [f, (from(f.fill) || {}).t]), old = V[k]; V[k] = v; const S = field(k), got = S && S.sets && v && picked[k] && picked[k].find((x) => x.row === v); if (S && S.sets) Object.entries(got ? S.sets : Object.fromEntries((S.clears || []).map((c) => [c, ""]))).forEach(([c, x]) => { if (c in V) V[c] = got ? at(got, x).replace(/-/g, ".") : ""; }); was.forEach(([f, t]) => { const n = from(f.fill); if (n && f.key !== k && (empty(f.key) || V[f.key] === t)) V[f.key] = n.t; }); F.forEach((f) => { if (f.start && f.start.of === k && (empty(f.key) || V[f.key] === old)) V[f.key] = v; }); fill(); w.refresh(); }
   function out() {
     const v = {}, t = {};
-    for (const c of seen()) { const f = field(c.key), x = V[c.key], a = typeof c.as === "string" ? CODEC[c.as] : c.as; if (empty(c.key)) continue; const z = a && a.to ? a.to(x) : { v: x }; if (z.why) return { why: c.label + " · " + z.why }; v[c.key] = o.numbers && WON.test(f.kind || "") ? Number(z.v) : z.v; t[c.key] = x; }
+    for (const c of seen()) { const f = field(c.key), x = V[c.key], a = typeof c.as === "string" ? CODEC[c.as] : c.as; if (empty(c.key)) { if (c.as === "bool" && f.start) v[c.key] = "false"; continue; } const z = a && a.to ? a.to(x) : { v: x }; if (z.why) return { why: c.label + " · " + z.why }; v[c.key] = o.numbers && WON.test(f.kind || "") ? Number(z.v) : z.v; t[c.key] = x; }
     return { v, t };
   }
   let busy = false; const none = F.find((f) => f.pick && !f.rows && f.need && !picked[f.key].length);

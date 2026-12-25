@@ -15,7 +15,8 @@ export const groupKeys = (lesson) => GROUPS.filter((k) => lesson || !OF_LESSON.i
 export const propName = (k) => ({ 제목: "일정명", 구분: "수업구분" })[k] || k;   /* 화면에 보이는 이름(대표 261224) — 열쇠는 그대로라 저장한 보기 설정이 이어짐 */
 const dot = (d) => d.replace(/-/g, "."), when = (e) => dot(e.from) + (e.open ? " –" : e.to > e.from ? " – " + dot(e.to) : "") + (e.s == null ? "" : " · " + clock(e.s) + (e.e == null ? "" : "–" + clock(e.e)));
 export const valueOf = (e, k) => ({ 분류: e.top, 세부: e.sub, 구분: e.made, 제목: e.title, 날짜: when(e), 시각: clock(e.s), [STUDENT]: (e.who || []).join(", ") })[k] ?? (e.info[k] || "");
-export const columns = (E) => PICKS.map((key) => ({ key, label: key, input: "고르기", opts: [...new Set(E.flatMap((e) => valueOf(e, key).split(/, | · /)).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ko", { numeric: true })).map((v) => ({ v, t: v, c: "없음" })) })).concat(WORDS.map((key) => ({ key, label: propName(key), input: "글" })));
+/* more = { 속성: [늘 고를 수 있는 값] } — 지금 보이는 일정에 없어도 나옴 */
+export const columns = (E, more = {}) => PICKS.map((key) => ({ key, label: key, input: "고르기", opts: [...new Set((more[key] || []).concat(E.flatMap((e) => valueOf(e, key).split(/, | · /))).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ko", { numeric: true })).map((v) => ({ v, t: v, c: "없음" })) })).concat(WORDS.map((key) => ({ key, label: propName(key), input: "글" })));
 export const kind = (k) => (PICKS.includes(k) || k === STUDENT ? "sel" : "text");
 export const sift = (f, now) => { const ok = filterTest(f, kind, valueOf, now); return (E) => (ok ? E.filter(ok) : E); };
 export function ranked(E, sort, opts) {

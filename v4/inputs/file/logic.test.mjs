@@ -153,3 +153,7 @@ test('하나만 받는 칸: 올리는 중에 다시 고르면 앞의 것은 그�
   const two = [{ type: 'choose', files: [PNG] }, { type: 'choose', files: [F('나중.png', 10, 'image/png')] }], a = run(init({ kind: '사진' }), ...two); assert.deepEqual(a.fx.map((f) => f.t), ['cancelUpload', 'upload']); assert.equal(a.s.rows.length, 1);
   assert.deepEqual(on(a.s, { type: 'uploaded', id: 'f1', file: { src: 'A' } }).fx, []); assert.equal(run(init({ many: true }), ...two).s.rows.length, 2);
 });
+
+test('동그란 틀(사람 사진) = 그릴 값에 round', () => {
+  assert.equal(view(init({ kind: '사진', round: true, v: 'a.jpg' })).pic.round, true); assert.equal(view(init({ kind: '사진', square: true })).pic.round, false);
+});

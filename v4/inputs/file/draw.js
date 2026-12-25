@@ -2,7 +2,7 @@
 //   fileInput(host, o, cb) → { send(ev), value(), view(), el, destroy() }
 //   fileCell(o, 값) → 표 칸의 닫힌 모습 · fileSay(o, 값) → 파일 이름들
 //     host = 자리가 주는 상자(위치 · 크기는 자리 몫). o = 작동 층 init 에 넘기는 값 그대로 + label(칸 이름) + size '칸'(표 칸 아래에 창으로 뜸)
-//     cb(효과) = 자리가 받을 것: upload{files, ids, photo, shrink} · cancelUpload{id} · save{v} · notice{text}(못 고치는 칸의 이유만) · 표 칸이면 cancel · next · prev · drop. browse(고르기 창)는 여기서 바로 처리한다
+//     cb(효과) = 자리가 받을 것: upload{files, ids, photo, shrink} · cancelUpload{id} · save{v} · notice{text}(못 고치는 칸의 이유만) · fit{src}(올려 둔 사진을 다시 맞춤 — 자르기 창은 자리가 엶) · 표 칸이면 cancel · next · prev · drop. browse(고르기 창)는 여기서 바로 처리한다
 //     이 층은 올리지 않는다 — 자리가 upload 를 받아 올리고 send({type:'progress', id, pct}) · send({type:'uploaded', id, file}) · send({type:'failed', id, text?}) 로 돌려준다(사진은 file.src = 그림 주소)
 //   꼴이나 크기가 안 맞아 뺀 파일 · 올리지 못한 파일의 이유는 칸 아래 한 줄(role=alert)로 그린다(자리에 넘기지 않음).
 //   못 고치는 칸은 놓는 자리 · 단추 · × 가 없다 — 한 번 누름은 고르기만, 두 번 누름 · Enter · Space · 끌어 놓기는 이유 한 줄(notice), 자물쇠 · 계산 아이콘은 칸을 골랐을 때만 보인다.
@@ -40,6 +40,8 @@ export const fileCss = css`
 .in-f-pic{position:relative;flex:none;box-sizing:border-box;width:var(--크기-160);height:var(--크기-90);overflow:hidden;border-radius:var(--모서리-4);background:var(--회색-1);box-shadow:0 0 0 var(--선-1) var(--회색-2);color:var(--회색-4);font-size:var(--글자꼴-본문-크기);display:flex;align-items:center;justify-content:center;outline:none}
 .in-f-pic.sq{width:var(--크기-96);height:var(--크기-96)}
 .in-f-pic.sq img{object-fit:contain}   /* 로고 · 도장 = 잘리지 않게 다 보임(대표 261223) */
+.in-f-pic.rd{width:var(--크기-96);height:var(--크기-96);border-radius:50%}   /* 사람 사진 = 쓰이는 모습 그대로 동그랗게(대표 261225) */
+.in-f-cell img.rd{border-radius:50%}
 .in-f-pic.can{cursor:pointer}
 .in-f-pic.ini{background:var(--회색-2);color:var(--회색-6);font-size:var(--글자-20);font-weight:var(--굵기-600)}
 .in-f-pic.over,.in-f-pic:focus-visible{box-shadow:0 0 0 var(--선-1) var(--강조)}
@@ -56,13 +58,13 @@ export const fileCss = css`
 const ref = (name) => (name === "없음" ? "transparent" : "var(--" + String(name).split(".").join("-") + ")");
 const ICON = { "image": "image", "file-text": "doc", "file": "file" };   /* 작동 층의 아이콘 이름 → 아이콘 부품 이름 */
 const RO = { "계산": "calc", "자물쇠": "lock" };
-const T = { up: "사진 업로드", swap: "사진 바꾸기", del: "사진 지우기", noPic: "사진 없음", noFile: "파일 없음", out: " 빼기", doing: "올리는 중" };
+const T = { up: "사진 업로드", swap: "사진 바꾸기", fit: "위치 · 크기 조정", del: "사진 지우기", noPic: "사진 없음", noFile: "파일 없음", out: " 빼기", doing: "올리는 중" };
 const bar = (x) => '<span class="in-f-bar" role="progressbar" aria-label="' + T.doing + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + x.up + '"><i style="--w:' + x.up + "%;--bg:" + ref(x.bar) + '"></i></span>';
 
 /* 표 칸의 닫힌 모습: 사진 = 작은 그림 · 파일 = 아이콘 + 첫 파일 이름 + '외 몇 개'(빈 칸은 비워 둠). fileSay = 파일 이름들(찾기 · 복사가 봄) */
 export function fileCell(o, v) {
   style(fileCss); const w = L.view(L.init(Object.assign({}, o, { v }))), r = w.rows[0]; if (!r) return "";
-  return '<span class="in-f-cell">' + (w.photo ? '<img' + (w.pic.square ? ' class="sq"' : "") + ' src="' + esc(r.src) + '" alt="' + esc(w.pic.alt) + '">' : icon(ICON[r.icon], 16, 2) + '<span class="in-f-n">' + esc(r.t) + "</span>" + (w.rows.length > 1 ? '<span class="in-f-size">외 ' + (w.rows.length - 1) + "개</span>" : "")) + "</span>";
+  return '<span class="in-f-cell">' + (w.photo ? '<img' + (w.pic.round ? ' class="rd"' : w.pic.square ? ' class="sq"' : "") + ' src="' + esc(r.src) + '" alt="' + esc(w.pic.alt) + '">' : icon(ICON[r.icon], 16, 2) + '<span class="in-f-n">' + esc(r.t) + "</span>" + (w.rows.length > 1 ? '<span class="in-f-size">외 ' + (w.rows.length - 1) + "개</span>" : "")) + "</span>";
 }
 export const fileSay = (o, v) => (o.kind === "사진" ? "" : L.files(v).map((f) => f.n).join(", "));
 
@@ -79,9 +81,9 @@ export function fileInput(host, o, cb) {
   function photoHtml(v) {
     const p = v.pic, up = v.rows.find((x) => x.upOn), top = v.rows.find((x) => !x.upOn && x.src), can = !v.readOnly;
     const act = p.has ? T.swap : T.up, name = (o.label ? o.label + " " : "") + act;
-    return '<div class="in-f-pic' + (p.square ? " sq" : "") + (can ? " can" : "") + (!p.has && p.ini ? " ini" : "") + (v.drop.over ? " over" : "") + '"' + (can ? ' data-act="open" role="button" tabindex="0" aria-label="' + esc(name) + '"' : "") + (p.busy ? ' aria-busy="true"' : "") + ">"
+    return '<div class="in-f-pic' + (p.round ? " rd" : p.square ? " sq" : "") + (can ? " can" : "") + (!p.has && p.ini ? " ini" : "") + (v.drop.over ? " over" : "") + '"' + (can ? ' data-act="open" role="button" tabindex="0" aria-label="' + esc(name) + '"' : "") + (p.busy ? ' aria-busy="true"' : "") + ">"
       + (p.has ? '<img src="' + esc(p.src) + '" alt="' + esc(p.alt) + '">' : "<span>" + esc(p.ini || T.noPic) + "</span>") + (up ? bar(up) : "") + "</div>"
-      + (can ? '<div class="in-f-btns"><button type="button" class="in-f-btn" data-act="open">' + act + "</button>" + (top ? '<button type="button" class="in-f-btn del" data-act="remove" data-id="' + esc(top.id) + '">' + T.del + "</button>" : "") + "</div>" : "");
+      + (can ? '<div class="in-f-btns"><button type="button" class="in-f-btn" data-act="open">' + act + "</button>" + (top && (p.round || p.square) ? '<button type="button" class="in-f-btn" data-act="fit">' + T.fit + "</button>" : "") + (top ? '<button type="button" class="in-f-btn del" data-act="remove" data-id="' + esc(top.id) + '">' + T.del + "</button>" : "") + "</div>" : "");
   }
   function fileHtml(v) {
     const can = !v.readOnly;
@@ -121,7 +123,7 @@ export function fileInput(host, o, cb) {
       if (cb) cb(f);
     }
   }
-  on(body, "click", "data-act", { open: () => step({ type: "open" }), remove: (t) => step({ type: "remove", id: t.getAttribute("data-id") }) });
+  on(body, "click", "data-act", { open: () => step({ type: "open" }), fit: () => cb({ t: "fit", src: val }), remove: (t) => step({ type: "remove", id: t.getAttribute("data-id") }) });
   const H = {
     click: (e) => { if (cell) e.stopPropagation(); if (s.ro && e.detail > 1) step({ type: "open" }); },
     keydown: (e) => {
@@ -143,7 +145,7 @@ export function fileInput(host, o, cb) {
   Object.keys(H).forEach((k) => el.addEventListener(k, H[k]));
   const chosen = () => send({ type: "choose", files: Array.from(pick.files || []) });
   pick.addEventListener("change", chosen);
-  const away = (e) => { if (!host.contains(e.target)) cb({ t: "drop" }); }; if (cell) document.addEventListener("pointerdown", away, true);
+  const away = (e) => { if (!host.contains(e.target) && !e.target.closest(".ak")) cb({ t: "drop" }); }; if (cell) document.addEventListener("pointerdown", away, true);
   paint();
 
   return {
