@@ -5,13 +5,13 @@
 //   editor(옵션, 목록들, 바뀜) → 고르기 판의 edit(색 · 순서) 또는 null — 목록이 여럿이면 바뀐 값이 든 목록만 고침. TOP = 분류의 목록, TAG = 분류마다 세부의 목록
 //   통합캘린더 줄에는 분류가 없어 줄이 온 표로 나눈다(8분류의 뜻 = 서버 저장소 docs/결정/제품/일정-분류-8가지.md). 세부 · 시각은 메뉴 목록(TWIN)을 같이 읽어 맞춤
 //   색 = 옵션 한 곳(docs/결정/화면/일정-세부-색-한-곳.md). 옵션에 색이 없는 세부 = 그 분류에서 안 쓴 색을 옵션 차례 → REST 차례로(보이는 일정과 상관없이 늘 같음)
-import { idsOf, plainText } from "../server/rows.mjs?v=f8ca6404";
-import { spare } from "../server/options.mjs?v=f8ca6404";
-import { hues } from "../menus/hues.mjs?v=f8ca6404";
-import { dayOf } from "../core/span.mjs?v=f8ca6404";
-import { rowLooks } from "../server/row-looks.mjs?v=f8ca6404";
-import { minutes } from "./logic.mjs?v=f8ca6404";
-import { propName } from "./props.mjs?v=f8ca6404";
+import { idsOf, plainText } from "../server/rows.mjs?v=f557a0ac";
+import { spare } from "../server/options.mjs?v=f557a0ac";
+import { hues } from "../menus/hues.mjs?v=f557a0ac";
+import { dayOf } from "../core/span.mjs?v=f557a0ac";
+import { rowLooks } from "../server/row-looks.mjs?v=f557a0ac";
+import { minutes } from "./logic.mjs?v=f557a0ac";
+import { propName } from "./props.mjs?v=f557a0ac";
 
 const ALL = "통합캘린더", OPTS = "옵션항목", SLOTS = "시간표목록", SLOT_HOME = "클래스/시간표", CLASS = "클래스목록", LINKS = "블록학생", NONE = "클래스 없음", MIXED = "회색", MADE = "lesson_event_kind", SEASON = "시즌목록"; export const ONCE = [SLOTS, CLASS, "영역목록", SEASON], STUDENTS = [LINKS];   /* 기간으로 나누지 않고 통째로 읽는 보기 */
 const TOPS = { "학원": "파랑", "업무": "갈색", "근무": "빨강", "학생": "초록", "학사": "보라", "수업": "주황", "재무": "노랑", "발송": "분홍" };
@@ -21,7 +21,7 @@ const FROM = { students: "학생", records: "학생", enrollments: "학생", enr
 const NAME = { "students:문의": "신규문의", "enrollments:수강 종료": "종료", "class_charges:청구 달": "청구", "month_adjusts:청구 달": "청구", "cash_entries:결제": "비용", "exam_notes:학교 시험": "시험" };
 /* 보기마다: 분류 · 세부 · 시각 · 요약에 쓸 칸 · info = 필터 · 정렬 · 미리보기의 속성 이름 → 칸 */
 const LIST = {
-  "일정목록": { sub: (at) => at("구분"), s: "시작시각", e: "끝시각", sum: ["장소", "기록"], info: { 장소: "장소", 메모: "기록" } },
+  "일정목록": { sub: (at) => at("구분"), s: "시작시각", e: "끝시각", sum: ["장소", "기록"], info: { 담당: "담당자", 장소: "장소", 메모: "기록" } },
   "학사일정목록": { top: "학사", sub: (at) => at("구분"), more: "학교", sum: ["학교", "메모"], info: { 학교: "학교", 메모: "메모" } },
   "수업목록": { top: "수업", made: (at) => (at("휴강") === "true" ? "휴강" : at("클래스id") && at("보강시간") !== "true" ? "정규" : "보강"), s: "시작", e: "끝", sum: ["담당", "강의실"], info: { 담당: "담당", 클래스: "클래스", 영역: "영역", 수업종류: "시간표구분", 강의실: "강의실" } },   /* 보강 = 시간표 없는 수업 · 보강 체크한 시간표의 수업 */
   "근무목록": { top: "근무", sub: () => "근무", s: "출근", e: "퇴근", sum: ["메모"], info: { 담당: "직원", 메모: "메모" } },
@@ -73,21 +73,25 @@ function fromList(view, m, x, work, look, names, many) {
   return { id: x.row, src: { t: m.table, id: x.row }, top: D.top || (work.has(sub) ? "업무" : "학원"), sub, title: at(D.title || m.title) || at("클래스") || sub, more: D.more ? at(D.more) : "", from, to: dayOf(at("끝날짜")) || from,
     s: D.s ? minutes(at(D.s)) : null, e: D.e ? minutes(at(D.e)) : null, off: at("휴강") === "true", sum: D.sum.map(at).filter(Boolean).join(" · "), info: Object.fromEntries(Object.entries(D.info).map(([k, c]) => [k, at(c)])), cell: at, ...C };
 }
+/* 직원목록을 읽었으면 직원 번호 → 이름. 이 관에 없는 직원의 번호는 뺌 */
+export const CREW_LIST = "직원목록"; const crewNames = (got) => { const N = new Map(rowsOf(got[CREW_LIST]).map((x) => [x.row, get(x)("이름")])); return (v) => idsOf(v).map((id) => N.get(id)).filter(Boolean).join(", "); };
+/* 필터에서 고를 직원 = 이 관에서 일하는 사람(퇴사 · 입사 예정은 그 기간에 일정이 있을 때만) */
+export const crewOf = (got) => rowsOf(got[CREW_LIST]).filter((x) => ["재직", "휴직"].includes(get(x)("재직상태"))).map((x) => get(x)("이름"));
 /* 아직 줄이 없는 수업(시간표에서 나온 회차)도 저장된 수업과 똑같이 보임(대표 261224) — 정규 · 보강 · 담당 · 강의실은 그 시간표 줄의 것 */
 function fromSlot(x, names, many) { if (!x) return {}; const at = get(x), who = { 담당: at("강사"), 클래스: at("클래스"), 영역: at("영역"), 수업종류: at("구분"), 강의실: at("강의실") }; return { ...classed(at, names, at("보강시간") === "true" ? "보강" : "정규", [who.담당, who.강의실], many), info: who, cell: (k) => (k in who ? who[k] : at(k)) }; }
-function fromAll(x, twin, slots, names, linked, many) {
+function fromAll(x, twin, slots, names, linked, many, crew) {
   const t = x.src.t, stamp = /\d:\d\d/.test(x.date), day = dayOf(x.date), y = twin[x.src.id], who = [].concat(x.student || []), door = x.planned && x.row ? { menu: TWIN["수업목록"].home, id: x.row } : x.door; if (y) return Object.assign({}, y, { who, door });   /* 저장 전 수업의 row = 저장되면 가질 id */
   const d = stamp ? new Date(x.date.replace(" ", "T").replace(/([+-]\d{2})$/, "$1:00")) : null, extra = x.extra || {}, top = FROM[t]; if (!top) return null;
   return { who, door, id: x.planned && x.row ? x.row : [t, x.src.id, x.src.c || "", day].join(":"), src: { t, id: x.src.id }, top, sub: NAME[t + ":" + x.kind] || (top === "수업" ? NONE : x.kind), title: (t === "leave_requests" ? String(x.title || "").replace(/ \d{4}-\d\d-\d\d$/, "") : x.title) || x.kind, more: ["학생", "재무", "근무"].includes(top) ? NAME[t + ":" + x.kind] || x.kind : "",   /* 제목이 사람 이름이라 무슨 일정인지 같이 */
     from: day, to: x.open ? "9999-12-31" : dayOf(x.end) || day, open: !!x.open,   /* open = 끝나는 날이 없는 일정(휴직) */
-    s: d ? d.getHours() * 60 + d.getMinutes() : minutes(extra.start_time), e: minutes(extra.end_time), off: extra.cancelled === "true", plan: !!x.planned, sum: "", info: top === "근무" ? { 담당: x.title || "" } : {}, cell: () => "", ...(t === "timetables" ? Object.assign(fromSlot(slots.get(x.src.id), names, many), { who: linked(x.src.id, day) }) : {}) };
+    s: d ? d.getHours() * 60 + d.getMinutes() : minutes(extra.start_time), e: minutes(extra.end_time), off: extra.cancelled === "true", plan: !!x.planned, sum: "", info: top === "근무" ? { 담당: x.title || "" } : x.staff ? { 담당: crew(x.staff) } : {}, cell: () => "", ...(t === "timetables" ? Object.assign(fromSlot(slots.get(x.src.id), names, many), { who: linked(x.src.id, day) }) : {}) };
 }
 /* 시간표에 이어진 학생들(읽은 때만) — 아직 줄이 없는 회차의 학생과 필터의 이름 */
 export const studentsOf = (got) => rowsOf(got[LINKS]).map((x) => { const at = get(x); return { slot: at("시간표id"), id: at("학생id"), name: at("학생"), from: dayOf(at("연결시작")), to: dayOf(at("연결끝")) }; }).filter((l) => l.id);
 /* 어느 캘린더든 전체 일정 하나(통합캘린더 + 자기 목록에만 있는 줄). 메뉴에 늘 거는 조건은 자기 목록의 줄에만 */
 export function events(m, got, O, at = () => null) {
-  const names = Object.fromEntries(rowsOf(got[CLASS]).map((x) => [x.row, plainText(x.cells["이름"])])), many = ((at(SLOT_HOME, true) || {}).named || {}).many, work = new Set(O.of(TAG["업무"]).concat(O.off(TAG["업무"])).map((o) => o.v)), list = (view) => rowsOf(got[view]).map((x) => fromList(view, TWIN[view], x, work, ((at(TWIN[view].home) || {}).look || {})["캘린더"], names, many)).filter((e) => e.from);
-  const twin = Object.fromEntries(Object.keys(TWIN).flatMap(list).map((e) => [e.id, e])), slots = new Map(rowsOf(got[SLOTS]).map((x) => [x.row, x])), links = studentsOf(got), linked = (id, day) => links.filter((l) => l.slot === id && (!l.from || l.from <= day) && (!l.to || l.to >= day)).map((l) => l.id), all = rowsOf(got[ALL]).map((x) => fromAll(x, twin, slots, names, linked, many)).filter(Boolean), has = new Set(all.map((e) => e.id));
+  const crew = crewNames(got), names = Object.fromEntries(rowsOf(got[CLASS]).map((x) => [x.row, plainText(x.cells["이름"])])), many = ((at(SLOT_HOME, true) || {}).named || {}).many, work = new Set(O.of(TAG["업무"]).concat(O.off(TAG["업무"])).map((o) => o.v)), list = (view) => rowsOf(got[view]).map((x) => fromList(view, TWIN[view], x, work, ((at(TWIN[view].home) || {}).look || {})["캘린더"], names, many)).filter((e) => e.from).map((e) => (view === "일정목록" ? Object.assign(e, { info: Object.assign({}, e.info, { 담당: crew(e.info.담당) }) }) : e));
+  const twin = Object.fromEntries(Object.keys(TWIN).flatMap(list).map((e) => [e.id, e])), slots = new Map(rowsOf(got[SLOTS]).map((x) => [x.row, x])), links = studentsOf(got), linked = (id, day) => links.filter((l) => l.slot === id && (!l.from || l.from <= day) && (!l.to || l.to >= day)).map((l) => l.id), all = rowsOf(got[ALL]).map((x) => fromAll(x, twin, slots, names, linked, many, crew)).filter(Boolean), has = new Set(all.map((e) => e.id));
   const { not = {}, ...is } = m.where || {}, hit = (e) => ([k, v]) => [].concat(v).includes(e.cell(k)), mine = (e) => e.src.t !== m.table || (e.cell("숨김") !== "true" && !Object.entries(not).some(hit(e)) && Object.entries(is).every(hit(e)));
   const E = all.concat(TWIN[m.view] ? list(m.view).filter((e) => !has.has(e.id)) : []).filter(mine), T = tops(O).map((o) => o.v), of = kinds(O, E);
   /* 수업의 season = 그 시간표의 시즌 색 — 시즌이 없으면 회색 */

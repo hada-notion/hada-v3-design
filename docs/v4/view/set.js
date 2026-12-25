@@ -8,11 +8,11 @@
 //   메뉴 페이지는 개별 페이지가 떠 있는 동안에도 그대로 있다(가려 둘 뿐) — 닫고 돌아오면 고른 줄 · 굴림 자리 · 보조창이 그대로.
 // 규칙: 표 칸 한 번 = 보조창(그 줄) · 보조창 ⤢ = 개별 페이지 · 개별 페이지 X · Esc · 경로 앞 마디 = 메뉴 페이지 · Alt+] = 보조창 · Ctrl+F = 찾기 칸 · PageUp · PageDown = 앞 · 뒤 항목(표의 순서 · 보던 탭 · 보던 줄 그대로 · 처음과 끝에서 멈춤 · 입력 중이면 넘기지 않음)
 // 근거: 서버 저장소 docs/결정/화면/칸-한번-보조창-두번-입력.md · 머리접기-보조창-단추.md · 메뉴-채팅-단축키.md · 개별페이지-주인만.md · docs/기준/화면/단축키.md 3장(Esc = 가장 안쪽 겹 하나)
-import { css, style } from "../core/dom.js?v=f8ca6404";
-import { condOf } from "../core/cond.mjs?v=f8ca6404";
-import { groupsOf } from "../info/logic.mjs?v=f8ca6404";
-import { page } from "./page.js?v=f8ca6404";
-import { subList } from "./sub-list.js?v=f8ca6404";
+import { css, style } from "../core/dom.js?v=f557a0ac";
+import { condOf } from "../core/cond.mjs?v=f557a0ac";
+import { groupsOf } from "../info/logic.mjs?v=f557a0ac";
+import { page } from "./page.js?v=f557a0ac";
+import { subList } from "./sub-list.js?v=f557a0ac";
 
 export const viewSetCss = css`
 .vs{position:absolute;inset:0}
@@ -75,7 +75,7 @@ export function viewSet(host, spec, env) {
       title: () => (SELF ? spec.title : spec.rowTitle(row)), help: SELF && spec.help, state: spec.rowState && (() => spec.rowState(row)), sub: () => (SELF ? spec.rowTitle(row) : spec.rowSub(row)), tab: i, open, mark: carry, place, prefs: env.prefs,
       tabs: T.map((t, n) => (LS[n] || t.wait ? tabOf(t, LS[n], ITEM_LIST_KEYS) : t.list ? { key: t.key, label: t.label, icon: t.icon, keys: ITEM_LIST_KEYS, list: t.list(row) }
         : { label: t.label, icon: t.icon, keys: SELF ? ["print"] : ITEM_INFO_KEYS, info: { row, peek: peekOf(spec), narrow: spec.narrow && ((k) => spec.narrow(row, k)), make: spec.newOf && ((k, name) => menu.newOne(0, row, k, name)), up: spec.photo && ((k, file) => spec.photo.up(row, k, file)), groups: groupsOf(menu.cols(0).map((c) => { const no = menu.shutAt(0, row, c); return no ? Object.assign({}, c, { ro: no, edit: null }) : c; }), spec.item.groups, spec.item.hide, t.label),
-          sub: (el, D, first, go) => subList(el, D, { row, first, me: env.sign().name, notice: env.notice, run: (job) => menu.runJob(0, job, [row]), go: (to) => (to.key ? go(to) : spec.nar || menu.has(0, to) ? go({ key: spec.key, row: to, tab: "" }) : env.notice("이 목록에 없는 " + spec.noun + "입니다")) }), value: (c) => menu.value(0, row, c), bad: (c) => menu.bad(0, row, c), fix: (c, blank) => menu.fix(0, row, c, blank), est: spec.est && ((c) => spec.est(row, c)), shows: (c) => condOf(c.when)((k) => menu.value(0, row, k)), mark: spec.markOf && ((c) => spec.markOf(row, c)), links: spec.linksOf && ((c) => spec.linksOf(row, c)), go: env.go, save: (c, v) => menu.change(0, [{ row, col: c, v }]), acts: spec.item.acts, act: (c, el) => menu.pressAct(0, spec.item.acts[c], row, el), actNow: (c) => spec.item.acts[c].list.find((j) => j.fits(row)) } })) },
+          sub: (el, D, first, go, pane) => subList(el, D, { row, pane: SELF ? pane : null /* 그 메뉴의 본문(관 정보)에서 추가 = 보조창 · 개별 페이지 「정보」의 딸린 목록은 작은 창(대표 261223) */, first, me: env.sign().name, notice: env.notice, run: (job) => menu.runJob(0, job, [row]), go: (to) => (to.key ? go(to) : spec.nar || menu.has(0, to) ? go({ key: spec.key, row: to, tab: "" }) : env.notice("이 목록에 없는 " + spec.noun + "입니다")) }), value: (c) => menu.value(0, row, c), bad: (c) => menu.bad(0, row, c), fix: (c, blank) => menu.fix(0, row, c, blank), est: spec.est && ((c) => spec.est(row, c)), shows: (c) => condOf(c.when)((k) => menu.value(0, row, k)), mark: spec.markOf && ((c) => spec.markOf(row, c)), links: spec.linksOf && ((c) => spec.linksOf(row, c)), go: env.go, save: (c, v) => menu.change(0, [{ row, col: c, v }]), acts: spec.item.acts, act: (c, el) => menu.pressAct(0, spec.item.acts[c], row, el), actNow: (c) => spec.item.acts[c].list.find((j) => j.fits(row)) } })) },
       { close: () => toMenu(), crumb: (i) => env.go(trail(row)[i].go), front() {}, hist: () => hist(), sign: env.sign, peer: env.peer, notice: env.notice, back: env.back, changed, go: env.go, expand: (r, col, n) => { if (LS[n]) goRow(LS[n], r, col); }, tab: (k) => env.go({ row, tab: k ? tabKey(T[k]) : "" }, true) });
     carry = null; menuEl.classList.add("off"); itemEl.classList.remove("off");
   }

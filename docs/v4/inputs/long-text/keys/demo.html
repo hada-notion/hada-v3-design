@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>입력기 ② 긴 글 — 키 하나하나 시험</title>
-<style>@import url("../../../values/values.css?v=f8ca6404");
+<style>@import url("../../../values/values.css?v=f557a0ac");
 body{margin:0;font-family:var(--글꼴-기본);font-size:var(--글자-14);color:var(--회색-9)}.box{width:460px;padding:var(--간격-24)}h3{margin:var(--간격-20) 0 var(--간격-6);font-size:var(--글자-13);font-weight:var(--굵기-600)}
 pre{font-size:var(--글자-12);margin:var(--간격-4) 0 0;min-height:var(--크기-16);white-space:pre-wrap}.gap{height:200px}</style></head><body>
 <!-- 긴 글 입력기의 키 · 상태 하나하나를 눌러 보는 시험 쪽(대표가 보는 쪽은 ../demo.html. 로그인 · 서버 없음, 값은 지어낸 예시). v4 폴더를 뿌리로 하는 작은 서버로 연다(long.browser.mjs 가 그렇게 엶).
      자리: 정보 줄(v4/info/rows.js — 3줄까지 + 더 보기, 그 자리에서 열림). 표 칸은 v4/view/demo.browser.mjs 가 진짜 표에서 시험. 저장은 입력기가 낸 효과를 받아 이 쪽 메모리에만 둔다. -->
 <div class="box"><h3>정보 줄</h3><div id="rows"></div><pre id="o-rows"></pre><div class="gap"></div></div>
 <script type="module">
-import { infoRows } from '../../../info/rows.js?v=f8ca6404';
-import { longText } from '../draw.js?v=f8ca6404';
+import { infoRows } from '../../../info/rows.js?v=f557a0ac';
+import { longText } from '../draw.js?v=f557a0ac';
 const FILLS = ['학생이름', { k: '수업일정', t: '수업 일정' }, '전달사항'];
 const ROWS = [
   { key: 'memo', label: '메모', v: '수학은 선행 중, 국어 지문 읽기가 느림.\n숙제는 주 2회 확인.\n상담은 달마다 첫 주.\n보강은 토요일 오전만 됨.\n교재는 2권째.' },

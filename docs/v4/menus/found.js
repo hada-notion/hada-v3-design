@@ -2,10 +2,10 @@
 //   FOUND[이름](send 창구) → { ph, min, find(글) → { why, rows [{ t, s, no, row 이미 있는 줄 id, x 찾은 것 }] }, ask(찾은 것) → Promise{ note, fields 물을 칸(menus/form.js), op(값) → 창구에 보낼 것 }, after(답) → 알릴 글 }
 //   finder(이름, { call, form 물을 칸 창에 넘길 H, noun }) → { open({ home, at, notice, own() 직접 적기, done(줄, 알릴 글) }) }
 // 정한 것: 서버 저장소 docs/기준/화면/기획결정-261214.md 흐름 07(교재) · docs/결정/db/학교시험-자동-생성.md(학교는 나이스 검색, 학사일정 가져오기 기본 켬) · 교재비 받기 기본 켬(대표 261209)
-import { josa } from "../core/josa.mjs?v=f8ca6404";
-import { say } from "../server/rows.mjs?v=f8ca6404";
-import { findWin } from "../view/find-win.js?v=f8ca6404";
-import { askForm } from "./form.js?v=f8ca6404";
+import { josa } from "../core/josa.mjs?v=f557a0ac";
+import { say } from "../server/rows.mjs?v=f557a0ac";
+import { findWin } from "../view/find-win.js?v=f557a0ac";
+import { askForm } from "./form.js?v=f557a0ac";
 
 const won = (n) => (n ? Number(n).toLocaleString("ko-KR") + "원" : ""), join = (...a) => a.filter(Boolean).join(" · "), CHECK = { input: "체크" };
 export const FOUND = {
@@ -38,9 +38,9 @@ export const FOUND = {
 export function finder(name, { call, form, noun }) {
   const send = (op) => Promise.resolve(call(op)).then((r) => (r.ok ? r : Object.assign({}, r, { why: say(r.why) })), () => ({ ok: false, why: say("net") })), D = FOUND[name](send), title = noun + " 추가";
   return { open(o) {
-    const w = findWin(o.home, { title, ph: D.ph, min: D.min, find: D.find, notice: o.notice, own: o.own, async pick(r) {
-      if (r.row) return o.done("srv:" + r.row); const A = await D.ask(r.x);
-      askForm(form, { home: o.home, at: o.at, notice: o.notice, title, note: A.note, label: "추가", numbers: true, of: () => "", fields: A.fields, run: async ({ v }) => { const x = await send(A.op(v)); if (x.ok) o.done("srv:" + D.id(x), D.after(x) || noun + josa(noun, "을", "를") + " 추가했습니다"); return x; } });
-    } }); w.at(o.at);
+    const over = o.over || (() => {}), w = findWin(o.home, { flat: o.flat, over, title, ph: D.ph, min: D.min, find: D.find, notice: o.notice, own: o.own, async pick(r) {
+      if (r.row) { over(); return o.done("srv:" + r.row); } const A = await D.ask(r.x);
+      const z = await askForm(form, { flat: o.flat, over, home: o.home, at: o.at, notice: o.notice, title, note: A.note, label: "추가", numbers: true, of: () => "", fields: A.fields, run: async ({ v }) => { const x = await send(A.op(v)); if (x.ok) o.done("srv:" + D.id(x), D.after(x) || noun + josa(noun, "을", "를") + " 추가했습니다"); return x; } }); if (!z) over(); else if (o.now) o.now(z);
+    } }); w.at(o.at); return w;
   } };
 }
