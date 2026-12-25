@@ -39,6 +39,7 @@ export const boardCss = css`
 .bd-t{font-size:var(--글자-15);font-weight:var(--굵기-600)}
 .bd-r.no .bd-t{text-decoration:line-through;color:var(--회색-6)}
 .bd-i{color:var(--회색-6)}
+.bd-i:empty{display:none}   /* 놓인 것이 없는 정보 줄은 자리도 없음 — 이름 줄이 줄 가운데에 */
 .bd-i>span+span::before{content:" · "}
 .bd-i .bad{color:var(--빨강-7)}
 .bd-fr{font-size:var(--글자-13);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
