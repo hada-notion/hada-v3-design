@@ -50,9 +50,11 @@ export const kanbanCss = css`
 .kb td[data-kx]{cursor:pointer}
 .kb td[data-kx]:hover:not(.over) .kb-c::after{content:"+";display:flex;align-items:center;justify-content:center;width:var(--크기-96);height:var(--크기-130);box-sizing:border-box;border:var(--선-점선);border-radius:var(--모서리-4);color:var(--회색-6);font-size:var(--글자-13)}
 /* 보조창에 끼운 같은 목록의 갤러리: 경로 · 제목 줄 없이 탭 · 도구만, 표지는 좁은 자리에 맞게 작게(크기를 고르면 그대로) */
-.kb-z{position:relative;height:100%;min-height:var(--크기-200)}
+/* 보조창 본문의 둘레 여백을 되가져감 — 끼운 페이지가 제 여백을 따로 가져서 겹치면 안이 덜 차 보임(대표 261226) */
+.kb-z{position:relative;height:calc(100% + var(--간격-틀) * 2);min-height:var(--크기-200);margin:calc(var(--간격-틀) * -1)}
 .kb-z :is(.pg-path,.pg-title){display:none}
-.kb-z .bd.gal:not(.s):not(.l) .bd-gr{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* 표지 크기는 고정 — 보조창을 넓히면 칸 수만 늘어남(대표 261226) */
+.kb-z .bd.gal:not(.kb-z):not(.kb) .bd-gr{grid-template-columns:repeat(auto-fill,var(--크기-120));justify-content:start}
 .kb-z.over{background:var(--강조-연한바탕)}
 `;
 const tone = (t) => (t && t[0] ? ' style="--bg:var(--' + t[0] + ");--ink:var(--" + t[1] + ')"' : "");
