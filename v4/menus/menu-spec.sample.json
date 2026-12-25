@@ -1557,9 +1557,8 @@
       "key": "교습과정",
       "off": true,
       "seq": 2,
-      "list": "course",
       "name": "교습과정",
-      "input": "고르기",
+      "input": "글",
       "section": "교육청 신고"
      },
      {
