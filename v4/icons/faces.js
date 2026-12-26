@@ -10,7 +10,7 @@ const seen = (url) => new Promise((ok) => { const i = new Image(); i.referrerPol
 const file = async (call, id) => { const r = await imageLine(call)({ t: "staff", id, col: "photo" }); if (!r.ok) return ""; const q = await fetch(r.url); return q.ok ? URL.createObjectURL(await q.blob()) : ""; };
 function draw() {
   const N = new Map(); WHO.forEach((w) => N.set(w.name, (N.get(w.name) || 0) + 1));
-  const text = [...WHO.values()].filter((w) => N.get(w.name) === 1 && pic(w)).map((w) => ".av[data-p=" + JSON.stringify(w.name) + "]{background:center/cover url(" + JSON.stringify(pic(w)) + ");color:transparent}").join("\n");
+  const text = [...WHO.values()].filter((w) => N.get(w.name) === 1 && pic(w)).map((w) => ".av.av.av[data-p=" + JSON.stringify(w.name) + "]{background:center/cover url(" + JSON.stringify(pic(w)) + ");color:transparent}").join("\n");
   if (text === sig) return; sig = text; if (!el.isConnected) document.head.appendChild(el); el.textContent = text; eyes.forEach((f) => f());
 }
 function take(call, rows) {

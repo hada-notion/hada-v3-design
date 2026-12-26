@@ -52,7 +52,7 @@ export function subList(host, D, o) {
     if (m.state() !== "ok") { put(box, '<div class="sl-no" role="status">' + (m.state() === "no" ? "읽지 못했습니다" : "") + "</div>"); return; }
     if (win) win.k = m.now(win.k);
     const R = m.rows(), k = win && win.k;
-    put(box, (!R.length && m.none ? '<div class="sl-no">' + esc(m.none) + "</div>" : "") + R.map((r) => rowHtml(r, m.line(r), r === k, m.out)).join("") + (m.add || m.start ? '<button type="button" class="sl-add' + (win && !R.includes(k) ? " on" : "") + '">' + icon("plus", 14, 2) + "추가</button>" : ""));
+    put(box, (!R.length && m.none && !(m.add || m.start) /* 추가할 수 있는 빈 목록 = 안내 글 없이 추가 단추만(대표 261226) */ ? '<div class="sl-no">' + esc(m.none) + "</div>" : "") + R.map((r) => rowHtml(r, m.line(r), r === k, m.out)).join("") + (m.add || m.start ? '<button type="button" class="sl-add' + (win && !R.includes(k) ? " on" : "") + '">' + icon("plus", 14, 2) + "추가</button>" : ""));
     if (!win) return;
     if (!win.fresh && !R.includes(k)) return win.w.close();   /* 되돌리기 · 다른 곳에서 지움 */
     win.w.refresh(); win.w.at(seat());

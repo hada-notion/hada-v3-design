@@ -29,14 +29,15 @@ const sideCss = css`
 @container (width < 30em){.sc.pages .pd{gap:0}.sc.pages .pd-t{font-size:var(--글자-14);padding:0}.sc.pages .pd .pg-pb{width:var(--크기-28)}.sc.pages .pd .st-b{padding:0 var(--간격-기본)}.sc.pages .pl>.sg{flex:1 0 100%}.sc.pages .pl>.sg>button{flex:1}}   /* 좁은 보조창 = 보기 단추를 아랫줄에 꽉 차게 */
 .sc.pages .pv-tab.list{padding-left:0}
 .sc.pages .bd-in{padding-inline:var(--간격-칸여백);box-sizing:border-box}
-.sc.pages .bd.gal .bd-gr{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sc.pages .bd.gal:not(.tall) .bd-gr{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sc.pages .bd.gal.tall .bd-gr{grid-template-columns:repeat(auto-fill,minmax(var(--크기-130),var(--크기-160)));justify-content:start}   /* 표지 갤러리(tall — 진도 교재)는 페이지에서와 같은 크기 그대로(대표 261226) */
 .sc.pages .pv-tab .cx{padding-right:0}
 .sc.pages .cx-ev.cx-b{padding:0 var(--간격-붙임) 0 var(--간격-6)}
 .sc.pages .as{position:absolute;inset:0;z-index:var(--층-겹침);width:auto;border-left:0}
 `;
 export function asidePart(body, D, o) {
-  style(sideCss); const el = document.createElement("div"); el.className = "sc"; el.innerHTML = '<div class="sc-i"><div></div></div>'; body.appendChild(el); const v = subList(el.firstChild.firstChild, D, o);
-  return { back: () => false, spot: () => null, seat() {}, day: () => "", hist: () => null, undo() {}, save() {}, left: () => 0, editing: v.editing, destroy() { v.destroy(); el.remove(); } };
+  style(sideCss); const el = document.createElement("div"); el.className = "sc"; el.innerHTML = '<div class="sc-i"><div></div></div>'; body.appendChild(el); const L = [].concat(D).map((d) => subList(el.firstChild.firstChild.appendChild(document.createElement("div")), d, o));   /* 부품 여럿 = 위에서 아래로 이어 놓음 */
+  return { back: () => false, spot: () => null, seat() {}, day: () => "", hist: () => null, undo() {}, save() {}, left: () => 0, editing: () => L.some((v) => v.editing && v.editing()), destroy() { L.forEach((v) => v.destroy()); el.remove(); } };
 }
 /* 본문 하나(공용 편집기) — 글만. 블록은 / 로 고르고 글자 꾸미기는 글자를 고르면 뜨는 막대(대표 261225). 멈추면 · 벗어나면 저장. o = { value(), save(글), ro 못 고치는 까닭, label } */
 export function asideDoc(body, o) {
