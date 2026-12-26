@@ -35,7 +35,7 @@ function optOf(x, kind) {
   return {
     v, t: str(o.t == null ? v : o.t), kind: str(o.kind || kind || ''),
     c: o.c || '', dot: !!o.dot, mark: o.mark || '', ...(o.icon && { icon: o.icon }), ...(o.art && { art: o.art }), meta: str(o.meta), sub: str(o.sub), rt: str(o.rt),
-    off: !!o.off, tip: str(o.tip), group: str(o.group),
+    off: !!o.off, tip: str(o.tip), group: str(o.group), ...(typeof o.pic === 'function' && { pic: o.pic }),   /* pic() → Promise(그림 주소) — 줄에 마우스를 올리면 보일 그림(교재 표지) */
   };
 }
 
@@ -66,7 +66,7 @@ export function init(o) {
     recentOn: Array.isArray(o.recent), recent: (o.recent || []).map(str).slice(0, RECENT_MAX),
     add: !!o.add && !o.ro, make: o.make && !o.ro ? Object.assign({ kind: str((o.make && o.make.kind) || kind) }, o.make.run ? { now: true } : {}) : null,
     all: o.all ? { t: str((o.all && o.all.t) || T.all) } : null,
-    edit: !!o.edit, sys: !!o.sys, named: !!o.named, menu: null, label: str(o.label), empty: typeof o.empty === 'function' ? o.empty : str(o.empty),
+    edit: !!o.edit, sys: !!o.sys, go: typeof o.go === 'function', named: !!o.named, menu: null, label: str(o.label), empty: typeof o.empty === 'function' ? o.empty : str(o.empty),
     ro: o.ro || false, peek: !!o.peek, roKind: roKindOf(o),
     open: false, q: '', act: null,
   };
@@ -178,7 +178,7 @@ function moveRow(s, v, to, group) {
 
 /* ⋯ 판(그 옵션의 이름 · 색): v = 열 줄(같은 줄이면 닫음 · 없으면 닫기만), text = 적어 둔 이름 — 달라졌으면 이름을 고치는 효과부터. 못 쓰는 이름이면 알리고 그대로 둠 */
 function menuTo(s, ev) {
-  if (s.sys) return { s, fx: ev.v == null ? [] : [{ t: 'notice', text: s.kind || linkedOf(s, ev.v) ? T.sysLink : T.sysColor }] };
+  if (s.sys) return { s, fx: ev.v == null ? [] : s.go ? [{ t: 'go', v: ev.v }] /* 갈 곳이 있는 이어진 자료 = ⋯ 가 그 자료의 페이지를 엶(대표 261227) */ : [{ t: 'notice', text: s.kind || linkedOf(s, ev.v) ? T.sysLink : T.sysColor }] };
   const x = s.opts.find((y) => y.v === s.menu), t = str(ev.text).trim(), fx = [];
   if (x && s.named && t && t !== x.t) {
     if (s.opts.some((y) => y.t === t)) return { s, fx: [{ t: 'notice', text: T.dup }] };
@@ -278,7 +278,7 @@ export function view(s) {
     return {
       key: r.key, type: r.type, v: x ? x.v : r.v, t: x ? x.t : r.t, head: r.head, group: !!(x && r.head && x.group === r.head),   /* group = 머리가 묶음 이름(최근 · 전체가 아님) */
       kind: x ? x.kind : '', c: x ? x.c : '', dot: !!x && x.dot, mark: x ? x.mark : '', ...(x && x.art && { art: x.art }), meta: x ? x.meta : '', sub: x ? x.sub : '', rt: x ? x.rt : '',
-      on, act: r.key === at, off, tip: off ? x.tip : '',
+      on, act: r.key === at, off, tip: off ? x.tip : '', ...(x && x.pic && { pic: x.pic }),
       ink: off ? '회색-4' : '회색-9', bg: r.key === at ? '회색-2' : '없음',
       drag: !!(x && hand && !lo && !r.rec && !s.lead.includes(x.v)), more: !!(x && hand && !s.lead.includes(x.v)),
     };

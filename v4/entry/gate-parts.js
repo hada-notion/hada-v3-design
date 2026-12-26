@@ -14,6 +14,7 @@ export const gateCss = css`
 .g-hero::after{content:"";position:absolute;right:calc(var(--간격-180) * -1);bottom:calc(var(--간격-180) * -1);width:var(--크기-520);height:var(--크기-520);border-radius:var(--모서리-둥근);border:var(--크기-72) solid var(--입구-고리);pointer-events:none}
 .g-logo{color:var(--강조)}
 .g-logo svg{width:var(--크기-120);height:auto;display:block}
+.g-logo img{height:var(--크기-48);width:auto;display:block}
 .g-pitch{display:flex;flex-direction:column;gap:var(--간격-묶음);max-width:var(--크기-460)}
 .g-h1{font-size:var(--글자꼴-표지-크기);font-weight:var(--글자꼴-표지-굵기);line-height:1.3;letter-spacing:-0.01em}
 .g-sub{font-size:var(--글자꼴-안내글-크기);font-weight:var(--글자꼴-안내글-굵기);line-height:1.6;color:var(--회색-6)}
@@ -108,7 +109,7 @@ export const GP = {
   // 쪽: 왼쪽 소개(hero) + 오른쪽 내용. tall = 위에서부터 쌓는 긴 쪽
   page: (hero, side, o) => { o = o || {}; return '<div class="g-split">' + hero + '<div class="g-side' + (o.tall ? " g-tall" : "") + '">' + side + "</div></div>"; },
   // 왼쪽 소개 겉틀 하나: 로고 · 내용(pitch) · 아래. 로그인 소개(hero)와 관 선택 소개(bhero)가 같이 씀
-  heroBox: (o) => '<aside class="g-hero"><div class="g-logo">' + LOGO + '</div><div class="g-pitch">' + o.pitch + "</div>" + o.bot + "</aside>",
+  heroBox: (o) => '<aside class="g-hero"><div class="g-logo">' + (o.logo ? '<img src="' + o.logo + '" alt="">' : LOGO) + '</div><div class="g-pitch">' + o.pitch + "</div>" + o.bot + "</aside>",
   hfoot: () => '<div class="g-foot">하다랩 · 학원관리</div>',
   hero: () => GP.heroBox({ pitch: '<div class="g-h1">학원의 하루를<br>한 화면에서.</div><div class="g-sub">수업 · 출결 · 학부모 안내를 하나로 관리합니다.</div><ul class="g-feat">' + GP.feat("cal", "출결 · 보강", "등원 확인부터 보강 배정까지 한 번에") + GP.feat("pages", "수업 · 학습", "클래스별 시간표와 진도 · 학습기록") + GP.feat("chat", "학부모 안내", "알림톡 · 리포트는 담당자가 확인하고 보냅니다") + "</ul>", bot: GP.hfoot() }),
   feat: (d, b, t) => '<li><span class="g-fi">' + icon(d, 20) + "</span><span><b>" + b + "</b><span>" + t + "</span></span></li>",
@@ -141,7 +142,7 @@ export const GP = {
   loading: (t, logo) => '<div class="g-load"><div class="' + (logo ? "g-blogo" : "g-rlogo") + '">' + LOGO + '</div><div role="status" class="g-load-t">' + t + "</div></div>",
   // 맞이 칸 숫자 칸들: list = [[숫자, 이름], …] — 모르는 숫자는 부르는 쪽이 빼고 넘김
   // 관 선택 왼쪽 소개: 로고 · 인사 · 학원 이름 · 아래(만든 곳). o = {hi, aca}
-  bhero: (o) => GP.heroBox({ pitch: '<div class="g-hi">' + o.hi + '</div><div class="g-h1">' + o.aca + "</div>", bot: '<div class="g-bot">' + GP.hfoot() + "</div>" }),
+  bhero: (o) => GP.heroBox({ logo: o.logo /* 관을 고르는 화면 = 학원이 올린 로고(없으면 하다 로고) — 대표 261227 */, pitch: '<div class="g-hi">' + o.hi + '</div><div class="g-h1">' + o.aca + "</div>", bot: '<div class="g-bot">' + GP.hfoot() + "</div>" }),
   // 관 선택이 쓰는 칸: 기둥 · 머리(학원 이름 · 질문 · 설명) · 관 줄 · 아래 안내
   bcol: (inner) => '<div class="g-bcol">' + inner + "</div>",
   bhead: (aca, title) => '<div><div class="g-nar g-bk">' + aca + '</div><div class="g-hd-t">' + title + '</div></div>',

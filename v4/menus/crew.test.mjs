@@ -33,3 +33,11 @@ test("이미 적은 학생은 빠짐 · 못 읽으면 null", async () => {
   assert.deepEqual(M.fields[0].rows(() => "p1").map((x) => x.row), ["a2"]);
   assert.equal(await crewOf(C, { id: "L", day: "2026-12-07", read: () => Promise.resolve({ ok: false }) }), null);
 });
+test("지난 기록: 그 학생의 가장 가까운 앞 기록 한 줄 · 교재를 골랐으면 그 교재 것만 · 없으면 빈 글", async () => {
+  const L = Object.assign({}, C, { last: { view: "지난", days: 60, who: "수강id", same: "라이브러리id", day: "날짜", show: ["범위", "주제"] } });
+  const db = Object.assign({}, DB, { 지난: [row("r1", { 수강id: "e1", 라이브러리id: "k1", 날짜: "2026-12-01", 범위: "10~12쪽" }), row("r2", { 수강id: "e1", 라이브러리id: "k7", 날짜: "2026.12.05", 주제: "모의고사" }), row("r3", { 수강id: "e9", 라이브러리id: "k1", 날짜: "2026-12-06", 범위: "1쪽" })] });
+  const M = await crewOf(L, { id: "L", day: "2026-12-07", read: read(db) }), tail = M.fields[0].tail;
+  assert.equal(tail("a1", () => ""), "지난 12/5 모의고사");
+  assert.equal(tail("a1", () => "p1"), "지난 12/1 10~12쪽");
+  assert.equal(tail("a2", () => ""), "");
+});

@@ -49,6 +49,7 @@ import { printOut } from "./print.js";
 import { spanPick } from "./span-pick.js";
 import { asideDoc, asidePage, asidePart } from "./aside-cal.js";
 import { boxOf, viewSet, viewSetCss } from "./set.js";
+import { MODE } from "../info/mode.mjs";
 
 export const calViewCss = css`
 .cv-l{position:absolute;z-index:var(--층-고정-위);top:50%;left:50%;transform:translateX(-50%);padding:var(--간격-6) var(--간격-칸여백);border:var(--선-테두리);border-radius:var(--모서리-4);background:var(--회색-1);color:var(--회색-7);font-size:var(--글자-13);pointer-events:none;animation:st-late var(--시간-느림) var(--시간-느림) both}   /* 잠깐이면 안 보이고 늦어질 때만 */
@@ -276,8 +277,8 @@ export function calView(host, spec, env) {
   /* 자기 일정에 바로 하는 일 · 끌기 */
   function pin(at) { let p = flEl.querySelector(".pv-pin"); if (!p) { p = document.createElement("i"); p.className = "pv-pin"; flEl.appendChild(p); } p.style.setProperty("--pop-x", at.x + "px"); p.style.setProperty("--pop-y", at.y + "px"); return p; }
   let did = {}; const tell = () => { const H = hists().concat(did); env.hist({ undo: H.some((h) => h.undo), redo: H.some((h) => h.redo) }); };   /* 되돌리기 단추 = 캘린더에서 한 것 + 보조창의 보던 탭에서 한 것 */
-  const DO = calDo({ m, form, env: Object.assign({}, env, { hist: (h) => { did = h; tell(); } }), home: calEl, pin, fixes, park: () => boxEnd(), load: anew, open: (e) => open(e.id), set: (e, z) => { E = E.map((x) => (x.id === e.id ? Object.assign({}, x, z) : x)); draw(); } });
-  const DRAG = dragOn(box, { find: (id) => { const e = shown.find((x) => x.id === id); return e && e.grab ? e : null; }, gap: () => look().gap, makes: () => [MONTH, WEEK].includes(look().cal) && !isTable(look()) && adds().length > 0, move: DO.move, make: (z, at, free) => addNow(pin(at), z, free), over() { if (late) draw(); } });
+  const DO = calDo({ m, form, env: Object.assign({}, env, { hist: (h) => { did = h; tell(); } }), home: calEl, side: () => asideEl.querySelector(".as-body"), pin, fixes, park: () => boxEnd(), load: anew, open: (e) => open(e.id), set: (e, z) => { E = E.map((x) => (x.id === e.id ? Object.assign({}, x, z) : x)); draw(); } });
+  const DRAG = dragOn(box, { find: (id) => { const e = shown.find((x) => x.id === id); return e && e.grab && MODE.on() /* 일정 끌어 옮기기 · 늘리기는 편집 모드에서만(대표 261227) — 빈 곳을 끌어 추가하기는 그대로 */ ? e : null; }, gap: () => look().gap, makes: () => [MONTH, WEEK].includes(look().cal) && !isTable(look()) && adds().length > 0, move: DO.move, make: (z, at, free) => addNow(pin(at), z, free), over() { if (late) draw(); } });
   box.addEventListener("contextmenu", (ev) => { const b = ev.target.closest(".cx-ev"), e = b && shown.find((x) => x.id === b.dataset.id); if (!e || !DO.own(e)) return; ev.preventDefault(); DO.menu(e, { x: ev.clientX, y: ev.clientY }); });
 
   /* 달력과 개별 페이지 가운데 하나만 보임 */

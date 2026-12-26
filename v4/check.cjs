@@ -45,11 +45,33 @@ const RULES = [
     () => hits(/01[016789][-. ]?\d{3,4}[-. ]?\d{4}(?<!010-0000-000\d)|[\w.+-]+@(?!example\.(?:test|com)\b)[\w-]+\.[a-z]{2,}/g)],
   ["조립 결과물 불러 쓰기 0", "옛 조립 결과물(docs/app · project/ · docs/parts)과 v4 밖 파일을 불러 쓰지 않는다 — import 는 v4 안의 있는 파일만",
     () => { const out = hits(/docs\/app|docs\/parts|project\/|\.dc\.html|\.\.\/tools\//g); for (const f of SRC) for (const m of CODE[f].matchAll(/(?:from|import)\s*["'](\.[^"']+)["']/g)) { const p = path.join(V4, path.dirname(f), m[1]); if (!p.startsWith(V4 + path.sep) || !fs.existsSync(p)) out.push(f + " → " + m[1]); } return out; }],
+  ["가운데 창은 정한 곳만", "가운데 창(view/sub-win.js subWin)을 여는 곳은 정해져 있다 — 딸린 목록 · 물을 칸 창 · 달력 일정 창 · 찾아 고르기 · 수강 시간표 · 학원 정보. 새로 여는 곳을 더하지 않고, 보조창 안에서는 stepIn 으로 한 단계 들어간다(node v4/check.cjs --uses sub-win 으로 쓰는 곳을 봄)",
+    () => { const OK = new Set(["view/sub-list.js", "menus/form.js", "view/cal-form.js", "view/find-win.js", "menus/block-win.js", "frame/academy-info.js", "view/sub-win.js"]); return SRC.filter((f) => !OK.has(f) && !/(^|\/)demo\.html$/.test(f) && /\bsubWin\s*\(/.test(CODE[f])).map((f) => f + " → subWin("); }],
   ["이모지 0", "화면 글 · 이름에 이모지를 쓰지 않는다",
     () => hits(/\p{Extended_Pictographic}/gu)],
   ["파일 이름 영문", "v4 의 파일 · 폴더 이름은 영문 소문자 · 숫자 · - · . 만",
     () => ALL.filter((f) => !/^[a-z0-9./-]+$/.test(f.replace(/README\.md$/, "readme.md")))],
 ];
+// node v4/check.cjs --uses <부품 이름 조각> — 그 부품이 어디에 쓰이는지(불러 쓰는 파일 · 쓰는 이름 · 부른 횟수). 이름 없이 부르면 부품마다 쓰는 파일 수.
+//   부품을 바꾸거나 없앨 때는 먼저 이 표를 뽑고, 표의 곳을 모두 고친다(대표 261227 "각 공용 부품들은 자기가 어디에 사용되는지"). 손으로 적어 두지 않고 물을 때마다 원본에서 새로 뽑는다.
+const USES_AT = process.argv.indexOf("--uses");
+if (USES_AT >= 0) {
+  const want = process.argv[USES_AT + 1] || "", MOD = ALL.filter((f) => /\.(js|mjs|html)$/.test(f) && !TOOL.has(f) && !/app\.browser\.mjs$/.test(f)), src = Object.fromEntries(MOD.map((f) => [f, code(f)]));
+  const USE = {};   /* 부품 파일 → [{ by 쓰는 파일, names 불러 쓴 이름, calls 부른 횟수 }] */
+  for (const f of MOD) for (const m of src[f].matchAll(/import\s*(?:([\w$]+)\s*,?\s*)?(?:\{([^}]*)\})?(?:\*\s*as\s*([\w$]+))?\s*(?:from\s*)?["'](\.[^"']+)["']/g)) {
+    const to = path.relative(V4, path.join(V4, path.dirname(f), m[4])).split(path.sep).join("/"); if (!src[to] && !ALL.includes(to)) continue;
+    const names = [m[1], m[3]].filter(Boolean).concat((m[2] || "").split(",").map((x) => x.trim().split(/\s+as\s+/).pop()).filter(Boolean));
+    const calls = names.reduce((n, k) => n + Math.max(0, (src[f].match(new RegExp("(?<![\\w$.])" + k.replace(/\$/g, "\\$") + "\\b", "g")) || []).length - 1), 0);
+    (USE[to] = USE[to] || []).push({ by: f, names, calls });
+  }
+  const test = (f) => /\.test\.mjs$|(^|\/)demo\.html$/.test(f), say = [];
+  if (!want) { Object.keys(USE).sort().forEach((k) => say.push(k + " — " + USE[k].filter((u) => !test(u.by)).length + "곳")); }
+  else {
+    const P = Object.keys(USE).concat(MOD.filter((f) => !USE[f])).filter((k) => k.includes(want)); if (!P.length) say.push("'" + want + "' 이 든 부품 파일이 없습니다");
+    for (const k of P.sort()) { const U = (USE[k] || []).filter((u) => !test(u.by)), T2 = (USE[k] || []).filter((u) => test(u.by)); say.push(k + " — 쓰는 곳 " + U.length + "곳" + (T2.length ? " · 시험 " + T2.length + "곳" : "")); U.sort((a, b) => a.by.localeCompare(b.by)).forEach((u) => say.push("    " + u.by + " → " + u.names.join(" , ") + " (" + u.calls + "번)")); }
+  }
+  console.log(say.join("\n")); process.exit(0);
+}
 let bad = 0; const lines = [];
 for (const [name, why, fn] of RULES) { const r = fn(); if (r.length) { bad += r.length; lines.push("✗ " + name + " — " + why + "\n    " + r.slice(0, 12).join("\n    ") + (r.length > 12 ? "\n    … 그 밖 " + (r.length - 12) + "곳" : "")); } else lines.push("○ " + name + " — " + why); }
 console.log(lines.join("\n"));

@@ -8,6 +8,7 @@ import { dayName } from "../cal/draw.js";
 import { clock } from "../cal/logic.mjs";
 import { seats } from "../cal/source.mjs";
 import { editWin } from "./cal-form.js";
+import { stepIn } from "./sub-win.js";
 import { NONE } from "./page.js";
 
 export function calDo(o) {
@@ -46,7 +47,8 @@ export function calDo(o) {
   async function menu(e, at) {
     const F = await line(() => ready(e.from)), row = "srv:" + e.src.id; if (!F) return; const jobs = (F.jobs || []).filter((j) => j.fits && j.fits(row)), pick = {};
     jobs.forEach((j, n) => { pick["job" + n] = () => (j.open ? j.open([row], { home: o.home, at: o.pin(at), notice: env.notice, day: e.from, run: (x) => run(e, row, F, x).then((r) => ({ ok: !!r.ok })) }) : run(e, row, F, j)); });
-    pick.open = () => o.open(e); pick.fix = () => editWin(o.home, o.pin(at), { form: F, row, notice: env.notice, done: o.load, gone: o.load }); pick.drop = () => run(e, row, F, { done: F.drop.done, run: (rows, sure) => F.trash(rows, sure), back: (items, rows, un) => (un ? F.restore(rows) : F.trash(rows, true)) });
+    pick.open = () => o.open(e); pick.fix = () => { o.open(e); const body = o.side && o.side(); let w = null; const st = body && stepIn(body, { title: F.noun + " 고치기", back: () => (w ? w.close() : st.close()) });   /* 고치기 = 가운데 창 없이 그 일정의 보조창 안 한 단계(대표 261227 "넷 다 옮겨줘") — 보조창이 없는 자리만 작은 창 */
+      return editWin(st ? st.home : o.home, st ? st.home : o.pin(at), { flat: !!st, over: () => { if (st) st.close(); }, form: F, row, notice: env.notice, done: o.load, gone: () => { if (st) st.close(); o.load(); } }).then((x) => { w = x; if (!x && st) st.close(); return x; }); }; pick.drop = () => run(e, row, F, { done: F.drop.done, run: (rows, sure) => F.trash(rows, sure), back: (items, rows, un) => (un ? F.restore(rows) : F.trash(rows, true)) });
     popMenu(Object.assign({ label: e.title + " 일정 메뉴", pick: (k) => pick[k](), items: [{ k: "open", icon: "openout", label: "열기", sub: "보조창" }].concat(o.fixes(e) ? { k: "fix", icon: "edit", label: "고치기" } : [], jobs.map((j, n) => ({ k: "job" + n, icon: j.icon, label: j.label, red: j.danger, line: n === 0 })), F.drop ? [{ k: "drop", icon: "trash", label: F.drop.label, sub: F.drop.sub, line: true }] : []) }, at));
   }
   return { looked, added, ride, destroy() { [...rides].forEach(gone); }, own, grab: (e) => (C.from && own(e) ? { time: !!C.s, stop: !!C.e, days: !!C.to } : null), move, menu, back, hist };

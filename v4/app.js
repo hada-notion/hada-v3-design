@@ -29,6 +29,7 @@ import { popoverCss } from "./frame/popover.js";
 import { sidebar, sidebarCss } from "./frame/sidebar.js";
 import { chat, chatCss } from "./frame/chat.js";
 import { bottombar, bottombarCss } from "./frame/bottombar.js";
+import { MODE } from "./info/mode.mjs";
 import { KEYS, watch, whereOf } from "./frame/keys.mjs";
 import { toast } from "./frame/toast.js";
 import { setHands } from "./inputs/doc/hands.mjs";
@@ -81,6 +82,12 @@ const FIND = finder({
   },
 });
 watch(document, () => paint());   /* 누른 자리가 바뀌면 하단바의 키도 바뀜 */
+/* 편집 단추(하단 바 한 곳): 적던 칸이 먼저 닫히며 값이 모이게 초점을 풀고 나서 */
+const modeMark = () => { document.documentElement.dataset.mode = MODE.on() ? "edit" : "read"; };   /* 커서 규칙이 읽는 표시 — 고칠 수 있는 칸 · 못 고치는 칸 · 가는 칸(table/draw.js · info/rows.js) */
+modeMark(); MODE.watch(() => { modeMark(); paint(); });
+{ const menuOf = () => decodeURIComponent(location.hash).split("?")[0]; let was = menuOf(); window.addEventListener("hashchange", () => { const now = menuOf(); if (now !== was) { was = now; if (MODE.on()) MODE.cancel(); } }); }   /* 다른 메뉴로 가면 읽기 모드로(모아 둔 값은 버림 — 떠나기 전 물음은 view.left 가 맡음) */
+document.addEventListener("mousedown", (e) => { if (e.target.closest && e.target.closest("[data-bb]")) e.preventDefault(); });
+document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-bb]"); if (!b) return; if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); setTimeout(() => { const k = b.dataset.bb; if (k === "edit") MODE.set(true); else if (k === "cancel") MODE.cancel(); else MODE.save(); }, 0); });
 const seenGroups = () => M().map((g) => ({ name: g.name, menus: R.subs(g) }));
 const appEl = document.getElementById("app"), gateEl = document.getElementById("gate");
 // 틀 상태: 지금 메뉴 key(m) · 서브 메뉴 펼침(wide, suser = 직접 폄) · 채팅 펼침(chat, cuser) · 채팅 폭 · 창 폭 · 서랍 · 열린 메뉴
@@ -98,12 +105,14 @@ function paint() {
       rail: M().map((x, i) => ({ i, label: x.name, icon: x.icon, cur: x === G0, dot: x.menus.some((m) => NUM.num(m.key)) })),
       subs: R.subs(G0).map((x, j) => ({ j, label: x.name, icon: x.icon, cur: x.key === S.m, grp: "", num: NUM.num(x.key) ? (NUM.num(x.key) > 99 ? "99+" : String(NUM.num(x.key))) : "", markIcon: "", mark: "", tip: NUM.num(x.key) ? "챙길 것 " + NUM.num(x.key) + "건" : "" })) }),
     chat: chat({ open: chatOn || (f.nar && S.chat), nar: f.nar, name: now.name, path: g + " › " + now.name, icon: now.icon }),
-    bottombar: bottombar(KEYS[whereOf(document)]),
+    bottombar: bottombar(KEYS[whereOf(document)], { on: MODE.on(), n: MODE.count() }),
     over: (S.aca ? academyMenu({ aca: ACA.name(), logo: ACA.logo(), none: ACA.none(), admin: !!(window.hadaMe || {}).admin, list: BRANCH.list().map((b) => Object.assign(b, { logo: LOGOS.of(((window.hadaMe || {}).branches || [])[b.i].id) })), cur: BRANCH.cur(), all: BRANCH.isAll(), noInfo: !R.see("설정/학원정보") }) : "") + (S.prof ? profileMenu(me) : "") + (S.on ? onlineMenu(ONLINE.list()) : ""),
   } });
 }
 // 본문 자리의 화면: 메뉴가 바뀌면(또는 다시 들어오면) 새로 놓고, 같은 메뉴 안에서는 자리(줄 · 탭)만 알린다
 let view = null, viewKey = "";
+/* 틀이 여는 창(학원 정보 · 관 추가) = 지금 화면의 보조창에(대표 261227 "넷 다 옮겨줘") — 보조창이 없는 화면(홈 등)에서만 가운데 창 */
+const inPane = (H, open) => { if (!(view && view.pane && view.pane(H, open))) open({}); };
 const hist = (h) => { if (!h.undo !== !S.hist.undo || !h.redo !== !S.hist.redo) { S.hist = h; paint(); } };   /* 상단 바의 되돌리기 · 다시 실행 단추 */
 /* 화면을 떠나기 전: 저장 안 된 줄 · 칸이 있을 때만 한 번 되물음 → Promise(떠나도 됨) */
 const leave = () => { const n = view ? view.left() : 0; return n ? ask({ title: "저장 안 된 것이 " + n + "개 있습니다", sub: "이 화면을 떠나면 사라집니다", ok: "떠나기" }) : Promise.resolve(true); };
@@ -159,9 +168,9 @@ on(appEl, "click", "data-act", {
   rail: (t) => { const i = +t.dataset.i, f = fit(S); if (!S.wide || f.side) { S.wide = true; S.suser = true; } go(R.first(M()[i]), f.nar); },   /* 휴대폰 서랍은 열린 채 — PC처럼 하위 메뉴가 이어서 보임 */
   sub: (t) => go(R.subs(R.group(S.m))[+t.dataset.j].key),
   aca: () => { S.aca = !S.aca; if (S.aca) LOGOS.load(SRV.call); S.prof = S.on = false; paint(); }, acax: () => { S.aca = false; paint(); },
-  addbr: () => { const L = SPEC.across().flatMap((g) => g.menus).filter((m) => m.make).map((m) => screenOf(m, "", SPEC)).find((x) => x && x.adder); S.aca = false; paint(); if (L) L.adder.open({ home: document.body, at: appEl.querySelector('[data-act="aca"]'), notice: toast, done: () => toast(L.noun + "을 추가했습니다") }); },
+  addbr: () => { const L = SPEC.across().flatMap((g) => g.menus).filter((m) => m.make).map((m) => screenOf(m, "", SPEC)).find((x) => x && x.adder); S.aca = false; paint(); if (L) inPane({ title: L.adder.name || L.noun + " 추가" }, (b) => L.adder.open(Object.assign({ home: document.body, at: appEl.querySelector('[data-act="aca"]'), notice: toast, done: () => toast(L.noun + "을 추가했습니다") }, b))); },
   brinfo: () => go("설정/학원정보"),
-  acainfo: () => { S.aca = false; paint(); ACA.open({ home: document.body, at: appEl.querySelector('[data-act="aca"]'), notice: toast }); },
+  acainfo: () => { S.aca = false; paint(); inPane({ title: "학원 정보", sub: "모든 관에 똑같이 보입니다" }, (b) => ACA.open(Object.assign({ home: document.body, at: appEl.querySelector('[data-act="aca"]'), notice: toast }, b))); },
   br: (t) => { S.aca = false; S.drawer = false; leave().then((ok) => { if (ok) switchBr(+t.dataset.v); else paint(); }); },
   find: () => { S.aca = S.prof = S.on = false; paint(); FIND.open(); }, online: () => { S.on = !S.on; S.aca = S.prof = false; paint(); }, onlinex: () => { S.on = false; paint(); },
   prof: () => { S.prof = !S.prof; S.aca = S.on = false; paint(); }, profx: () => { S.prof = false; paint(); },

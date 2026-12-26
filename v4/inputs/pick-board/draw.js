@@ -48,6 +48,8 @@ export const pickCss = css`
 .pk.tight .av-n{position:absolute;width:var(--크기-1);height:var(--크기-1);overflow:hidden;clip-path:inset(50%)}
 .pk.tight .av-p:has(+.av-p){margin-right:var(--간격-붙임)}   /* 사람이 여럿이라 한 줄에 다 안 들어가면 동그라미만(대표 261225) — 이름은 올리면 보임, 고르는 동안은 이름 */
 .sz-m .pk-link,.pk-row .pk-link{white-space:normal;overflow-wrap:anywhere}
+.pk-pic{position:absolute;left:100%;top:0;margin-left:var(--간격-붙임);width:var(--크기-120);height:auto;border-radius:var(--모서리-4);box-shadow:var(--그림자-팝오버);background:var(--회색-1)}
+.pk-pic[hidden]{display:none}
 .pk-pop{line-height:1.5;box-sizing:border-box;min-width:var(--pop-w);width:max-content;max-width:var(--크기-320);max-height:var(--크기-320);display:flex;flex-direction:column;gap:var(--간격-붙임);padding:var(--간격-붙임);background:var(--회색-1);border-radius:var(--모서리-4);box-shadow:var(--그림자-팝오버);font-size:var(--글자꼴-본문-크기);font-weight:var(--글자꼴-본문-굵기);color:var(--회색-9);cursor:default}
 .pk-find{flex:none;box-sizing:border-box;width:100%;height:var(--크기-32);margin:0;padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-4);outline:none;background:var(--바탕-종이);font:inherit;color:var(--회색-9);caret-color:var(--강조)}
 .pk-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:var(--간격-붙임)}
@@ -109,6 +111,8 @@ function one(p, ln) {
 }
 const many = (picked, link, notes) => picked.map((p, i) => one(p, link ? i : null) + (notes && notes[p.t] ? '<span class="pk-note">' + esc(notes[p.t]) + "</span>" : "")).join("");   /* link = 누르면 갈 자료가 있는 열(밑줄 · 몇째 이름인지) */
 /* 닫힌 모습은 고른 값만 있으면 됨 — 목록 전체를 다듬거나 고치는 길(edit)을 만들지 않음 */
+/* 값 여럿을 고르기와 같은 꼴로 — 고르기가 아닌 칸(비율 색 규칙)이 같은 점 · 칩을 씀. L = [{ t, c 색 이름('없음' = 글만), dot 상태처럼 점 + 글자 }], sep = 사이 글 */
+export function chips(L, sep) { style(pickCss); return L.map((p) => one(p)).join(sep ? '<span class="pk-t">' + esc(sep) + "</span>" : ""); }
 export function pickCell(o, v) { style(faceCss); style(pickCss); return many(L.faces(o || {}, list(o || {}), v), o && o.link, o && o.notes); }
 
 export const pickSay = (o, v) => L.view(state(o, v)).text;
@@ -129,6 +133,7 @@ export function pickInput(host, o, cb) {
   /* 사람들이 한 줄을 넘는가 — 이름을 모두 놓아 보고 정함 */
   function fit() { const P = o.size === "칸" ? [] : [...box.querySelectorAll(".pk-vals>.av-p")]; box.classList.remove("tight"); const on = P.length > 1 && !s.open && P[P.length - 1].offsetTop > P[0].offsetTop; box.classList.toggle("tight", on); P.forEach((p) => { if (on) p.title = p.textContent.slice(p.firstChild.textContent.length); else p.removeAttribute("title"); }); }
   let wide = 0; const sizes = new ResizeObserver(() => { if (box.clientWidth !== wide) { wide = box.clientWidth; fit(); } });
+  let PICS = new Map(), picEl = null, picAt = ""; const hidePic = () => { picAt = ""; if (picEl) picEl.hidden = true; };
   function rowHtml(r) {
     const mk = r.type === "add" || r.type === "make";
     return (r.head ? '<div class="pk-hd" role="presentation"' + (r.group ? ' data-g="' + esc(r.head) + '"' : "") + ">" + esc(r.head) + "</div>" : "")
@@ -148,7 +153,7 @@ export function pickInput(host, o, cb) {
     box.innerHTML = '<span class="pk-vals">' + (v.picked.length ? many(v.picked, o.link) : '<span class="pk-ph">' + esc(o.ph || "") + "</span>") + "</span>"
       + (v.open ? '<span class="pk-ic">' + icon("down", IC) + "</span>" : sel && v.icon ? '<span class="pk-ic" title="' + esc(v.iconTitle) + '">' + icon(v.icon === "계산" ? "calc" : "lock", IC) + "</span>" : "");
     if (box.isConnected) fit();
-    if (!v.open) { if (pop) { pop.remove(); pop = findEl = listEl = tail = menu = nameEl = null; } return; }
+    if (!v.open) { if (pop) { pop.remove(); pop = findEl = listEl = tail = menu = nameEl = picEl = null; } return; }
     if (!pop) {
       since = performance.now(); pop = document.createElement("div"); pop.className = "pk-pop" + (o.flat ? " flat" : "");
       pop.innerHTML = '<input class="pk-find" type="text" autocomplete="off" spellcheck="false" aria-label="찾기"><div class="pk-list" role="listbox"></div><div class="pk-cnt" role="status"></div>';
@@ -161,11 +166,15 @@ export function pickInput(host, o, cb) {
       findEl.addEventListener("compositionend", () => step({ type: "input", text: findEl.value }));
       findEl.addEventListener("keydown", key); findEl.addEventListener("focusout", out);
       listEl.addEventListener("pointerdown", drag);
+      /* 줄에 마우스를 올리면 그 줄의 그림(교재 표지)을 창 옆에 — 이름이 비슷한 것을 가려 고르게(대표 261227) */
+      listEl.addEventListener("mouseover", (e) => { const r = e.target.closest(".pk-row"), f = r && PICS.get(r.dataset.pk); if (!f) return void hidePic(); const my = (picAt = r.dataset.pk); Promise.resolve(f()).then((url) => { if (picAt !== my || !url || !pop) return; if (!picEl) { picEl = document.createElement("img"); picEl.className = "pk-pic"; picEl.alt = ""; pop.appendChild(picEl); } picEl.src = url; picEl.hidden = false; }); });
+      listEl.addEventListener("mouseleave", hidePic);
       host.appendChild(pop);
     }
     pop.classList.toggle("ed", v.edit);
     findEl.hidden = !v.find.on; findEl.placeholder = v.find.ph;
     if (document.activeElement !== findEl && findEl.value !== v.find.text) findEl.value = v.find.text;   /* 찾기 칸에서 치는 동안은 다시 쓰지 않음(한글 조합) */
+    PICS = new Map(v.rows.filter((r) => r.pic).map((r) => [r.key, r.pic]));
     listEl.innerHTML = v.rows.map(rowHtml).join("") + (v.none.on ? '<div class="pk-none">' + esc(v.none.text) + "</div>" : "");
     tail.hidden = !v.count; tail.textContent = v.count;
     if (!o.flat) place(host, pop); paintMenu(v.menu);
@@ -230,6 +239,7 @@ export function pickInput(host, o, cb) {
     for (const f of fx) {
       if (f.t === "save") say({ t: "save", v: join(f.v) });
       else if (f.t === "close") shut = true;
+      else if (f.t === "go") o.go(f.v);
       else if (f.t === "focus") { if (f.to === "find") { if (findEl && !composing) findEl.focus({ preventScroll: true }); } else back = true; }
       else if (f.t === "next" || f.t === "prev") go = f.t;
       else if (f.t === "see") see(f.key);

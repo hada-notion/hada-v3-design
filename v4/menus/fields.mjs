@@ -50,7 +50,7 @@ function fixed(opts, many, tone = [], dot, blank) {
 const STAFF = "직원/직원 목록", isWho = (f) => ["작성자", "쓴사람"].includes(f.key) || f.link === STAFF || f.pick === "직원목록";
 /* 이음 표에 따로 저장하는 칸(rel) → [이 줄의 id 칸, 이은 것의 id 칸] */
 const TIE = { record_students: ["record_id", "student_id"] }, tieOf = (f) => TIE[f.rel] && { t: f.rel, own: TIE[f.rel][0], to: TIE[f.rel][1] };
-const PASS = ["c", "at", "max", "lock", "when", "sub", "pair", "ex", "sets", "clears", "open", "rest", "once", "solo", "split", "heads", "doc"];   /* solo { is, say } = 한 줄만 가질 수 있는 값(원장): 다른 줄에 고르면 앞 줄은 비워지고, 가진 줄은 직접 못 바꿈 · split = 다른 칸에 따라 갈리는 선택지(학생의 날짜 앞뒤 · 위 분류 — server-list.js narrow) · heads = 저장하지 않고 그 칸(세부)에서 읽는 분류 · rest = 묶음 머리에서 한꺼번에 누르면 빈 줄만 채움(출결 — 이미 적은 지각 · 결석을 덮지 않음) · once { 글 } = 추가할 때만 고름(저장된 줄에서는 이 글로 알림) · open = 누르면 서버에 물어 새 창으로 여는 칸(보고서 링크 — server-list.js linksOf) · ex = 빈 값일 때 흐리게 보일 글(정보 줄 · 추가 창 — 대표 261224) · sub = 이 값은 그 딸린 목록에서 고침(표에서 열면 보조창의 그 목록으로) */
+const PASS = ["c", "at", "max", "lock", "via" /* 내려온 값(잠긴 칸)에서 고칠 수 있는 자료로 가는 이음 칸 이름 — 서버 menu-base.mjs withVia */, "when", "sub", "pair", "ex", "sets", "clears", "open", "rest", "once", "solo", "split", "heads", "doc", "rate"];   /* solo { is, say } = 한 줄만 가질 수 있는 값(원장): 다른 줄에 고르면 앞 줄은 비워지고, 가진 줄은 직접 못 바꿈 · split = 다른 칸에 따라 갈리는 선택지(학생의 날짜 앞뒤 · 위 분류 — server-list.js narrow) · heads = 저장하지 않고 그 칸(세부)에서 읽는 분류 · rest = 묶음 머리에서 한꺼번에 누르면 빈 줄만 채움(출결 — 이미 적은 지각 · 결석을 덮지 않음) · once { 글 } = 추가할 때만 고름(저장된 줄에서는 이 글로 알림) · open = 누르면 서버에 물어 새 창으로 여는 칸(보고서 링크 — server-list.js linksOf) · ex = 빈 값일 때 흐리게 보일 글(정보 줄 · 추가 창 — 대표 261224) · sub = 이 값은 그 딸린 목록에서 고침(표에서 열면 보조창의 그 목록으로) */
 export function columns(m, o) {
   const out = {}, more = o.more || {}, lead = headKey(m);
   seen(m.fields).forEach((f0) => {

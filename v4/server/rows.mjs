@@ -206,6 +206,9 @@ export function serverRows(call, o) {
     warm,
     read, save, add, sync: (rows) => line(() => again(rows)), preview, trash, restore, run, rowOf: keyOf, rows: () => [...raw.keys()].filter((row) => !gone.has(row)),
     val: (row, col) => { const r = D.get(row); return r && r[col] != null ? r[col] : o.cols[col] ? "" : cellText((raw.get(row) || {})[col]); },
+    /* 편집 모드에서 모아 두는 값: show = 보이는 값만 바꿈(서버로 안 보냄) · unshow(칸들, 되돌림) = 그만 붙듦(되돌림이면 서버 값으로) */
+    show(list) { list.forEach((x) => { const k = at(x.row, x.col); pend.set(k, (pend.get(k) || 0) + 1); if (D.has(x.row)) D.get(x.row)[x.col] = even(x.col, x.v); }); },
+    unshow(list, revert) { list.forEach((x) => { const k = at(x.row, x.col), m = (pend.get(k) || 1) - 1; if (m) pend.set(k, m); else pend.delete(k); if (revert && D.has(x.row) && S.has(x.row)) D.get(x.row)[x.col] = S.get(x.row)[x.col]; }); },
     cell: (row, name) => (raw.get(row) || {})[name], busy: (row, col) => pend.has(at(row, col)),
     /* 서버가 그 칸의 값 이름을 바꿈(옵션 이름): 그 값을 쓰는 줄의 글자를 같이 바꾸고 다시 그리게 함. 색 · 순서만 바뀌었으면 다시 그리기만 */
     swap(col, from, to) { const R = [...D.keys()].filter((row) => from != null && S.get(row)[col] === from); if (from !== to) R.forEach((row) => { const C = (raw.get(row) || {})[col]; if (D.get(row)[col] === from) D.get(row)[col] = to; S.get(row)[col] = to; if (C) { C.v = to; delete C.text; } }); eyes.forEach((f) => f(R)); },

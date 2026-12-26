@@ -87,6 +87,11 @@ export const tableCss = css`
 .tb-ring{position:absolute;left:0;top:0;box-sizing:border-box;pointer-events:none}
 .tbx:not(.down) .tb-hr:not(:has(.mn))~.tb-body:has([data-ri="0"] .pr){z-index:var(--층-겹침-위)}   /* 첫 줄에 있는 직원의 얼굴이 머리 줄에 가리지 않게 — 굴리면 다시 머리 줄 아래로 */
 .tb-ring.many::before{content:"";position:absolute;inset:var(--칸선);box-shadow:inset 0 0 0 var(--선-1) var(--강조)}
+.tb-c{cursor:default}   /* 커서 = 그 칸에서 지금 할 수 있는 일(대표 261227 "커서로 제대로 표기") — 화살표: 아무것도 안 됨 · 글 커서: 글을 적음 · 손가락: 고르기(드롭다운 · 체크 · 날짜)와 누르면 다른 곳으로 가는 것 */
+.tb-c.lead,.tb-c.go,.tb-c [data-ln]{cursor:pointer}
+:root[data-mode="edit"] .tb-c.can,.tb-c.can.qk{cursor:pointer}   /* 고르기 · 체크 · 날짜 = 눌러서 고름 */
+:root[data-mode="edit"] .tb-c.can.tx,.tb-c.can.qk.tx{cursor:text}   /* 글을 적는 칸 */
+:root[data-mode="edit"] .tb-c.via{cursor:pointer}
 .tb-fh{position:absolute;right:calc(var(--간격-6) * -1);bottom:calc(var(--간격-6) * -1);width:var(--간격-12);height:var(--간격-12);box-sizing:border-box;background:var(--강조);border:var(--선-굵게) solid var(--회색-1);border-radius:var(--모서리-둥근);cursor:crosshair;pointer-events:auto}
 `;
 const ROW_H = N["간격-칸여백"] * 2 + N["줄-21"];   /* 줄 높이(값 이름으로 셈 — 모양 글의 줄 높이와 같은 식) */
@@ -97,7 +102,7 @@ const DRAG_MIN = 4, COL_MIN = 3, AGAIN_RS = 450, EDGE = 56, EDGE_STEP = 18, SETT
 export function table(box, o) {
   style(tableCss); style(menuCss);
   o = o || {};
-  const meta = {}; (o.cols || []).forEach((c) => { meta[c.key] = { label: c.label == null ? c.key : c.label, align: c.align || "", lead: !!c.lead }; });
+  const meta = {}; (o.cols || []).forEach((c) => { meta[c.key] = { label: c.label == null ? c.key : c.label, align: c.align || "", lead: !!c.lead, quick: !!c.quick, via: !!c.via, typed: !!c.typed, sub: !!c.sub }; });
   let s = L.init({ rows: o.rows, cols: o.cols, sel: o.sel, multiCol: o.multiCol, linkGo: o.linkGo, leadAside: o.leadAside, rowH: ROW_H });
   let V = null, edit = null, noClick = false, cd = null, lastRs = null, raf = 0, headSig = "", noneSig = "", sumSig = "", hm = null, away = null;   /* hm = 메뉴가 열린 열 */
   const keys = o.keys || null, rowEls = new Map();
@@ -138,7 +143,7 @@ export function table(box, o) {
       if (cw.on && ci >= np && ci < a) { if (ci === np) h += '<span class="tb-gap" style="--w:' + (a - np) + '"></span>'; continue; }
       const c = v.cols[ci], m = meta[c.key], q = L.cellAt(v, ri, ci), many = !!q.edge, first = !!R && ri === R.r0 && ci === R.c0;
       const g = q.g, gc = !g ? "" : (g.open ? (g.act ? " ga" : " gx") : (g.first ? " gf" : " gh")) + (g.line === "row" ? "" : g.line === "thin" ? " gm gn" : " gm");   /* 묶은 열 칸: 묶음 첫 줄에만 값 · 묶음 안에는 가로선 없음 · 보조창에 연 줄의 묶음은 줄마다 펼침 */
-      const cls = "tb-c" + gc + (c.pinned ? " pin" : "") + (c.lastPinned ? " pinl" : "") + (m.align === "오른쪽" ? " right" : "") + (m.lead ? " lead" : "") + (c.ro ? "" : " can")   /* can = 고칠 수 있는 칸(작동 층의 열 값 ro) — 올림 바탕은 이 칸에만 */
+      const cls = "tb-c" + gc + (c.pinned ? " pin" : "") + (c.lastPinned ? " pinl" : "") + (m.align === "오른쪽" ? " right" : "") + (m.lead ? " lead" : "") + (m.sub ? " go" /* 딸린 목록에서 고치는 칸 = 누르면 보조창의 그 목록으로 */ : c.ro ? (m.via ? " via" : "") : " can" + (m.quick ? " qk" : "") + (m.typed ? " tx" : ""))   /* can = 고칠 수 있는 칸(작동 층의 열 값 ro) — 올림 바탕은 이 칸에만 */
         + (q.sel && !many && v.selBg ? " sel" : "") + (many ? " rg" + (q.sel ? " rga" : "") : "") + (first ? " r0" : "");
       /* 범위 테두리 · 채우기 손잡이는 범위 첫 칸에 얹은 상자 하나(그 칸과 같이 굴러가고, 고정 열이면 같이 붙음) */
       const ring = first && (many || v.handle) ? '<span class="tb-ring' + (many ? " many" : "") + '" data-ring="' + (R.r1 - R.r0) + "x" + (R.c1 - R.c0) + '">' + (v.handle ? '<span class="tb-fh" data-fh="1"></span>' : "") + "</span>" : "";

@@ -32,8 +32,8 @@ export function academyInfo(call) {
     name: () => (known ? V.name : was.name || ""), logo: face, none: () => (known ? !V.logo : was.path === ""), read, watch: (f) => eyes.push(f),
     async open(o) {
       if (!known) await read(); if (!known) return o.notice("학원 정보를 읽지 못했습니다"); if (win) win.close();
-      win = subWin(o.home, { title: "학원 정보", note: "모든 관에 똑같이 보입니다", rows: ROWS.map((r) => (r.key === "logo" ? Object.assign({ up: (f) => PH.up("학원", "logo", f) }, r) : r)), value: (k) => (k === "logo" ? logo() : V[k]), save: (k, v) => save(k, v, o.notice), notice: o.notice, over: () => { win = null; } });
-      win.at(o.at);
+      win = subWin(o.home, { title: "학원 정보", note: o.flat ? "" : "모든 관에 똑같이 보입니다", flat: o.flat, rows: ROWS.map((r) => (r.key === "logo" ? Object.assign({ up: (f) => PH.up("학원", "logo", f) }, r) : r)), value: (k) => (k === "logo" ? logo() : V[k]), save: (k, v) => save(k, v, o.notice), notice: o.notice, over: () => { win = null; if (o.over) o.over(); } });
+      win.at(o.at); return win;
     },
   };
 }

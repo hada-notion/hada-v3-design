@@ -31,5 +31,5 @@ export async function addWin(home, from, o) {
 export async function editWin(home, from, o) {
   const F = o.form, cols = await read(o); if (!cols || !from.isConnected) return null;
   const drop = async () => { let r = await F.trash([o.row]); if (r.ask && (await ask(r.ask))) r = await F.trash([o.row], true); else if (r.ask) return; if (!r.ok) return o.notice(r.why); o.notice(F.drop.done); o.gone(); };
-  const w = subWin(home, { title: F.noun + " 고치기", rows: cols.map((c) => (c.split ? Object.assign({}, c, F.narrow(o.row, c.key, (k) => F.value(o.row, k))) : c)), shows: (c) => fits(F, c, (k) => F.value(o.row, k)), value: (k) => F.value(o.row, k), save: (k, v) => F.save([{ row: o.row, col: k, v }]).then((r) => { if (!r.ok) o.notice(r.why); w.refresh(); o.done(); }), notice: o.notice, over() {}, drop }); w.at(from); return w;
+  const w = subWin(home, { title: F.noun + " 고치기", flat: o.flat, rows: cols.map((c) => (c.split ? Object.assign({}, c, F.narrow(o.row, c.key, (k) => F.value(o.row, k))) : c)), shows: (c) => fits(F, c, (k) => F.value(o.row, k)), value: (k) => F.value(o.row, k), save: (k, v) => F.save([{ row: o.row, col: k, v }]).then((r) => { if (!r.ok) o.notice(r.why); w.refresh(); o.done(); }), notice: o.notice, over: o.over || (() => {}), drop }); w.at(from); return w;
 }

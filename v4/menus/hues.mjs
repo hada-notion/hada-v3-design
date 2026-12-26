@@ -19,7 +19,7 @@ export function hues(o) {
   const of = (view, at) => at("색") || (VIA[view] && VIA[view](at)) || "";
   /* 그림(대표 261224): 클래스 = 자기 아이콘 → 그 영역의 아이콘 · 수강 · 시간표 · 수업 = 그 클래스의 것(여럿이면 없음). 비면 "" — 부르는 쪽이 메뉴 아이콘을 씀 */
   const artBy = (view, id) => { const x = id && o.all(view).find((y) => y.row === id); return x ? art(view, (k) => o.at(x, k)) : ""; }, ofClass = (at) => { const L = (at("클래스ids") || at("클래스id")).replace(/[{}\s]/g, "").split(",").filter(Boolean); return L.length === 1 ? artBy(CLASS, L[0]) : ""; };
-  const ART = { [AREA]: (at) => glyph(at("아이콘")), [CLASS]: (at) => glyph(at("아이콘")) || artBy(AREA, at("영역id")), [ENROLL]: ofClass, "시간표목록": ofClass, "수업목록": ofClass }, art = (view, at) => (ART[view] ? ART[view](at) : "");
+  const ART = { [BOOK]: (at) => (at("종류") === "프로그램" ? glyph(at("아이콘")) || glyph("star") : glyph("book")) /* 교재 = 책 · 프로그램 = 고른 아이콘, 안 골랐으면 별(대표 261227) */, [AREA]: (at) => glyph(at("아이콘")), [CLASS]: (at) => glyph(at("아이콘")) || artBy(AREA, at("영역id")), [ENROLL]: ofClass, "시간표목록": ofClass, "수업목록": ofClass }, art = (view, at) => (ART[view] ? ART[view](at) : "");
   return { of, by, art, artBy };
 }
 const OWN = ["학생목록", STAFF, "학교목록", CLASS, BOOK, ENROLL];

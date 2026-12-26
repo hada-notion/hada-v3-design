@@ -22,6 +22,7 @@ import { dayClick } from "./day-click.js";
 import { isToday, lookDigit, lookWheel } from "./look-keys.js";
 import { morePop } from "./more-pop.js";
 import { plain } from "./plain.js";
+import { MODE } from "../info/mode.mjs";
 
 const partCss = css`
 .pn.cp{overflow:hidden}
@@ -43,10 +44,10 @@ const partCss = css`
 export function calPart(box, o) {
   [spanCss, calCss, partCss].forEach(style); box.classList.add("cp");
   let L = lookOf(o.kind), was = null, flat = false; const GROUP = [WEEK, MONTH].includes(o.kind), today = () => ymd(new Date()); let own = o.start || today(), E = [];
-  const day = () => (o.day ? o.day() : own), nav = () => { const s = frame(L, own); return o.day ? "" : spanNav({ unit: s.unit, label: s.label }); };
+  const day = () => (o.day ? o.day() : own), nav = () => { if (o.day) return ""; const s = frame(L, own), h = spanNav({ unit: s.unit, label: s.label }); if (o.navTo) { o.navTo(h); return ""; } return h; };   /* navTo = 기간 넘기기를 본문이 아니라 부르는 쪽(머리의 도구 자리)에 놓음 */
   /* 한 칸에 들어가는 줄 수 = 남은 높이를 주로 나눔(마지막 줄은 낮은 '+n개'). 칸이 낮으면 날짜 줄도 낮춤(low) */
   function fit() {
-    const h = (box.clientHeight - (o.day ? 0 : N["크기-44"]) - N["크기-36"]) / monthWeeks(day(), L.wk, L.md).length, low = h < N["크기-80"], gap = N[low ? "간격-2" : "간격-붙임"], one = N[low ? "크기-20" : "크기-26"]; box.classList.toggle("low", low);
+    const h = (box.clientHeight - (o.day || o.navTo ? 0 : N["크기-44"]) - N["크기-36"]) / monthWeeks(day(), L.wk, L.md).length, low = h < N["크기-80"], gap = N[low ? "간격-2" : "간격-붙임"], one = N[low ? "크기-20" : "크기-26"]; box.classList.toggle("low", low);
     return Math.max(1, Math.floor((h - N[low ? "크기-24" : "크기-32"] + one - N["크기-20"] + gap) / (one + gap)));
   }
   /* 빈 칸이 없는 보기(일정목록 · 연간 · 주간 「표」)는 끝에 「+ 추가」. 빈 칸이 있는 보기는 그 칸에서 */
@@ -79,7 +80,7 @@ export function calPart(box, o) {
     const v = lookDigit(e, L); if (v && !(o.free && v.wd === 1)) { e.preventDefault(); o.shape(v); }
   };
   const unwheel = o.shape && lookWheel(box, () => L, o.shape); if (o.shape) window.addEventListener("keydown", digits);
-  DRAG = o.drag && GROUP ? dragOn(box, { find: (id, day) => (flat ? null : E.find((e) => e.id === id && e.from === day && e.grab)) || null, gap: () => L.gap, makes: () => !flat && o.drag.makes(), move: o.drag.move, make: o.drag.make, over() {} }) : null;
+  DRAG = o.drag && GROUP ? dragOn(box, { find: (id, day) => (flat || !MODE.on() ? null : E.find((e) => e.id === id && e.from === day && e.grab)) || null, gap: () => L.gap, makes: () => !flat && o.drag.makes(), move: o.drag.move, make: o.drag.make, over() {} }) : null;
   const V = plain(box, Object.assign({}, o, { name: o.kind, groupMax: +GROUP, draw: html, top, after })), size = new ResizeObserver(() => V.redraw()); size.observe(box);
-  return Object.assign({}, V, { destroy() { if (DRAG) DRAG.destroy(); size.disconnect(); TIP.off(); POP.destroy(); if (undayed) undayed(); if (unwheel) unwheel(); window.removeEventListener("keydown", digits); box.removeEventListener("click", first, true); V.destroy(); } });
+  return Object.assign({}, V, { span: (n) => PG.span({ dataset: { d: n } }), destroy() { if (DRAG) DRAG.destroy(); size.disconnect(); TIP.off(); POP.destroy(); if (undayed) undayed(); if (unwheel) unwheel(); window.removeEventListener("keydown", digits); box.removeEventListener("click", first, true); V.destroy(); } });
 }

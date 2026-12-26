@@ -10,7 +10,7 @@ const OLD = { '설정/메뉴얼': '매뉴얼', '라이브러리/과정': '교재
 export function routes(menus) {
   const group = (key) => menus().find((g) => g.menus.some((m) => m.key === key));
   const see = (key) => { const g = group(key); return !!g && !ROLE.hides(g.key, key.slice(g.key.length + 1)); };
-  const subs = (g) => (g ? g.menus.filter((m) => see(m.key)) : []), first = (g) => (subs(g)[0] || (g && g.menus[0]) || { key: '' }).key;
+  const subs = (g) => (g ? g.menus.filter((m) => !m.inner /* inner = 메뉴 줄에는 없고 줄을 눌러서만 들어가는 메뉴(학습기록 묶음) */ && see(m.key)) : []), first = (g) => (subs(g)[0] || (g && g.menus[0]) || { key: '' }).key;
   return {
     group, see, subs, first, home: () => first(menus()[0]),
     of(hash) {
