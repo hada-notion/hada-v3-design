@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { fold, bundle, clock, hourSpan, hoursAt, lanes, minutes, monthWeeks, onDay, split, weekOf } from "./logic.mjs";
 import { clean, digit, frame, turn, walk, zoom } from "./look.mjs";
 import { card, columns, groupKeys, propName, ranked, sift, toolChips, valueOf } from "./props.mjs";
-import { WHOLE, crewOf, painter, tints, editor, events, homes, needs, subsOf, tones, tops, withClasses } from "./source.mjs";
+import { WHOLE, crewOf, painter, tints, editor, events, homes, namedIn, needs, subsOf, tones, tops, withClasses } from "./source.mjs";
 import { optionLists } from "../server/options.mjs";
 import { homeOf } from "../menus/fields.mjs";
 
@@ -38,7 +38,10 @@ const all = (kind, t, id, o) => Object.assign({ kind, date: "2026-12-22", end: n
 test("통합일정: 분류는 줄이 온 표로 · 학원 · 업무와 세부 · 시각은 같이 읽은 목록으로 · 아직 줄이 없는 회차", () => {
   const m = { key: WHOLE, view: "통합캘린더", chips: ["학원", "업무", "근무", "학생", "학사", "수업", "재무", "발송"] }; assert.deepEqual(homes(m), []);
   assert.deepEqual(needs(), ["옵션항목", "통합캘린더", "시간표목록", "클래스목록", "영역목록", "시즌목록", "일정목록", "학사일정목록", "수업목록", "근무목록"]);
-  assert.deepEqual([needs(["학원", "업무", "학사"]), needs(["수업"]), needs([])].map((L) => ["시간표목록", "수업목록"].filter((v) => L.includes(v)).length), [0, 2, 2]);   /* 수업이 안 보이면 무거운 둘은 읽지 않음 */
+  assert.deepEqual([needs(["학원", "업무", "학사"]), needs(["수업"]), needs([])].map((L) => ["시간표목록", "수업목록"].filter((v) => L.includes(v)).length), [0, 2, 2]);
+  /* 분류마다만 쓰는 목록은 그 분류가 보일 때만 · 이 메뉴의 목록은 늘 */
+  const only = (tops, own) => ["일정목록", "학사일정목록", "근무목록"].filter((v) => needs(tops, own).includes(v)); assert.deepEqual([only(["수업"]), only(["업무"]), only(["학사", "근무"]), only(["수업"], "근무목록"), only([]).length], [[], ["일정목록"], ["학사일정목록", "근무목록"], ["근무목록"], 3]);
+  assert.deepEqual([namedIn(["수업"]), namedIn(["학생"]), namedIn(["재무", "수업"]), namedIn([])], [false, true, true, true]);   /* 수업이 안 보이면 무거운 둘은 읽지 않음 */
   const got = { "옵션항목": OPT, "일정목록": rows([{ row: "e1", 제목: "회의", 구분: "직원 회의", 날짜: "2026-12-22", 시작시각: "10:00:00", 끝시각: "11:00:00" }]), "학사일정목록": { ok: false }, "통합캘린더": { ok: true, rows: [all("일정", "events", "e1"), all("학사일정", "school_events", "k1", { end: "2026-12-24" }), all("수강 종료", "enrollments", "n1"), all("결제", "cash_entries", "c1"), all("수업", "timetables", "t1", { planned: true, extra: { start_time: "16:00:00", end_time: "19:00:00" } }), all("모름", "nowhere", "z")] } };
   const slot = (v) => events(m, Object.assign({}, got, { "시간표목록": rows([{ row: "t1", 보강시간: v, 강사: "예시 강사 가", 강의실: "예시 1강의실", 클래스: "예시 A" }]) }), O).find((e) => e.src.id === "t1"); assert.deepEqual([slot("true").made, slot("false").made, slot("true").sub, slot("true").sum, slot("false").sum, slot("true").info.담당], ["보강", "정규", "예시 A", "보강 · 예시 강사 가 · 예시 1강의실", "예시 강사 가 · 예시 1강의실", "예시 강사 가"]);   /* 앞으로의 수업도 정규 · 보강(대표 261224) */
   /* 제목이 학생 이름인 일정 = 흐린 글 앞에 학교 학년(학생 목록을 읽은 때만 · 제목이 이름과 다르면 그대로) */

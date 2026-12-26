@@ -15,7 +15,7 @@ import { CREW, STAFF, rosterOf } from "../cal/roster.mjs";
 import { AGENDA, MONTH, ROW_MAX, VIEWS, WEEK, YEAR, YEAR_MAX, clean, frame, isTable, parts, rowName, turn, walk } from "../cal/look.mjs";
 import { card, columns, kind, ranked, sift, toolChips, valueOf } from "../cal/props.mjs";
 import { tipOn } from "../cal/tip.js";
-import { CREW_LIST, ONCE, PEOPLE, STUDENTS, TAG, TOP, WHOLE, artOf, crewOf, editor, events, homes, lessonIn, needs, seats, studentsOf, subList, subsOf, tints, tones, painter, tops, withClasses } from "../cal/source.mjs";
+import { CREW_LIST, ONCE, PEOPLE, STUDENTS, TAG, TOP, WHOLE, artOf, crewOf, editor, events, homes, namedIn, needs, seats, studentsOf, subList, subsOf, tints, tones, painter, tops, withClasses } from "../cal/source.mjs";
 import { weekTable } from "../cal/week-table.js";
 import { agendaHtml, band, tall, calCss, capOf, dayName, hourPos, listHtml, monthHtml, weekHtml, yearHtml } from "../cal/draw.js";
 import { findInput } from "../inputs/find/draw.js";
@@ -76,15 +76,17 @@ export function calView(host, spec, env) {
   const today = () => ymd(new Date()), look = () => now.look, groups = () => [WEEK, MONTH].includes(look().cal), term = () => frame(now.look, now.day);
   const range = () => { const s = term(); return look().cal === YEAR ? { from: s.from, to: s.to } : { from: span("week", s.from).from, to: span("week", s.to).to }; };
   const crew = () => m.table === CREW && isTable(look()) && look().row === "담당", WHO = ((m.fields || []).find((f) => f.key === "담당") || { name: "직원" }).name;   /* 직원별 근무 = 적힌 것이 없는 직원 · 날도 보임 */
-  const need = () => JSON.stringify([range(), crew(), lessonIn(now.top)]);   /* 이미 읽은 것과 다르면 다시 읽음 */
+  /* 읽을 보기 = 보이는 분류의 것만(이미 더 넓게 읽었으면 그대로 — 분류를 끌 때 다시 읽지 않게) */
+  let wide = []; const wants = () => { const N = needs(now.top, m.view).concat(crew() ? STAFF : [CREW_LIST], LIKE.some((x) => x.from) ? STUDENTS : [], namedIn(now.top) ? PEOPLE : []); return N.every((v) => wide.includes(v)) ? wide : N; };
+  const need = () => JSON.stringify([range(), crew(), wants()]);   /* 이미 읽은 것과 다르면 다시 읽음 */
   let have = ""; const waits = () => need() !== have;   /* have = 답이 온 것. 다르면 아직 불러오는 중 — 빈 달력을 「일정 없음」으로 읽지 않게 */
   /* 긴 기간(연간 · 앞뒤 석 달 찾기)은 나눠 읽어 이음. 두 조각에 걸친 일정은 한 번만 */
   function fetchAll(r) {
     const branch = (window.hadaMe.branches[BRANCH.cur()] || {}).id, ask = (q) => SRV.call(Object.assign({ op: "slice" }, q)).then((x) => x || {}, () => ({ ok: false, why: "net" }));
-    return Promise.all(needs(now.top).concat(crew() ? STAFF : [CREW_LIST], LIKE.some((x) => x.from) ? STUDENTS : [], PEOPLE).map((name) => (name === "옵션항목" || ONCE.concat(STAFF, STUDENTS, PEOPLE).includes(name) ? ask(name === "옵션항목" ? { name } : { name, branch }) : Promise.all(pieces(r).map((range) => ask({ name, range, month: range.from.slice(0, 7), branch }))).then((A) => A.find((x) => !x.ok) || (A.length > 1 ? Object.assign({}, A[0], { rows: once(A.flatMap((x) => x.rows)) }) : A[0]))).then((x) => [name, x]))).then(Object.fromEntries);
+    return Promise.all(wants().map((name) => (name === "옵션항목" || ONCE.concat(STAFF, STUDENTS, PEOPLE).includes(name) ? ask(name === "옵션항목" ? { name } : { name, branch }) : Promise.all(pieces(r).map((range) => ask({ name, range, month: range.from.slice(0, 7), branch }))).then((A) => A.find((x) => !x.ok) || (A.length > 1 ? Object.assign({}, A[0], { rows: once(A.flatMap((x) => x.rows)) }) : A[0]))).then((x) => [name, x]))).then(Object.fromEntries);
   }
   function load() {
-    const n = ++seq; read = Date.now(); had = need();
+    const n = ++seq; read = Date.now(); wide = wants(); had = need();
     return fetchAll(range()).then((L) => {
       if (dead || n !== seq) return; const last = got["통합캘린더"], fail = !L["통합캘린더"].ok && have === had && last && last.ok; if (fail) return env.notice("일정을 다시 읽지 못했습니다 · " + say(L["통합캘린더"].why));   /* 보던 일정은 그대로 */ have = had; got = L; ITEMS.take(got["옵션항목"].ok ? got["옵션항목"].rows : []); ITEMS.learn(got); const main = got["통합캘린더"]; why = main.ok ? "" : say(main.why);
       E = main.ok ? events(m, got, ITEMS, at) : []; if (cur) cur = E.find((e) => e.id === cur.id) || E.find((e) => !e.plan && !cur.plan && e.src.t === cur.src.t && e.src.id === cur.src.id) || null; /* 날짜를 옮겨도 그 일정 */ draw(); if (asideOn()) aside();

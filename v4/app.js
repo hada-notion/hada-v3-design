@@ -57,7 +57,7 @@ const PREFS = viewPrefs(SRV.call);   /* 보기 설정 저장 자리 — 관에 �
 
 LOGOS.watch(() => { if (S.aca) paint(); });   /* 관마다 올린 로고 — 들어올 때 · 관 전환 메뉴를 열 때 읽음 */
 const NUM = badges({ call: SRV.call, menus: () => SPEC.menus(), branch: () => (BRANCH.isAll() ? "" : (((window.hadaMe || {}).branches || [])[BRANCH.cur()] || {}).id), paint: () => paint() });   /* 왼쪽 메뉴의 숫자 배지 */
-let later = 0; ["hada-srv-wrote", "hada-fresh"].forEach((n) => addEventListener(n, () => { clearTimeout(later); later = setTimeout(() => NUM.read(true), 600); }));   /* 저장했거나 목록이 바깥에서 달라짐 · 잇달아 오면 끝난 뒤 한 번 */
+let later = 0, sure = false; ["hada-srv-wrote", "hada-fresh"].forEach((n) => addEventListener(n, () => { sure = sure || n === "hada-srv-wrote"; clearTimeout(later); later = setTimeout(() => { const f = sure ? true : "soon"; sure = false; NUM.read(f); }, 600); }));   /* 저장했거나 목록이 바깥에서 달라짐 · 잇달아 오면 끝난 뒤 한 번 */
 
 /* 지금 접속한 사람 */
 const peers = () => { if (view && view.peers) view.peers(); }, SPOTS = spots(SRV.room, peers, (by) => ONLINE.list().some((p) => p.key === by && !p.me));   /* 같은 표를 보는 직원이 있는 칸 */

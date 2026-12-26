@@ -98,7 +98,7 @@ export function table(box, o) {
   style(tableCss); style(menuCss);
   o = o || {};
   const meta = {}; (o.cols || []).forEach((c) => { meta[c.key] = { label: c.label == null ? c.key : c.label, align: c.align || "", lead: !!c.lead }; });
-  let s = L.init({ rows: o.rows, cols: o.cols, sel: o.sel, multiCol: o.multiCol, linkGo: o.linkGo, rowH: ROW_H });
+  let s = L.init({ rows: o.rows, cols: o.cols, sel: o.sel, multiCol: o.multiCol, linkGo: o.linkGo, leadAside: o.leadAside, rowH: ROW_H });
   let V = null, edit = null, noClick = false, cd = null, lastRs = null, raf = 0, headSig = "", noneSig = "", sumSig = "", hm = null, away = null;   /* hm = 메뉴가 열린 열 */
   const keys = o.keys || null, rowEls = new Map();
   box.classList.add("tbx");   /* 상단바(.tb)와 이름이 겹치지 않게 */

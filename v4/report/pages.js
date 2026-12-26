@@ -9,6 +9,7 @@ import { lanes, monthWeeks } from "../cal/logic.mjs";
 import { docHtml } from "./doc.js";
 import { chart } from "./chart.js";
 import * as D from "./data.mjs";
+import { withUnit } from "../inputs/text/logic.mjs";
 import { bars, blank, feedTop, go, li, mark, nums, pager, pickTabs, post, say, score, sec, stateMark, stateWord, tone } from "./look.js";
 const head = (t, sub) => "<h1>" + esc(t) + '</h1><p class="rp-s1">' + esc(sub) + "</p>", RATE = [["출석률", "출석", "%"], ["과제이행률", "과제", "%"]];
 const isPhoto = (u) => typeof u === "string" && /^(https:\/\/|data:image\/)/.test(u), cover = (b) => '<span class="rp-cv">' + (isPhoto(b.cover) ? '<img src="' + esc(b.cover) + '" alt="">' : D.isProg(b) ? icon("star", 22, 1.8) : esc(b.title.slice(0, 2))) + "</span>";
@@ -100,7 +101,7 @@ async function bookData(C, cls) {
   const list = C.list(), last = D.rows(list, "", cls).filter((x) => x.cycle === "주간" || x.cycle === "월간").sort((a, b) => (a.to < b.to ? -1 : 1)).at(-1), weeks = D.rows(list, "주간", cls).slice(-8), done = D.rows(list, "수료", cls), got = await C.some([last, ...weeks, ...done].filter(Boolean).map((x) => x.id)), of = (x) => x && got.find((g) => g.id === x.id);
   return { last: of(last), weeks: weeks.map(of).filter(Boolean), B: D.books(of(last), done.map(of).filter(Boolean)) };
 }
-const progress = (b) => bars([[b.cur != null && b.all ? b.cur + " / " + b.all + b.unit : "진도", b.pct || 0, b.pct == null ? "–" : b.pct + "%", b.end ? "초록-5" : "파랑-5"]]);
+const progress = (b) => bars([[b.cur != null && b.all ? b.cur + " / " + withUnit(b.all, b.unit) : "진도", b.pct || 0, b.pct == null ? "–" : b.pct + "%", b.end ? "초록-5" : "파랑-5"]]);
 async function book(C, R) {
   const { last, weeks, B } = await bookData(C, R.cls), going = B.filter((b) => !b.end), T = [["하는 중", going], ["마침", B.filter((b) => b.end)], ["전체", B]];
   return () => { const cur = C.pick("교재", going.length || !B.length ? "하는 중" : "마침"), L = T.find((t) => t[0] === cur)[1], word = C.word(), S = L.slice(0, TONES.length).map((b, i) => ({ name: b.title, tone: TONES[i], n: weeks.map((r) => { const x = (r.summary.진도 || []).find((z) => z.title === b.title); return x ? D.num(x.진도) : null; }) })).filter((s) => s.n.some((n) => n != null));
@@ -112,7 +113,7 @@ async function record(C, R) {
   const { B } = await bookData(C, R.cls), b = B.find((x) => x.title === R.title), all = D.rows(C.list(), "일일", R.cls).reverse(), some = all.slice(0, PART * C.pick("장", 1)), L = D.logs(R.title, await C.some(some.map((x) => x.id))), U = D.units(b, L), done = U.list.filter((u) => u.at === 2).length;
   return () => { const tab = C.pick("기록", "전체"), show = L.filter((e) => tab === "전체" || e.t === tab), open = C.on("단원"), few = U.list.length > 4 && !open ? U.list.filter((u) => u.at === 1).concat(U.list.filter((u) => u.at === 2).slice(-1)).slice(0, 2) : U.list; let day = "";
     return '<button type="button" class="rp-go" data-a="back">' + icon("left", 16, 2) + esc(C.word()) + "</button>" + li({ lead: cover(b), title: b.title, sub: b.end ? D.day(b.end) + "에 마쳤어요" : "", more: progress(b) }) + (b.report ? go("수료 보고서 보기", "open", b.report.id) : "") +
-      (U.list.length ? sec(b.unit === "단원" ? "단원" : "순서", U.all ? done + " / " + U.all + b.unit + " 마침" : "배운 것 " + U.list.length + "개", few.map((u) => li({ title: u.name, right: u.at === 2 ? mark("good", "check", "마침") : u.at ? mark("blue", "", "배우는 중") : "" })).join("") + (U.list.length > 4 ? '<button type="button" class="rp-go" data-a="tog" data-v="단원" aria-expanded="' + !!open + '">' + (open ? "접기" : "모두 보기") + icon(open ? "chevup" : "down", 16, 2) + "</button>" : "")) : "") +
+      (U.list.length ? sec(b.unit === "단원" ? "단원" : "순서", U.all ? done + " / " + withUnit(U.all, b.unit) + " 마침" : "배운 것 " + U.list.length + "개", few.map((u) => li({ title: u.name, right: u.at === 2 ? mark("good", "check", "마침") : u.at ? mark("blue", "", "배우는 중") : "" })).join("") + (U.list.length > 4 ? '<button type="button" class="rp-go" data-a="tog" data-v="단원" aria-expanded="' + !!open + '">' + (open ? "접기" : "모두 보기") + icon(open ? "chevup" : "down", 16, 2) + "</button>" : "")) : "") +
       '<section class="rp-s"><h2>기록</h2>' + '<div class="rp-ch" role="group" aria-label="기록 종류">' + ["전체", "학습", "과제", "테스트"].map((k) => '<button type="button" data-a="pick" data-k="기록" data-v="' + k + '" aria-pressed="' + (k === tab) + '">' + k + " " + (k === "전체" ? L : L.filter((e) => e.t === k)).length + "</button>").join("") + "</div>" +
       (show.map((e) => { const x = e.x, top = e.r.from === day ? "" : '<div class="rp-d">' + D.day(e.r.from) + "</div>"; day = e.r.from; return top + li({ ...kin(e.t), title: e.t === "학습" ? x.content || x.range || x.title : x.name, sub: e.t === "학습" ? (x.content ? x.range : "") : e.t === "테스트" && x.avg != null ? "반 평균 " + x.avg + "점" : "", right: e.t === "과제" ? hwMark(x.state) : e.t === "테스트" ? score(x.score) : "", act: "open", v: e.r.id }); }).join("") || blank("아직 받은 기록이 없어요", "일간 보고서를 받으면 여기에 모여요")) + (all.length > some.length ? '<button type="button" class="rp-bt" data-a="pick" data-k="장" data-v="' + (C.pick("장", 1) * 1 + 1) + '">이전 기록 더 보기</button>' : "") + "</section>"; };
 }

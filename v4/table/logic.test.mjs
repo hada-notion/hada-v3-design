@@ -637,3 +637,14 @@ test('정렬: 값이 여럿인 선택 칸도 옵션 순서(오름 · 내림 모�
   const V = { a: '가', b: '다, 나', c: '나', d: '', e: '모름' }, go = (dir) => arrange(Object.keys(V), { sort: [['k', dir]], text: (r) => V[r], cols: { k: { opts: ['다', '나', '가'] } } }).rows;
   assert.deepEqual(go('asc'), ['b', 'c', 'a', 'e', 'd']); assert.deepEqual(go('desc'), ['e', 'a', 'c', 'b', 'd']);
 });
+
+test('보조창 안의 표(leadAside): 보조창은 첫 열(이름)에서만 · 값 칸은 한 번에 입력 · 이어진 값 칸은 고르기만', () => {
+  const s = init({ rows: ROWS, cols: COLS, leadAside: true, linkGo: true });
+  assert.deepEqual(on(s, press('r1', 'name')).fx.filter((x) => x.t === 'aside'), [{ t: 'aside', row: 'r1', col: 'name' }]);
+  const g = on(s, press('r1', 'grade'));
+  assert.equal(g.fx.some((x) => x.t === 'aside'), false);
+  assert.equal(g.fx.some((x) => x.t === 'open' || x.t === 'edit') || !!g.s.hold || !!g.s.ed, true);
+  const k = on(s, press('r1', 'school'));
+  assert.deepEqual(k.fx, []);
+  assert.deepEqual(k.s.sel, { row: 'r1', col: 'school' });
+});

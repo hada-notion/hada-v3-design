@@ -49,7 +49,11 @@ export const seats = (m) => { const L = LIST[m.view] || {}, F = m.fields || [], 
 /* 이 캘린더의 분류 = 처음 켜 둘 것(대표 261223: 어느 캘린더든 분류를 풀면 전체 일정) */
 export const homes = (m) => (m.key === WHOLE ? FIRST : byTop(m) ? m.chips : [(LIST[m.view] || {}).top || Object.keys(TOPS).find((t) => m.chips.every((c) => REST[t] && REST[t].includes(c)))].filter(Boolean));
 const LESSON = [SLOTS, "수업목록"];   /* 수업 일정만 쓰는 보기 — 무거워서 수업이 보일 때만 읽음 */
-export const lessonIn = (tops) => !tops || !tops.length || tops.includes("수업"), needs = (tops) => [OPTS, ALL].concat(ONCE, Object.keys(TWIN)).filter((v) => lessonIn(tops) || !LESSON.includes(v));
+/* 분류마다만 쓰는 보기 — 그 분류가 보일 때만 읽음(분류를 다 풀었으면 모두). own = 이 메뉴의 목록은 늘 읽음 */
+const ONLY = { "일정목록": ["학원", "업무"], "학사일정목록": ["학사"], "근무목록": ["근무"] }, NAMED = ["학생", "재무"];   /* NAMED = 제목이 학생 이름인 분류 */
+const whole = (tops) => !tops || !tops.length;
+export const lessonIn = (tops) => whole(tops) || tops.includes("수업"), namedIn = (tops) => whole(tops) || NAMED.some((t) => tops.includes(t));
+export const needs = (tops, own) => [OPTS, ALL].concat(ONCE, Object.keys(TWIN)).filter((v) => v === own || ((lessonIn(tops) || !LESSON.includes(v)) && (whole(tops) || !ONLY[v] || ONLY[v].some((t) => tops.includes(t)))));
 const rowsOf = (r) => (r && r.ok ? r.rows : []), get = (x) => (k) => plainText(x.cells[k]);
 export const tops = (O) => { const L = O.of(TOP).filter((o) => TOPS[o.v]), c = Object.fromEntries(L.map((o) => [o.v, o.c])); return [...new Set(L.map((o) => o.v).concat(Object.keys(TOPS)))].map((v) => ({ v, t: v, c: c[v] || TOPS[v] })); };
 /* 분류 하나의 세부들 — 옵션 순서 → REST 차례 → 그 밖(이름 차례): Map(이름 → { v, t, c, on 늘 고를 수 있는가 — 쓰는 옵션, 목록이 없는 분류면 REST 모두 }) */

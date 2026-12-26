@@ -5,12 +5,13 @@
 import { cellBoard } from "../cells/draw.js";
 import { runs } from "../cells/logic.mjs";
 import { say } from "../server/rows.mjs";
+import { withUnit } from "../inputs/text/logic.mjs";
 import { shared, sideRows } from "../server/side-rows.mjs";
 import { ON, apply, edits } from "./many.mjs";
 
 const BY = { "옮김": "옮겨 온 표기", "직접": "직접 표기" };
 /* 숫자 + 단위: 3쪽 · P.3 · 3단원 */
-const count = (n, u) => (/\.$/.test(u) ? u + n : n + u);
+const count = withUnit;
 export const sender = (call) => (op) => Promise.resolve(call(op)).then((r) => (r && r.ok ? r : { ok: false, why: say(r ? r.why : "net"), net: !r || r.why === "net" }), () => ({ ok: false, why: say("net"), net: true }));
 /* 칸 격자 하나의 선언(진도 칸 · 루틴 체크 · 많이 고르기가 같이 씀): 읽고 → 누르면 먼저 그리고 → 저장 · 되돌리기
    K = { read(줄, 앞의 답) → 답 또는 null, cells(답) → [칸], ways, say(답, 칸들), none(답), put([{ k, v }], 줄, 답) → Promise, unit · word [켬, 끔] 알림의 말, 찾아 넣기(없어도 됨): ph · empty(답) · adds(답, 칸들) · took(답, 값) → 켤 k 들 · regrow(답, 칸들) } */

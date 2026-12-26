@@ -116,6 +116,11 @@ export const boardCss = css`
 .bd.card .bd-pl>span{display:flex;justify-content:space-between}
 .bd.card .bd-pl small{color:var(--회색-6)}
 .bd.gal.tall .bd-cv{aspect-ratio:3/4}
+/* 제목 자리 = 표지 아래(대표 261226): 표지에는 배지만 · 제목과 제목 아래 줄은 표지 밑 */
+.bd-ut{display:flex;flex-direction:column;gap:var(--간격-붙임);min-width:0}
+.bd-ut>.bd-t{font-weight:var(--굵기-500);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bd-ut>.bd-i{font-size:var(--글자-12);color:var(--회색-6)}
+.bd.gal.ut .pic>.bd-cv{background:var(--img) center/cover}
 .bd.gal .pic>.bd-cv{background:var(--그늘-사진-아래),var(--img) center/cover;color:var(--회색-1)}
 .bd.gal .pic>.bd-cv .bd-i{color:var(--회색-1)}
 .bd-bg{position:absolute;top:var(--간격-기본);max-width:45%;height:var(--크기-20);box-sizing:border-box;padding:0 var(--간격-6);border-radius:var(--모서리-4);background:var(--회색-1);display:flex;align-items:center;font-size:var(--글자-12);color:var(--회색-9);white-space:nowrap;overflow:hidden}
@@ -191,8 +196,8 @@ export function board(box, o) {
       return (d ? '<span class="bd-fr' + (d.now ? " now" : "") + '">' + esc(o.tight ? d.near : d.d) + (d.t ? "<small>" + esc(d.t) + "</small>" : "") + "</span>" : "") + (P.fr ? rowIcon(o.icon(row)) : "") + '<span class="bd-m">' + title(row) + info(row, keep) + '</span><span class="bd-bk">' + back(row, P.b1, true) + (size >= 4 ? "" : back(row, P.b2)) + "</span>"; },
     "카드": (row, P) => { const d = P.fr && P.fr !== ICON ? at(row, P.fr) : null, b = [back(row, P.b1, true), back(row, P.b2)];
       return (d ? '<span class="bd-fr">' + esc([d.d, d.t].filter(Boolean).join(" ") || "–") + "</span>" : "") + '<span class="bd-h">' + (P.fr ? rowIcon(o.icon(row)) : "") + '<span class="bd-m">' + title(row) + info(row, [P.i1, P.i2, P.i3]) + "</span></span>" + pairs(row, lines, face) + (P.b1 || P.b2 ? '<span class="bd-bk">' + b.map((x) => x || "<span></span>").join("") + "</span>" : ""); },
-    "갤러리": (row, P) => '<span class="bd-cv">' + ["tl", "tr"].map((k) => { const h = P[k] && (C[P[k]].input === "체크" ? (o.value(row, P[k]) === true ? esc(C[P[k]].label) : "") : face(row, P[k])); return h ? '<span class="bd-bg ' + k + '">' + h + "</span>" : ""; }).join("") + title(row) + (P.bt || o.note(row) ? info(row, [P.bt]) : "") + "</span>" +
-      pairs(row, [P.p1, P.p2, P.p3].filter(Boolean), (row, k) => (C[k].input === "체크" ? (o.value(row, k) === true ? "예" : "") : name(row, k)) || "–"),
+    "갤러리": (row, P) => { const under = (s.slots || {}).titleAt === "아래", tb = title(row) + (P.bt || o.note(row) ? info(row, [P.bt]) : ""); return '<span class="bd-cv">' + ["tl", "tr"].map((k) => { const h = P[k] && (C[P[k]].input === "체크" ? (o.value(row, P[k]) === true ? esc(C[P[k]].label) : "") : face(row, P[k])); return h ? '<span class="bd-bg ' + k + '">' + h + "</span>" : ""; }).join("") + (under ? "" : tb) + "</span>" + (under ? '<span class="bd-ut">' + tb + "</span>" : "") +
+      pairs(row, [P.p1, P.p2, P.p3].filter(Boolean), (row, k) => (C[k].input === "체크" ? (o.value(row, k) === true ? "예" : "") : name(row, k)) || "–"); },
     "피드": (row, P) => { const H = o.hint, who = H.who && o.say(row, H.who), d = H.date && at(row, H.date), part = (k) => k && C[k] && face(row, k), X = [P.x1, P.x2].filter(Boolean), text = H.body && C[H.body] ? String(o.value(row, H.body) || "") : "", used = [H.who, H.date, H.kind, H.state];
       const meta = [part(H.kind)].concat((H.sub || []).filter((k) => C[k] && !used.includes(k)).map(part), part(H.state)).filter(Boolean), line = (L) => (L.length ? '<span class="bd-meta">' + L.map((h) => "<span>" + h + "</span>").join("") + "</span>" : "");
       return rowIcon(o.icon(row)) + '<span class="bd-m"><span class="bd-top">' + title(row) + (who ? '<span class="bd-who">' + people(who, true) + "</span>" : "") + "</span>" + line(d && d.d ? [esc([d.d, d.t].filter(Boolean).join(" "))] : []) +
@@ -209,7 +214,7 @@ export function board(box, o) {
     if (dead) return; const P = slots(), G = s.group.length && s.heads && s.heads[0].length ? s.heads[0] : null, live = new Set();
     if (edit && !s.rows.includes(edit.row)) return close("blur");
     top = {}; [P.b1, P.b2].forEach((k) => { if (k && form(k) === "막대") top[k] = Math.max(0, ...s.rows.map((r) => Number(o.value(r, k)) || 0)); });
-    [1, 2, 3, 4, 5].forEach((n) => box.classList.toggle("t" + n, size >= n)); if (o.kind === "갤러리") { const z = sizeOf(s.slots); box.classList.toggle("tall", ratioOf(s.slots) === "세로"); box.classList.toggle("s", z === "작게"); box.classList.toggle("l", z === "크게"); }
+    [1, 2, 3, 4, 5].forEach((n) => box.classList.toggle("t" + n, size >= n)); if (o.kind === "갤러리") { const z = sizeOf(s.slots); box.classList.toggle("tall", ratioOf(s.slots) === "세로"); box.classList.toggle("ut", (s.slots || {}).titleAt === "아래"); box.classList.toggle("s", z === "작게"); box.classList.toggle("l", z === "크게"); }
     const parts = !G ? [s.rows] : G.map((first, i) => { const a = s.rows.indexOf(first), b = i + 1 < G.length ? s.rows.indexOf(G[i + 1]) : s.rows.length; return s.rows.slice(a, b); });
     const shapeSig = parts.length + "|" + !!G; if (shapeSig !== sig) { sig = shapeSig; els.forEach((r) => r.el.remove()); body.innerHTML = parts.map(() => (G ? '<div class="bd-g"></div>' : "") + '<div class="' + (GRID ? "bd-gr" : "bd-ls") + '" role="group"></div>').join(""); }
     let seen = 0; parts.forEach((rows, i) => {

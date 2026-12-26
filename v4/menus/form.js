@@ -33,7 +33,7 @@ export async function askForm(H, o) {
   cols.forEach((c) => { const x = F.find((f) => f.key === c.key).start; V[c.key] = startOf(x, c, { me: (q) => (H.me && picked[q.key] && picked[q.key].some((r) => r.row === H.me) ? H.me : ""), day: o.day }); }); F.forEach((f) => { if (f.start && f.start.of) V[f.key] = V[f.start.of]; });
   Object.entries(o.at0 || {}).forEach(([k, v]) => { const x = picked[k] ? picked[k].find((q) => nameOf(q) === v) : { row: v }; if (k in V && x) V[k] = x.row; });
   /* rows(값 읽는 함수) = 다른 칸에 따라 달라지는 고를 줄 — 줄이 바뀌면 모두 골라 놓음(뺄 것만 뺌) */
-  const lastOf = {}, fill = () => F.filter((f) => f.rows).forEach((f) => { const L = f.rows((k) => V[k]), all = L.map((x) => x.row).join(", "); picked[f.key] = L; if (lastOf[f.key] !== all) { lastOf[f.key] = all; V[f.key] = all; } }); fill();
+  const lastOf = {}, fill = () => F.filter((f) => f.rows).forEach((f) => { const L = f.rows((k) => V[k]), all = L.map((x) => x.row).join(", "); picked[f.key] = L; if (lastOf[f.key] !== all) { lastOf[f.key] = all; V[f.key] = f.loose ? "" : all; }   /* loose = 골라 두지 않음(고를 것만 바뀜) */ }); fill();
   const get = (k) => V[k], shows = (c) => condOf(c.when)(get), seen = () => cols.filter(shows), field = (k) => F.find((f) => f.key === k), empty = (k) => String(V[k] == null ? "" : V[k]).trim() === "" || V[k] === false;
   /* 고른 줄에서 오는 값: fill = 고르면 넣어 주는 값 · max = 넘을 수 없는 값 */
   const from = (col) => { const f = seen().map((c) => field(c.key)).find((q) => q.pick && picked[q.key].some((x) => x.cells[col])), x = f && picked[f.key].find((r) => r.row === V[f.key]); return x ? { t: at(x, col), name: nameOf(x) } : null; };

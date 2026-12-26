@@ -34,8 +34,10 @@ export function show(kind, v) {
 }
 /* 꼴 검사 한 곳: 친 글 → { v: 저장할 값, err: 오류 글 }
    저장 값 꼴: 숫자 · 금액 = 쉼표 없는 수 글자 / 전화 = 하이픈 꼴 / 번호 = 빈칸 없는 글 / URL = http:// · https:// 로 시작하는 글(없으면 https:// 를 붙임, 500자까지 — 서버와 같은 꼴) / 글 · 이메일 = 앞뒤 빈칸 뗀 글 / 긴 글 = 끝 빈 줄만 뗀 글 */
-/* 단위 글 → [숫자 앞, 숫자 뒤]. 단위 글 속의 n = 숫자 자리('P.n' → P.120 · '제n회' → 제120회), n 이 없으면 뒤에 붙음('쪽' → 120쪽). 영어 낱말 속의 n(min)은 숫자 자리가 아님 */
-export function unitOf(o) { const u = String((typeof o.unit === 'function' ? o.unit() : o.unit) || ''), m = /^n|(?<![a-z])n(?![a-z])/.exec(u); return m ? [u.slice(0, m.index), u.slice(m.index + 1)] : ['', u]; }
+/* 단위 글 → [숫자 앞, 숫자 뒤]. 단위 글 속의 - = 숫자 자리('DAY -' → DAY 3 · '-차시' → 3차시 · 'P.-' → P.120 — 교재의 진도 단위, 대표 261226), 없으면 n = 숫자 자리('P.n' → P.120 · '제n회' → 제120회), 둘 다 없으면 점으로 끝나는 단위는 앞에('P.' → P.120) · 그 밖은 뒤에 붙음('쪽' → 120쪽). 영어 낱말 속의 n(min · UNIT)은 숫자 자리가 아님 */
+export function unitOf(o) { const u = String((typeof o.unit === 'function' ? o.unit() : o.unit) || ''), d = u.indexOf('-'), m = d >= 0 ? { index: d } : /^n|(?<![a-z])n(?![a-z])/.exec(u); return m ? [u.slice(0, m.index), u.slice(m.index + 1)] : /\.$/.test(u) ? [u, ''] : ['', u]; }
+/* 숫자 + 단위 한 글(DAY 3 · 3차시 · P.120 · 120쪽) */
+export const withUnit = (n, u) => { const [a, z] = unitOf({ unit: u }); return a + n + z; };
 export function check(o, t) {
   const k = o.kind || '글'; let v = String(t == null ? '' : t), err = '';
   v = k === '긴글' ? v.replace(/\r\n?/g, '\n').replace(/\s+$/, '') : v.trim();
