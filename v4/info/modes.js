@@ -32,22 +32,23 @@ export function infoModes(box, o) {
     bar.innerHTML = on ? '<span class="im-n">' + (draft.size ? "바꾼 값 " + draft.size + "개" : "값을 고친 뒤 저장을 누릅니다") + '</span><button type="button" class="ak-b" data-im="cancel">취소</button><button type="button" class="ak-b ok" data-im="save"' + (busy || !draft.size ? " disabled" : "") + ">저장</button>"
       : '<button type="button" class="ak-b" data-im="edit">편집</button>';
   }
-  function build() {
-    const cur = info ? info.cur() : null; if (info) info.destroy();
+  function build(at, hot) {
+    const cur = at != null ? at : info ? info.cur() : null; if (info) info.destroy();   /* at = 단추를 누르기 전에 고른 줄(초점을 떼면 고름이 풀리므로 미리 적어 둔 것) */
     const groups = on ? o.groups : o.groups.map((g) => Object.assign({}, g, { rows: g.rows.map((r) => (r.ro || quick(r) ? r : Object.assign({}, r, { ro: READ, edit: null }))) }));
     info = infoRows(inn, Object.assign({}, o, { groups, value: (k) => (draft.has(k) ? draft.get(k) : o.value(k)),
       save: (k, v) => { if (!on) return o.save(k, v); if (same(v, o.value(k))) draft.delete(k); else draft.set(k, v); paint(); } }));
     if (cur != null) info.mark(cur); paint();
+    if (hot && cur != null) { const el = inn.querySelector(".if-r.on input,.if-r.on [tabindex]"); if (el) el.focus({ preventScroll: true }); }   /* 그 줄에 초점이 있었으면 그대로(이어서 Enter · 글자로 고침) */
   }
-  async function keep() {
+  async function keep(at, hot) {
     if (busy || !draft.size) return; busy = true; paint();
     for (const [k, v] of [...draft]) { await Promise.resolve(o.save(k, v)).catch(() => {}); if (dead) return; }
-    draft.clear(); busy = false; on = false; build();
+    draft.clear(); busy = false; on = false; build(at, hot);
   }
   bar.addEventListener("mousedown", (e) => { if (e.target.closest("[data-im]")) e.preventDefault(); });   /* 적던 칸이 먼저 닫히며 값이 모이게 — 초점은 단추가 눌린 뒤에 */
   bar.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-im]"); if (!b || dead) return; if (document.activeElement && inn.contains(document.activeElement)) document.activeElement.blur();
-    setTimeout(() => { if (dead) return; const k = b.dataset.im; if (k === "edit") { on = true; build(); } else if (k === "cancel") { draft.clear(); on = false; build(); } else keep(); }, 0);
+    const b = e.target.closest("[data-im]"); if (!b || dead) return; const at = info.cur(), hot = !!document.activeElement && inn.contains(document.activeElement); if (document.activeElement && inn.contains(document.activeElement)) document.activeElement.blur();
+    setTimeout(() => { if (dead) return; const k = b.dataset.im; if (k === "edit") { on = true; build(at, hot); } else if (k === "cancel") { draft.clear(); on = false; build(at, hot); } else keep(at, hot); }, 0);
   });
   build();
   return {

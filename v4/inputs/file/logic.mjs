@@ -76,7 +76,7 @@ function take(s, P) {
 export function on(s, ev) {
   ev = ev || {};
   const browse = { t: 'browse', accept: s.accept, multiple: s.many };
-  if (s.ro) {   // 못 고치는 칸: 고르기는 되고, 올리거나 빼려 하면 이유 한 줄(값은 그대로)
+  if (s.ro && ev.type !== 'set') {   // 못 고치는 칸: 고르기는 되고, 올리거나 빼려 하면 이유 한 줄(값은 그대로). 밖에서 바뀐 값(set)은 받음 — 늦게 오는 사진 주소
     const ask = ['drop', 'choose', 'paste', 'open', 'remove'].includes(ev.type) || (ev.type === 'key' && !ev.composing && (ev.key === 'Enter' || ev.key === ' '));
     return { s, fx: ask ? [{ t: 'notice', text: typeof s.ro === 'string' ? s.ro : T.ro }] : [] };
   }
