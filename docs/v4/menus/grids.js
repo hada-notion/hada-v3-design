@@ -2,9 +2,9 @@
 //   GRIDS[part](h) → (줄들, 탭이 거는 값) → 글 또는 ""(그릴 것이 없음). h = { val(줄, 열) 보이는 글, id(줄, 열) 서버가 준 값, names(줄, 열) → [이름] 여럿이 든 칸, tone(열, 값, 색 이름(있으면 이 색)) → [바탕, 글자, 띠], opts(열) → [값], lists(보기 이름) → 읽어 둔 줄 [{ row, cells }], at(줄, 칸), face(열, 값) → 표지 + 이름, makes() 더할 수 있는가, day() 보고 있는 주의 첫날(없으면 날짜 없는 한 주), today() }
 //   줄 · 칸 모양을 고르는 부품은 셋째로 { icon 아이콘으로, icons { 값: 아이콘 } }를 받음(FACE[part] = { col 어느 열의 값, icons 처음 아이콘 }) · 여러 부로 나뉘는 부품은 parts(줄들, 모양) → [{ t 부 이름, s 작은 글, html }](인쇄는 부마다 새 장)
 //   PICKS[part] = 같이 읽어 둘 보기 · LINK[part] = 고른 칸을 한 번 더 누르면 그 자료로 가는 열
-import { style } from "../core/dom.js?v=c7252a1a";
-import { blank, book, card, crossCss, crossHtml, keys, mark } from "../cross/draw.js?v=c7252a1a";
-import { twins } from "./twins.mjs?v=c7252a1a";
+import { style } from "../core/dom.js?v=1d6f6522";
+import { blank, book, card, crossCss, crossHtml, keys, mark } from "../cross/draw.js?v=1d6f6522";
+import { twins } from "./twins.mjs?v=1d6f6522";
 const DAYS = ["월", "화", "수", "목", "금", "토", "일"], uniq = (L) => [...new Set(L)];
 export const PICKS = { "주간시간표": ["직원목록"], "과목지도": ["코스목록", "단계목록", "과목목록"] }, LINK = { "과목지도": "라이브러리" };
 /* 출결 결과의 처음 아이콘(대표 261225 — 서버 저장소 docs/기준/화면/보기-어긋남-261219.md 14장 #14). 출석부는 처음부터 아이콘, 출결의 교차표는 숨기기에서 아이콘을 고르면 이 그림부터 */

@@ -2,11 +2,11 @@
 //   findBtn() → 글(눌림 이름 find) · finder({ start() → 묶음들(글이 비었을 때), ask(글, 묶음 열쇠, 줄 수) → Promise{ why, groups }, go(줄) }) → { open(), close(), on() 떠 있나 }
 //     묶음 = { kind, label, total, rows [{ t, s, r, icon, face }] }(server/search.mjs)
 //   ↑ ↓ 로 고르고 Enter 로 엶(찾는 중에 누르면 찾은 뒤 맨 위 것을 엶) · Esc = 글 지움 → 닫음 · 바깥을 누르면 닫음 · 휴대폰은 화면 가득
-import { css, esc, put, style } from "../core/dom.js?v=c7252a1a";
-import { avatar } from "../icons/avatar.js?v=c7252a1a";
-import { icon } from "../icons/icon.js?v=c7252a1a";
-import { findInput } from "../inputs/find/draw.js?v=c7252a1a";
-import { marks } from "../server/search.mjs?v=c7252a1a";
+import { css, esc, put, style } from "../core/dom.js?v=1d6f6522";
+import { avatar } from "../icons/avatar.js?v=1d6f6522";
+import { icon } from "../icons/icon.js?v=1d6f6522";
+import { findInput } from "../inputs/find/draw.js?v=1d6f6522";
+import { marks } from "../server/search.mjs?v=1d6f6522";
 export const findBtnCss = css`
 .fi-b{box-sizing:border-box;flex:none;height:var(--크기-36);display:flex;align-items:center;gap:var(--간격-기본);padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-4);background:transparent;color:var(--회색-8);font-size:var(--글자꼴-본문-크기);white-space:nowrap;cursor:pointer}
 .fi-b:hover{background:var(--회색-2)}
