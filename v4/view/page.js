@@ -514,10 +514,11 @@ export function page(box, o, hk) {
   function send(i, rows, b) {
     const t = T[i], U = t.U, L = listOf(i), R = [...new Set(rows)].filter(U.ready); if (!R.length) return Promise.resolve({ made: [], fail: [], unsure: [] });
     return hold(t, U.send(R, (from, to, later) => made(i, from, to, later, b)).then(async (r) => {
-      if (dead) return r;
+      if (dead) return r; let synced = null;   /* 새 줄의 서버 값을 다시 읽는 일 */
       if (r.unsure.length) { await look(i, b); r.made.push(...r.unsure.filter((row) => !U.isNew(row)).map(U.now)); r.unsure = r.unsure.filter(U.isNew); }
-      else if (r.made.length && L.make.sync) { const p = L.make.sync(r.made); if (cutting()) { hk.changed(); await p; if (dead) return r; } }
+      else if (r.made.length && L.make.sync) { synced = L.make.sync(r.made); if (cutting()) { hk.changed(); await synced; if (dead) return r; } }
       r.away = cutOf(L, r.made); if (placed(i)) reorder(i, []);   /* 만들어진 줄이 거름 밖이면 흐리게 */
+      const first = r.made.length === 1 && (L.jobs || []).find((j) => j.first && j.open); if (first) Promise.resolve(synced).catch(() => {}).then(() => { if (!dead) pressAct(i, first, r.made[0], null); });   /* 만들자마자 이어서 물을 것(수강 추가 → 시간표 창 — 대표 261226) */
       hk.changed(); return r;
     }));
   }

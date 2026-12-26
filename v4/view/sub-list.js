@@ -63,6 +63,7 @@ export function subList(host, D, o) {
     const fresh = k == null, goes = !fresh && m.go && m.go(k), me = (win = { k: fresh ? m.add() : k, fresh, w: null });
     me.w = subWin(host, { start, enter: m.next && !fresh ? (c) => setTimeout(() => { if (win === me) next(me.k, c); }, 0) : null, notice: o.notice, title: D.noun + (fresh ? " 추가" : ""), value: (c) => m.value(me.k, c), rows: (m.cols && m.cols(me.k) || D.cols).map((c) => Object.assign({}, c, m.opts(me.k, c.key) ? { opts: () => m.opts(me.k, c.key) } : {})),
       save: (c, v) => { if (m.change(me.k, c, v, o.run)) setTimeout(me.w.close, 0); else if (!dead) setTimeout(() => { if (win === me) me.w.refresh(); }, 0); },
+      side: { title: D.noun, note: "지금 적힌 것", draw(at) { const l = Object.assign(document.createElement("div"), { className: box.className, inert: true }), re = () => { const R = m.rows(); put(l, R.length ? R.map((r) => rowHtml(r, m.line(r), r === me.k, m.out)).join("") : m.none ? '<div class="sl-no">' + esc(m.none) + "</div>" : ""); }; at.append(l); re(); return { refresh: re }; } },   /* 오른쪽 = 더하는 목록의 지금 모습(대표 261226) */
       link: goes ? { label: goes.to ? goes.label : o.goText || goes.label, run: () => o.go(goes.to || goes.row) } : null,
       subs: !fresh && m.kids ? m.kids(me.k).map((K) => ({ key: K.D.key, draw: (h, x) => subList(h, K.D, { row: K.row, first: x.first, run: o.run, notice: o.notice, go: o.go, goText: o.goText }) })) : [],   /* 그 줄에 딸린 목록(묶음 › 학생마다) */
       drop: !fresh && m.drop ? () => m.drop(me.k, o.run, o.notice) : null,
