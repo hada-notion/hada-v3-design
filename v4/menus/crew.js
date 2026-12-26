@@ -25,7 +25,7 @@ export async function crewOf(C, o) {
   const units = (pick) => { const p = owns.find((q) => q.row === pick); return p ? U.filter((u) => at(u, T.of) === at(p, O.same)).sort((a, b) => at(a, T.ord) - at(b, T.ord)) : []; };
   const partField = T ? [{ key: PARTS, name: T.name, input: "고르기", pick: T.view, label: T.label, many: true, loose: true, when: { and: [{ col: O.field, has: true }] }, rows: (get) => units(get(O.field)) }] : [];
   return {
-    fields: partField.concat([{ key: CREW, name: C.name, input: "고르기", pick: C.view, face: C.face, label: C.label, many: true, need: true, rows: (get) => list(get(O.field)) }]), after: O.field, out: owns.filter((q) => !keep.has(q.row)).map((q) => q.row),
+    fields: partField.concat([{ key: CREW, name: C.name, input: "고르기", pick: C.view, face: C.face, label: C.label, many: true, need: true, check: true, unit: C.unit, rows: (get) => list(get(O.field)) }]), after: O.field, out: owns.filter((q) => !keep.has(q.row)).map((q) => q.row),
     rows,
     items(v) { const { [CREW]: a, [PARTS]: b, ...body } = v; if (T && b && !body[T.to]) { const L = idsOf(String(b)).map((k) => U.find((u) => id(u) === k.replace(/^srv:/, ""))).filter(Boolean).map((u) => at(u, T.label)).filter(Boolean); if (L.length) body[T.to] = L.join(", "); } return rows(v).map((id) => Object.assign({ [C.to]: id }, body, body[O.field] ? { [O.field]: ownOf(near.find((x) => x.row === id), body[O.field]).row } : {})); },
   };

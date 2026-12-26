@@ -7,6 +7,7 @@ import { condOf } from "../core/cond.mjs";
 import { josa } from "../core/josa.mjs";
 import { dayOf, step, ymd } from "../core/span.mjs";
 import { CODEC, cellText } from "../server/rows.mjs";
+import { cellBoard } from "../cells/draw.js";
 import { subWin } from "../view/sub-win.js";
 import { columns } from "./fields.mjs";
 
@@ -43,8 +44,15 @@ export async function askForm(H, o) {
     for (const c of seen()) { const f = field(c.key), x = V[c.key], a = typeof c.as === "string" ? CODEC[c.as] : c.as; if (empty(c.key)) { if (c.as === "bool" && f.start) v[c.key] = "false"; continue; } const z = a && a.to ? a.to(x) : { v: x }; if (z.why) return { why: c.label + " · " + z.why }; v[c.key] = o.numbers && WON.test(f.kind || "") ? Number(z.v) : z.v; t[c.key] = x; }
     return { v, t };
   }
+  /* check = 여럿을 고르는 칸을 오른쪽 칸의 체크 목록으로(시간표의 학생 등록과 같은 부품 cells/draw.js — 대표 261226). 값은 왼쪽 칸과 같은 V 에 */
+  const CK = !o.flat && F.find((f) => f.check && f.rows && COLS[f.key]), ckCol = CK && cols.find((c) => c.key === CK.key), ON = "체크"; let ckDraw = () => {};
+  const ckIds = () => String(V[CK.key] || "").split(",").map((x) => x.trim()).filter(Boolean), ckM = CK && { state: () => "ok", load() {}, watch(fn) { ckDraw = fn; return () => { ckDraw = () => {}; }; }, ways: [ON],
+    cells() { if (!shows(ckCol)) return []; const on = new Set(ckIds()); return ckCol.opts().map((x) => ({ k: x.v, t: "", name: x.t, state: on.has(x.v) ? ON : "", tip: "" })); },
+    say: () => ckIds().length + (CK.unit || "명"), none: () => "",
+    set(E) { const on = new Set(ckIds()); E.forEach((x) => (x.v ? on.add(x.k) : on.delete(x.k))); V[CK.key] = picked[CK.key].map((x) => x.row).filter((k) => on.has(k)).join(", "); ckDraw(); } };
+  const ckSide = CK && { title: CK.name, note: "", draw(at) { const b = cellBoard(at, { title: "", live: () => ({ m: ckM, off() {} }) }, { row: null, first: true, run: null, notice: o.notice }); return { refresh: () => ckDraw(), destroy: () => b.destroy() }; } };
   let busy = false; const none = F.find((f) => f.pick && !f.rows && f.need && !picked[f.key].length);
-  const w = subWin(o.home, { title: o.title, note: [o.note, none && "고를 수 있는 " + none.name + josa(none.name, "이", "가") + " 없습니다"].filter(Boolean).join(" · "), stay: true, flat: o.flat, subs: o.subs, rows: cols, shows, value: (k) => (V[k] == null ? "" : V[k]), save, notice: o.notice, over: o.over || (() => {}), done: { label: o.label, async run() {
+  const w = subWin(o.home, { title: o.title, note: [o.note, none && "고를 수 있는 " + none.name + josa(none.name, "이", "가") + " 없습니다"].filter(Boolean).join(" · "), stay: true, flat: o.flat, subs: o.subs, side: ckSide || undefined, rows: CK ? cols.filter((c) => c !== ckCol) : cols, shows, value: (k) => (V[k] == null ? "" : V[k]), save, notice: o.notice, over: o.over || (() => {}), done: { label: o.label, async run() {
     if (busy) return; const must = (f) => f.need === true || (!!f.need && condOf(f.need)(get)), miss = seen().filter((c) => must(field(c.key)) && empty(c.key)); if (miss.length) return o.notice(miss.map((c) => c.label).join(" · ") + josa(miss[miss.length - 1].label, "을", "를") + (miss.every((c) => ["고르기", "날짜"].includes(c.input)) ? " 선택해 주세요" : " 적어 주세요"));
     const over = seen().map((c) => [c, typeof field(c.key).max === "string" && from(field(c.key).max)]).find(([c, m]) => m && m.t !== "" && Number(V[c.key]) > Number(m.t)); if (over) return o.notice(over[1].name + "의 신고 금액 " + Number(over[1].t).toLocaleString("ko-KR") + "원까지 적을 수 있습니다");
     const x = out(); if (x.why) return o.notice(x.why); busy = true; const r = await o.run(x); busy = false; if (r && r.ok) w.close(); else if (r && r.why) o.notice(r.why);

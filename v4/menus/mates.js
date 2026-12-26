@@ -17,7 +17,7 @@ export async function matesOf(M, o) {
   const list = (pick) => (!pick ? near : near.filter((x) => { const q = ownOf(x, pick); return q && !used.has(x.row + " " + q.row); })), of = (get) => list(get(O.field));
   const rows = (v) => (v[TOGETHER] ? idsOf(String(v[MATES] || "")) : []);
   return {
-    fields: near.length ? [{ key: TOGETHER, name: M.ask, input: "체크", when: (get) => of(get).length > 0 }, { key: MATES, name: M.name, input: "고르기", pick: M.view, face: M.face, label: M.label, many: true, need: true, rows: of, when: (get) => get(TOGETHER) === true && of(get).length > 0 }] : [],
+    fields: near.length ? [{ key: TOGETHER, name: M.ask, input: "체크", when: (get) => of(get).length > 0 }, { key: MATES, name: M.name, input: "고르기", pick: M.view, face: M.face, label: M.label, many: true, need: true, check: true, unit: M.unit, rows: of, when: (get) => get(TOGETHER) === true && of(get).length > 0 }] : [],
     rows,
     items(v) { const { [TOGETHER]: a, [MATES]: b, ...body } = v; return [Object.assign({ [o.by]: o.id }, body)].concat(rows(v).map((id) => Object.assign({ [o.by]: id }, body, body[O.field] ? { [O.field]: ownOf(near.find((x) => x.row === id), body[O.field]).row } : {}))); },
   };

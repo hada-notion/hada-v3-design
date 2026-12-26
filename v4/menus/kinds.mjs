@@ -8,7 +8,7 @@ export function kindsOf(K, has) {
   const OF = Object.fromEntries(Object.entries(K.of).filter(([, Q]) => !Q.own || (has && has(Q.own)))), any = Object.keys(OF).length > 0;
   const gate = (f, n) => Object.assign({}, f, { when: { and: [f.when || {}, { col: K.key, is: [n] }] } });
   return {
-    fields: (base) => !any ? base : [{ key: K.key, name: K.name, input: "고르기", opts: [K.first].concat(Object.keys(OF)), start: { is: K.first }, need: true }]
+    fields: (base) => !any ? base : [{ key: K.key, name: K.name, input: "고르기", opts: [K.first].concat(Object.keys(OF)), start: { is: K.first }, need: true, ...(K.colors ? { colors: K.colors } : {}) /* 색 · 순서를 읽고 고칠 옵션 목록(값은 그대로) */ }]
       .concat(base.map((f) => gate(f, K.first)), Object.entries(OF).flatMap(([n, Q]) => Q.fields.map((f) => gate(Object.assign({}, f, { key: n + SEP + f.key }), n)))),
     pick(v) {
       const n = v[K.key], Q = OF[n], pre = n + SEP;
