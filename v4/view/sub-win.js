@@ -29,7 +29,7 @@ const winCss = css`
 .sw-rh span{font-size:var(--글자-12);color:var(--회색-6)}
 .sw-rb{flex:1;min-height:0;display:flex;flex-direction:column;margin:0 var(--간격-묶음) var(--간격-묶음);background:var(--회색-1);border:var(--선-테두리);border-radius:var(--모서리-4);overflow:hidden}
 .sw-rb>*{flex:1;min-height:0}
-@media (max-width:51em){.sw-m{flex-direction:column;overflow-y:auto}.sw-l,.sw-r,.sw-r.wide{width:100%}.sw-l>.sw-in{flex:none;overflow:visible}.sw-r{border-left:0;border-top:var(--선-테두리);min-height:var(--크기-420)}}   /* 칸이 많으면 가운데만 밀림 — 제목과 단추는 늘 보임 */
+@media (max-width:51em){.sw-m{flex-direction:column;overflow-y:auto}.sw-l,.sw-r,.sw-r.wide{width:100%}.sw-l>.sw-in{flex:none;overflow:visible}.sw-r{border-left:0;border-top:var(--선-테두리);min-height:var(--크기-420)}.sw-l>.sw-go{position:sticky;bottom:0}}   /* 칸이 많으면 가운데만 밀림 — 제목과 단추는 늘 보임 */
 .sw:not(.flat)>*{flex:none}
 .sw:not(.flat)>.sw-in{flex:0 1 auto;min-height:0;overflow-y:auto;margin-inline:calc(-1 * var(--간격-묶음));padding-inline:var(--간격-묶음)}
 .sw.flat{width:auto;padding:0;background:transparent;box-shadow:none}

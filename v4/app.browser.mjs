@@ -173,14 +173,14 @@ await t('이어진 값: 보조창의 ↗ · 못 고치는 줄은 이름을 눌�
   await page.click(M + '[data-pg="tool"][data-k="settings"]'); await page.click(M + '[data-pg="view"][data-k="layout"]'); await page.locator('[data-vp="layout"][data-k="목록"]').click(); await page.keyboard.press('Escape'); await page.waitForSelector(M + '.bd-r'); await wait(300); await shot('link-list');
   await page.locator(M + '.bd-r').first().locator('[data-lk="학생들"] [data-ln="1"]').click(); await peeked('예시 셋'); assert.equal(hash(), '#/수업/출결'); await widen('#/학생/학생 목록/srv:s3');
 });
-await t('딸린 목록: 줄을 두 번 누름 = 그 클래스의 보조창(작은 창은 닫힘) → ⤢ · 「+ 추가」는 줄과 다른 작은 단추 · 개별 페이지에서도', async () => {
+await t('딸린 목록: 줄 → 창의 [클래스 열기] = 그 클래스의 보조창(작은 창은 닫힘) → ⤢ · 「+ 추가」는 줄과 다른 작은 단추 · 개별 페이지에서도', async () => {
   more(); const S0 = menu('학생/학생 목록'), C0 = F.spec.flatMap((g) => g.menus).find((m) => m.key === '클래스/클래스 목록'); C0.ready = true;
   S0.subs = { ...S0.subs, 학생수강: { name: '수강', noun: '수강', unit: '건', view: '수강목록', by: '학생id', table: 'enrollments', cols: ['클래스', '담당', '시작', '상태'], names: { 담당: '담당강사', 시작: '시작일' }, edit: ['시작'], go: { label: '클래스 열기', menu: '클래스/클래스 목록', id: '클래스id' }, empty: '수강하는 클래스가 없습니다', add: { by: 'student_id', fields: [{ key: 'starts_on', name: '수강 시작일', input: '날짜', need: true, start: 'today' }] } } }; S0.sections.find((x) => x.key === '학적' || x.name === '학적').part = ['학생수강'];
   F.DB['수강목록'] = [{ row: 'e1', 수강id: 'e1', 학생id: 's1', 클래스: '예시 수학 A', 클래스id: 'c1', 담당: '예시 강사', 시작: '2026-12-01', 상태: '수강중' }];
   await enter('?menus=all' + at('학생', '학생 목록') + '?tab=' + encodeURIComponent('list:등록')); await ready(); await wait(300); await page.locator(M + '.tb-row', { hasText: '예시 하나' }).locator('[data-ci="0"]').click(); const R = '.sl-b', shown = (q) => page.locator(q + ':visible'); await shown(R).first().waitFor(); await wait(300);
   const add = await shown('.sl-add').first().boundingBox(), one = await shown(R).first().boundingBox(); assert.ok(add.height === 28 && add.width < one.width / 2, JSON.stringify([add, one])); await shot('sub-add');
-  await shown(R).filter({ hasText: '예시 수학 A' }).dblclick(); await peeked('예시 수학 A'); eq(await page.locator('.sw').count(), 0); assert.match(hash(), /^#\/학생\/학생 목록/); await widen('#/클래스/클래스 목록/srv:c1');
-  await enter('?menus=all' + at('학생', '학생 목록', 'srv:s1')); await page.waitForSelector(I0 + '.sl-b'); await wait(300); await page.locator(I0 + '.sl-b', { hasText: '예시 수학 A' }).dblclick(); await peeked('예시 수학 A'); assert.equal(hash(), '#/학생/학생 목록/srv:s1');
+  await shown(R).filter({ hasText: '예시 수학 A' }).click(); await page.waitForSelector('.sw-go'); await page.locator('.sw-go', { hasText: '클래스 열기' }).click() /* 가운데 창이 뒤를 가려 두 번째 누름은 줄에 닿지 않음(넘김 뒤 163 — 걸린 것) → 창의 단추로 */; await peeked('예시 수학 A'); eq(await page.locator('.sw').count(), 0); assert.match(hash(), /^#\/학생\/학생 목록/); await widen('#/클래스/클래스 목록/srv:c1');
+  await enter('?menus=all' + at('학생', '학생 목록', 'srv:s1')); await page.waitForSelector(I0 + '.sl-b'); await wait(300); await page.locator(I0 + '.sl-b', { hasText: '예시 수학 A' }).click(); await page.waitForSelector('.sw-go'); await page.locator('.sw-go', { hasText: '클래스 열기' }).click(); await peeked('예시 수학 A'); assert.equal(hash(), '#/학생/학생 목록/srv:s1');
 });
 await t('전체 관의 보조창 안의 링크: 그 관의 자료로 보조창이 이어서 열림 · 돌아가기 = 한 단계 앞', async () => {
   const icon = 'M3 3h7v7H3z'; F.BR = [{ id: 'b1', name: '예시 1관' }, { id: 'b2', name: '예시 2관' }];
@@ -1262,7 +1262,7 @@ await t('학습기록 묶어서 적기: 처음은 혼자 · 체크하면 같은 
   /* 이미 적은 학생은 빠짐 → 남은 한 명은 혼자 */
   await add(3); eq(await line('묶어서 적기').count(), 0, '남은 학생이 없으면 묻지 않음'); await go(); eq(L().length, 11);
   /* 열한 명을 한 번에 · 휴대폰 */
-  F.DB['학습기록'].length = 0; await page.setViewportSize({ width: 390, height: 440 }); await page.reload(); await page.waitForSelector(RW); await wait(500); await add(1); await tick(); eq(await page.evaluate(() => { const i = document.querySelector('.sw-in'), b = document.querySelector('.sw-go').getBoundingClientRect(); return [i.scrollHeight > i.clientHeight, b.bottom <= innerHeight, i.scrollWidth === i.clientWidth]; }), [true, true, true], '낮은 화면에서는 칸들만 밀리고 추가 단추는 보임');
+  F.DB['학습기록'].length = 0; await page.setViewportSize({ width: 390, height: 440 }); await page.reload(); await page.waitForSelector(RW); await wait(500); await add(1); await tick(); eq(await page.evaluate(() => { const i = document.querySelector('.sw-m'), w = document.querySelector('.sw').getBoundingClientRect(), b = document.querySelector('.sw-go').getBoundingClientRect(); return [i.scrollHeight > i.clientHeight, b.bottom <= w.bottom + 1 && w.bottom <= innerHeight, i.scrollWidth === i.clientWidth]; }), [true, true, true], '낮은 화면에서는 가운데만 밀리고 추가 단추는 보임');
   await page.setViewportSize({ width: 390, height: 780 }); await page.reload(); await page.waitForSelector(RW); await wait(500); await add(1); await tick(); await shot('mates-phone'); eq(await page.evaluate(() => { const r = document.querySelector('.sw').getBoundingClientRect(); return [document.documentElement.scrollWidth, r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight]; }), [390, true]); await go(); eq(L(), kids.filter((i) => i < 12).map((i) => ['p' + i, 'g' + i])); await shot('mates-phone-done'); unroll();
 });
 await t('첫 열로 묶기: 고르는 칸이면 어느 표에서나 · 목록 · 카드도 같음 · 이름이 같은 다른 사람은 따로 · 클래스가 여럿인 시간표는 그 묶음끼리', async () => {
