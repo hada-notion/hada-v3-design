@@ -1,8 +1,8 @@
 // 글 안의 파일 · 링크 카드 — 편집기(inputs/doc/hands.mjs)에 건네는 서버 쪽 손.
 //   docFiles(call 창구 부르기, branch() → 지금 관 id, say(글)) → { up, look, open, link, say }
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 창구 판 226(addDocFile · readDocFiles · linkCard) — 사진은 긴 변 1600 으로 줄여 올림, 주소는 5분
-import { putFile } from "./files.js?v=fabfdf4e";
-import { shrink } from "./photos.js?v=fabfdf4e";
+import { putFile } from "./files.js?v=5666e7e4";
+import { shrink } from "./photos.js?v=5666e7e4";
 const LONG = 1600, SMALL = 400 * 1024, EARLY = 30, PIC = /^image\//, KEEP = /\.(jpe?g|png|webp)$/i;
 export function docFiles(call, branch, say) {
   const GOT = new Map(); let Q = null;   /* GOT = id → { url, name, bytes, till } · Q = 같은 때 부른 것을 한 번에 */

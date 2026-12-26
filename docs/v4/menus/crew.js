@@ -5,8 +5,8 @@
 //           parts { name, view, of 열(고른 것과 같은 것), ord 차례 열, label 보일 열, to 적을 칸 } = 고른 것에 딸린 줄(교재의 단원)을 골라 그 이름을 to 칸에 — to 칸을 직접 적었으면 그대로 }
 //   학생을 먼저 고르지 않는다 — 교재를 고르면 그 교재를 쓰는 학생이 모두 골라져 나오고 뺄 학생만 뺀다(mates.js와 같은 규칙 · 출발점만 주인 줄)
 // 정한 것: 서버 저장소 docs/결정/화면/수업에서-학습기록-적기.md
-import { condOf } from "../core/cond.mjs?v=fabfdf4e";
-import { cellText, idsOf } from "../server/rows.mjs?v=fabfdf4e";
+import { condOf } from "../core/cond.mjs?v=5666e7e4";
+import { cellText, idsOf } from "../server/rows.mjs?v=5666e7e4";
 
 const at = (x, k) => cellText(x.cells[k]), CREW = "crew", PARTS = "parts";
 export async function crewOf(C, o) {
