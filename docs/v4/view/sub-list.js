@@ -8,11 +8,11 @@
 //   줄을 빨리 넘기는 동안에는 읽지 않게 잠깐 머문 뒤에 읽음
 //   D 에 draw(놓을 자리, o) 가 있으면 그것이 그림(o.row 주인 줄 · o.me 내 이름 · o.notice) → { editing(), destroy() }
 // 모양 원본: 서버 저장소 test/screen/aside-window.html(대표 261223 — 결정 정보-탭-학적-가족은-목록과-작은창)
-import { stay } from "../core/stay.mjs?v=bb2e82f7";
-import { css, esc, put, style } from "../core/dom.js?v=bb2e82f7";
-import { icon } from "../icons/icon.js?v=bb2e82f7";
-import { pickCell } from "../inputs/pick-board/draw.js?v=bb2e82f7";
-import { LATE, subWin } from "./sub-win.js?v=bb2e82f7";
+import { stay } from "../core/stay.mjs?v=fabfdf4e";
+import { css, esc, put, style } from "../core/dom.js?v=fabfdf4e";
+import { icon } from "../icons/icon.js?v=fabfdf4e";
+import { pickCell } from "../inputs/pick-board/draw.js?v=fabfdf4e";
+import { LATE, subWin } from "./sub-win.js?v=fabfdf4e";
 
 export const listCss = css`
 .sl-h{padding:var(--간격-칸여백) 0 var(--간격-기본);color:var(--회색-6)}
@@ -61,7 +61,7 @@ export function subList(host, D, o) {
   function next(k, c) { const R = m.rows(), to = R[R.indexOf(k) + 1]; if (to === undefined || dead) return; if (win) win.w.close(); open(to, c); }
   function open(k, start) {
     const fresh = k == null, goes = !fresh && m.go && m.go(k), me = (win = { k: fresh ? m.add() : k, fresh, w: null });
-    me.w = subWin(host, { start, enter: m.next && !fresh ? (c) => setTimeout(() => { if (win === me) next(me.k, c); }, 0) : null, notice: o.notice, title: D.noun + (fresh ? " 추가" : ""), value: (c) => m.value(me.k, c), rows: (m.cols && m.cols(me.k) || D.cols).map((c) => Object.assign({}, c, m.opts(me.k, c.key) ? { opts: () => m.opts(me.k, c.key) } : {})),
+    me.w = subWin(host, { twice: fresh ? null : () => jump(me.k) /* 가운데 창이 뒤를 가려도 줄을 두 번 누른 것은 그대로 */, start, enter: m.next && !fresh ? (c) => setTimeout(() => { if (win === me) next(me.k, c); }, 0) : null, notice: o.notice, title: D.noun + (fresh ? " 추가" : ""), value: (c) => m.value(me.k, c), rows: (m.cols && m.cols(me.k) || D.cols).map((c) => Object.assign({}, c, m.opts(me.k, c.key) ? { opts: () => m.opts(me.k, c.key) } : {})),
       save: (c, v) => { if (m.change(me.k, c, v, o.run)) setTimeout(me.w.close, 0); else if (!dead) setTimeout(() => { if (win === me) me.w.refresh(); }, 0); },
       side: { title: D.noun, note: "지금 적힌 것", draw(at) { const l = Object.assign(document.createElement("div"), { className: box.className, inert: true }), re = () => { const R = m.rows(); put(l, R.length ? R.map((r) => rowHtml(r, m.line(r), r === me.k, m.out)).join("") : m.none ? '<div class="sl-no">' + esc(m.none) + "</div>" : ""); }; at.append(l); re(); return { refresh: re }; } },   /* 오른쪽 = 더하는 목록의 지금 모습(대표 261226) */
       link: goes ? { label: goes.to ? goes.label : o.goText || goes.label, run: () => o.go(goes.to || goes.row) } : null,

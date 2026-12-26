@@ -2,7 +2,7 @@
 //   firstContact(H) → { col 칸, narrow(줄, 열) 그 학생의 보호자만, saved(고친 것들, 저장 약속) 함께 바뀐 줄 다시 읽기, relation 보호자 관계 옵션 }. H = server-list.js 의 own 이 받는 것
 //   고르면 고른 보호자의 「우선」 칸을 켬 — 나머지를 끄고 「보호자 연락처」를 바꾸는 것은 서버
 // 규칙: 서버 저장소 docs/결정/화면/학생-표-우선연락처.md
-import { contactsOf } from "./contacts.mjs?v=bb2e82f7";
+import { contactsOf } from "./contacts.mjs?v=fabfdf4e";
 
 export const FIRST = "우선연락";
 export function firstContact({ STU, option }) {

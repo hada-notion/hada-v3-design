@@ -2,7 +2,7 @@
 //   alimHtml({ from 보내는 채널 이름, body 서식 본문(#{변수} 그대로), buttons [{ name }] 서식의 버튼(5개까지), vars { 변수 이름: 값 } 채울 값(없는 변수는 #{이름} 그대로 — 색으로 표시), time "오후 2:30" }) → 글
 //   서식의 꼴 = 서버 notice_templates 의 body · buttons(서버 저장소 supabase/functions/_shared/design.mjs)
 // 모양: 카카오톡 알림톡 말풍선 — 대화방 바탕 · 채널 프로필 · 노란 머리 「알림톡 도착」 · 본문 · 회색 버튼 · 말풍선 옆 시각. 색은 카카오톡의 것이라 값 사전(values.css)의 알림톡 값만 쓴다
-import { css, esc, style } from "../core/dom.js?v=bb2e82f7";
+import { css, esc, style } from "../core/dom.js?v=fabfdf4e";
 
 const alimCss = css`
 .al{box-sizing:border-box;width:100%;height:100%;overflow-y:auto;padding:var(--간격-틀) var(--간격-묶음);background:var(--알림톡-방);font-family:var(--글꼴-기본);color:var(--알림톡-글)}

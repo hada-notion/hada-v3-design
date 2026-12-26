@@ -2,9 +2,9 @@
 //   onlineBtn(사람들, open) · onlineMenu(사람들) → 글 · 사람 = server/online.mjs list()
 //   눌림 이름(data-act): online(단추) · onlinex(닫기 바탕)
 // 원본: project/Full.dc.html ▼틀:위 118줄(작업 중 단추) · 348~358줄(그 창) · frOnline
-import { css, esc } from "../core/dom.js?v=bb2e82f7";
-import { avatar } from "../icons/avatar.js?v=bb2e82f7";
-import { shut, box } from "./popover.js?v=bb2e82f7";
+import { css, esc } from "../core/dom.js?v=fabfdf4e";
+import { avatar } from "../icons/avatar.js?v=fabfdf4e";
+import { shut, box } from "./popover.js?v=fabfdf4e";
 export const onlineCss = css`
 .on-b{flex:none;height:var(--크기-36);display:flex;align-items:center;padding:0 var(--간격-기본);border:0;border-radius:var(--모서리-4);background:transparent;cursor:pointer}
 .on-b:hover,.on-b[aria-expanded="true"]{background:var(--회색-2)}

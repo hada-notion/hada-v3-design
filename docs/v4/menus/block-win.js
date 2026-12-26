@@ -2,14 +2,14 @@
 //   blockWin(X { call 창구, branch() 지금 관 }, o { home, at, notice, id 수강 id, of(칸) 그 수강 줄의 글, cfg 구성의 blocks { op, by, list 블록 보기, mine 수강의 블록 보기, eq 그 보기를 거를 칸, cls 수강 줄의 클래스 id 칸, name 클래스 이름 칸, who 학생 칸, from 시작일 칸 }, done(답) 저장된 뒤 }) → 가운데 창(view/sub-win.js)
 //   왼쪽 = 학생 · 클래스 · 수업 요일(고른 것) · 시작일(보기만) + [저장] · 오른쪽 = 날짜 없는 한 주(cal/draw.js — 시간표와 같은 그림)
 //   그 클래스의 블록 = 또렷하게, 누르면 고름 · 다른 클래스의 블록 = 흐리게(겹침만 보임) · 빈 칸을 끌면 새 시간(점선 — 다시 누르면 없어짐). 저장 = 창구 말 하나(cfg.op)로 한 번에
-import { css, style } from "../core/dom.js?v=bb2e82f7";
-import { calCss, weekHtml } from "../cal/draw.js?v=bb2e82f7";
-import { DEF, WEEK } from "../cal/look.mjs?v=bb2e82f7";
-import { HOUR, clock, weekOf } from "../cal/logic.mjs?v=bb2e82f7";
-import { weekday, ymd } from "../core/span.mjs?v=bb2e82f7";
-import { blockTone } from "../inputs/pick-board/draw.js?v=bb2e82f7";
-import { cellText, say } from "../server/rows.mjs?v=bb2e82f7";
-import { subWin } from "../view/sub-win.js?v=bb2e82f7";
+import { css, style } from "../core/dom.js?v=fabfdf4e";
+import { calCss, weekHtml } from "../cal/draw.js?v=fabfdf4e";
+import { DEF, WEEK } from "../cal/look.mjs?v=fabfdf4e";
+import { HOUR, clock, weekOf } from "../cal/logic.mjs?v=fabfdf4e";
+import { weekday, ymd } from "../core/span.mjs?v=fabfdf4e";
+import { blockTone } from "../inputs/pick-board/draw.js?v=fabfdf4e";
+import { cellText, say } from "../server/rows.mjs?v=fabfdf4e";
+import { subWin } from "../view/sub-win.js?v=fabfdf4e";
 
 const winCss = css`
 .bw{display:flex;flex-direction:column}

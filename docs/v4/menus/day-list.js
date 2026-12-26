@@ -3,17 +3,17 @@
 //   일정으로 바꾸는 것 · 옵션 색 = cal/source.mjs, 원본으로 가는 길 = menus/fields.mjs originOf — 캘린더 메뉴와 같은 것
 //   제목이 그 학생 이름인 줄(문의 · 수강 · 결제)은 이름 대신 무슨 일정인지 보임 — 주인은 페이지 머리에 이미 있음. 수강은 어느 클래스인지도
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 통합캘린더의 student(학생 id 하나 또는 목록)
-import { ONCE, WHOLE, artOf, events, needs, tones, withClasses } from "../cal/source.mjs?v=bb2e82f7";
-import { clock } from "../cal/logic.mjs?v=bb2e82f7";
-import { AGENDA, MONTH, WEEK, YEAR, frame, lookOf, turn } from "../cal/look.mjs?v=bb2e82f7";
-import { dayOf, once, pieces, span, step, ymd } from "../core/span.mjs?v=bb2e82f7";
-import { blockTone, toneOf } from "../inputs/pick-board/draw.js?v=bb2e82f7";
-import { optionLists } from "../server/options.mjs?v=bb2e82f7";
-import { plainText, say } from "../server/rows.mjs?v=bb2e82f7";
-import { drawable, homeOf, originOf, pages, rowDays } from "./fields.mjs?v=bb2e82f7";
-import { HOME } from "./hues.mjs?v=bb2e82f7";
-import { addWin } from "../view/cal-form.js?v=bb2e82f7";
-import { boxes } from "./server-list.js?v=bb2e82f7";
+import { ONCE, WHOLE, artOf, events, needs, tones, withClasses } from "../cal/source.mjs?v=fabfdf4e";
+import { clock } from "../cal/logic.mjs?v=fabfdf4e";
+import { AGENDA, MONTH, WEEK, YEAR, frame, lookOf, turn } from "../cal/look.mjs?v=fabfdf4e";
+import { dayOf, once, pieces, span, step, ymd } from "../core/span.mjs?v=fabfdf4e";
+import { blockTone, toneOf } from "../inputs/pick-board/draw.js?v=fabfdf4e";
+import { optionLists } from "../server/options.mjs?v=fabfdf4e";
+import { plainText, say } from "../server/rows.mjs?v=fabfdf4e";
+import { drawable, homeOf, originOf, pages, rowDays } from "./fields.mjs?v=fabfdf4e";
+import { HOME } from "./hues.mjs?v=fabfdf4e";
+import { addWin } from "../view/cal-form.js?v=fabfdf4e";
+import { boxes } from "./server-list.js?v=fabfdf4e";
 
 const dot = (d) => d.replace(/-/g, "."), COLS = [["title", "일정명", { lead: true, pinned: true }], ["day", "날짜", { input: "날짜", kind: "날짜" }], ["end", "끝나는 날", { input: "날짜", kind: "날짜", hidden: true }], ["from", "시작"], ["to", "끝"], ["top", "분류", { input: "고르기" }], ["sub", "세부", { input: "고르기" }], ["roll", "출결"], ["sum", "요약"]];
 export function dayList(m, SPEC, whose, { call, branch }) {
