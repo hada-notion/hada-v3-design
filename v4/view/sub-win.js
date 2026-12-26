@@ -2,7 +2,7 @@
 //   높이는 하나, 폭 = 왼쪽(적는 칸, 보조창 폭) + 오른쪽(side 가 있을 때 — 보통은 왼쪽과 같은 폭, wide 면 넓게). 열린 뒤에는 크기가 바뀌지 않는다.
 //   side = { title, note 흐린 글, wide, draw(자리, { value(칸), refresh() 왼쪽 줄을 다시 }) → { refresh() 왼쪽 값이 바뀜, destroy() } } 왼쪽에서 고른 것의 결과(주간 캘린더 · 알림톡 미리 보기 · 더하는 목록의 지금 모습)
 // 안은 정보 줄(info/rows.js, 좁은 꼴) 그대로라 칸마다 바로 저장되고 저장 단추가 없다. 무엇의 줄인지 모른다.
-//   subWin(home, { title, note 제목 아래 흐린 글, shows(열 선언) 지금 보일 칸인가(info/rows.js), rows [열 선언](또는 body(자리) → { focus, editing, refresh, destroy } 안을 직접 그림), value(칸), save(칸, 값), notice(글) 알림, drop 지울 수 있으면 함수, link { label, run } 맨 아래 단추(다른 페이지로), over() 닫힌 뒤, stay 바깥을 눌러도 닫지 않음, subs [딸린 목록 선언(draw)] 정보 줄 아래에 놓을 것, done { label, run } 맨 아래 단추(적던 칸을 받은 뒤 부름 — 닫는 것은 부르는 쪽) }) → { at(요소) 그 요소 아래(모자라면 위)에 놓음, refresh(), editing(), close() }
+//   subWin(home, { title, note 제목 아래 흐린 글, shows(열 선언) 지금 보일 칸인가(info/rows.js), rows [열 선언](또는 body(자리) → { focus, editing, refresh, destroy } 안을 직접 그림), value(칸), save(칸, 값), notice(글) 알림, drop 지울 수 있으면 함수, link { label, run } 맨 아래 단추(다른 페이지로), over() 닫힌 뒤, stay 바깥을 눌러도 닫지 않음, twice() 창을 연 누름에 이어 막을 또 누름(두 번 누름), subs [딸린 목록 선언(draw)] 정보 줄 아래에 놓을 것, done { label, run } 맨 아래 단추(적던 칸을 받은 뒤 부름 — 닫는 것은 부르는 쪽) }) → { at(요소) 그 요소 아래(모자라면 위)에 놓음, refresh(), editing(), close() }
 //     처음 고르는 칸 = start(칸) — 없으면 고칠 수 있는 첫 칸(대표 261224) · enter(칸) = 그 칸에서 Enter로 저장한 뒤
 //     flat = 뜨지 않고 home 안에 그대로 놓음(보조창에서 적는 추가 — 제목 · 닫기는 보조창 머리 것)
 //     home = 창이 딸릴 자리(목록 상자). 닫기 = X · Esc(입력 중이면 그 칸의 Esc가 먼저) · 바깥 누름(입력 중이던 값은 저장하고 닫음 · 틀린 글이면 그대로)
@@ -43,6 +43,7 @@ const winCss = css`
 .sw-go:hover{background:var(--회색-2)}
 .sw-go:focus-visible{border-color:var(--강조);outline:none}
 `;
+const TWICE = 600;   /* 창이 뜬 뒤 이 안의 두 번째 누름은 창을 연 두 번 누름(ms) */
 export const LATE = 90;   /* 입력 중이던 칸이 저장될 틈(ms) */
 export function subWin(home, o) {
   style(winCss);
@@ -52,6 +53,7 @@ export function subWin(home, o) {
   el.innerHTML = o.flat ? head + left : head + '<div class="sw-m"><div class="sw-l">' + left + "</div>" + (o.side ? '<div class="sw-r' + (o.side.wide ? " wide" : "") + '"><div class="sw-rh"><b>' + esc(o.side.title || "") + "</b><span>" + esc(o.side.note || "") + '</span></div><div class="sw-rb"></div></div>' : "") + "</div>";
   const veil = o.flat ? null : Object.assign(document.createElement("div"), { className: "sw-v" });   /* 가운데 창의 가림 막 — 뒤 화면은 눌리지 않고, 막을 누르면 닫힘 */
   if (veil) { veil.append(el); home.append(veil); } else home.append(el);
+  if (veil && o.twice) { const born = performance.now(); veil.addEventListener("click", (e) => { if (e.detail > 1 && performance.now() - born < TWICE) { e.stopPropagation(); o.twice(); } }, true); }   /* 창을 연 누름에 바로 이은 두 번째 누름(막이나 창에 닿음) = 부른 쪽의 두 번 누름 */
   let shut = false, side = null;
   const box = el.querySelector(".sw-in"), saved = (k, v) => { const r = o.save(k, v), re = () => { if (side && side.refresh && !shut) side.refresh(); }; if (r && r.then) r.then(re, () => {}); else re(); return r; };
   const info = o.body ? o.body(box) : infoRows(box, { nar: true, quick: true, enter: o.enter, shows: o.shows, groups: [{ title: "", rows: o.rows, subs: o.subs || [] }], sub: (host, D, first) => D.draw(host, { row: "", first, notice: o.notice }), value: o.value, save: saved, notice: o.notice, input: (h, io, cb) => inputOf(io).open(h, io, cb) });

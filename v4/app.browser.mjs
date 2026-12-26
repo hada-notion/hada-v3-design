@@ -173,14 +173,14 @@ await t('이어진 값: 보조창의 ↗ · 못 고치는 줄은 이름을 눌�
   await page.click(M + '[data-pg="tool"][data-k="settings"]'); await page.click(M + '[data-pg="view"][data-k="layout"]'); await page.locator('[data-vp="layout"][data-k="목록"]').click(); await page.keyboard.press('Escape'); await page.waitForSelector(M + '.bd-r'); await wait(300); await shot('link-list');
   await page.locator(M + '.bd-r').first().locator('[data-lk="학생들"] [data-ln="1"]').click(); await peeked('예시 셋'); assert.equal(hash(), '#/수업/출결'); await widen('#/학생/학생 목록/srv:s3');
 });
-await t('딸린 목록: 줄 → 창의 [클래스 열기] = 그 클래스의 보조창(작은 창은 닫힘) → ⤢ · 「+ 추가」는 줄과 다른 작은 단추 · 개별 페이지에서도', async () => {
+await t('딸린 목록: 줄 → 창의 [클래스 열기] · 줄을 두 번 누름 = 그 클래스의 보조창(작은 창은 닫힘) → ⤢ · 「+ 추가」는 줄과 다른 작은 단추 · 개별 페이지에서도', async () => {
   more(); const S0 = menu('학생/학생 목록'), C0 = F.spec.flatMap((g) => g.menus).find((m) => m.key === '클래스/클래스 목록'); C0.ready = true;
   S0.subs = { ...S0.subs, 학생수강: { name: '수강', noun: '수강', unit: '건', view: '수강목록', by: '학생id', table: 'enrollments', cols: ['클래스', '담당', '시작', '상태'], names: { 담당: '담당강사', 시작: '시작일' }, edit: ['시작'], go: { label: '클래스 열기', menu: '클래스/클래스 목록', id: '클래스id' }, empty: '수강하는 클래스가 없습니다', add: { by: 'student_id', fields: [{ key: 'starts_on', name: '수강 시작일', input: '날짜', need: true, start: 'today' }] } } }; S0.sections.find((x) => x.key === '학적' || x.name === '학적').part = ['학생수강'];
   F.DB['수강목록'] = [{ row: 'e1', 수강id: 'e1', 학생id: 's1', 클래스: '예시 수학 A', 클래스id: 'c1', 담당: '예시 강사', 시작: '2026-12-01', 상태: '수강중' }];
   await enter('?menus=all' + at('학생', '학생 목록') + '?tab=' + encodeURIComponent('list:등록')); await ready(); await wait(300); await page.locator(M + '.tb-row', { hasText: '예시 하나' }).locator('[data-ci="0"]').click(); const R = '.sl-b', shown = (q) => page.locator(q + ':visible'); await shown(R).first().waitFor(); await wait(300);
   const add = await shown('.sl-add').first().boundingBox(), one = await shown(R).first().boundingBox(); assert.ok(add.height === 28 && add.width < one.width / 2, JSON.stringify([add, one])); await shot('sub-add');
   await shown(R).filter({ hasText: '예시 수학 A' }).click(); await page.waitForSelector('.sw-go'); await page.locator('.sw-go', { hasText: '클래스 열기' }).click() /* 가운데 창이 뒤를 가려 두 번째 누름은 줄에 닿지 않음(넘김 뒤 163 — 걸린 것) → 창의 단추로 */; await peeked('예시 수학 A'); eq(await page.locator('.sw').count(), 0); assert.match(hash(), /^#\/학생\/학생 목록/); await widen('#/클래스/클래스 목록/srv:c1');
-  await enter('?menus=all' + at('학생', '학생 목록', 'srv:s1')); await page.waitForSelector(I0 + '.sl-b'); await wait(300); await page.locator(I0 + '.sl-b', { hasText: '예시 수학 A' }).click(); await page.waitForSelector('.sw-go'); await page.locator('.sw-go', { hasText: '클래스 열기' }).click(); await peeked('예시 수학 A'); assert.equal(hash(), '#/학생/학생 목록/srv:s1');
+  await enter('?menus=all' + at('학생', '학생 목록', 'srv:s1')); await page.waitForSelector(I0 + '.sl-b'); await wait(300); await page.locator(I0 + '.sl-b', { hasText: '예시 수학 A' }).dblclick(); await peeked('예시 수학 A'); eq(await page.locator('.sw').count(), 0, '두 번 누름 = 가운데 창이 가려도 그 자료로(대표 261226)'); assert.equal(hash(), '#/학생/학생 목록/srv:s1');
 });
 await t('전체 관의 보조창 안의 링크: 그 관의 자료로 보조창이 이어서 열림 · 돌아가기 = 한 단계 앞', async () => {
   const icon = 'M3 3h7v7H3z'; F.BR = [{ id: 'b1', name: '예시 1관' }, { id: 'b2', name: '예시 2관' }];
