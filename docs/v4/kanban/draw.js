@@ -5,7 +5,7 @@
 //   kanbanDrag(box, { can() 끌 수 있는가, move(줄, { x, y }) }) → { destroy, add(다른 자리) → 떼기 } — 카드(data-id)를 칸(data-kx · data-ky)에 놓음. add = 보조창의 묶음에서도 끌고 놓음
 //   갤러리 묶음의 보기 하나(page/viewpop.js GROUPS) · 이음새는 view/plain.js(누름 = 보조창 · 방향키 · 줄 메뉴)
 // 정한 것: 서버 저장소 docs/결정/화면/커리큘럼은-진행-라인.md(대표 261226 — 그룹화 1 = 열 · 그룹화 2 = 줄, 표지 카드, 끌어 놓기)
-import { css, esc, style } from "../core/dom.js?v=43d56084";
+import { css, esc, style } from "../core/dom.js?v=bb2e82f7";
 
 export const kanbanCss = css`
 .kb{align-self:flex-start;max-width:100%;box-sizing:border-box;overflow:auto;font-family:var(--글꼴-기본);font-size:var(--글자-13);color:var(--회색-9)}

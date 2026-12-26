@@ -3,8 +3,8 @@
 //   틀 하나: 모든 교차표는 둘레선이 있는 틀(.cr-f) 안에 같은 얼굴(live — 머리 44 · 첫 열 그림자 · 끝 선 없음)로. 종류는 칸 크기만 다름 — low 한 글자(기록형: 줄 = 사람 · 열 = 날짜) · 처음 값 칩 · wide 카드(지도형: 줄 · 열 = 고치는 축 · 칸 = 연결 한 건). frame: true = 틀째로 돌려줌 · framed(글) = 틀만
 //   mark(글, [바탕, 글자], 도움말) → 좁은 칸의 한 글자 · card(줄 열쇠, 제목, 작은 글) → 넓은 칸의 두 줄 · blank(열쇠, 글) → 채울 수 있는 빈 칸(data-put)
 // 규칙: 서버 저장소 docs/기준/화면/조립/레이아웃-확정-261215.md 3-1(합계 = 끝 열 · 끝 줄, 날짜 열은 좁게 · 옵션은 첫 글자 + 색) · docs/결정/화면/커리큘럼-지도-배치.md(칸 폭 고정 · 왼쪽 정렬)
-import { css, esc } from "../core/dom.js?v=43d56084";
-import { icon } from "../icons/icon.js?v=43d56084";
+import { css, esc } from "../core/dom.js?v=bb2e82f7";
+import { icon } from "../icons/icon.js?v=bb2e82f7";
 export const crossCss = css`
 .cr{border-collapse:separate;border-spacing:0;font-size:var(--글자-13);color:var(--회색-9)}
 .cr th,.cr td{box-sizing:border-box;height:var(--크기-40);padding:0;border-bottom:var(--선-구분);border-right:var(--선-구분);background:var(--회색-1);text-align:center;font-weight:var(--굵기-400);white-space:nowrap}

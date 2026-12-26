@@ -4,13 +4,13 @@
 //   cuts(m) → [{ key, label, 조건(core/cond.mjs) }] 목록의 탭(조건으로 나눔) · pages(m, at) → 개별 페이지의 탭 · way(m, at, 줄, 칸 값) → ⤢ 가 가는 곳 · calViews(m) → 캘린더로 그릴 보기 · sheets(m) → 탭마다 보기가 따로인 메뉴의 탭
 //   모르는 입력기 · 종류면 그것만 빼고 나머지는 그대로 만든다 · 모르는 부품은 { wait 이름 }(그 자리에 준비 중)
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 145 · 146
-import { KINDS as TEXTS } from "../inputs/text/logic.mjs?v=43d56084";
-import { KINDS } from "../board/logic.mjs?v=43d56084";
-import { snapDay } from "../core/span.mjs?v=43d56084";
-import { glyph } from "../icons/glyphs.mjs?v=43d56084";
-import { byName } from "../inputs/color/own.mjs?v=43d56084";
-import { listCodec } from "../server/rows.mjs?v=43d56084";
-import { seen } from "../server/menu-spec.mjs?v=43d56084";
+import { KINDS as TEXTS } from "../inputs/text/logic.mjs?v=bb2e82f7";
+import { KINDS } from "../board/logic.mjs?v=bb2e82f7";
+import { snapDay } from "../core/span.mjs?v=bb2e82f7";
+import { glyph } from "../icons/glyphs.mjs?v=bb2e82f7";
+import { byName } from "../inputs/color/own.mjs?v=bb2e82f7";
+import { listCodec } from "../server/rows.mjs?v=bb2e82f7";
+import { seen } from "../server/menu-spec.mjs?v=bb2e82f7";
 
 const AUTO = /^자동으로/;   /* 읽기만 하는 까닭 글 — 저절로 정해지는 값은 계산 표지 */
 const THERE = "그 관으로 들어가서 고칩니다";   /* 여러 관을 한 번에 보는 자리(readonly) */
@@ -111,7 +111,7 @@ const whoAdds = (m, p, at) => (Array.isArray(p.add) ? p.add : []).map((k) => { c
 /* alone(구성의 solo 묶음 · only "page") = 개별 페이지에만 있고 보조창의 탭에는 없음(변경이력, 대표 261225) */
 /* m 의 탭 → [{ key, label, info 정보 탭 | menu 표로 열 메뉴 구성 + by 주인 id 열 | wait 아직 못 그림 }]. at(메뉴 key, off) → 볼 수 있는 메뉴 구성(없으면 그 탭을 뺌). 탭에 ready 가 있으면 메뉴가 꺼져 있어도 그 탭은 엶 */
 /* say { 글 } = 고치는 곳이 다른 메뉴인 탭: 새 줄은 적고, 저장된 줄은 보기만(누르면 글) · 삭제 · 줄 단추 없음, 딸린 목록도 보기만 */
-const kept = (y, say) => Object.assign(y, { keep: true, seal: say, acts: [], subs: Object.fromEntries(Object.entries(y.subs || {}).map(([k, { add, edit, drop, ...P }]) => [k, Object.assign(P, { why: say }, add && { forms: add.fields } /* 열의 꼴(날짜 · 금액)은 그대로 */)])), fields: y.fields.map((f) => (f.c && !f.ro && !f.once ? Object.assign({}, f, { once: say }) : f)) });
+const kept = (y, say) => Object.assign(y, { keep: true, seal: say, acts: (y.acts || []).filter((a) => a.blocks) /* 추가에 이어지는 일(수강의 시간표)만 남김 — 수강 추가는 학생에서 하므로(대표 261226) */, subs: Object.fromEntries(Object.entries(y.subs || {}).map(([k, { add, edit, drop, ...P }]) => [k, Object.assign(P, { why: say }, add && { forms: add.fields } /* 열의 꼴(날짜 · 금액)은 그대로 */)])), fields: y.fields.map((f) => (f.c && !f.ro && !f.once ? Object.assign({}, f, { once: say }) : f)) });
 /* 통째로 보기만 하는 한 벌(값은 처음 생긴 단계에서만 — 대표 261225): 다른 메뉴에서 이름을 눌러 연 보조창. 추가 · 삭제 · 줄 단추 없음, 원본 구성은 그대로 둠 */
 export const frozen = (m, say) => kept(Object.assign({}, m, { add: false, fields: m.fields.map((f) => (f.once ? Object.assign({}, f, { once: say }) : f)) }), say);
 export const pages = (m, at) => seen((m.pages || []).concat(m.solo || [])).map((p) => {

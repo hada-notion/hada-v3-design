@@ -3,17 +3,17 @@
 //   따로 표를 가진 목록(구성의 lists — 영역 · 과목 · 청구 항목 · 휴가 종류)도 한 줄: 칸이 이름 · 색 · 순서뿐이면 같은 값 판(server/row-values.mjs, up 이 있으면 위 목록을 먼저 고름), 더 있으면 딸린 목록(part-list.js)
 //   어떤 목록이 있고 이름 · 묶음(탭) · 값까지 고칠 수 있는가는 서버의 표 정보(tables 의 optionLists: label · group · add)와 구성이 정함
 // 정한 것: 서버 저장소 docs/결정/화면/옵션-화면-요약표.md(대표 261221)
-import { css, esc, put, style } from "../core/dom.js?v=43d56084";
-import { dropAsk, pickCell, pickInput } from "../inputs/pick-board/draw.js?v=43d56084";
-import { colorInput, hint } from "../inputs/color/draw.js?v=43d56084";
-import { BRANCH } from "../server/branch.js?v=43d56084";
-import { optionLists, shut } from "../server/options.mjs?v=43d56084";
-import { rowValues } from "../server/row-values.mjs?v=43d56084";
-import { say } from "../server/rows.mjs?v=43d56084";
-import { listCss, subList } from "../view/sub-list.js?v=43d56084";
-import { N } from "../values/values.js?v=43d56084";
-import { cuts } from "./fields.mjs?v=43d56084";
-import { partList } from "./part-list.js?v=43d56084";
+import { css, esc, put, style } from "../core/dom.js?v=bb2e82f7";
+import { dropAsk, pickCell, pickInput } from "../inputs/pick-board/draw.js?v=bb2e82f7";
+import { colorInput, hint } from "../inputs/color/draw.js?v=bb2e82f7";
+import { BRANCH } from "../server/branch.js?v=bb2e82f7";
+import { optionLists, shut } from "../server/options.mjs?v=bb2e82f7";
+import { rowValues } from "../server/row-values.mjs?v=bb2e82f7";
+import { say } from "../server/rows.mjs?v=bb2e82f7";
+import { listCss, subList } from "../view/sub-list.js?v=bb2e82f7";
+import { N } from "../values/values.js?v=bb2e82f7";
+import { cuts } from "./fields.mjs?v=bb2e82f7";
+import { partList } from "./part-list.js?v=bb2e82f7";
 
 const optCss = css`
 .op-c{display:flex;align-items:center;gap:var(--간격-붙임);overflow:hidden}

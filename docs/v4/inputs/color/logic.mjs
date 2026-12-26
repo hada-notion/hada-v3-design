@@ -3,7 +3,7 @@
 //   정해진 색은 이름(값 이름)으로만 다룬다. 색코드는 학원이 더한 색 · 추천 색처럼 자리가 넘긴 자료에만 있다.
 //   꼴: init(o) → s / on(s, ev) → { s, fx } / view(s) → 그릴 값.
 
-import { RO_ICON, roKindOf } from '../ro.mjs?v=43d56084';
+import { RO_ICON, roKindOf } from '../ro.mjs?v=bb2e82f7';
 const str = (x) => String(x == null ? '' : x);
 export const FIXED = ['기본', '회색', '갈색', '주황', '노랑', '초록', '파랑', '보라', '분홍', '빨강'];   // 정해진 색 판(이름 잠금)
 const NAME_MAX = 20;
