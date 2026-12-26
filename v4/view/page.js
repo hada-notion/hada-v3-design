@@ -494,7 +494,9 @@ export function page(box, o, hk) {
   }
   async function heldSave(i) {
     const t = T[i], L = listOf(i), list = t.stash ? [...t.stash.values()] : []; if (!list.length) return;
-    L.unshow(list, false); t.stash.clear(); const r = await L.save(list.map((x) => ({ row: x.row, col: x.col, v: x.v })), false); if (!r.ok && r.why) hk.notice(r.why); if (!dead) fresh(i, [...new Set(list.map((x) => x.row))]);
+    L.unshow(list, false); t.stash.clear(); const r = await L.save(list.map((x) => ({ row: x.row, col: x.col, v: x.v })), false); if (!r.ok && r.why) hk.notice(r.why);
+    if (!r.ok && !r.net) { const bad = (Array.isArray(r.lost) ? r.lost.map((n) => list[n]) : list).filter(Boolean); forget(t, (x) => x.col != null && bad.some((h) => h.row === t.U.now(x.row) && h.col === x.col)); }   /* 거절된 칸은 되돌릴 것이 아님(바로 저장 때와 같게) */
+    if (!dead) fresh(i, [...new Set(list.map((x) => x.row))]);
   }
   function heldDrop(i, quiet) {
     const t = T[i], list = t.stash ? [...t.stash.values()] : []; if (!list.length) return;
@@ -579,6 +581,7 @@ export function page(box, o, hk) {
   /* 붙인 것을 한 묶음으로: p = { set 고칠 칸, add 새 줄들, say 끝 알림에 덧붙일 글 } */
   function pasteIn(i, p) {
     const t = T[i], U = t.U, L = listOf(i), at = t.rows.length; if (dead) return;
+    if (!MODE.on()) p = Object.assign({}, p, { set: p.set.filter((x) => U.isNew(x.row) || !t.colOf[x.col] || quick(t.colOf[x.col])) });   /* 읽기 모드의 붙여넣기도 change 와 같은 거름 — 이미 있는 줄은 예외 칸만(새 줄 더하기는 그대로) */
     const cells = diff(i, p.set), rows = p.add.map((x) => { const row = U.add({}, cutFit(t)); Object.keys(x).forEach((k) => U.put(row, k, x[k] && x[k].err ? wrong(x[k].t, x[k].err, "") : x[k])); return row; });
     const b = cells.concat(rows.map((row, n) => ({ row, was: false, now: true, at: at + n }))), none = !b.length; if (none) return hk.notice(["바뀐 칸이 없습니다"].concat(p.say).join(" · "));
     t.rows.push(...rows); t.undo.push(b); t.redo.length = 0; hk.hist(); if (rows.length) reorder(i);

@@ -27,7 +27,7 @@ const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
 const yes = (v, what) => { if (!v) throw new Error(what + ' 가 아님'); };
 async function t(name, fn) {
   if (process.env.ONLY && !name.includes(process.env.ONLY)) return;
-  await page.goto('about:blank'); await page.goto(URL0); await page.waitForSelector('.tb-row'); await page.waitForFunction(() => !!window.hadaTable);
+  await page.goto('about:blank'); await page.goto(URL0); await page.waitForSelector('.tb-row'); await page.waitForFunction(() => !!window.hadaTable); await bar(); eq([await mode(), await held()], ['read', 0], '새로 들어가면 읽기 모드');
   try { await fn(); pass++; console.log('  통과  ' + name); } catch (e) { fail++; bad.push(name); console.log('  실패  ' + name + '\n        ' + String(e.message).split('\n').slice(0, process.env.ONLY ? 14 : 1).join('\n')); }
 }
 const shot = async (n) => { if (SHOTS) { await wait(); await page.screenshot({ path: path.join(SHOTS, 'filter-' + n + '.png') }); } };
@@ -45,6 +45,22 @@ const kinds = async () => { const L = []; for (const k of ['filter', 'sort', 'gr
 const says = (x) => page.waitForFunction((x) => { const e = document.querySelector('.toast.on'); return !!e && e.textContent.includes(x); }, x, { timeout: 2000 });
 const F = (rules, any = false) => ({ type: 'filter', value: { any, rules } }), ime = async (fn) => { const c = await ctx.newCDPSession(page); await fn((text) => c.send('Input.imeSetComposition', { text, selectionStart: text.length, selectionEnd: text.length }), (text) => c.send('Input.insertText', { text })); };
 const adv = () => page.locator('[data-fp="adv"]').click().then(() => wait()), openFilter = async () => { await tool('settings').click(); await vb('filter').click(); await wait(); await shot('3-filter-chips'); await adv(); };   /* 처음 = 필터 칩 고르기, 조건 줄은 「고급 필터 설정」(대표 261224) */
+/* 편집 모드 한 곳(대표 261227): 표 · 보조창 · 개별 페이지가 같은 모드이고 단추는 화면 하단 바(frame/bottombar.js)에만 있다.
+   시험판(demo.html)은 틀 없이 묶음만 여는 쪽이라 하단 바가 없다 — 틀(app.js)이 하는 그대로(하단 바를 그리고 · 단추를 받아 MODE 를 바꾸고 · <html data-mode>를 적음) 본문 아래에 붙여 그 단추로 모드를 바꾼다 */
+const bar = () => page.evaluate(async () => {
+  const [{ MODE }, { bottombar, bottombarCss }, { style }, { askCss }] = await Promise.all([import('/v4/info/mode.mjs'), import('/v4/frame/bottombar.js'), import('/v4/core/dom.js'), import('/v4/core/ask.js')]);
+  style(askCss); style(bottombarCss); const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:0;right:0;bottom:0'; document.body.appendChild(box); document.getElementById('set').style.bottom = 'var(--크기-48)';
+  const paint = () => { document.documentElement.dataset.mode = MODE.on() ? 'edit' : 'read'; box.innerHTML = bottombar([], { on: MODE.on(), n: MODE.count() }); }; paint(); MODE.watch(paint);
+  document.addEventListener('mousedown', (e) => { if (e.target.closest && e.target.closest('[data-bb]')) e.preventDefault(); });
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-bb]'); if (!b) return; if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); setTimeout(() => { const k = b.dataset.bb; if (k === 'edit') MODE.set(true); else if (k === 'cancel') MODE.cancel(); else MODE.save(); }, 0); });
+  window.hadaMode = MODE;
+});
+const bb = (k) => page.locator('.bb [data-bb="' + k + '"]');
+const mode = () => page.evaluate(() => (hadaMode.on() ? 'edit' : 'read'));   /* 지금 모드 */
+const held = () => page.evaluate(() => hadaMode.count());   /* 모아 둔 값 수 */
+const editOn = async () => { if ((await mode()) === 'read') { await bb('edit').click(); await wait(); } eq([await mode(), await bb('edit').count(), await bb('save').count()], ['edit', 0, 1], '편집 모드'); };
+const save = async () => { await bb('save').click(); await page.waitForFunction(() => !hadaMode.on()); await wait(); eq(await bb('edit').count(), 1, '저장 뒤 읽기 모드'); };   /* 「저장」(모아 둔 값이 없으면 「완료」) */
+const cancel = async () => { await bb('cancel').click(); await wait(); eq([await mode(), await bb('edit').count()], ['read', 1], '취소 뒤 읽기 모드'); };   /* 「취소」는 모아 둔 값이 있을 때만 있음 */
 console.log('필터 · 찾기 · ' + URL0);
 
 // ── 찾기 ──
@@ -137,15 +153,19 @@ await t('거른 결과 0줄 = 안내 한 줄 + 지우기 단추(건 것만 지�
   await tool('search').click(); await type('없는글'); await wait(); eq(await none().locator('button').innerText(), '찾는 글 지우기'); await send(F([['name', 'is', '없는 이름']])); eq(await none().locator('button').innerText(), '필터 · 찾는 글 지우기'); await none().locator('button').click(); await wait(); eq((await st()).n, 200); eq(await box().locator('.in-fd').inputValue(), '');
 });
 await t('고친 줄이 벗어나면 흐리게 남고 다른 줄로 옮기면 빠짐 · 되돌리면 돌아옴 · 여러 줄도 같음', async () => {
-  await send(F([['grade', 'is', '초4']])); const r = (await st()).rows; await cell(1, 1).click(); await type('초5'); await key('Enter'); await wait(); eq((await st()).dim, [r[1]]); eq((await st()).n, r.length); yes(await page.locator(M + '.tb-row[data-ri="1"]').evaluate((e) => e.classList.contains('dm')), '흐림'); await shot('14-late');
+  await send(F([['grade', 'is', '초4']])); const r = (await st()).rows; await cell(1, 1).click(); await type('초5'); await key('Enter'); await wait(); eq([await D(r[1], 'grade'), (await st()).dim], ['초4', []], '읽기 모드: 글자를 쳐도 안 바뀜'); await key('Escape');
+  await cell(0, 1).click(); await key('Shift+ArrowDown'); await key('Delete'); await wait(); eq([await D(r[0], 'grade'), await D(r[1], 'grade'), (await st()).dim], ['초4', '초4', []], '읽기 모드: 범위를 지워도 안 바뀜');
+  await editOn(); await cell(1, 1).click(); await type('초5'); await key('Enter'); await wait(); eq(await D(r[1], 'grade'), '초5'); eq((await st()).dim, [r[1]]); eq((await st()).n, r.length); yes(await page.locator(M + '.tb-row[data-ri="1"]').evaluate((e) => e.classList.contains('dm')), '흐림'); await shot('14-late');
   await key('ArrowRight'); await wait(); eq((await st()).n, r.length, '같은 줄 안에서는 남음'); await key('ArrowDown'); await wait(); eq((await st()).rows, r.filter((x) => x !== r[1])); eq((await st()).sel.row, r[2]);
   await key('Control+z'); await wait(); eq((await st()).rows, r); await cell(0, 1).click(); await key('Shift+ArrowDown'); await key('Shift+ArrowDown'); await key('Delete'); await wait(); eq((await st()).dim, r.slice(0, 3)); await cell(5, 1).click(); await wait(); eq((await st()).n, r.length - 3);
 });
 await t('보이지 않는 줄은 안 바뀜: 범위 지우기 · 여러 줄 지우기 · 붙여넣기 · 채우기는 보이는 줄만', async () => {
   const before = await page.evaluate(() => JSON.parse(JSON.stringify(hadaTable.data))); await send(F([['grade', 'is', '초4']])); const r = (await st()).rows.slice(0, 4), same = async (ok) => eq(await page.evaluate(([b, ok]) => Object.keys(b).filter((k) => !ok.includes(k) && JSON.stringify(b[k]) !== JSON.stringify(hadaTable.data[k])), [before, ok]), []);
-  await cell(0, 9).click(); await type('예시'); await key('Enter'); await page.evaluate(() => hadaTable.tbl.send({ type: 'pressOut' })); await key('Shift+ArrowDown'); await key('Control+c'); await key('ArrowDown'); await key('ArrowDown'); await key('Control+v'); await wait(200); eq([await D(r[0], 'memo'), await D(r[2], 'memo')], ['예시', '예시']); await same(r);
+  const m = [await D(r[0], 'memo'), await D(r[1], 'memo')]; await cell(0, 9).click(); await type('예시'); await key('Enter'); await wait(); eq(await D(r[0], 'memo'), m[0], '읽기 모드: 글자를 쳐도 안 바뀜'); await key('Escape');
+  await page.evaluate(([a, b]) => { const T = hadaTable.tbl; T.send({ type: 'drag', from: { row: a, col: 'memo' }, to: { row: a, col: 'memo' } }); T.send({ type: 'fillDrag', row: b }); T.send({ type: 'fillDrop' }); }, r); await wait(); eq(await D(r[1], 'memo'), m[1], '읽기 모드: 채우기로 안 바뀜'); await same([]);   /* 읽기 모드의 붙여넣기는 paste.browser.mjs 가 봄 */
+  await editOn(); await cell(0, 9).click(); await type('예시'); await key('Enter'); await page.evaluate(() => hadaTable.tbl.send({ type: 'pressOut' })); await key('Shift+ArrowDown'); await key('Control+c'); await key('ArrowDown'); await key('ArrowDown'); await key('Control+v'); await wait(200); eq([await D(r[0], 'memo'), await D(r[2], 'memo')], ['예시', '예시']); await same(r);
   await page.evaluate(([a, b]) => { const T = hadaTable.tbl; T.send({ type: 'drag', from: { row: a, col: 'memo' }, to: { row: a, col: 'memo' } }); T.send({ type: 'fillDrag', row: b }); T.send({ type: 'fillDrop' }); }, [r[0], r[3]]); await wait(); eq(await D(r[3], 'memo'), '예시'); await same(r);
-  await send({ type: 'asideClosed' }); await cell(1, 1).click(); await key('Escape'); await key('Escape'); await key('Shift+ArrowDown'); await key('Shift+ArrowDown'); await key('Delete'); await wait(200); yes((await page.locator('[role="dialog"],[role="alertdialog"]').last().innerText()).includes('3줄 삭제'), '3줄'); await shot('15-delete'); await page.locator('.ak-b.ok').click(); await wait(300);
+  await send({ type: 'asideClosed' }); await cell(1, 1).click(); await key('Escape'); await key('Escape'); await key('Shift+ArrowDown'); await key('Shift+ArrowDown'); await key('Delete'); await wait(200); yes((await page.locator('[role="dialog"],[role="alertdialog"]').last().innerText()).includes('3줄 삭제'), '3줄'); await shot('15-delete'); await page.locator('.ak-w .ak-b.ok').click(); await wait(300);
   const left = await st(); eq(r.slice(1).some((k) => left.rows.includes(k)), false); yes(left.rows.includes(r[0]), '고르지 않은 줄'); await send(F([])); const all = (await st()).rows, had = Object.keys(before); eq(had.filter((k) => !all.includes(k)), r.slice(1)); await key('Control+z'); await wait(300); eq((await st()).rows, left.rows, '필터가 먼저 되돌아옴'); await key('Control+z'); await wait(300); await send(F([])); eq((await st()).rows, had);
 });
 await t('줄을 고른 뒤 거르면 걸러진 줄은 고름에서 빠짐', async () => {
@@ -169,7 +189,8 @@ await t('걸러진 줄의 개별 페이지 주소도 열림 · 앞뒤 이동은 
   await tool('settings', I).click(); await page.locator(I + '.ps-b[data-k="filter"]').click(); await page.locator(I + '[data-vp="filterpick"][data-k="cls"]').click(); await wait(); await page.locator(I + '.fp-r>.fp-i').nth(2).click(); await type('심화'); await key('Enter'); await wait(); eq(await page.locator(I + '.tb-row').count(), 1);
 });
 await t('필터 판에서 치는 중의 Ctrl+Z 는 표를 되돌리지 않음', async () => {
-  await cell(0, 1).click(); await type('초9'); await key('Enter'); await wait(); await openFilter(); await page.locator('[data-vp="filterpick"][data-k="name"]').click(); await wait(); await slot(0, 2).click(); await type('가'); await key('Control+z'); await wait(); eq(await D('s1', 'grade'), '초9');
+  const g = await D('s1', 'grade'); await cell(0, 1).click(); await type('초9'); await key('Enter'); await wait(); eq(await D('s1', 'grade'), g, '읽기 모드: 안 바뀜'); await key('Escape');
+  await editOn(); await cell(0, 1).click(); await type('초9'); await key('Enter'); await wait(); eq(await D('s1', 'grade'), '초9'); await openFilter(); await page.locator('[data-vp="filterpick"][data-k="name"]').click(); await wait(); await slot(0, 2).click(); await type('가'); await key('Control+z'); await wait(); eq(await D('s1', 'grade'), '초9');
 });
 
 eq(errs, [], '쪽 오류');

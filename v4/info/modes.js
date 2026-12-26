@@ -21,6 +21,7 @@ export const READ = "편집을 눌러 고칩니다";
 /* 읽기 모드에서도 바로 고치는 줄 */
 export const quick = (r) => r.input === "체크" || r.input === "긴글" || (Array.isArray(r.opts) && r.opts.some((x) => x && x.dot));
 
+const HOLD = 500;   /* ms — 단추를 누른 것으로 볼 사이 */
 export function infoModes(box, o) {
   if (o.always) return infoRows(box, o);
   style(askCss); style(modesCss);
@@ -29,14 +30,19 @@ export function infoModes(box, o) {
   let on = MODE.on(), info = null, busy = false, dead = false;
   const same = (a, b) => String(a ?? "") === String(b ?? "");
   const paint = () => MODE.touch();   /* 바꾼 값 수가 달라짐 → 하단 바를 다시 */
-  function build() {
-    const cur = info ? info.cur() : null; if (info) info.destroy();
+  let left = null;   /* 하단 바 단추가 초점을 풀기 직전에 고른 줄 — 모드가 바뀌어 다시 그린 뒤에도 그 줄에 머물게(키로 이어서 고침) */
+  let seen = null; const see = () => setTimeout(() => { if (!dead && info) seen = info.cur(); }, 0);   /* 초점을 잃는 순간에는 고름이 이미 풀려 있어, 그 앞에 고른 줄을 적어 둠 */
+  ["focusin", "click", "keyup"].forEach((n) => inn.addEventListener(n, see, true));
+  inn.addEventListener("focusout", () => { if (seen != null) left = { k: seen, t: performance.now() }; }, true);
+  function build(turn) {
+    const held = turn && left && performance.now() - left.t < HOLD ? left.k : null, cur = info && info.cur() != null ? info.cur() : held; if (info) info.destroy();
     const groups = on ? o.groups : o.groups.map((g) => Object.assign({}, g, { rows: g.rows.map((r) => (r.ro || quick(r) ? (r.via ? Object.assign({}, r, { via: null }) /* 고치러 가는 길은 편집 모드에서만 */ : r) : Object.assign({}, r, { ro: READ, hush: true /* 눌러도 까닭 글을 내지 않음(대표 261227 "이런 메세지는 아예 안나와도") */, edit: null }))) }));
     info = infoRows(inn, Object.assign({}, o, { groups, sub: on || !o.sub ? o.sub : (el, D, first) => o.sub(el, Object.assign({}, D, { lock: true }), first) /* 읽기 모드 = 정보에 딸린 목록(보호자 · 형제 …)은 보기만 — 추가 · 고치기 · 삭제는 편집 모드에서(대표 261227) */, value: (k) => (draft.has(k) ? draft.get(k) : o.value(k)),
       save: (k, v) => { if (!on) return o.save(k, v); if (same(v, o.value(k))) draft.delete(k); else draft.set(k, v); paint(); } }));
     if (cur != null) info.mark(cur); paint();
+    if (held != null && cur === held) { const el = inn.querySelector(".if-r.on input,.if-r.on [tabindex]"); if (el) el.focus({ preventScroll: true }); }
   }
-  const out = MODE.join({ count: () => draft.size, save: () => keep(), drop: () => { draft.clear(); } }), unwatch = MODE.watch(() => { if (!dead && MODE.on() !== on) { on = MODE.on(); if (!on) draft.clear(); build(); } });
+  const out = MODE.join({ count: () => draft.size, save: () => keep(), drop: () => { draft.clear(); } }), unwatch = MODE.watch(() => { if (!dead && MODE.on() !== on) { on = MODE.on(); if (!on) draft.clear(); build(true); } });
   async function keep() {
     if (busy || !draft.size) return; busy = true;
     for (const [k, v] of [...draft]) { await Promise.resolve(o.save(k, v)).catch(() => {}); if (dead) return; }
