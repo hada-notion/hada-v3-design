@@ -4,7 +4,7 @@
 // 규칙 원본: 서버 저장소 docs/기준/화면/단축키.md 1 · 2장 · docs/결정/화면/칸-한번-보조창-두번-입력.md · 결정표 B6 · B7 · B10 · B14
 // 작동 원리 원본: tools/menus/parts/grid-lib.js(cs* · col*) · core/05-js.txt(cellPick) · core/06-js.txt(ghKey · vWin · cWin) · tools/parts/win-rows-lib.js(range)
 
-import { clean, live, sayRule } from './filter.mjs?v=1af4b82b';
+import { clean, live, sayRule } from './filter.mjs?v=c7252a1a';
 
 const MAX_W = 420;      // 열 너비 상한(약 30자)
 const MIN_W = 80;       // 열 너비 하한의 바닥(열 이름 폭은 자리가 minW 로 넘김)
@@ -26,6 +26,7 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
                                 link 이어진 값 칸, bulk false = 범위 한꺼번에 넣기에서 뺌,
                                 lead 이름 열(늘 보임 — 못 숨김), lock 못 숨기는 열, hidden 처음에 숨긴 열, group 묶을 수 있는 열(자리가 정함), filter 거를 때의 열 성격(filter.mjs kindOf — 없으면 거를 수 없음) }],
          sel { row, col } 처음 고른 칸, multiCol true = 범위가 여러 열에 걸침(기본 = 같은 열 안에서만), linkGo true = 이어진 값 칸의 한 번 더 누름 = 그 자료로(기본 끔 · Enter · F2 · 글자는 늘 입력창),
+         leadAside true = 보조창은 이름 열(lead, 없으면 첫 열)을 눌렀을 때만 · 다른 칸은 한 번에 입력(이어진 값 칸은 고르기만) — 보조창 안의 표(대표 261226),
          rowH 줄 높이(보이는 줄 계산용 숫자) } */
 export function init(o) {
   o = o || {};
@@ -43,7 +44,7 @@ export function init(o) {
   /* all = 사람이 정한 열 차례(숨긴 열 포함) · order = 보이는 열 차례(묶은 열이 맨 앞) · sort [[열, asc | desc]] · filter 필터 값(filter.mjs) · dim 거름에서 벗어났지만 잠시 남겨 둔 줄(흐리게) · group [묶은 열 — 고른 순서대로 1 · 2단계] · heads [단계마다 묶음 첫 줄(줄 열쇠)] — 자리가 rowsChanged 로 넘김 · base = 선언한 처음 꼴(열 · 차례 — 저장한 보기 읽기 · 초기화가 여기서 시작) */
   return { rows, cols, base: { cols, all: ord }, all: ord, order: ord.filter((k) => !cols[k].hidden), sort: [], filter: NO_FILTER, dim: null, group: [], heads: null, sel, end: null, fd: null, cp: null, as: null, hold: null, line: null, vp: null,
     slots: null, groupMax: o.groupMax == null ? GROUP_MAX : o.groupMax,   /* slots = 줄 보기(board/)의 자리 — 표는 늘 null */
-    multiCol: !!o.multiCol, linkGo: !!o.linkGo, rowH: o.rowH || 0 };
+    multiCol: !!o.multiCol, linkGo: !!o.linkGo, leadAside: !!o.leadAside, rowH: o.rowH || 0 };
 }
 
 // ── 자리 계산 ──
@@ -171,6 +172,10 @@ function press(s, ev) {
   const was = !!(s.sel && !s.line && s.sel.row === row && s.sel.col === col);
   const s2 = up(s, { sel: { row, col }, end: null, fd: null, cp: { row, col, t }, as: { row, col }, line: null, hold: null });
   if (ev.box) { const r = open(s.as ? s2 : up(s2, { as: null }), 'again'); return { s: r.s, fx: (s.as ? [{ t: 'aside', row, col }] : []).concat(r.fx.filter((x) => x !== EAT)) }; }   /* 체크 상자를 누름 = 한 번에 바뀜(대표 261224). 닫힌 보조창은 열지 않고, 열려 있으면 그 줄로 */
+  if (s.leadAside && !(s.cols[col].lead || (!Object.values(s.cols).some((c) => c.lead) && s.order[0] === col))) {   /* 보조창 안의 표: 이름 열이 아니면 보조창을 바꾸지 않음 — 값 칸은 한 번에 입력 */
+    const s3 = up(s2, { as: null }); if (s.cols[col].link && !((ev.detail || 1) >= 2 || was)) return { s: s3, fx: [] }; if (s.linkGo && s.cols[col].link) return { s: s3, fx: [{ t: 'go', row, col }] };
+    const r = open(s3, 'again'); return { s: r.s, fx: r.fx.filter((x) => x !== EAT) };
+  }
   const fx = [{ t: 'aside', row, col }];   /* 어느 칸이든 한 번 = 고름 + 그 줄 보조창 */
   if (!((ev.detail || 1) >= 2 || was || ev.touch)) return { s: s2, fx };   /* 터치는 첫 탭에 바로 입력 */
   if (s.linkGo && s.cols[col].link) return { s: s2, fx: fx.concat([{ t: 'go', row, col }]) };

@@ -6,49 +6,49 @@
 //   색 = 필터 칩 1단계 → 왼쪽 띠, 2단계 → 바탕(보기-색-규칙.md — 대표 261223). 휴강은 회색 · 일정을 누르면 어느 캘린더든 공통 일정 보조창 먼저(캘린더-한-모델과-단면.md) — 보기만, 고치는 것은 [이동]한 원본에서
 // 키: 화살표 = 하루 · 한 주(보조창이 열려 있으면 앞뒤 일정) · PageUp · PageDown = 한 달 · 숫자 = 보이는 요일 · Alt+휠 = 확대 · 축소 · Ctrl+F = 찾기 · Alt+] = 보조창 · Esc = 가장 안쪽 겹 하나(서버 저장소 docs/기준/화면/단축키.md)
 // 자기 일정 = 끌어 옮기기 · 끝을 끌어 늘리기 · 우클릭 메뉴 · Ctrl+Z(cal-do.js). 빈 곳을 끌거나 두 번 누르면 그 자리가 채워진 추가 창
-import { css, on, put, style } from "../core/dom.js?v=1af4b82b";
-import { place, unplace } from "../core/pop.js?v=1af4b82b";
-import { calViews, homeOf, originOf } from "../menus/fields.mjs?v=1af4b82b";
-import { once, pieces, span, step, ymd } from "../core/span.mjs?v=1af4b82b";
-import { HOUR, bundle, clock, onDay, weekOf } from "../cal/logic.mjs?v=1af4b82b";
-import { CREW, STAFF, rosterOf } from "../cal/roster.mjs?v=1af4b82b";
-import { AGENDA, MONTH, ROW_MAX, VIEWS, WEEK, YEAR, YEAR_MAX, clean, frame, isTable, parts, rowName, turn, walk } from "../cal/look.mjs?v=1af4b82b";
-import { card, columns, kind, ranked, sift, toolChips, valueOf } from "../cal/props.mjs?v=1af4b82b";
-import { tipOn } from "../cal/tip.js?v=1af4b82b";
-import { CREW_LIST, ONCE, PEOPLE, STUDENTS, TAG, TOP, WHOLE, artOf, crewOf, editor, events, homes, lessonIn, needs, seats, studentsOf, subList, subsOf, tints, tones, painter, tops, withClasses } from "../cal/source.mjs?v=1af4b82b";
-import { weekTable } from "../cal/week-table.js?v=1af4b82b";
-import { agendaHtml, band, tall, calCss, capOf, dayName, hourPos, listHtml, monthHtml, weekHtml, yearHtml } from "../cal/draw.js?v=1af4b82b";
-import { findInput } from "../inputs/find/draw.js?v=1af4b82b";
-import { PERSON, blockTone, pickCell, pickInput, toneOf } from "../inputs/pick-board/draw.js?v=1af4b82b";
-import { infoRows } from "../info/rows.js?v=1af4b82b";
-import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=1af4b82b";
-import { asideCss, asideFrame, asideGrip, asideHead, asideMove } from "../page/aside.js?v=1af4b82b";
-import { spanCss, spanNav } from "../page/span.js?v=1af4b82b";
-import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=1af4b82b";
-import { optPop, viewPopCss } from "../page/viewpop.js?v=1af4b82b";
-import { tabsCss } from "../page/tabs.js?v=1af4b82b";
-import { stateBox } from "../page/state.js?v=1af4b82b";
-import { N } from "../values/values.js?v=1af4b82b";
-import { BRANCH } from "../server/branch.js?v=1af4b82b";
-import { optionLists } from "../server/options.mjs?v=1af4b82b";
-import { say } from "../server/rows.mjs?v=1af4b82b";
-import { chipVals, findIn, isChip, live, withVals, ymd as dayNum } from "../table/filter.mjs?v=1af4b82b";
-import { SRV } from "../server/server.js?v=1af4b82b";
-import { addWin } from "./cal-form.js?v=1af4b82b";
-import { addSteps, calAddCss, kindsOf } from "./cal-add.js?v=1af4b82b";
-import { dragOn } from "../cal/drag.js?v=1af4b82b";
-import { calDo } from "./cal-do.js?v=1af4b82b";
-import { typing as inked, word } from "./look-steps.mjs?v=1af4b82b";
-import { dayClick } from "./day-click.js?v=1af4b82b";
-import { isToday, lookDigit, lookWheel } from "./look-keys.js?v=1af4b82b";
-import { calTools } from "./cal-tools.js?v=1af4b82b";
-import { carried, named } from "../menus/weekly.mjs?v=1af4b82b";
-import { inputOf } from "./inputs.js?v=1af4b82b";
-import { viewPageCss } from "./page.js?v=1af4b82b";
-import { printOut } from "./print.js?v=1af4b82b";
-import { spanPick } from "./span-pick.js?v=1af4b82b";
-import { asideDoc, asidePage, asidePart } from "./aside-cal.js?v=1af4b82b";
-import { boxOf, viewSet, viewSetCss } from "./set.js?v=1af4b82b";
+import { css, on, put, style } from "../core/dom.js?v=c7252a1a";
+import { place, unplace } from "../core/pop.js?v=c7252a1a";
+import { calViews, homeOf, originOf } from "../menus/fields.mjs?v=c7252a1a";
+import { once, pieces, span, step, ymd } from "../core/span.mjs?v=c7252a1a";
+import { HOUR, bundle, clock, onDay, weekOf } from "../cal/logic.mjs?v=c7252a1a";
+import { CREW, STAFF, rosterOf } from "../cal/roster.mjs?v=c7252a1a";
+import { AGENDA, MONTH, ROW_MAX, VIEWS, WEEK, YEAR, YEAR_MAX, clean, frame, isTable, parts, rowName, turn, walk } from "../cal/look.mjs?v=c7252a1a";
+import { card, columns, kind, ranked, sift, toolChips, valueOf } from "../cal/props.mjs?v=c7252a1a";
+import { tipOn } from "../cal/tip.js?v=c7252a1a";
+import { CREW_LIST, ONCE, PEOPLE, STUDENTS, TAG, TOP, WHOLE, artOf, crewOf, editor, events, homes, namedIn, needs, seats, studentsOf, subList, subsOf, tints, tones, painter, tops, withClasses } from "../cal/source.mjs?v=c7252a1a";
+import { weekTable } from "../cal/week-table.js?v=c7252a1a";
+import { agendaHtml, band, tall, calCss, capOf, dayName, hourPos, listHtml, monthHtml, weekHtml, yearHtml } from "../cal/draw.js?v=c7252a1a";
+import { findInput } from "../inputs/find/draw.js?v=c7252a1a";
+import { PERSON, blockTone, pickCell, pickInput, toneOf } from "../inputs/pick-board/draw.js?v=c7252a1a";
+import { infoRows } from "../info/rows.js?v=c7252a1a";
+import { helpPop, pageCss, pageFrame, pageHead } from "../page/frame.js?v=c7252a1a";
+import { asideCss, asideFrame, asideGrip, asideHead, asideMove } from "../page/aside.js?v=c7252a1a";
+import { spanCss, spanNav } from "../page/span.js?v=c7252a1a";
+import { toolsCss, toolBtns, toolRow } from "../page/tools.js?v=c7252a1a";
+import { optPop, viewPopCss } from "../page/viewpop.js?v=c7252a1a";
+import { tabsCss } from "../page/tabs.js?v=c7252a1a";
+import { stateBox } from "../page/state.js?v=c7252a1a";
+import { N } from "../values/values.js?v=c7252a1a";
+import { BRANCH } from "../server/branch.js?v=c7252a1a";
+import { optionLists } from "../server/options.mjs?v=c7252a1a";
+import { say } from "../server/rows.mjs?v=c7252a1a";
+import { chipVals, findIn, isChip, live, withVals, ymd as dayNum } from "../table/filter.mjs?v=c7252a1a";
+import { SRV } from "../server/server.js?v=c7252a1a";
+import { addWin } from "./cal-form.js?v=c7252a1a";
+import { addSteps, calAddCss, kindsOf } from "./cal-add.js?v=c7252a1a";
+import { dragOn } from "../cal/drag.js?v=c7252a1a";
+import { calDo } from "./cal-do.js?v=c7252a1a";
+import { typing as inked, word } from "./look-steps.mjs?v=c7252a1a";
+import { dayClick } from "./day-click.js?v=c7252a1a";
+import { isToday, lookDigit, lookWheel } from "./look-keys.js?v=c7252a1a";
+import { calTools } from "./cal-tools.js?v=c7252a1a";
+import { carried, named } from "../menus/weekly.mjs?v=c7252a1a";
+import { inputOf } from "./inputs.js?v=c7252a1a";
+import { viewPageCss } from "./page.js?v=c7252a1a";
+import { printOut } from "./print.js?v=c7252a1a";
+import { spanPick } from "./span-pick.js?v=c7252a1a";
+import { asideDoc, asidePage, asidePart } from "./aside-cal.js?v=c7252a1a";
+import { boxOf, viewSet, viewSetCss } from "./set.js?v=c7252a1a";
 
 export const calViewCss = css`
 .cv-l{position:absolute;z-index:var(--층-고정-위);top:50%;left:50%;transform:translateX(-50%);padding:var(--간격-6) var(--간격-칸여백);border:var(--선-테두리);border-radius:var(--모서리-4);background:var(--회색-1);color:var(--회색-7);font-size:var(--글자-13);pointer-events:none;animation:st-late var(--시간-느림) var(--시간-느림) both}   /* 잠깐이면 안 보이고 늦어질 때만 */
@@ -76,15 +76,17 @@ export function calView(host, spec, env) {
   const today = () => ymd(new Date()), look = () => now.look, groups = () => [WEEK, MONTH].includes(look().cal), term = () => frame(now.look, now.day);
   const range = () => { const s = term(); return look().cal === YEAR ? { from: s.from, to: s.to } : { from: span("week", s.from).from, to: span("week", s.to).to }; };
   const crew = () => m.table === CREW && isTable(look()) && look().row === "담당", WHO = ((m.fields || []).find((f) => f.key === "담당") || { name: "직원" }).name;   /* 직원별 근무 = 적힌 것이 없는 직원 · 날도 보임 */
-  const need = () => JSON.stringify([range(), crew(), lessonIn(now.top)]);   /* 이미 읽은 것과 다르면 다시 읽음 */
+  /* 읽을 보기 = 보이는 분류의 것만(이미 더 넓게 읽었으면 그대로 — 분류를 끌 때 다시 읽지 않게) */
+  let wide = [], wideAt = ""; const wants = () => { const N = needs(now.top, m.view).concat(crew() ? STAFF : [CREW_LIST], LIKE.some((x) => x.from) ? STUDENTS : [], namedIn(now.top) ? PEOPLE : []); return wideAt === JSON.stringify(range()) && N.every((v) => wide.includes(v)) ? wide : N; };   /* 넓게 읽은 것은 그 기간에서만 — 기간을 옮기면 보이는 분류의 것만 */
+  const need = () => JSON.stringify([range(), crew(), wants()]);   /* 이미 읽은 것과 다르면 다시 읽음 */
   let have = ""; const waits = () => need() !== have;   /* have = 답이 온 것. 다르면 아직 불러오는 중 — 빈 달력을 「일정 없음」으로 읽지 않게 */
   /* 긴 기간(연간 · 앞뒤 석 달 찾기)은 나눠 읽어 이음. 두 조각에 걸친 일정은 한 번만 */
   function fetchAll(r) {
     const branch = (window.hadaMe.branches[BRANCH.cur()] || {}).id, ask = (q) => SRV.call(Object.assign({ op: "slice" }, q)).then((x) => x || {}, () => ({ ok: false, why: "net" }));
-    return Promise.all(needs(now.top).concat(crew() ? STAFF : [CREW_LIST], LIKE.some((x) => x.from) ? STUDENTS : [], PEOPLE).map((name) => (name === "옵션항목" || ONCE.concat(STAFF, STUDENTS, PEOPLE).includes(name) ? ask(name === "옵션항목" ? { name } : { name, branch }) : Promise.all(pieces(r).map((range) => ask({ name, range, month: range.from.slice(0, 7), branch }))).then((A) => A.find((x) => !x.ok) || (A.length > 1 ? Object.assign({}, A[0], { rows: once(A.flatMap((x) => x.rows)) }) : A[0]))).then((x) => [name, x]))).then(Object.fromEntries);
+    return Promise.all(wants().map((name) => (name === "옵션항목" || ONCE.concat(STAFF, STUDENTS, PEOPLE).includes(name) ? ask(name === "옵션항목" ? { name } : { name, branch }) : Promise.all(pieces(r).map((range) => ask({ name, range, month: range.from.slice(0, 7), branch }))).then((A) => A.find((x) => !x.ok) || (A.length > 1 ? Object.assign({}, A[0], { rows: once(A.flatMap((x) => x.rows)) }) : A[0]))).then((x) => [name, x]))).then(Object.fromEntries);
   }
   function load() {
-    const n = ++seq; read = Date.now(); had = need();
+    const n = ++seq; read = Date.now(); wide = wants(); wideAt = JSON.stringify(range()); had = need();
     return fetchAll(range()).then((L) => {
       if (dead || n !== seq) return; const last = got["통합캘린더"], fail = !L["통합캘린더"].ok && have === had && last && last.ok; if (fail) return env.notice("일정을 다시 읽지 못했습니다 · " + say(L["통합캘린더"].why));   /* 보던 일정은 그대로 */ have = had; got = L; ITEMS.take(got["옵션항목"].ok ? got["옵션항목"].rows : []); ITEMS.learn(got); const main = got["통합캘린더"]; why = main.ok ? "" : say(main.why);
       E = main.ok ? events(m, got, ITEMS, at) : []; if (cur) cur = E.find((e) => e.id === cur.id) || E.find((e) => !e.plan && !cur.plan && e.src.t === cur.src.t && e.src.id === cur.src.id) || null; /* 날짜를 옮겨도 그 일정 */ draw(); if (asideOn()) aside();

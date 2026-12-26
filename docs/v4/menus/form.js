@@ -3,12 +3,12 @@
 //     H = { rows(보기, 기간) → Promise([줄] | null), list(목록) → 선택지, face(보기, 줄) → 표지, me 내 직원 id }
 //   startOf(처음 값, 열 선언, { me(열) , day }) → 화면 값. 말: today · yesterday(어제) · now · me · tab · at(누른 날짜, 없으면 보는 날) · { is 값 } — { of 다른 항목 }은 부르는 쪽이 따라가게 함
 // 꼴의 원본: 서버 저장소 docs/화면-창구-연결.md 판 160(ask · make) · 161(start · list · opts · 금액)
-import { condOf } from "../core/cond.mjs?v=1af4b82b";
-import { josa } from "../core/josa.mjs?v=1af4b82b";
-import { dayOf, step, ymd } from "../core/span.mjs?v=1af4b82b";
-import { CODEC, cellText } from "../server/rows.mjs?v=1af4b82b";
-import { subWin } from "../view/sub-win.js?v=1af4b82b";
-import { columns } from "./fields.mjs?v=1af4b82b";
+import { condOf } from "../core/cond.mjs?v=c7252a1a";
+import { josa } from "../core/josa.mjs?v=c7252a1a";
+import { dayOf, step, ymd } from "../core/span.mjs?v=c7252a1a";
+import { CODEC, cellText } from "../server/rows.mjs?v=c7252a1a";
+import { subWin } from "../view/sub-win.js?v=c7252a1a";
+import { columns } from "./fields.mjs?v=c7252a1a";
 
 const at = (x, k) => cellText(x.cells[k]), nameOf = (x) => at(x, "제목") || at(x, "이름"), z2 = (n) => String(n).padStart(2, "0"), WON = /금액|숫자/;
 const dated = (f, x) => { const n = (f.label && at(x, f.label)) || nameOf(x), d = f.dates && dayOf(at(x, f.dates.col)).replace(/-/g, "."); return !d || n.includes(d) ? n : d + " " + n; };   /* 날짜로 고르는 줄은 언제인지 보이게 */
@@ -33,7 +33,7 @@ export async function askForm(H, o) {
   cols.forEach((c) => { const x = F.find((f) => f.key === c.key).start; V[c.key] = startOf(x, c, { me: (q) => (H.me && picked[q.key] && picked[q.key].some((r) => r.row === H.me) ? H.me : ""), day: o.day }); }); F.forEach((f) => { if (f.start && f.start.of) V[f.key] = V[f.start.of]; });
   Object.entries(o.at0 || {}).forEach(([k, v]) => { const x = picked[k] ? picked[k].find((q) => nameOf(q) === v) : { row: v }; if (k in V && x) V[k] = x.row; });
   /* rows(값 읽는 함수) = 다른 칸에 따라 달라지는 고를 줄 — 줄이 바뀌면 모두 골라 놓음(뺄 것만 뺌) */
-  const lastOf = {}, fill = () => F.filter((f) => f.rows).forEach((f) => { const L = f.rows((k) => V[k]), all = L.map((x) => x.row).join(", "); picked[f.key] = L; if (lastOf[f.key] !== all) { lastOf[f.key] = all; V[f.key] = all; } }); fill();
+  const lastOf = {}, fill = () => F.filter((f) => f.rows).forEach((f) => { const L = f.rows((k) => V[k]), all = L.map((x) => x.row).join(", "); picked[f.key] = L; if (lastOf[f.key] !== all) { lastOf[f.key] = all; V[f.key] = f.loose ? "" : all; }   /* loose = 골라 두지 않음(고를 것만 바뀜) */ }); fill();
   const get = (k) => V[k], shows = (c) => condOf(c.when)(get), seen = () => cols.filter(shows), field = (k) => F.find((f) => f.key === k), empty = (k) => String(V[k] == null ? "" : V[k]).trim() === "" || V[k] === false;
   /* 고른 줄에서 오는 값: fill = 고르면 넣어 주는 값 · max = 넘을 수 없는 값 */
   const from = (col) => { const f = seen().map((c) => field(c.key)).find((q) => q.pick && picked[q.key].some((x) => x.cells[col])), x = f && picked[f.key].find((r) => r.row === V[f.key]); return x ? { t: at(x, col), name: nameOf(x) } : null; };

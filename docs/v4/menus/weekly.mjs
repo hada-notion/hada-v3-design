@@ -6,7 +6,7 @@
 //     W = 구성의 weekly { period [시작 열, 끝 열], twin, filters [열 | { name, view, row, by }] } · h = { val(줄, 열) 보이는 글, id(줄) → 서버 id, at(받아 둔 줄, 칸), all(보기) → 받아 둔 줄들, field(열) → 항목 구성, week() → { from, to } }
 //   carried(W, field, 짝 메뉴의 항목들) → [{ key 이쪽 열, col 짝의 열, name, from 이어진 것이면 그 필터 }] — 제목 스위치로 오갈 때 고른 값이 따라갈 칩
 // 정한 것: 서버 저장소 docs/결정/화면/시간표-한-주-캘린더.md
-import { dayOf, step, weekday, ymd } from "../core/span.mjs?v=1af4b82b";
+import { dayOf, step, weekday, ymd } from "../core/span.mjs?v=c7252a1a";
 const DAYS = "일월화수목금토", SEASON = "시즌목록", OF = { "직원/직원 목록": "직원목록" }, viewOf = (f) => f.pick || OF[f.link];   /* 읽기만 하는 칸(강사)은 가리키는 메뉴의 보기에서 고름 */
 const over = (a, b, w) => (!a || a <= w.to) && (!b || b >= w.from);
 export function daysOn(W, val, row, w) {

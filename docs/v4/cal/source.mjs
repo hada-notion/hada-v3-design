@@ -5,14 +5,14 @@
 //   editor(옵션, 목록들, 바뀜) → 고르기 판의 edit(색 · 순서) 또는 null — 목록이 여럿이면 바뀐 값이 든 목록만 고침. TOP = 분류의 목록, TAG = 분류마다 세부의 목록
 //   통합캘린더 줄에는 분류가 없어 줄이 온 표로 나눈다(8분류의 뜻 = 서버 저장소 docs/결정/제품/일정-분류-8가지.md). 세부 · 시각은 메뉴 목록(TWIN)을 같이 읽어 맞춤
 //   색 = 옵션 한 곳(docs/결정/화면/일정-세부-색-한-곳.md). 옵션에 색이 없는 세부 = 그 분류에서 안 쓴 색을 옵션 차례 → REST 차례로(보이는 일정과 상관없이 늘 같음)
-import { idsOf, plainText } from "../server/rows.mjs?v=1af4b82b";
-import { plain } from "../inputs/doc/logic.mjs?v=1af4b82b";
-import { spare } from "../server/options.mjs?v=1af4b82b";
-import { hues } from "../menus/hues.mjs?v=1af4b82b";
-import { dayOf } from "../core/span.mjs?v=1af4b82b";
-import { rowLooks } from "../server/row-looks.mjs?v=1af4b82b";
-import { minutes } from "./logic.mjs?v=1af4b82b";
-import { propName } from "./props.mjs?v=1af4b82b";
+import { idsOf, plainText } from "../server/rows.mjs?v=c7252a1a";
+import { plain } from "../inputs/doc/logic.mjs?v=c7252a1a";
+import { spare } from "../server/options.mjs?v=c7252a1a";
+import { hues } from "../menus/hues.mjs?v=c7252a1a";
+import { dayOf } from "../core/span.mjs?v=c7252a1a";
+import { rowLooks } from "../server/row-looks.mjs?v=c7252a1a";
+import { minutes } from "./logic.mjs?v=c7252a1a";
+import { propName } from "./props.mjs?v=c7252a1a";
 
 const ALL = "통합캘린더", OPTS = "옵션항목", SLOTS = "시간표목록", SLOT_HOME = "클래스/시간표", CLASS = "클래스목록", LINKS = "블록학생", NONE = "클래스 없음", MIXED = "회색", MADE = "lesson_event_kind", SEASON = "시즌목록"; export const ONCE = [SLOTS, CLASS, "영역목록", SEASON], STUDENTS = [LINKS];   /* 기간으로 나누지 않고 통째로 읽는 보기 */
 const TOPS = { "학원": "파랑", "업무": "갈색", "근무": "빨강", "학생": "초록", "학사": "보라", "수업": "주황", "재무": "노랑", "발송": "분홍" };
@@ -49,7 +49,11 @@ export const seats = (m) => { const L = LIST[m.view] || {}, F = m.fields || [], 
 /* 이 캘린더의 분류 = 처음 켜 둘 것(대표 261223: 어느 캘린더든 분류를 풀면 전체 일정) */
 export const homes = (m) => (m.key === WHOLE ? FIRST : byTop(m) ? m.chips : [(LIST[m.view] || {}).top || Object.keys(TOPS).find((t) => m.chips.every((c) => REST[t] && REST[t].includes(c)))].filter(Boolean));
 const LESSON = [SLOTS, "수업목록"];   /* 수업 일정만 쓰는 보기 — 무거워서 수업이 보일 때만 읽음 */
-export const lessonIn = (tops) => !tops || !tops.length || tops.includes("수업"), needs = (tops) => [OPTS, ALL].concat(ONCE, Object.keys(TWIN)).filter((v) => lessonIn(tops) || !LESSON.includes(v));
+/* 분류마다만 쓰는 보기 — 그 분류가 보일 때만 읽음(분류를 다 풀었으면 모두). own = 이 메뉴의 목록은 늘 읽음 */
+const ONLY = { "일정목록": ["학원", "업무"], "학사일정목록": ["학사"], "근무목록": ["근무"] }, NAMED = ["학생", "재무"];   /* NAMED = 제목이 학생 이름인 분류 */
+const whole = (tops) => !tops || !tops.length;
+export const lessonIn = (tops) => whole(tops) || tops.includes("수업"), namedIn = (tops) => whole(tops) || NAMED.some((t) => tops.includes(t));
+export const needs = (tops, own) => [OPTS, ALL].concat(ONCE, Object.keys(TWIN)).filter((v) => v === own || ((lessonIn(tops) || !LESSON.includes(v)) && (whole(tops) || !ONLY[v] || ONLY[v].some((t) => tops.includes(t)))));
 const rowsOf = (r) => (r && r.ok ? r.rows : []), get = (x) => (k) => plainText(x.cells[k]);
 export const tops = (O) => { const L = O.of(TOP).filter((o) => TOPS[o.v]), c = Object.fromEntries(L.map((o) => [o.v, o.c])); return [...new Set(L.map((o) => o.v).concat(Object.keys(TOPS)))].map((v) => ({ v, t: v, c: c[v] || TOPS[v] })); };
 /* 분류 하나의 세부들 — 옵션 순서 → REST 차례 → 그 밖(이름 차례): Map(이름 → { v, t, c, on 늘 고를 수 있는가 — 쓰는 옵션, 목록이 없는 분류면 REST 모두 }) */

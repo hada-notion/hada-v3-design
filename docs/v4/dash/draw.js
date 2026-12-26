@@ -5,17 +5,17 @@
 //   카드 하나 = 머리(이름 · 종류 · 설정 ⋯, 아래 한 줄) + 보기 하나 + 줄 보기는 "모두 보기 ›". 숫자 카드는 작은 이름 · 큰 수 · 아랫줄(num.js). 설정 단추 = 그 카드의 이름 · 종류 · 셈 · 필터 · 정렬 · 자리 · 크기 · 차례 · 삭제
 //   칸 수 = 폭이 정함(넓으면 4 · 좁으면 2)
 // 규칙: 서버 저장소 docs/결정/화면/레이아웃-이름.md · 격자-카드-최소-크기.md · 설정-단추-순서.md
-import { css, style } from "../core/dom.js?v=1af4b82b";
-import { icon } from "../icons/icon.js?v=1af4b82b";
-import { N } from "../values/values.js?v=1af4b82b";
-import { boardCss } from "../board/draw.js?v=1af4b82b";
-import { place as slotPut, slotsOf } from "../board/logic.mjs?v=1af4b82b";
-import { slotLine, viewPopCss, vpPick } from "../page/viewpop.js?v=1af4b82b";
-import { filterPop } from "../view/filter-pop.js?v=1af4b82b";
-import * as T from "../table/logic.mjs?v=1af4b82b";
-import { numCss } from "./num.js?v=1af4b82b";
-import { faceCss, faces, pieceOf } from "./face.js?v=1af4b82b";
-import { clean, firstCards, fits, HEIGHTS, COLS, isCal, isChart, isRows, RATIO, TYPES, YEAR } from "./logic.mjs?v=1af4b82b";
+import { css, style } from "../core/dom.js?v=c7252a1a";
+import { icon } from "../icons/icon.js?v=c7252a1a";
+import { N } from "../values/values.js?v=c7252a1a";
+import { boardCss } from "../board/draw.js?v=c7252a1a";
+import { place as slotPut, slotsOf } from "../board/logic.mjs?v=c7252a1a";
+import { slotLine, viewPopCss, vpPick } from "../page/viewpop.js?v=c7252a1a";
+import { filterPop } from "../view/filter-pop.js?v=c7252a1a";
+import * as T from "../table/logic.mjs?v=c7252a1a";
+import { numCss } from "./num.js?v=c7252a1a";
+import { faceCss, faces, pieceOf } from "./face.js?v=c7252a1a";
+import { clean, firstCards, fits, HEIGHTS, COLS, isCal, isChart, isRows, RATIO, TYPES, YEAR } from "./logic.mjs?v=c7252a1a";
 
 const dashCss = faceCss + css`
 .ds-add{grid-column:1/-1;justify-self:start}

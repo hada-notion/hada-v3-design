@@ -6,17 +6,17 @@
 //   표 칸을 조립하는 곳은 cell.js(닫힌 모습 + 줄 아이콘)
 //   idle(이름) = 표가 고른 칸에 놓고 키만 듣는 쉬는 입력 요소
 // 다른 입력기의 그리기 층이 생기면 여기에 한 줄 더하고, 화면 명세의 열 선언에서 input 만 바꾼다.
-import { N } from "../values/values.js?v=1af4b82b";
-import { textInput, blank, textCell, textSay, textAlign } from "../inputs/text/draw.js?v=1af4b82b";
-import { pickInput, pickCell, pickSay } from "../inputs/pick-board/draw.js?v=1af4b82b";
-import { checkInput, checkCell } from "../inputs/check/draw.js?v=1af4b82b";
-import { dateInput } from "../inputs/date-board/draw.js?v=1af4b82b";
-import { textMax } from "../inputs/date-board/logic.mjs?v=1af4b82b";
-import { longText, longCell } from "../inputs/long-text/draw.js?v=1af4b82b";
-import { docCell, docInput } from "../inputs/doc/draw.js?v=1af4b82b";
-import { colorInput, colorCell } from "../inputs/color/draw.js?v=1af4b82b";
-import { fileInput, fileCell, fileSay } from "../inputs/file/draw.js?v=1af4b82b";
-import { crop } from "../inputs/file/crop.js?v=1af4b82b";
+import { N } from "../values/values.js?v=c7252a1a";
+import { textInput, blank, textCell, textSay, textAlign } from "../inputs/text/draw.js?v=c7252a1a";
+import { pickInput, pickCell, pickSay } from "../inputs/pick-board/draw.js?v=c7252a1a";
+import { checkInput, checkCell } from "../inputs/check/draw.js?v=c7252a1a";
+import { dateInput } from "../inputs/date-board/draw.js?v=c7252a1a";
+import { textMax } from "../inputs/date-board/logic.mjs?v=c7252a1a";
+import { longText, longCell } from "../inputs/long-text/draw.js?v=c7252a1a";
+import { docCell, docInput } from "../inputs/doc/draw.js?v=c7252a1a";
+import { colorInput, colorCell } from "../inputs/color/draw.js?v=c7252a1a";
+import { fileInput, fileCell, fileSay } from "../inputs/file/draw.js?v=c7252a1a";
+import { crop } from "../inputs/file/crop.js?v=c7252a1a";
 /* 파일 · 사진: 받은 파일을 열 선언의 up(파일, { photo, shrink, pct(0~100) }) → Promise{ ok, file 저장할 파일 값(사진 = { src }) | why } 로 올리고 그 답을 입력기에 돌려줌. 틀이 있는 사진(round · square)은 올리기 전에 자르기 창에서 맞춤 — 취소하면 앞 사진 그대로 */
 const WHOLE = new Map();   /* 잘라 올린 사진의 주소 → 고른 원래 그림 — 이 창을 닫기 전까지는 잘린 바깥까지 다시 맞출 수 있게(서버에는 자른 것만) */
 const files = (kind) => ({

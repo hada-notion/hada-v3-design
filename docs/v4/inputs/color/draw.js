@@ -9,14 +9,14 @@
 //   못 고치는 칸은 판이 열리지 않는다 — 한 번 누름은 고르기만, 두 번 누름 · Enter · Space 는 이유 한 줄(notice), 자물쇠 · 계산 아이콘은 칸을 골랐을 때만 보인다.
 // 정해진 10색은 값 이름(TONE)으로만 그린다. 색코드는 학원이 더한 색 · 추천 색처럼 자리가 넘긴 자료에만 있다.
 // 모양 원본: tools/parts/color-pick-lib.js(색 점 · 고른 색 테두리 · #코드 칸 · RGB 고르기 · 안내 한 줄) · 서버 저장소 시안 Inputs.dc.html ⑥(닫힌 칸) · 색 줄 목록과 + 새 색 = 대표가 고른 모양(261223)
-import { css, style, esc, put, on } from "../../core/dom.js?v=1af4b82b";
-import { place } from "../../core/pop.js?v=1af4b82b";
-import { icon } from "../../icons/icon.js?v=1af4b82b";
-import { faceCss } from "../face.js?v=1af4b82b";
-import { toneOf } from "../pick-board/draw.js?v=1af4b82b";
-import { colorArea } from "./area.js?v=1af4b82b";
-import * as L from "./logic.mjs?v=1af4b82b";
-import { adder, own } from "./own.mjs?v=1af4b82b";
+import { css, style, esc, put, on } from "../../core/dom.js?v=c7252a1a";
+import { place } from "../../core/pop.js?v=c7252a1a";
+import { icon } from "../../icons/icon.js?v=c7252a1a";
+import { faceCss } from "../face.js?v=c7252a1a";
+import { toneOf } from "../pick-board/draw.js?v=c7252a1a";
+import { colorArea } from "./area.js?v=c7252a1a";
+import * as L from "./logic.mjs?v=c7252a1a";
+import { adder, own } from "./own.mjs?v=c7252a1a";
 
 export const colorCss = css`
 .in-c{border-radius:var(--모서리-4);box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-6);width:100%;min-height:var(--크기-36);margin:0;padding:0 var(--간격-칸여백) 0 var(--간격-묶음);border:0;background:transparent;font:inherit;color:var(--회색-9);text-align:left;cursor:pointer;outline:none}

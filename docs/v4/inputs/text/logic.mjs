@@ -3,7 +3,7 @@
 // 꼴: init(o) → s / on(s, ev) → { s, fx } / view(s) → 그릴 값. 상태는 고치지 않고 늘 새로 만든다.
 // 자리(표 칸 · 정보 줄 · 창 …)가 무엇인지 모른다. 저장 · 다음 칸 · 풀기 · 되돌리기는 효과(fx)로 알리고 자리가 한다.
 
-import { RO_ICON, roKindOf } from '../ro.mjs?v=1af4b82b';
+import { RO_ICON, roKindOf } from '../ro.mjs?v=c7252a1a';
 export const KINDS = ['글', '숫자', '금액', '단위', '전화', '이메일', '번호', 'URL'];
 /* 수로 다루는 유형(쉼표 · 오른쪽 정렬) — 번호는 수가 아니다(앞자리 0 · 글자가 그대로 남음) */
 const NUM = { '숫자': 1, '금액': 1, '단위': 1 };
@@ -34,8 +34,10 @@ export function show(kind, v) {
 }
 /* 꼴 검사 한 곳: 친 글 → { v: 저장할 값, err: 오류 글 }
    저장 값 꼴: 숫자 · 금액 = 쉼표 없는 수 글자 / 전화 = 하이픈 꼴 / 번호 = 빈칸 없는 글 / URL = http:// · https:// 로 시작하는 글(없으면 https:// 를 붙임, 500자까지 — 서버와 같은 꼴) / 글 · 이메일 = 앞뒤 빈칸 뗀 글 / 긴 글 = 끝 빈 줄만 뗀 글 */
-/* 단위 글 → [숫자 앞, 숫자 뒤]. 단위 글 속의 n = 숫자 자리('P.n' → P.120 · '제n회' → 제120회), n 이 없으면 뒤에 붙음('쪽' → 120쪽). 영어 낱말 속의 n(min)은 숫자 자리가 아님 */
-export function unitOf(o) { const u = String((typeof o.unit === 'function' ? o.unit() : o.unit) || ''), m = /^n|(?<![a-z])n(?![a-z])/.exec(u); return m ? [u.slice(0, m.index), u.slice(m.index + 1)] : ['', u]; }
+/* 단위 글 → [숫자 앞, 숫자 뒤]. 단위 글 속의 - = 숫자 자리('DAY -' → DAY 3 · '-차시' → 3차시 · 'P.-' → P.120 — 교재의 진도 단위, 대표 261226), 없으면 n = 숫자 자리('P.n' → P.120 · '제n회' → 제120회), 둘 다 없으면 점으로 끝나는 단위는 앞에('P.' → P.120) · 그 밖은 뒤에 붙음('쪽' → 120쪽). 영어 낱말 속의 n(min · UNIT)은 숫자 자리가 아님 */
+export function unitOf(o) { const u = String((typeof o.unit === 'function' ? o.unit() : o.unit) || ''), d = u.indexOf('-'), m = d >= 0 ? { index: d } : /^n|(?<![a-z])n(?![a-z])/.exec(u); return m ? [u.slice(0, m.index), u.slice(m.index + 1)] : /\.$/.test(u) ? [u, ''] : ['', u]; }
+/* 숫자 + 단위 한 글(DAY 3 · 3차시 · P.120 · 120쪽) */
+export const withUnit = (n, u) => { const [a, z] = unitOf({ unit: u }); return a + n + z; };
 export function check(o, t) {
   const k = o.kind || '글'; let v = String(t == null ? '' : t), err = '';
   v = k === '긴글' ? v.replace(/\r\n?/g, '\n').replace(/\s+$/, '') : v.trim();

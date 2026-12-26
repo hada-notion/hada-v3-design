@@ -2,16 +2,16 @@
 // 원본: tools/build-app.cjs 입구 글(원본 530~860줄: G · S · paint · srvBoot · logout · 눌림 · 입력 · 키) + tools/app/gate-branch.js(관 선택 그리기).
 // 걷은 것: 예시 길 흉내(서버 없이 들어가던 로그인 · 처음 설정 시제품 코드 · 예시 관 목록 · 화면이 세어 적던 관별 숫자) · 실시간 알림 · 접속자 표시 · 관 외관 사진(보기 · 올리기 · 바꾸기 창) · 배포 매뉴얼 읽기 · 옛 화면(iframe) 넘기기.
 //   입구는 서버(v4/server/server.js)만 본다.
-import { style, on, esc } from "../core/dom.js?v=1af4b82b";
-import { SRV } from "../server/server.js?v=1af4b82b";
-import { BRANCH } from "../server/branch.js?v=1af4b82b";
-import { ROLE } from "../server/role.js?v=1af4b82b";
-import { GP, gateCss } from "./gate-parts.js?v=1af4b82b";
-import { profileBtn, profileMenu, profileCss } from "../frame/profile.js?v=1af4b82b";
-import { toast } from "../frame/toast.js?v=1af4b82b";
-import { academyInfo } from "../frame/academy-info.js?v=1af4b82b";
-import { LOGOS } from "../icons/logos.js?v=1af4b82b";
-import { popoverCss } from "../frame/popover.js?v=1af4b82b";
+import { style, on, esc } from "../core/dom.js?v=c7252a1a";
+import { SRV } from "../server/server.js?v=c7252a1a";
+import { BRANCH } from "../server/branch.js?v=c7252a1a";
+import { ROLE } from "../server/role.js?v=c7252a1a";
+import { GP, gateCss } from "./gate-parts.js?v=c7252a1a";
+import { profileBtn, profileMenu, profileCss } from "../frame/profile.js?v=c7252a1a";
+import { toast } from "../frame/toast.js?v=c7252a1a";
+import { academyInfo } from "../frame/academy-info.js?v=c7252a1a";
+import { LOGOS } from "../icons/logos.js?v=c7252a1a";
+import { popoverCss } from "../frame/popover.js?v=c7252a1a";
 
 const KEY = 'hada-v3-app', INK = 'hada-v3-in';
 export let G = {}; try { G = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { G = {}; }
@@ -71,7 +71,7 @@ function paint() {
       GP.card(GP.google(S.busy ? '로그인하는 중…' : 'Google 계정으로 계속하기') +
         // 로그인 유지(기본 켬): 끄면 브라우저를 닫을 때 로그아웃
         GP.keep(SRV.keep(), '이 PC에서 로그인 유지') + (S.err ? GP.err(esc(S.err)) : '') +
-        GP.note('여럿이 쓰는 PC에서는 로그인 유지를 끄세요.<br>비밀번호 없이 Google 계정으로만 로그인합니다.', 1)) +
+        GP.note('여럿이 사용하는 PC에서는 로그인 유지를 끄세요.<br>비밀번호 없이 Google 계정으로만 로그인합니다.', 1)) +
       (need ? GP.link('lock', '관리자 전용 · 처음 설정', 'setup') : '')));
     return;
   }

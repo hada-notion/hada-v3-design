@@ -4,7 +4,7 @@
 //   menusFor(글, 큰 메뉴들) → 이름에 그 글이 든 메뉴 묶음(글이 비면 모두) · hallsOf(표, id) → 전체 관에서 그 자료의 관을 물을 창구 말 { op, 칸 } 또는 없음
 //   marks(글, 찾는 글) → [[조각, 맞았나]] — 빈칸 · 대소문자는 서버처럼 무시
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 99
-import { dayOf } from "../core/span.mjs?v=1af4b82b";
+import { dayOf } from "../core/span.mjs?v=c7252a1a";
 
 const bare = (s) => String(s || "").replace(/\s+/g, "").toLowerCase(), names = (L) => (L || []).map((x) => x.name).filter(Boolean).join(", "), day = (at) => dayOf(at).split("-").join(".");
 const FEW = 3;   /* 딸린 것까지 펼칠 사람 수 — 성만 쳐서 여럿이 나올 때는 사람만 */

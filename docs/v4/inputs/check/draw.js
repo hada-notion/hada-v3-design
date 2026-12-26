@@ -8,9 +8,9 @@
 // 자리가 무엇인지 모른다. 자리마다 다른 것은 넘겨받는 값(size · 상자)뿐이다.
 // 모양 원본: tools/parts/tpl/print-dialog.html 체크 상자(20 · 모서리 5 · 테두리 1.5 · 체크 13 굵기 3.2)
 //   · tools/parts/tpl/aside-cols.html 못 고침 표지(13 · 아이콘-흐림)
-import { css, esc, style } from "../../core/dom.js?v=1af4b82b";
-import { icon } from "../../icons/icon.js?v=1af4b82b";
-import * as L from "./logic.mjs?v=1af4b82b";
+import { css, esc, style } from "../../core/dom.js?v=c7252a1a";
+import { icon } from "../../icons/icon.js?v=c7252a1a";
+import * as L from "./logic.mjs?v=c7252a1a";
 
 export const checkCss = css`
 .in-k{box-sizing:border-box;display:flex;align-items:center;gap:var(--간격-붙임);min-width:0;min-height:var(--크기-36);padding:0 var(--간격-칸여백) 0 var(--간격-묶음)}
