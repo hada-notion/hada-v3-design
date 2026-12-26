@@ -11,6 +11,7 @@ import { viewPrefs } from "./server/view-prefs.mjs";
 import { menuSpec } from "./server/menu-spec.mjs";
 import { found, hallsOf, menusFor } from "./server/search.mjs";
 import { online } from "./server/online.mjs";
+import { ahead } from "./server/ahead.mjs";
 import { spots } from "./server/spots.mjs";
 import { rollTo, rolled } from "./core/roll.js";
 import { peerHtml } from "./icons/peer.js";
@@ -61,6 +62,8 @@ let later = 0, sure = false; ["hada-srv-wrote", "hada-fresh"].forEach((n) => add
 
 /* 지금 접속한 사람 */
 const peers = () => { if (view && view.peers) view.peers(); }, SPOTS = spots(SRV.room, peers, (by) => ONLINE.list().some((p) => p.key === by && !p.me));   /* 같은 표를 보는 직원이 있는 칸 */
+/* 미리 읽기 — 메뉴에 손을 올리면(잠깐 머물거나 누르는 순간) 그 메뉴가 지난번에 읽은 목록을 먼저 물어 둠 */
+const AHEAD = ahead({ call: SRV.call, store: localStorage }); SRV.seen = AHEAD.note;
 const ONLINE = online(SRV.room, () => { peers(); if (S.on && ONLINE.list().length < 2) S.on = false; paint(); });
 /* 전체 검색은 지금 관의 것만(대표 261225) — 거르기는 서버(branch), 전체 관은 모두. 연 것(가장 최근 다섯 · 어느 관에서 = at — 이 탭에서만 기억하고 로그아웃하면 지움) */
 const RECENT = { KEY: "hada-v4-found", list() { try { return JSON.parse(sessionStorage.getItem(this.KEY)) || []; } catch (e) { return []; } }, add(x) { const k = JSON.stringify(x.to); sessionStorage.setItem(this.KEY, JSON.stringify([x].concat(this.list().filter((y) => JSON.stringify(y.to) !== k)).slice(0, 5))); }, clear() { sessionStorage.removeItem(this.KEY); } };
@@ -138,7 +141,7 @@ function brWant() {
   return (n < 0 && brOf().length < 2) || (n < 0 && !key && !BRANCH.isAll()) ? BRANCH.cur() : n;
 }
 // 주소 → 지금 메뉴. 잘못된 주소 · 못 보는 칸이면 첫 화면(첫 메뉴의 첫 칸). 받은 구성이 아직 없으면 기다리는 자리
-function fromHash(fresh) { let to = R.of(location.hash); if (!to || !R.see(to.key)) { to = { key: R.home() }; if (to.key) history.replaceState(null, "", R.url(to.key)); } S.m = to.key; S.row = to.row || null; S.tab = to.tab || ""; ONLINE.look({ menu: S.m, where: (SPEC.at(S.m) || {}).name || "" }); SPOTS.enter(!BRANCH.isAll() && (SPEC.at(S.m) || {}).table && idNow() ? "presence:" + idNow() + ":" + SPEC.at(S.m).table : "", who().name); paint(); screen(fresh); NUM.read(); if (S.m) history.replaceState(Object.assign({}, history.state, { br: idNow() }), ""); }
+function fromHash(fresh) { let to = R.of(location.hash); if (!to || !R.see(to.key)) { to = { key: R.home() }; if (to.key) history.replaceState(null, "", R.url(to.key)); } S.m = to.key; S.row = to.row || null; S.tab = to.tab || ""; AHEAD.enter(S.m, BRANCH.isAll(), BRANCH.isAll() ? "" : idNow()); ONLINE.look({ menu: S.m, where: (SPEC.at(S.m) || {}).name || "" }); SPOTS.enter(!BRANCH.isAll() && (SPEC.at(S.m) || {}).table && idNow() ? "presence:" + idNow() + ":" + SPEC.at(S.m).table : "", who().name); paint(); screen(fresh); NUM.read(); if (S.m) history.replaceState(Object.assign({}, history.state, { br: idNow() }), ""); }
 /* 새로 받은 구성으로 바꿈: 지금 화면의 메뉴가 달라졌으면 그 화면도 새로 놓음. 적는 중 · 저장 안 된 것이 있으면 다음에 메뉴를 옮길 때 */
 function swapMenus() { if (view && (view.left() || view.editing())) return; const D = SPEC.take(); D.forEach((k) => { const x = SHELF.get(k); if (x) { SHELF.delete(k); x.v.destroy(); } }); if (D.length) fromHash(D.includes(S.m)); }
 function syncMenus() { S.miss = ""; SPEC.read().then((r) => { if (!inApp()) return; if (r.fresh) return swapMenus(); if (S.m) return; if (!r.ok) S.miss = say(r.why); else if (!R.home()) S.miss = "볼 수 있는 메뉴가 없습니다"; fromHash(true); }); }
@@ -165,6 +168,11 @@ on(appEl, "click", "data-act", {
   logout: () => { S.prof = false; leave().then((ok) => { if (ok) logout(); else paint(); }); },
 });
 /* 아직 없는 기능의 단추: 조용히 있지 않고 준비 중이라고 알림(처음 쓰는 눈 검수 261224) */
+{ const DWELL = 120, toOf = (t) => (t.dataset.act === "rail" ? R.first(M()[+t.dataset.i]) : (R.subs(R.group(S.m))[+t.dataset.j] || {}).key), warm = (t) => AHEAD.warm(toOf(t), BRANCH.isAll() ? "" : idNow(), BRANCH.isAll()); let wait = 0, last = null;
+  const hit = (e) => e.target.closest && e.target.closest('[data-act="rail"],[data-act="sub"]');
+  appEl.addEventListener("pointerover", (e) => { const t = hit(e); if (t === last) return; last = t; clearTimeout(wait); if (t) wait = setTimeout(() => warm(t), DWELL); });   /* 지나가기만 하면 읽지 않음 */
+  appEl.addEventListener("pointerdown", (e) => { const t = hit(e); if (t) { clearTimeout(wait); warm(t); } });
+  appEl.addEventListener("focusin", (e) => { const t = hit(e); if (t) warm(t); }); }
 appEl.addEventListener("click", (e) => { const b = e.target.closest("[data-wait]"); if (b) toast(b.dataset.wait + josa(b.dataset.wait, "은", "는") + " " + SOON + "입니다"); });
 appEl.addEventListener("click", (e) => { if (e.target.closest("[data-up]")) go(R.first(R.group(S.m))); });   /* 이동경로의 큰 메뉴(대표 261224) */
 on(appEl, "click", "data-pg", { menus: () => { syncMenus(); fromHash(true); } });

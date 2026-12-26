@@ -106,7 +106,7 @@ export const SRV = (function () {
       var err = takeUrlError(['error', 'error_code', 'error_description']);
       return load().then(function () { return sb.auth.getSession(); }).then(function (r) { takeUrlError(['code']); return { s: r.data.session, err: err }; }, function () { return { s: null, err: err || 'net' }; });
     },
-    call: function (op) { if (READS.is(op)) return READS.read(op); if (READS.quiet(op)) return post(op); READS.stir(op); return post(op).finally(function () { READS.stir(op); }); },   /* 읽기는 모아서(reads.mjs) · 저장은 바로 */
+    call: function (op) { if (READS.is(op)) { if (API.seen) API.seen(op); return READS.read(op); } if (READS.quiet(op)) return post(op); READS.stir(op); return post(op).finally(function () { READS.stir(op); }); },   /* 읽기는 모아서(reads.mjs) · 저장은 바로 */
     // 탭으로 돌아올 때 세션 확인(만료면 supabase-js가 갱신, 못 하면 끊김)
     check: function () { return load().then(function () { return sb.auth.getSession(); }).then(function (r) { if (!r.data.session) lost(); }, function () {}); },
     keep: function (on) { if (on === undefined) return keepOn(); try { localStorage.setItem(KEEP, on ? '1' : '0'); } catch (e) {} return !!on; },
