@@ -2,9 +2,9 @@
 //   badges({ call 창구, menus() 볼 수 있는 큰 메뉴들, branch() → 관 id(전체 관이면 빈 값), paint() }) → { num(메뉴 key) → 수, read(true 저장 뒤 — 바로 · "soon" 목록이 달라짐 — SOON 안에는 안 셈 · 없으면 REST 안에는 안 셈) }
 //   그 메뉴의 탭 · 칩과 같은 조건으로 셈(menus 구성의 tabs · chipIs) — 누르면 나오는 줄 수와 같음
 // 기준: 서버 저장소 docs/결정/화면/사이드-배지-여덟.md(대표 261209) · 상담 배지는 상담-진행-상태-빼기.md 로 빠짐
-import { condOf, whereOf } from "../core/cond.mjs?v=1d6f6522";
-import { dayOf, span, ymd } from "../core/span.mjs?v=1d6f6522";
-import { cellText } from "../server/rows.mjs?v=1d6f6522";
+import { condOf, whereOf } from "../core/cond.mjs?v=43d56084";
+import { dayOf, span, ymd } from "../core/span.mjs?v=43d56084";
+import { cellText } from "../server/rows.mjs?v=43d56084";
 
 const REST = 60000, SOON = 15000;   /* 다시 셀 때까지(ms) · SOON = 목록이 달라졌다는 알림(메뉴를 오갈 때마다 옴)에 다시 세는 사이 */
 const due = (today) => (get) => { const d = dayOf(get("날짜")); return !!d && d <= today; }, past = (now) => (get) => !get("결과") && !!get("끝") && get("끝").slice(0, 5) <= now;

@@ -3,13 +3,13 @@
 //   o.axes { x, y } = 다른 표의 축(보드 — view/page.js kanbanOf): { t 표, name 말, own() 새 줄의 처음 값 | null, mine() → [{ id, name, ord, cells }], keep 든 것이 있으면 못 뺌 }. 없으면 과목 지도의 코스 · 단계
 //   하나하나 바로 저장하고 알림의 [되돌리기]로 되돌림. 교재가 든 코스 · 단계를 뺄 때만 고른 클래스 수를 보이고 한 번 물음
 // 정한 것: 서버 저장소 docs/결정/제품/커리큘럼-축-고치기.md · docs/결정/화면/커리큘럼-지도-배치.md(대표 261221) · 창구 = docs/화면-창구-연결.md 판 118
-import { ask } from "../core/ask.js?v=1d6f6522";
-import { css, style } from "../core/dom.js?v=1d6f6522";
-import { josa } from "../core/josa.mjs?v=1d6f6522";
-import { popMenu } from "../core/menu.js?v=1d6f6522";
-import { say } from "../server/rows.mjs?v=1d6f6522";
-import { askForm } from "./form.js?v=1d6f6522";
-import { textInput } from "../inputs/text/draw.js?v=1d6f6522";
+import { ask } from "../core/ask.js?v=43d56084";
+import { css, style } from "../core/dom.js?v=43d56084";
+import { josa } from "../core/josa.mjs?v=43d56084";
+import { popMenu } from "../core/menu.js?v=43d56084";
+import { say } from "../server/rows.mjs?v=43d56084";
+import { askForm } from "./form.js?v=43d56084";
+import { textInput } from "../inputs/text/draw.js?v=43d56084";
 
 const mapCss = css`
 :is(.cr,.kb) [data-ax]{cursor:pointer;touch-action:none;user-select:none}

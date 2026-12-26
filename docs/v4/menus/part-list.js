@@ -6,18 +6,18 @@
 //     kids { 이름: 딸린 목록 구성 } = 줄을 열면 작은 창 안, 칸 아래에 놓이는 목록(그 줄이 주인)
 //     why = 고치는 곳이 다른 메뉴인 목록에서 칸을 누르면 알릴 글
 // 약속 원본: 서버 저장소 docs/화면-창구-연결.md 판 160 · 161(subs) · 208(mine)
-import { dayOf } from "../core/span.mjs?v=1d6f6522";
-import { dropAsk } from "../inputs/pick-board/draw.js?v=1d6f6522";
-import { sizeText } from "../inputs/file/logic.mjs?v=1d6f6522";
-import { openFile, pickFile, putFile } from "../server/files.js?v=1d6f6522";
-import { CODEC, cellText, onTouch, say } from "../server/rows.mjs?v=1d6f6522";
-import { shared, sideRows } from "../server/side-rows.mjs?v=1d6f6522";
-import { columns } from "./fields.mjs?v=1d6f6522";
-import { askForm } from "./form.js?v=1d6f6522";
-import { crewOf } from "./crew.js?v=1d6f6522";
-import { kindsOf } from "./kinds.mjs?v=1d6f6522";
-import { matesOf } from "./mates.js?v=1d6f6522";
-import { twins } from "./twins.mjs?v=1d6f6522";
+import { dayOf } from "../core/span.mjs?v=43d56084";
+import { dropAsk } from "../inputs/pick-board/draw.js?v=43d56084";
+import { sizeText } from "../inputs/file/logic.mjs?v=43d56084";
+import { openFile, pickFile, putFile } from "../server/files.js?v=43d56084";
+import { CODEC, cellText, onTouch, say } from "../server/rows.mjs?v=43d56084";
+import { shared, sideRows } from "../server/side-rows.mjs?v=43d56084";
+import { columns } from "./fields.mjs?v=43d56084";
+import { askForm } from "./form.js?v=43d56084";
+import { crewOf } from "./crew.js?v=43d56084";
+import { kindsOf } from "./kinds.mjs?v=43d56084";
+import { matesOf } from "./mates.js?v=43d56084";
+import { twins } from "./twins.mjs?v=43d56084";
 
 const RO = "여기서는 보기만 합니다", KIND = [[/_on$|_date$|_(start|end)$/, "날짜"], [/_month$/, "달"], [/_at$/, "날짜시각"]];
 export function partList(key, P, X) {
@@ -52,7 +52,7 @@ export function partList(key, P, X) {
     const gone = (k, run, notice) => { const op = { op: "dropOption", t: P.table, id: (rowOf(k) || { at: k }).at }; dropAsk({ check: () => send(Object.assign({ check: true }, op)) }, val(k, P.cols[0])).then(async (y) => { if (y !== true) return; const r = await send(op); if (r.ok) await after(); else if (notice) notice(r.why); side.again(); }); };
     const KN = A && A.kinds ? kindsOf(A.kinds, (c) => !!X.cell(row, c)) : null, kinded = (L) => (KN ? KN.fields(L) : L);   /* 맨 위에서 구분을 골라 저장할 표를 가름 */
     async function add(v, M) {
-      if (KN) { const z = KN.pick(v), Q = z.kind; v = z.v; if (Q) { const r = await send({ op: "create", branch: X.branch(), items: [{ t: Q.t, values: Object.assign({ [Q.by]: id }, v) }] }); if (r.ok && Q.then && r.made && r.made[0]) await send({ op: Q.then.op, [Q.then.arg]: r.made[0].id }); if (r.ok) { await side.read(); X.sync([row]); } return r.ok ? Object.assign({}, r, { t: Q.t, noun: Q.noun }) : r; } }
+      if (KN) { const z = KN.pick(v), Q = z.kind, who = Q && Q.crew && M ? { [Q.crew]: "{" + M.rows(v).map((k) => String(k).replace(/^srv:/, "")).join(",") + "}" } : {};   /* 고른 학생에게만(구분의 crew 칸) */ v = z.v; if (Q) { const r = await send({ op: "create", branch: X.branch(), items: [{ t: Q.t, values: Object.assign({ [Q.by]: id }, v, who) }] }); if (r.ok && Q.then && r.made && r.made[0]) await send({ op: Q.then.op, [Q.then.arg]: r.made[0].id }); if (r.ok) { await side.read(); X.sync([row]); } return r.ok ? Object.assign({}, r, { t: Q.t, noun: Q.noun }) : r; } }
       if (A.last && !M) v = Object.assign({ [A.last]: String(S.reduce((m, r) => Math.max(m, Number(cellText(r.c["순서"])) || 0), 0) + 1) }, v);   /* 새 줄은 맨 뒤 */
       if (A.op) return send(Object.assign({ op: A.op, [A.by]: id }, v)).then(async (r) => { if (r.ok) await after(); return r; });
       const r = await send({ op: "create", branch: X.branch(), items: (M ? M.items(v) : [Object.assign(A.by ? { [A.by]: id } : {}, v)]).map((values) => ({ t: A.t || P.table, values })) }); if (r.ok) { if (M && !A.crew) M.rows(v).forEach((k) => kin.add("srv:" + k)); await side.read(); X.sync([row, ...kin]); } return r;   /* 주인 줄은 창을 닫은 뒤에 맞춤 — 연달아 넣을 때 기다리지 않게 */
